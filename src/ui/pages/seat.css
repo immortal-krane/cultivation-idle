@@ -148,24 +148,8 @@ button.gold-action {
 .cult-fold > div { margin-top: 6px; }
 .cult-figure { grid-area: figure; min-width: 0; }
 .cult-figure .bodymap { height: clamp(280px, 40svh, 400px); }
-/* Wide: the night painting behind the seated figure, cropped to the cliff and the meditator on it
-   and faded at its edges. The page's backdrop shows it on a narrow window, but a wide one lays it
-   across the whole page, where the panels cover the cliff and only empty sky showed (the owner,
-   2026-11-25). Under the figure and its caption, never under a panel. */
-@container cultivation (min-width: 701px) {
-  .cult-figure { position: relative; isolation: isolate; }
-  .cult-figure::before {
-    content: '';
-    position: absolute;
-    inset: -36px -12px -8px;
-    z-index: -1;
-    background: var(--seat-scene, none) 14% 72% / cover no-repeat;
-    opacity: 0.9;
-    pointer-events: none;
-    -webkit-mask-image: radial-gradient(ellipse 60% 56% at 50% 44%, #000 50%, transparent 100%);
-    mask-image: radial-gradient(ellipse 60% 56% at 50% 44%, #000 50%, transparent 100%);
-  }
-}
+/* Body and Soul (ui/RoadSeat.tsx): their painted figure keeps its own shape (cultivatorFigure.css). */
+.cult-figure .cultivator-figure-wrap { max-width: 400px; }
 .cult-h { margin: 0; font-family: var(--font-title); letter-spacing: var(--title-track); font-size: var(--text-md); font-weight: 600; color: var(--text-dim); }
 .cult-activity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .cult-doing { font-size: var(--text-lg); color: #efe3c4; }
@@ -199,6 +183,7 @@ button.gold-action {
   .cult-road-page { gap: 10px; }
   .cult-grid { gap: 10px; }
   .cult-figure .bodymap { height: clamp(164px, 21svh, 260px); }
+  .cult-figure .cultivator-figure-wrap { max-width: 220px; }
   .cult-road-page:not(.idle) .cult-now { gap: 8px; padding: 12px; }
   .cult-road-page:not(.idle) .cult-now .cult-h { position: absolute; clip-path: inset(50%); }
   .cult-decision { justify-items: stretch; }
@@ -211,11 +196,17 @@ button.gold-action {
   .cult-meter.ready > .gold-action { flex: 1 1 100%; }
 }
 @media (max-width: 760px) {
-  .cult-band { min-height: 112px; padding-block: 20px 12px; }
-  .cult-band-title h1 { font-size: 26px; }
-  .cult-band-stage { font-size: var(--text-md); }
-  .cult-band .page-seal { width: 44px; height: 44px; }
-  .cult-band .page-seal .han { font-size: 19px; }
+  .cult-band { min-height: 72px; padding-block: 8px; align-items: center; }
+  .cult-band-title h1 { font-size: 21px; }
+  .cult-band-stage { margin-top: 2px; font-size: var(--text-sm); }
+  .cult-band .page-seal { width: 36px; height: 36px; }
+  .cult-band .page-seal .han { font-size: 16px; }
+  .cult-band-guide { align-self: center; }
+}
+/* A phone cannot hold the figure and the press under it once a note or a warning is up, so the
+   press comes first (UI review, 2026-12-28: Guide Qi started below the screen). */
+@media (max-width: 760px) {
+  .cultivation-page .cult-road-page:not(.idle) .cult-grid { grid-template-areas: 'now' 'figure' 'base'; }
 }
 :root[data-header='compact'] .cult-band { min-height: 96px; padding-top: 14px; }
 

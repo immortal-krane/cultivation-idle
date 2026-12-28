@@ -25,24 +25,24 @@ export const MAP_HEIGHT = 667;
 
 /** Each region's town (its medallion's centre), or where its land is when nobody lives there. */
 export const REGION_POS: Record<string, MapPoint> = {
-  // Measured on art/world/world-map.png and scaled to the map's 1000 x 667 viewBox.
-  frostpeak: { x: 500, y: 110 }, // the cliff below the bell tower's gatehouse
-  soulValley: { x: 125, y: 137 }, // the violet path below the temple gate
-  azureFoothills: { x: 270, y: 243 }, // the village under the waterfalls
-  emberWastes: { x: 693, y: 290 }, // at the foot of the black spire fortress over the lava
-  leviathanCoast: { x: 875, y: 213 }, // the harbour gate on the cliff
-  blackwindMarsh: { x: 205, y: 430 }, // the house on stilts
-  fallenBattlefield: { x: 414, y: 500 }, // the memorial court below the giant's hand
-  venomJungle: { x: 610, y: 588 }, // Nineleaf's lower canopy house
+  // Measured on art/world/world-map.png (the 14 December painting) and scaled to the map's 1000 x 667 viewBox.
+  frostpeak: { x: 543, y: 86 }, // the gatehouse under the bell tower
+  soulValley: { x: 125, y: 137 }, // the violet falls below the temple
+  azureFoothills: { x: 275, y: 236 }, // the walled town
+  emberWastes: { x: 677, y: 292 }, // at the foot of the black spire fortress over the lava
+  leviathanCoast: { x: 905, y: 208 }, // the harbour fortress on the cliff
+  blackwindMarsh: { x: 190, y: 438 }, // the houses on stilts
+  fallenBattlefield: { x: 390, y: 512 }, // the broken gate below the fallen giant
+  venomJungle: { x: 590, y: 570 }, // the canopy houses
   // The eight lands added to the painting's empty spots (2026-10-23), on their painted towns.
-  willowmere: { x: 125, y: 287 }, // the village by the waterwheel
-  redDust: { x: 400, y: 307 }, // the walled city with the market tower
-  kunlun: { x: 651, y: 184 }, // the arched entrance below the stone keep
-  cloudpiercer: { x: 740, y: 80 }, // the monastery on the saddle
-  mirageSands: { x: 640, y: 462 }, // the oasis pagoda
-  thousandIsles: { x: 873, y: 385 }, // the harbour on the largest island
-  ghostlightFens: { x: 135, y: 586 }, // Lampwick's shrine on the water
-  southernWilds: { x: 770, y: 567 }, // the hunters' watchtowers
+  willowmere: { x: 160, y: 305 }, // the village by the waterwheel
+  redDust: { x: 423, y: 318 }, // the walled city
+  kunlun: { x: 651, y: 184 }, // the ruins plateau
+  cloudpiercer: { x: 757, y: 84 }, // the temple on the pinnacle
+  mirageSands: { x: 672, y: 452 }, // the oasis pagoda
+  thousandIsles: { x: 885, y: 375 }, // the harbour on the largest island
+  ghostlightFens: { x: 152, y: 558 }, // the drowned gatehouse on the water
+  southernWilds: { x: 828, y: 558 }, // the hunters' watchtowers
 };
 
 /**
@@ -83,10 +83,10 @@ export const PLACE_LAYOUT: Record<string, { sect: MapPoint; align: 'centre' | 'l
   // Every gate sits ABOVE its town's dot and every name BELOW it, so the two can never meet; each
   // crest on its sect's own painted halls where the painting has them (the Azure Cloud's on the
   // ridge, the Heavenly Thunder's on the bell tower, the Nine Star's on the temple gate).
-  frostpeak: { sect: { x: -18, y: -60 }, align: 'centre' },
-  soulValley: { sect: { x: 0, y: -56 }, align: 'centre' },
-  azureFoothills: { sect: { x: 25, y: -116 }, align: 'centre' },
-  emberWastes: { sect: { x: -50, y: -44 }, align: 'centre' },
+  frostpeak: { sect: { x: 0, y: -42 }, align: 'centre' },
+  soulValley: { sect: { x: -14, y: -46 }, align: 'centre' },
+  azureFoothills: { sect: { x: 75, y: -90 }, align: 'centre' },
+  emberWastes: { sect: { x: -64, y: -42 }, align: 'centre' },
   leviathanCoast: { sect: { x: 0, y: -56 }, align: 'right' },
   // The Ghost Gate's road down is beside the marsh's town, so its name hangs the other way, east.
   blackwindMarsh: { sect: { x: -35, y: -38 }, align: 'left' },
@@ -103,8 +103,8 @@ export const PLACE_LAYOUT: Record<string, { sect: MapPoint; align: 'centre' | 'l
  * and in the roots beside the Ghost Gate at the top of the world below.
  */
 export const GATE_TAG: { mortal: MapPoint; mortalDown: MapPoint; upper: MapPoint; upperOn: MapPoint; below: MapPoint; beyond: MapPoint } = {
-  mortal: { x: 925, y: 96 },
-  mortalDown: { x: 115, y: 470 },
+  mortal: { x: 930, y: 148 },
+  mortalDown: { x: 92, y: 488 },
   upper: { x: 190, y: 628 },
   below: { x: 70, y: 60 },
   // Above the Origin's tree at the top of the Upper Lands painting (clear of the map's corner buttons), and
@@ -124,7 +124,7 @@ export const GROUND_POS: Record<string, MapPoint> = {
   moonshadowRidge: { x: 240, y: 187 },
   weepingHollow: { x: 205, y: 120 },
   emptyArmoury: { x: 60, y: 195 },
-  wolfPass: { x: 390, y: 172 },
+  wolfPass: { x: 400, y: 138 },
   wyrmShelf: { x: 590, y: 60 },
   scorpionFlats: { x: 450, y: 395 },
   salamanderVents: { x: 640, y: 325 },
@@ -142,14 +142,14 @@ export const GROUND_POS: Record<string, MapPoint> = {
   tollFort: { x: 300, y: 380 },
   ramPastures: { x: 555, y: 158 },
   brokenHalls: { x: 655, y: 160 },
-  glassDunes: { x: 700, y: 445 },
-  buriedCourt: { x: 520, y: 520 },
+  glassDunes: { x: 748, y: 428 },
+  buriedCourt: { x: 478, y: 478 },
   coralShallows: { x: 930, y: 440 },
   pirateCove: { x: 820, y: 465 },
   drownedShrines: { x: 95, y: 585 },
   bridesCauseway: { x: 240, y: 600 },
   cloudLedges: { x: 765, y: 145 },
-  longStair: { x: 800, y: 80 },
+  longStair: { x: 822, y: 128 },
   huntersTrails: { x: 840, y: 615 },
   giantsHollow: { x: 880, y: 650 },
 };
@@ -173,16 +173,16 @@ export const MAP_LANDMARKS: MapLandmark[] = [
   { name: 'The Weeping Peaks', x: 112, y: 28, kind: 'major' },
   { name: 'The Azure Sea', x: 915, y: 335, kind: 'major' },
 
-  { name: 'Twin Falls', x: 312, y: 190, kind: 'minor' },
+  { name: 'Twin Falls', x: 365, y: 188, kind: 'minor' },
   { name: 'Willow Ferry', x: 220, y: 333, kind: 'minor' },
   { name: 'Thousand Terraces', x: 120, y: 350, kind: 'minor' },
   { name: 'Needle Spires', x: 850, y: 53, kind: 'minor' },
   { name: 'Lone Pine Cape', x: 862, y: 147, kind: 'minor' },
   { name: 'Gate of Dunes', x: 568, y: 420, kind: 'minor' },
-  { name: 'Lantern Mere', x: 272, y: 575, kind: 'minor' },
+  { name: 'Lantern Mere', x: 215, y: 545, kind: 'minor' },
   { name: 'Mistfall Cliff', x: 275, y: 507, kind: 'minor' },
   { name: 'Elder Banyans', x: 880, y: 495, kind: 'minor' },
-  { name: 'Turtle Isle', x: 775, y: 398, kind: 'minor' },
+  { name: 'Turtle Isle', x: 815, y: 398, kind: 'minor' },
 ];
 
 /** The Upper Lands' own names, on the same terms: the clouds and the isles always, the rest closer. */

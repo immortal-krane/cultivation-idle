@@ -10,7 +10,7 @@ const base = { stagesGained: 0, spiritStones: 10_200_000, work: [{ label: 'Medit
 describe('the line after an absence', () => {
   it('says how much of a long absence was counted', () => {
     const line = awayNoteText({ ...base, seconds: 6 * DAY + 4 * 3600, simulatedSeconds: DAY });
-    expect(line).toBe('Back after 6d 4h (1d 0h counted) of meditating: +10.2M spirit stones.');
+    expect(line).toBe('1d 0h counted of 6d 4h away, meditating: +10.2M spirit stones.');
   });
 
   it('says nothing more when all of it counted', () => {

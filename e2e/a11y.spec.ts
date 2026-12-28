@@ -25,6 +25,12 @@ async function openNav(page: Page) {
   return page.getByRole('navigation', { name: 'Sections' });
 }
 
+/** A newcomer's sidebar has its long groups folded; open them all before walking or pressing inside. */
+async function unfoldAll(page: Page) {
+  const folded = (await openNav(page)).getByRole('button', { name: /^Unfold/ });
+  while ((await folded.count()) > 0) await folded.first().click();
+}
+
 /** The suite runs without cloud accounts, so it starts at character creation. */
 async function createCharacter(page: Page) {
   await page.goto('/');
@@ -137,6 +143,11 @@ test.describe('accessibility', () => {
     await audit(page, 'cultivation');
     await openEverything(page);
 
+    // A first cultivator starts with Professions, Legacy and Account folded (2026-12-28); a folded
+    // group's pages are not in the sidebar, so the walk opens them first.
+    await expect((await openNav(page)).getByRole('button', { name: /^Unfold/ })).toHaveCount(3);
+    await unfoldAll(page);
+
     // The pages only: the group headings fold and the foot arranges (roadmap stage 40).
     const count = await (await openNav(page)).locator('.nav-item').count();
     expect(count, 'the sidebar walk found almost nothing to walk').toBeGreaterThan(20);
@@ -173,6 +184,7 @@ test.describe('accessibility', () => {
     await expect(page.locator('#main')).toBeFocused();
 
     // Dialogs close on Escape and hand focus back to the button that opened them.
+    await unfoldAll(page);
     await (await openNav(page)).getByRole('button', { name: 'Settings' }).click();
     // Settings come in groups (roadmap stage 39); the policies sit under Account.
     await page.getByRole('tab', { name: 'Account' }).click();
@@ -223,6 +235,7 @@ test.describe('accessibility', () => {
     // Axe only sees what is on screen. Anything behind a button was never audited until this test,
     // which is how two unlabelled textareas survived a passing suite.
     await createCharacter(page);
+    await unfoldAll(page);
     await (await openNav(page)).getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('tab', { name: /^Saves/ }).click();
 
@@ -240,6 +253,7 @@ test.describe('accessibility', () => {
   test('sign-up consent is required when cloud accounts are on', async ({ page }) => {
     // Rendered from the same component the live site uses; here it only needs to exist and be labelled.
     await createCharacter(page);
+    await unfoldAll(page);
     await (await openNav(page)).getByRole('button', { name: 'Policies' }).click();
     await expect(page.getByRole('tab', { name: 'Privacy' })).toBeVisible();
     await expect(page.getByText('Cookies and browser storage')).toBeHidden();

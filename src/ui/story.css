@@ -184,8 +184,10 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
 }
-.story-option:hover:not(:disabled) {
-  border-color: var(--gold);
+@media (hover: hover) and (pointer: fine) {
+  .story-option:hover:not(:disabled) {
+    border-color: var(--gold);
+  }
 }
 .story-option:focus-visible {
   outline: 2px solid var(--gold);
@@ -237,4 +239,31 @@
   width: 3px;
   margin-left: -1px;
   background: var(--gold);
+}
+
+/* Encounters include both 3:2 paintings and panoramas. Fit the mount to the original. */
+.opportunity-painting {
+  display: block;
+  align-self: center;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 42dvh;
+  object-fit: contain;
+  padding: 5px;
+}
+/* The choices are on the first screen: the painting stands beside the words on a wide screen, and
+   small above them on a phone (UI review, 2026-12-28: it pushed every choice below the fold). */
+.opportunity-words { min-width: 0; }
+@media (min-width: 1000px) {
+  .panel.opportunity-card { flex-direction: row; align-items: flex-start; }
+  .opportunity-card .opportunity-painting { align-self: flex-start; flex: 0 1 38%; min-width: 0; max-height: 56dvh; }
+  .opportunity-card .opportunity-words { flex: 1 1 0; }
+}
+@media (max-width: 760px) { .opportunity-card .opportunity-painting { max-height: 20dvh; } }
+.opportunity-painting {
+  border: 1px solid var(--gold-line);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 5px color-mix(in srgb, var(--gold-line) 35%, transparent);
+  overflow: hidden;
 }

@@ -81,10 +81,9 @@ import { describeModifier, duration, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { RoadSwitch } from '../RoadSwitch';
 import { PageGlyph } from '../art/Art';
-import { BloodlineTab, BodyRoadTab } from './BodyRoad';
+import { BloodlineTab, BodyRoadTab, BodySeat } from './BodyRoad';
 import { TemperFood } from './TemperFood';
-import { roadOpen, roadRealmDef, traitBloodline } from '../../engine/systems/bodyRoad';
-import { bodyOutlook } from '../../engine/systems/roadOutlook';
+import { roadOpen, traitBloodline } from '../../engine/systems/bodyRoad';
 import { atUnity } from '../../engine/systems/daoAbilities';
 
 /**
@@ -160,15 +159,20 @@ export function PhysiquePage() {
     <div>
       {/* Qi, Body and Soul, one press from each other, first on all three pages (ui/RoadSwitch.tsx). */}
       <RoadSwitch here="body" />
-      <PageHeader
-        icon={<PageGlyph name="physique" size={32} />}
-        title="Physiques"
-        subtitle={
-          road
-            ? 'Your body is the physique you were born with, climbing thirteen ranks. The Body Road is how deeply it is tempered. Forged bodies are more physiques carried beside it.'
-            : 'Your body climbs from Mortal to Transcendent. The bodies you forge are carried beside it.'
-        }
-      />
+      {road ? (
+        <BodySeat
+          onTrial={() => {
+            setTab('road');
+            requestAnimationFrame(() => document.getElementById('body-trial')?.scrollIntoView({ block: 'start' }));
+          }}
+        />
+      ) : (
+        <PageHeader
+          icon={<PageGlyph name="physique" size={32} />}
+          title="Physiques"
+          subtitle="Your body climbs from Mortal to Transcendent. The bodies you forge are carried beside it."
+        />
+      )}
 
       <PageTabs label="Physique" tabs={PHYSIQUE_TABS.filter(([id]) => (id !== 'road' || road) && (id !== 'bloodline' || blood))} value={tab} onChange={setTab} />
 
@@ -177,7 +181,6 @@ export function PhysiquePage() {
 
       {tab === 'body' && (
         <div className="col stack-4">
-          {road && <BodyRoadPointer onOpen={() => setTab('road')} />}
           <TemperFood />
           <OwnBodyPanel />
           <SecretBodiesPanel />
@@ -199,32 +202,6 @@ export function PhysiquePage() {
   );
 }
 
-/**
- * Where training the body happens, said first on Your body (the UI review, 2026-12-09): the rank and
- * physique below are what you are; the Body Road is what you train, so its state and the press that
- * opens it lead the tab.
- */
-function BodyRoadPointer({ onOpen }: { onOpen: () => void }) {
-  const game = useGame();
-  const s = game.state;
-  const outlook = bodyOutlook(game);
-  const reached = roadRealmDef(s);
-  const tempering = s.action?.type === 'temper';
-  return (
-    <section className="panel spread wrap" aria-label="Training your body" style={{ gap: 'var(--space-2)' }}>
-      <span className="text-sm">
-        <span className="muted">Body Road: </span>
-        {outlook ? outlook.training : (reached?.name ?? 'not yet begun')}
-        {tempering ? <span className="jade"> · tempering now</span> : outlook ? <span className="faint"> · the next stage is trained there</span> : null}
-      </span>
-      <button className={tempering ? 'small' : 'small primary'} onClick={onOpen}>
-        Open Body Road
-      </button>
-    </section>
-  );
-}
-
-/** How long tempering still has to run before the trial, at what a session gives now. */
 function timeToTrial(game: ReturnType<typeof useGame>, id: string): number {
   const s = game.state;
   const left = Math.max(0, progressTarget(s, id) - progressOf(s, id));

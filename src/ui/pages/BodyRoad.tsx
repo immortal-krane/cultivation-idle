@@ -100,6 +100,7 @@ import { theName } from '../../engine/numText';
 import { bodyRoadHeaderArt, trialArt } from '../art/gameArt';
 import { TemperFood } from './TemperFood';
 import { BodyFigure } from '../CultivatorFigure';
+import { RoadSeat } from '../RoadSeat';
 import { Bar, ConfirmButton, ItemQty, Modal, ModifierList } from '../components';
 import { describeModifier, duration, fmt, fmtInt } from '../format';
 import { SEASON_HAND_NOTE } from '../seasonHand';
@@ -134,13 +135,7 @@ export function BodyRoadTab({ onBody }: { onBody?: () => void } = {}) {
             </button>
           )}
         </div>
-        {/* The cultivator, as the Cultivation page shows them, above the road they walk. */}
-        <div className="figure-above">
-          <section className="panel" aria-label="Your body">
-            <BodyFigure />
-          </section>
-          <RoadPanel />
-        </div>
+        <RoadPanel />
         <StancePanel />
         <InheritancePanel />
         <TrialDialog hidden={hidden} setHidden={setHidden} />
@@ -161,12 +156,9 @@ function RoadPanel() {
   const r = s.bodyRoad;
   const here = roadRealmDef(s);
   const next = nextRoadRealm(s);
-  const stats = playerStats(s, game.mods());
-  const reached = BODY_REALMS.filter((d) => d.realm <= r.realm);
 
   return (
     <section className="panel col" aria-labelledby="body-road">
-      {bodyRoadHeaderArt() && <img className="road-band" src={bodyRoadHeaderArt()} alt="" aria-hidden="true" />}
       <div className="spread wrap">
         <h2 className="h3" id="body-road">The Body Road</h2>
         <span className="text-sm">
@@ -199,11 +191,151 @@ function RoadPanel() {
         ))}
       </ul>
 
-      {next?.open && <Ledger />}
+      {!next ? (
+        <div className="gold">Your body has walked the whole road.</div>
+      ) : !next.open ? (
+        <div className="muted text-sm">
+          Next: <strong>{next.name}</strong>, from {realmTitle(next.qiRealm)}. It opens in a later update.
+        </div>
+      ) : (
+        <NextRealm />
+      )}
+    </section>
+  );
+}
 
+function NextRealm() {
+  const s = useGame().state;
+  const r = s.bodyRoad;
+  const next = nextRoadRealm(s)!;
+  const atTrial = r.stage >= BODY_STAGES;
+  const qiShort = s.player.realm < next.qiRealm;
+
+  return (
+    <div className="col stack-2">
+      <h2 className="section-title">
+        Toward {next.name}{' '}
+        <span className="han" aria-hidden="true">
+          {next.han}
+        </span>{' '}
+        <span className="faint text-xs">from {realmTitle(next.qiRealm)}</span>
+      </h2>
+      <div className="muted text-sm">{next.effect}</div>
+      {qiShort && <div className="warning-text text-sm">Your {next.part} cannot take this tempering until {realmTitle(next.qiRealm)}.</div>}
+      {retraining(s) && <div className="muted text-xs">A past life reached this realm: its stages retrain on half the tempering.</div>}
+
+      {!atTrial && !qiShort && (
+        <>
+          <Materials />
+          <TemperFood />
+        </>
+      )}
+
+      <NextBath />
+      <Rare />
+      {atTrial && <TrialCard />}
+    </div>
+  );
+}
+
+/** The way to what a session is short of, beside the line that says so (DESIGN.md §4a). */
+function ShortSupply() {
+  const game = useGame();
+  const go = useGo();
+  const s = game.state;
+  const short = roadSessionCost(s).find((m) => spendable(s, m.itemId) < m.qty);
+  const src = short && usableSources(s, short.itemId).find((x) => x.ok && x.page);
+  if (!short || !src) return null;
+  const name = ITEMS[short.itemId]?.name ?? short.itemId;
+  return (
+    <button className="small" aria-label={`Get ${name}: ${src.hint}`} onClick={() => go(src.to ?? src.page!, src.focus)}>
+      Get {name}
+    </button>
+  );
+}
+
+/**
+ * The Body Road at the top of the page, laid out as the Cultivation page is (ui/RoadSeat.tsx): the
+ * stage under way and its press, the body itself, and what it has. The rest is on the Body Road tab.
+ */
+export function BodySeat({ onTrial }: { onTrial: () => void }) {
+  const game = useGame();
+  const s = game.state;
+  const r = s.bodyRoad;
+  const here = roadRealmDef(s);
+  const next = nextRoadRealm(s);
+  const open = !!next?.open;
+  const tempering = s.physique.focus === ROAD_BODY && s.action?.type === 'temper';
+  const check = canTemper(game, ROAD_BODY);
+  const goal = roadStageTarget(s);
+  const atTrial = open && r.stage >= BODY_STAGES;
+  const qiShort = !!next && s.player.realm < next.qiRealm;
+  return (
+    <RoadSeat
+      art={bodyRoadHeaderArt()}
+      artFocus="50% 33%"
+      idle={!tempering}
+      title={here ? here.name : 'Mortal Body'}
+      stage={next && open ? `Toward ${next.name}` : next ? 'The next realm opens in a later update' : 'Your body has walked the whole road'}
+      roadLabel={next ? `The stages of ${next.name}` : 'The Body Road'}
+      steps={BODY_STAGE_NAMES.map((name, i) => ({ name, state: !open || i < r.stage ? (open ? 'done' : 'ahead') : i === r.stage ? 'here' : 'ahead' }))}
+      gate={{ name: next ? `Trial: ${next.name}` : 'The end of the road', open: atTrial }}
+      meter={
+        next &&
+        open && (
+          <div className={`cult-meter ${atTrial ? 'ready' : ''}`}>
+            <Bar kind="violet" tall value={atTrial ? goal : r.progress} max={goal} label={atTrial ? 'Every stage tempered' : `${BODY_STAGE_NAMES[r.stage]}: ${r.progress.toFixed(1)} / ${goal}`} />
+            {atTrial && (
+              <button className="gold-action" onClick={onTrial}>
+                Go to the trial
+              </button>
+            )}
+          </div>
+        )
+      }
+      now={
+        !next || !open ? (
+          <span className="muted text-sm">Nothing to temper here yet.</span>
+        ) : atTrial ? (
+          <span className="muted text-sm">The stages are done. The trial into {next.name} is what is left.</span>
+        ) : qiShort ? (
+          <span className="warning-text text-sm">
+            Your {next.part} cannot take this tempering until {realmTitle(next.qiRealm)}.
+          </span>
+        ) : (
+          <>
+            <div className="cult-decision">
+              <button className={tempering ? 'danger cult-primary' : 'primary cult-primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(ROAD_BODY))}>
+                {tempering ? 'Stop tempering' : `Temper your ${next.part}`}
+              </button>
+              {!check.ok && !tempering && <span className="warning-text text-sm">{check.reason}</span>}
+              {!check.ok && !tempering && <ShortSupply />}
+            </div>
+            <Session />
+            <Bath />
+          </>
+        )
+      }
+      figure={<BodyFigure />}
+      baseTitle="What You Have"
+      base={<BodyHas />}
+    />
+  );
+}
+
+/** The supplies and the next trial, what the realms behind you gave, and an injury healing. */
+function BodyHas() {
+  const game = useGame();
+  const s = game.state;
+  const r = s.bodyRoad;
+  const stats = playerStats(s, game.mods());
+  const reached = BODY_REALMS.filter((d) => d.realm <= r.realm);
+  return (
+    <>
+      {nextRoadRealm(s)?.open && <Ledger />}
+      {reached.length === 0 && <span className="muted text-sm">No body realm reached yet.</span>}
       {reached.length > 0 && (
-        <div className="card">
-          <strong>What your body has</strong>
+        <div className="col stack-1">
           {/* The realm you stand in, said; the ones behind it folded (the UI review, 2026-12-09). */}
           <div className="text-sm">
             <span className="gold">{reached[reached.length - 1].name}:</span> {reached[reached.length - 1].effect}
@@ -229,25 +361,14 @@ function RoadPanel() {
           ) : null}
         </div>
       )}
-
       <Injury />
-
-      {!next ? (
-        <div className="gold">Your body has walked the whole road.</div>
-      ) : !next.open ? (
-        <div className="muted text-sm">
-          Next: <strong>{next.name}</strong>, from {realmTitle(next.qiRealm)}. It opens in a later update.
-        </div>
-      ) : (
-        <NextRealm />
-      )}
-    </section>
+    </>
   );
 }
 
 /**
- * Sessions funded, the reserve kept and the next trial, said together near the top (the Foundations
- * audit, 8 Dec 2026). The detail and every choice stay below: the reserve, the bath, the rare material.
+ * Sessions funded, the reserve kept and the next trial, said together (the Foundations audit,
+ * 8 Dec 2026). The detail and every choice stay on the Body Road tab.
  */
 function Ledger() {
   const s = useGame().state;
@@ -321,62 +442,6 @@ function Injury() {
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-function NextRealm() {
-  const game = useGame();
-  const s = game.state;
-  const r = s.bodyRoad;
-  const next = nextRoadRealm(s)!;
-  const tempering = s.physique.focus === ROAD_BODY && s.action?.type === 'temper';
-  const check = canTemper(game, ROAD_BODY);
-  const goal = roadStageTarget(s);
-  const atTrial = r.stage >= BODY_STAGES;
-  const qiShort = s.player.realm < next.qiRealm;
-
-  return (
-    <div className="col stack-2">
-      <h2 className="section-title">
-        Toward {next.name}{' '}
-        <span className="han" aria-hidden="true">
-          {next.han}
-        </span>{' '}
-        <span className="faint text-xs">from {realmTitle(next.qiRealm)}</span>
-      </h2>
-      <div className="muted text-sm">{next.effect}</div>
-      {qiShort && <div className="warning-text text-sm">Your {next.part} cannot take this tempering until {realmTitle(next.qiRealm)}.</div>}
-      {retraining(s) && <div className="muted text-xs">A past life reached this realm: its stages retrain on half the tempering.</div>}
-
-      <ol className="stage-pips" aria-label={`Stages of ${next.name}`}>
-        {BODY_STAGE_NAMES.map((name, i) => (
-          <li key={name} className={i < r.stage ? 'done' : i === r.stage ? 'current' : ''}>
-            {name}
-            <span className="faint text-xs">{i < r.stage ? ', done' : i === r.stage && !atTrial ? ', under way' : ''}</span>
-          </li>
-        ))}
-      </ol>
-
-      {!atTrial && !qiShort && (
-        <>
-          <Bar kind="violet" tall value={r.progress} max={goal} label={`${BODY_STAGE_NAMES[r.stage]}: ${r.progress.toFixed(1)} / ${goal}`} />
-          <Session />
-          <Bath />
-          <Materials />
-          <div className="row wrap">
-            <button className={tempering ? 'danger' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(ROAD_BODY))}>
-              {tempering ? 'Stop tempering' : `Temper your ${next.part}`}
-            </button>
-            {!check.ok && !tempering && <span className="warning-text text-sm">{check.reason}</span>}
-          </div>
-          <TemperFood />
-        </>
-      )}
-
-      <NextBath />
-      <Rare />
-      {atTrial && <TrialCard />}
     </div>
   );
 }
@@ -618,7 +683,7 @@ function TrialCard() {
   const suited = STANCES.find((x) => x.suits === next.trial!.kind)!;
   const stones = trialStones(next.realm);
   return (
-    <div className="card col stack-2" style={{ background: 'var(--bg-2)' }}>
+    <div id="body-trial" className="card col stack-2" style={{ background: 'var(--bg-2)' }}>
       <div className="spread wrap">
         <strong>
           Trial into {next.name}: {next.trial.name}

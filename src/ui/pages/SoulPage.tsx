@@ -85,6 +85,7 @@ import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, fmt, fmtBar, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { SoulFigure } from '../CultivatorFigure';
+import { RoadSeat } from '../RoadSeat';
 
 // The Soul Road (data/soul.ts, systems/soul.ts, docs/SOUL-ROAD-PLAN.md): the third cultivation,
 // from Core Formation. One page, as the Cultivation page shows its realms beside your qi.
@@ -92,33 +93,30 @@ import { SoulFigure } from '../CultivatorFigure';
 export function SoulPage() {
   const game = useGame();
   const s = game.state;
+  const open = soulOpen(s);
   return (
     <div>
       {/* Qi, Body and Soul, one press from each other, first on all three pages (ui/RoadSwitch.tsx). */}
       <RoadSwitch here="soul" />
-      <PageHeader
-        icon={<PageGlyph name="soul" size={32} />}
-        title="Soul Cultivation"
-        fallbackArt={seaArt(s.soul.rank)}
-        fallbackFocus={seaFocus(s.soul.rank)}
-        subtitle={`The third cultivation, beside qi and the body: ${SOUL_RANKS.length} soul realms. Sit Still for free, or Deep with Soul Essence. From Awakened Soul on, each realm ends in a trial of the self.`}
-      />      <RoadLine outlook={soulOutlook(game)} />
-      {!soulOpen(s) ? (
+      {open ? (
+        <SoulSeat />
+      ) : (
+        <PageHeader
+          icon={<PageGlyph name="soul" size={32} />}
+          title="Soul Cultivation"
+          fallbackArt={seaArt(s.soul.rank)}
+          fallbackFocus={seaFocus(s.soul.rank)}
+          subtitle={`The third cultivation, beside qi and the body: ${SOUL_RANKS.length} soul realms. Sit Still for free, or Deep with Soul Essence. From Awakened Soul on, each realm ends in a trial of the self.`}
+        />
+      )}
+      <RoadLine outlook={soulOutlook(game)} />
+      {!open ? (
         <section className="panel col">
           <h2 className="h3">Not yet</h2>
           <span className="muted">{soulSealedByBody(s) ? soulClosedReason(s) : `The soul is yours to sit with from ${realmTitle(SOUL_REALM)}.`}</span>
         </section>
       ) : (
         <div className="col stack-4">
-          {/* The practice beside its figure (the UI review, 2026-12-09): the soul's stage, its meter and
-              the press that nurtures it in the first view, not under a full-width painting. On a phone
-              the practice comes first and the figure after it. */}
-          <div className="figure-beside practice-first">
-            <section className="panel" aria-label="Your soul">
-              <SoulFigure />
-            </section>
-            <SoulPanel />
-          </div>
           {/* Mending matters once the soul stands at the ceiling its strength allows: then it is the way on. */}
           {mendDue(s) && <MendPanel />}
           <SeaPanel />
@@ -140,47 +138,87 @@ export function SoulPage() {
   );
 }
 
-function SoulPanel() {
+/** The road at the top of the page, laid out as the Cultivation page is (ui/RoadSeat.tsx). */
+function SoulSeat() {
   const s = useGame().state;
   const soul = s.soul;
   const talent = soulTalent(s);
   const need = stageForce(Math.max(1, soul.rank));
+  const complete = soul.rank >= SOUL_RANKS.length && atPeak(s) && soul.clarity >= CLARITY_MAX && s.action?.type !== 'nurtureSoul';
   const strength = SOUL_STRENGTHS.find((x) => x.id === talent.strength)?.name ?? 'Stable Nascent Soul';
   const strikeBonus = soulDamageBonusPct(soul.rank, soul.stage);
+  const next = SOUL_RANKS[soul.rank];
+  const trialDue = soul.rank >= AWAKENED_RANK && atPeak(s) && !!SOUL_TRIAL_TO[soul.rank + 1];
+  const toTrial = () => document.getElementById('soul-trial')?.scrollIntoView({ block: 'start' });
   return (
-    <section className="panel col" style={{ gap: 8 }}>
-      <div className="spread wrap">
-        <h2 className="h3">{soulStageName(s)}</h2>
-        <span className="faint text-sm">{strength}</span>
-      </div>
-      {soul.rank > 0 && <span className="muted text-sm">{SOUL_RANK_BY[soul.rank].trait}</span>}
-      {soul.rank > 0 && <Bar tall kind="violet" value={soul.force} max={need} label={`${fmtBar(soul.force)} / ${fmtBar(need)} soul force`} />}
-      <Bar value={soul.clarity} max={CLARITY_MAX} label={`Clarity ${Math.floor(soul.clarity)} / ${CLARITY_MAX}`} />
-      {/* Offered below the highest Clarity anything asks for, at any rank: a trial, a route or a lamp. */}
-      {soul.rank > 0 && soul.clarity < PERSONAL_CLARITY && <SteadySoul />}
-      {/* The press, then what it gives, then how you sit: the practice and its result stay together. */}
-      <NurtureButton />
-      <span className="faint text-xs">
-        {fmt(sittingRate(s), 2)} soul force a second as you sit now
-        <span className="detail-2"> · pace ×{talent.pace} from your soul&rsquo;s strength, which takes it as high as {soulRankName(talent.ceiling)}</span>
-      </span>
-      <SittingChoice />
-      {soul.rank > 0 && <SoulIncense />}
-      <SoulReserve />
-      <span className="faint text-xs detail-2">Each stage widens your spiritual sense, below; each realm from Awakened Soul on adds {IMPRINTS_PER_SOUL_RANK} Dao Imprints to what this life pays when it ends.</span>
-      {strikeBonus > 0 && (
-        <span className="text-sm">
-          Soul blows strike <span className="violet">+{strikeBonus}%</span> harder, by your soul&rsquo;s realm.
-          {soulGuardHeld(s) ? ' Soul Guard catches the first soul blow of every fight.' : ''}
-        </span>
-      )}
-      <ModifierList modifiers={soulModifiers(s)} />
-      <span className="muted text-sm">
-        {soulKeepsPct(s.soul.rank, s.soul.stage) > 0
-          ? `A steady soul: a failed breakthrough or a lost storm takes ${soulKeepsPct(s.soul.rank, s.soul.stage)}% less of your cultivation (${SOUL_KEEPS_PCT}% a soul realm, to ${SOUL_KEEPS_CAP}%).`
-          : `From Awakened Soul, a steady soul keeps hold of more: a failed breakthrough or a lost storm takes ${SOUL_KEEPS_PCT}% less of your cultivation for each soul realm, to ${SOUL_KEEPS_CAP}%.`}
-      </span>
-    </section>
+    <RoadSeat
+      art={seaArt(soul.rank)}
+      idle={s.action?.type !== 'nurtureSoul'}
+      artFocus={seaFocus(soul.rank) ? `60% ${seaFocus(soul.rank)}` : undefined}
+      title={soul.rank > 0 ? soulRankName(soul.rank) : 'Soul Cultivation'}
+      stage={soul.rank > 0 ? `${SOUL_STAGES[soul.stage]} Stage` : soulRankName(0)}
+      roadLabel="The stages of this soul realm"
+      steps={SOUL_STAGES.map((name, i) => ({ name, state: soul.rank < 1 ? 'ahead' : i < soul.stage ? 'done' : i === soul.stage ? 'here' : 'ahead' }))}
+      gate={{ name: next ? soulRankName(soul.rank + 1) : 'The last soul realm', open: trialDue }}
+      meter={
+        soul.rank > 0 && (
+          <div className={`cult-meter ${trialDue ? 'ready' : ''}`}>
+            <Bar tall kind="violet" value={soul.force} max={need} label={`${fmtBar(soul.force)} / ${fmtBar(need)} soul force`} />
+            {trialDue && (
+              <button className="gold-action" onClick={toTrial}>
+                Go to the trial
+              </button>
+            )}
+          </div>
+        )
+      }
+      now={
+        <>
+          {/* The press, then what it gives, then how you sit: the practice and its result stay together. */}
+          {complete ? (
+            <span className="jade text-sm">{nurtureBlocker(s)}</span>
+          ) : (
+            <>
+              <NurtureButton />
+              <span className="faint text-xs">
+                {fmt(sittingRate(s), 2)} soul force a second as you sit now
+                <span className="detail-2"> · pace ×{talent.pace} from your soul&rsquo;s strength, which takes it as high as {soulRankName(talent.ceiling)}</span>
+              </span>
+              <SittingChoice />
+              {soul.rank > 0 && <SoulIncense />}
+            </>
+          )}
+          <SoulReserve />
+        </>
+      }
+      figure={<SoulFigure />}
+      baseTitle="Your Soul"
+      base={
+        <>
+          <div className="spread wrap">
+            <span className="text-sm">{soulStageName(s)}</span>
+            <span className="faint text-sm">{strength}</span>
+          </div>
+          {soul.rank > 0 && <span className="muted text-sm">{SOUL_RANK_BY[soul.rank].trait}</span>}
+          <Bar value={soul.clarity} max={CLARITY_MAX} label={`Clarity ${Math.floor(soul.clarity)} / ${CLARITY_MAX}`} />
+          {/* Offered below the highest Clarity anything asks for, at any rank: a trial, a route or a lamp. */}
+          {soul.rank > 0 && soul.clarity < PERSONAL_CLARITY && <SteadySoul />}
+          <span className="faint text-xs detail-2">Each stage widens your spiritual sense, below; each realm from Awakened Soul on adds {IMPRINTS_PER_SOUL_RANK} Dao Imprints to what this life pays when it ends.</span>
+          {strikeBonus > 0 && (
+            <span className="text-sm">
+              Soul blows strike <span className="violet">+{strikeBonus}%</span> harder, by your soul&rsquo;s realm.
+              {soulGuardHeld(s) ? ' Soul Guard catches the first soul blow of every fight.' : ''}
+            </span>
+          )}
+          <ModifierList modifiers={soulModifiers(s)} />
+          <span className="muted text-sm">
+            {soulKeepsPct(s.soul.rank, s.soul.stage) > 0
+              ? `A steady soul: a failed breakthrough or a lost storm takes ${soulKeepsPct(s.soul.rank, s.soul.stage)}% less of your cultivation (${SOUL_KEEPS_PCT}% a soul realm, to ${SOUL_KEEPS_CAP}%).`
+              : `From Awakened Soul, a steady soul keeps hold of more: a failed breakthrough or a lost storm takes ${SOUL_KEEPS_PCT}% less of your cultivation for each soul realm, to ${SOUL_KEEPS_CAP}%.`}
+          </span>
+        </>
+      }
+    />
   );
 }
 
@@ -323,13 +361,13 @@ function NurtureButton() {
   const nurturing = s.action?.type === 'nurtureSoul';
   return (
     <>
-      <div className="row wrap">
+      <div className="cult-decision">
         {nurturing ? (
-          <button className="small" onClick={() => game.meditate()}>
+          <button className="danger cult-primary" onClick={() => game.meditate()}>
             Stop, and meditate
           </button>
         ) : (
-          <button className={blocked ? 'small' : 'small primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.nurtureSoul()}>
+          <button className="primary cult-primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.nurtureSoul()}>
             {s.soul.rank === 0 ? 'Sit with the soul' : 'Nurture the soul'}
           </button>
         )}
@@ -402,7 +440,7 @@ function TrialPanel() {
   const trial = SOUL_TRIAL_TO[shown ? shown.toRank : s.soul.rank + 1];
   if (!trial || (!full && !shown)) return null;
   return (
-    <section className="panel col" style={{ gap: 8 }}>
+    <section id="soul-trial" className="panel col" style={{ gap: 8 }}>
       <h2 className="h3">
         The trial of {soulRankName(trial.toRank)}: {trial.title}
       </h2>
