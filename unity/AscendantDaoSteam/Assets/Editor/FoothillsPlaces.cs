@@ -79,6 +79,7 @@ namespace AscendantDao.EditorTools
 
         /// <summary>A footpath from the nearest road (of those named, or any) to here, worn round yards and fields.</summary>
         static float pathGrade = 0.28f; // how steep a footpath may be; a caller that wants a gentler one sets it and puts it back
+        static List<Vector2> wayToday; // "way" in a plan: the very line of today's game, where new places drove the search round by a longer or steeper one
         static void PathTo(string id, string name, Vector2 to, float within, float width, params string[] from)
         {
             Vector2 at = Vector2.zero; float best = within;
@@ -90,12 +91,13 @@ namespace AscendantDao.EditorTools
                 if (System.Array.IndexOf(from, r.id) < 0 && (only || r.id.StartsWith("place") || late.Contains(r.id))) continue;
                 foreach (var p in r.pts) { if (InCity(p)) continue; float d = Vector2.Distance(p, to); if (d >= best) continue; d += WetLine(p, to) * 8f + (Walled(p, to) ? 2000f : 0f); if (d < best && !NearBridge(p, 7f) && !feet.Exists(f => InFoot(f, p, 5f))) { best = d; at = p; } }
             }
+            if (wayToday != null) at = wayToday[0];
             if (at == Vector2.zero) { report.Add("    no road within " + within + " m of " + name); return; }
             Shun();
             foreach (var p in new[] { at, to }) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) shun[Cell(p.x + dx, p.y + dz)] = false;
-            var t = new Road { id = "place" + id, name = "the path to " + name, kind = "trail", width = width, grade = pathGrade, pts = Route(at, to, pathGrade, false) };
+            var t = new Road { id = "place" + id, name = "the path to " + name, kind = "trail", width = width, grade = pathGrade, pts = wayToday ?? Route(at, to, pathGrade, false) };
             shun = null;
-            t.pts = Resample(Chaikin(t.pts, 3), 2f);
+            t.pts = Resample(wayToday ?? Chaikin(t.pts, 3), 2f);
             while (t.pts.Count > 2 && WaterHere(t.pts[t.pts.Count - 1].x, t.pts[t.pts.Count - 1].y)) t.pts.RemoveAt(t.pts.Count - 1);
             if (t.pts.Count < 3) return;
             t.prof = Profile(t); int over = Bridges(t);

@@ -57,7 +57,7 @@ namespace AscendantDao.EditorTools
                 bool turned = j["wheelIn"] != null && IntoCanal(pl);
                 if (j["clear"] != null) Open(pl.c, big * 0.5f + Num(j, "clear", 6), 0.2f);
                 float out_ = d * 0.5f + 2.5f; if (on == "shore" && !turned) out_ = -out_; // one comes to the waterside from the land, where a turned mill has its door
-                if (j["path"] != null) { float was = pathGrade; pathGrade = Num(j, "grade", was); PathTo(id, name, pl.c + pl.front * out_, Num(j, "path", 400), Num(j, "wide", 1.8f)); pathGrade = was; } // "grade": a gentler footpath where the plan asks
+                if (j["path"] != null) { float was = pathGrade; pathGrade = Num(j, "grade", was); if (j["way"] != null) { wayToday = new List<Vector2>(); foreach (var q in j["way"].Items) wayToday.Add(U(EN(q))); } PathTo(id, name, pl.c + pl.front * out_, Num(j, "path", 400), Num(j, "wide", 1.8f)); pathGrade = was; wayToday = null; } // "grade": a gentler footpath where the plan asks
             }
             LanesNow();
         }
