@@ -1,8 +1,10 @@
 // What the whole world gives, played to its limits with what is really written: a day's jobs, everything that can be tried again and
 // again over many days and in a next life, a purse and a ring that are empty, and whether any round of buying, ordering, making and
 // selling makes stones out of nothing. One file of the engine by itself is tested beside it (engine/systems/world/).
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CROPS } from '../../data/farming';
+import { MONSTERS, REGIONS } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { marketStock, SETTLEMENTS } from '../../data/settlements';
 import { isDeed, KARMA_GAIN_EVER, PIECE_BY_ID, PIECES } from '../../data/steamCrafts';
@@ -44,6 +46,19 @@ describe('a day’s jobs', () => {
   it.each(LANDS)('of %s, all of them together, pay less than a short hunt there', (land) => {
     const day = tasks.filter((t) => t.land === land && t.pay && t.again).reduce((n, t) => n + ('stones' in t.pay! ? t.pay.stones : (ITEMS[t.pay!.itemId]?.sellPrice ?? 0)), 0);
     expect(day / landKillWorth(land)).toBeLessThan(25);
+  });
+  // The fights a minute of the balance report are those of somebody just strong enough for the land. Whoever is stronger hunts faster, and
+  // the jobs pay them the same: so what holds for the newcomer holds for everybody after.
+  it.each(LANDS)('of %s, all of them, pay less than four minutes of an hour’s hunting by a newcomer there', (land) => {
+    const rates: number[] = [];
+    for (const m of readFileSync('docs/BALANCE_REPORT.md', 'utf8').matchAll(/^\| ([^|]+) \| ([^|]+) \| [^|]+ \| ([\d.]+) \|/gm)) {
+      const who = Object.values(MONSTERS).find((x) => x.name === m[2]);
+      if (who && !who.boss && REGIONS.find((x) => x.name === m[1])?.id === land) rates.push(+m[3]);
+    }
+    expect(rates.length, 'the report knows its hunts').toBeGreaterThan(0);
+    const hour = 60 * landKillWorth(land) * (rates.reduce((a, b) => a + b, 0) / rates.length);
+    const day = tasks.filter((t) => t.land === land && t.pay && t.again).reduce((n, t) => n + ('stones' in t.pay! ? t.pay.stones : (ITEMS[t.pay!.itemId]?.sellPrice ?? 0)), 0);
+    expect(day / hour).toBeLessThan(4 / 60);
   });
   it('and a delivery pays for its goods, half as much again and three kills, and no more', () => {
     for (const d of defs.supplies) for (const land of d.place ? [landIn(d.place)] : LANDS) for (const w of d.wants) {
