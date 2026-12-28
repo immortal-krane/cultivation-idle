@@ -20,6 +20,7 @@ import country
 import eatery
 import granary
 import halls
+import homes
 import insides
 import kit
 import kits
@@ -185,6 +186,8 @@ def home(spec, sockets, r, plaster):
     """A hall with the family's table and altar; behind it a kitchen on the door's side and a bedroom on the other.
     Where there is an upstairs the bedrooms are there, and the room behind the hall is for the household's work."""
     w, d, who = spec['w'], spec['d'], spec['household']
+    if who in homes.PLANS:
+        return homes.PLANS[who](spec, sockets, r, plaster)
     X, y0, y1 = w / 2 - IN, -d / 2 + IN, d / 2 - IN
     z = sockets['storeys'][0]
     top = z + kits.STOREY
@@ -515,8 +518,8 @@ def inside(spec, lod=0):
 #   the closed building it opens, its size, storeys, wealth and roof as build.py has them; the stair's side and how
 #   far from the front it starts; and the rooms: one building takes one of them and keeps it
 OPEN = [
-    ('resCommonI', 'res', 6.5, 8.2, 1, 1, 'hip', {}, [{'household': 'weaver'}, {'household': 'scholar'}]),
-    ('resCommonF', 'res', 8.4, 9.0, 1, 1, 'hip', {}, [{'household': 'weaver'}]),
+    ('resCommonI', 'res', 6.5, 8.2, 1, 1, 'hip', {}, [{'household': 'weaver'}, {'household': 'scholar'}, {'household': 'elders'}, {'household': 'kin'}]),
+    ('resCommonF', 'res', 8.4, 9.0, 1, 1, 'hip', {}, [{'household': 'weaver'}, {'household': 'elders'}, {'household': 'kin'}]),
     ('resCommonG', 'res', 8.2, 9.0, 2, 1, 'gable', {'stair': 1, 'stairFrom': 0.95}, [{'household': 'scholar'}, {'household': 'weaver'}]),
     ('resCommonE', 'res', 4.4, 4.3, 1, 1, 'gable', {}, [{'household': 'family'}]),
     ('resPoorC', 'res', 6.0, 4.6, 1, 0, None, {}, [{'household': 'family'}]),

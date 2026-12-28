@@ -46,6 +46,12 @@ Answer:
 **12. Should Willowmere's five villages get houses in a water-town style of their own?** Today they have the same white houses as other lands. The expansion had built them that way, but it laid the five villages out anew, and nobody had asked you; it is switched off now, and today's villages stay. The town itself would not change. It can be put back village by village. (Advice: yes, after you have seen pictures of one village before and after.)
 Answer: try one village first (typed by the owner, 25 December: "Yes, try one"). The other four wait for the pictures. It is Reed Landing. Seen in pictures, 26 December: "Yes, keep them" and, for the other four, "Only Reed Landing". Settled. Corrected the same day: the style changes only which house stands on a plot; the villages were laid out anew by the expansion's new lanes, which is mended.
 
+**13. Which of these new rooms may be built?** Your brief asks for each. Every one is a new place to enter, and none has a line of story in it.
+- A hall inside the hollow tree of Nine-Sting Grandmother, wide enough for a village (advice: yes, it is the one you described). Answer:
+- A side room with practice posts in the war tunnels (advice: yes, small). Answer:
+- Cells under a guard house in one town, which is the prison too (advice: yes, one town only). Answer:
+- An old array floor with its lamps, beside a cavern that exists (advice: later). Answer:
+
 ## Part 2. Decided by our advice
 
 You said on 25 December: "for the questions you can just use your recommendation". Change any of them here or in chat.

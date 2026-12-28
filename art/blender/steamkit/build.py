@@ -76,6 +76,8 @@ SETS['delves'] = ()  # four rooms under what stands, and their ways in (delves.p
 SETS['crests'] = ()  # what makes five places known from far off, and a fort (crests.py)
 SETS['cove'] = ()  # the pirates' village inside a rock (cove.py)
 SETS['goods'] = ()  # what is sold and shown, and fire to stand by, for any land (goods.py)
+SETS['lived'] = ()  # moss, lost tiles, ridge beasts, cloth fronts and a trade's things for houses that stand (lived.py)
+SETS['mines'] = ()  # the mine five lands share, each in its own floor, posts, walls and lamps (mines.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -240,6 +242,7 @@ def _tinted(base, hexcol, size, axis=None):
 CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
         'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
         'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
+        'caveWood': 'Rock_6a5038', 'caveWoodFloor': 'Floor_4c3b29',
         'caveIce': 'Rock_8fa3b0', 'caveIceFloor': 'Floor_a4b4bd',
         'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
 
@@ -309,6 +312,14 @@ if not SET and '--relay' not in sys.argv and os.path.exists(os.path.join(OUT, 'k
         moved = [n for n, m in here.items() if list(slots[m]) != last[n]]
         slots = {here[n]: tuple(v) for n, v in last.items() if n in here}
         print('SHEET kept as it was;', len(moved), 'colours would have moved,', len(last) - len(slots), 'no longer used')
+# A set's sheet too, when it is asked to stay (--keep-sheet): one model of a set is mended, and the others go on wearing the sheet they have.
+if SET and '--keep-sheet' in sys.argv:
+    with open(os.path.join(ROOT, 'art', 'models', 'steam', 'kit', 'sets', SET + '.json')) as f:
+        last = json.load(f)
+    if {m.name for m in slots} != set(last['materials']) or last['size'] != atlas.SIZE:
+        raise RuntimeError('the sheet cannot stay: the set has other colours now')
+    slots = {m: tuple(last['materials'][m.name]) for m in slots}
+    print('SHEET kept as it was')
 # A guest's colour that is not on the sheet takes the square of the same colour under another name.
 stand_in = {}
 for m in {m for _, spec, objs, _, _ in built if spec['name'] in GUESTS for o in objs.values() for m in o.data.materials} - set(slots):

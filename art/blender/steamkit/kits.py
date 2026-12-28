@@ -751,6 +751,10 @@ def _wall_side(m, S, look, h, spans, deck, lod):
         if lod < 2:  # the arch's jamb and the stone its ring springs from
             a, b = sorted((s * (span + 0.02), s * jamb))
             m.box((a, -h - 0.18, 0.45), (b, -h, spring - 0.2), S.base, skip=('bottom',))
+            for k in range(3 if lod == 0 else 0):  # the ring's pale stones go on down the jamb between its dark ones, to the ground
+                z = 0.45 + (spring - 0.65) * (k + 0.5) / 3
+                x0, x1 = sorted((s * (span + 0.02), s * (span + 0.5)))
+                m.box((x0, -h - 0.2, z), (x1, -h - 0.1, z + (spring - 0.65) / 6), S.dressed)
             m.box((min(a, b) - (0.07 if s > 0 else 0.05), -h - 0.23, spring - 0.2), (max(a, b) + (0.05 if s > 0 else 0.07), -h, spring), S.dressed)
     # the bands under the parapet, and the brackets between them
     for z0, z1, o, mat in ((deck - 1.2, deck - 1.02, 0.1, S.dressed), (deck - 0.85, deck - 0.68, 0.2, S.dressed), (deck - 0.42, deck - 0.25, 0.26, S.dressed)):

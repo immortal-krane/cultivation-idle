@@ -157,7 +157,7 @@ def rooms(h, r):
     bed(r, r.at(10.0, y - 0.62, Z, -90), w=1.05, cloth='kitCloth5d6b55', way=[*door(3), (6.3, 11.4), (8.4, 11.4)])
     rack(r, r.at(5.2, 10.8, Z, 90), 1.6, 'mixed', h=1.8)
     chest(r, r.at(10.75, 9.9, Z, -90), w=0.85)
-    lamp(r, 7.0, 10.6, TOP, drop=0.3, reach=6.0)
+    lamp(r, 7.0, 11.7, TOP, drop=0.3, reach=6.0)  # off to the side: it hung before the keeper's face
 
     # .. the master of a caravan: a bed to himself and somewhere to write
     master = [door(0)[0], (B_DOOR[0] + 0.3, BACK + 0.6), (-12.4, BACK + 1.55)]

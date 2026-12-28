@@ -1,0 +1,74 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
+index d5680c4..cb6dc90 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
+@@ -285,6 +285,17 @@ namespace AscendantDao.EditorTools
+                 var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false); if (d.scale != 1f) go.transform.localScale *= d.scale;
+                 Cavern(go.transform, d); // a mouth or a hatch: FoothillsPlaces.cs
+                 if (d.v.name.StartsWith("node_")) { foreach (var c in go.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false; go.AddComponent<AscendantDao.Game.GatherNode>(); }
++                if (d.v.name == "rootDoor")
++                {
++                    // Thin roots hang over it until the hollow has been found; then they are gone for good (SecretFind.cs), and the way in is open (Underground.cs).
++                    var hang = PropVariant("rootDoorShut"); var under = go.GetComponent<AscendantDao.Game.Underground>();
++                    if (hang == null || under == null) report.Add("    the hollow root has no " + (hang == null ? "rootDoorShut" : "cavern") + ": it stands open or leads nowhere");
++                    else
++                    {
++                        var shut = KitStreet.Place(go.transform, hang, kitMat, d.at, d.yaw, false); foreach (var c in shut.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false;
++                        var find = go.AddComponent<AscendantDao.Game.SecretFind>(); find.id = "jungleHollow"; find.whole = shut; under.closed = shut;
++                    }
++                }
+                 if (d.v.name.StartsWith("find_"))
+                 {
+                     // As it lay, and the same once searched: the second is shown when the engine says so (SecretFind.cs).
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+index f19152e..de823a8 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -180,20 +180,23 @@ namespace AscendantDao.EditorTools
+             // The rooms of sets hollows.py and delves.py: read off the models, to be measured in Unity. A plan has their mouths as places or posts, or as things, which DressTile sets down.
+             { "fallMouth", new KeyValuePair<string, Vector2>("cavernFall", new Vector2(-2.4f, 0.6f)) }, { "millTrap", new KeyValuePair<string, Vector2>("cavernMillCellar", new Vector2(0f, 1.1f)) },
+             { "mouthFurnace", new KeyValuePair<string, Vector2>("cavernColdFurnace", new Vector2(-2.4f, 0.6f)) }, { "hatchCustoms", new KeyValuePair<string, Vector2>("cavernCustoms", new Vector2(0f, 1.1f)) },
+-            { "hullDoor", new KeyValuePair<string, Vector2>("cavernWreckHold", new Vector2(0.1f, 1.6f)) }, { "mouthJaw", new KeyValuePair<string, Vector2>("cavernJaw", new Vector2(-2.4f, 0.6f)) }
++            { "hullDoor", new KeyValuePair<string, Vector2>("cavernWreckHold", new Vector2(0.1f, 1.6f)) }, { "mouthJaw", new KeyValuePair<string, Vector2>("cavernJaw", new Vector2(-2.4f, 0.6f)) },
++            { "rootDoor", new KeyValuePair<string, Vector2>("cavernMother", new Vector2(-0.35f, 1.5f)) } // set mines.py: a hollow root, shut until its find has been met (FoothillsDress.cs)
+         };
+ 
+         /// <summary>What the game calls each of those rooms.</summary>
+         static readonly Dictionary<string, string> RoomTitles = new Dictionary<string, string>
+         {
+             { "fallMouth", "the cave behind the fall" }, { "millTrap", "the mill cellar" }, { "mouthFurnace", "the cold furnace" },
+-            { "hatchCustoms", "the passage under the customs house" }, { "hullDoor", "the wreck's hold" }, { "mouthJaw", "the cave under the Great Jaw" }
++            { "hatchCustoms", "the passage under the customs house" }, { "hullDoor", "the wreck's hold" }, { "mouthJaw", "the cave under the Great Jaw" },
++            { "rootDoor", "the hollow under the Mother Tree" }
+         };
+ 
+         /// <summary>What takes one in, in the mouth's own frame: as wide as a cave, a door in a hull or a hatch.</summary>
+         static Bounds Dark(string mouth, float at)
+         {
+             if (mouth == "millTrap" || mouth == "hatchCustoms") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1f, 1.8f, 1f));
++            if (mouth == "rootDoor") return new Bounds(new Vector3(0, 1.2f, at), new Vector3(1.4f, 2.4f, 1.3f));
+             return new Bounds(new Vector3(0, 1.5f, at), new Vector3(mouth == "hullDoor" ? 1.9f : 3.4f, 3f, 1.3f));
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index e29f5e0..b3249f0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -37,6 +37,8 @@ namespace AscendantDao.Game
+         public string when = "";
+         /// <summary>Another way into what has one already: nobody is sent to it.</summary>
+         public bool second;
++        /// <summary>What hangs over the way in until it has been found (SecretFind.cs takes it away); or nothing.</summary>
++        public GameObject closed;
+ 
+         const float Reach = 45f, Fade = 0.35f, Sight = 90f;
+         ResourceRequest coming;
+@@ -106,7 +108,7 @@ namespace AscendantDao.Game
+             float far = Vector3.Distance(you, transform.position);
+             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
+             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
+-            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned() && (when.Length == 0 || School.Shows(place, when) > 0)) StartCoroutine(Go(true));
++            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned() && (closed == null || !closed.activeSelf) && (when.Length == 0 || School.Shows(place, when) > 0)) StartCoroutine(Go(true));
+         }
+ 
+         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }

@@ -1,0 +1,70 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+index fb3c30f..9c0263d 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+@@ -180,10 +180,64 @@ namespace AscendantDao.EditorTools
+             if (ons.Count - fires + none.Count > 0) ToldStands("set down by the plan, on buildings that stand", ons.Count - fires, none); return ons;
+         }
+ 
++        // ------------------------------------------------------------------ lived in: moss and broken tiles, ridge beasts, awnings, and a trade's things by its door (set lived.py)
++
++        static List<OnThing> livedIn;
++
++        /// <summary>
++        /// Only in a land whose plan's "layout" says "lived": true. No house changes: each gets a second model over it, made for that very house. The most worn of HouseLook.Wear get moss and slid tiles,
++        /// never two within 14 m; halls of the government and every other rich house their ridge beasts; every other plain shop an awning; and a house dealt a craft the things of that craft beside its door, where the street leaves room.
++        /// </summary>
++        static void Lived()
++        {
++            var all = OnThings(); if (livedIn == all) return; livedIn = all;
++            var lay = land.plan["layout"]; if (lay == null || lay["lived"] == null || !lay["lived"].Bool) return;
++            int worn = 0, crests = 0, cloths = 0, doors = 0, tight = 0; var old = new List<Vector2>(); var none = new HashSet<string>();
++            foreach (var k in kitPicks)
++            {
++                if (k.v == null || k.model != null) continue; string m = k.v.name.EndsWith("Open") ? k.v.name.Substring(0, k.v.name.Length - 4) : k.v.name, cap = char.ToUpperInvariant(m[0]) + m.Substring(1);
++                float share = HouseLook.Share(-k.f.c.x, -k.f.c.y, 41u);
++                var crest = AnyVariant("crest" + cap); if (crest != null && (k.v.kit != "res" && k.v.kit != "shop" || share < 0.5f)) { all.Add(new OnThing { v = crest, of = k }); crests++; }
++                var cloth = AnyVariant("cloth" + cap); if (cloth != null && share < 0.5f) { all.Add(new OnThing { v = cloth, of = k }); cloths++; }
++                var moss = AnyVariant("worn" + cap); if (moss != null && HouseLook.Wear(k.v.wealth, -k.f.c.x, -k.f.c.y) == 2 && !old.Exists(o => (o - k.f.c).sqrMagnitude < 196f)) { all.Add(new OnThing { v = moss, of = k }); old.Add(k.f.c); worn++; }
++                if (k.v.kit != "res") continue; string deal = DealOf(k), thing = TradeDoor(deal.Split(' ')[0]); if (thing == null) continue;
++                var t = AnyVariant(thing); if (t == null) { none.Add(thing); continue; }
++                bool stood = false; float first = k.v.doorX > 0f ? -1f : 1f; // the wider side of the door first
++                for (int i = 0; i < 2 && !stood; i++)
++                {
++                    float a = k.v.doorX + (i == 0 ? first : -first) * (0.75f + t.w * 0.5f); if (Mathf.Abs(a) + t.w * 0.5f > k.v.w * 0.5f + 0.1f) continue;
++                    var off = new Vector3(-a, 0f, k.v.d * 0.5f + t.d * 0.5f + 0.35f); bool free = true;
++                    foreach (float s in new[] { -0.5f, 0f, 0.5f })
++                    {
++                        var q = k.at + Quaternion.Euler(0, k.yaw, 0) * Vector3.Scale(off + new Vector3(s * t.w, 0f, t.d * 0.5f), new Vector3(k.mirror ? -k.sx : k.sx, 1f, k.sz)); var g = new Vector2(q.x, q.z);
++                        if (roadAt[Cell(g.x, g.y)] > 0.05f || !float.IsNaN(waterAt[Cell(g.x, g.y)]) || Blocked(g, 0.1f, k.f) || Mathf.Abs(Gr(g, 0f).y - k.at.y) > 0.3f) { free = false; break; }
++                    }
++                    if (!free) continue; all.Add(new OnThing { v = t, of = k, off = off }); doors++; stood = true;
++                }
++                if (!stood) tight++;
++            }
++            report.Add("  lived in: " + worn + " houses with moss and slid tiles, " + crests + " ridges with beasts, " + cloths + " shops with an awning, " + doors + " crafts with their things by the door (" + tight + " more had no room)" + (none.Count > 0 ? "; NOT IN THE KIT: " + string.Join(", ", new List<string>(none).ToArray()) : ""));
++        }
++
++        /// <summary>What stands by the door of a craft (HouseTrades.cs has the words). A healer's and a fisher's for a shop are set by the plan, a "stands" with "on" and "off": a shop's front is its counter.</summary>
++        static string TradeDoor(string word)
++        {
++            switch (word)
++            {
++                case "forge": case "armourShop": return "doorSmith";
++                case "joiner": case "carpenter": return "doorJoiner";
++                case "potteryWorkshop": return "doorPotter";
++                case "dyer": return "doorDyer";
++                case "netShop": return "doorFisher";
++                case "workshop": return "doorWeaver";
++                default: return null;
++            }
++        }
++
+         /// <summary>Drawn with the building's tile, stretched and mirrored as it is (KitTile).</summary>
+         static void OnTile(int a, int b)
+         {
+-            GameObject root = null;
++            GameObject root = null; Lived();
+             foreach (var o in OnThings())
+             {
+                 var p = o.of; if (!InTile(p.f.c, a, b)) continue; if (root == null) { root = new GameObject("On the buildings"); root.isStatic = true; }

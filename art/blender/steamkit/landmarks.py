@@ -488,7 +488,7 @@ def city_gate(spec, lod=0):
             for face in (-1, 1):
                 _odd_stones(m, S, rnd, x0, x1, 2.8, dk - 0.8, lambda z, f=face: f * (hd + 0.35 - 0.33 * (z - 2.5) / (dk - 3)), 8, face=face)
             for y, face in ((-hd - 0.05, 0), (hd + 0.05, 180)):
-                _cloth(m, cx, y - (0.12 if face == 0 else -0.12), 8.3, 1.5, 4.6, face)
+                _cloth(m, cx, y - (0.12 if face == 0 else -0.12), 8.3, 1.5, 4.6, face, spec.get('cloth', '#8f3a2e'))
     m.box((-side, -cd, slab), (side, cd, dk - 0.5), S.face)
     if lod < 2:
         m.box((-side, -cd - 0.2, dk - 0.5), (side, cd + 0.2, dk - 0.2), S.dressed)

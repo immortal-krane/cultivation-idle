@@ -478,3 +478,81 @@ To read, four things: the jars, the skins, the worn path, the lid.
 - Sand in the doorway has no body. Before noon one can walk through it to the wall, as today, and nothing happens there.
 
 **Order:** your reading, then the script and the paper check, then Blender, pictures, and the two lands' rebuilds.
+
+## Old and used houses, caves by land, and small faults, 27 December (the tenth part; code only, nothing baked)
+
+Answers most of three groups of `ledger/NOBODY-HAS.md`. Checked with stand-ins: `kit-d2/tenth/try.sh`. Nothing has been through Blender or Unity.
+Every C# patch compiles outside Unity with 0 errors and fits its tree; none has run.
+
+### What to build, in this order
+
+| Build | Sheet | Lands that must follow |
+| --- | --- | --- |
+| `--set lived` (new, 34 models) | its own, new | none by itself; a land takes it when it is built again |
+| `--set mines` (new, 6 caverns, 2 pieces) | its own, new | the caverns load by name, so rooms and a pack are enough. `rootDoor` needs the jungle built |
+| `--set fallen --keep-sheet` (the great tent mended) | stays | none; its room again and a pack |
+| `--set redland` (two sorts of banner, the caravanserai's lamp) | **laid out anew**: one red is gone from it | **Red Dust, with the kit's new files,** on all its `redland` pieces |
+| The full build that waits since `31f2066a` | the shared sheet stays, no new colour | none by itself |
+
+The full build now also carries: gate arches with stones down to the ground, more light in the shared mine, stones at the foot of three cave mouths and four new rooms.
+`--keep-sheet` is the expansion's own switch, taken over word for word.
+
+### The pieces
+
+| Piece | Set | Land | Row |
+| --- | --- | --- | --- |
+| `worn<House>`: moss, slid and missing tiles, a mended place, damp foot, bare plaster, a boarded window. For `resPoorA` to `C` and eight `resCommon…` | lived | every land where these houses stand, one in three at most | L1430, L1442, F017 |
+| `crest<House>`: ridge beasts and a painted beam. For three rich houses, two rich shops, `govGreatHall`, `govOuterHall` | lived | the towns that have them | L1431, L1433 |
+| `cloth<Shop>`: an awning for six plain shops | lived | as above | L1441 |
+| `doorSmith`, `doorDyer`, `doorFisher`, `doorHealer`, `doorJoiner`, `doorPotter`, `doorWeaver` | lived | towns with such crafts; the fisher's at the Coast, the Isles and Willowmere | L1445, L1448 |
+| `boulderMossA` to `C` | lived | Southern Wilds, Venom Jungle | L2813 |
+| `cavern_emberWastes`, `cavern_mirageSands`, `cavern_frostpeak`, `cavern_cloudpiercer`, `cavern_leviathanCoast`: the shared mine's own plan with that land's posts, floor and walls, six more lamps | mines | the five in their names | L2979, L3018, L1412, L5576 |
+| `rootDoor`, `rootDoorShut`, `cavernMother`: a hollow root and a round chamber under the Mother Tree, with a place to meditate | mines | Venom Jungle | L2406 |
+| `resCommonIRoom2`, `Room3`, `resCommonFRoom1`, `Room2` (`homes.py`): an old couple's home, and a large family's with the stove in the hall | shared | every land | L1307 |
+
+Each `worn`, `crest` and `cloth` model stands over one kind of house, at its very spot. No house, door or kept place changes.
+The four new rooms do change **which** arrangement a house of these two kinds has: the choice is by the number of rooms. Nobody's door moves.
+
+### Patches in `prep/faults`
+
+| Patch | Fits | What it does |
+| --- | --- | --- |
+| `lived-houses` | steam-lore | Dresses the houses of a land whose plan's `layout` says `"lived": true`. Moss goes on the houses the expansion already calls most worn; things by the door follow the craft a house was dealt |
+| `land-mines-sights` | both | The three things to look at in the shared mine stay in the five lands' mines. **Without it `CavernTour` fails for them** |
+| `mother-hidden-room` | steam-lore | The hollow root is grown over until the find `jungleHollow` has been met, then open for good |
+| `room-life` (main), `room-life.steam-lore` | one each | Plaster in the land's own shade in seven lands, bowls on the table at meals, a thrown-back quilt from 6 to 8, and softer chips in the plaster |
+
+Healer's and fisher's things at a shop are set by hand in a plan: `{"what": "doorHealer", "at": [x, y], "on": "shopCommonB", "off": [a, b]}`.
+In the jungle's plan (`d2/venomJungle-plan.patch`) the root stands at `[0, 5.3]` before the tree. The other plans get only the word `"lived": true` in `layout`, with their next build.
+
+### The small faults
+
+| Row | Found |
+| --- | --- |
+| L5386 | The gate's and the crossing tower's banners are teal now |
+| L5387 | The caravanserai's lamp hangs 1.6 m to the keeper's side. In the shared mine no lamp is within 2 m of a miner any more |
+| L5595 | The side tents' hems no longer hang into the great tent |
+| L5441 | Not shine: the plaster is dull (0.1). The chips' rims are up to 88 degrees steep and catch only the blue sky. Their depth is now a third |
+| L3062 | The bed is mended on steam-lore already (`rooms.py`, `closer`); the tiger is `tiger-keeps-clear` |
+| L5615 | Already in Frostpeak's plan: the stand `bell` moves to 4171 E, 2931 N as written there |
+| L5616 | **No dry hollow.** The picture's eye is at -0.1 m, under the sea's surface at 0.05, and water is not drawn from below. From above there is water. Move the stand onto the walkway, as in `fens-wide-noon` |
+| L5442 | The pale squares look like the bridge's piers under water, read as shallow. The green hump is ground beside the bridge's end. Both are guesses from one picture; no mend is written |
+
+### What to compare after the build
+
+1. **All old models:** `kit-d2/tenth/same.sh` lists every model of the full build that changed. It has **not been run to the end**. Expected: the gates, `cavernMine`, `cavernDen`, `cavernSpring`, `cavernHermit`, and the rooms above.
+2. Each dressed house from the street: moss lies on its own roof, nothing before a door or window, no awning through a neighbour.
+3. The report's line "lived in:", and people's walks past the things by the doors: walks are planned without them.
+4. Each of the five mines: `-savecheck under`, all 149 lumps of ore, the three things to look at, light in the far tunnels. Frame time: they are 51 to 58 thousand triangles.
+5. The root: shut before the find, open after it and after loading. Walk in and out. The camera must not stick in the way down (1.35 m to each side).
+6. The seven lands' rooms: the new shade beside the timber. If one looks painted, take that land out of the table in `RoomLife.cs`.
+7. A meal and a morning in one house: bowls on the table, not in the air. The quilt is a loose heap over the made bed.
+
+### Not done
+
+- **New rooms wait for the owner:** L2421, L3003, L3004, L3006, L3056 (`ledger/QUESTIONS.md`).
+- **L3011, L2977:** a loop needs a new mine plan, which the owner holds.
+- **L2947:** a second mouth needs two entrances in `Underground.cs`. No line written.
+- **L2376:** the Fens' dead trees and ordinary trees keep plain bark.
+- **The Battlefield's war tunnels** are still dark at the far end. Lamps there belong to the set `caves`.
+- **L5571:** every mine mouth shows grey rock with teal ore, whatever the land.
