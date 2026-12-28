@@ -15,3 +15,11 @@ Every view was played plain and with `-nopaint all`. A sub-agent took the first 
 | lawns | Do not reach Azure and Willowmere; mended (`g1-lawns`) | judge again |
 
 None of this is worth holding G1 up for.
+
+## The four mends, for the next pack
+
+Ready as patches from prep-code (`0bc75b16`): `g1-reef-water`, `g1-shore-edge`, `g1-ruts-grass`, `g1-drifts-seen`; with the six of `FAULTS.md` that makes ten. Not compiled in Unity and not run in the game. When they are packed:
+
+- look at the harbour (`coralno-pearl`, which must not change), `foam-pearl`, `mud-fens`, `ruts-pearl`, `ruts-willow-rain`, and the drifts (`drifts-open` is a guessed place). If the drifts still cannot be seen, take `drifts` out of `Names`;
+- cost: `-paintcost coral` at `coral-above`, `-paintcost ruts` at `ruts-willow`. `cost.sh scenes` takes the same two on G1, to compare with;
+- known and left: the lighthouse's foot shows as tall see-through blocks over the reef; grass may grow between tracks on Leviathan's dark sand.

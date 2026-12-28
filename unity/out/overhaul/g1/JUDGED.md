@@ -17,3 +17,11 @@
 - Causes in `FAULTS.md`, paint in `PAINT.md`. The runs were played beside Blender and the expansion's Unity, so no time in them counts.
 
 **Next:** `cost.sh` in a quiet window (18 places, about 30 minutes), then `cost.sh`'s scenes part.
+
+## Third round (07:31 to 08:51), after the second PC's list for F3
+
+- **Tales of a slain terror, all 16 lands:** 110 PASS, 2 FAIL, 0 exceptions, the same as on F1. The 38 story fails of the second PC are the lines that wait for a dead terror.
+- **Divers' huts:** 27 PASS, 0 FAIL, nine doors (F2: 3 FAIL).
+- **Last lands:** the whole run is no use after its part `below`: that check presses Enter on the map too early, stays down the mine, and all later parts are tried from there (four bush fails, 46 minutes, stopped by me). The later parts by themselves, `play4.sh`: 53 PASS, 1 FAIL, the golden carp of Willowmere over grass, old and known from F3. Not played by themselves: `dusk`.
+- **Two pictures of the Isles** (notch in the reef islet's rim, straight shade): the same on F1. `look/isles.jpg`.
+- **Frame times: not taken.** The window at 09:15 passed while this session hung.

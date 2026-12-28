@@ -1,0 +1,33 @@
+== last-a 08:38:44
+exit 0 at 08:40:48
+[quiet 08:38:45] plays F:/AscendantDao-packs/World-g1/AscendantDao.exe
+exceptions in the log: 0
+TIME fish by thousandIsles: middle frame 3.97 ms with, 3.18 ms without, 3.43 ms with again
+TIME fish by leviathanCoast: middle frame 2.44 ms with, 2.54 ms without, 2.45 ms with again
+PASS heels: tried, it is refused and told why
+[quiet 08:40:47] our game ran 123 s, was in front at 341 looks, least memory free 9.6 GB
+pass 18
+== last-b 08:40:49
+exit 0 at 08:44:22
+[quiet 08:40:51] plays F:/AscendantDao-packs/World-g1/AscendantDao.exe
+exceptions in the log: 0
+TIME the rain itself: middle frame 6.39 ms with, 6.38 ms without, 6.85 ms with again
+TIME what makes violent:rain violent: middle frame 6.47 ms with, 6.28 ms without, 6.28 ms with again
+TIME what makes violent:dust violent: middle frame 6.27 ms with, 6.26 ms without, 6.32 ms with again
+[quiet 08:44:22] our game ran 211 s, was in front at 0 looks, least memory free 9.0 GB
+pass 19
+== last-c 08:44:23
+exit 0 at 08:51:33
+[quiet 08:44:24] plays F:/AscendantDao-packs/World-g1/AscendantDao.exe
+[quiet 08:51:33] our game ran 429 s, was in front at 0 looks, least memory free 5.9 GB
+exceptions in the log: 0
+LOOK smoke: the columns lean each a little differently, and none against the wind
+LOOK struck: the ring before a blow, on grass, snow and at night: -hunts pictures
+FAIL swimmers: Old Whiskers, the Golden Carp (3.0 m high) came to -340282300000000000000000000000000000000.0 m of water in willowmere, and in 19 s of roaming had -340282300000000000000000000000000000000.0 m under it at the least
+LOOK swimmers: nobody may hunt in willowmere on this save, so it was not come to: You have not made the journey to Willowmere Plains. Open the map and go there by road or by array, and you can hunt here.
+LOOK swimmers: nobody may hunt in leviathanCoast on this save, so it was not come to: You have not made the journey to Leviathan Coast. Open the map and go there by road or by array, and you can hunt here.
+LOOK swimmers: thousandIsles's reefShark is not to be hunted on this save: You have not made the journey to The Thousand Isles. Open the map and go there by road or by array, and you can hunt here.
+LOOK thunder: calm setting, by hand: switch it on in a storm; it must roll and never lighten
+TIME water that answers, over the sea: middle frame 3.58 ms with, 3.56 ms without, 3.57 ms with again
+pass 16
+== LAST LANDS DONE 08:51:33
