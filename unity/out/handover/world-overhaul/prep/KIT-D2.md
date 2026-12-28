@@ -491,7 +491,34 @@ Answers most of three groups of `ledger/NOBODY-HAS.md`. Checked with stand-ins: 
 - **`caravanseraiRoom0` differs from steam-lore's:** after the two branches are joined, it must be built once more.
 - **Pictures:** `kit-d2/tenth/houses-gates.jpg`, `mines-mother.jpg`, `goods-forge.jpg` (`shots.py`; Blender's light and plain shades for Unity's textures).
 - **The moss is made anew (28 December, 06:19) and in the kit:** one growth from the eaves and round the broken tiles, nearly all on one slope, never over a corner ridge. Only the 11 `worn…` models changed; the sheet is the same. Pictures: `roofs.jpg` (before the last mend at the corners) and `roof-corners.jpg` (all three distances). The moss in `all-new.jpg` and `houses-gates.jpg` is the old one.
-- **Seen by the way, not mended:** `resPoorA` has a straw roof near by and a blue-grey one at its farthest distance (LOD2). It was so before. Look whether that shows in the game.
+- **Houses that change colour far off** (28 December; the list: `node prep/kit-d2/tenth/far-colours.mjs`, no Blender, half a minute). Two faults, both in the far models (LOD2) alone:
+- `resPoorA`, `resPoorC`, `resPoorD`: a straw roof near by, a slate one far off.
+- Two-storey houses with another wall upstairs wore the ground floor's wall all the way up: `wtLoftHouse`, `wtTallHouse`, `wtDustTallHouse`, `wtDustShopTall`, `wtShopTall`, and each land's own `hm…TallHouse` and `hm…ShopTall`. (The flat shops of Kunlun and Mirage: the upper wall down to the ground.)
+
+The mend is in `kits.py` (`_far_body`, `_thatched_lod2`) and `landhomes/homes.py`. A few of a land's houses are built alone with `build_land.py -- --land <land> --only TallHouse,ShopTall`, on the sheet the kit has. In the kit since 28 December, 07:30: the 15 models of the kit's own houses, and Soul Valley's, the Southern Wilds' and Venom Jungle's `hm…` ones (12 models). Only the far model differs in each; `far-colours.mjs` no longer lists them. Still to be built, after the expansion's last land: the `hm…` houses of Fens, Mirage, Isles, Kunlun, Coast, Fallen Battlefield, Frostpeak and Cloudpiercer (about ten seconds a land).
+
+**Before such a model goes to a land that is only packed again:** Blender numbers the inner names of the collision shapes anew at every build (`COL_0.006`, `COL_0.001`), and the stairs of a built land are linked by those names. Give them their old names back, as was done here, or build the land.
+
+**Where a built land's far roof comes from: the kit's model file.** `KitTile` (FoothillsKits.cs) sets the kit's model into the tile, and the saved tile keeps a link to each mesh of the file by its name; nothing is baked. Looked up in the saved tiles of all 26 land builds in both checkouts: every one of these far houses is such a link, none a copy. So a built land gets the mend **without being built again**: the new files must lie in `Assets/Models/steam/kit` (`CopyKit` brings them at the next build of any land) and the land must be packed again. Not yet seen in the game. No land is built for this alone.
+
+| Land | straw | `wt…` two-storey | its own `hm…` |
+|---|---|---|---|
+| Azure Foothills | 33 | | |
+| Red Dust | 62 | 3 | |
+| Ember Wastes | 1 | 6 | |
+| Willowmere | | 58 | |
+| Soul Valley | | 6 | 4 |
+| Blackwind Marsh | | 5 | |
+| Mirage Sands | | | 31 |
+| Thousand Isles | | | 23 |
+| Ghostlight Fens | | | 11 |
+| Fallen Battlefield | | | 5 |
+| Kunlun, Leviathan Coast | | | 4 each |
+| Venom Jungle, Southern Wilds | | | 2 each |
+| Frostpeak, Cloudpiercer | | | 1 each |
+
+Left as it is: the sea stacks and the sea arch lose their grass tops far off, and rich halls look paler there because beams and windows are left out.
+
 Every C# patch fits its tree, also on top of the others; none has run in Unity. All compile outside Unity with 0 errors, put on together: four on steam-lore, two on main (28 December, 04:52, after the second reading's mends).
 
 ### What to build, in this order

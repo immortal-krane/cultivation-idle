@@ -56,6 +56,7 @@ def _styled(look, style):
     kits.FOOTING = style.get('foot', FOOTING0)
     if not style.get('hm'):
         return look
+    look.gable = look.upper  # as _roof fills it below: the far models' too (kits.py _box_lod2)
     if style.get('straw'):
         look.straw = style['straw']
     if style.get('plinth'):
@@ -199,7 +200,7 @@ def shop(spec, lod=0):
             w, d, ph = spec['w'], spec['d'], kits.PLINTH[spec['wealth']] * 0.7
             m = kit.Model(spec['name'] + '_LOD2')
             m.box((-w / 2 - 0.05, -d / 2 - 1.3, 0), (w / 2 + 0.05, d / 2 + 0.2, ph), look.stone, skip=('bottom',))
-            m.box((-w / 2 - 0.1, -d / 2 - 0.1, ph), (w / 2 + 0.1, d / 2 + 0.1, ph + spec['storeys'] * kits.STOREY + 0.66), getattr(look, 'upper', look.wall), skip=('bottom',))
+            kits._far_body(m, look, w + 0.2, d + 0.2, ph, ph + spec['storeys'] * kits.STOREY, over=0.66)
             return m
         return _shop0(spec, lod)
     finally:

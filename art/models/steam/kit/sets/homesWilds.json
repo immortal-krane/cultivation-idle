@@ -803,7 +803,7 @@
    "triangles": {
     "LOD0": 3508,
     "LOD1": 1718,
-    "LOD2": 16
+    "LOD2": 24
    },
    "sockets": {
     "doors": [
@@ -834,7 +834,7 @@
     "mm_plaster_8a5a3a": 20,
     "mm_stoneFoundation_8a7a62": 15
    },
-   "bytes": 333804
+   "bytes": 334364
   },
   {
    "name": "hmWildsHall",
@@ -929,7 +929,7 @@
    "triangles": {
     "LOD0": 12430,
     "LOD1": 2068,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -961,7 +961,7 @@
     "mm_plaster_8a5a3a": 15,
     "mm_stoneFoundation_8a7a62": 10
    },
-   "bytes": 840016
+   "bytes": 840580
   },
   {
    "name": "hmWildsBarn",
@@ -4398,7 +4398,7 @@
    "triangles": {
     "LOD0": 3566,
     "LOD1": 1766,
-    "LOD2": 16
+    "LOD2": 24
    },
    "sockets": {
     "doors": [
@@ -4519,7 +4519,7 @@
     "mm_plaster_8a5a3a": 31,
     "mm_stoneFoundation_8a7a62": 15
    },
-   "bytes": 357128
+   "bytes": 357688
   },
   {
    "name": "hmWildsTallHouseRoom0",
@@ -7187,7 +7187,7 @@
    "triangles": {
     "LOD0": 12496,
     "LOD1": 2104,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -7293,7 +7293,7 @@
     "mm_plaster_8a5a3a": 15,
     "mm_stoneFoundation_8a7a62": 25
    },
-   "bytes": 865268
+   "bytes": 865828
   },
   {
    "name": "hmWildsShopTallRoom0",

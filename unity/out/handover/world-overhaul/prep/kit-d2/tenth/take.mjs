@@ -37,11 +37,14 @@ if (red) {
   files.push([path.join(dir, 'steamKit_redland.png'), 'steamKit_redland.png'], [path.join(dir, 'redland.json'), 'sets/redland.json'])
 } else {
   const ours = cut(read(path.join(from, 'kit.json'))), sets = ['lived', 'mines']
-  const names = [...sets.flatMap(s => json(path.join(from, `sets/${s}.json`)).variants.map(v => v.name)),
+  // houses whose far model wears its own colours again (KIT-D2, "Houses that change colour far off"); a land's own are added here once they are built
+  const far = ['resPoorA', 'resPoorC', 'wtLoftHouse', 'wtTallHouse', 'wtDustTallHouse', 'wtDustShopTall', 'wtShopTall'], lands = ['Soul', 'Wilds', 'Jungle']
+  far.push(...lands.flatMap(l => [`hm${l}TallHouse`, `hm${l}ShopTall`]))
+  const names = ['resPoorD', ...far.flatMap(n => [n, n + 'Open']), ...sets.flatMap(s => json(path.join(from, `sets/${s}.json`)).variants.map(v => v.name)),
     'resCommonFRoom1', 'resCommonFRoom2', 'resCommonIRoom2', 'resCommonIRoom3', 'campPavilionOpen', 'drumTowerBase', 'cavernMine', 'cavernDen', 'cavernSpring', 'cavernHermit']
   for (const n of names) { rows.set(n, ours.rows.get(n)); files.push([path.join(from, n + '.glb'), n + '.glb']) }
   for (const s of sets) files.push([path.join(from, `steamKit_${s}.png`), `steamKit_${s}.png`], [path.join(from, `sets/${s}.json`), `sets/${s}.json`])
-  files.push([path.join(from, 'sets/fallen.json'), 'sets/fallen.json'])
+  for (const s of ['fallen', ...lands.map(l => 'homes' + l)]) files.push([path.join(from, `sets/${s}.json`), `sets/${s}.json`])
 }
 for (const [n, b] of rows) if (!b) throw new Error('no row for ' + n)
 

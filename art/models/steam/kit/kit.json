@@ -2457,7 +2457,7 @@
    "triangles": {
     "LOD0": 880,
     "LOD1": 708,
-    "LOD2": 28
+    "LOD2": 16
    },
    "sockets": {
     "doors": [
@@ -2484,7 +2484,7 @@
     "mm_plaster_b39268": 50,
     "mm_stoneFoundation": 10
    },
-   "bytes": 105004
+   "bytes": 104164
   },
   {
    "name": "resCommonE",
@@ -2698,7 +2698,7 @@
    "triangles": {
     "LOD0": 1340,
     "LOD1": 976,
-    "LOD2": 28
+    "LOD2": 16
    },
    "sockets": {
     "doors": [
@@ -2725,7 +2725,7 @@
     "mm_plaster_b39268": 50,
     "mm_stoneFoundation": 10
    },
-   "bytes": 151416
+   "bytes": 150544
   },
   {
    "name": "resPoorB",
@@ -2777,7 +2777,7 @@
    "triangles": {
     "LOD0": 1206,
     "LOD1": 890,
-    "LOD2": 28
+    "LOD2": 16
    },
    "sockets": {
     "doors": [
@@ -2804,7 +2804,7 @@
     "mm_plaster_b39268": 50,
     "mm_stoneFoundation": 10
    },
-   "bytes": 136104
+   "bytes": 135232
   },
   {
    "name": "resCommonA",
@@ -11913,7 +11913,7 @@
    "triangles": {
     "LOD0": 4676,
     "LOD1": 1702,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -11944,7 +11944,7 @@
     "mm_roofTiles_5a4c41": 96,
     "mm_stoneFoundation": 40
    },
-   "bytes": 423180
+   "bytes": 423740
   },
   {
    "name": "wtTallHouse",
@@ -11956,7 +11956,7 @@
    "triangles": {
     "LOD0": 4952,
     "LOD1": 2054,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -11988,7 +11988,7 @@
     "mm_roofTiles_45484a": 120,
     "mm_stoneFoundation": 40
    },
-   "bytes": 458572
+   "bytes": 459132
   },
   {
    "name": "wtMerchantHall",
@@ -12548,7 +12548,7 @@
    "triangles": {
     "LOD0": 2306,
     "LOD1": 1116,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -12576,7 +12576,7 @@
     "mm_doorsShutters": 35,
     "mm_stoneFoundation": 40
    },
-   "bytes": 232168
+   "bytes": 233292
   },
   {
    "name": "wtDustHall",
@@ -12669,7 +12669,7 @@
    "triangles": {
     "LOD0": 12380,
     "LOD1": 1992,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -12700,7 +12700,7 @@
     "mm_roofTiles_5a4c41": 107,
     "mm_stoneFoundation": 25
    },
-   "bytes": 813172
+   "bytes": 813736
   },
   {
    "name": "wtShopLow",
@@ -12754,7 +12754,7 @@
    "triangles": {
     "LOD0": 12102,
     "LOD1": 2032,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -12787,7 +12787,7 @@
     "mm_roofTiles_45484a": 107,
     "mm_stoneFoundation": 25
    },
-   "bytes": 796724
+   "bytes": 797288
   },
   {
    "name": "resCommonIOpen",
@@ -16277,7 +16277,7 @@
    "triangles": {
     "LOD0": 1228,
     "LOD1": 902,
-    "LOD2": 28
+    "LOD2": 16
    },
    "sockets": {
     "doors": [
@@ -16337,7 +16337,7 @@
     "mm_plaster_b39268": 61,
     "mm_stoneFoundation": 10
    },
-   "bytes": 144932
+   "bytes": 144060
   },
   {
    "name": "resPoorCRoom0",
@@ -16592,7 +16592,7 @@
    "triangles": {
     "LOD0": 1362,
     "LOD1": 988,
-    "LOD2": 28
+    "LOD2": 16
    },
    "sockets": {
     "doors": [
@@ -16660,7 +16660,7 @@
     "mm_plaster_b39268": 61,
     "mm_stoneFoundation": 10
    },
-   "bytes": 160136
+   "bytes": 159264
   },
   {
    "name": "resPoorARoom0",
@@ -31439,7 +31439,7 @@
    "triangles": {
     "LOD0": 4734,
     "LOD1": 1750,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -31552,7 +31552,7 @@
     "mm_roofTiles_5a4c41": 96,
     "mm_stoneFoundation": 40
    },
-   "bytes": 446580
+   "bytes": 447144
   },
   {
    "name": "wtLoftHouseRoom0",
@@ -32460,7 +32460,7 @@
    "triangles": {
     "LOD0": 5010,
     "LOD1": 2102,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -32622,7 +32622,7 @@
     "mm_roofTiles_45484a": 120,
     "mm_stoneFoundation": 40
    },
-   "bytes": 481996
+   "bytes": 482556
   },
   {
    "name": "wtTallHouseRoom0",
@@ -42354,7 +42354,7 @@
    "triangles": {
     "LOD0": 2364,
     "LOD1": 1164,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -42480,7 +42480,7 @@
     "mm_doorsShutters": 30,
     "mm_stoneFoundation": 40
    },
-   "bytes": 255572
+   "bytes": 256692
   },
   {
    "name": "wtDustTallHouseRoom0",
@@ -45353,7 +45353,7 @@
    "triangles": {
     "LOD0": 12446,
     "LOD1": 2028,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -45474,7 +45474,7 @@
     "mm_roofTiles_5a4c41": 107,
     "mm_stoneFoundation": 40
    },
-   "bytes": 838424
+   "bytes": 838984
   },
   {
    "name": "wtDustShopTallRoom0",
@@ -47264,7 +47264,7 @@
    "triangles": {
     "LOD0": 12168,
     "LOD1": 2068,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -47371,7 +47371,7 @@
     "mm_roofTiles_45484a": 107,
     "mm_stoneFoundation": 40
    },
-   "bytes": 821980
+   "bytes": 822540
   },
   {
    "name": "wtShopTallRoom0",
@@ -125965,7 +125965,7 @@
    "triangles": {
     "LOD0": 4556,
     "LOD1": 1706,
-    "LOD2": 16
+    "LOD2": 24
    },
    "sockets": {
     "doors": [
@@ -125996,7 +125996,7 @@
     "mm_doorsShutters": 20,
     "mm_stoneFoundation_5f6152": 15
    },
-   "bytes": 365092,
+   "bytes": 365652,
    "sheet": "steamKit_homesJungle"
   },
   {
@@ -126094,7 +126094,7 @@
    "triangles": {
     "LOD0": 11586,
     "LOD1": 2046,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -126126,7 +126126,7 @@
     "mm_doorsShutters": 32,
     "mm_stoneFoundation_5f6152": 10
    },
-   "bytes": 760144,
+   "bytes": 760704,
    "sheet": "steamKit_homesJungle"
   },
   {
@@ -129637,7 +129637,7 @@
    "triangles": {
     "LOD0": 4614,
     "LOD1": 1754,
-    "LOD2": 16
+    "LOD2": 24
    },
    "sockets": {
     "doors": [
@@ -129742,7 +129742,7 @@
     "mm_doorsShutters": 20,
     "mm_stoneFoundation_5f6152": 15
    },
-   "bytes": 388488,
+   "bytes": 389048,
    "sheet": "steamKit_homesJungle"
   },
   {
@@ -132414,7 +132414,7 @@
    "triangles": {
     "LOD0": 11652,
     "LOD1": 2082,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -132520,7 +132520,7 @@
     "mm_doorsShutters": 32,
     "mm_stoneFoundation_5f6152": 25
    },
-   "bytes": 785392,
+   "bytes": 785956,
    "sheet": "steamKit_homesJungle"
   },
   {
@@ -145918,7 +145918,7 @@
    "triangles": {
     "LOD0": 3740,
     "LOD1": 1702,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -145949,7 +145949,7 @@
     "mm_roofTiles_3f3752": 96,
     "mm_stoneFoundation_5f5a62": 40
    },
-   "bytes": 355224,
+   "bytes": 355784,
    "sheet": "steamKit_homesSoul"
   },
   {
@@ -146045,7 +146045,7 @@
    "triangles": {
     "LOD0": 11446,
     "LOD1": 2012,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -146076,7 +146076,7 @@
     "mm_roofTiles_3f3752": 107,
     "mm_stoneFoundation_5f5a62": 25
    },
-   "bytes": 740272,
+   "bytes": 740832,
    "sheet": "steamKit_homesSoul"
   },
   {
@@ -149596,7 +149596,7 @@
    "triangles": {
     "LOD0": 3798,
     "LOD1": 1750,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -149709,7 +149709,7 @@
     "mm_roofTiles_3f3752": 96,
     "mm_stoneFoundation_5f5a62": 40
    },
-   "bytes": 378616,
+   "bytes": 379176,
    "sheet": "steamKit_homesSoul"
   },
   {
@@ -152394,7 +152394,7 @@
    "triangles": {
     "LOD0": 11512,
     "LOD1": 2048,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -152499,7 +152499,7 @@
     "mm_roofTiles_3f3752": 107,
     "mm_stoneFoundation_5f5a62": 40
    },
-   "bytes": 765508,
+   "bytes": 766072,
    "sheet": "steamKit_homesSoul"
   },
   {
@@ -183509,7 +183509,7 @@
    "triangles": {
     "LOD0": 3508,
     "LOD1": 1718,
-    "LOD2": 16
+    "LOD2": 24
    },
    "sockets": {
     "doors": [
@@ -183540,7 +183540,7 @@
     "mm_plaster_8a5a3a": 20,
     "mm_stoneFoundation_8a7a62": 15
    },
-   "bytes": 333804,
+   "bytes": 334364,
    "sheet": "steamKit_homesWilds"
   },
   {
@@ -183638,7 +183638,7 @@
    "triangles": {
     "LOD0": 12430,
     "LOD1": 2068,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -183670,7 +183670,7 @@
     "mm_plaster_8a5a3a": 15,
     "mm_stoneFoundation_8a7a62": 10
    },
-   "bytes": 840016,
+   "bytes": 840580,
    "sheet": "steamKit_homesWilds"
   },
   {
@@ -187126,7 +187126,7 @@
    "triangles": {
     "LOD0": 3566,
     "LOD1": 1766,
-    "LOD2": 16
+    "LOD2": 24
    },
    "sockets": {
     "doors": [
@@ -187247,7 +187247,7 @@
     "mm_plaster_8a5a3a": 31,
     "mm_stoneFoundation_8a7a62": 15
    },
-   "bytes": 357128,
+   "bytes": 357688,
    "sheet": "steamKit_homesWilds"
   },
   {
@@ -189924,7 +189924,7 @@
    "triangles": {
     "LOD0": 12496,
     "LOD1": 2104,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -190030,7 +190030,7 @@
     "mm_plaster_8a5a3a": 15,
     "mm_stoneFoundation_8a7a62": 25
    },
-   "bytes": 865268,
+   "bytes": 865828,
    "sheet": "steamKit_homesWilds"
   },
   {
