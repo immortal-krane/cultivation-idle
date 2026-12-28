@@ -80,6 +80,8 @@ export type RoomAct = { label?: string; wants?: Wants; /** Not shown at any othe
   | { is: 'use'; work: MoreWork }
   /** A slip of paper: one a day, the same all day long. It costs nothing and gives nothing but what it says. */
   | { is: 'slip'; slips: string[] }
+  /** The blessing of whoever sits there: once a day in all the shrines together, worth a village's tea and in the place of a meal (settlement.ts, shrineBless). */
+  | { is: 'bless'; name: string; says: string; end: string }
   /** Something of theirs is laid down, once on a day in a town. `gives` is given through knownGain.ts, so once ever here. */
   | { is: 'offer'; goods: Goods; says: string; end: string; gives?: Gain }
   /** The stone cup is filled. */

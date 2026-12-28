@@ -5,6 +5,7 @@ import { BIDDERS } from '../../data/auction';
 import { ITEMS } from '../../data/items';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { DAY_REAL_SEC } from '../../data/time';
+import { TEAS } from '../../data/settlements';
 import { BED_PRICE } from '../../data/steamCrafts';
 import { UNLOCKS } from '../../data/unlocks';
 import { emptyDefs, addDefs } from '../works/defs';
@@ -13,7 +14,7 @@ import type { More } from '../works/types';
 import type { Spot } from '../spots/types';
 import * as steam from '../engine';
 import type { RoomCame } from '../doorRoom';
-import { nextDay, open, setClock, state } from '../tasks/playing';
+import { nextDay, open, reopen, setClock, state } from '../tasks/playing';
 import { ROOM_DEFS } from './more';
 import { homesId, ROOM_BY_ID, roomAt } from './run';
 import { READ_KINDS, ROOM_KINDS } from './uses';
@@ -191,5 +192,25 @@ describe('with a yes', () => {
   });
   it('two teachers more sit in the hall, each with a page of their own', () => {
     expect(['Sit down with the flag woman', 'Sit down with the letter writer'].map((l) => press(EXAM, l).page!.title)).toEqual(['The hour with the flag woman', 'The hour with the letter writer']);
+  });
+  it('a shrine gives one blessing a day, worth a village tea, in the place of a meal', () => {
+    const at = 'azureFoothills/cloudrest/shrine/figure@12#4', other = 'willowmere/reeds/shrine/figure@12#4', tea = TEAS.find((x) => x.tier === 'village')!;
+    rich();
+    const st = state();
+    st.buffs.push({ id: 'meal', name: 'A great feast', kind: 'pill', modifiers: [], remainingSec: 3000 });
+    reopen(st);
+    const page = press(at, 'Ask for a blessing');
+    expect(page.page!.notes.join(' ')).toContain('A great feast');
+    expect(state().buffs.find((b) => b.id === 'meal')!.name).toBe('A great feast'); // looking takes nothing away
+    further(at, page, 'Ask for it');
+    expect(state().buffs.filter((b) => b.id === 'meal')).toEqual([expect.objectContaining({ name: 'A Following Wind', modifiers: tea.modifiers, remainingSec: tea.durationSec })]);
+    expect(find(speak(at), 'Ask for a blessing')!.can).toBe(false);
+    expect(speak(other).page?.buttons.find((b) => b.label === 'Ask for a blessing')?.can ?? false).toBe(false);
+    nextDay();
+    expect(find(speak(at), 'Ask for a blessing')!.can).toBe(true);
+    const ranked = state();
+    ranked.legacy.seasonal = true;
+    reopen(ranked);
+    expect(find(speak(at), 'Ask for a blessing')!.can).toBe(false);
   });
 });

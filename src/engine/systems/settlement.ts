@@ -7,6 +7,8 @@ import { atUnity } from './daoAbilities';
 import { sellValue } from './unions';
 import { ITEMS } from '../../data/items';
 import {
+  TEAS,
+  type TeaDef,
   marketPays,
   marketStock,
   restaurantMenu,
@@ -25,6 +27,8 @@ import { courtesyHere } from './recognition';
 import { lastNatalCopy, NATAL_KEPT, natalKeptLine, natalSpares } from './natal';
 import { amount } from '../numText';
 import { wallClock } from '../clock';
+import { RANKED } from './blessing';
+import { metToday, noteMet } from './known';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
 // storage ring has to ask it too and half the engine reaches the ring.
@@ -384,6 +388,23 @@ export function drinkTea(g: GameContext, teaId: string): boolean {
     remainingSec: tea.durationSec,
   });
   g.log(`You sit a while over ${tea.name}.`, 'info');
+  g.invalidate();
+  return true;
+}
+
+/** Under this name the day is kept on which a shrine gave its blessing: one a day, whichever shrine it was. */
+const SHRINE = 'room.shrine.blessing';
+/** What it is worth: a village's plainest tea, to the number, and for as long. */
+export const shrineGives = (): TeaDef => TEAS.find((t) => t.tier === 'village')!;
+export const shrineWhy = (s: GameState): string => (s.legacy.seasonal ? RANKED : metToday(s, SHRINE) ? 'You have been given a blessing today.' : '');
+/** The blessing of a shrine. It takes the meal's place, as a tea does, so it is never had on top of one. */
+export function shrineBless(g: GameContext, name: string): boolean {
+  const s = g.state;
+  if (shrineWhy(s) || !noteMet(s, SHRINE)) return false;
+  const { modifiers, durationSec } = shrineGives();
+  s.buffs = s.buffs.filter((b) => b.id !== MEAL_BUFF_ID);
+  s.buffs.push({ id: MEAL_BUFF_ID, name, kind: 'pill', modifiers, remainingSec: durationSec });
+  g.log(`${name} goes with you for a while.`, 'info');
   g.invalidate();
   return true;
 }

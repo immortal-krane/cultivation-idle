@@ -178,6 +178,7 @@ export function roomsPage(kinds, names = null, defsOf = () => ({})) {
     if (a.is === 'work') return [`- ${named(a.says)}`, ...a.among.map((x) => `   - **${x.label}:** ${x.tell}`), `   - *If it is wrong:* ${a.wrong}`, `   - *If it is right:* ${a.end}`];
     if (a.is === 'own') return [`- ${named(OWN[a.page])}`];
     if (a.is === 'slip') return [`- ${named('one slip a day, one of these:')}`, ...a.slips.map((x) => `   - ${x}`)];
+    if (a.is === 'bless') return [`- ${named(`${a.name}. ${a.says}`)}`, `   - *Afterwards:* ${a.end}`];
     if (a.is === 'offer') return [`- ${named(`leave ${goods(a.goods)}, once a day. ${a.says}`)}`, `   - *Afterwards:* ${a.end}${a.gives && names ? ` *Gives:* ${names.gain(a.gives).join('; ')}.` : ''}`];
     if (!ACTS[a.is]) throw new Error(`the page has no words for “${a.is}”`);
     return [`- ${named(ACTS[a.is])}`];

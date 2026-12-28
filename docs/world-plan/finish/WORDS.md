@@ -310,3 +310,38 @@ Owner: [ ] yes  [ ] changes:
 - You have no blade with you.
 - They are not here just now.
 - There is not enough room here.
+
+## shrineBlessing
+
+E466.1d. At the figure in every shrine one can ask for a blessing: once a day in all shrines together, worth exactly a village’s plainest tea (cultivation 6% faster for 15 minutes). It takes the place of a meal or a tea, never on top of one, and costs nothing. Not in Ranked Ascent.
+
+Owner: [ ] yes  [ ] changes:
+
+- Button at the figure: **Ask for a blessing**, then **Ask for it**
+- One a day, at whichever shrine. / You have been given a blessing today.
+- It takes the place of a meal or a tea: whichever comes last is the one that holds. / It takes the place of A great feast, which would hold for another 40m.
+
+**Dry Feet** (Willowmere, the Marsh, the Thousand Isles, the Leviathan Coast, the Fens)
+
+- You ask the one who minds the water. The attendant dips a finger in the bowl. “It does not keep the rain off,” the attendant says. “It only means that you will not mind it so much.”
+- A drop on your forehead. It runs down as far as your nose, and there you leave it, out of politeness.
+
+**A Following Wind** (the Azure Foothills, Frostpeak, Cloudpiercer, Kunlun)
+
+- You ask the one who minds the wind. The attendant opens the small window behind the figure. “It is always open a crack,” the attendant says. “For you we open it properly.”
+- It smells of snow and of somebody’s washing. You breathe in, and for once it goes all the way down.
+
+**A Warm Stone** (the Ember Wastes, the Red Dust, the Mirage Sands)
+
+- You ask the one who minds the hearth. The attendant takes a stone out of the ashes, tosses it from hand to hand, and holds it out to you.
+- You keep it in your sleeve. It is still warm when you have forgotten that you have it.
+
+**Good Company** (the Soul Valley, the Fallen Battlefield)
+
+- You ask the one who minds the dead. The attendant asks whether you would like somebody to walk with you for a little. “You do not have to talk,” the attendant says. “They are glad to be out.”
+- On the way to the door you hold it open a moment longer than you need to. Something says thank you, or it is the hinge.
+
+**Something Green** (the Venom Jungle, the Southern Wilds)
+
+- You ask the one who minds the wood. The attendant looks you over, picks a leaf out of the pot beside the figure, and thinks about where to put it.
+- It goes behind your ear. An ant goes with it. The attendant says that the ant is not part of the blessing.
