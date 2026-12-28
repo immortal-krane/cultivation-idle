@@ -141,6 +141,7 @@ namespace AscendantDao.EditorTools
 
         static bool ClearBox(Vector2 c, Vector2 al, Vector2 inw, float w, float d, float r, float rise, Foot but = null)
         {
+            if (pinned.Count > 0 && OnPinned(c, al, inw, w, d)) return false; // NewLanes.cs
             float lo = float.MaxValue, hi = float.MinValue; int na = Mathf.CeilToInt(w / 1.8f), nb = Mathf.CeilToInt(d / 1.8f);
             for (int i = 0; i <= na; i++) for (int j = 0; j <= nb; j++)
                 {

@@ -71,7 +71,7 @@ namespace AscendantDao.EditorTools
             A0 = tiles.Min(q => q.x); A1 = tiles.Max(q => q.x); B0 = tiles.Min(q => q.y); B1 = tiles.Max(q => q.y);
             X0 = A0 * Size; Z0 = B0 * Size; FW = (A1 - A0 + 1) * Size + 1; FH = (B1 - B0 + 1) * Size + 1;
             whole = tiles.Count == (A1 - A0 + 1) * (B1 - B0 + 1);
-            SeaLater();
+            SeaLater(); shoreLater.Clear(); Pinned();
             HomesSets(id); // the land's own houses, where its plan asks for a set (FoothillsHomes.cs): stops here if the kit has not got it
         }
 

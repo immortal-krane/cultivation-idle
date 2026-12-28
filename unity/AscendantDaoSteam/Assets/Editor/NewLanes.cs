@@ -28,6 +28,16 @@ namespace AscendantDao.EditorTools
         {
             var all = new HashSet<JsonValue>(); if (HasSpots) foreach (var p in land.plan[Joined].Items) if (p["entries"] != null && p["entries"]["posts"] != null) foreach (var j in p["entries"]["posts"].Items) all.Add(j); return all;
         }
+        // The lone places of today that the plan holds to their spot ("to" under a metre): no yard and no field is laid there. With more yards round the houses than today's
+        // game has, a field lay where the eighth and the ninth well stand, which a side story sends one to.
+        static readonly List<Vector3> pinned = new List<Vector3>();
+        static void Pinned()
+        {
+            pinned.Clear(); if (!HasSpots || land.plan["places"] == null) return;
+            foreach (var j in land.plan["places"].Items) if (j["exact"] == null && j["to"] != null && Num(j, "to", 9f) < 1f && j["size"] != null) { var c = U(EN(j["near"])); pinned.Add(new Vector3(c.x, c.y, Mathf.Max((float)j["size"].Items[0].Number, (float)j["size"].Items[1].Number) * 0.5f + 1.5f)); }
+        }
+        static bool OnPinned(Vector2 c, Vector2 al, Vector2 inw, float w, float d) { foreach (var p in pinned) { var o = new Vector2(p.x, p.y) - c; if (Mathf.Abs(Vector2.Dot(o, al)) < w * 0.5f + p.z && Mathf.Abs(Vector2.Dot(o, inw)) < d * 0.5f + p.z) return true; } return false; }
+
         static HashSet<string> NewSites() { return OfNew("sites"); }
         /// <summary>
         /// "newSites": "after" in a plan: the ground of the new villages and yards is levelled with their floors (NewFloors), when all of today stands. Seven such yards in

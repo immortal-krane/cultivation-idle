@@ -271,3 +271,14 @@ Seen in the pictures:
 - Azure's Peachwood (spot 17) is still open; the next trial prints the true reason.
 - Ember's Folk points 6334/-1631 and 6304/-1627 lie in the pill court: look at them.
 - The places' tests, `ship-spots.mjs` and `ship-map.mjs` were not run after today's lane changes.
+
+- Cloudpiercer, before its build: move `stairFoot` from [8466, 3040] to [8470, 3045] (the stele stands in the stair; found on main, 43906993). After each build run main's `unity/tools/exact-overlaps.mjs`.
+
+## 28 Dec 2026, just after midnight
+
+- Built again and beside today's game with nothing lost: Blackwind Marsh, Leviathan Coast, Mirage Sands, Thousand Isles. None of them is walked in play yet.
+- Red Dust's 82 houses: the cause is the gentler foot of a river island at 3990/-1040, beside which the Ember road is bridged. The mend waits for the builds to end; it is not proven.
+- The Coral Shallows find no ground for the shark (0 of 657 spots): they stay where they are today.
+- Meant to differ from today: Kunlun's hall of the third lesson (another front) and the Goldsteps boat (at a pier). Try the boat both ways.
+- Red Dust's kit sheet changes: no new `redland` files into Unity before Red Dust is built.
+- Main builds no lands any more, so its builder mends belong in these builds. Check them against cleanup-1-4's list.

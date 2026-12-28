@@ -739,7 +739,7 @@ namespace AscendantDao.EditorTools
                         {
                             field[k] = Mathf.Min(field[k], level - 0.4f - depth * Mathf.SmoothStep(0, 1, sd / 25f));
                             if (outlet && sd < 6f) field[k] = Mathf.Max(field[k], Mathf.Lerp(level - 0.4f, level - 2.5f, sd / 6f));
-                            else if (level > SeaLevel + 0.3f || FloorsAfter().Count == 0) field[k] = Foreshore(field[k], level, sd); // LandMends.cs; a pool at the sea's height gets its slope with the marsh shores, when today's houses stand
+                            else if (level > SeaLevel + 0.3f || FloorsAfter().Count == 0) { float up = Foreshore(field[k], level, sd); if (up > field[k]) { if (Foothills) field[k] = up; else shoreLater[k] = up; } } // LandMends.cs; a pool at the sea's height gets its slope with the marsh shores, when today's houses stand
                             waterAt[k] = level; cells++;
                         }
                         else if (outlet && out_ < 18f)
