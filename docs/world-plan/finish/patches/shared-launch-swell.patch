@@ -1,0 +1,39 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Errand.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Errand.cs
+index 708d837..a0ae61e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Errand.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Errand.cs
+@@ -87,7 +87,7 @@ namespace AscendantDao.Game
+             Engine.Reply("task", id + "@" + School.Hour, "did:" + word, v =>
+             {
+                 heldBack = Hunts.S(v, "toast"); string said = heldBack; if (heldBack.IndexOf("spirit stone", StringComparison.Ordinal) >= 0) SoundBook.Play("act.coins");
+-                string of = id; Engine.InHand(now => { telling = -9f; slip = slips; Take(now); slip = false; School.Did(of, word, slips || word == "left", id != of || !open.Contains(word)); After(word, said, slips); if (!slips && id.Length == 0 && walker != null) Crowd.Thank(walker.transform.position); }); // until it is known what is open next, nothing more is told
++                string of = id; Engine.InHand(now => { telling = -9f; slip = slips; Take(now); slip = false; School.Did(of, word, slips || word == "left", id != of || !open.Contains(word)); if (!slips && word != "left" && walker != null && (id != of || !open.Contains(word))) StirredWater.Answers(of, word, walker.transform.position); After(word, said, slips); if (!slips && id.Length == 0 && walker != null) Crowd.Thank(walker.transform.position); }); // until it is known what is open next, nothing more is told
+             });
+             return true;
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs
+index b4abf9f..c863315 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs
+@@ -55,6 +55,21 @@ namespace AscendantDao.Game
+             Spot = new Vector3(at.x, top, at.z); radius = wide; pull = back; age = 0f; if (made == null) made = Task.Run(() => Rumble()); return true;
+         }
+ 
++        /// <summary>What the water answers, at a mark of a task that has just been done: "task mark". The Coast's leviathan comes up beside the boat of the House Under the Pines.</summary>
++        static readonly Dictionary<string, How> Answered = new Dictionary<string, How> { { "leviathanCoast:houseUnderThePines.launch still", new How(38f, 1.1f, 70f) } };
++
++        /// <summary>A mark of a task was done where `you` stand: if the water has an answer to it, it stirs at the nearest deep spot, a little way out.</summary>
++        internal static void Answers(string task, string mark, Vector3 you)
++        {
++            var h = Here; How how; if (h == null || !Answered.TryGetValue(task + " " + mark, out how)) return;
++            for (float r = 20f; r <= how.from; r += 5f) for (int i = 0; i < 16; i++)
++            {
++                float a = i * Mathf.PI / 8f; Vector3 at; if (!h.Room(new Vector3(you.x + Mathf.Sin(a) * r, you.y, you.z + Mathf.Cos(a) * r), out at)) continue;
++                Debug.Log("[Water] it answers " + task + ": " + h.Begin(at, how.radius, how.pull)); return;
++            }
++            Debug.Log("[Water] none deep enough to answer " + task);
++        }
++
+         void Update()
+         {
+             if (Stirring) { Stir(Time.deltaTime); return; }
