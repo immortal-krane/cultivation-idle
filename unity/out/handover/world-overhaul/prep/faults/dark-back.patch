@@ -94,7 +94,7 @@ index 507c181..cb34354 100644
  }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DarkBack.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DarkBack.cs
 new file mode 100644
-index 0000000..a8e7d92
+index 0000000..59615b4
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DarkBack.cs
 @@ -0,0 +1,40 @@
@@ -118,7 +118,7 @@ index 0000000..a8e7d92
 +                var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "darkback: no place in " + land); continue; } yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(land) != null && Sites.Here != null, 60f); var lair = Sites.Here != null ? Sites.Here.Find("terror_" + land) : null; if (lair == null) { Say(false, "darkback: no lair in " + land); continue; }
 +                int sent = DarkBack.Sent; yield return Put(lair.stand, lair.yaw); yield return new WaitForSeconds(3f); yield return Until(() => !water.Stirring, StirredWater.Lasts + 2f); if (DarkBack.Sent > sent) own++; float wide, back; Vector3 at; if (!StirredWater.Knows(lair.id, out wide, out back) || !water.Find(lair, out at)) { said.Add("LOOK darkback: no deep water by the lair in " + land); continue; }
 +                var you = w.transform.position; k.rig.follow.yaw = Beings.Yaw(at - you); k.rig.follow.pitch = 14f; yield return new WaitForSeconds(1f); if (!water.Begin(at, wide, back)) { said.Add("LOOK darkback: the water in " + land + " would not stir"); continue; } DarkBack.Pass(lair.id, at, wide, you);
-+                float most = -99f, first = 99f, last = 99f; int frames = 0, dry = 0; Vector3[] corners = null; bool shot = false; float end = Time.realtimeSinceStartup + DarkBack.Until + 1.5f; while (Time.realtimeSinceStartup < end) { yield return null; if (!DarkBack.Goes) continue; if (corners == null) corners = DarkBack.Corners; last = OverWater(water, corners, ref dry); if (frames++ == 0) first = last; most = Mathf.Max(most, last); if (!shot && water.Age > 4.8f) { shot = true; StartCoroutine(Shot("darkback-" + land)); } }
++                float most = -99f, first = 99f, last = 99f; int frames = 0, dry = 0; Vector3[] corners = null; bool shot = false; float end = Time.realtimeSinceStartup + 60f; while (water.Stirring && water.Age < DarkBack.Until + 0.5f && Time.realtimeSinceStartup < end) { yield return null; if (!DarkBack.Goes) continue; if (corners == null) corners = DarkBack.Corners; last = OverWater(water, corners, ref dry); if (frames++ == 0) first = last; most = Mathf.Max(most, last); if (!shot && water.Age > 4.8f) { shot = true; StartCoroutine(Shot("darkback-" + land)); } }
 +                if (frames == 0) { said.Add("LOOK darkback: " + (DarkBack.Found ? "it had a way and did not go in " : "no way through deep water in ") + land); continue; } went++;
 +                Say(most > 0.3f && most < 3f && first < -0.9f && last < -0.9f, "darkback: " + land + ", its highest corner is " + most.ToString("0.0") + " m over the water in the middle, " + first.ToString("0.0") + " m as it comes and " + last.ToString("0.0") + " m as it goes, " + Beings.Flat(at, you).ToString("0") + " m off"); Say(dry == 0, "darkback: " + land + ", " + dry + " corners stood out where there is no deep water");
 +            }

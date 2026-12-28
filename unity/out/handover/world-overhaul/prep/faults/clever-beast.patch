@@ -1,6 +1,6 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CleverBeast.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CleverBeast.cs
 new file mode 100644
-index 0000000..2f6927d
+index 0000000..68c9923
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CleverBeast.cs
 @@ -0,0 +1,124 @@
@@ -113,8 +113,8 @@ index 0000000..2f6927d
 +            Vector3 you; if (!Beings.You(out you)) { Away(); return; } var t = beast.transform; float d = Beings.Flat(t.position, you); if (d > Leaves) { if (watched) gone = true; Away(); return; } if (walker == null) walker = FindAnyObjectByType<Walker>();
 +            if (!gone)
 +            {
-+                if (d < 45f && !Beings.Unseen(t.position, 60f)) { watched = true; still += Time.deltaTime; } yaw = Mathf.MoveTowardsAngle(yaw, Beings.Yaw(you - t.position), 60f * Time.deltaTime); beast.Travel(0f, false);
-+                if (d < Shy || still > 25f && !patient || d < 40f && watched && walker != null && walker.Drawn) { gone = true; still = 0f; }
++                if (d < 45f && !Beings.Unseen(t.position, 60f)) { watched = true; still = patient ? 0f : still + Time.deltaTime; } yaw = Mathf.MoveTowardsAngle(yaw, Beings.Yaw(you - t.position), 60f * Time.deltaTime); beast.Travel(0f, false);
++                if (d < Shy || still > 25f || d < 40f && watched && walker != null && walker.Drawn) { gone = true; still = 0f; }
 +            }
 +            else
 +            {
@@ -138,7 +138,7 @@ index 0000000..375f32f
 +guid: c0b2d80c4d48023cf4c6d3cf20042ac1
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.CleverBeast.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.CleverBeast.cs
 new file mode 100644
-index 0000000..5ffee45
+index 0000000..b73cf98
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.CleverBeast.cs
 @@ -0,0 +1,27 @@
@@ -165,7 +165,7 @@ index 0000000..5ffee45
 +            yield return Until(() => a.Body != null, 12f); if (a.Body == null) { var away = a.Track(0) - a.Post; away.y = 0f; yield return Put(a.Track(0) + away.normalized * 6f, Beings.Yaw(away)); yield return Until(() => a.Body != null, 12f); } Say(a.Body != null, "clever: it stands off the road by the first"); if (a.Body == null) yield break;
 +            yield return Put(a.Track(0), Beings.Yaw(a.Post - a.Track(0))); k.rig.follow.yaw = Beings.Yaw(a.Post - a.Track(0)); k.rig.follow.pitch = 8f; yield return new WaitForSeconds(2.5f); if (a.Body == null) { Say(false, "clever: it went before one could see it"); yield break; } Say(!a.Gone, "clever: it watches, " + Beings.Flat(a.Body.transform.position, w.transform.position).ToString("0") + " m off"); yield return Shot("clever-watches");
 +            a.patient = true; yield return Cost("clever beast, while it watches", a.Hide, a.Track(0) + Vector3.up * 2f, a.Post + Vector3.up); a.patient = false; Say(a.Body != null && !a.Gone, "clever: it was there while its cost was taken"); if (a.Body == null) yield break;
-+            var near = a.Track(0) - a.Post; near.y = 0f; yield return Put(a.Post + near.normalized * 10f, Beings.Yaw(-near)); yield return Until(() => a.Gone, 6f); Say(a.Gone, "clever: it goes when one comes near"); yield return Shot("clever-goes"); yield return Until(() => a.Body == null, 45f); yield return Put(a.Track(2), 0f); yield return new WaitForSeconds(5f); Say(a.Body == null, "clever: and it is not seen again");
++            var near = a.Track(0) - a.Post; near.y = 0f; yield return null; Say(!a.Gone, "clever: it still watches before anybody comes near"); yield return Put(a.Post + near.normalized * 10f, Beings.Yaw(-near)); yield return Until(() => a.Gone, 6f); Say(a.Gone, "clever: it goes when one comes near"); yield return Shot("clever-goes"); yield return Until(() => a.Body == null, 45f); yield return Put(a.Track(2), 0f); yield return new WaitForSeconds(5f); Say(a.Body == null, "clever: and it is not seen again");
 +        }
 +    }
 +}
