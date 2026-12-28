@@ -803,7 +803,7 @@
    "triangles": {
     "LOD0": 3740,
     "LOD1": 1702,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -834,7 +834,7 @@
     "mm_roofTiles_3f3752": 96,
     "mm_stoneFoundation_5f5a62": 40
    },
-   "bytes": 355224
+   "bytes": 355784
   },
   {
    "name": "hmSoulHall",
@@ -927,7 +927,7 @@
    "triangles": {
     "LOD0": 11446,
     "LOD1": 2012,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -958,7 +958,7 @@
     "mm_roofTiles_3f3752": 107,
     "mm_stoneFoundation_5f5a62": 25
    },
-   "bytes": 740272
+   "bytes": 740832
   },
   {
    "name": "hmSoulBarn",
@@ -4459,7 +4459,7 @@
    "triangles": {
     "LOD0": 3798,
     "LOD1": 1750,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -4572,7 +4572,7 @@
     "mm_roofTiles_3f3752": 96,
     "mm_stoneFoundation_5f5a62": 40
    },
-   "bytes": 378616
+   "bytes": 379176
   },
   {
    "name": "hmSoulTallHouseRoom0",
@@ -7248,7 +7248,7 @@
    "triangles": {
     "LOD0": 11512,
     "LOD1": 2048,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -7353,7 +7353,7 @@
     "mm_roofTiles_3f3752": 107,
     "mm_stoneFoundation_5f5a62": 40
    },
-   "bytes": 765508
+   "bytes": 766072
   },
   {
    "name": "hmSoulShopTallRoom0",
