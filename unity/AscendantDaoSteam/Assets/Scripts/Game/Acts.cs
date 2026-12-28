@@ -310,6 +310,24 @@ namespace AscendantDao.Game
 
         string wasGot, wasNote, wasKey, below = ""; bool wasHeld;
 
+        Sites.Site grounded; string groundSays = ""; float groundNext;
+        /// <summary>What ground a seat stands on, in words: the same that the motes show once one sits (QiSigns.cs). It says nothing of what that is worth, for a sitting is worth the same anywhere.</summary>
+        string GroundOf(Sites.Site s)
+        {
+            if (s == grounded && Time.time < groundNext) return groundSays; grounded = s; groundNext = Time.time + 3f; // the land round it may still be on its way
+            switch (QiSigns.Ground(s.stand))
+            {
+                case "fire": groundSays = "Fire runs under this ground"; break;
+                case "snow": groundSays = "The cold comes down here from above"; break;
+                case "spirits": groundSays = "The dead are not far from here"; break;
+                case "water": groundSays = "Water lies close by"; break;
+                case "height": groundSays = "Nothing stands between here and the wind"; break;
+                case "stone": groundSays = "Deep stone, and no wind at all"; break;
+                default: groundSays = ""; break;
+            }
+            return groundSays;
+        }
+
         void Tell(Sites.Site by)
         {
             var t = Told(by);
@@ -334,7 +352,7 @@ namespace AscendantDao.Game
                 }
                 under = at.kind == "seat" ? "Walk away and it pauses" : below;
             }
-            else { key = true; line = S(t, "press"); under = S(t, "note"); }
+            else { key = true; line = S(t, "press"); under = S(t, "note"); if (by != null && by.kind == "seat" && under.Length == 0) under = GroundOf(by); }
             said = true;
             keeper.Hud.Say(line, under, key);
         }
