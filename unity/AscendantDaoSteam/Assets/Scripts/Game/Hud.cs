@@ -92,6 +92,7 @@ namespace AscendantDao.Game
             if (help == null || controls == null) return;
             inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; if (Asking) use = ""; // the prompt says what the key does
             var c = controls;
+            if (KnownKeys.Never || !KnownKeys.Wanted && !flying) { Keys(use == "ride" && !flying ? c.Label(c.Interact) + " ride" : ""); return; } // nothing else says that the beast can be mounted here
             if (flying) { Keys("Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"); return; }
             Keys((menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly"));
         }
@@ -168,7 +169,7 @@ namespace AscendantDao.Game
         {
             if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
             DiscoveryTick();
-            if (controls == null) return;
+            if (controls == null) return; KnownKeys.Look(controls);
             if (controls.Back.WasPressedThisFrame() && MenuOpen && !mustAnswer && !Inside()) Close();
             if (WholeOpen) return; // it has keys of its own (Hud.Map.cs)
             if (MenuOpen) { ByLines(open.Peek().transform); Fit((RectTransform)open.Peek().transform); }

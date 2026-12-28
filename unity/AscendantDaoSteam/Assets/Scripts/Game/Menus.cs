@@ -51,6 +51,7 @@ namespace AscendantDao.Game
             hud.Button(m, "Calm camera: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Work at places: " + (Settings.WorkByItself ? "by itself" : "by hand"), () => { Settings.WorkByItself = !Settings.WorkByItself; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Compass in the corner: " + (Settings.Compass ? "on" : "off"), () => { Settings.Compass = !Settings.Compass; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(m, "Keys at the foot of the screen: " + (KnownKeys.Choice == 0 ? "until you know them" : KnownKeys.Choice == 1 ? "always" : "never"), () => { KnownKeys.Choice = (KnownKeys.Choice + 1) % 3; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Slider(m, "Music volume", 0, 1, Settings.Music, v => Settings.Music = v);
             hud.Slider(m, "Effects volume", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
             hud.Button(m, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
