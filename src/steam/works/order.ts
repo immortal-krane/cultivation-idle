@@ -4,7 +4,7 @@ import { itemName } from '../../data/itemNames';
 import { BOND_NAMES, type MadeDef, type MakerDef } from '../../data/steamWorks';
 import type { Game } from '../../engine/game';
 import { haveAnyGrade } from '../../engine/systems/inventory';
-import { orderedWhy, ordersAt, placeOrder, priceOf, takeOrders, type OrderView } from '../../engine/systems/world/commission';
+import { canTakeBack, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders, type OrderView } from '../../engine/systems/world/commission';
 import { about, fmtInt } from '../../ui/format';
 import { tells } from '../doorAuction';
 import { part } from '../doorCraft';
@@ -12,6 +12,7 @@ import { button, came, type Page } from '../page';
 import { SPOT_BY_ID } from '../spots/run';
 import { bondStage } from './bonds';
 import { DEF } from './defs';
+import { wasRead } from './read';
 import { keyOf, type Ctx, type Handler } from './registry';
 
 const and = (all: string[]): string => (all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`);
@@ -61,9 +62,19 @@ function pick(g: Game, c: Ctx, def: MakerDef, m: MadeDef): Page {
       `It takes ${and(m.uses.map(([id, n]) => `${n} ${itemName(id)} (you have ${fmtInt(haveAnyGrade(s, id))})`))}.`,
       `The work costs ${fmtInt(priceOf(m))} spirit stones, and you have ${fmtInt(s.spiritStones)}. It takes ${about(m.hours * 3600)}, and then it waits for you.`,
       def.who ? 'Now and then it turns out better than you asked. For a friend it does so more often.' : 'Now and then it turns out better than you asked.',
+      ...(wasRead('takeBack') ? ['Until it is ready you can take the order back.'] : []),
     ],
     // How many are being made stands in the press: a second press of the same page orders nothing more.
-    buttons: [button(`make:${s.kept.world.orders.length}:${m.what}`, m.n > 1 ? `Order ${m.n} of them` : 'Order it', why ?? '', !why), button('home', 'See the rest')],
+    buttons: [button(`make:${s.kept.world.orders.length}:${m.what}`, m.n > 1 ? `Order ${m.n} of them` : 'Order it', why ?? '', !why), ...(wasRead('takeBack') && canTakeBack(s, keyOf(c, def), m) ? [button(`back:${m.what}`, 'Take an order back')] : []), button('home', 'See the rest')],
+  };
+}
+/** Asked once more, for the stones are lost. */
+function back(g: Game, def: MakerDef, m: MadeDef): Page {
+  return {
+    title: 'Take an order back', sub: def.name, text: [`${m.n} ${itemName(m.what)}, not ready yet.`],
+    notes: [`You get back ${and(m.uses.map(([id, n]) => `${n} ${itemName(id)}`))}, of the plainest grade.`, 'What you paid for the work is not returned.'],
+    // As with ordering: a second press of the same page takes nothing more back.
+    buttons: [button(`undo:${g.state.kept.world.orders.length}:${m.what}`, 'Take it back'), button('home', 'Leave it')],
   };
 }
 
@@ -84,10 +95,13 @@ export const order: Handler<'order'> = {
       const toast = got.length ? [`You fetch ${and(got.map((x) => `${x.qty} ${itemName(x.itemId)}`))}.`, ...(got.some((x) => x.fine) ? ['It turned out better than you asked.'] : [])].join(' ') : '';
       return came({ toast, page: home(g, c, def, 0, got.length ? def.done : def.says) });
     }
-    const what = (verb === 'make' ? rest.slice(1) : rest).join(':'), m = def.makes.find((x) => x.what === what);
-    if (!m || (verb !== 'pick' && verb !== 'make')) return came({ page: home(g, c, def, 0) });
+    const counted = verb === 'make' || verb === 'undo', what = (counted ? rest.slice(1) : rest).join(':'), m = def.makes.find((x) => x.what === what);
+    const undoes = wasRead('takeBack') && (verb === 'back' || verb === 'undo');
+    if (!m || (verb !== 'pick' && verb !== 'make' && !undoes)) return came({ page: home(g, c, def, 0) });
     if (verb === 'pick') return came({ page: pick(g, c, def, m) });
+    if (verb === 'back') return came({ page: canTakeBack(g.state, keyOf(c, def), m) ? back(g, def, m) : home(g, c, def, 0) });
     if (Number(rest[0]) !== g.state.kept.world.orders.length) return came({ page: home(g, c, def, 0) });
+    if (verb === 'undo') return came({ toast: g.world((x) => takeBack(x, keyOf(c, def), m)) ? 'You take the order back, and your materials with it.' : '', page: home(g, c, def, 0) });
     const key = keyOf(c, def), bond = stage(g, c, def), why = orderedWhy(g.state, key, m, bond);
     if (why || !g.world((x) => placeOrder(x, key, m, bond))) return came({ toast: why ?? '', page: pick(g, c, def, m) });
     return came({ toast: `It is being made. Come back in ${about(m.hours * 3600)}, or whenever you like.`, page: home(g, c, def, 0) });

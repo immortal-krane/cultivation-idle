@@ -259,10 +259,10 @@ describe('what may be set on the sheet', () => {
     undo.push(addDefs({ rides: [{ id: `${YARD_ID}.boat`, place: YARD_ID, name: 'The boat', by: 'boat', says: '', fare: 0, talk: [''], stops: [{ place: 'willowmere:tipsyHeron', name: 'The Tipsy Heron' }] }] }));
     open();
     expect(guide().lines.every((l) => l.kind === 'sail' && l.marks.length === 2)).toBe(true);
-    expect(guide().lines).toHaveLength(5);
+    expect(guide().lines).toHaveLength(SAILS.length);
     expect(guide().ways.map((w) => w.kind)).toEqual(STAIRS.map(() => 'stair'));
     open(been(YARD_ID));
-    expect(guide().lines.map((l) => l.kind)).toEqual([...Array<string>(5).fill('sail'), 'cable']);
+    expect(guide().lines.map((l) => l.kind)).toEqual([...SAILS.map(() => 'sail'), 'cable']);
     expect(guide().ways.at(-1)).toEqual({ id: `${YARD_ID}.lift`, land: 'redDust', kind: 'lift', name: '', place: YARD_ID, marks: [], ends: [{ at: [2000, -900], lift: 0 }, { at: [2010, -890], lift: 12 }] });
     open(been(YARD_ID, 'willowmere:tipsyHeron'));
     expect(guide().lines.at(-1)).toMatchObject({ kind: 'ferry', from: WHERE.at, to: SHIPPED_FACTS['willowmere:tipsyHeron'].at });

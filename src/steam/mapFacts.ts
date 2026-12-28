@@ -143,13 +143,14 @@ export function factsOf(world: RawWorld, ids?: Iterable<string>, named?: Record<
 // ---- What stands in the world already
 
 export interface Pier { land: string; mark: string; at: At }
-/** The five boats that go over the open sea, by the piers they lie at (the client's plans, `ferries`; mapWords.ts, BOATS). */
+/** The boats that go from pier to pier, five over the open sea and one out to the wreck, by the marks they lie at (the client's plans, `ferries`; mapWords.ts, BOATS). */
 export const SAILS: { id: string; ends: [Pier, Pier] }[] = [
   { id: 'coastIsles', ends: [{ land: 'leviathanCoast', mark: 'ferryPier', at: [9114, -750] }, { land: 'thousandIsles', mark: 'westPier', at: [9149, -2155] }] },
   { id: 'mirageIsles', ends: [{ land: 'mirageSands', mark: 'mirageFerry', at: [8163, -2860] }, { land: 'thousandIsles', mark: 'eastPier', at: [9261, -2155] }] },
   { id: 'isleDivers', ends: [{ land: 'thousandIsles', mark: 'pearlQuay', at: [9203, -2135] }, { land: 'thousandIsles', mark: 'diversHouse', at: [8690, -2487] }] },
   { id: 'isleCove', ends: [{ land: 'thousandIsles', mark: 'netmendPier', at: [8764, -2000] }, { land: 'thousandIsles', mark: 'covePier', at: [8520, -2600] }] },
   { id: 'goldRing', ends: [{ land: 'thousandIsles', mark: 'town:goldsteps', at: [9748, -2094] }, { land: 'thousandIsles', mark: 'ringPier', at: [9804, -3110] }] },
+  { id: 'poolWreck', ends: [{ land: 'thousandIsles', mark: 'wreckPool', at: [9549, -3037] }, { land: 'thousandIsles', mark: 'wreckHold', at: [9521, -3011] }] },
 ];
 export type High = [east: number, north: number, up: number];
 /** The great stairs (the client's plans, `stairs`), each by the marks beside it: one that nobody has stood at is not told of. */

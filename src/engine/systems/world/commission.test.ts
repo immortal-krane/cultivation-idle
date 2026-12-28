@@ -11,7 +11,7 @@ import { createInitialState, type GameState } from '../../state';
 import { itemCount } from '../inventory';
 import { endLife, rebirthState } from '../legacy';
 import { HALLMARK_SELL_MULT } from '../unions';
-import { fairMade, FINE_CHANCE, madeGoods, orderedWhy, ordersAt, placeOrder, priceOf, takeOrders } from './commission';
+import { canTakeBack, fairMade, FINE_CHANCE, madeGoods, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders } from './commission';
 
 const NOW = Date.UTC(2026, 9, 6, 12), SMITH = 'azureFoothills:forge.smith';
 let g: Game;
@@ -45,6 +45,27 @@ describe('something made to order', () => {
     const bank = structuredClone(s().bank);
     expect(takeOrders(g, SMITH)).toEqual([]);
     expect(s().bank).toEqual(bank);
+  });
+
+  it('can be taken back until it is ready: the materials in their poorest grade, once, and never the price', () => {
+    const pill = PLAIN.find((i) => i.pill && isGraded(i.id))!.id, PILLS: MadeDef = { what: 'iron_sword', n: 1, uses: [[pill, 3]], hours: 6 };
+    const fine = gradesOf(pill).map((_, i) => gradedItemId(pill, i)).filter((id) => ITEMS[id]);
+    expect(fine.length).toBeGreaterThan(1);
+    s().bank = { [fine.at(-1)!]: 3 };
+    const all = (): number => fine.reduce((n, id) => n + itemCount(s(), id), 0), stones = s().spiritStones, seen = structuredClone(s().codex.items);
+    expect(canTakeBack(s(), SMITH, PILLS)).toBe(false);
+    placeOrder(g, SMITH, PILLS, 0);
+    expect(all()).toBe(0);
+    expect([takeBack(g, 'azureFoothills:forge.other', PILLS), takeBack(g, SMITH, RICE), takeBack(g, SMITH, { ...PILLS, hours: 7 })]).toEqual([false, false, false]);
+    expect(takeBack(g, SMITH, PILLS)).toBe(true);
+    expect([all(), s().spiritStones, s().kept.world.orders, s().codex.items]).toEqual([3, stones - priceOf(PILLS), [], seen]);
+    const cheap = Math.min(...fine.map((id) => ITEMS[id].sellPrice));
+    expect(fine.filter((id) => itemCount(s(), id)).map((id) => ITEMS[id].sellPrice)).toEqual([cheap]);
+    expect(takeBack(g, SMITH, PILLS)).toBe(false);
+    placeOrder(g, SMITH, PILLS, 0);
+    wait(6);
+    expect([canTakeBack(s(), SMITH, PILLS), takeBack(g, SMITH, PILLS)]).toEqual([false, false]);
+    expect(takeOrders(g, SMITH)).toHaveLength(1);
   });
 
   it('takes nothing at all when something is missing: a material, the stones, the bond, a free place', () => {

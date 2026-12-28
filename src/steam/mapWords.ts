@@ -90,6 +90,7 @@ export const BOATS: AtMark<string> = {
   thousandIsles: {
     westPier: 'the Leviathan Coast', eastPier: 'the Mirage Sands', pearlQuay: 'the pearl divers', diversHouse: 'Pearlhaven', netmendPier: 'the Pirate Cove', covePier: 'Netmend',
     'town:goldsteps': 'the ring island', ringPier: 'Goldsteps',
+    wreckPool: 'the Wreck Pool', wreckHold: 'the shore by the Lotus Pavilion',
   },
 };
 /** The hunting grounds that lie by a mark. The others are told by the land's own card. */

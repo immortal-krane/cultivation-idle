@@ -10,6 +10,7 @@ import { SPOT_BY_ID } from '../spots/run';
 import type { Work } from '../spots/types';
 import { open, reopen, setClock, state } from '../tasks/playing';
 import { addDefs } from './defs';
+import { READ } from './read';
 
 const KEEPER = `${YARD_ID}.keeper@12`;
 const speak = () => JSON.parse(steam.speak('spot', KEEPER)) as Came;
@@ -49,7 +50,7 @@ beforeEach(() => {
   open('redDust');
   change((s) => { s.bank.spirit_wood = 50; s.spiritStones = 1e6; });
 });
-afterEach(() => { undo(); SPOT_BY_ID.delete(YARD_ID); vi.useRealTimers(); });
+afterEach(() => { READ.length = 0; undo(); SPOT_BY_ID.delete(YARD_ID); vi.useRealTimers(); });
 
 describe('something made to order', () => {
   it('is chosen, paid for, waited for and fetched, and the price is the engine’s', () => {
@@ -83,6 +84,27 @@ describe('something made to order', () => {
     expect(state().kept.world.orders).toHaveLength(ORDERS_MOST);
     pass(9);
     expect(press(speak(), 'Have something made').page!.buttons.length).toBeLessThanOrEqual(8);
+  });
+
+  it('can be taken back, after being asked once more, once, and not at all before the owner has read the words', () => {
+    let c = press(press(press(speak(), 'Have something made'), 'Cold Iron Sword'), 'Order it');
+    press(press(c, 'Cold Iron Sword'), 'Order it');
+    const stones = state().spiritStones;
+    expect(press(c, 'Cold Iron Sword').page!.buttons.map((b) => b.label)).not.toContain('Take an order back');
+    answer('work:0>undo:2:iron_sword');
+    expect(state().kept.world.orders).toHaveLength(2);
+    READ.push('takeBack');
+    c = press(press(c, 'Cold Iron Sword'), 'Take an order back');
+    expect(c.page!.notes.join(' ')).toContain('3 Spirit Wood');
+    const once = find(c, 'Take it back').id;
+    expect(answer(once).toast).toContain('You take the order back');
+    answer(once);
+    expect(state().kept.world.orders).toHaveLength(1);
+    expect([state().bank.spirit_wood, state().spiritStones]).toEqual([47, stones]);
+    pass(6);
+    expect(press(speak(), 'Have something made').page!.buttons[0].label).toBe('Fetch it');
+    answer('work:0>undo:1:iron_sword');
+    expect(state().kept.world.orders).toHaveLength(1);
   });
 
   it('is kept for whom the maker knows well enough', () => {

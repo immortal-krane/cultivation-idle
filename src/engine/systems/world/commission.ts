@@ -12,7 +12,7 @@ import { ORDERS_MOST, type MadeDef } from '../../../data/steamWorks';
 import { chance } from '../../rng';
 import { spendStones, type GameContext, type GameState } from '../../state';
 import { RANKED } from '../blessing';
-import { addItem, anyGradeIds, payAnyGrade } from '../inventory';
+import { addItem, anyGradeIds, payAnyGrade, returnToRing } from '../inventory';
 import { cannotPart, type Given } from '../knownGive';
 import { HALLMARK_SELL_MULT } from '../unions';
 import { isKey, type MadeOrder } from './state';
@@ -28,7 +28,8 @@ const HOUSE = CONSIGNMENT_MULT * (1 - CONSIGNMENT_FEE_PCT / 100);
 const UNMADE = 1 + Math.max(0, ...(DAO_ABILITY_BY_DAO.destruction?.values ?? [])) / 100;
 const best = (id: string): number => Math.ceil(ITEMS[id].sellPrice * Math.max(HOUSE, HALLMARK_SELL_MULT * (ITEMS[id].equip ? UNMADE : 1)));
 /** What a material is worth at the least: they may hand over the poorest grade of it. */
-const least = (id: string): number => Math.min(...anyGradeIds(id).filter((x) => Object.hasOwn(ITEMS, x)).map((x) => ITEMS[x].sellPrice));
+const poorest = (id: string): string => anyGradeIds(id).filter((x) => Object.hasOwn(ITEMS, x)).reduce((a, x) => (ITEMS[x].sellPrice < ITEMS[a].sellPrice ? x : a));
+const least = (id: string): number => ITEMS[poorest(id)].sellPrice;
 const given = (made: MadeDef): Given[] => made.uses.map(([itemId, qty]) => ({ itemId, qty }));
 
 /** What comes of an order. A better one is a grade higher, and of what has no grades there is one more. */
@@ -79,6 +80,23 @@ export function placeOrder(g: GameContext, maker: string, made: MadeDef, bond: n
   spendStones(s, priceOf(made), 'Made to order');
   const stage = Math.min(FINE_CHANCE.length - 1, Math.max(0, Math.floor(bond) || 0));
   s.kept.world.orders.push({ maker, what: made.what, n: made.n, since: s.time.worldSec, hours: made.hours, fine: chance(s.rng, FINE_CHANCE[stage]) });
+  g.invalidate();
+  return true;
+}
+
+/** The newest order of this thing at this maker that can still be taken back: it is not ready, and is made as it was when it was asked for. */
+const undone = (s: GameState, maker: string, made: MadeDef): MadeOrder | undefined =>
+  s.legacy.seasonal || !fairMade(made) ? undefined : s.kept.world.orders.findLast((o) => o.maker === maker && o.what === made.what && o.n === made.n && o.hours === made.hours && readyAt(o) > s.time.worldSec);
+export const canTakeBack = (s: GameState, maker: string, made: MadeDef): boolean => undone(s, maker, made) !== undefined;
+/**
+ * Take an order back before it is ready. The materials return, each in its poorest grade, for the save does not say in which they were
+ * given. The price does not: so nobody orders again and again until it comes out better, or keeps goods safe with a maker for nothing.
+ */
+export function takeBack(g: GameContext, maker: string, made: MadeDef): boolean {
+  const s = g.state, order = undone(s, maker, made);
+  if (!order) return false;
+  s.kept.world.orders = s.kept.world.orders.filter((o) => o !== order);
+  for (const { itemId, qty } of given(made)) returnToRing(s, poorest(itemId), qty);
   g.invalidate();
   return true;
 }
