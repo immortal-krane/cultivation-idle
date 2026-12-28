@@ -479,9 +479,18 @@ To read, four things: the jars, the skins, the worn path, the lid.
 
 **Order:** your reading, then the script and the paper check, then Blender, pictures, and the two lands' rebuilds.
 
-## Old and used houses, caves by land, and small faults, 27 December (the tenth part; code only, nothing baked)
+## Old and used houses, caves by land, and small faults, 27 December (the tenth part; built 28 December, not yet in Unity)
 
-Answers most of three groups of `ledger/NOBODY-HAS.md`. Checked with stand-ins: `kit-d2/tenth/try.sh`. Nothing has been through Blender or Unity.
+Answers most of three groups of `ledger/NOBODY-HAS.md`. Checked with stand-ins: `kit-d2/tenth/try.sh`. Built in Blender on 28 December; nothing has been in Unity.
+
+**Built, and where it lies**
+
+- **In the kit (`art/models/steam/kit`):** the sets `lived`, `mines` and `goods`, the open great tent (`fallen`, its sheet as it was), and from the full build the changed rooms, caves, `drumTowerBase`, `artifactForge` and `goodsJars`. 120 of these are the very files steam-lore has already.
+- **Not in the kit yet: Red Dust's new set,** in `kit-d2/tenth/redland-new/` (24 models, sheet, list, and their rows for `kit.json`). It goes in together with Red Dust's build. All 24 keep their size, doors, floors, colliders and triangles; only the banners' colour and where colours lie on the sheet differ.
+- **Left as they were:** `mouthFire` with the sheet of `wayside`, and `innRoom0`: steam-lore has newer ones. Also `bridge_mountainVillageTrail`, `bridge_placecliffStair` and `placeStair_cliff_0` and `_1`: today's were built from measurements in `bridges.json` and `sectspans.json` that nobody has committed. A build from the committed files makes them another size.
+- **`caravanseraiRoom0` differs from steam-lore's:** after the two branches are joined, it must be built once more.
+- **Pictures:** `kit-d2/tenth/houses-gates.jpg`, `mines-mother.jpg`, `goods-forge.jpg` (`shots.py`; Blender's light and plain shades for Unity's textures).
+- **To judge in the game:** the moss lies in patches with a paler middle. On dark roofs that could look like spots.
 Every C# patch compiles outside Unity with 0 errors and fits its tree; none has run.
 
 ### What to build, in this order
@@ -490,10 +499,11 @@ Every C# patch compiles outside Unity with 0 errors and fits its tree; none has 
 | --- | --- | --- |
 | `--set lived` (new, 34 models) | its own, new | none by itself; a land takes it when it is built again |
 | `--set mines` (new, 6 caverns, 2 pieces) | its own, new | the caverns load by name, so rooms and a pack are enough. `rootDoor` needs the jungle built |
+| `--set fallen --keep-sheet` (the open great tent mended) | stays | the Battlefield's room again and a pack |
 | `--set redland` (two sorts of banner) | **laid out anew**: one red is gone from it | **Red Dust, with the kit's new files,** on all its `redland` pieces |
 | The full build that waits since `31f2066a` | the shared sheet stays, no new colour | none by itself |
 
-The full build now also carries: gate arches with stones down to the ground, more light in the shared mine, stones at the foot of three cave mouths four new house rooms, and the mended rooms of the great tent (`campPavilionRoom0`) and the caravanserai (`caravanseraiRoom0`). **Rooms come only from the full build,** so `fallen` needs no build of its own.
+The full build now also carries: gate arches with stones down to the ground, more light in the shared mine, stones at the foot of three cave mouths four new house rooms, and the caravanserai's mended room (`caravanseraiRoom0`).
 `--keep-sheet` is the expansion's own switch, taken over word for word.
 
 ### The pieces
@@ -539,7 +549,7 @@ In the jungle's plan (`d2/venomJungle-plan.patch`) the root stands at `[0, 5.3]`
 
 ### What to compare after the build
 
-1. **All old models:** `kit-d2/tenth/same.sh` lists every model of the full build that changed. It has **not been run to the end**. Expected: the gates, `cavernMine`, `cavernDen`, `cavernSpring`, `cavernHermit`, and the rooms above.
+1. **All old models:** `kit-d2/tenth/same.sh` lists every model of the full build that changed. Run on 28 December, 2,010 models and levels: only `drumTowerBase`, `cavernMine`, `cavernDen`, `cavernSpring`, `cavernHermit` and `caravanseraiRoom0` changed, as meant.
 2. Each dressed house from the street: moss lies on its own roof, nothing before a door or window, no awning through a neighbour.
 3. The report's line "lived in:", and people's walks past the things by the doors: walks are planned without them.
 4. Each of the five mines: `-savecheck under`, all 149 lumps of ore, the three things to look at, light in the far tunnels. Frame time: they are 51 to 58 thousand triangles.

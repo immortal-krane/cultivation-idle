@@ -1,0 +1,465 @@
+{
+ "atlas": "steamKit_goods.png",
+ "atlasSlots": 45,
+ "materialMakerOverrides": [],
+ "materials": {
+  "hoopIron": [
+   0,
+   0,
+   512
+  ],
+  "jar4c5a52": [
+   512,
+   0,
+   512
+  ],
+  "jar5a2f24": [
+   1024,
+   0,
+   512
+  ],
+  "plankedb98a52_0.12": [
+   1536,
+   0,
+   512
+  ],
+  "jar8a5a3c": [
+   0,
+   512,
+   512
+  ],
+  "kitBronze": [
+   512,
+   512,
+   512
+  ],
+  "jar7a6a4a": [
+   1024,
+   512,
+   512
+  ],
+  "potGlaze3f5a6e": [
+   1536,
+   512,
+   512
+  ],
+  "flat3a2a22": [
+   0,
+   1024,
+   512
+  ],
+  "flat6f4827": [
+   512,
+   1024,
+   512
+  ],
+  "timber6f4827X": [
+   1024,
+   1024,
+   256
+  ],
+  "kitCloth7a3b34": [
+   1280,
+   1024,
+   256
+  ],
+  "timber6f4827Z": [
+   1536,
+   1024,
+   256
+  ],
+  "flat7b786f": [
+   1792,
+   1024,
+   256
+  ],
+  "flatb7a57c": [
+   1024,
+   1280,
+   256
+  ],
+  "flat6f6d68": [
+   1280,
+   1280,
+   256
+  ],
+  "jarc4b899": [
+   1536,
+   1280,
+   256
+  ],
+  "jar3f4a52": [
+   1792,
+   1280,
+   256
+  ],
+  "jarLida83a2a": [
+   0,
+   1536,
+   256
+  ],
+  "jarLidc9bfa4": [
+   256,
+   1536,
+   256
+  ],
+  "flate6dcc6": [
+   512,
+   1536,
+   256
+  ],
+  "flatd8cdb2": [
+   768,
+   1536,
+   256
+  ],
+  "straw": [
+   1024,
+   1536,
+   256
+  ],
+  "flatc4b899": [
+   1280,
+   1536,
+   256
+  ],
+  "kitGilt": [
+   1536,
+   1536,
+   256
+  ],
+  "jadeVein": [
+   1792,
+   1536,
+   256
+  ],
+  "flat5a6b5a": [
+   0,
+   1792,
+   256
+  ],
+  "flat3f4a52": [
+   256,
+   1792,
+   256
+  ],
+  "kitSteel": [
+   512,
+   1792,
+   256
+  ],
+  "flat7a3b34": [
+   768,
+   1792,
+   256
+  ],
+  "flat3f5873": [
+   1024,
+   1792,
+   256
+  ],
+  "lanternPaperFlameff9a36": [
+   1280,
+   1792,
+   128
+  ],
+  "timber9c3027X": [
+   1408,
+   1792,
+   128
+  ],
+  "timber6e5236Z": [
+   1536,
+   1792,
+   128
+  ],
+  "lanternPaperCoalse0561c": [
+   1664,
+   1792,
+   128
+  ],
+  "kitCloth3f5873": [
+   1792,
+   1792,
+   128
+  ],
+  "kitClotha8864a": [
+   1920,
+   1792,
+   128
+  ],
+  "kitCloth7a4f5a": [
+   1280,
+   1920,
+   128
+  ],
+  "flatb49a5a": [
+   1408,
+   1920,
+   128
+  ],
+  "jarLidc2b28a": [
+   1536,
+   1920,
+   128
+  ],
+  "kitCloth4f6650": [
+   1664,
+   1920,
+   128
+  ],
+  "flat5d6b45": [
+   1792,
+   1920,
+   128
+  ],
+  "dota6aab0": [
+   1920,
+   1920,
+   64
+  ],
+  "dotf0ebdd": [
+   1984,
+   1920,
+   64
+  ],
+  "dot8fd0b0": [
+   1920,
+   1984,
+   64
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "lotVase",
+   "kit": "prop",
+   "w": 0.5,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 464
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 15440
+  },
+  {
+   "name": "lotJade",
+   "kit": "prop",
+   "w": 0.6,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 118
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 22
+   },
+   "bytes": 10564
+  },
+  {
+   "name": "lotSword",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 0.3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 232
+   },
+   "sockets": null,
+   "materials": {
+    "mm_canopyFabric_7a3b34": 18,
+    "mm_darkTimber": 40
+   },
+   "bytes": 18060
+  },
+  {
+   "name": "lotTripod",
+   "kit": "prop",
+   "w": 0.5,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 384
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 17612
+  },
+  {
+   "name": "lotCasket",
+   "kit": "prop",
+   "w": 0.5,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 346
+   },
+   "sockets": null,
+   "materials": {
+    "mm_canopyFabric_3f5873": 5,
+    "mm_redLacquer": 36
+   },
+   "bytes": 19812
+  },
+  {
+   "name": "lotScrolls",
+   "kit": "prop",
+   "w": 0.4,
+   "d": 0.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 380
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 18580
+  },
+  {
+   "name": "lotSilks",
+   "kit": "prop",
+   "w": 0.6,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 132
+   },
+   "sockets": null,
+   "materials": {
+    "mm_canopyFabric_3f5873": 10,
+    "mm_canopyFabric_4f6650": 6,
+    "mm_canopyFabric_7a4f5a": 10,
+    "mm_canopyFabric_a8864a": 10
+   },
+   "bytes": 12808
+  },
+  {
+   "name": "lotPacked",
+   "kit": "prop",
+   "w": 0.6,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 329
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 19652
+  },
+  {
+   "name": "showTable",
+   "kit": "prop",
+   "w": 2.3,
+   "d": 0.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1378
+   },
+   "sockets": null,
+   "materials": {
+    "mm_canopyFabric_3f5873": 5,
+    "mm_canopyFabric_7a3b34": 5,
+    "mm_canopyFabric_a8864a": 6,
+    "mm_darkTimber": 44,
+    "mm_redLacquer": 36
+   },
+   "bytes": 66964
+  },
+  {
+   "name": "jarsMixed",
+   "kit": "prop",
+   "w": 2.0,
+   "d": 1.3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 986
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 36360
+  },
+  {
+   "name": "campBrazier",
+   "kit": "prop",
+   "w": 1.3,
+   "d": 1.3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1017
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6e5236": 42,
+    "own_coals": 33,
+    "own_flame": 256
+   },
+   "bytes": 65400
+  },
+  {
+   "name": "postCresset",
+   "kit": "prop",
+   "w": 0.7,
+   "d": 0.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 690
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 5,
+    "own_coals": 24,
+    "own_flame": 108
+   },
+   "bytes": 45040
+  }
+ ],
+ "mmMaterials": [
+  "mm_canopyFabric_3f5873",
+  "mm_canopyFabric_4f6650",
+  "mm_canopyFabric_7a3b34",
+  "mm_canopyFabric_7a4f5a",
+  "mm_canopyFabric_a8864a",
+  "mm_darkTimber",
+  "mm_darkTimber_6e5236",
+  "mm_redLacquer",
+  "own_coals",
+  "own_flame"
+ ],
+ "seconds": {
+  "build": 0.1,
+  "atlasBake": 3.3,
+  "export": 0.6
+ },
+ "sheet": "steamKit_goods",
+ "size": 2048
+}

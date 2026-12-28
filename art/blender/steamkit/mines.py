@@ -374,6 +374,8 @@ def _plan(land):
     frame, dress = LANDS[land]
 
     def plan(c):
+        P.flat('#4c4e48', name='caveDark1')  # the shared kit's places.py and landmarks.py make these two there; this set has to make its own, for the mine it shares
+        kit.painted('kitBronze', '#5c5236', scale=5, depth=0.16, rough=0.5)
         c.frame = frame
         caverns.mine(c)
         c.frame = None
