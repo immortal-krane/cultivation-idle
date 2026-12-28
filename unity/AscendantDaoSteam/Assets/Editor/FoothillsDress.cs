@@ -285,6 +285,17 @@ namespace AscendantDao.EditorTools
                 var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false); if (d.scale != 1f) go.transform.localScale *= d.scale;
                 Cavern(go.transform, d); // a mouth or a hatch: FoothillsPlaces.cs
                 if (d.v.name.StartsWith("node_")) { foreach (var c in go.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false; go.AddComponent<AscendantDao.Game.GatherNode>(); }
+                if (d.v.name == "rootDoor")
+                {
+                    // Thin roots hang over it until the hollow has been found; then they are gone for good (SecretFind.cs), and the way in is open (Underground.cs).
+                    var hang = PropVariant("rootDoorShut"); var under = go.GetComponent<AscendantDao.Game.Underground>();
+                    if (hang == null || under == null) report.Add("    the hollow root has no " + (hang == null ? "rootDoorShut" : "cavern") + ": it stands open or leads nowhere");
+                    else
+                    {
+                        var shut = KitStreet.Place(go.transform, hang, kitMat, d.at, d.yaw, false); foreach (var c in shut.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false;
+                        var find = go.AddComponent<AscendantDao.Game.SecretFind>(); find.id = "jungleHollow"; find.whole = shut; under.closed = shut;
+                    }
+                }
                 if (d.v.name.StartsWith("find_"))
                 {
                     // As it lay, and the same once searched: the second is shown when the engine says so (SecretFind.cs).

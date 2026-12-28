@@ -1026,8 +1026,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2216,
-    "LOD1": 1937,
+    "LOD0": 2244,
+    "LOD1": 1965,
     "LOD2": 252
    },
    "sockets": {
@@ -1186,13 +1186,13 @@
     "mm_canopyFabric_96291f": 48,
     "mm_canopyFabric_9c382c": 58,
     "mm_canopyFabric_c08a35": 48,
-    "mm_canopyFabric_d8c7a3": 155,
+    "mm_canopyFabric_d8c7a3": 171,
     "mm_canopyFabric_e3d3a8": 8,
     "mm_darkTimber_5f4835": 80,
     "mm_darkTimber_8a6b49": 11,
     "mm_darkTimber_8e2f27": 50
    },
-   "bytes": 549136
+   "bytes": 551776
   },
   {
    "name": "campTentPlainOpen",
@@ -1410,9 +1410,9 @@
   "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 6.1,
-  "atlasBake": 2.2,
-  "export": 1.9
+  "build": 5.9,
+  "atlasBake": 3.0,
+  "export": 3.0
  },
  "sheet": "steamKit_fallen",
  "size": 2048

@@ -84,6 +84,8 @@ namespace AscendantDao.Game
         float wasIn = -10f;
         /// <summary>How many of its people are in.</summary>
         public int People { get { return family != null ? family.Count : 0; } }
+        /// <summary>Whether somebody lies in the bed that is this place of its room (RoomLife.cs).</summary>
+        public bool Abed(int place) { return family != null && family.Abed(place); }
 
         /// <summary>The body of one of a school's people while it is in here, or null (School.cs).</summary>
         public Transform Lodger(string who) { return family != null ? family.Lodger(who) : null; }
@@ -264,7 +266,7 @@ namespace AscendantDao.Game
             if (prefab == null) { Debug.LogError("[Doorway] no room " + room); enabled = false; return; }
             var go = Instantiate(prefab, transform, false);
             go.name = "Room";
-            plan = go.GetComponent<RoomPlan>(); plan.Solidify();
+            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); var here = Land.At(transform.position); RoomLife.Dress(plan, here != null ? here.id : "", kind == Kind.Home && !Great, this);
             plan.Show(false, false); var dress = go.AddComponent<RoomDress>(); dress.door = this; dress.plan = plan; // what its trade has besides
             if (crowd != null) family = new Household(new Household.House { frame = transform, kind = kind, use = use, from = from, until = until, door = door, seed = seed, inside = Inside, still = joined, great = Great, root = Great ? transform.parent.parent : null }, plan, crowd);
         }

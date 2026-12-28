@@ -63,6 +63,9 @@ namespace AscendantDao.Game
 
         public int Count { get { int n = 0; foreach (var p in people) if (p.go != null && p.go.activeSelf) n++; return n; } }
 
+        /// <summary>Whether somebody lies in this bed: those on their way to it or out of it do not.</summary>
+        public bool Abed(int place) { foreach (var p in people) if (p.at == place && p.going < 0 && !p.leaving && p.go != null && p.go.activeSelf) return true; return false; }
+
         public Household(House door, RoomPlan plan, Crowd crowd)
         {
             this.door = door; this.plan = plan; this.crowd = crowd;

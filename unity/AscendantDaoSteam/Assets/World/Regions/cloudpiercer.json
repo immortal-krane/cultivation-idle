@@ -291,7 +291,7 @@
     {"id": "farEast", "name": "the pine bridge", "from": [8744, 3290, 254], "to": [8822, 3269, 266]},
     {"id": "well", "name": "the bridge to the well", "from": [8857, 3250, 266], "to": [8927, 3190, 258]}
   ],
-  "layout": {
+  "layout": {"lived": true, 
     "lookout": 0.2,
     "kitDistrict": {"from": [8360, 2790], "to": [8600, 3040], "buildings": "everywhere", "why": "Cloudsaddle: grey roofs and white walls under the gold"},
     "towns": [

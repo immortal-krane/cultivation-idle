@@ -21,7 +21,7 @@ namespace AscendantDao.Game
         /// <summary>Every thing there is to look at (Stories.Below.cs): from somewhere one can stand beside it, it is asked, and the use key gives its words, once.</summary>
         IEnumerator Reads(SaveKeeper k, Underground u, string shot, System.Action<string> wrong)
         {
-            var st = Stories.Here; Stories.Beat[] things; if (st == null || !Stories.Caves.TryGetValue(u.Room, out things) || things.Length < 3) { wrong(" fewer than three things to look at in " + u.Room + ";"); yield break; }
+            var st = Stories.Here; Stories.Beat[] things; if (st == null || !Stories.Sights(u, out things) || things.Length < 3) { wrong(" fewer than three things to look at in " + u.Room + ";"); yield break; }
             var w = k.rig.walker; w.enabled = true;
             foreach (var b in things)
             {
@@ -90,8 +90,49 @@ namespace AscendantDao.Game
                 said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms; it rings " + N(least) + " to " + N(most) + " s, " + N(narrow) + " to " + N(broad) + " m to the walls");
                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
             }
+            yield return Root(k, dir, shots, (fine, line) => { if (!fine) bad++; said.Add((fine ? "PASS " : "FAIL ") + line); });
             File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }
+
+        /// <summary>The hollow root under the Mother Tree is one of the things about her and no place of its own, so the round above never comes to it: it is shut until its find has been met, open from then on, and open still
+        /// when one comes back from another land. A second run on the same account finds it met already, and shows that it is open after loading.</summary>
+        IEnumerator Root(SaveKeeper k, string dir, bool shots, System.Action<bool, string> say)
+        {
+            const string land = "venomJungle", id = "jungleHollow", what = "the hollow root: "; var w = k.rig.walker; Underground u = null;
+            System.Action find = () => { u = null; foreach (var o in Underground.All) if (o != null && o.room.EndsWith("cavernMother")) u = o; };
+            var to = System.Array.Find(k.places, q => q.region == land); var off = System.Array.Find(k.places, q => q.region == "azureFoothills" && !q.underground);
+            if (to == null || off == null) { say(false, what + "no way into " + (to == null ? land : "the Foothills")); yield break; }
+            yield return Put(k, to.at, to.facing); yield return Until(() => { var l = Land.Of(land); return l != null && l.sites != null; }, 30f);
+            var here = Land.Of(land); var s = here != null && here.sites != null ? here.sites.Find(id) : null; if (s == null) { say(false, what + "its find has no place"); yield break; }
+            find(); if (u == null) { say(false, what + "it does not stand in " + land); yield break; }
+            bool back = false, met = false; string why = ""; System.Action ask = () => { back = false; k.Engine.Beside("secret", id, v => { back = true; met = v != null && Hunts.B(v, "done"); why = v != null && v["under"] != null ? v["under"].AsString() : ""; }); };
+            ask(); yield return Until(() => back, 10f); if (!back) { say(false, what + "the engine says nothing of its find"); yield break; }
+            yield return Put(k, u.transform.TransformPoint(new Vector3(0, 0.3f, 5f)), u.transform.eulerAngles.y + 180f); yield return Until(() => u.Loaded, 20f); yield return new WaitForSeconds(1.5f);
+            if (u.closed == null) { say(false, what + "nothing hangs over it"); yield break; }
+            if (met) { yield return Until(() => !u.closed.activeSelf, 10f); /* SecretFind asks the engine first */ say(!u.closed.activeSelf, what + "found on an earlier day, " + (u.closed.activeSelf ? "and shut after loading" : "it is open after loading")); }
+            else
+            {
+                if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-root-shut.png")); yield return new WaitForSeconds(0.5f); }
+                yield return Toward(w, u, 6f); say(u.closed.activeSelf && Underground.Now == null, what + "before its find " + (Underground.Now != null ? "one is let in" : u.closed.activeSelf ? "it is shut" : "it is open")); if (Underground.Now != null) yield break;
+                yield return Put(k, s.stand, s.yaw);
+                for (int i = 0; i < 4 && !met; i++) { yield return Until(() => Folk.Here.Says && Folk.Here.Near_ == "secret|" + id, 4f); if (Folk.Here.Near_ == "secret|" + id && !Stories.Before()) Folk.Press(); yield return new WaitForSeconds(1.5f); ask(); yield return Until(() => back, 5f); }
+                if (!met) { say(false, what + "its find cannot be met (asked: " + (Folk.Here.Near_ == "" ? "nothing" : Folk.Here.Near_) + (why == "" ? "" : "; the engine: " + why) + ")"); yield break; } k.Hud.CloseAll();
+                yield return Until(() => !u.closed.activeSelf, 5f); say(!u.closed.activeSelf, what + (u.closed.activeSelf ? "shut although its find is met" : "open once its find is met")); k.Save();
+                yield return Put(k, off.at, off.facing); yield return Until(() => { find(); return u == null; }, 30f); if (u != null) { say(false, what + "it still stands while one is in the Foothills, so coming back proves nothing"); yield break; }
+                yield return Put(k, to.at, to.facing); yield return new WaitForSeconds(2f); find(); if (u == null) { say(false, what + "gone after one was away"); yield break; }
+                yield return Put(k, u.transform.TransformPoint(new Vector3(0, 0.3f, 5f)), u.transform.eulerAngles.y + 180f); yield return Until(() => u.Loaded && (u.closed == null || !u.closed.activeSelf), 20f); say(u.closed != null && !u.closed.activeSelf, what + (u.closed != null && !u.closed.activeSelf ? "still open" : "not open") + " when one comes back from another land");
+            }
+            if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-root-open.png")); yield return new WaitForSeconds(0.5f); }
+            yield return Toward(w, u, 40f); if (Underground.Now != u) { say(false, what + "walked to " + u.transform.InverseTransformPoint(w.transform.position).ToString("0.0") + " of it and was not taken in"); yield break; }
+            yield return new WaitForSeconds(1.5f); if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-root-below.png")); yield return new WaitForSeconds(0.5f); }
+            RoomPlan.Place outt = default(RoomPlan.Place); foreach (var place in u.Plan.places) if (place.act == "leave") outt = place;
+            w.steerTo = u.Plan.transform.TransformPoint(outt.at + Vector3.forward * 1.2f); yield return Until(() => Underground.Now == null, 40f); w.steerTo = null; yield return new WaitForSeconds(1.2f);
+            float from = Vector3.Distance(w.transform.position, u.Mouth); say(Underground.Now == null && from < 2.5f, what + (Underground.Now != null ? "could not walk out" : "in, and out again " + N(from) + " m from its mouth"));
+        }
+
+        IEnumerator Put(SaveKeeper k, Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); k.rig.walker.enabled = true; k.rig.follow.yaw = yaw; yield return new WaitForSeconds(1f); }
+
+        IEnumerator Toward(Walker w, Underground u, float seconds) { w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, seconds); w.steerTo = null; }
 
         /// <summary>A seam of a land's mine is worked like the vein of the same ore above, and is the same one to the engine (Acts.Seam): asked for, begun under that vein's id, and laid down again.</summary>
         IEnumerator Dig(SaveKeeper k, Underground u, RoomPlan.Place place, string dir, string shot, System.Action<string> wrong)
