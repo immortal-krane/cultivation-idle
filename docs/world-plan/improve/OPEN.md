@@ -291,3 +291,5 @@ Seen in the pictures:
 - Azure: a trunk lay across today's way to the Peachwood; moved 4 m. Needs a trial. `sectStair` and `sectSpan` are missing from every trial list and come with the build.
 - The shark has water at 9323/-2173 in the trial, 0.59 m deep, 0.11 m more than it needs. Look at it there.
 - Close and open Unity after every four lands: it and its helper grew to 18 GB.
+- 28 Dec, 01:45, trials 61: Azure, Red Dust and Ember Wastes are clean and may be built (Azure's ferry footpath starts 3 m from today's).
+- Frostpeak: `bellRound` failed (254 m long, and it pushed the bell keepers' hall 27 m), so it is out again. L1207 stays open: the last bit to the bell is today's 45% footpath. The three lengths of wall under the wider knoll (L1953) are out too, they would stand across that path; the two lanterns stand at the end of today's lane. Needs one more trial.
