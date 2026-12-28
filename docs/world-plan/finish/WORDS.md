@@ -345,3 +345,12 @@ Owner: [ ] yes  [ ] changes:
 
 - You ask the one who minds the wood. The attendant looks you over, picks a leaf out of the pot beside the figure, and thinks about where to put it.
 - It goes behind your ear. An ant goes with it. The attendant says that the ant is not part of the blessing.
+
+## ownBeastInThePens
+
+E343.o1. Bo Lin of the healing pens in the Hall of Shared Breath opens the page of one’s own beasts, as the nursery of a town does. It stands in `src/steam/spots/more/waiting/landsC.ts`.
+
+Owner: [ ] yes  [ ] changes:
+
+- Ask whether she would look at one of yours (once the pangolin has chosen you)
+- “One of yours, or one that you are with?” says Bo Lin. She has already sat down in the hay, to be the right height. “Bring it in. I shall look at its feet, and it can look at mine.”
