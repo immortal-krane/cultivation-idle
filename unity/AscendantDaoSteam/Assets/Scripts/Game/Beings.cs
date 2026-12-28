@@ -42,13 +42,15 @@ namespace AscendantDao.Game
             readonly string who; ResourceRequest coming; string clip = ""; float rate = 1f; public Transform t; public Figure figure;
             public Body(string who) { this.who = who; }
             public bool Here { get { return t != null; } }
+            /// <summary>How many of them stand somewhere now, whoever brought them.</summary>
+            public static int Out { get; private set; }
             /// <summary>True once they stand there; asked again until they do.</summary>
             public bool Come(Transform under, Vector3 at, float yaw)
             {
                 if (t != null) return true; if (coming == null) coming = Resources.LoadAsync<GameObject>("Cast/" + who); if (!coming.isDone || coming.asset == null) return false;
-                var go = Object.Instantiate((GameObject)coming.asset, at, Quaternion.Euler(0f, yaw, 0f), under); coming = null; t = go.transform; figure = go.GetComponentInChildren<Figure>(); clip = ""; foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false; return true;
+                var go = Object.Instantiate((GameObject)coming.asset, at, Quaternion.Euler(0f, yaw, 0f), under); coming = null; t = go.transform; figure = go.GetComponentInChildren<Figure>(); clip = ""; Out++; foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false; return true;
             }
-            public void Go() { if (t != null) Object.Destroy(t.gameObject); t = null; figure = null; coming = null; }
+            public void Go() { if (t != null) { Out--; Object.Destroy(t.gameObject); } t = null; figure = null; coming = null; }
             public void Do(string name, float blend = 0.35f, float speed = 1f)
             {
                 if (figure == null || clip == name && Mathf.Abs(rate - speed) < 0.05f) return; bool first = clip == ""; clip = name; rate = speed; if (!figure.Has(name)) name = "Stand"; if (first) figure.BeginLoop(name, Random.value); figure.Loop(name, first ? 0f : blend, speed);

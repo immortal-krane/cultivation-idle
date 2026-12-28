@@ -47,6 +47,8 @@ namespace AscendantDao.Game
         public Transform focus;
         public float show = 70f, hide = 80f, inSight = 45f;
         public int most = 90, mostLighter = 40;
+        /// <summary>How many fewer are drawn just now, because others stand there in their stead (Bystanders.cs).</summary>
+        public static int Lent;
 
         public int LiveCount { get { return live.Count; } }
         public int MostLive { get; private set; }
@@ -350,7 +352,7 @@ namespace AscendantDao.Game
         void LookRound()
         {
             float since = (Time.time - lastLook) * (clock != null ? clock.Rate : 1f); lastLook = Time.time;
-            int cap = Settings.Preset == 0 ? most : mostLighter;
+            int cap = (Settings.Preset == 0 ? most : mostLighter) - Lent;
             wanted.Clear();
             for (int i = 0; i < people.Length; i++)
             {
