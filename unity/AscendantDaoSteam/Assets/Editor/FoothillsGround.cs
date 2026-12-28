@@ -192,6 +192,7 @@ namespace AscendantDao.EditorTools
             TerraceWalls(); // LandTerraces.cs
             FarmFronts(); // LandMends.cs
             Pits(); // LandInsides.cs
+            MillRaces(); // LandPlaces.cs
 
             lo = float.MaxValue; hi = float.MinValue;
             foreach (var y in field) { lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
