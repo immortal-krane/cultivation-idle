@@ -280,7 +280,7 @@ Compiled outside Unity: the game's code (editor and pack) and `GroundTerrain`, `
 
 **Reviewed by cleanup-1-4 on 27 December, all ten clear.** `wet-banks` had two faults, mended (true heights instead of heights told from the eye; what the map knows of rivers fades out at 55 to 90 m from the eye, mud with it); `mud-belt` is clear. A third, a dry ring 8 to 10 m from the fens' water, is mended too: the map tells known from unknown.
 
-## After G1's first checks (28 December): four mends for the next pack
+## After G1's first checks (28 December): six mends for the next pack
 
 Each stands alone, in any order, on main as G1 was packed (scripts at `6cdefec3`). No new words, no new cost worth naming except the lawns in Azure and Willowmere, which now cost there what they cost in other lands. Compiled together outside Unity; the shader's functions compiled by themselves. Nothing was run in the game.
 
@@ -293,3 +293,10 @@ Each stands alone, in any order, on main as G1 was packed (scripts at `6cdefec3`
 
 The Soul Valley keeps 0.0%: its grass is purple (`5d5568`), and the lawns are for green grass only. Take `lawns-soul` off the list of places that must change.
 Steam-lore has no `lawn-patches` yet: there `g1-lawns` goes on after it.
+
+Two more, the same day (`g1-walkers`, `g1-starfloor`), compiled together with the four above, not run in the game:
+
+- **`g1-walkers`, the hop at bends.** All eleven roads were walked by numbers, both ways, 0.7, 1.2 and 1.6 m beside the middle: today 3201 hops, the largest 3.1 m (Frostpeak); with the patch none, and no step over 0.028 m at 60 frames a second. The road's direction is now taken over 4 m to each side of a place, and nobody walks faster on the outside of a bend.
+- **`g1-walkers`, the one who stood for good.** Two faults together: a walker close before the player chose the side by their lane, so they could go across before the player's feet; and the test for room counted the player as something solid, so once nearer than some 0.6 m there was no room on any side. By numbers on an open road: 447 of 6363 meetings never ended, with the patch none. It fits the picture from the Leviathan Coast; it was not seen happening. They now pass on the side they are on. Beside a wall and closer than a step they still stand and look.
+- **Its check** stands on the road itself (it stood 34 m straight on, among the trees), and where nobody is left to watch it goes before the next one, three times at most. Who stands still fails as before. The walker with no way on by Willowmere's mill is not looked into: they stop and go once nobody looks, as meant.
+- **`g1-starfloor`** is only the check: at ten in the morning up to the hall's door, in, then the ring; at the end to the land's gate, and it says whether it got away.
