@@ -51,3 +51,12 @@ Not looked at in the expansion's lands yet. Pictures in main's `unity/out/overha
 | Isles (L2456) | squares on the wet spit, squared brown edges on the beach; land or shader not known | f3-play/sand/isle-sand-120.png, -300 | open; perhaps the same as the Isles' dark blue patch (seaSquares) |
 
 The silent mill's wheel (L1603) stays in the water as the owner said on 22 December.
+
+## From ex-shared (28 December)
+
+| Where | What | State |
+| --- | --- | --- |
+| Isles, the Oyster Racks | they lie 4 m from the water | open; see whether they float in the built land |
+| Frostpeak, Nine Hundredth Step and Blue Throat; Ember, the Throat | the short ways, as in the table of new ways above | open |
+| Coast, Tidewatch | a boatyard is among the proposed houses now (75 in all); it waits for the owner like the others, and my question to the owner about 73 houses did not name it | waits |
+| Merge | main had 126 commits that steam-lore has not | after main's nineteen patches, before the first pack |
