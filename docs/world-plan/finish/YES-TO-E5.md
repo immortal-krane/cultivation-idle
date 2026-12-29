@@ -28,7 +28,7 @@ Then the engine is built again for the pack. No land build. The tool takes a sta
 
 **A changed line** ("8: write it like this") is changed where it stands: `src/steam/rooms/waiting.ts` for houses, `src/steam/spots/more/waiting/` for places, `works/order.ts` and `works/pledge.ts` for 3 and 2. The sheet is changed with it, so that both say the same.
 
-**Tried on 29 December with every yes at once**, on a copy: it ships, and 15 test files for it pass but for one case. That is **number 37**: it teaches "How one leads a strong beast", and nobody ever asks about that. It does no harm. Before a yes to 37 goes in, somebody of Ba Tieshan's sect should get a use for it (new words), or the topic comes out of the group; the expansion decides. Not proven: nothing of it was seen in the game.
+**Tried on 29 December with every yes at once**, on a copy: it ships. 13 test files were run and one case failed. That is **number 37**: it teaches "How one leads a strong beast", and nobody ever asks about that. It does no harm. Before a yes to 37 goes in, somebody of Ba Tieshan's sect should get a use for it (new words), or the topic comes out of the group; the expansion decides. Not proven: nothing of it was seen in the game.
 
 ## Number 27: seven lines are in the game unread
 

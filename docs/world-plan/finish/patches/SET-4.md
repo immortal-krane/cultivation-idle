@@ -1,10 +1,10 @@
 # The set for World-e4
 
-Gathered by prep-code, 29 December 2026. Order: `set-4.txt`, 36 patches, top to bottom. Made against `6d2a910c`.
+Gathered by prep-code, 29 December 2026. Order: `set-4.txt`, 36 patches, top to bottom. Made against `6d2a910c`, tried again on `ba2e97c1`: **the kit and `kit-quiet` are in since `15b4d9d6`, so begin at the second line.**
 
 **Proven:** all of them go on that tip in this order and compile outside Unity (game, editor and pack: 0 errors; the land plans still read as JSON). **Not proven:** nothing here has run in the game, and no land has been built with it.
 
-## Before the patches
+## Before the patches (done with `15b4d9d6`)
 
 `python <main>/unity/out/handover/world-overhaul/prep/kit-d2/eleventh/fifth/take.py <this checkout> --write`, then the patches, then import the ten new kit pieces and `ribSands`. Without it eight lands build, but say NOT IN THE KIT.
 
