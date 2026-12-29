@@ -111,11 +111,16 @@ Judged by the save that each run leaves behind: it says which tasks are done. Al
 
 | Land | Tasks | Met | Done | Faults |
 | --- | --- | --- | --- | --- |
+| cloudpiercer | 98 | 54 | 22 | 0 |
 | emberWastes | 102 | 57 | 12 | 0 |
 | fallenBattlefield | 87 | 27 | 7 | 0 |
+| frostpeak | 150 | 61 | 19 | 0 |
 | ghostlightFens | 80 | 39 | 17 | 0 |
+| kunlun | 76 | 28 | 11 | 0 |
 | mirageSands | 84 | 19 | 6 | 0 |
 | redDust | 128 | 47 | 13 | 1 |
+| soulValley | 171 | 65 | 20 | 1 |
+| southernWilds | 95 | 29 | 14 | 0 |
 | thousandIsles | 88 | 17 | 7 | 2 |
 | venomJungle | 147 | 88 | 36 | 1 |
 | willowmere | 181 | 47 | 13 | 1 |
@@ -129,3 +134,9 @@ Judged by the save that each run leaves behind: it says which tasks are done. Al
 **23 rows closed**: 19 whose every named task the save has as done, and four whose page gave what the row asks (three benches, and the sand of Glasswind). Not closed: rows where only a page opened and the thing itself was not done.
 
 `last-divers` is right: two in the water and one on deck, five dives in 80 s down to 4.3 m, upright, none at eleven at night.
+
+**The second batch** (Soul Valley, Cloudpiercer, Southern Wilds, Kunlun, Frostpeak; pictures all looked at): nothing broken. 11 more rows closed.
+
+- `kunlun:ropeBasketLibrary`: this time the check passed, but the plate in the picture says Cloudpiercer. So one stands over the border here too, which is the likely cause of the fault in `border`. `patches/set-down-near-side` takes the place's own side first.
+- `soulValley:lanternVixenWood`: the same as before, a black picture, for the third time. Cause still not found.
+- Among trees, the place hardly in sight: `frostpeak:fieldOfUnreturnedSwords`, `frostpeak:sledOfLittleBells`, `kunlun:boneShelf`, `cloudpiercer:nineGaps`, `southernWilds:oysterRacks`, `southernWilds:walkingGrove`, `soulValley:nettleGlen`.
