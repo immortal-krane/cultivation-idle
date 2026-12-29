@@ -7,6 +7,7 @@ side, with windows on the hall - the gallery - the upper bench, and down its ste
 masons' room with a line on the wall for every year. The way in is at the origin and leads to +y.
 """
 import math
+import random
 
 from mathutils import Matrix, Vector
 
@@ -108,6 +109,16 @@ def years(c, x, y0, y1, z):
             c.m.add([(x + 0.012, y - 0.017, top - h), (x + 0.012, y + 0.017, top - h), (x + 0.012, y + 0.017, top), (x + 0.012, y - 0.017, top)], [(0, 1, 2, 3)], new if last else dark, smooth=False, hint=(1, 0, 0))
 
 
+def black_iron(c):
+    """A small vein that the sawing laid open, low in the lower hall's west wall under the long stair. The masons went round it.
+    It comes last and throws dice of its own, so all else in the quarry stays where it was."""
+    was, c.rnd = c.rnd, random.Random(4169)
+    try:
+        c.vein((-6.0, 42.2, LOW), (-1, 0), 'blackIron', P.flat('#2f3238', name='blackIron'), n=20, wide=1.2)
+    finally:
+        c.rnd = was
+
+
 def quarry(c):
     west = flight('x', -12.0, -1, (12.6, 15.2), 0.0, 1.2, 4.0, 0.4)[0][:-1] + flight('x', -16.0, -1, (12.6, 15.2), 1.2, TOP, 4.0, 0.4)[0][:-1]
     down, foot = flight('y', 28.0, 1, (8.0, 11.0), 0.0, LOW, 3.4, 0.45)
@@ -161,6 +172,7 @@ def quarry(c):
     oil_lamp(c, -25.9, 31.2, TOP, 5.5)
     for x, y, z, f in ((-3.0, 17.4, 0, 20), (6.0, 46.2, LOW, 200), (-1.4, 47.0, LOW, 60), (-13.6, 20.0, 1.2, 90)):
         c.spot('stand', I, x, y, f, z=z, look='miner')
+    black_iron(c)
 
 
 PLANS = {'kunlun': (loose(('caveTanLoose', '#a0967f'), ('ramSeam', '#b9ae96'))(quarry), 'cavern_kunlun', 0.2)}
