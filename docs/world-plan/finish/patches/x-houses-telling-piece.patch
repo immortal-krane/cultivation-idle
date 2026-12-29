@@ -1,0 +1,52 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
+index 7ffb5d6c..5021da30 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
+@@ -150,16 +150,36 @@ namespace AscendantDao.Game
+         /// <summary>No more than so many models are put into one room: a house is not a show.</summary>
+         public const int Most = 4;
+ 
++        /// <summary>
++        /// What tells such a house at a look, for the rooms where all its things are found already and nothing would be put in: a bathhouse whose bath is the cook's water jar is still
++        /// somebody's kitchen. The thing, then the models, best first. Only the houses that became something are here; one that gets a piece by its rows is left as it is.
++        /// </summary>
++        static readonly Dictionary<string, Row> telling = new Dictionary<string, Row>
++        {
++            { "bath", Tell("pools", "warmPool waterVat") }, { "washhouse", Tell("towels", "towelRack waterVat") }, { "drillHall", Tell("line", "woodenArmsRack strawSoldier") }, { "books", Tell("shelf", "noviceShelf") },
++            { "pawnshop", Tell("shelf", "lostShelf cupShelf") }, { "antiqueShop", Tell("shelf", "lostShelf cupShelf") }, { "doctor", Tell("cabinet", "pillCabinet noviceShelf") }, { "bountyOffice", Tell("board", "noticeBoard") },
++            { "union", Tell("shelf", "noviceShelf") }, { "silentCells", Tell("rules", "nameBoards noticeBoard") }, { "punishment", Tell("rules", "nameBoards noticeBoard") }, { "lanternMaker", Tell("bench", "boatBench") },
++            { "terraceGarden", Tell("shed", "toolWall stickRack") },
++        };
++        static Row Tell(string thing, string models) { return new Row { thing = thing, at = new[] { "+" }, models = models.Split(' '), only = new string[0] }; }
++
++        public static List<Found> Find(string word, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<string> wants = null)
++        {
++            var list = Find(word, null, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants); Row first; if (string.IsNullOrEmpty(word) || !telling.TryGetValue(word, out first) || list.Exists(f => f.model != null)) return list;
++            var told = Find(word, first, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants); return told.Exists(f => f.model != null) ? told : list;
++        }
++
+         /// <summary>
+         /// Every thing of a house in its place, in the room's own frame. `sizeOf`: how large a model is, or null where there is none of that name.
+         /// `x0..z1`: the room within its walls. `wants` gets the names of the models that are not there.
+         /// </summary>
+-        public static List<Found> Find(string word, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<string> wants = null)
++        static List<Found> Find(string word, Row first, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<string> wants)
+         {
+             var list = new List<Found>(); var used = new HashSet<int>(); int put = 0; var piece = new string[boxes.Length]; for (int i = 0; i < boxes.Length; i++) piece[i] = Piece(boxes[i], floor); var solid = new List<Box>(boxes); var named = new List<Mark>(); foreach (var m in marks) if (m.act == "use") named.Add(m); // what the room's model names itself is somebody else's (School.cs) and comes first
+-            foreach (var row in RowsOf(KindOf(word)))
++            var all = RowsOf(KindOf(word)); if (first != null) { var o = new List<Row> { first }; foreach (var r in all) if (r.thing != first.thing) o.Add(r); foreach (var r in all) if (r.thing == first.thing) o.Add(r); all = o.ToArray(); } bool told = false;
++            foreach (var row in all)
+             {
+-                if (!For(row, word)) continue; bool got = false;
++                if (!For(row, word) || told && row != first && row.thing == first.thing) continue; bool got = false;
+                 foreach (var where in row.at)
+                 {
+                     if (got) break; bool many = where.EndsWith("*", StringComparison.Ordinal); string at = many ? where.Substring(0, where.Length - 1) : where;
+@@ -190,6 +210,7 @@ namespace AscendantDao.Game
+                         list.Add(new Found { thing = row.thing, x = marks[i].x, y = marks[i].y, z = marks[i].z, reach = act == "keep" ? 2.4f : 1.7f }); // a counter's mark is behind it, and one stands before it
+                     }
+                 }
++                if (row == first && list.Exists(f => f.model != null && f.thing == first.thing)) told = true;
+             }
+             return list;
+         }
