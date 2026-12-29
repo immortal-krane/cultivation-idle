@@ -383,3 +383,199 @@ Behind these, the widest gap is one row long: all 16 terrors fight with one of f
 - "Memorable", how stories read, and whether a route feels like a great way are judgements no check makes.
 - "Built, not connected" cave rooms: I found no code that leads a mouth to them; I did not look in the built lands.
 - The documents' older faults were not all rechecked on the newest build.
+
+## One answer a land, 29 December 2026 (L3880 to L3889)
+
+O/ is `unity/out/overhaul/`, T/ the same folder of the `world-save` tree. Written by two helpers from reports, logs and file names; one in ten checked. "Place check" sets somebody down at a place: it proves neither the walk nor the look. NONE means no answer was found, not that nothing may stand there.
+The fights were met and fought by `O/e1/keep-World.report.txt` and their kinds seen by `O/e1/hunts-kinds.txt.log`; no log names a terror's own way line by line.
+
+### Look
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Walled Cloudrest under its sect; O/f1/lighter/sect-gate.png |
+| willowmere | Water town and paddies (weak); unity/out/batch-willowmere-views-willowmere/willowmere-town.png |
+| blackwindMarsh | Dark stilt halls and reeds (weak on arrival); unity/out/batch-blackwindMarsh-views-blackwindMarsh/blackwindMarsh-fog.png |
+| redDust | Red earth, flat houses, drum tower; unity/out/batch-redDust-views-redDust/redDust-town.png |
+| emberWastes | Ash, lava and furnaces; O/f1/lighter/emberWastes-emberWastes-street.png |
+| frostpeak | Snow, frozen lake, log houses; unity/out/batch-frostpeak-views-frostpeak/town-air.png |
+| kunlun | Golden grass, stone peaks, fallen sword sect; unity/out/batch-kunlun-views-kunlun/town-air.png |
+| mirageSands | Mud brick, domes, dunes, lying Watcher; unity/out/batch-mirageSands-views-mirageSands/town-air.png |
+| leviathanCoast | dark timber villages, great bones, harbour (O/f2/lands-noon/coast-high-noon-clear.png) |
+| soulValley | grey-violet grass, dead trees, stone needles (O/f2/lands-noon/soul-high-noon-clear.png) |
+| venomJungle | giant trees, coiled idol, palm roofs (O/f2/lands-noon/jungle-high-noon-clear.png) |
+| thousandIsles | white and pink houses, coral arches, turtle island (O/f2/lands-noon/isles-high-noon-clear.png) |
+| ghostlightFens | lantern tree, lamps over black water; weak by day (O/f2/lands-noon/fens-high-noon-clear.png) |
+| fallenBattlefield | red ground, fallen god, banners and swords (O/f2/lands-noon/battle-high-noon-clear.png) |
+| cloudpiercer | pillar peaks, long stair, halls above cloud (O/f2/lands-noon/cloud-high-noon-clear.png) |
+| southernWilds | thatch, red cords, elder trees; near to Venom (O/f2/lands-noon/wilds-high-noon-clear.png) |
+
+### Main town: what one remembers
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Cloudrest: lit night market; O/f1/lighter/market-night.png |
+| willowmere | Willowmere: canal ring, dusk street; unity/out/batch-willowmere-views-willowmere/willowmere-street.png |
+| blackwindMarsh | Reedmoor Landing (weak); unity/out/batch-blackwindMarsh-views-blackwindMarsh/blackwindMarsh-town.png |
+| redDust | Red Dust City: tower at dusk; unity/out/batch-redDust-views-redDust/redDust-street.png |
+| emberWastes | Cinderforge: city in a crater; O/f2/look2/ember-rim.png |
+| frostpeak | Frostmarch Hold: the great bell; T/e2/play-frostpeak-10/places-frostpeak-townFrostmarch.png (town; bell: O/f1/sites/site-hpFrozenBell.png) |
+| kunlun | Ramstone Camp: quarry town, horned roofs; unity/out/batch-kunlun-views-kunlun/arrive.png |
+| mirageSands | Ninewells: lake, cloths over the street; T/e1/plan-rows/mirageSands-1-30.png |
+| leviathanCoast | Tidewatch Harbour; one thing remembered: NONE (T/e2/play-leviathanCoast-10/places-leviathanCoast-townTidewatch.png) |
+| soulValley | Lantern Rest; bowls set out at doors at dusk (T/e2/plan-front/soulValley-front-1a-onionBowl-0.png) |
+| venomJungle | Nineleaf Camp; fires and lamps kept at night (T/e2/play-venomJungle-10/places-venomJungle-townNineleaf.png) |
+| thousandIsles | Pearlhaven; the Pearl Palace (O/b3a/views-thousandIsles/pearl-front.png) |
+| ghostlightFens | Lampwick; lamp makers' hall (O/b3b/views-ghostlightFens/lampHall.png) |
+| fallenBattlefield | Banner's Rest; one thing remembered: NONE (T/e2/play-fallenBattlefield-10/places-fallenBattlefield-townBannersRest.png) |
+| cloudpiercer | Cloudsaddle; one thing remembered: NONE (T/e2/play-cloudpiercer-10/places-cloudpiercer-townCloudsaddle.png) |
+| southernWilds | Redcord Watch; the stockade (O/b3b/views-southernWilds/town-air.png) |
+
+### Villages, and what each is for
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Riverside fishing, Merchant road trade, Farming rice, Hunter hides, Mountain wood and stone, Mining ore; T/village-check.txt (walking only) |
+| willowmere | Reed Landing fishing, Paddyford rice, Dyke End farms, Millrace mill, Goosewater geese and inn; T/willowmere-village-check.txt (walking only) |
+| blackwindMarsh | Rushlight rush lamps, Cinnabar Ford merchants, Eelgrass eels, Wick hamlet; T/blackwindMarsh-village-check.txt |
+| redDust | Ochre Wells water, Mapleford maples, Kilnrow kilns, Cinnabar Cut cinnabar, Saltgate salt, Caravan Rest carriers; T/redDust-village-check.txt |
+| emberWastes | Slagfoot smelting, Cooling Ford farms and spring, Emberhook scorpion hunters, Saltash salt; T/emberWastes-village-check.txt |
+| frostpeak | Pinewatch timber, Coldforge frost jade, Warmwater hot spring, Snowmelt terraces; T/frostpeak-village-check.txt |
+| kunlun | Hornfold herders, Underfall the falls, Seafoot carters; T/kunlun-village-check.txt |
+| mirageSands | Palm Gate caravans, Potters' Shade clay, Glasswind sun-gold, Saltferry salt and ferry, Green Edge fields; T/mirageSands-village-check.txt |
+| leviathanCoast | Ribstead bone and hunters, Dewfield fields, Saltgrass shore, Stoneshelf jade cutters, Gullwatch lookout (T/e2/play-leviathanCoast-10/places-leviathanCoast-townRibstead.png) |
+| soulValley | Gorgehead jade, Plumbank rice and plums, Lampfold hunters and herbs (T/e2/play-soulValley-10/places-soulValley-townGorgeHead.png) |
+| venomJungle | Fernwater river, Mistpen beast pens, Saltvine rice and salt (T/e2/play-venomJungle-10/places-venomJungle-townMistpen.png) |
+| thousandIsles | Goldsteps rice terraces, Netmend fishing, Lotus Ring lotus (T/e2/play-thousandIsles-10/places-thousandIsles-townNetmend.png) |
+| ghostlightFens | Paleford the ford, Tallow End tallow, Last Light fishing (T/e2/play-ghostlightFens-10/places-ghostlightFens-townTallowEnd.png) |
+| fallenBattlefield | Iron Line black iron, Last Well the only water (T/e2/play-fallenBattlefield-10/places-fallenBattlefield-townIronLine.png) |
+| cloudpiercer | Pinegate timber, Saddlefields terraces, Starsilver mine, Seaward coast road (T/e2/play-cloudpiercer-10/places-cloudpiercer-townPinegate.png) |
+| southernWilds | Cordhaven fishing, Reedmere reeds and terraces (T/e2/play-southernWilds-10/places-southernWilds-townReedmere.png) |
+
+### The great way to walk
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Road to the sect and Cliff Stair; T/place-check.txt, "ok the path to the Cliff Stair" |
+| willowmere | Path to the sunken ferry; T/willowmere-place-check.txt, "ok the path to the sunken ferry" (weak) |
+| blackwindMarsh | Plank walks to the landmarks over water; T/blackwindMarsh-place-check.txt, "ok the walk to the Nine Serpents" |
+| redDust | Caravan road: milestone, banners, customs house; O/f1/qi-redDust.txt.log (toll keeper) |
+| emberWastes | Road past the Ash Colossus to the south pass; O/f1/qi-emberWastes.txt.log |
+| frostpeak | The pass with its cairns; O/f1/qi-frostpeak.txt.log (cairns story) |
+| kunlun | Gate, sword cliff, First Step through the ruin; O/f1/qi-kunlun.txt.log |
+| mirageSands | The nine wells; O/f1/qi-mirageSands.txt.log |
+| leviathanCoast | NONE |
+| soulValley | funeral road with lights (O/f1/wonders.txt.log) |
+| venomJungle | trail past the pens into the deep wood (O/f1/qi-venomJungle.txt.log) |
+| thousandIsles | boats and boardwalk between isles (O/e1/boats.txt.log) |
+| ghostlightFens | Bridge of Lanterns and causeway (O/f1/qi-ghostlightFens.txt.log) |
+| fallenBattlefield | NONE |
+| cloudpiercer | the Long Stair (O/b3b/views-cloudpiercer/longStair.png) |
+| southernWilds | line of the last red cords (O/f1/qi-southernWilds.txt.log) |
+
+### Hidden or underground
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Spring Cave, Wolf's Den, Hermit's Cave, mine; O/f1/under.txt.log |
+| willowmere | Mill cellar (built, nobody walked it: T/willowmere-report.txt); Sluice Under the Dyke, place check: T/e2/play-willowmere-10/places-tour.txt, PASS willowmere:sluiceUnderTheDyke |
+| blackwindMarsh | Bog-iron Diggings, place check: T/e2/play-blackwindMarsh-10/places-tour.txt, PASS blackwindMarsh:bogIronDiggings.tie; hidden reed way, T/e2/plan-front.log |
+| redDust | Cinnabar and Kilnrow diggings; O/f1/under.txt.log. Customs passage built, unwalked |
+| emberWastes | Scorch-iron diggings; O/f1/under.txt.log. Cold furnace room built, unwalked |
+| frostpeak | Coldforge mine, O/f1/under.txt.log; ice room behind Whitefang, T/e1/lairs/lair-cavernIceDen-1-inside.png |
+| kunlun | Ramstone diggings; O/f1/under.txt.log |
+| mirageSands | Buried Court and sun-gold cuttings; O/f1/under.txt.log |
+| leviathanCoast | dragonvein cuttings (T/e2/under.log PASS); Third Tide Cave (place check: T/e2/play-leviathanCoast-10/places-tour.txt, PASS leviathanCoast:thirdTideCave) |
+| soulValley | Gorgehead jade workings (T/e2/under.log PASS); Tomb of Eleven Swords (place check: T/e2/play-soulValley-10/places-tour.txt, PASS soulValley:tombOfElevenSwords) |
+| venomJungle | Tomb with Its Door Outside (place check: T/e2/play-venomJungle-10/places-tour.txt, PASS venomJungle:tombWithItsDoorOutside) |
+| thousandIsles | Tide-lock Tomb (place check: T/e2/play-thousandIsles-10/places-tour.txt, PASS thousandIsles:tideLockTomb) |
+| ghostlightFens | Candle Cellar (place check: T/e2/play-ghostlightFens-10/places-tour.txt, PASS ghostlightFens:candleCellar) |
+| fallenBattlefield | black-iron trenches (T/e2/under.log PASS) |
+| cloudpiercer | Starsilver mine and Leopard's Three Doors (T/e2/under.log PASS) |
+| southernWilds | Gallery of Hands (place check: T/e2/play-southernWilds-10/places-tour.txt, PASS southernWilds:galleryOfHands) |
+
+### Story of more than one step
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Hua Lian's Rope, The Cup Still Warm; O/f1/qi-azureFoothills.txt.log |
+| willowmere | The First Bowl, What the Mill Grinds; O/f1/qi-willowmere.txt.log |
+| blackwindMarsh | Who Trims the Lamp, The Scout's Cache; O/f1/qi-blackwindMarsh.txt.log |
+| redDust | A Coin for a Debt, Toll-Keeper's Last Day; O/f1/qi-redDust.txt.log |
+| emberWastes | Yearly measuring and four more tales; O/f1/qi-emberWastes.txt.log |
+| frostpeak | The bell rings once, the cairns' end; O/f1/qi-frostpeak.txt.log |
+| kunlun | Went round, the bell put down, names face down; O/f1/qi-kunlun.txt.log |
+| mirageSands | Nine wells, noon tomb, faces at the oasis; O/f1/qi-mirageSands.txt.log |
+| leviathanCoast | Gives on the Third Try (O/f1/qi-leviathanCoast.txt.log) |
+| soulValley | The Last Word (O/f1/qi-soulValley.txt.log) |
+| venomJungle | Where the Venom Goes (O/f1/qi-venomJungle.txt.log) |
+| thousandIsles | Cut Your Own (O/f1/qi-thousandIsles.txt.log) |
+| ghostlightFens | The Service Hours (O/f1/qi-ghostlightFens.txt.log) |
+| fallenBattlefield | Two Banners (O/f1/qi-fallenBattlefield.txt.log) |
+| cloudpiercer | A Cup at the Foot of the Stair (O/f1/qi-cloudpiercer.txt.log) |
+| southernWilds | The Watcher's Book (O/f1/qi-southernWilds.txt.log) |
+
+### Somebody to meet again
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Hua Lian; O/f1/folk.txt.log |
+| willowmere | Mistress Ying of the Tipsy Heron; place check: T/e2/play-willowmere-10/places-tour.txt, PASS willowmere:tipsyHeron.ying |
+| blackwindMarsh | Mu Chengfeng the ferryman; O/f1/folk.txt.log |
+| redDust | Grandmother Hu; place check: T/e2/play-redDust-10/places-tour.txt, PASS redDust:winterFursCamp.hu |
+| emberWastes | An Qiyue of Hundred Pills; O/f1/folk.txt.log |
+| frostpeak | Bai Luoxue; O/f1/folk.txt.log |
+| kunlun | Dou Jin of the Iron Wool clan; place check: T/e2/play-kunlun-10/places-tour.txt, PASS kunlun:douIronWoolClan.jin |
+| mirageSands | Wick, the boy with questions, at Yongsha; place check: T/e2/play-mirageSands-10/places-tour.txt, PASS mirageSands:yongsha.wick |
+| leviathanCoast | Shang Yinniang (O/f1/qi-leviathanCoast.txt.log) |
+| soulValley | Shen Yue (O/f1/folk.txt.log) |
+| venomJungle | Tuoba Ye (O/f1/folk.txt.log) |
+| thousandIsles | Granny Lotus-Boat (place check: T/e2/play-thousandIsles-10/places-tour.txt, PASS thousandIsles:townLotusRing.paddle) |
+| ghostlightFens | Grandfather Peat (place check: T/e2/play-ghostlightFens-10/places-tour.txt, PASS ghostlightFens:grandfatherPeatsFarm.peat) |
+| fallenBattlefield | Wei Zhaoyan (O/f1/folk.txt.log) |
+| cloudpiercer | Brother Wuyin (place check: T/e2/play-cloudpiercer-10/places-tour.txt, PASS cloudpiercer:townCloudsaddle.wuyin) |
+| southernWilds | Mrs Sang (place check: T/e2/play-southernWilds-10/places-tour.txt, PASS southernWilds:townReedmere.sangwife) |
+
+### How its terror fights
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Greymane: circles, every third blow a charge; Circle/Charge (TREE HerdWays.cs); met and fought: O/e1/keep-World.report.txt; no run of the way itself found |
+| willowmere | Mud-Jaw: snaps, every third blow heavy; Snap/Heavy (TREE HerdWays.cs); met and fought: O/e1/keep-World.report.txt; no run of the way itself found |
+| blackwindMarsh | Sunken-Eye: snaps, every third blow a charge; Snap/Charge (TREE HerdWays.cs); met and fought: O/e1/keep-World.report.txt; no run of the way itself found |
+| redDust | Red Ledger: heavy blows, every third one quick; Heavy/Quick (TREE HerdWays.cs); met and fought: O/e1/keep-World.report.txt; no run of the way itself found |
+| emberWastes | Cinder Widow: snaps, every third blow heavy; Snap/Heavy (TREE HerdWays.cs); met and fought: O/e1/keep-World.report.txt; no run of the way itself found |
+| frostpeak | Whitefang: snaps, every third blow heavy; Snap/Heavy (TREE HerdWays.cs); met and fought: O/e1/keep-World.report.txt; no run of the way itself found |
+| kunlun | Hollow Swordsman: duels, every third blow a charge; Duel/Charge (TREE HerdWays.cs); met and fought: O/e1/keep-World.report.txt; no run of the way itself found |
+| mirageSands | The Thirst: duels, every third blow a passing run; Duel/Pass (TREE HerdWays.cs); met and fought: O/e1/keep-World.report.txt; no run of the way itself found |
+| leviathanCoast | Snap; third blow Heavy (code HerdWays.cs; ledger L3486; lair check O/g2-play/lairs-leviathanCoast.txt.log PASS; no line names the way) |
+| soulValley | Pass; third blow Heavy (code HerdWays.cs; ledger L3487; lair check O/g2-play/lairs-soulValley.txt.log PASS; no line names the way) |
+| venomJungle | Snap; third blow Quick (code HerdWays.cs; ledger L3488; lair check O/g2-play/lairs-venomJungle.txt.log PASS; no line names the way) |
+| thousandIsles | Snap; third blow Heavy (code HerdWays.cs; ledger L3489; lair check O/g2-play/lairs-thousandIsles.txt.log PASS; no line names the way) |
+| ghostlightFens | Duel; third blow Pass (code HerdWays.cs; ledger L3490; lair check O/g2-play/lairs-ghostlightFens.txt.log PASS; no line names the way) |
+| fallenBattlefield | Heavy; third blow Charge (code HerdWays.cs; ledger L3491; lair check O/g2-play/lairs-fallenBattlefield.txt.log PASS; no line names the way) |
+| cloudpiercer | Heavy; third blow Charge (code HerdWays.cs; ledger L3492; lair check O/g2-play/lairs-cloudpiercer.txt.log PASS; no line names the way) |
+| southernWilds | Charge; third blow Heavy (code HerdWays.cs; ledger L3493; lair check O/g2-play/lairs-southernWilds.txt.log PASS; no line names the way) |
+
+### Small finds
+
+| Land | Answer and proof |
+| --- | --- |
+| azureFoothills | Cairn, urn, fisherman's box; O/f1/sites.txt.log. Also 7 hidden marks in code, unseen |
+| willowmere | First bowl, strongbox, lookout; O/f1/sites.txt.log (the lookout has no room today, willowmere-report.txt). Also 19 hidden marks in code, unseen |
+| blackwindMarsh | Bones, offering jar, scout's cache; O/f1/sites.txt.log. Also 8 hidden marks in code, unseen |
+| redDust | Strongroom, caravan master, smuggler's jar; O/f1/sites.txt.log. Also 11 hidden marks in code, unseen |
+| emberWastes | Furnace stash, prospector, surveyor's cairn; O/f1/sites.txt.log. Also 2 hidden marks in code, unseen |
+| frostpeak | Talisman, ice-walker's cairn, jar in snow; O/f1/sites.txt.log. Also 12 hidden marks in code, unseen |
+| kunlun | Gatehouse cache, disciple who went round, miners' cairn; O/f1/sites.txt.log. Also 5 hidden marks in code, unseen |
+| mirageSands | Watcher's offering, second-oasis man, grave robber's stash; O/f1/sites.txt.log. Also 7 hidden marks in code, unseen |
+| leviathanCoast | rock pools (T/e1/plan-rows/leviathanCoast-1-30.png) |
+| soulValley | onion bowls, empty chair (T/e2/plan-front/soulValley-front-1b-onionBowl-0.png) |
+| venomJungle | orchids like a mask or a spider (T/e2/plan-front/venomJungle-front-2a-orchidSpider-0.png) |
+| thousandIsles | rock pools (T/e1/plan-rows/thousandIsles-5-30.png) |
+| ghostlightFens | NONE |
+| fallenBattlefield | NONE |
+| cloudpiercer | NONE |
+| southernWilds | NONE |
+
+**Without an answer:** a great way in the Leviathan Coast and the Battlefield, weak in Willowmere; what one remembers of Tidewatch, Banner's Rest and Cloudsaddle, weak in Willowmere and Reedmoor; small finds in no list in the Fens, the Battlefield, Cloudpiercer and the Southern Wilds. Weak to look at: Willowmere, Blackwind on arrival, the Fens by day, and the Southern Wilds, which are near to Venom Jungle.

@@ -153,3 +153,45 @@ Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game che
 - The stairs, the hermitage and the terrace house are right. The step after the Stair-Breaker: see "The four steps" in `TEST-RESULTS.md`.
 - Three rain shelters fewer than before are meant: 58 kept places.
 - Open: the terrace foot squeezes past a farmhouse corner (8488 E, 2557 N); a fir stands in the view of the sky hall; 5 shelters found no room; the climber's bones wait for the owner.
+
+## Where it stands, 29 December 2026
+
+Short paths: O/ = `unity/out/overhaul/` (main folder), T/ = `unity/out/` in the `world-save` tree. "Tour" means `places-tour.txt`: the check sets a test cultivator down at a place and runs its activities. It proves neither a walk there nor how it looks.
+
+**What changed since the last section above:**
+- 18 new places got people and 89 activities (1a5bef5b); 27 entries improved (77b9b22b); daily work told differently (5061d725). Drafts.
+- Banks of cloud between the needles were read (3428f2c2).
+- Built with its new places, everything of today kept (8cc33a1e); judged line by line (2ab3aeb9).
+- The 28 Dec plan (prep/d2/cloudpiercer.md): benches and roofs on the Long Stair, hanging temple, monastery under the cloud, alighting stones, fallen stone and pines.
+- Its sea view was closed by the first pack, with four other rows (19cb8621).
+- No land patch was needed (land-README.md). Falling water lost its slanted bands (ee8d74ca, 29 Dec).
+
+**Today's numbers** (T/cloudpiercer-report.txt, written this morning; it may be of the build being made now): 194 houses on town and country paths. 340 village people; 475 have a door, none without a way home, 10 taken out. Placed: the Well Into the Sky and 3 secrets. No line on roads cut short.
+
+**Seen in the game** (checks and pictures; no motion or sound judged):
+- Towns, stair, foot, stone, pillars and cloud are pictured (L2691-L2731; O/b3b/views-cloudpiercer/, O/f1/sites/).
+- Listed stories pass (F237, L2764, L2765; O/f1/qi-cloudpiercer.txt.log). The Stair-Breaker falls once (L2702; O/f1/keep.txt.log).
+- Mist among the needles at dawn (L2729; O/e1/lastlands/). A high door is reached at dusk (L1158; O/f3-play/dusk.txt.log).
+- Tour in World-e2: all pass, 126, with 44 to look at (T/e2/play-cloudpiercer-10/places-tour.txt).
+- Starsilver mine and the Leopard's Three Doors pass underground (T/e2/under.log).
+- Stair rests, hanging temple and monastery: in the built plan by the report only; no picture seen by me.
+- Anything built only in the 29 December packs: World-e3 is being built and nobody has seen it.
+
+**Still open** (best first; ledger/OPEN-BY-WHAT-CLOSES.md says what closes each group):
+- L2744.1 L2744.2 L2744.3 L2742 F244: rests and roofs on the Long Stair
+- L2734 L2756: hanging temple and monastery under cloud
+- L2715 L2758 L2714 L2713 L1274: landing stones, fallen rock, the hall seen
+- L2744.4 L2744.5 F244.2: names on the stair stones, owner's words
+- L2738 L2733 L2718: falls into cloud, hermitages, the mountain's drama
+- F248 F248.2 F249 L2766 L2769: jar, offering, why the guard stands
+- L2754 L2760 L3787 L4186: under the peak, floating island, cliff village
+- F242.4 F244.1 F248.1 L3581 L2927: new places answer part; flight-only sights
+- L1151.4 L5580 L4456: close homes on paper; dim house walls
+- L0082 L3690 L3993: owner's play, ear; this file
+
+**Work order:**
+1. Pictures of the stair rests, temple, monastery and six stones (L2744.1-3, L2734, L2756, L2758). Look.
+2. Close L1151.4 from today's report. Paper.
+3. The guard's reason and the hermit's offering (L2766, L2769). Code; owner reads.
+4. Names on the stones (L2744.4, L2744.5). Owner, then a pack.
+5. Island over the Upstruck Stone or a cliff village (L2760, L4186). Owner's yes, kit, land build.

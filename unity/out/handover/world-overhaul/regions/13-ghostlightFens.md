@@ -155,3 +155,50 @@ Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game che
 - Stories pass. The Sunken Shrine, the Bridge of Lanterns, the Pool of Lights and the lantern tree are right, by day and by night.
 - The reliquary of the shrine passes its check and was seen from close by.
 - Open: clay pits wait for the owner.
+
+## Where it stands, 29 December 2026
+
+Short paths: O/ = `unity/out/overhaul/` (main folder), T/ = `unity/out/` in the `world-save` tree. "Tour" means `places-tour.txt`: the check sets a test cultivator down at a place and runs its activities. It proves neither a walk there nor how it looks.
+
+**What changed since the last section above:**
+- Boardwalks of the water village reach every house, hall and far walks (df8f3a30). New places got people, drafts (73d5e779, 83b79c30); daily work told differently (6e30ff5c).
+- The island that rises on some nights was written and cleared (7ec41630, 8fb1e170, 4cb45430, a4a7a9b9).
+- Built anew with yard walls and softer grass (67bd7d74); lanes walk to their ends (578ac74b); seven bare places show who lives there (5541dc08); built again (7b7c548e).
+- The 28 Dec plan (prep/d2/ghostlightFens.md): pale grass and reeds, four drowned houses, the island slabs, candle racks, decayed wedding red, paper yard.
+- Pale grass seen in the first pack (d2b33672); wishes judged (46f3bf99); no dry ring round the water in the wet-bank draft (ebcdc7cb).
+- Elders' rooms, wet rocks and more fireflies on paper (aadebf03). Land patch: one to four things with no room.
+
+**Today's numbers** (T/ghostlightFens-report.txt, written this morning; it may be of the build being made now): 99 houses on town and country paths. 249 village people; 315 have a door, 3 have no way home at about -4200 E, -5840 N (L1142 says 0), 21 taken out. No room for 1 thing in the water and 46 on land, mostly reed clumps. The Candle Cellar has no dry ground to come in by. Placed: the Bridge of Lanterns and 3 secrets. One "stands in": the seaward gate on the bride's way.
+
+**Seen in the game** (checks and pictures; no motion or sound judged):
+- Towns, hall, shrines, tree, pool and bridge are pictured, some by night (L2524-L2533; O/b3b/views-ghostlightFens/).
+- Listed stories pass (F211, L2592, L2593; O/f1/qi-ghostlightFens.txt.log). The Bride falls once (L2534; O/f1/keep.txt.log).
+- Lights draw back from a walker (F221; T/e1/next-rows/). Lamps afloat by night (L2558; O/e1/lastlands.txt.log).
+- Pale grasses (L2553; T/e1/places-ghostlightFens/). Water under the high walkway (L5616; T/e1/next-rows/).
+- Tour in World-e2: all pass, 83, with 29 to look at (T/e2/play-ghostlightFens-10/places-tour.txt).
+- Not proven: the rising island on the built land has no check log that I found.
+- The terror has its own way of fighting, a second one every third blow, and it is in a played pack (L3490, marked done at 07:28 today; code HerdWays.cs, commit 73c6b066).
+- Anything built only in the 29 December packs: World-e3 is being built and nobody has seen it.
+
+**Still open** (best first; ledger/OPEN-BY-WHAT-CLOSES.md says what closes each group):
+- L2577: the night island: built, check not run
+- L2540 L2544 L2552 L2548: pale reeds, not like Blackwind, one picture
+- L2556 L2557 L2560 L2561 L2598.1: workshops, wax, drowned homes, wedding red
+- L2587 L2542: Pool of Lights by day and its kerb
+- L2569: a night walk, Lampwick to the bridge
+- F215 F215.6 F215.7 F216 F216.2 L2564: causeways, rooms, memorial boats, fireflies
+- F219 F069 F069.2: where the lights lead; changing tracks
+- L2598.2: the Bride's fight needs a picture and film
+- L2581 L2583 L3790 F223.1: procession, ghost Lampwick, lanterns
+- L2596 F222 F222.3 F222.4: the Bride's history still to write
+- L3270 L3880: a table to eat at, Lampwick's look
+- L5580 L4456: dim house walls at dusk
+- L0078 L3688 L3352 L3991: owner's play, yes, ear; this file
+
+**Work order:**
+1. Run the island check on the built Fens (L2577). A look and a run; written, never run.
+2. Pictures of the 28 Dec pieces and the reeds (L2540-L2561, L2598.1). Look.
+3. Read the 46 pieces with no room, the Candle Cellar landing and the 3 with no way home (L1142). Plan, land build.
+4. Make Lampwick read by day (L3880). Land build.
+5. Two more Bride beats (L2596). Code; owner reads.
+6. Somewhere the lights lead (F219). Owner's idea first, then code.

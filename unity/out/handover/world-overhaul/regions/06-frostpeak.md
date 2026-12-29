@@ -175,3 +175,59 @@ Status: Reviewed (from reports and plans only; not seen in game)
 Status: **Tested** by the builder's report, Unity's checks and the game's kept-place and border walks (pack: 23:22). Nobody was watched going home.
 - People with no way home: 42 -> 0. The 42 were the tea-house company and street-bench sitters of a city this land does not have, kept at a point off the map (`e9f0e770`).
 - Unity: ways 168, 0 cut short; roads 162, 0; 1 person walks into something (as before). Game: kept places 0 wrong of 75.
+
+## Where it stands, 29 December 2026
+
+**What changed since the last section above:**
+- Frostpeak was built with its new places and everything of today stands where it did (TREE 7004b22a, 587876ae).
+- The bell keeps today's knoll, lane and footpath; the plan to move them was taken out (TREE e470dfb8, patches/land-README.md).
+- One can walk to the bell foundry and its great bell in Frostmarch (TREE 7167c92c).
+- Rooms to find behind Whitefang's ice cave (TREE d8c55d18, MAIN e9b0c19b).
+- Snow has wind ridges and ripples (MAIN 9450a91a, bbcc1628).
+- The land patch adds four kneeling stones before the Frozen Sage and finds room for drifts and benches (TREE patches/land-README.md).
+- Frost on three houses' windows is ready for World-e3 (MAIN e2ee9784, TREE 54855171); Frostpeak itself is not built again for it. World-e3 is being built and nobody has seen it.
+- Report numbers are from TREE/unity/out, written in the night of 29 December for the lands of World-e2 (packed 05:14, Sessions/2026-12-29.md). 469 people with a door, 0 without a way home. Without room: 1 building, 8 things (frostpeak-report.txt). Checks of 29 December: 1 person in Frostmarch walks into something; 2 of 314 road walks cut short, both just before steps (frostpeak-village-check.txt, -road-check.txt; TREE docs/world-plan/finish/SECOND-PLAY.md). Two rooms were found wrong: cloudPagoda and scriptureTower (SECOND-PLAY.md).
+
+**Seen in the game:** (ledger rows marked done; pictures are still pictures, nothing heard)
+- The great bell from level ground (steam-lore e1/night-extra/bell-level-eye.png, L1209).
+- Icicles, snowed lean-tos and shutters (e1/plan-rows frostpeak-10, -7; L1964, L1976); drifts and an ice arch (e2/plan-front, e2/plan-again; L1949.2, L1962, L1966).
+- Cairns, fire pits, avalanche scar, jade yard (e1/plan-rows; L1973, L1971, L1975, L1978).
+- Five stories and the bell tale pass (f1/qi-frostpeak.txt.log, F107, L1990.3).
+- Mountains fade in layers (unity/out/overhaul/b3b/views-frostpeak/wide.png, L1309).
+- Expansion places open their pages in World-e2: 121 PASS, 0 FAIL (TREE/unity/out/e2/play-frostpeak-10/places-tour.txt). The ice room has pictures from an earlier run (TREE/unity/out/e1/lairs/).
+
+**Still open:** (best first)
+- L0064: the land review has not been played
+- L1212: walk to the bell and strike it
+- L1969: frosted windows wait for their pictures
+- L1207: last bit to the bell stays steep
+- L1210: bell temple view sits wrong, move view
+- L1277: same view faces a cliff
+- L1214.2: lantern and way up to the bell
+- L1992: a seat at the Frozen Sage
+- L1974: posts and rope along the bell path
+- L1980: inns warm against the cold street
+- L1996.1: ice cave beneath the frozen lake
+- L1996.2: hidden warm chamber behind the springs
+- L1953: steep paint and bank by the town
+- L1965: frozen stream edge saws from the air
+- L1967: steam over the warm spring
+- L2001: the smith seeking jade, in story
+- L2002: someone trying to understand the Sage
+- L2003: a monk asking about the two bells
+- L2004: rescue across Wolf Pass not played
+- L2005: words at the damaged cairns
+
+Also open for this land, by what closes them (ledger/OPEN-BY-WHAT-CLOSES.md):
+- a run that exists: L0047 F112.2 F112.5 F113.1 F117.2 F117.3 F120.1 L3135 L3299
+- close with their parts: F111 F118 F120
+- the owner: F120.2 L1218 L3264 L3348 L3483 L3681 L3786 L3793
+- one picture: L5615
+
+**Work order:**
+1. Look: windows, drifts, stones at the Sage, bell from the lane (L1969, L1992, L1214.2, L1967). A look.
+2. Code: the two cut road walks, the two wrong rooms, the walker in Frostmarch. Code, then a build.
+3. Land build: move the bell view, ropes, bank and ice edges (L1210, L1277, L1974, L1953, L1965). A land build.
+4. Code: a seat at the Sage and warmth at inns (L1992, L1980). Code.
+5. The owner: the Frostpeak story words (L2001 to L2005, F120.2). Owner.
+6. Walk the review and strike the bell; the owner listens (L0064, L1212, L1218). The owner.

@@ -164,3 +164,55 @@ Status: Reviewed (from reports and plans only; not seen in game)
 Status: **Tested** by the builder's report, Unity's checks and the game's kept-place and border walks (pack: 23:22). Nobody was watched going home.
 - People with no way home: 42 -> 0. The 42 were the tea-house company and street-bench sitters of a city this land does not have, kept at a point off the map (`e9f0e770`).
 - Unity: ways 132, 0 cut short; roads 106, 0. Game: kept places 0 wrong of 64.
+
+## Where it stands, 29 December 2026
+
+**What changed since the last section above:**
+- Kunlun was built with its new places (TREE f40cb3cd, bd85bf83).
+- Rams graze and masons work at Ramstone (TREE 56ea1af2).
+- The land was judged wish by wish (TREE 040a9513).
+- The terror can be met in its own hall (MAIN 705f9ded).
+- The plan on paper: paving from gate to hall, fallen pillars, statues, racks, name niches, a plank walk (prep/d2/kunlun.md). Most are in the lands of 28 December (TREE patches/land-README.md).
+- Its new places have people and activities, as drafts to read (TREE 1a5bef5b, 83b79c30).
+- The land patch only finds room for a few things; not worth a build of its own (TREE patches/land-README.md). Kunlun is not among the lands for World-e3 (SECOND-PLAY.md).
+- Report numbers are from TREE/unity/out, written in the night of 29 December for the lands of World-e2 (packed 05:14, Sessions/2026-12-29.md). 393 people with a door, 2 without a way home (7369 E, 190 N and 5071 E, 916 N). No room for one rain shelter (kunlun-report.txt). Checks of 28 December, older than the report: nobody walks into anything; 3 of 220 road walks and 1 of 150 place walks cut short (kunlun-village-check.txt, -road-check.txt, -place-check.txt).
+
+**Seen in the game:** (ledger rows marked done; pictures are still pictures, nothing heard)
+- Ruins joined by rubble, posts and paving (steam-lore e1/plan-rows kunlun-1 to -8; L2033, L2035, L2059).
+- Fallen pillars, broken stair, sword racks, thrown statues, name niches, a stone ring (e1/plan-rows; L2046, L2048, L2050, L2053, L2055, L2082).
+- The First Step answers with a ring and lights (e1/next-rows hid-step, F129).
+- Stories pass, five of them (f1/qi-kunlun.txt.log, F122, L2076).
+- Expansion places open their pages in World-e2: 69 PASS, 0 FAIL (TREE/unity/out/e2/play-kunlun-10/places-tour.txt).
+
+**Still open:** (best first)
+- L0066: the land review has not been played
+- L2045: third lesson hall, one picture
+- L2056: a long sword cut through rock
+- L2071: plank walk out over the drop
+- L2049: training grounds should look abandoned
+- L2054: the mountain pass is not named
+- L2057: wind worn words, owner writes them
+- L2067: steps showing one at a time
+- L2069: secret sword room under the court
+- L2075: the sect's last day, held
+- L2077: names of the forgotten sword masters
+- L2078: why the Westwind Bell still stands
+- L2080: the Hollow Swordsman's fate, two lines
+- F128.2: displaced statues still in part
+- F128.3: cliff memorials still in part
+- F128.5: worn writing still in part
+- L1497: judge in one played hour
+- L2041: the whole land of fallen swords
+
+Also open for this land, by what closes them (ledger/OPEN-BY-WHAT-CLOSES.md):
+- close with their parts: F131 F132
+- the owner: L3349 L3352 L3484 L3682
+- a run that exists: L5387
+
+**Work order:**
+1. Look: hall, pillars, racks, rock cut (L2045, F128.2, F128.3, F128.5, L2049). A look.
+2. The owner: yes or no on the last day, and the words (L2075, L2057, L2077, L2080, L2078). Owner.
+3. Code, then build: the two without a way home and the cut walks. Code.
+4. Land build when Kunlun is next built: plank walk, rock cut (L2071, L2056). A land build.
+5. Later: stepping stones and sword room (L2067, L2069), after Thursday. Code and kit.
+6. Walk the land review (L0066). The owner.

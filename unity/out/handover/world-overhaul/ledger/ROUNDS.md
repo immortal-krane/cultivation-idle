@@ -137,6 +137,6 @@ First what is new, then what changed ground, then the short list. **When the set
 
 ## What neither round closes
 - Words, clips, money and "do you want this" from the owner: they stay open or held, each says which.
-- What needs a land or a kit piece that is not handed in by Tuesday: "after Thursday", said in its row.
+- What needs a land or a kit piece that is not handed in by Wednesday 14:00 (World-e4 builds as many lands as need it): "after Thursday", said in its row.
 - The way to Frostpeak's great bell (L1207): no footpath of today moves this week. Its picture (L1209) is taken from 4172 E, 2945 N.
 - 44 of the rows that were waiting for the expansion have **no** answer in it (six of them, L2057, L2130, L2132, L2213, L2218 and L2472, stand in the lands by the overhaul's own plans). That was found today by reading its rows; each says now what it needs. Most are one short story each: L1736, L2003, L2162, L2416, L2768, L2851, L2853, F090.2, F222.3 and others, all with words for the owner.
