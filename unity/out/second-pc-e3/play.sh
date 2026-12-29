@@ -23,15 +23,19 @@ tour() { local n=$1; shift; run $n $Q tour $N/$n -savecheck "$@"; }
 last() { local n=$1; shift; tour last-$n lastlands -only $n -shots "$@"; }
 is() { [ "$PART" = "$1" ] || [ "$PART" = list ]; }
 sitting() { run tasks-$1-$2 $Q run out/second-pc-e3/tasks.py e3 $1 $2; } # every task of a land, over and over until nothing new opens
-LANDS="mirageSands willowmere frostpeak blackwindMarsh cloudpiercer southernWilds thousandIsles ghostlightFens" # the main PC has the other eight
+LANDS="mirageSands ghostlightFens blackwindMarsh southernWilds thousandIsles cloudpiercer frostpeak willowmere" # the main PC comes from the other end, after its own eight
+# A land that the main PC has written down as played in the notes ("main played e3: <land>") is left out, but for Mirage Sands, which both play. Only looks at the notes, changes nothing there.
+theirs() { [ "$PART" = list ] || [ $1 = mirageSands ] && return 1; local d=/c/Users/keife/Project/ascendant-dao-notes; git -C $d fetch -q 2>/dev/null || echo "the notes could not be fetched: goes by what is here"
+  git -C $d show '@{u}:vault/Reference/Second-PC-checks.md' | grep -aqi "main played e3: *$1\b"; }
+again() { [ "$PART" = list ] || [ -e $X/accounts/$1-$2/slot0.json ]; } # was the sitting before played here?
 if is first; then # Mirage Sands was rehearsed outside the game: about 44 of its 84 tasks in the first sitting
   sitting mirageSands 1
   tour shelters-1 sites -land willowmere -only shelter_willowmere -shots
   tour shelters-2 sites -land willowmere -only shelter_willowmere -shots
 fi
 if is tasks; then # all lands once, then all again on the same accounts: a day of the game lasts 24 minutes
-  for l in $LANDS; do sitting $l 1; done
-  for l in $LANDS; do sitting $l 2; done
+  for l in $LANDS; do if again $l 1; then sitting $l 1; elif theirs $l; then echo "== $l: the main PC has played it, left out"; else sitting $l 1; fi; done
+  for l in $LANDS; do again $l 1 && sitting $l 2; done
 fi
 if is patches; then # the overhaul's patches and the people's, never run before: finish/patches/over-README.md and people-and-beasts.md on steam-lore
   for n in settings foeplate bow wood clouds plumes air skywell answer stormshape trailtint footing brush underroof glassmark waters elderroom wetrock fenflies; do last $n; done
@@ -55,9 +59,9 @@ if is patches; then # the overhaul's patches and the people's, never run before:
   tour old-air lastlands -only air -nopetals
 fi
 if is more; then # the same cultivators go on, readied by the expansion's tool: goods, rank and crafts are given, days go by; last the festivals
-  for l in $LANDS; do sitting $l 3; done
-  for l in $LANDS; do sitting $l 4; done
-  for l in $LANDS; do sitting $l festivals; done
+  for l in $LANDS; do again $l 2 && sitting $l 3; done
+  for l in $LANDS; do again $l 3 && sitting $l 4; done
+  for l in $LANDS; do again $l 4 && sitting $l festivals; done
 fi
 if is lands; then # what the sixteen newly built lands may have broken
   tour sites sites -shots
