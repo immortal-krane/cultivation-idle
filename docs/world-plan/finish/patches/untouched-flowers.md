@@ -8,4 +8,4 @@
 - **Not moved:** the bench, roads, houses, places. No dice of the other growth are used. No new model, no words, nothing saved.
 - **Needs:** the Fallen Battlefield built once more. **Off:** take `"untouched"` and the last three of `"stand"` out of the plan and build it.
 - **Look at:** `fallenBattlefield-e3-flowers` from the same spot, and from 40 m off; in the report `an untouched patch at 2460 E`, and no `NO ROOM` for the three.
-- **Proven:** compiles on the whole set (0 errors), the plan reads as JSON. **Not proven:** not laid out, not built, not seen.
+- **Proven:** compiles on the whole set (0 errors), the plan reads as JSON. Laid out outside Unity by lands-6-8 on 29 December: 31 of 31 in the ring, 719 m2 bare about it, 49 wild flowers, ferns and bushes gone, the three pieces on their exact spots, no house, road, bridge, gate or place moved. **Not proven:** not built, not seen; how the bare ring looks is for the picture to show.
