@@ -1,0 +1,116 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
+index 9e61b597..e7cfbcd6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
+@@ -28,6 +28,8 @@ namespace AscendantDao.Game
+         internal bool HasStride => gait != null;
+         /// <summary>How far it has let itself down to wait, 0 to 1 (Mount.cs): the body sinks between its legs and the head goes low. Its paws stay where they are. Only for one whose legs can bend.</summary>
+         [System.NonSerialized] public float settled;
++        /// <summary>How far its nose is down to the grass, 0 to 1; how much it minds something near, 0 to 1, and which way that is from where it looks, degrees to the right (Mount.cs). The head and the wings do it, so only one whose parts are known.</summary>
++        [System.NonSerialized] public float noses, minds, minded;
+         internal float Rise(float seat)
+         {
+             if (!ready) return 0;
+@@ -118,7 +120,7 @@ namespace AscendantDao.Game
+             float dt = Time.deltaTime, yaw = transform.eulerAngles.y, run = Mathf.SmoothStep(0f, 1f, speed / 7f);
+             turn = Mathf.Lerp(turn, Mathf.Clamp(Mathf.DeltaAngle(facing, yaw) / dt / 120f, -1f, 1f), 1 - Mathf.Exp(-5f * dt)); facing = yaw;
+             float want = speed > 0.3f ? 0f : (Mathf.PerlinNoise(t * 0.16f, height * 7f) - 0.5f) * 2.2f; glance = Mathf.Lerp(glance, want, 1 - Mathf.Exp(-2.2f * dt));
+-            look = Mathf.Lerp(look, Mathf.Clamp(glance * 0.55f + turn * 0.5f, -0.6f, 0.6f), 1 - Mathf.Exp(-6f * dt));
++            look = Mathf.Lerp(look, Mathf.Clamp(Mathf.Lerp(glance * 0.55f * (1f - 0.7f * noses), Mathf.Clamp(minded, -45f, 45f) * Mathf.Deg2Rad, minds) + turn * 0.5f, -0.8f, 0.8f), 1 - Mathf.Exp(-6f * dt));
+             for (int j = 0; j < loose.Length; j++)
+             {
+                 int i = loose[j]; var g = give[j]; var p = bend[i] > 0 ? bind[i] + paw[limb[i]] * bend[i] : bind[i]; // never from where it was put a frame ago: with the legs at rest it would creep
+@@ -129,12 +131,13 @@ namespace AscendantDao.Game
+                 if (g.x > 0 && settled > 0) p.y += settled * 0.13f * unit * Tail(bind[i]); // the body sinks to wait; what hangs low behind it does not go into the ground with it
+                 if (g.y > 0)
+                 {
+-                    p.y += g.y * unit * (0.022f * Mathf.Sin(t * 1.5f) + run * (0.05f * Mathf.Sin(phase * 2f) - 0.03f)); p.z -= g.y * unit * 0.12f * run; p.x *= 1f - 0.16f * run * g.y;
++                    p.y += g.y * unit * (0.09f * minds + 0.022f * Mathf.Sin(t * 1.5f) + run * (0.05f * Mathf.Sin(phase * 2f) - 0.03f)); p.z -= g.y * unit * 0.12f * run; p.x *= 1f - 0.16f * run * g.y;
+                 }
+                 if (g.z > 0)
+                 {
+                     float a = look * g.z, c = Mathf.Cos(a), s = Mathf.Sin(a), neck = gait.bounds.center.z + 0.38f * unit, x = p.x, z = p.z - neck;
+-                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * (0.012f * Mathf.Sin(t * 2.2f) - 0.07f * settled);
++                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * (0.012f * Mathf.Sin(t * 2.2f) - 0.07f * settled + 0.03f * minds);
++                    if (noses > 0f) { float b = 0.85f * noses * g.z, cb = Mathf.Cos(b), sb = Mathf.Sin(b), low = gait.bounds.min.y + 0.62f * unit, y = p.y - low, far = p.z - neck; p.y = low + y * cb - far * sb - noses * g.z * unit * (0.14f + 0.012f * Mathf.Sin(t * 5.3f)); p.z = neck + far * cb + y * sb; } // from the neck down, and a little tearing at it
+                 }
+                 moved[i] = p;
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Grazing.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Grazing.cs
+new file mode 100644
+index 00000000..3278c351
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Grazing.cs
+@@ -0,0 +1,23 @@
++// The beast one rides, left standing (Mount.cs): its nose goes into the grass, comes up when a beast that hunts is near, and it lets itself down only later. With -nograzing it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void GrazingPart() { More["grazing"] = t => t.GrazingRun(); }
++
++        IEnumerator GrazingRun()
++        {
++            var m = FindAnyObjectByType<Mount>(); if (m == null) { Say(false, "grazing: no mount in this save"); yield break; } Weather.Here.Hold("clear"); k.clock.hour = 10f; var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival);
++            yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null, 60f); var seat = Sites.Here != null ? Sites.Here.Find("seatKnoll") : null; if (seat == null) { Say(false, "grazing: no meadow to stand in"); yield break; }
++            yield return Put(seat.stand + Quaternion.Euler(0f, seat.yaw, 0f) * Vector3.forward * 5f, seat.yaw); m.Park(w.transform.position, seat.yaw); yield return Until(() => m.Grazes, 25f); Say(m.Grazes, "grazing: its nose is in the grass");
++            k.rig.follow.yaw = Beings.Yaw(m.transform.position - w.transform.position); k.rig.follow.pitch = 12f; yield return new WaitForSeconds(1.5f); yield return Shot("grazing");
++            Sites.Site ground = null; float best = float.MaxValue; foreach (var s in Sites.Here.sites) if (s.kind == "hunt") { float d = Beings.Flat(s.at, w.transform.position); if (d < best) { best = d; ground = s; } } if (ground == null) { Say(false, "grazing: no hunting ground"); yield break; }
++            yield return Put(ground.stand, ground.yaw); yield return Until(() => Hunts.Here != null && Hunts.Here.Herd != null && Hunts.Here.Herd.all.Count > 0, 40f); Quarry by = null; if (Hunts.Here != null && Hunts.Here.Herd != null) foreach (var q in Hunts.Here.Herd.all) if (by == null && q.Alive && !q.breed.shy && !q.Hushed) by = q;
++            if (by == null) { said.Add("LOOK grazing: no beast that hunts was awake on " + ground.id); yield break; } int was = m.Starts; var away = w.transform.position - by.At; away.y = 0f; yield return Put(by.At + away.normalized * 13f, Beings.Yaw(-away)); m.Park(w.transform.position, Beings.Yaw(-away)); yield return Until(() => m.Starts > was, 12f);
++            Say(m.Starts > was, "grazing: it starts at a beast near by"); k.rig.follow.yaw = Beings.Yaw(m.transform.position - w.transform.position); yield return new WaitForSeconds(0.6f); yield return Shot("grazing-starts");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Grazing.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Grazing.cs.meta
+new file mode 100644
+index 00000000..675a02aa
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Grazing.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: eae3bedc2068cd5eb907c2550ff768d3
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
+index a5ed28dd..c245518b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
+@@ -381,7 +381,35 @@ namespace AscendantDao.Game
+         void Rest(bool still)
+         {
+             if (back == null) return; if ((transform.position - waitedAt).sqrMagnitude > 0.0004f) { waitedAt = transform.position; still = false; }
+-            waited = still ? waited + Time.deltaTime : 0f; back.settled = Mathf.MoveTowards(back.settled, waited > 20f && !Walker.Plain ? 1f : 0f, Time.deltaTime * (waited > 20f ? 0.4f : 3f));
++            bool wary = still && !Plain && !Walker.Plain && Wary(), grazes = false; if (wary) waited = 0f; else waited = still ? waited + Time.deltaTime : 0f;
++            if (!still) grass = null; else if (!Plain && !wary && waited > 4f && waited < Down) { if (!grass.HasValue) grass = Grass(transform.position + transform.forward * 1.2f); grazes = grass.Value && (waited - 4f) % 13f < 9f; } // some mouthfuls, then a look about
++            back.noses = Mathf.MoveTowards(back.noses, grazes && !Walker.Plain ? 1f : 0f, Time.deltaTime * (wary ? 4f : 0.8f)); back.minds = Mathf.MoveTowards(back.minds, wary ? Time.time < startled ? 1f : 0.6f : 0f, Time.deltaTime * (wary ? 6f : 0.8f));
++            float after = grass == true ? Down : 20f; back.settled = Mathf.MoveTowards(back.settled, waited > after && !Walker.Plain ? 1f : 0f, Time.deltaTime * (waited > after ? 0.4f : 3f));
++        }
++
++        // ------------------------------------------------------------ what it does of itself while it waits (-nograzing: it only lets itself down, as before)
++
++        const float Down = 70f, Wind = 16f; bool? grass; float startled, sniffs; bool minding;
++        static readonly bool Plain = Route.Flag("-nograzing");
++        /// <summary>For the checks: how often it has started at a beast, and whether its nose is in the grass.</summary>
++        public int Starts { get; private set; }
++        public bool Grazes { get { return back != null && back.noses > 0.9f; } }
++
++        /// <summary>A beast that hunts is near, awake, and not hidden: its head comes up and its wings lift, and it keeps its eyes on it as long as it is there.</summary>
++        bool Wary()
++        {
++            if (Time.time < sniffs) return minding; sniffs = Time.time + 0.2f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null; Quarry worst = null; float near = Wind;
++            if (herd != null) foreach (var q in herd.all) { if (!q.Alive || q.Hushed || q.breed.shy) continue; float d = Vector3.Distance(q.At, transform.position); if (d < near) { near = d; worst = q; } }
++            if (worst != null) { var o = worst.At - transform.position; back.minded = Mathf.DeltaAngle(transform.eulerAngles.y, Mathf.Atan2(o.x, o.z) * Mathf.Rad2Deg); if (!minding) { Starts++; startled = Time.time + 2.5f; } }
++            return minding = worst != null;
++        }
++
++        /// <summary>Whether anything grows on the ground there. Asked once each time it is left standing.</summary>
++        static bool Grass(Vector3 p)
++        {
++            RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out hit, 2.6f, Fixed, QueryTriggerInteraction.Ignore)) return false; var ground = hit.collider as TerrainCollider; if (ground == null) return false; var d = ground.terrainData; var o = hit.point - ground.transform.position;
++            int wide = d.detailWidth, high = d.detailHeight, x = Mathf.Clamp((int)(o.x / d.size.x * wide), 1, wide - 2), y = Mathf.Clamp((int)(o.z / d.size.z * high), 1, high - 2); if (wide < 3 || high < 3) return false;
++            for (int k = 0; k < d.detailPrototypes.Length; k++) foreach (int n in d.GetDetailLayer(x - 1, y - 1, 3, 3, k)) if (n > 0) return true; return false;
+         }
+ 
+         /// <summary>Whether it can walk straight there: no wall, and not over the cultivator, unless it is in them already.</summary>
