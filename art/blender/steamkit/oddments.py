@@ -7,6 +7,8 @@ Fronts look to -Y, metres, zero at the ground's middle:
   bannerSideA   a war banner of one side: dark red, a swallow tail, torn. No sign on it.
   bannerSideB   the other side's: the blue of campTentBlue, a straight foot, torn.
   pavilionTorn  a torn field pavilion with two seats and a low game board, the game not finished. Nobody is in it.
+  riceRack      a drying frame of two rails, sheaves of rice hung over both, ears down. For Millrace.
+  eelTrap       a long basket of split bamboo lying on its side, a funnel in its mouth, its thin end tied shut. For Eelgrass.
 """
 import math
 import random
@@ -183,7 +185,53 @@ def pavilion_torn(m, rnd, lod):
     return cols, 3.62
 
 
+# -- drying rice, and an eel trap --------------------------------------------------------------------------------------------
+
+def rice_rack(m, rnd):
+    wood, straw, ear, tie = P.timber(P.WOOD_DARK), (paint('StrawA', '#b89b56', True), paint('StrawB', '#a88a49', True)), paint('Ear', '#c8a24a'), paint('Tie', '#6b5630')
+    w = 1.35
+    for x in (-w, w):
+        for s in (-1, 1):
+            m.strut((x, s * 0.48, -0.1), (x, -s * 0.05, 1.82), 0.07, 0.07, wood['Z'])
+        m.box((x - 0.03, -0.36, 0.86), (x + 0.03, 0.36, 0.92), wood['Y'])
+    rails = ((0.0, 1.72, 11), (-0.3, 0.97, 10))
+    for y, z, n in rails:
+        P.pole(m, (-w - 0.14, y, z), (w + 0.14, y, z), 0.035, wood['X'])
+        for k in range(n):  # one sheaf split in two over the rail: a half on each side, spreading downwards
+            x = -w + 0.16 + (2 * w - 0.32) * k / (n - 1) + rnd.uniform(-0.025, 0.025)
+            mat, drop = straw[(k + (y < 0)) % 2], rnd.uniform(0.56, 0.7)
+            for s in (-1, 1):
+                foot = Vector((x + rnd.uniform(-0.03, 0.03), y + s * rnd.uniform(0.11, 0.15), z - drop))
+                m.tube([(Vector((x, y, z + 0.06)), 0.045), (Vector((x, y + s * 0.07, z - 0.02)), 0.05), (Vector((x, y + s * 0.1, z - 0.2)), 0.06), (foot, 0.095)], mat, n=5, smooth=False, side_ref=(1, 0, 0))
+                m.tube([(foot, 0.095), (foot + Vector((0, s * 0.02, -0.13)), 0.07), (foot + Vector((0, s * 0.03, -0.2)), 0.02)], ear, n=5, cap_end=True, smooth=False, side_ref=(1, 0, 0))
+            m.box((x - 0.055, y - 0.055, z + 0.03), (x + 0.055, y + 0.055, z + 0.065), tie)
+
+
+def eel_trap(m, rnd):
+    split, dark, hoop, tie = paint('Split', '#a98d56', True), paint('Inside', '#2f281d'), paint('Hoop', '#7d6538'), paint('Cord', '#5a4a30')
+    n, R = 12, 0.24
+    run = ((-0.58, 0.235), (-0.35, 0.24), (0.0, 0.205), (0.3, 0.13), (0.5, 0.06), (0.62, 0.075))  # along x, and how wide; the last flares behind its cord
+    at = lambda x, q, a: (x, q * math.cos(a), R + q * math.sin(a) - 0.02 * (x + 0.58))
+    turn_ = [2 * math.pi * k / n for k in range(n)]
+    out = lambda c: Vector((0, c.y, c.z - R))
+    v = [at(x, q, a) for x, q in run for a in turn_]
+    faces = [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(len(run) - 1) for k in range(n)]
+    m.add(v, faces, split, smooth=False, hint=out)
+    m.add([at(run[-1][0], run[-1][1], a) for a in turn_], [tuple(range(n))], dark, smooth=False, hint=(1, 0, 0))
+    for k in range(n):  # the splints stand out between the hoops
+        for (x0, q0), (x1, q1) in zip(run[:4], run[1:5]):
+            m.strut(at(x0, q0 + 0.004, turn_[k]), at(x1, q1 + 0.004, turn_[k]), 0.016, 0.012, hoop if k % 3 == 0 else split)
+    for x, q in ((-0.57, 0.245), (-0.3, 0.243), (-0.02, 0.215), (0.25, 0.155)):
+        m.tube([(Vector(at(x, q, 2 * math.pi * k / 12)), 0.013) for k in range(13)], hoop, n=4, side_ref=(1, 0, 0))
+    m.tube([(Vector(at(0.5, 0.068, 2 * math.pi * k / 8)), 0.016) for k in range(9)], tie, n=4, side_ref=(1, 0, 0))
+    lip, throat = [at(-0.58, 0.232, a) for a in turn_], [at(-0.24, 0.07, a) for a in turn_]  # the funnel: easy in, hard out
+    m.add(lip + throat, [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], split, smooth=False, hint=lambda c: Vector((-0.5, -c.y, R - c.z)))
+    m.add(throat, [tuple(range(n))], dark, smooth=False, hint=(-1, 0, 0))
+
+
 _SMALL = [
+    ('riceRack', rice_rack, 3.0, 1.1, [((-1.4, -0.45, 0), (1.4, 0.25, 1.85))]),
+    ('eelTrap', eel_trap, 1.3, 0.55, [((-0.58, -0.22, 0), (0.6, 0.22, 0.42))]),
     ('bannerSideA', lambda m, rnd: banner(m, rnd, '#6f211c', True), 0.9, 0.2, [((-0.08, -0.03, 0), (0.08, 0.13, 2.9))]),
     ('bannerSideB', lambda m, rnd: banner(m, rnd, '#3f6486', False), 0.9, 0.2, [((-0.08, -0.03, 0), (0.08, 0.13, 2.9))]),
 ]

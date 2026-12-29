@@ -172,7 +172,7 @@ def sloped(m, h, name, lod, dry):
     clear += [(*hole, 0.78, 0.33), (x, y, 0.8, 0.55)]
     snow = 'snowLumps' in style.get('roofx', ())
     if lod < 2 and not snow:  # a mended place, in tiles or straw that are newer than the rest
-        new = D.paint('Mended', P.shade('#' + R['tile'], 1.28))
+        new = D.paint('Mended', P.shade('#' + R['tile'], 1.14))
         for k in range(3 if lod == 0 else 1):
             q = 0.34 if lod == 0 else 1.0
             D.slope_patch(m, h, x - 0.75, x + 0.75, y - 0.5 + q * k, y - 0.5 + q * (k + 1), new, 0.03 + 0.012 * (k if s < 0 else 2 - k), None, 1)
@@ -224,7 +224,7 @@ def flat_topped(m, h, name, lod):
                 if on and not any(a - w < q1 and a + w > q0 and end < r1 and z1 - 0.24 > r0 for q0, q1, r0, r1 in D.taken(h, side)) and on[0] + post < a - w and a + w < on[1] - post:
                     m.add([on[2](a - w, z1 - 0.23), on[2](a + w, z1 - 0.23), on[2](a + w * 0.2, end), on[2](a - w * 0.3, end)], [(0, 1, 2, 3)], run, smooth=False, hint=on[3])
             if lod == 0 and side != 'F':  # what fell
-                g = Vector(at(c, 0.0, 0.0)) + Vector(out) * 0.42
+                g = Vector(at(c, 0.0, 0.0)) + Vector(out) * 0.32
                 for q in range(3):
                     e = rnd.uniform(0.07, 0.13)
                     W.lump(m, rnd, (g.x + rnd.uniform(-0.3, 0.3), g.y + rnd.uniform(-0.12, 0.12), 0.0), (e, e * 0.8, e * 0.8), D.paint('Clod', P.shade(upper, 0.8)), n=5, rings=2)

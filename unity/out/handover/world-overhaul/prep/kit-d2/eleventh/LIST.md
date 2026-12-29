@@ -8,7 +8,7 @@ When the models are there, this list gets the file names and `take.mjs` a run. L
 | --- | --- | --- |
 | `aged` | 49 `worn<House>` (moss: Soul Valley, Coast, Isles, Jungle, Fens, Wilds, farmhouses, water towns), 48 `dry<House>` (dust and lost plaster: Kunlun, Mirage Sands, Battlefield, Frostpeak, Cloudpiercer, the dust villages, plain town houses), 8 `signPost…` (Gourd, Cloth, Sword, Cup, Pot, Coin, Fish, Lantern) | `aged-houses-and-signs` |
 | `mouths` | 9 `mineMouth_<land>`, `oreHeap` in Frost, Black, Gold, Jade, `oreCart` in Rust, Frost, Black, Gold, Jade | `mine-mouths` |
-| `oddments` | `lastWordCuts`, `bannerSideA`, `bannerSideB`, `pavilionTorn` | none: plan lines below |
+| `oddments` | `lastWordCuts`, `bannerSideA`, `bannerSideB`, `pavilionTorn`, `riceRack` (3 x 1.1 m), `eelTrap` (1.3 x 0.55 m) | none: plan lines below; the last two are in the land plans already |
 
 ## Changed
 - `caves` set: four lanterns in the Battlefield's tunnels (L3018). Only a pack.
@@ -27,4 +27,5 @@ When the models are there, this list gets the file names and `take.mjs` a run. L
 - L2376, the rest: bark of the ordinary trees and of the Fens' dead tree. They are not made by our code.
 - L3908, a better Cloud Pine: the present one is a Meshy model; one made by code needs the owner's word.
 - L1362, saplings with a shape of their own at wood edges: a 41st kind of plant doubles both far sheets.
+- L5440, the landing upstairs in tall shops: beds, table, chest, altar and lamps are there, the landing itself is bare. It is one place in `rooms.py`, but every shop is on a sheet it shares with its town, so all those sheets would be made anew.
 - Waiting for the owner: skeletons (L3369), chimes (L4419.2), the floating rock (L2760, L3787), the rooms of QUESTIONS 11 and 13.
