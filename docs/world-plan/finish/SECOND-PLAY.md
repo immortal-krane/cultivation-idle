@@ -190,3 +190,9 @@ Hand in until Wednesday 14:00, the set closes at 16:00; as many lands as need it
 ## The third pack: World-e3, 29 December
 
 Packed from bbf42b5f, begun 09:15. Built anew: Venom Jungle, Soul Valley, Ember Wastes, Azure Foothills, Fallen Battlefield, Red Dust. Every house of today stands in all six; 386 border edges, worst step 1.0 cm; 2,143 room and place tests pass. Nothing in it is seen in the game yet.
+
+| Run | What it showed |
+|---|---|
+| round-mirageSands-1 | 112 PASS, 0 FAIL, 20 LOOK, 0 exceptions; 46 of 84 tasks done by the save after one sitting. tour-goes-round does its work. |
+| room-punishment (Red Dust 2533/-1064) | in and out, three at home at 10, two at 18 and at 22:30, shut at night, kept out. The camera is too near for 0.3 s (0.5 m). The run says nothing about its things: a fault of the check, or no things found; run again. |
+| room-cells (Ember 6180/-466) | in and out, three at home at 10, two at 18 and at 22:30, shut at night. Rules, bench and cell 'open no page': the check did not take keys behind other windows (RoomTour.cs, mended for the next pack); to be run again in front. |

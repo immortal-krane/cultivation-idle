@@ -74,6 +74,7 @@ namespace AscendantDao.Game
         /// <summary>E before every thing of the house that has a page, as a player presses it. Stood there without walking: the ways are tried by the rest of this tour.</summary>
         IEnumerator Pages(Doorway d, int at)
         {
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus; if (UnityEngine.InputSystem.Keyboard.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>(); // the window lies behind the owner's own
             bool sure = false; string word = null; float end = Time.realtimeSinceStartup + 12f; while (word == null && !sure && Time.realtimeSinceStartup < end) { word = RoomThings.Word(k, d, out sure); yield return null; }
             if (word == null) { said.Add("LOOK " + d.title + ": no thing in it has a page"); yield break; }
             var stood = w.transform.position; float yaw = k.rig.follow.yaw; var seen = new HashSet<string>(); int n = 0;
@@ -86,7 +87,7 @@ namespace AscendantDao.Game
                     if (d.Occupied && RoomThings.Beside(k, w.transform.position, out id, out there, out turn) && id.Contains("/" + t.thing + "@")) { by = true; break; }
                 }
                 if (!by) { said.Add("LOOK " + d.title + ", " + t.thing + ": no side of it to stand at"); continue; }
-                if (RoomThings.Seat(id)) continue; // one sits down there: no page
+                if (RoomThings.Seat(id)) { said.Add("LOOK " + d.title + ", " + t.thing + ": a seat, one sits down there"); continue; }
                 w.Teleport(w.transform.position, turn); yield return new WaitForSeconds(0.4f);
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.E)); yield return new WaitForSeconds(0.08f);
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState()); end = Time.realtimeSinceStartup + 6f;
