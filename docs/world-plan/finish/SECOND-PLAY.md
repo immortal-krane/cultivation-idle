@@ -74,7 +74,7 @@ Runs `deck`, `words` and `border` (14 pictures, all looked at), and `under`, `st
 - 9: the Candle Cellar is an earth mound with a half-open hatch now, no longer a box (`deck`).
 - 7, in part: Rustwater, Dust Devils' Parliament and the Azure Seclusion set one down in their own land (`border`). The Shrine of the Whisker does not, see below.
 - The buttons have their words, at Lowcloud Landing and the Dry Boot, 11 of 11 (`words`).
-- The three cave mouths that let nobody in: the Court of Small Foxes, the sun-gold cuttings and the wreck's holds are gone into and out of (`under`).
+- The five cave mouths that let nobody in (the Court of Small Foxes, the Grotto Door, the Throat, the Leopard’s Three Doors, the wreck’s holds) are gone into and out of (`under`). The Leopard’s Three Doors at 10.8 h only: at 10 a beast lay before it.
 - The hunt in Azure happened: crept up four times, rushed twice, the prey ran twice, never nearer than 4.8 m (`herdlife-azure`).
 
 **Faults:**
@@ -91,3 +91,12 @@ Runs `deck`, `words` and `border` (14 pictures, all looked at), and `under`, `st
 | The Great Jaw's cave, the wreck's holds | `under` | fewer than three things to look at | the six lines wait for the owner's yes (`WORDS-lands-c-2.md`) | waits, no fault of the build |
 
 `leviathanCoast:orderBrokenOar` is known to the land and not to the engine: it waits behind its gate, as agreed.
+
+### Further runs, 29 December
+
+| Run | Judged |
+| --- | --- |
+| `last-clever` | FAIL, the game's: the tiger that knows it is followed found no spot to watch from on ten stretches, so there is no beast and no track. Mend, not run: `patches/clever-beast-sees-over-stones`. The seven FAIL lines are one fault: a comment in the check, mine, let it run on |
+| `last-bystanders` | three of four right: the scolded alchemist and the puff over the door, the two at the Rice Mother, the two resting by the road. FAIL: the bout with staves before the eating house finds no level, free spot at Cinderforge's restaurant. Open: nobody has looked at another city's restaurant, so whether it is to be met anywhere is not known |
+
+**53 rows waited for a patch that has gone in since** (all 16 lands were built after it). 46 of them are ready now and want to be looked at; seven stay partial, because a part is named for after Thursday.
