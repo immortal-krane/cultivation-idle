@@ -199,3 +199,13 @@ Packed from bbf42b5f, begun 09:15. Built anew: Venom Jungle, Soul Valley, Ember 
 | round-soulValley-1 | 343 PASS, 1 FAIL, 52 LOOK, 0 exceptions; 128 tasks played to their end. The FAIL, `lanternVixenWood`, is the tour's and not the wood's: it is the first place in the land, and the map screen still carries them to Lantern Rest (`MapScreen.Watch`) after the tour has set them down. Found by reading, from where they stood and the curtain; mended in `patches/tour-uses-pages`, not run yet. |
 | room-punishment (Red Dust 2533/-1064) | in and out, three at home at 10, two at 18 and at 22:30, shut at night, kept out. The camera is too near for 0.3 s (0.5 m). The run says nothing about its things: a fault of the check, or no things found; run again. |
 | room-cells (Ember 6180/-466) | in and out, three at home at 10, two at 18 and at 22:30, shut at night. Rules, bench and cell 'open no page': the check did not take keys behind other windows (RoomTour.cs, mended for the next pack); to be run again in front. |
+| round-soulValley-1 | 343 PASS, 1 FAIL (Lantern-Vixen Wood); 128 of 171 tasks by the save, 30 minutes |
+| round-venomJungle-1 | 247 PASS, 1 FAIL (Envoy's Tomb); 105 of 147 tasks, 17 minutes |
+| round-emberWastes-1 | 203 PASS, 0 FAIL; 77 of 102 tasks, 24 minutes |
+| round-azureFoothills-1 | 195 PASS, 0 FAIL; 65 of 125 tasks, 11 minutes |
+| vixen-again | 3 PASS: on an account already in Soul Valley one is set down in the wood. The cause lands-c read is right: a fault of the tour, mended in `tour-uses-pages`. |
+
+Five first sittings: 421 of 629 tasks, 0 exceptions in all logs.
+
+**Envoy's Tomb:** the tomb and its slab stand on Venom's own ground (tile by tile, all 410 places looked at), its three tasks were played to their end, and it is the first place of its land too. So most likely the same fault of the tour; `tomb-again` will tell.
+**One place does cross a border:** the pan and the rings of the Dust Devils' Parliament (3003/-2304.6) lie 0.6 m inside the Battlefield. For the fourth pack: the place 6 m further north.
