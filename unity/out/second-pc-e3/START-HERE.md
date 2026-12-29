@@ -11,6 +11,8 @@
 5. One part (`mouse`) moves the real mouse and wants the PC to itself, best at night. Say when that suits you.
 
 ## For the Claude session on the second PC
+**Changed on 29 December, 14:30.** The main PC has played the first sitting of every land. Of everything below, play only step 1 to 3 and then `bash play.sh patches` (nobody has run it), write the results into the notes, and wait for World-e4 (about 20:00), which comes as a folder of its own. No `first`, no `tasks`, no `more`.
+
 Written 29 December 2026 by lands-13-16 on the main PC. The pack is `World-e3`, made from `steam-lore` (the commit stands in `PACK.txt`): the overhaul and the expansion as one game. This PC only plays checks.
 
 1. G2 is finished and judged: nothing of it is left to do.

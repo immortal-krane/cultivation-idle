@@ -82,6 +82,28 @@ On a test save, never the owner's. If the owner plays the pack themself, their w
 
 The five single costs of G2 first (`cost.sh` waits by itself). Then the expansion's pack against G2 at the same settings: `prep/F-LOOK.md` D1 to D3. Closes L3715, L3735, L3739, L3740, L3741, L3745, L3747, L3748, L3760, L3835, L4006, W24.
 
+# World-e4: who plays what (29 December, 14:30, by lands-13-16)
+
+World-e4 comes about 20:00. All first sittings were played in World-e3 on the main PC. The second PC's folder is `F:/AscendantDao-second-pc-e4` (scripts in `unity/out/second-pc-e4/`); it brings the main PC's test cultivators of its eight lands along. Asked of the expansion, no answer yet; until then this stands:
+
+| PC | Sittings 2, 3 and later of |
+| --- | --- |
+| Main | Venom Jungle, Red Dust, Fallen Battlefield, Soul Valley, Azure Foothills, Ember Wastes, Kunlun, Leviathan Coast |
+| Second | Mirage Sands, Ghostlight Fens, Blackwind Marsh, Southern Wilds, Thousand Isles, Cloudpiercer, Frostpeak, Willowmere |
+
+| Second PC, in this order | What | Steps below |
+| --- | --- | --- |
+| `patches` | the overhaul's and the people's patches, never run | 1, 1b, 1c, 1d |
+| `tasks` | sittings 2 and 3 of its eight lands | |
+| `checks` | bouts, clever; e4's forge, gale, mist, qi signs, lamps, Sage's seat; the places over a border; e3's six new checks and `daywalked`; e4-checks and e4-lives-played; `e4-again` and the second PC's one-picture views; last the long ones | 1h, 1i |
+| `more` | sitting 4 and the festivals | |
+| `lands`, `houses` | sites, folk, stories, herds, weather, rooms: all sixteen lands are built anew | 6, 9, 10, 11 |
+| `long`, `walks` | two hours; the roads, over four hours | 7, 1j |
+| `uses` | what the pages offer (`-use`), only after the main PC has tried one land | |
+| `mouse` | only on the owner's word | 4 |
+
+The main PC keeps the trial lands at eye height, the cost of the low mist, `keep-round.mjs` (it needs the website's own code), sound, frame times and the journey.
+
 # World-e3: who plays what (29 December, 07:00, by lands-13-16)
 
 World-e3 comes about noon, with `tour-goes-round`: the tour stays in a land until nothing new opens. So each land is played **twice on one account**, at least 25 minutes apart, and the 21:00 runs of e2 fall away. The owner carries this pack's folder, not e2's. If e2's was carried all the same, the second PC plays only `first` and `patches` of it.
