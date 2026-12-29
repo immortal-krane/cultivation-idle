@@ -81,7 +81,7 @@ def _mossed(m, faces, bark):
         n = face.normal
         for loop in face.loops:
             co = loop.vert.co
-            loop[m.detail].uv = ((co.x if abs(n.y) > abs(n.x) else co.y) / WIDE, co.z / WIDE)
+            loop[m.detail].uv = ((co.x if abs(n.y) > abs(n.x) else co.y) / (WIDE * 2.2), co.z / (WIDE * 4))
 
 
 def sea_palm(m, rnd):
@@ -286,7 +286,7 @@ def plum_blossom(m, rnd):
     bark = P.flat('#4a3b36', scale=4, depth=0.4)
     petal = [P.flat(c, scale=5, depth=0.12) for c in ('#f6e4e2', '#eebfc4', '#d98a98')]
     spine = [(0, 0, -0.12), (0.10, 0.03, 0.7), (-0.16, 0.06, 1.5), (0.14, -0.05, 2.4), (-0.05, 0.05, 3.3), (0.12, 0, 4.2)]
-    old = Rind('#4a3b36')  # trunk and roots: drawn plates and moss
+    old = Rind('#4a3b36', moss='#4a4a30')  # trunk and roots: drawn plates, and a dark moss: its rings are short, so a bright one would lie in stripes
     old.tube(m, [(_curve(spine, k / 8)[0], (0.36, 0.27, 0.24, 0.21, 0.18, 0.15, 0.115, 0.08, 0.045)[k]) for k in range(9)], n=8, cap_end=True, side_ref=(0, 1, 0), furrows=False)
     for k in range(4):  # roots
         a = k * 1.571 + rnd.uniform(-0.3, 0.3)

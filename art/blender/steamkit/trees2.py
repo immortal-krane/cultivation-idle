@@ -101,8 +101,9 @@ def desert_poplar(m, rnd):
     clumps.append((_curve(spine, 1.0)[0] + UP * 0.5, 1.15))
     clumps.append((_curve(spine, 0.8)[0] + UP * 0.6, 1.2))
     for k, (c, r) in enumerate(clumps):  # a small heart so it is not all holes, and leaves round it
-        P.ball(m, tuple(c - UP * 0.1), r * 0.55, leaf[2 + k % 2], n=7, rings=4, squash=(1, 1, 0.7))
-        _leaves(m, rnd, c, r, 84, 0.34, (leaf[k % 2], leaf[(k + 1) % 2], leaf[0], leaf[2]))
+        P.ball(m, tuple(c - UP * 0.1), r * 0.42, leaf[k % 2], n=7, rings=4, squash=(1.15, 1.15, 0.6))
+        _leaves(m, rnd, c, r * 0.6, 40, 0.36, (leaf[0], leaf[1], leaf[2]))
+        _leaves(m, rnd, c, r, 100, 0.38, (leaf[k % 2], leaf[(k + 1) % 2], leaf[0], leaf[2]))
 
 
 def sapling_green(m, rnd):

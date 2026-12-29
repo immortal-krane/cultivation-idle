@@ -128,17 +128,17 @@
    1536,
    256
   ],
-  "jar4a2f24": [
+  "lanternPapere8d9b4": [
    256,
    1536,
    256
   ],
-  "flat6a5238": [
+  "jar4a2f24": [
    512,
    1536,
    256
   ],
-  "lanternPapere8d9b4": [
+  "flat6a5238": [
    768,
    1536,
    256
@@ -761,7 +761,7 @@
     "own_caveRock_96503a": 700,
     "own_caveSky": 2
    },
-   "bytes": 3230500
+   "bytes": 3230436
   },
   {
    "name": "cavern_kunlun",
@@ -1168,7 +1168,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 26194
+    "LOD0": 27074
    },
    "sockets": {
     "boxes": [
@@ -1681,29 +1681,29 @@
       "day": true
      },
      {
-      "x": -0.569,
-      "y": 2.76,
+      "x": -0.545,
+      "y": 2.908,
       "z": 1.84,
       "reach": 8.5,
       "day": false
      },
      {
-      "x": -7.788,
-      "y": 22.353,
+      "x": -7.859,
+      "y": 22.485,
       "z": 0.51,
       "reach": 8.5,
       "day": false
      },
      {
-      "x": -8.634,
-      "y": 33.962,
+      "x": -8.581,
+      "y": 34.102,
       "z": -0.49,
       "reach": 8.5,
       "day": false
      },
      {
-      "x": 9.878,
-      "y": 27.91,
+      "x": 9.808,
+      "y": 27.777,
       "z": 0.36,
       "reach": 8.5,
       "day": false
@@ -1770,13 +1770,41 @@
       "z": -0.94,
       "reach": 7.0,
       "day": false
+     },
+     {
+      "x": -9.883,
+      "y": 37.837,
+      "z": -1.49,
+      "reach": 8.0,
+      "day": false
+     },
+     {
+      "x": -5.773,
+      "y": 43.829,
+      "z": -1.45,
+      "reach": 8.0,
+      "day": false
+     },
+     {
+      "x": 10.652,
+      "y": 37.892,
+      "z": -1.05,
+      "reach": 8.0,
+      "day": false
+     },
+     {
+      "x": 6.126,
+      "y": 43.877,
+      "z": -1.24,
+      "reach": 8.0,
+      "day": false
      }
     ],
     "use": "fallenBattlefield"
    },
    "materials": {
     "glow_b8402e": 80,
-    "glow_e8d9b4": 440,
+    "glow_e8d9b4": 600,
     "glow_ffcf7a": 18,
     "mm_canopyFabric_4a4e44": 6,
     "mm_canopyFabric_6a3a30": 6,
@@ -1786,10 +1814,10 @@
     "mm_stoneFoundation_8a857c": 6,
     "own_caveFloor_4a4139": 2850,
     "own_caveRock_57504e": 8388,
-    "own_caveRock_625a56": 1785,
+    "own_caveRock_625a56": 1925,
     "own_caveSky": 1
    },
-   "bytes": 2990008
+   "bytes": 3048024
   },
   {
    "name": "cavern_soulValley",
@@ -2924,15 +2952,15 @@
       "day": false
      },
      {
-      "x": 11.05,
-      "y": 41.248,
+      "x": 11.117,
+      "y": 41.114,
       "z": 0.52,
       "reach": 8.5,
       "day": false
      },
      {
-      "x": 13.463,
-      "y": 27.616,
+      "x": 13.451,
+      "y": 27.466,
       "z": 1.68,
       "reach": 8.5,
       "day": false
@@ -2991,9 +3019,9 @@
   "own_pondWater"
  ],
  "seconds": {
-  "build": 15.5,
-  "atlasBake": 2.5,
-  "export": 0.7
+  "build": 10.4,
+  "atlasBake": 2.9,
+  "export": 0.9
  },
  "sheet": "steamKit_caves",
  "size": 2048

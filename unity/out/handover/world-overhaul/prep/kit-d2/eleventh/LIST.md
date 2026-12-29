@@ -1,7 +1,13 @@
 # For Thursday: what structures hands to the expansion
 
-State on 28 December, late evening: **scripts and patches are written; no model is built yet.** Blender waits for the owner to be done playing. Nothing here has been compiled in Unity or looked at.
-When the models are there, this list gets the file names and `take.mjs` a run. Last call: Tuesday 29 December, 18:00.
+State on 28 December, 23:05: **all built in Blender and looked at in pictures** (the .jpg files beside this list). Nothing has been in Unity yet; the three patches are not compiled.
+
+## To take, in this order
+1. `node <main>/unity/out/handover/world-overhaul/prep/kit-d2/eleventh/take.mjs <your checkout> --write`: 145 files (129 new models, the four caverns of set `caves`, five trees, sheets and set lists). Without `--write` it only tells. Every other row of kit.json stays as it is.
+2. `node unity/tools/sync-models.mjs` in your checkout, for the trees.
+3. The patches `aged-houses-and-signs`, `mine-mouths`, `desert-trees` in `docs/world-plan/finish/patches/`, each with its note. The last only after step 2.
+4. The rooms made anew for `cavern_fallenBattlefield` (and the three that share its sheet), then every land's one build.
+5. `node unity/tools/kit-links.mjs`.
 
 ## Kit sets, new (`art/blender/steamkit/`, each `build.py -- --set <name>`, each with a sheet of its own)
 | Set | Pieces | Patch |
@@ -11,7 +17,7 @@ When the models are there, this list gets the file names and `take.mjs` a run. L
 | `oddments` | `lastWordCuts`, `bannerSideA`, `bannerSideB`, `pavilionTorn`, `riceRack` (3 x 1.1 m), `eelTrap` (1.3 x 0.55 m) | none: plan lines below; the last two are in the land plans already |
 
 ## Changed
-- `caves` set: four lanterns in the Battlefield's tunnels (L3018). Only a pack.
+- `caves` set: four lanterns in the Battlefield's tunnels (L3018). No land build: its room, then a pack.
 - Trees (`trees.py`): bark and moss on `willow`, `plumTree`, `jungleGiant`, same size and same points. Only a pack near by; pictures from far with the next build.
 - Trees (`trees2.py`): `saxaul`, `desertPoplar` for patch `desert-trees`; `saplingGreen` is written and used by nothing.
 

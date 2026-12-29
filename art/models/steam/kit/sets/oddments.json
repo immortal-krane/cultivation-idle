@@ -1,0 +1,299 @@
+{
+ "atlas": "steamKit_oddments.png",
+ "atlasSlots": 29,
+ "materialMakerOverrides": [],
+ "materials": {
+  "odCanvasb9a886": [
+   0,
+   0,
+   512
+  ],
+  "odBand6e3a30": [
+   512,
+   0,
+   512
+  ],
+  "odMat8d7b55": [
+   1024,
+   0,
+   512
+  ],
+  "odStrawAa79a5c": [
+   1536,
+   0,
+   512
+  ],
+  "odStrawB948a4e": [
+   0,
+   512,
+   512
+  ],
+  "odEarc99a35": [
+   512,
+   512,
+   512
+  ],
+  "odWar3f6486": [
+   1024,
+   512,
+   512
+  ],
+  "odWar6f211c": [
+   1536,
+   512,
+   512
+  ],
+  "odSplita98d56": [
+   0,
+   1024,
+   512
+  ],
+  "odTie6b5630": [
+   512,
+   1024,
+   512
+  ],
+  "odHoop7d6538": [
+   1024,
+   1024,
+   512
+  ],
+  "odCutNew9a94aa": [
+   1536,
+   1024,
+   512
+  ],
+  "odCutOld6d677b": [
+   0,
+   1536,
+   512
+  ],
+  "odCutMid837d93": [
+   512,
+   1536,
+   512
+  ],
+  "timber5a4432Z": [
+   1024,
+   1536,
+   256
+  ],
+  "timber5a4432X": [
+   1280,
+   1536,
+   256
+  ],
+  "timber5a4432Y": [
+   1536,
+   1536,
+   256
+  ],
+  "timber6f4827Z": [
+   1792,
+   1536,
+   256
+  ],
+  "timber4a3a2eZ": [
+   1024,
+   1792,
+   256
+  ],
+  "timber6f4827X": [
+   1280,
+   1792,
+   128
+  ],
+  "odCushion4d5a62": [
+   1408,
+   1792,
+   128
+  ],
+  "timber4a3a2eX": [
+   1536,
+   1792,
+   128
+  ],
+  "timber6f4827Y": [
+   1664,
+   1792,
+   128
+  ],
+  "odTie2e2824": [
+   1792,
+   1792,
+   128
+  ],
+  "odLine2b2420": [
+   1920,
+   1792,
+   128
+  ],
+  "odPalecfc8b4": [
+   1280,
+   1920,
+   128
+  ],
+  "odDark2b2420": [
+   1408,
+   1920,
+   128
+  ],
+  "odCord5a4a30": [
+   1536,
+   1920,
+   128
+  ],
+  "odInside2f281d": [
+   1664,
+   1920,
+   128
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "lastWordCuts",
+   "kit": "land",
+   "w": 5.0,
+   "d": 4.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 480,
+    "LOD1": 84,
+    "LOD2": 24
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.9
+   },
+   "materials": {},
+   "bytes": 43608
+  },
+  {
+   "name": "pavilionTorn",
+   "kit": "land",
+   "w": 5.0,
+   "d": 5.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 704,
+    "LOD1": 230,
+    "LOD2": 66
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3.62
+   },
+   "materials": {
+    "mm_darkTimber_5a4432": 192
+   },
+   "bytes": 78232
+  },
+  {
+   "name": "riceRack",
+   "kit": "prop",
+   "w": 3.0,
+   "d": 1.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2212
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 52
+   },
+   "bytes": 147260
+  },
+  {
+   "name": "eelTrap",
+   "kit": "prop",
+   "w": 1.3,
+   "d": 0.55,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1188
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 66252
+  },
+  {
+   "name": "bannerSideA",
+   "kit": "prop",
+   "w": 0.9,
+   "d": 0.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 122
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_4a3a2e": 18
+   },
+   "bytes": 12152
+  },
+  {
+   "name": "bannerSideB",
+   "kit": "prop",
+   "w": 0.9,
+   "d": 0.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 122
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_4a3a2e": 18
+   },
+   "bytes": 12152
+  }
+ ],
+ "mmMaterials": [
+  "mm_darkTimber",
+  "mm_darkTimber_4a3a2e",
+  "mm_darkTimber_5a4432"
+ ],
+ "seconds": {
+  "build": 0.1,
+  "atlasBake": 2.9,
+  "export": 0.6
+ },
+ "sheet": "steamKit_oddments",
+ "size": 2048
+}

@@ -188,7 +188,7 @@ def pavilion_torn(m, rnd, lod):
 # -- drying rice, and an eel trap --------------------------------------------------------------------------------------------
 
 def rice_rack(m, rnd):
-    wood, straw, ear, tie = P.timber(P.WOOD_DARK), (paint('StrawA', '#b89b56', True), paint('StrawB', '#a88a49', True)), paint('Ear', '#c8a24a'), paint('Tie', '#6b5630')
+    wood, straw, ear, tie = P.timber(P.WOOD_DARK), (paint('StrawA', '#a79a5c', True), paint('StrawB', '#948a4e', True)), paint('Ear', '#c99a35'), paint('Tie', '#6b5630')
     w = 1.35
     for x in (-w, w):
         for s in (-1, 1):
@@ -202,8 +202,11 @@ def rice_rack(m, rnd):
             mat, drop = straw[(k + (y < 0)) % 2], rnd.uniform(0.56, 0.7)
             for s in (-1, 1):
                 foot = Vector((x + rnd.uniform(-0.03, 0.03), y + s * rnd.uniform(0.11, 0.15), z - drop))
-                m.tube([(Vector((x, y, z + 0.06)), 0.045), (Vector((x, y + s * 0.07, z - 0.02)), 0.05), (Vector((x, y + s * 0.1, z - 0.2)), 0.06), (foot, 0.095)], mat, n=5, smooth=False, side_ref=(1, 0, 0))
-                m.tube([(foot, 0.095), (foot + Vector((0, s * 0.02, -0.13)), 0.07), (foot + Vector((0, s * 0.03, -0.2)), 0.02)], ear, n=5, cap_end=True, smooth=False, side_ref=(1, 0, 0))
+                m.tube([(Vector((x, y, z + 0.06)), 0.045), (Vector((x, y + s * 0.08, z - 0.06)), 0.045), (foot, 0.085)], mat, n=5, smooth=False, side_ref=(1, 0, 0))
+                for q in range(4):  # the ears hang out of it, each its own way
+                    top = foot + Vector((-0.09 + 0.06 * q, s * rnd.uniform(-0.03, 0.05), 0.05))
+                    end, side = top + Vector(((q - 1.5) * 0.035, s * rnd.uniform(0.0, 0.07), -rnd.uniform(0.2, 0.32))), Vector((0.034, 0, 0))
+                    both(m, [top - side * 0.6, top + side * 0.6, top.lerp(end, 0.6) + side, end, top.lerp(end, 0.6) - side], [(0, 1, 2, 3, 4)], ear, (0, s, 0))
             m.box((x - 0.055, y - 0.055, z + 0.03), (x + 0.055, y + 0.055, z + 0.065), tie)
 
 
