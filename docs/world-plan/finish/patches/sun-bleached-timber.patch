@@ -1,0 +1,66 @@
+diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
+index d1c0995..17e55bd 100644
+--- a/art/blender/steamkit/build.py
++++ b/art/blender/steamkit/build.py
+@@ -279,6 +279,8 @@ _rock = getattr(sys.modules.get(SET), 'ROCK', None); CAVE.update(_rock if isinst
+ def material_target(name):
+     """The Material Maker material a kit material becomes on a near model, with its size in metres and the grain
+     axis for timber; None to stay on the atlas."""
++    if name in getattr(sys.modules.get(SET), 'ON_THE_SHEET', ()):  # a set's own paint, which no tint of the game's texture reaches (weathered.py)
++        return None
+     if name == 'flate6dfcd':
+         return ('mm_plaster', 3.0, None)
+     if name == 'flatb39268b':  # rammed earth walls: the plaster texture tinted to earth
+@@ -346,7 +348,7 @@ if SET and '--keep-sheet' in sys.argv:
+     with open(os.path.join(ROOT, 'art', 'models', 'steam', 'kit', 'sets', SET + '.json')) as f:
+         last = json.load(f)
+     if {m.name for m in slots} != set(last['materials']) or last['size'] != atlas.SIZE:
+-        raise RuntimeError('the sheet cannot stay: the set has other colours now')
++        raise RuntimeError('the sheet cannot stay: the set has other colours now: ' + ' '.join(sorted({m.name for m in slots} ^ set(last['materials']))))
+     slots = {m: tuple(last['materials'][m.name]) for m in slots}
+     print('SHEET kept as it was')
+ # A guest's colour that is not on the sheet takes the square of the same colour under another name.
+diff --git a/art/blender/steamkit/weathered.py b/art/blender/steamkit/weathered.py
+index dd7a7f2..412f767 100644
+--- a/art/blender/steamkit/weathered.py
++++ b/art/blender/steamkit/weathered.py
+@@ -18,13 +18,37 @@ def worn(hexcol):
+ 
+ 
+ DAMP, STAIN, BLEACHED, EARTH = '#cfc8b4', '#8f8a76', '#efe6d0', '#b39268'
++SUN, OF_OLD = '#b7a88f', '#8a6238'  # timber gone silver in the sun, and the name its squares on the sheet have had from the start
++ON_THE_SHEET = tuple('timber' + OF_OLD.lstrip('#') + a for a in 'XZ')  # near by too: the game's dark timber cannot be tinted this pale (build.py material_target)
++_timber, _shell = P.timber, P.shell
++
++
++def timber(hexcol, name=None, depth=0.17):
++    if hexcol != OF_OLD:
++        return _timber(hexcol, name, depth)
++    way = _timber(SUN, 'timber' + OF_OLD.lstrip('#'), depth)
++    return {'X': way['X'], 'Y': way['X'], 'Z': way['Z'], 'old': way['Y']}
++
++
++def shell(m, x0, x1, y0, y1, z0, *rest, **more):
++    """A built land has written down which materials a house wears, and in which order. So that it need not be built again, a crumb of the old timber lies
++    under the floor, where it always came: after the walls and before the door."""
++    out = _shell(m, x0, x1, y0, y1, z0, *rest, **more)
++    old = next((a['old'] for a in rest if isinstance(a, dict) and 'old' in a), None)
++    if old:
++        x, y, z = (x0 + x1) / 2, (y0 + y1) / 2, z0 + 0.02
++        m.add([(x, y, z), (x + 0.01, y, z), (x, y + 0.01, z)], [(0, 1, 2)], old, smooth=False, hint=(0, 0, 1))
++    return out
++
++
++P.timber, P.shell = timber, shell
+ kits.WALLS.update(damp=lambda: worn(DAMP), bleached=lambda: worn(BLEACHED))
+ HOUSES = [
+     ('res', 'wtDampHouse', 8.4, 9.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'damp', 'tile': '#45484a', 'frame': '#4a2f22'}, 'wear': 'damp'}),
+     ('res', 'wtDampCottage', 9.4, 5.8, 1, 0, {'roof': 'gable', 'porch': True, 'style': {'wall': 'damp', 'tile': '#3d434b', 'frame': '#4a2f22'}, 'wear': 'damp'}),
+     ('shop', 'wtDampShop', 6.0, 11.0, 1, 1, {'roof': None, 'style': {'wall': 'damp', 'tile': '#45484a', 'frame': '#4a2f22'}, 'wear': 'damp'}),
+-    ('res', 'wtBleachedHouse', 10.0, 6.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': '#8a6238'}, 'wear': 'sun'}),
+-    ('res', 'wtBleachedCottage', 7.0, 5.0, 1, 1, {'roof': 'gable', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': '#8a6238'}, 'wear': 'sun'}),
++    ('res', 'wtBleachedHouse', 10.0, 6.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': OF_OLD}, 'wear': 'sun'}),
++    ('res', 'wtBleachedCottage', 7.0, 5.0, 1, 1, {'roof': 'gable', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': OF_OLD}, 'wear': 'sun'}),
+ ]
+ 
+ 

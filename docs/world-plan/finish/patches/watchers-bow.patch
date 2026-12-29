@@ -1,0 +1,27 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index 10ccc9f..98aee17 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -960,7 +960,7 @@ namespace AscendantDao.Game
+                 lantern = Lamp(Kit(frame, 2.0f, -6.3f, Deck + 1.9f, at.y), new Color(1f, 0.7f, 0.42f), 9f);
+                 var mesh = HandMesh.Get("wonder-watchers-things", h =>
+                 {
+-                    Color wood = HandMesh.Ink("#6f5236"), dark = HandMesh.Ink("#46331f"), paper = HandMesh.Ink("#e9dfc4"), ink = HandMesh.Ink("#3a332b"), string_ = HandMesh.Ink("#c9bd9a");
++                    Color wood = HandMesh.Ink("#6f5236"), dark = HandMesh.Ink("#46331f"), paper = HandMesh.Ink("#e9dfc4"), ink = HandMesh.Ink("#3a332b");
+                     // the stool
+                     h.Box(new Vector3(0f, 0.42f, 0f), new Vector3(0.42f, 0.05f, 0.32f), wood); foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 }) h.Rod(new Vector3(sx * 0.2f, 0f, sz * 0.15f), new Vector3(sx * 0.16f, 0.42f, sz * 0.11f), 0.022f, 0.02f, dark);
+                     // the book, open on a low stand: sixty years in one hand
+@@ -970,8 +970,11 @@ namespace AscendantDao.Game
+                         h.Box(new Vector3(sx * 0.13f, 0.345f, 0.7f), new Vector3(0.25f, 0.035f, 0.34f), paper, Quaternion.Euler(-14f, 0f, sx * -5f));
+                         for (int l = 0; l < 6; l++) h.Box(new Vector3(sx * 0.13f, 0.368f + (l - 2.5f) * 0.0135f, 0.7f + (l - 2.5f) * 0.05f), new Vector3(0.17f - 0.02f * (l % 3), 0.003f, 0.012f), ink, Quaternion.Euler(-14f, 0f, 0f));
+                     }
+-                    // the bow, unstrung at one end, leaning on the post
+-                    Vector3 b0 = new Vector3(0.5f, 0f, -0.9f), b1 = new Vector3(0.64f, 0.75f, -1f), b2 = new Vector3(0.7f, 1.45f, -1.06f); h.Rod(b0, b1, 0.016f, 0.024f, dark); h.Rod(b1, b2, 0.024f, 0.015f, dark); h.Rod(b0, b0 + new Vector3(-0.05f, 0.5f, -0.02f), 0.004f, 0.004f, string_);
++                    // the bow, strung and leaning on the front of the post: pale horn before dark wood, its belly out over the deck, so that it is seen from all round
++                    Color horn = HandMesh.Ink("#c89a56"), grip = HandMesh.Ink("#9c3a2a"), cord = HandMesh.Ink("#efe6cf");
++                    var stave = new[] { new Vector3(0.70f, 0.01f, -0.72f), new Vector3(0.70f, 0.12f, -0.62f), new Vector3(0.71f, 0.40f, -0.47f), new Vector3(0.72f, 0.66f, -0.45f), new Vector3(0.72f, 0.86f, -0.48f), new Vector3(0.73f, 1.14f, -0.63f), new Vector3(0.74f, 1.42f, -0.91f), new Vector3(0.74f, 1.55f, -0.98f) };
++                    for (int k = 0; k + 1 < stave.Length; k++) h.Rod(stave[k], stave[k + 1], k == 0 ? 0.014f : 0.026f, k == 6 ? 0.014f : 0.026f, k == 3 ? grip : horn);
++                    h.Rod(stave[1], stave[6], 0.006f, 0.006f, cord);
+                 });
+                 var floor = Kit(frame, -1.25f, -4.3f, Deck + 1.2f, at.y); RaycastHit hit; // to the left of the drum, under the roof, looking out
+                 if (Physics.Raycast(floor, Vector3.down, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is TerrainCollider)) { Thing("the watcher's things", mesh, hit.point, Color.black).rotation = frame; if (WakeAll) Debug.Log("[Wonders] the watcher's stool, book and bow stand on the deck " + (hit.point.y - at.y).ToString("0.0") + " m up"); }
