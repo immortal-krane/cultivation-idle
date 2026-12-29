@@ -172,3 +172,12 @@ Cause: the task's hours are also the hours in which it can be accepted. Mend: le
 ### The last three lands (29 December)
 
 Azure Foothills, Blackwind Marsh and Leviathan Coast ran to their end with no exception; all their pictures were looked at. One fault: `leviathanCoast:womanWhoFishesWithoutALine` is set down in the sea and lands where one last stood firm, so its picture (`unity/out/e2/play-leviathanCoast-10/places-leviathanCoast-womanWhoFishesWithoutALine.png`) shows the ship on the hill. Same cause as the Late Boat: the patch `set-down-near-side` is meant for it.
+
+## The fourth pack: World-e4, Wednesday evening
+
+Hand in until Wednesday 14:00, the set closes at 16:00; as many lands as need it. The last pack is Thursday noon, code mends only.
+
+- **living-world, six patches** (35d62075, `patches/e4-*`): e4-open-forge, e4-leaves-in-a-gale, e4-low-mist, e4-qi-signs; checks only: e4-lives-played, e4-day-walked. Three change shaders: watch the import. Low mist stays out if it costs over 0.1 ms. The look of the qi signs is a proposal and waits for the owner.
+- **Venom Jungle, 23 people without a way home:** at least 16 at the Moth Market, twelve stalls with no house near; the longer search (`way-home-far-out`) found no free door. It wants a place to sleep by the market.
+- **Red Dust, rooms with places nobody can walk to:** wtDustCottage at the Twin Ropes (3566/414), resCommonG (2327/-1487), resCommonI (2583/-1294). **Venom Jungle:** stiltHouseB (4453/-5090), one way from the door too short.
+- **Hours of four givers** (Saltash, Pinewatch, Dewfield, the Lamp of Names): longer in the drafts. The people of Frostpeak and Leviathan Coast get them with those lands' next build.
