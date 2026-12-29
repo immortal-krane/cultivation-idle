@@ -1,0 +1,91 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+index a842a4e..d886843 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+@@ -113,8 +113,8 @@ namespace AscendantDao.Game
+ 
+         void Update()
+         {
+-            Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime));
+-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || flash != shownFlash) Apply(evening);
++            Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime)); string here = TileStreamer.HereId; lanterns = Mathf.MoveTowards(lanterns, !NoNight && (here == "soulValley" || here == "ghostlightFens") ? 1f : 0f, Time.deltaTime * 0.1f);
++            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || Moved(lanterns, shownLanterns) || flash != shownFlash) Apply(evening);
+             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
+             under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
+             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
+@@ -156,7 +156,7 @@ namespace AscendantDao.Game
+         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
+         public void Apply(float t)
+         {
+-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom;
++            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom; shownLanterns = lanterns;
+             float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
+             float dim = gloom * (1f - Dark(now)); // the night is dark already, and one has to see what one fights
+             if (sun != null)
+@@ -201,6 +201,8 @@ namespace AscendantDao.Game
+         /// <summary>For the checks: how much of the shallow mist lies on the water now, 0 to 1; and none of it, to compare.</summary>
+         internal static float Low { get; private set; }
+         internal static bool noLow;
++        /// <summary>In the two lands of lanterns it lies on the water through clear nights too (the owner, 29 December; -nonightmist: only round sunrise and on misty days, as before): how much of the land one is in, 0 to 1.</summary>
++        static readonly bool NoNight = Route.Flag("-nonightmist"); float lanterns, shownLanterns; const float NightMist = 0.5f;
+ 
+         /// <summary>
+         /// By night the light in the shade is a fortieth of white, and dark cloth or fur gives back a twelfth of that: people and
+@@ -220,7 +222,8 @@ namespace AscendantDao.Game
+             Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open));
+             float add = 0.34f * Mathf.Min(1f, now.strength) * clear * open; Shader.SetGlobalVector(SunId, new Vector4(glow.r * add, glow.g * add, glow.b * add, 0f));
+             Shader.SetGlobalVector(FarId, new Vector4(high.r, high.g, high.b, 0.34f * open));
+-            Low = NoLow || noLow ? 0f : open * Mathf.Clamp01(mist + 0.75f * clear * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, now.mist))); Shader.SetGlobalVector(LowId, new Vector4(Low, 0f, 0f, 0f)); // on misty days, and round sunrise on clear ones
++            float dawn = 0.75f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, now.mist)), night = NightMist * lanterns * Dark(now);
++            Low = NoLow || noLow ? 0f : open * Mathf.Clamp01(mist + clear * Mathf.Max(dawn, night)); Shader.SetGlobalVector(LowId, new Vector4(Low, night > dawn ? lanterns * Dark(now) : 0f, 0f, 0f)); // y: by night it keeps further from one's feet // on misty days, and round sunrise on clear ones
+             Shader.SetGlobalVector(TowardsId, Quaternion.Euler(now.sunInSky) * Vector3.back);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
+index 0ae2a7c..17f3058 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
+@@ -24,6 +24,21 @@ namespace AscendantDao.Game
+                 if (one.Item1 == "marsh") yield return Cost("lowmist", off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
+                 Weather.Here.Hold("clear"); k.clock.hour = 12f; yield return new WaitForSeconds(14f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
+             }
++            // A clear night by the lanterns, where the owner asked for it: there, gone at noon, and none by night in another land.
++            foreach (var one in new[] { ("rest", "soulValley", ""), ("bridge", "ghostlightFens", "hpLanternBridge"), ("elsewhere", "azureFoothills", "") })
++            {
++                string at = "lowmist: by night, " + one.Item1; Weather.Here.Hold("clear"); k.clock.hour = 22f; var gate = one.Item3.Length > 0 ? k.Spot(one.Item2, one.Item3) : System.Array.Find(k.places, q => q.region == one.Item2 && !q.underground); if (gate == null) { said.Add("LOOK " + at + ": no such place, nothing was tried"); continue; }
++                yield return Put(gate.at, gate.facing); if (one.Item1 == "rest") { var town = EN(-2608f, 0f, 1960f); town.y = w.world.CoarseHeight(town.x, town.z) + 1f; yield return Put(town, 0f); } // the middle of Lantern Rest (town-spots.json)
++                yield return Until(() => TileStreamer.HereId == one.Item2, 30f); var p = w.transform.position; float best = 999f, yaw = gate.facing; Vector3 shore = p;
++                for (int i = 0; i < 48; i++) for (float r = 6f; r <= 260f; r += 6f) { if (r >= best) break; var q = p + Quaternion.Euler(0f, i * 7.5f, 0f) * Vector3.forward * r; bool hot; float level = Waters.Over(q, out hot); if (!hot && level > w.world.CoarseHeight(q.x, q.z) + 0.3f) { best = r; yaw = i * 7.5f; shore = q; break; } }
++                if (best > 900f) { said.Add("LOOK " + at + ": no water within 260 m, nothing was tried"); continue; }
++                if (best > 14f) { var by = shore - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 9f; by.y = w.world.CoarseHeight(by.x, by.z) + 1f; yield return Put(by, yaw); p = w.transform.position; } yield return new WaitForSeconds(16f);
++                float low = DayLight.Low; bool here = one.Item1 != "elsewhere"; Say(here ? low > 0.3f : low < 0.02f, at + ": " + low.ToString("0.00") + " of it lies there on a clear night"); if (!here) continue;
++                var eye = p + Vector3.up * 2.4f; var to = eye + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 30f + Vector3.down * 2f; yield return From(eye, to, "lowmist-night-" + one.Item1); k.rig.follow.yaw = yaw; yield return new WaitForSeconds(1f); yield return Shot("lowmist-night-" + one.Item1 + "-played");
++                DayLight.noLow = true; k.clock.hour += 0.02f; yield return new WaitForSeconds(0.5f); yield return From(eye, to, "lowmist-night-" + one.Item1 + "-without"); DayLight.noLow = false; k.clock.hour -= 0.02f; yield return new WaitForSeconds(0.5f);
++                if (one.Item1 == "rest") yield return Cost("lowmist by night", off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
++                k.clock.hour = 12f; yield return new WaitForSeconds(3f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
++            }
+             k.clock.hour = wasHour;
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
+index 7c7e093..fffcda4 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
+@@ -24,7 +24,7 @@ Shader "AscendantDao/Air"
+             float4 _AirSun;         // what the sun adds to it, looking that way
+             float4 _AirFar;         // the far hills' colour; alpha: how far they turn to it
+             float4 _AirTowards;     // towards the sun
+-            float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); 0 with -nolowmist
++            float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); y: by night it begins further off, so that the edge one walks by is seen; 0 with -nolowmist
+             TEXTURE2D(_NearWater); float4 _NearWaterAt; // how high the water stands round the eye (WatersNear.cs); x the height times y, y how much of it is known
+ 
+             static const int Steps = 10;
+@@ -39,7 +39,7 @@ Shader "AscendantDao/Air"
+                 {
+                     float s = (float)k / Near, at = lerp(2, end, s * s); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
+                     float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); float patch = SnowNoise(drift) * 0.65 + SnowNoise(drift * 3.1 + 4.7) * 0.35;
+-                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(3, 16, at) * smoothstep(Reach, 60, at);
++                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(lerp(3, 8, _AirLow.y), lerp(16, 26, _AirLow.y), at) * smoothstep(Reach, 60, at);
+                     if (k > 0 && max(wasUp, up) > 0)
+                     {
+                         // Under the water's face there is none: only the part of the step over it counts.

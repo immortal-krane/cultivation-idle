@@ -1,0 +1,89 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WatchDrum.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WatchDrum.cs
+new file mode 100644
+index 0000000..2fbaeef
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WatchDrum.cs
+@@ -0,0 +1,28 @@
++// The watcher's drum (Wonders.cs, WatchersPlatform; -only watchdrum): about three seconds before one is at the tree, walking, riding and flying, and not for one who goes
++// past forty metres off. With -nodrumlead it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void WatchDrumPart() { More["watchdrum"] = t => t.WatchDrumRun(); }
++
++        IEnumerator WatchDrumRun()
++        {
++            var tree = k.Spot("southernWilds", "hpWatchersPlatform"); if (tree == null) { Say(false, "watchdrum: the tree has no place"); yield break; } Weather.Here.Hold("clear"); yield return Put(tree.at, tree.facing); yield return new WaitForSeconds(6f); var foot = tree.centre;
++            foreach (float pace in new[] { 1.6f, 6f, 14f, 30f, -14f }) // the last goes past
++            {
++                float speed = Mathf.Abs(pace); bool past = pace < 0f; var from = Low(tree.at - foot); from = from.sqrMagnitude > 1f ? from.normalized : Vector3.forward; var side = new Vector3(from.z, 0f, -from.x) * (past ? 40f : 0f); float far = Mathf.Min(speed * 7f + 14f, 200f);
++                k.rig.follow.yaw = Beings.Yaw(-from); w.Teleport(On(foot + from * 215f + side), Beings.Yaw(-from)); yield return new WaitForSeconds(9.5f); float began = Time.time, arrived = -1f; bool was = Game.Wonders.Drummed > 0f;
++                for (float d = far; d > (past ? -far : 4.9f); d -= speed * Time.deltaTime) { w.Teleport(On(foot + from * d + side), Beings.Yaw(-from)); if (!past && d <= 5f + speed * Time.deltaTime && arrived < 0f) arrived = Time.time; yield return null; }
++                if (arrived < 0f) arrived = Time.time; float lead = arrived - Game.Wonders.Drummed; bool beaten = Game.Wonders.Drummed >= began;
++                if (past) Say(!beaten, "watchdrum: " + (beaten ? "it was beaten" : "silence") + " for one who went past forty metres off"); else Say(beaten && lead > 2f && lead < 4f, "watchdrum: at " + speed.ToString("0.0") + " m a second " + (beaten ? lead.ToString("0.0") + " s before the tree" : "it was not beaten"));
++            }
++            yield return Put(tree.at, tree.facing);
++        }
++
++        Vector3 On(Vector3 p) { p.y = w.world.CoarseHeight(p.x, p.z) + 0.3f; return p; }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WatchDrum.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WatchDrum.cs.meta
+new file mode 100644
+index 0000000..ab88d0f
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WatchDrum.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 3340d6ef7041cf92c8dadc777be49a2c
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index 98aee17..ebf712f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -107,6 +107,8 @@ namespace AscendantDao.Game
+         };
+ 
+         public static Wonders Here { get; private set; }
++        /// <summary>For the checks: when the watcher's drum was last beaten.</summary>
++        internal static float Drummed = -100f;
+         /// <summary>For the checks: what is awake.</summary>
+         public IEnumerable<string> Awake_ { get { foreach (var w in awake) yield return w.Key; } }
+         /// <summary>For the checks: every one this land has wakes at once, however far.</summary>
+@@ -950,7 +952,8 @@ namespace AscendantDao.Game
+         sealed class WatchersPlatform : Wonder
+         {
+             const float Deck = 8.6f;
+-            AudioSource drum, page; Light lantern; Vector3 seat, crown; float leaf, beat = -100f; bool under, turned = true;
++            AudioSource drum, page; Light lantern; Vector3 seat, crown, wasAt; Vector2 goes; float leaf, beat = -100f; bool under, turned = true;
++            const float Trunk = 5f, Before = 3f, Slowest = 9f, Farthest = 125f; static readonly bool NoLead = Route.Flag("-nodrumlead"); // the old way: at 17 m, at any speed
+             public override float Reach { get { return 260f; } }
+ 
+             public override void Begin()
+@@ -981,12 +984,20 @@ namespace AscendantDao.Game
+                 else if (WakeAll) Debug.Log("[Wonders] the watcher's deck was not found under " + floor.ToString("0.0"));
+             }
+ 
++            /// <summary>Whether they will be at the tree in about three seconds, as they go now, on foot, riding or in the air; or stand close by already. One who goes past is not greeted.</summary>
++            bool Comes(float dt, float by)
++            {
++                var you = Feet(); var step = you - wasAt; wasAt = you; var now = dt > 0f ? new Vector2(step.x, step.z) / dt : Vector2.zero; if (now.sqrMagnitude > 120f * 120f) now = Vector2.zero; // set down there, not come
++                goes = Vector2.Lerp(goes, now, 1f - Mathf.Exp(-8f * dt)); if (NoLead) return by < 17f; if (by < Slowest) return true; if (by > Farthest) return false;
++                var to = new Vector2(at.x - you.x, at.z - you.z) / by; float closes = Vector2.Dot(goes, to), aside = Mathf.Abs(goes.x * to.y - goes.y * to.x); return closes > 0.5f && by - Trunk < closes * Before && aside * by < closes * 12f; // it passes the tree within 12 m
++            }
++
+             public override void Tick(float dt, float near, float hour)
+             {
+                 lantern.intensity = Dark(hour) * (1.6f + 0.25f * Mathf.Sin(Time.time * 2.3f) * Mathf.Sin(Time.time * 0.7f));
+-                float by = Flat(Feet(), at); bool now = WakeAll ? Mathf.Repeat(Time.time, 11f) < 5f : by < 17f; Color gold = new Color(0.93f, 0.74f, 0.22f, 0.9f), pale = new Color(0.98f, 0.86f, 0.42f, 0.9f);
+-                if (now && !under) { beat = Time.time; turned = false; drum.pitch = UnityEngine.Random.Range(0.96f, 1.04f); drum.Play(); all.bits.Throw(HandBits.Sort.Petals, crown + Vector3.down * 4f, Vector3.down * 1.1f, 6f, 0.5f, 0.16f, 11f, gold, pale, at.y); }
+-                if (!now && by > 24f || WakeAll && !now) under = false; else if (now) under = true;
++                float by = Flat(Feet(), at); bool comes = Comes(dt, by), now = WakeAll ? Mathf.Repeat(Time.time, 11f) < 5f : comes; Color gold = new Color(0.93f, 0.74f, 0.22f, 0.9f), pale = new Color(0.98f, 0.86f, 0.42f, 0.9f);
++                if (now && !under) { beat = Drummed = Time.time; turned = false; drum.pitch = UnityEngine.Random.Range(0.96f, 1.04f); drum.minDistance = NoLead ? 8f : Mathf.Clamp(by * 0.7f, 8f, 80f); /* begun from further off, it carries as far */ drum.Play(); all.bits.Throw(HandBits.Sort.Petals, crown + Vector3.down * 4f, Vector3.down * 1.1f, 6f, 0.5f, 0.16f, 11f, gold, pale, at.y); }
++                if (!now && by > 24f && (NoLead || Time.time - beat > 8f) || WakeAll && !now) under = false; else if (now) under = true;
+                 if (!turned && Time.time - beat > 1.6f) { turned = true; page.transform.position = seat; page.Play(); }
+                 if (near > 120f && !WakeAll || Time.time < leaf) return; leaf = Time.time + 6f;
+                 all.bits.Throw(HandBits.Sort.Petals, crown, Vector3.down * 0.9f, 9f, 0.22f, 0.15f, 14f, gold, pale, at.y); // it sheds a little all year, as the old ones do
