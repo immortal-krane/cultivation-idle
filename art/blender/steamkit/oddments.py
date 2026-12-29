@@ -2,8 +2,8 @@
 stands changes.
 
 Fronts look to -Y, metres, zero at the ground's middle:
-  lastWordCuts  same place and same turn as lastWordStone: old cut strokes over one another at three depths, on the stone's front.
-                Scratches on the slant only, no upright or level ones, so that no character can be read; the last line stays clear.
+  lastWordCuts  same place and same turn as lastWordStone: three hands' writing cut one over the other, on the stone's front:
+                large and faint, small and close, two fresh columns. Made-up signs, no character can be read; the last line stays clear.
   bannerSideA   a war banner of one side: dark red, a swallow tail, torn. No sign on it.
   bannerSideB   the other side's: the blue of campTentBlue, a straight foot, torn.
   pavilionTorn  a torn field pavilion with two seats and a low game board, the game not finished. Nobody is in it.
@@ -59,34 +59,60 @@ def _front(tris, x, z, proud):
     return Vector((x, min(ys) - proud, z)) if ys else None
 
 
-def _strokes(rnd):
-    """Three layers of 40 scratches, the oldest first: (middle x, z, half its run, half its width)."""
-    out = []
-    for _ in range(3):
-        layer = []
-        while len(layer) < 40:
-            x, z = rnd.uniform(-0.62, 0.62), rnd.uniform(0.45, 2.3)
-            a = math.radians(rnd.uniform(28, 62) * rnd.choice((-1, 1)))
-            long, wide = rnd.uniform(0.04, 0.12), rnd.uniform(0.005, 0.01)
-            if 1.55 < z < 1.95:
-                continue  # the one line that stops half way
-            layer.append((x, z, Vector((math.cos(a) * long, 0, math.sin(a) * long)), wide))
-        out.append(layer)
+# Signs of nobody's writing: bows, hooks and drops in a square of one, x to the right and z up. In no sign do two strokes cross or touch, and nearly
+# every real character lives by strokes that do, so nothing here can be read. The other six are these seen in a mirror.
+_SIGNS = [
+    [((-.46, .22), (-.02, .46), (.46, .26)), ((-.36, -.02), (.02, .2), (.4, .02)), ((-.46, -.16), (-.04, -.24), (.38, -.12)), ((-.3, -.4), (.02, -.46), (.26, -.36))],
+    [((-.46, .44), (-.36, .02), (.44, .1)), ((-.12, .24), (.16, .32), (.42, .46)), ((-.3, -.14), (.32, -.12), (.12, -.46)), ((-.46, -.22), (-.14, -.44))],
+    [((-.46, .3), (-.14, .44)), ((-.46, .04), (-.12, .16)), ((-.46, -.24), (-.14, -.12)), ((.04, .48), (.46, .06), (-.04, -.46)), ((.0, .24), (.2, .06)), ((-.02, -.02), (.14, -.18))],
+    [((-.42, .46), (-.46, .1), (-.1, .04)), ((-.2, .46), (.12, .16), (.46, .3)), ((.06, .46), (.36, .44)), ((-.42, -.1), (.12, -.08), (.42, .08)), ((-.4, -.26), (-.02, -.24), (-.24, -.46)), ((.2, -.16), (.42, -.46))],
+    [((-.46, .36), (.18, .46), (.46, -.0)), ((-.42, .1), (.06, .22), (.24, -.12)), ((-.44, -.14), (-.06, -.04), (.02, -.3)), ((-.4, -.3), (-.2, -.46)), ((.2, -.28), (.46, -.42))],
+    [((.42, .46), (-.1, .38), (-.42, .12)), ((.44, .24), (.06, .18), (-.22, -.06)), ((.44, .0), (.14, -.04), (-.06, -.24)), ((-.42, -.12), (-.34, -.4)), ((.42, -.22), (.1, -.44), (-.14, -.42))],
+]
+
+MID = -0.07  # the middle of the stone's front
+
+
+def _written(rnd, size, wide, tilt, gone, columns=None):
+    """One hand's writing: columns of signs, each `size` high, the whole turned by `tilt` degrees, under and over the line that stops half way;
+    `gone` is the share of strokes weather took. Each stroke: (its points as (x, z), half its width)."""
+    out, c, s, n = [], math.cos(math.radians(tilt)), math.sin(math.radians(tilt)), int(1 / size) + 1
+    for i in columns or range(-n, n + 1):
+        for z0 in [1.6 - size * (j + 0.5) for j in range(int(1.2 / size))] + ([] if i == 2 and columns else [1.94 + size * (j + 0.5) for j in range(int(0.45 / size))]):
+            turned, k, ox, oz = rnd.choice((-1, 1)), rnd.uniform(0.84, 0.94), rnd.uniform(-.06, .06), rnd.uniform(-.03, .03)
+            sign = []
+            for stroke in rnd.choice(_SIGNS):
+                flat = [(MID + (i * 1.2 + ox + x * k * turned) * size, z0 + (oz + z * k) * size) for x, z in stroke]
+                sign.append([(x * c - (z - 1.35) * s, 1.35 + x * s + (z - 1.35) * c) for x, z in flat])
+            if any(not 0.125 * z - 0.9 < x < 0.76 - 0.07 * z or 1.65 < z < 1.89 for line in sign for x, z in line):
+                continue  # a sign is there whole or not at all; 1.65 to 1.89 is the line's own, and the stone's front narrows upward
+            out += [(line, wide) for line in sign if rnd.random() >= gone]
     return out
+
+
+def _strokes(rnd):
+    """Three hands, one over the other, the oldest first: large and nearly worn away, then small and close, then two fresh columns."""
+    return [_written(rnd, 0.3, 0.017, -1.5, 0.05, (-1.5, -0.5, 0.5, 1.5)), _written(rnd, 0.19, 0.0115, 2.0, 0.06), _written(rnd, 0.225, 0.0145, -4.0, 0.0, (-1, 2))]
 
 
 def last_word_cuts(m, rnd, lod):
     tris = _stone(lod)
-    tones = (paint('CutOld', '#6d677b'), paint('CutMid', '#837d93'), paint('CutNew', '#9a94aa'))
+    tones = (paint('CutOld', '#6a6479'), paint('CutMid', '#8983a0'), paint('CutNew', '#c4bed4'))
     for depth, layer in enumerate(_strokes(rnd)):
-        for x, z, run, wide in layer[:(40, 14, 4)[lod]]:
-            across = Vector((-run.z, 0, run.x)).normalized() * wide
-            stops = (-1, 0, 1) if lod == 0 else (-1, 1)
-            pts = [(Vector((x, 0, z)) + run * t, across * (0.35 if t else 1.0)) for t in stops]  # thin at both ends
-            v = [_front(tris, q.x, q.z, 0.008 + 0.004 * depth) for p, w in pts for q in (p - w, p + w)]
+        for k, (line, wide) in enumerate(layer):
+            if lod == 1 and (len(line) < 3 or k % 2) or lod == 2 and (len(line) < 3 or k % 9):
+                continue
+            if lod:
+                line, wide = (line[0], line[-1]), wide * (1.5 if lod == 1 else 2.6)
+            pts = [Vector((x, 0, z)) for x, z in line]
+            v = []
+            for i, p in enumerate(pts):
+                run = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+                w = Vector((-run.z, 0, run.x)) * wide * (1.0 - 0.75 * i / (len(pts) - 1))  # the chisel goes in broad and comes out fine
+                v += [_front(tris, q.x, q.z, 0.008 + 0.005 * depth) for q in (p - w, p + w)]
             if any(p is None for p in v):
                 continue
-            m.add(v, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(pts) - 1)], tones[depth], smooth=False, hint=(0, -1, 0))
+            m.add(v, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(pts) - 1)], tones[depth], smooth=False, hint=(0, -1, 0))
     return [], 2.9
 
 
