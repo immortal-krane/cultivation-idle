@@ -1,9 +1,10 @@
-# Second wave, 28 December, 23:40: for the Wednesday pack
+# Second wave, 28 December, midnight: for the Wednesday pack
 
 All built in Blender and seen in pictures beside this list. Nothing has been in Unity.
 
-1. `python <main>/unity/out/handover/world-overhaul/prep/kit-d2/eleventh/second/take.py <your checkout> --write` (69 models and sheets; without `--write` it only tells). Two rows change besides the shops': the tomb, and four lamps in `sappersTown` that stand 15 cm further off the wall, as your own code has had it.
-2. Patches in `docs/world-plan/finish/patches/`, each with its note: `tomb-riddle-to-walk`, `shop-landings`, `moss-on-bark` (not compiled), `young-trees-four-lands` (only with those lands' builds).
+1. `python <main>/unity/out/handover/world-overhaul/prep/kit-d2/eleventh/second/take.py <your checkout> --write` (73 models and sheets; without `--write` it only tells). Two rows change besides the shops': the tomb, and four lamps in `sappersTown` that stand 15 cm further off the wall, as your own code has had it.
+2. Patches in `docs/world-plan/finish/patches/`, each with its note: `tomb-riddle-to-walk`, `shop-landings`, `dugout-dry-earth`, `moss-on-bark` (not compiled), `young-trees-four-lands` (only with those lands' builds).
 3. Make anew: the rooms of all 28 caverns of set `undergrounds`, in one go, and the 38 rooms of tall shops. No land.
+4. The dugouts of the pickers' row have a roof of dry red-brown earth with straw (`dugoutA`, `B`, `C` and the sheet `steamKit_wildsouth.png`). Only a new import.
 
 The models wait in main's `art/blender/out/second-wave` (76 MB, this PC only, not in git). They can be built again from the patches: `build.py -- --set undergrounds`, `build.py`, and `landhomes/build_land.py -- --land <land>`.

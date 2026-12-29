@@ -1,4 +1,4 @@
-"""The second wave into another checkout's kit: the caverns of set `undergrounds` (the tomb with its riddle) and the tall shops' rooms.
+"""The second wave into another checkout's kit: the caverns of set `undergrounds` (the tomb with its riddle), the tall shops' rooms, and the three dugouts.
 
     python unity/out/handover/world-overhaul/prep/kit-d2/eleventh/second/take.py <the other checkout> [--shops] [--write]
 
@@ -43,8 +43,8 @@ rows, out = {}, {}
 today, _ = load(os.path.join(FROM, 'rows', 'today.json'))
 place(today, kit, 'today')
 glbs = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(FROM, '*.glb'))}
-rows.update({v['name']: v for v in today['variants'] if v['name'] in glbs and not v['name'].startswith(('cavern_', 'hm', 'coolWall'))})
-for p in sorted(glob.glob(os.path.join(FROM, 'rows', 'homes*.json'))):
+rows.update({v['name']: v for v in today['variants'] if v['name'] in glbs and not v['name'].startswith(('cavern_', 'hm', 'coolWall', 'dugout'))})
+for p in sorted(glob.glob(os.path.join(FROM, 'rows', 'homes*.json'))) + ([] if SHOPS else [os.path.join(FROM, 'rows', 'wildsouth.json')]):
     part, _ = load(p)
     path = os.path.join(INTO, 'sets', os.path.basename(p))
     whole, text = load(path)
@@ -64,7 +64,7 @@ assert not set(rows) - was, sorted(set(rows) - was)
 changed = [v['name'] for v in kit['variants'] if v['name'] in rows and rows[v['name']] != v]
 kit['variants'] = [rows.get(v['name'], v) for v in kit['variants']]
 out[os.path.join(INTO, 'kit.json')] = dump(kit, kit_text)
-files = [n + '.glb' for n in sorted(rows)] + ([] if SHOPS else ['steamKit_undergrounds.png'])
+files = [n + '.glb' for n in sorted(rows)] + ([] if SHOPS else ['steamKit_undergrounds.png', 'steamKit_wildsouth.png'])
 missing = [f for f in files if not os.path.exists(os.path.join(FROM, f))]
 assert not missing, missing
 print(f'{len(files)} models and sheets, {len(changed)} rows of kit.json change, {len(kit["variants"]) - len(rows)} others stay')
