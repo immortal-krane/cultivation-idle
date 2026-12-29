@@ -1,6 +1,6 @@
 // Closes rows of the finish list from the saves that the playing tour leaves behind. It shows what it would close, and writes only when told to.
 //   node docs/world-plan/finish/close-from-saves.mjs [--write] [--near] [folder ...]
-//        folder: one with runs in it; without any: unity/out/e2 and unity/out/e3. The pack is told from the folder's name.
+//        folder: one with runs in it; without any: unity/out/e2, e3 and e4. The pack is told from the folder's name.
 // The rule: a row is proven when finishing its tasks is all that it asks (row-tasks.json, "task") and EVERY task named there stands as done in a save of a
 // packed run. A row that asks more is not closed here:
 //   "save and open again"  only when a report of an earlier run on that account says the task was played to its end and the save of a later run still has it
@@ -21,7 +21,7 @@ const proves = JSON.parse(fs.readFileSync(path.join(here, 'row-tasks.json'), 'ut
 
 const saves = [], reports = []
 const walk = (dir, deep = 0) => { for (const e of fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) { const p = path.join(dir, e.name).replace(/\\/g, '/'); if (e.isDirectory() && deep < 4) walk(p, deep + 1); else if (e.name === 'slot0.json') saves.push(p); else if (e.name === 'places-tour.txt') reports.push(p) } }
-for (const r of roots.length ? roots : ['unity/out/e2', 'unity/out/e3']) walk(r)
+for (const r of roots.length ? roots : ['unity/out/e2', 'unity/out/e3', 'unity/out/e4']) walk(r)
 
 const plain = new Set(), done = new Map(), told = new Map(), opened = new Map(), shot = new Map()
 for (const f of saves) { let d; try { d = JSON.parse(fs.readFileSync(f, 'utf8')).data } catch { console.log('cannot be read:', f); continue } if (!/\(test\)$/.test(d?.player?.name ?? '')) continue; const before = path.join(path.dirname(f), 'plain.json'); const kept = d.edited && fs.existsSync(before) ? JSON.parse(fs.readFileSync(before, 'utf8')) : { done: [] }, given = new Set(kept.given ?? []); for (const t of kept.done) plain.add(t)
@@ -33,8 +33,9 @@ for (const f of reports) {
   }
   for (const p of fs.readdirSync(path.dirname(f))) { const m = /^places-(\w+)-(\w+)\.png$/.exec(p); if (m) shot.set(`${m[1]}:${m[2]}`, path.dirname(f).replace(/\\/g, '/') + '/' + p) }
 }
-/** Sitting 2 or later of the same land holds what sitting 1 has told of: the save was opened again. */
-const land = (t) => t.split(':')[0], reopened = (t) => (told.get(t) ?? []).some((f) => { const m = /round-(\w+)-(\d+)\//.exec(f); return m && done.get(t)?.some((s) => s.includes(`/${m[1]}/`)) && reports.some((r) => { const n = new RegExp(`round-${m[1]}-(\\d+)/`).exec(r); return n && +n[1] > +m[2] }) })
+/** A later sitting of the same land, in this pack or a later one, whose save still holds what an earlier one has told of: the save was opened again. */
+const land = (t) => t.split(':')[0], pack = (f) => +(/\/e(\d+)\//.exec(f)?.[1] ?? 0), turn = (f, l) => { const m = new RegExp(`round-${l}-(\\d+)/`).exec(f); return m ? pack(f) * 1000 + +m[1] : 0 }
+const reopened = (t) => { const l = land(t), first = Math.min(...(told.get(t) ?? []).map((f) => turn(f, l)).filter(Boolean)); return reports.some((r) => turn(r, l) > first && done.get(t)?.some((s) => pack(s) === pack(r) && s.includes(`/${l}/`))) }
 
 const close = [], almost = [], pages = []; let asked = 0
 for (const f of fs.readdirSync(path.join(here, 'rows'))) for (const r of JSON.parse(fs.readFileSync(path.join(here, 'rows', f), 'utf8'))) {
