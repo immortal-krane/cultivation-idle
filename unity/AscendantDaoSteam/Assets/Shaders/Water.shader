@@ -71,6 +71,7 @@ Shader "AscendantDao/Water"
                 float4 screen : TEXCOORD1;
                 float2 stream : TEXCOORD2; // metres a second
                 float3 normalWS : TEXCOORD3;
+                float3 fromEye : TEXCOORD4; // from the camera: small enough that its slope from point to point is exact, thousands of metres from the world's middle
             };
 
             Varyings Vert(Attributes a)
@@ -82,6 +83,7 @@ Shader "AscendantDao/Water"
                 v.screen = ComputeScreenPos(p.positionCS);
                 v.stream = a.stream;
                 v.normalWS = TransformObjectToWorldNormal(a.normalOS);
+                v.fromEye = p.positionWS - _WorldSpaceCameraPos;
                 return v;
             }
 
@@ -225,7 +227,10 @@ Shader "AscendantDao/Water"
                 // White water: long streaks where it hurries, more of them the steeper it goes, all of it where it falls.
                 half3 pale = half3(0.9, 0.95, 0.96) * (SampleSH(float3(0, 1, 0)) + sun.color * (0.25 + 0.5 * saturate(sun.direction.y)) * sun.shadowAttenuation) * 0.8;
                 float hurry = smoothstep(1.4, 4.5, speed), fall = smoothstep(0.12, 0.45, steep), white = 0;
-                float sheet = smoothstep(0.55, 0.8, steep); // a true fall: the sheet stands near upright
+                // How steep this very face stands. The normals are smoothed over the lip and the foot, and by them half of a fall was no fall:
+                // the river's streaks were drawn on it, as slanted bands across the falling water (Foothills, 582 E, 681 N).
+                float3 stands = cross(ddx(v.fromEye), ddy(v.fromEye)); float upright = 1 - abs(stands.y) / max(1e-12, length(stands));
+                float sheet = smoothstep(0.55, 0.8, max(steep, upright)); // a true fall: the sheet stands near upright
                 if (hurry + fall > 0.01 && sheet < 1) // a sheet fully upright shows only its threads below: the streaks would be drawn for nothing
                 {
                     // Streaks: noise smeared along the stream. Never noise measured along and across it, for a hair's turn of the

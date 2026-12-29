@@ -87,6 +87,12 @@ No place stands in the air, in water or without its buildings.
 | Kunlun | 184, all kept | 35 | 302 (287) | 2 |
 | Leviathan Coast | 258, all kept | 35 | 349 (368) | 2 |
 | Cloudpiercer | 228, all kept | 95 | 340 (334) | 0 |
+| Southern Wilds | 122, all kept | 61 | 240 (227) | 0 |
+| Thousand Isles | 225, all kept | 60 | 248 (253) | 2 |
+| Venom Jungle | 157, all kept | 149 | 322 (278) | 23 |
+| Fallen Battlefield | 81, all kept | 77 | 168 (157) | 9 |
+
+All sixteen are built, joined (04:25) and their borders looked at: 386 edges, 0 with a step over 2 cm, the worst 1.0 cm. Every link finds its model. The second pack, World-e2, was started at 04:28 with set 1 (58), the second round (12), both kit lists, the rain rings and the mended falls.
 
 The Coast has 19 people fewer in the country (ten in the fields, ten in the yards, one more on the roads). Cloudpiercer: the Foot of the Long Stair stands 6 m and the monks' jar 3 m from today's spot, as in every build since number 65.
 
