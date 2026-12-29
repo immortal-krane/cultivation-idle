@@ -35,9 +35,11 @@ Two plain sittings leave 536 of 1,832 in rehearsal (guesses are chance; it was 4
 | the weather | 44 | more days: `next` |
 | a sect or a rank in it | 28 | `ready` |
 | another land's task | 11 | `ready` |
-| the hour | 9 | the tour asks at more hours in a further sitting |
+| the hour | 9 | `patches/tour-more-hours`: the tour asked at eight hours only |
 | a craft | 5 | `ready` |
 | an earlier answer shuts it | 1 (willowmere:roofsBelow.rhythm) | another account |
+
+**With all of that** (two plain sittings, up to five readied ones, the festivals) the rehearsal ends 1,767 of 1,832, and the tasks of 631 of the 684 rows. The 65 that stay wait mostly for something read or learned first, a friendship, a season or a second try; every one of them has somebody or something that offers it. This was rehearsed before `ready` gave the other lands' tasks and before the added hours, so it should become fewer.
 
 No fight among them. How to use the tool: `patches/tour-goes-round.md`. All of it is rehearsed with the engine of World-e2, none of it in the game.
 

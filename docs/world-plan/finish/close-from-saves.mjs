@@ -7,7 +7,7 @@
 //   "look at it"           only when a run of the pack took a picture of the place (all of them are looked at by eye; SECOND-PLAY.md)
 //   pages and works named  only when a report says that the page of that person or thing was opened; a row that hangs on pages alone is listed and never closed
 // Two kinds of proof, kept apart in the evidence. Plain: ended by a cultivator to whom nothing was given. Readied: ended only after test-account.mjs gave goods, rank
-// or days (the save says "edited"; plain.json beside it has what was done before). That proves the task, not that a player gets there, and the row says so.
+// or days (the save says "edited"; plain.json beside it has what was done before, and which tasks of other lands were only given: those count for nothing). That proves the task, not that a player gets there, and the row says so.
 // --near also lists the rows that lack one task, with its name.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -24,8 +24,8 @@ const walk = (dir, deep = 0) => { for (const e of fs.existsSync(dir) ? fs.readdi
 for (const r of roots.length ? roots : ['unity/out/e2', 'unity/out/e3']) walk(r)
 
 const plain = new Set(), done = new Map(), told = new Map(), opened = new Map(), shot = new Map()
-for (const f of saves) { let d; try { d = JSON.parse(fs.readFileSync(f, 'utf8')).data } catch { console.log('cannot be read:', f); continue } if (!/\(test\)$/.test(d?.player?.name ?? '')) continue; const before = path.join(path.dirname(f), 'plain.json'); if (d.edited && fs.existsSync(before)) for (const t of JSON.parse(fs.readFileSync(before, 'utf8')).done) plain.add(t)
-  for (const t of TASKS) if (isDone(d.known.steps, t)) { if (!d.edited) plain.add(t.id); (done.get(t.id) ?? done.set(t.id, []).get(t.id)).push(f) } }
+for (const f of saves) { let d; try { d = JSON.parse(fs.readFileSync(f, 'utf8')).data } catch { console.log('cannot be read:', f); continue } if (!/\(test\)$/.test(d?.player?.name ?? '')) continue; const before = path.join(path.dirname(f), 'plain.json'); const kept = d.edited && fs.existsSync(before) ? JSON.parse(fs.readFileSync(before, 'utf8')) : { done: [] }, given = new Set(kept.given ?? []); for (const t of kept.done) plain.add(t)
+  for (const t of TASKS) if (isDone(d.known.steps, t) && !given.has(t.id)) { if (!d.edited) plain.add(t.id); (done.get(t.id) ?? done.set(t.id, []).get(t.id)).push(f) } }
 for (const f of reports) {
   for (const l of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
     let m = /^PASS (\S+) > .*\[(\S+:\S+\.\S+)\]: played to its end/.exec(l); if (m) { (told.get(m[2]) ?? told.set(m[2], []).get(m[2])).push(f); opened.set(m[1], f); continue }

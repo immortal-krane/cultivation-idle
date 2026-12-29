@@ -14,16 +14,23 @@ import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
 import { PIECES, PIECES_A_RANK } from '../../../src/data/steamCrafts.ts'
 
-const DAY = 1440, HOURS = [6.5, 9.5, 12.5, 15.5, 18.5, 21.5, 0.5, 3.5] // seconds of a day of the walk; the hours at which the tour comes by
+const DAY = 1440, HOURS = [6.5, 9.5, 12.5, 15.5, 18.5, 21.5, 0.5, 3.5, 4.5, 7.5, 17.5, 20.5, 22.5] // seconds of a day of the walk; the hours at which the tour comes by
 const SECT = { azureFoothills: 'azureCloud', blackwindMarsh: 'bloodMoon', emberWastes: 'hundredPills', frostpeak: 'heavenlyThunder', soulValley: 'nineStar', venomJungle: 'myriadBeast' }
 const text = fs.readFileSync(new URL('../../../src/steam/spots/shipped.ts', import.meta.url), 'utf8')
 const part = (n) => { const i = text.indexOf('export const ' + n), a = text.indexOf('String.raw`', i) + 11; return JSON.parse(text.slice(a, text.indexOf('`)', a))) }
 export const TASKS = part('SHIPPED_TASKS')
 export const isDone = (steps, t) => (steps[t.id] ?? 0) >= t.parts.length
 
+const SPOTS = new Map(part('SHIPPED_SPOTS').map((s) => [s.id, s]))
+
 /** What the land's tasks ask of somebody, given to them. */
 export function ready(s, land) {
-  const mine = TASKS.filter((t) => t.id.startsWith(land + ':')), said = []
+  const mine = TASKS.filter((t) => t.id.startsWith(land + ':')), said = [], own = (id) => id.startsWith(land + ':')
+  // What this land waits for in another: that task as done, that talk as heard. They are no proof of anything, so they are handed back by name (plain.json, `given`).
+  const given = []
+  for (const t of mine) for (const id of t.when?.done ?? []) { const o = !own(id) && TASKS.find((x) => x.id === id); if (o && !isDone(s.known.steps, o)) { s.known.steps[id] = o.parts.length; given.push(id) } }
+  for (const x of SPOTS.values()) if (own(x.id)) for (const y of [...x.people, ...x.things]) for (const u of y.hidden?.until ?? []) if (u.knows && !own(u.knows) && !s.kept.world.topics.includes(u.knows)) s.kept.world.topics.push(u.knows)
+  if (given.length) said.push(`done elsewhere: ${given.join(' ')}`)
   if (SECT[land]) { s.sect.id = SECT[land]; s.sect.rank = 5; said.push(`of ${SECT[land]}, rank 5`) }
   for (const c of new Set(TASKS.map((t) => t.when?.craft?.is).filter(Boolean))) {
     s.known.steps[`craft.${c}`] = 1
@@ -39,7 +46,7 @@ export function ready(s, land) {
   }
   said.push(`${goods.size} kinds of goods, 60 of each`)
   s.edited = true
-  return said.join('; ')
+  return { said: said.join('; '), given }
 }
 
 /** The pack's own engine, on a clock that can be put on. */
@@ -50,7 +57,6 @@ export function engineAt(file) {
   vm.runInContext(fs.readFileSync(file, 'utf8') + '\n;globalThis.E=AscendantEngine', c)
   return { E: c.E, put: (ms) => { on = ms } }
 }
-const SPOTS = new Map(part('SHIPPED_SPOTS').map((s) => [s.id, s]))
 /** The land's open tasks that somebody or something offers at one of the tour's hours, and that can be taken up then, by the engine's own word. */
 function openNow(E, land) {
   const steps = JSON.parse(E.stateJson()).known.steps, out = new Set()
@@ -91,7 +97,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // What was finished before anything was given: only that shows that a player gets there (close-from-saves.mjs keeps the two apart).
   if (!s.edited && how !== 'festivals') fs.writeFileSync(path.join(dir, 'plain.json'), JSON.stringify({ done: TASKS.filter((t) => isDone(s.known.steps, t)).map((t) => t.id) }))
   const i = process.argv.indexOf('--engine')
-  if (how === 'ready') console.log(ready(s, land))
+  if (how === 'ready') { const r = ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said) }
   else if (how === 'next') {
     const b = next(s, land, /^\d+$/.test(n ?? '') ? +n : 30, i > 0 ? process.argv[i + 1] : 'F:/AscendantDao-expansion/Builds/World-e2/AscendantDao_Data/StreamingAssets/engine/engine.js')
     console.log(b.days, b.days ? `days away; ${b.open.length} tasks can be taken up then` : 'nothing left that another day would open')

@@ -145,6 +145,19 @@ Judged by the save that each run leaves behind: it says which tasks are done. Al
 - `soulValley:lanternVixenWood`: the same as before, a black picture, for the third time. Cause still not found.
 - Among trees, the place hardly in sight: `frostpeak:fieldOfUnreturnedSwords`, `frostpeak:sledOfLittleBells`, `kunlun:boneShelf`, `cloudpiercer:nineGaps`, `southernWilds:oysterRacks`, `southernWilds:walkingGrove`, `soulValley:nettleGlen`.
 
+### Four tasks that can hardly be taken up (found by rehearsal, 29 December)
+
+The giver is there for only one hour of the task's own time, which is one minute at the PC a day:
+
+| Task | Its hours | The giver's | Together |
+| --- | --- | --- | --- |
+| `emberWastes:townSaltash.tracks` | 18 to 23 | yan, 5 to 19 | 18 to 19 |
+| `frostpeak:townPinewatch.tracks` | 17 to 21 | shan, 6 to 18 | 17 to 18 |
+| `leviathanCoast:townDewfield.snails` | 19 to 5 | lian, 4 to 17 | 4 to 5 |
+| `soulValley:lampNames.read` | 5 to 8 | miao, 7 to 20 | 7 to 8 |
+
+Cause: the task's hours are also the hours in which it can be accepted. Mend: let the giver stay two or three hours longer in the draft (`src/steam/tasks/lands`, `src/steam/spots/lands`), then make the shipped files anew. Not mended yet.
+
 ### The last three lands (29 December)
 
 Azure Foothills, Blackwind Marsh and Leviathan Coast ran to their end with no exception; all their pictures were looked at. One fault: `leviathanCoast:womanWhoFishesWithoutALine` is set down in the sea and lands where one last stood firm, so its picture (`unity/out/e2/play-leviathanCoast-10/places-leviathanCoast-womanWhoFishesWithoutALine.png`) shows the ship on the hill. Same cause as the Late Boat: the patch `set-down-near-side` is meant for it.
