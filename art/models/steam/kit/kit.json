@@ -266350,7 +266350,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2024,
+    "LOD0": 2658,
     "LOD1": 1206,
     "LOD2": 342
    },
@@ -266366,7 +266366,7 @@
     "roofTop": 3.5
    },
    "materials": {},
-   "bytes": 233284,
+   "bytes": 277664,
    "sheet": "steamKit_steeps"
   },
   {
@@ -278310,6 +278310,237 @@
    },
    "bytes": 12152,
    "sheet": "steamKit_oddments"
+  },
+  {
+   "name": "cliffHamlet",
+   "kit": "land",
+   "w": 50.0,
+   "d": 35.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 32078,
+    "LOD1": 12108,
+    "LOD2": 2775
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 20.9
+   },
+   "materials": {
+    "glow_e8d9b4": 240,
+    "mm_darkTimber": 2380,
+    "mm_darkTimber_5a4636": 4684,
+    "mm_darkTimber_75614a": 785,
+    "mm_doorsShutters": 30,
+    "mm_plaster": 140,
+    "mm_roofTiles": 4286,
+    "mm_stoneFoundation_8e8d86": 383
+   },
+   "bytes": 3184564,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "bookPavilion",
+   "kit": "land",
+   "w": 11.6,
+   "d": 11.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 12200,
+    "LOD1": 5710,
+    "LOD2": 2320
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.95
+   },
+   "materials": {
+    "glow_e8d9b4": 80,
+    "glow_efe2c0": 24,
+    "mm_darkTimber": 434,
+    "mm_darkTimber_4a372a": 225,
+    "mm_darkTimber_5d4030": 164,
+    "mm_darkTimber_80684c": 5,
+    "mm_plaster": 31,
+    "mm_roofTiles": 900,
+    "mm_stoneFoundation_8e8d86": 143
+   },
+   "bytes": 1278836,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "wellGrotto",
+   "kit": "land",
+   "w": 19.4,
+   "d": 17.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2412,
+    "LOD1": 1756,
+    "LOD2": 755
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.4
+   },
+   "materials": {
+    "glow_7cc4f2": 1,
+    "glow_d9ecff": 121,
+    "mm_stoneFoundation_a5a39a": 85
+   },
+   "bytes": 384352,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "tamersFloor",
+   "kit": "land",
+   "w": 9.4,
+   "d": 9.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4484,
+    "LOD1": 2673,
+    "LOD2": 694
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.9
+   },
+   "materials": {
+    "mm_darkTimber_5a4735": 44,
+    "mm_darkTimber_7d6547": 28,
+    "mm_stoneFoundation_8b8c80": 30,
+    "own_coals": 132,
+    "own_flame": 1024
+   },
+   "bytes": 516812,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "paleSlabs",
+   "kit": "prop",
+   "w": 6.5,
+   "d": 1.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 50
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 4744,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "mealLeft",
+   "kit": "prop",
+   "w": 3.2,
+   "d": 2.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 963
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6f5a42": 116
+   },
+   "bytes": 55264,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "swordByGrave",
+   "kit": "prop",
+   "w": 2.6,
+   "d": 2.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 368
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 23564,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "brokenCircle",
+   "kit": "prop",
+   "w": 8.6,
+   "d": 8.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1159
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 85004,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "bonesAtChess",
+   "kit": "prop",
+   "w": 1.4,
+   "d": 3.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4083
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_8a6238": 112
+   },
+   "bytes": 164740,
+   "sheet": "steamKit_quiet"
+  },
+  {
+   "name": "matRing",
+   "kit": "prop",
+   "w": 5.8,
+   "d": 5.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2540
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 180124,
+   "sheet": "steamKit_quiet"
   }
  ],
  "mmMaterials": [

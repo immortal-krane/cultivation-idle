@@ -451,6 +451,25 @@ def rib_sands(spec, lod):
                     low.append((tuple(q), r2 + more))
                 if len(low) > 1:
                     m.tube(low, mat, n=6, side_ref=(1, 0, 0))
+            if lod == 0:  # higher up: grey-green where the damp stays, on the side away from the sun, and long cracks (L2228)
+                own = random.Random(k * 7 + s)
+                for (p, r), (q, r2) in zip(line, line[1:]):
+                    if q.z < 2.6 or own.random() < 0.35:
+                        continue
+                    ax = (q - p).normalized()
+                    side = Vector((-1, 0, 0)) - ax * -ax.x
+                    side.normalize()
+                    up = ax.cross(side)
+                    ang = own.uniform(0.25, 0.55)
+                    on = lambda t, b, off, p=p, q=q, r=r, r2=r2, side=side, up=up: tuple(p.lerp(q, t) + (side * math.cos(b) + up * math.sin(b)) * ((r + (r2 - r) * t) + off))
+                    turned = 0.6 * s
+                    a0, a1, b0, b1 = own.uniform(0.0, 0.2), own.uniform(0.8, 1.0), turned - ang, turned + ang
+                    m.add([on(a0 + 0.12, b0, 0.012), on(a0, turned, 0.03), on(a0 + 0.16, b1, 0.012), on(a1 - 0.1, b1 - 0.15, 0.012), on(a1, turned + 0.1, 0.03), on(a1 - 0.2, b0 + 0.1, 0.012)], [(0, 1, 4, 5), (1, 2, 3, 4)], weed if own.random() < 0.45 else stain, smooth=False, hint=tuple(side * math.cos(turned) + up * math.sin(turned)))
+                    if own.random() < 0.6:
+                        w, bend, c = 0.05, own.uniform(-0.25, 0.25), 2.2 * s
+                        z = [(0.05, c), (0.3, c + bend), (0.55, c - bend * 0.5), (0.95, c + bend * 1.3)]
+                        crack = [on(t, b - w * (1 - abs(2 * t - 1)) - 0.01, 0.02) for t, b in z] + [on(t, b + w * (1 - abs(2 * t - 1)) + 0.01, 0.02) for t, b in z]
+                        m.add(crack, [(i, i + 1, i + 5, i + 4) for i in range(3)], paint('Ink', '#22242a'), smooth=False, hint=tuple(side * math.cos(c) + up * math.sin(c)))
             foot = min(line, key=lambda p: abs(p[0].z))[0]
             a, h = rnd.uniform(1.5, 2.2), rnd.uniform(0.5, 0.95)
             heap(m, rnd, (foot.x + rnd.uniform(-0.3, 0.3), foot.y + s * 0.15, 0), (a, a * rnd.uniform(0.7, 0.9)), h, sand, n=9 if lod == 0 else 6, rings=3 if lod == 0 else 2)

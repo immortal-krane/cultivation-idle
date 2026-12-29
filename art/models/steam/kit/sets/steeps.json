@@ -707,12 +707,12 @@
   {
    "name": "ribSands",
    "kit": "land",
-   "w": 66.0,
-   "d": 32.0,
+   "w": 66,
+   "d": 32,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2024,
+    "LOD0": 2658,
     "LOD1": 1206,
     "LOD2": 342
    },
@@ -728,7 +728,7 @@
     "roofTop": 3.5
    },
    "materials": {},
-   "bytes": 233284
+   "bytes": 277664
   },
   {
    "name": "yardWalk",
