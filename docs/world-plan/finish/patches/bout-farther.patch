@@ -1,0 +1,209 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.Bout.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.Bout.cs
+new file mode 100644
+index 00000000..60b2da7c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.Bout.cs
+@@ -0,0 +1,82 @@
++// The bout with staves (Bystanders.cs), and where it is held. It used to be looked for within some fifteen metres straight before a restaurant, and all sixteen lands have one restaurant: the one in
++// Cinderforge, whose door looks on two rounds of market stalls with the townsfolk's ways between them. So nobody ever met it. Now
++//   it is held before an inn, a caravan yard and a spirit kitchen too, on fewer evenings than before a restaurant, for they are eaten in as well;
++//   it is looked for along the street and in the open round about, the nearest first, turned to any of four sides, and with its onlookers closer in where there is less room;
++//   under the open sky, in sight from the door, clear of every way the townsfolk walk, and never between two streams of them: that is the middle of a road;
++//   the two who fight stand level on their mat as before, whoever looks on may stand a hand's breadth higher or lower.
++// -noboutfarther: as it was, before a restaurant only and straight before its door.
++using System;
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Bystanders
++    {
++        const float Wide = 36f, Narrow = 28f, Stream = 7f; static readonly bool AsItWas = Route.Flag("-noboutfarther");
++        static Vector2[] about; static int few; readonly List<Vector4> close = new List<Vector4>(); readonly int[] no = new int[5];
++
++        static bool Restaurant(Doorway d) { return d.kind == Doorway.Kind.Teahouse && d.title != null && d.title.StartsWith("restaurant", StringComparison.Ordinal); }
++        /// <summary>Nobody fights for coppers before the inn where the dead are mourned.</summary>
++        static bool Eats(Doorway d) { return Restaurant(d) || !AsItWas && (d.kind == Doorway.Kind.Inn && (d.title == null || !d.title.StartsWith("mourners", StringComparison.Ordinal)) || d.became == "spiritKitchen"); }
++        /// <summary>On how many evenings of ten.</summary>
++        static float Evenings(Doorway d) { return Restaurant(d) || d.became == "spiritKitchen" ? 0.7f : 0.35f; }
++        /// <summary>How many places are looked at: farther off where there is one such house in a land than where there are ten.</summary>
++        static int Tries(Doorway d)
++        {
++            if (AsItWas) return 42;
++            if (about == null)
++            {
++                var all = new List<Vector2>(); for (float z = 0f; z <= Wide; z += 2f) for (float x = -Wide; x <= Wide; x += 2f) { float off = Mathf.Sqrt(x * x + z * z); if (off >= 4f && off <= Wide) all.Add(new Vector2(x, z)); }
++                all.Sort((a, b) => a.sqrMagnitude.CompareTo(b.sqrMagnitude)); few = all.FindIndex(p => p.magnitude > Narrow); about = all.ToArray();
++            }
++            return d.kind == Doorway.Kind.Inn ? few : about.Length;
++        }
++
++        /// <summary>The next places for a bout: up to four a frame that only the ways speak against, or one that the ground has to be asked about.</summary>
++        void SeekBout()
++        {
++            var s = scene; Vector3 g; if (s.tried == 0) { Array.Clear(no, 0, no.Length); s.look = Beings.Ground(s.want + s.fore * 3.5f, 1.8f, 4.2f, false, out g) ? g : s.want + Vector3.down * 0.6f; } // the ground before the door: an inn's sill may be three metres over it
++            for (int n = 0; n < 4; n++)
++            {
++                if (s.tried >= s.tries) { none_.Add(s.key); Debug.Log("[Bystanders] no place for the bout at " + s.key + " in " + here + ": " + no[0] + " on somebody's way, " + no[1] + " in the middle of a road, " + no[2] + " no level, free ground, " + no[3] + " under a roof, " + no[4] + " out of sight of the door"); Drop(); return; }
++                var o = about[s.tried++]; var p = s.want + s.fore * o.y + s.right * o.x; int why = Between(p); if (why >= 0) { no[why]++; continue; }
++                p.y = s.look.y; Vector3 mid; if (!Beings.Ground(p, 3f, 3f, false, out mid)) { no[2]++; return; }
++                if (Physics.Raycast(mid + Vector3.up * 2f, Vector3.up, 20f, Beings.Solid, QueryTriggerInteraction.Ignore)) { no[3]++; return; }
++                if (Physics.Linecast(s.look + Vector3.up * 1.6f, mid + Vector3.up * 1.5f, Beings.Solid, QueryTriggerInteraction.Ignore)) { no[4]++; return; }
++                float yaw = Beings.Yaw(s.fore);
++                for (int i = 0; i < 8; i++) { if (i == 4) Closer(s); if (Holds(s, mid, yaw + 90f * (i % 4))) return; }
++                Farther(s); no[2]++; return;
++            }
++        }
++
++        static void Farther(Scene s) { s.parts[2].at = new Vector2(-2.7f, 1.7f); s.parts[3].at = new Vector2(2.6f, 1.9f); s.parts[4].at = new Vector2(1.5f, 2.6f); } // as Lay sets them
++        static void Closer(Scene s) { s.parts[2].at = new Vector2(-1.5f, 1.75f); s.parts[3].at = new Vector2(1.55f, 1.7f); s.parts[4].at = new Vector2(0.55f, 2f); }
++
++        /// <summary>Whether all of it finds its ground there, turned so; then it is held there.</summary>
++        bool Holds(Scene s, Vector3 mid, float yaw)
++        {
++            var q = Quaternion.Euler(0f, yaw, 0f); foreach (var a in s.parts) if (!Fits(s, mid + q * new Vector3(a.at.x, 0f, a.at.y), mid.y, 0.34f, out a.spot, a.does == Does.Fights ? 0.1f : 0.2f, close)) return false;
++            foreach (var o in s.props) { Vector3 at; if (!Fits(s, mid + q * new Vector3(o.at.x, 0f, o.at.y), mid.y, 0.3f, out at, o.at == Vector2.zero ? 0.1f : 0.2f, close)) return false; o.where = Matrix4x4.TRS(at, Quaternion.Euler(0f, yaw + o.turn, 0f), Vector3.one); }
++            s.middle = mid; s.yaw = yaw; s.found = true; foreach (var a in s.parts) a.yaw = a.does == Does.Watches ? Beings.Yaw(mid - a.spot) : yaw + a.turn; return true;
++        }
++
++        /// <summary>-1: free of the townsfolk's ways. 0: on one. 1: they pass on both sides of it, as on the middle of a road. The ways near by are kept for the rest of the look.</summary>
++        int Between(Vector3 p)
++        {
++            close.Clear(); ulong round = 0; foreach (var w in ways)
++            {
++                if (Mathf.Min(w.x, w.z) > p.x + Stream || Mathf.Max(w.x, w.z) < p.x - Stream || Mathf.Min(w.y, w.w) > p.z + Stream || Mathf.Max(w.y, w.w) < p.z - Stream) continue;
++                float x = w.z - w.x, z = w.w - w.y, l = x * x + z * z, t = l > 0.001f ? Mathf.Clamp01(((p.x - w.x) * x + (p.z - w.y) * z) / l) : 0f; x = w.x + x * t - p.x; z = w.y + z * t - p.z; float off = Mathf.Sqrt(x * x + z * z); if (off < 0.85f) return 0; if (off >= Stream) continue;
++                close.Add(w); round |= 1UL << Mathf.Clamp(Mathf.FloorToInt((Mathf.Atan2(x, z) + Mathf.PI) * (18f / Mathf.PI)), 0, 35);
++            }
++            for (int i = 0; i < 36; i++) if ((round >> i & 1UL) != 0) for (int k = 12; k <= 18; k++) if ((round >> (i + k) % 36 & 1UL) != 0) return 1; // thirty-six parts of the round: two ways a third of it apart, or more
++            return -1;
++        }
++
++        /// <summary>For the check: how near the nearest way of the townsfolk comes to any of those here.</summary>
++        internal float Apart { get { float least = 99f; if (scene != null && scene.found) foreach (var a in scene.parts) foreach (var w in ways) least = Mathf.Min(least, Beside(w, a.spot)); return least; } }
++        internal bool Middling { get { return scene != null && scene.found && Between(scene.middle) == 1; } }
++        internal bool Roofed { get { return scene != null && scene.found && Physics.Raycast(scene.middle + Vector3.up * 2f, Vector3.up, 20f, Beings.Solid, QueryTriggerInteraction.Ignore); } }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.Bout.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.Bout.cs.meta
+new file mode 100644
+index 00000000..fdb6d231
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.Bout.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 53b1a4b0341d8a12374357aece0f227b
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs
+index e6a58107..dda925a7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs
+@@ -1,5 +1,5 @@
+ // Small things that go on by the way, each at its own hours, one at a time and only near you:
+-//   show    before an eating house, from four to eight in the evening: two at a bout with staves on a mat, a bowl for coins, and three who watch;
++//   show    near an eating house, from four to eight in the evening: two at a bout with staves on a mat, a bowl for coins, and three who watch (Bystanders.Bout.cs);
+ //   shrine  before a land's holy place, on some mornings: two who stand there a while, a bowl of incense before them;
+ //   road    where the way to a lair leaves the road, once its terror is slain: two with their loads put down, talking, where nobody would have stopped before;
+ //   pills   before a hall where pills are made, by day: an elder and a disciple. Now and then a puff of the wrong colour comes out over the door, and the disciple hears about it.
+@@ -87,8 +87,8 @@ namespace AscendantDao.Game
+             bool show = May("show") && DayClock.Within(hour, 16f, 19.6f), pills = May("pills") && DayClock.Within(hour, 9.5f, 16.6f);
+             if (show || pills) foreach (var d in Doorway.All)
+                 {
+-                    if (d == null || !(show && d.kind == Doorway.Kind.Teahouse && d.title != null && d.title.StartsWith("restaurant", StringComparison.Ordinal) || pills && d.use == "pills")) continue; var door = d.ways.Length > 0 ? d.ways[0].at.position : d.DoorAt; float off = Beings.Flat(door, you); if (off >= near) continue;
+-                    string kind = d.use == "pills" ? "pills" : "show", key = kind + Own(door); if (none_.Contains(key) || kind == "show" && only == null && Chance(Own(door), day) > 0.7f) continue; near = off; var o = d.Outward; o.y = 0f; best = new Scene { kind = kind, key = key, want = door, door = door, fore = o.normalized, tries = 42 };
++                    if (d == null || !(show && Eats(d) || pills && d.use == "pills")) continue; var door = d.ways.Length > 0 ? d.ways[0].at.position : d.DoorAt; float off = Beings.Flat(door, you); if (off >= near) continue;
++                    string kind = d.use == "pills" ? "pills" : "show", key = kind + Own(door); if (none_.Contains(key) || kind == "show" && only == null && Chance(Own(door), day) > Evenings(d)) continue; near = off; var o = d.Outward; o.y = 0f; best = new Scene { kind = kind, key = key, want = door, door = door, fore = o.normalized, tries = kind == "show" ? Tries(d) : 42 };
+                 }
+             if (sites != null)
+             {
+@@ -97,7 +97,7 @@ namespace AscendantDao.Game
+                 if (May("road") && DayClock.Within(hour, 8f, 17f) && LairKeeper.Here != null && LairKeeper.Here.Dead && !none_.Contains("road"))
+                 { var s = sites.Find("terror_" + here); if (s != null) { bool by = s.way == null || s.way.Length == 0; var at = by ? s.stand : s.way[0]; if (Beings.Flat(at, you) < near) { near = Beings.Flat(at, you); best = new Scene { kind = "road", key = "road", site = s, want = at, fore = Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward, tries = 48 }; } } }
+             }
+-            More(you, hour, ref near, ref best); if (best == null) return; var world = TileStreamer.World; if (world != null && !world.ReadyRound(best.want, 24f)) return; scene = best; Lay(best); Walked(best.want);
++            More(you, hour, ref near, ref best); if (best == null) return; float wide = best.kind == "show" && !AsItWas ? Wide + 6f : 26f; var world = TileStreamer.World; if (world != null && !world.ReadyRound(best.want, wide - 2f)) return; scene = best; Lay(best); Walked(best.want, wide);
+         }
+ 
+         /// <summary>Kept while you are near and its hours last. Whoever comes or goes does it unseen.</summary>
+@@ -139,9 +139,9 @@ namespace AscendantDao.Game
+         // ------------------------------------------------------------ a place for it
+ 
+         /// <summary>Where the townsfolk walk and stand near there, and the doors, looked through once.</summary>
+-        void Walked(Vector3 about)
++        void Walked(Vector3 about, float Far)
+         {
+-            ways.Clear(); doors.Clear(); foreach (var d in Doorway.All) if (d != null) { var at = d.DoorAt; if (Beings.Flat(at, about) < 30f) doors.Add(at); } var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd == null || crowd.people == null) return; const float Far = 26f;
++            ways.Clear(); doors.Clear(); foreach (var d in Doorway.All) if (d != null) { var at = d.DoorAt; if (Beings.Flat(at, about) < Far + 4f) doors.Add(at); } var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd == null || crowd.people == null) return;
+             foreach (var q in crowd.people)
+             {
+                 int n = q.path.Length; if (n == 0 || n < 80 && Beings.Flat(q.path[0], about) > Far + 2f * n) continue;
+@@ -164,17 +164,17 @@ namespace AscendantDao.Game
+ 
+         void Seek()
+         {
+-            var s = scene; if (s.tried >= s.tries) { none_.Add(s.key); Debug.Log("[Bystanders] no level, free place for " + s.key + " in " + here); Drop(); return; }
++            var s = scene; if (s.kind == "show" && !AsItWas) { SeekBout(); return; } if (s.tried >= s.tries) { none_.Add(s.key); Debug.Log("[Bystanders] no level, free place for " + s.key + " in " + here); Drop(); return; }
+             var p = Next(s); Vector3 mid; if (!(s.open ? Below(p, out mid) : Beings.Ground(p, 1.8f, 2.6f, false, out mid))) return; float yaw = s.yaw; if (s.kind == "road") yaw = Beings.Yaw(s.want - mid); else if (s.kind == "shrine") yaw = Beings.Yaw(s.look - mid);
+             var q = Quaternion.Euler(0f, yaw, 0f); foreach (var a in s.parts) if (!Fits(s, mid + q * new Vector3(a.at.x, 0f, a.at.y), mid.y, 0.34f, out a.spot)) return;
+             foreach (var o in s.props) { Vector3 at; if (!Fits(s, mid + q * new Vector3(o.at.x, 0f, o.at.y), mid.y, 0.3f, out at)) return; o.where = Matrix4x4.TRS(at, Quaternion.Euler(0f, yaw + o.turn, 0f), Vector3.one); }
+             if (!FitsMore(s, mid, yaw)) return; s.middle = mid; s.yaw = yaw; s.found = true; foreach (var a in s.parts) a.yaw = a.does == Does.Watches ? Beings.Yaw(mid - a.spot) : yaw + a.turn; // whoever watches looks at the middle
+         }
+ 
+-        bool Fits(Scene s, Vector3 p, float level, float wide, out Vector3 at)
++        bool Fits(Scene s, Vector3 p, float level, float wide, out Vector3 at, float slope = 0f, List<Vector4> of = null)
+         {
+-            bool hot; if (!Beings.Ground(p, 1.4f, 1.4f, false, out at) || Mathf.Abs(at.y - level) > (s.kind == "show" ? 0.1f : 0.3f) || Waters.Over(at, out hot) > at.y - 0.05f || !Beings.Room(at, wide)) return false;
+-            foreach (var w in ways) if (Beside(w, at) < 0.85f) return false;
++            bool hot; if (!Beings.Ground(p, 1.4f, 1.4f, false, out at) || Mathf.Abs(at.y - level) > (slope > 0f ? slope : s.kind == "show" ? 0.1f : 0.3f) || Waters.Over(at, out hot) > at.y - 0.05f || !Beings.Room(at, wide)) return false;
++            foreach (var w in of ?? ways) if (Beside(w, at) < 0.85f) return false;
+             foreach (var d in doors) if (Beings.Flat(d, at) < 2.1f && Mathf.Abs(d.y - at.y) < 3f) return false;
+             var sites = Sites.Here; if (sites != null) foreach (var o in sites.sites) if (o.kind != "land" && o.kind != "hunt" && Beings.Flat(o.stand, at) < (o == s.site ? 1.3f : 2.2f)) return false;
+             if (Folk.Here != null) foreach (var o in Folk.Here.People) if (Beings.Flat(o.at, at) < 1.8f || Beings.Flat(Folk.OwnPlace(o), at) < 1.8f) return false; return !Wilds.Grown(at, at, 0.4f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs
+new file mode 100644
+index 00000000..7473decb
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs
+@@ -0,0 +1,34 @@
++// The bout with staves in the six lands that have a house one eats in (Bystanders.Bout.cs; -only bouts): a place for it is found, clear of the townsfolk's ways, not in the middle of a road and under
++// the open sky, all five come, and a picture of each. The first is the restaurant in Cinderforge, where none was found before. With -noboutfarther it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void BoutsPart() { More["bouts"] = t => t.BoutsRun(); }
++
++        // the land, and before the house's door: east, north and height
++        static readonly (string land, string house, Vector3 at)[] Bouts =
++        {
++            ("emberWastes", "the restaurant in Cinderforge", new Vector3(-6121.4f, 118.5f, 531.8f)), ("azureFoothills", "an inn on Cloudrest's avenue", new Vector3(203.8f, 42.5f, -8.4f)), ("redDust", "an inn in Red Dust City", new Vector3(-2409.7f, 34.4f, 1194.8f)),
++            ("mirageSands", "a caravan yard", new Vector3(-7773.3f, 17f, 2391.4f)), ("willowmere", "the spirit kitchen", new Vector3(1831.4f, 7.5f, 1219.1f)), ("leviathanCoast", "the spirit kitchen", new Vector3(-9877.7f, 5f, -327.5f)),
++        };
++
++        IEnumerator BoutsRun()
++        {
++            var a = Bystanders.Here; if (a == null) { Say(false, "bouts: there are no bystanders"); yield break; } Weather.Here.Hold("clear"); float wasHour = k.clock.hour;
++            foreach (var one in Bouts)
++            {
++                string at = "bouts: " + one.land + ", " + one.house; k.clock.hour = 17f; a.only = "nothing"; yield return Put(one.at, 0f); yield return Until(() => Land.Of(one.land) != null, 60f); if (Land.Of(one.land) == null) { Say(false, at + ": the land did not come in"); continue; }
++                a.only = "show"; yield return Until(() => a.Kind == "show" && a.Found, 15f); if (!a.Found) { Say(false, at + ": no place for it (the log says why)"); continue; }
++                Say(true, at + ": a place " + Beings.Flat(a.Middle, one.at).ToString("0") + " m from the door, " + (-a.Middle.x).ToString("0") + " E, " + (-a.Middle.z).ToString("0") + " N"); Say(a.Apart >= 0.85f && !a.Middling, at + ": the nearest way of the townsfolk is " + a.Apart.ToString("0.0") + " m off" + (a.Middling ? ", and they pass on both sides" : "")); Say(!a.Roofed, at + ": under the open sky");
++                var front = Quaternion.Euler(0f, a.Yaw, 0f) * Vector3.forward; yield return Put(a.Middle + front * 5f, a.Yaw); /* with their back to them */ k.rig.follow.yaw = a.Yaw; yield return Until(() => a.Many == a.Most, 25f); Say(a.Most > 0 && a.Many == a.Most, at + ": " + a.Many + " of " + a.Most + " have come"); if (a.Many == 0) continue;
++                int was = a.Blows, off = 0; for (int i = 0; i < a.Most; i++) { var t = a.Body(i); Vector3 g; if (t == null || !Beings.Ground(t.position, 0.4f, 0.4f, false, out g) || Mathf.Abs(g.y - t.position.y) > 0.06f) off++; } Say(off == 0, at + ": " + off + " not on the ground");
++                yield return From(a.Middle + front * 8f + Vector3.up * 3.2f, a.Middle + Vector3.up * 0.9f, "bout-" + one.land); yield return Until(() => a.Blows > was, 30f); Say(a.Blows > was, at + ": they fight");
++            }
++            a.only = null; k.clock.hour = wasHour;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs.meta
+new file mode 100644
+index 00000000..cc2c4231
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 40c008d27db841fdeb7c74fb5b413282
