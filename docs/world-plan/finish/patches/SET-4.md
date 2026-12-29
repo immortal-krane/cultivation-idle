@@ -2,6 +2,8 @@
 
 Gathered by prep-code, 29 December 2026. Order: `set-4.txt`, 36 patches, top to bottom. Made against `6d2a910c`, tried again on `ba2e97c1`: **the kit and `kit-quiet` are in since `15b4d9d6`, so begin at the second line.**
 
+**Closed 29 December, 14:40: all of it is in since `09bf8d7e`.** Others added five to `set-4.txt` after this page was written: `kunlun-hung-walk`, `bare-stones`, `dry-mine-stones`, `wings-with-bodies`, `glow-caps`; each has its own note. All 41 were compared with the tip: every one is there. `untouched-flowers` is for World-e5. What follows is as it was written before.
+
 **Proven:** all of them go on that tip in this order and compile outside Unity (game, editor and pack: 0 errors; the land plans still read as JSON). **Not proven:** nothing here has run in the game, and no land has been built with it.
 
 ## Before the patches (done with `15b4d9d6`)
