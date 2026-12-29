@@ -1,6 +1,6 @@
 # The tour uses what a page offers
 
-For World-e4. **NOT compiled yet and not run:** the compile waits until the coordinator allows one again. It must not go in before this line is gone.
+For World-e4. **Compiled outside Unity on 29 December (Core and Game, 0 errors); not run in the game yet.** Try it on one land first.
 
 - **Rows:** the 489 open rows that hang on a page or a service (`press` in `row-tasks.json`); 278 of them name their page. So far the tour only opens these pages, which proves that they are there and not that they work.
 - **Files:** `PlacesTour.cs` (the class is `partial` now, one call more), new `PlacesTour.Uses.cs`. A check only: nothing in it runs in a player's game.
