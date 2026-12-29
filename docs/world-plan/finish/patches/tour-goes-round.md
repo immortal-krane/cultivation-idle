@@ -10,13 +10,25 @@
 
 **Rehearsed** outside the game, the same steps against World-e2's own `engine.js` (this proves the steps and the engine, not the picture):
 
-| Land | Tasks | Done by the tour of today | After one sitting | Two | Three |
-| --- | --- | --- | --- | --- | --- |
-| azureFoothills | 125 | not played yet | 67 | 81 | 94 |
-| fallenBattlefield | 87 | 7 | 44 | 60 | |
-| mirageSands | 84 | 6 | 44 | | 73 after four |
-| venomJungle | 147 | 36 | 105 | 115 | |
-| willowmere | 181 | 13 | 46 | 84 | 99 |
+| Land | Tasks | After one sitting | Two | Three, by the save |
+| --- | --- | --- | --- | --- |
+| azureFoothills | 125 | 67 | 81 | 93 |
+| blackwindMarsh | 143 | 90 | 103 | 108 |
+| cloudpiercer | 98 | 53 | 70 | 77 |
+| emberWastes | 102 | 78 | 88 | 90 |
+| fallenBattlefield | 87 | 46 | 69 | 76 |
+| frostpeak | 150 | 79 | 102 | 108 |
+| ghostlightFens | 80 | 53 | 61 | 68 |
+| kunlun | 76 | 47 | 55 | 63 |
+| leviathanCoast | 77 | 51 | 60 | 68 |
+| mirageSands | 84 | 55 | 65 | 68 |
+| redDust | 128 | 76 | 92 | 98 |
+| venomJungle | 147 | 104 | 125 | 135 |
+| soulValley | 171 | 100 | 129 | 146 |
+| southernWilds | 95 | 58 | 75 | 83 |
+| thousandIsles | 88 | 48 | 54 | 63 |
+| willowmere | 181 | 72 | 118 | 134 |
+| **16 lands** | **1832** | **1077** | **1347** | **1478** |
 
 **What it costs.** By the rehearsal 5 to 15 minutes of waiting a land and sitting, and some thousand questions to the engine on top; allow 25 minutes a land.
 
