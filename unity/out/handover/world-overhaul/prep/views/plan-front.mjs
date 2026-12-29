@@ -37,4 +37,7 @@ o.push('# F258.1 L2833: the bow on the post by the stool (patch watchers-bow): f
   '# L1446: the two bleached houses near and far, door and roof in the picture. A door or roof in the wrong stuff: leave those two models out',
   look('bleached-e3-house-near', round(house, 356, 13), house, 2, 0, 11, 11.9), look('bleached-e3-house-side', round(house, 40, 14), house, 2, 0, 11, 11.9), look('bleached-e3-house-far', round(house, 356, 90), house, 14, 7, 11, 11.9),
   look('bleached-e3-cottage-near', round(cottage, 201, 8.5), cottage, 2, 0, 11, 13.8), look('bleached-e3-cottage-side', round(cottage, 271, 13), cottage, 2, 0, 11, 13.8), look('bleached-e3-cottage-far', round(cottage, 225, 90), cottage, 28, 16, 11, 13.8));
+// The divers come only where nobody looks: the first view stands by their house and looks away.
+o.push('# L2465: the pearl diver from the side, one whole dive (the check shows them behind the player\'s head)',
+  look('divers-e3-away', [8690, -2496], [8690, -2520], 3.5, 5, 9, 0), look('divers-e3-side', [8695.5, -2470], [8688.4, -2465], 2.2, 14, 9, 0) + ' burst=12 every=3');
 writeFileSync(join(here, 'plan-front.txt'), o.join('\n') + '\n'); console.log(`${n} views, ${seen.size} rows; without a spot in any plan: ${[...want].filter(i => !seen.has(i)).join(' ') || 'none'}`);

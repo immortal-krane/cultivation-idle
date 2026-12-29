@@ -38,3 +38,6 @@ bleached-e3-house-far eye 5985.6 -2170.5 14.0 176 7 0 hour=11 floor=11.9
 bleached-e3-cottage-near eye 7993.0 -2809.6 2.0 21 0 0 hour=11 floor=13.8
 bleached-e3-cottage-side eye 7983.0 -2801.5 2.0 91 0 0 hour=11 floor=13.8
 bleached-e3-cottage-far eye 7932.4 -2865.3 28.0 45 16 0 hour=11 floor=13.8
+# L2465: the pearl diver from the side, one whole dive (the check shows them behind the player's head)
+divers-e3-away eye 8690.0 -2496.0 3.5 180 5 0 hour=9 floor=0
+divers-e3-side eye 8695.5 -2470.0 2.2 305 14 0 hour=9 floor=0 burst=12 every=3
