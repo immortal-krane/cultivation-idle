@@ -263,3 +263,5 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - round-leviathanCoast-1: 146 PASS, 1 FAIL; 56 of 77 tasks done by the save
 - round-kunlun-1: 119 PASS, 0 FAIL; 47 of 76 tasks done by the save
 - round-fallenBattlefield-1: 107 PASS, 0 FAIL; 40 of 87 tasks done by the save
+- `womanWhoFishesWithoutALine` is a known FAIL, no fault met in play: only the tour sets anybody down on her rock, 12 m up in the sea. Her three tasks ended. Still to be seen once: saving on that rock and opening the game again.
+- All nine sittings are judged by lands-c: 119 rows closed from them, 166 proven in all; Red Dust closed none so far.
