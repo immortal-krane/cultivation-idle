@@ -7,15 +7,17 @@ The owner, 28 December, about 22:00: "id like to finish by thursday", and to the
 2. **Write first, then build and test in two large rounds.** Nobody asks for a pack of their own.
 3. **Small helpers do the small work.** Sonnet 5.6: medium for code, low for sorting, lists and pictures. Each session has at most three at a time, each with its own files. The session (Opus) reads every change before it is handed on.
 
-## Where it stands, 29 December, 5:15 (this holds; the two parts below are how it was planned)
-Both sets are in and all sixteen lands are built with them. **World-e2** was packed at 5:14 from `steam-lore` ee8d74ca, a day early, and is being played.
+## Where it stands, 29 December, 7:30 (this holds; the two parts below are how it was planned)
+Both sets are in and all sixteen lands are built with them. World-e2 was packed at 5:14 from `steam-lore` ee8d74ca, a day early, and was played. **World-e3 is being built now.**
 
 | When | What |
 | --- | --- |
-| Tue 29 Dec, until 18:00 | **Mends only.** The results of World-e2 are read as they come in on `steam-lore`; prep-code gathers the mends. No new work after e2, but words the owner has said yes to may come in |
-| Tue evening | **World-e3** is packed, if the PC is free |
-| Wed 30 Dec | One full round of World-e3 on both PCs |
-| Thu 31 Dec | The last mends until noon, then the last pack and the last checks. What is found later stays open and its row says so |
+| Tue 29 Dec, early afternoon | **World-e3** is packed, then played on both PCs |
+| Tue evening to Wed 16:00 | prep-code gathers the mends for **World-e4** from e3's results on `steam-lore` |
+| Wed 30 Dec, 14:00 | **Last call** for the new work of `ledger/OPEN-BY-WHAT-CLOSES.md`: prep-code takes code rows and checks, living-world people, beasts, hunt and air |
+| Wed 30 Dec, 16:00 | World-e4's set is closed |
+| Wed evening | **World-e4** is packed, with land builds for as many lands as need them |
+| Thu 31 Dec, noon | **The last pack: code mends only, no land build.** Then the last checks. What is found later stays open and its row says so |
 
 What is still not in the game, and why: `docs/world-plan/finish/NOT-IN-YET.md` on `steam-lore`. The rules further down hold unchanged.
 
