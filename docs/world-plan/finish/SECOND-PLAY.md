@@ -263,6 +263,9 @@ All fourteen pictures looked at; no exception in either log. None of these is th
 Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 asks for, and what comes after 29 December 15:00. The last pack is Thursday noon, code only.
 
 - **living-world**: `e5-hunters-dare` (8ea77ad0): hunters creep up on tuskers in the Wilds and on cranes in Cloudpiercer. Play `-savecheck herdlife -testcultivator -shots -land` southernWilds, cloudpiercer, azureFoothills; then southernWilds with `-nostandsto`, which must FAIL.
+- **living-world**: `e5-near-sounds`: bamboo, reeds, mill wheel, furnace, sails, far battle and more, each from the thing itself; one hammer blow is heard once. Run `node scripts/far-sounds.mjs` before Unity opens. Play `-only nearsounds`, then with `-nonearsounds`, which must FAIL. Nobody has heard it.
+- **living-world**: `e5-calm-qi` (after `e4-qi-signs`): with Calm camera the signs of qi do not flicker. Play `-only qishapes -shots`, plain and with `-calm`; look whether the flakes are seen on snow.
+- **living-world**: `e5-clip-hooks`: places ready for the owner's clips. Nothing to see yet; `-only bow` must be as before.
 - **The pirates' rock and village** (8410/-2838), if their words get a yes: take `isles-without-the-pirates` off and build the Isles.
 
 ### World-e3, the first pass on the main PC, second part (29 December)

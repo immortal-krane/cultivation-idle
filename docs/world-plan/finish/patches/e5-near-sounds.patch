@@ -1,0 +1,403 @@
+diff --git a/scripts/check-sounds.mjs b/scripts/check-sounds.mjs
+index 2c66820..21a5dee 100644
+--- a/scripts/check-sounds.mjs
++++ b/scripts/check-sounds.mjs
+@@ -97,6 +97,7 @@ function player(e) {
+     case 'folk': return doing('SoundFolk.cs', `"${p[1]}"`) && doing('SoundFolk.cs', `"${p[2]}"`) ? 'SoundFolk' : null;
+     case 'cast': return people.has(p[1]) && doing('SoundFolk.cs', `"${p[2]}"`) ? 'SoundFolk' : null;
+     case 'place': return lands.has(p[1]) ? 'SoundPlaces' : null;
++    case 'near': return p.length === 2 ? (inCode(e.name) ? where(`"${e.name}"`) : null) : lands.has(p[1]) && doing('SoundNear.cs', `"${p[2]}"`) ? 'SoundNear' : null;
+     case 'land': return new RegExp(`(?:C\\(|Made\\()"${p[1]}"`).test(every) ? 'LandSound' : null;
+     case 'room': return doing('SoundRooms.cs', `"${p[1]}"`) || inCode(e.name) ? 'SoundRooms' : null;
+     default: return inCode(e.name) ? where(`"${e.name}"`) : null;
+diff --git a/scripts/far-sounds.mjs b/scripts/far-sounds.mjs
+new file mode 100644
+index 0000000..198f718
+--- /dev/null
++++ b/scripts/far-sounds.mjs
+@@ -0,0 +1,25 @@
++// The far sounds of World-e5, and single blows out of two recordings that held several. Made out of recordings that are in the game
++// already, all CC0 (their makers: unity/out/handover/world-overhaul/SOUNDS.md): nothing is fetched and nothing generated.
++//   node scripts/far-sounds.mjs [Sounds folder]     writes the recordings and, where there is none yet, their .meta
++import fs from 'node:fs';
++import path from 'node:path';
++import { createHash } from 'node:crypto';
++const IN = process.argv[2] ?? 'unity/AscendantDaoSteam/Assets/Sounds/Resources/Sounds', OUT = IN;
++const R=22050;
++function read(n){const b=fs.readFileSync(path.join(IN,n+'.wav'));let p=12,f,d;while(p<b.length-8){const id=b.toString('ascii',p,p+4),l=b.readUInt32LE(p+4);if(id==='fmt ')f={ch:b.readUInt16LE(p+10),rate:b.readUInt32LE(p+12),bits:b.readUInt16LE(p+22)};if(id==='data')d=b.subarray(p+8,p+8+l);p+=8+l+(l&1)}if(f.bits!==16)throw n+' '+f.bits;const N=d.length/2/f.ch|0,x=new Float64Array(N);for(let i=0;i<N;i++)for(let c=0;c<f.ch;c++)x[i]+=d.readInt16LE((i*f.ch+c)*2)/32768/f.ch;return{x,rate:f.rate}}
++const speed=(s,k)=>{const step=s.rate/R*k,n=Math.floor((s.x.length-1)/step),y=new Float64Array(n);for(let i=0;i<n;i++){const t=i*step,j=t|0;y[i]=s.x[j]+(s.x[j+1]-s.x[j])*(t-j)}return y};
++function low(x,hz,times=2){for(let t=0;t<times;t++){const w=2*Math.PI*hz/R,a=Math.sin(w)/1.414,c=Math.cos(w),a0=1+a,b0=(1-c)/2/a0,b1=(1-c)/a0,a1=-2*c/a0,a2=(1-a)/a0;let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const y=b0*x[i]+b1*x1+b0*x2-a1*y1-a2*y2;x2=x1;x1=x[i];y2=y1;y1=y;x[i]=y}}return x}
++function high(x,hz){const k=Math.exp(-2*Math.PI*hz/R);let l=0;for(let i=0;i<x.length;i++){l=x[i]*(1-k)+l*k;x[i]-=l}return x}
++function room(x,secs,wet){const out=new Float64Array(x.length);for(const ms of[43.7,51.1,57.3,63.9,71.7,79.3]){const d=ms*R/1000|0,g=Math.pow(10,-3*ms/1000/secs),b=new Float64Array(d);let p=0,lp=0;for(let i=0;i<x.length;i++){const v=b[p];lp=lp*.35+v*.65;out[i]+=v/6;b[p]=x[i]+lp*g;p=(p+1)%d}}for(const ms of[5.3,1.9]){const d=ms*R/1000|0,b=new Float64Array(d);let p=0;for(let i=0;i<out.length;i++){const v=b[p],y=v-.7*out[i];b[p]=out[i]+.7*y;out[i]=y;p=(p+1)%d}}for(let i=0;i<x.length;i++)out[i]=x[i]*(1-wet)+out[i]*wet;return out}
++const add=(to,y,at,g)=>{const s=at*R|0;for(let i=0;i<y.length&&s+i<to.length;i++)to[s+i]+=y[i]*g};
++const fade=(x,a,b)=>{const A=a*R,B=b*R;for(let i=0;i<x.length;i++)x[i]*=Math.min(1,i/A)*Math.min(1,(x.length-1-i)/B);return x};
++function write(n,x,peak=.7){let m=0;for(const v of x)m=Math.max(m,Math.abs(v));const b=Buffer.alloc(44+x.length*2);b.write('RIFF',0);b.writeUInt32LE(36+x.length*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(R,24);b.writeUInt32LE(R*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(x.length*2,40);let e=0;for(let i=0;i<x.length;i++){const v=x[i]/m*peak;e+=v*v;b.writeInt16LE(Math.round(v*32767),44+i*2)}fs.writeFileSync(path.join(OUT,n+'.wav'),b);const meta=path.join(OUT,n+'.wav.meta');if(!fs.existsSync(meta))fs.writeFileSync(meta,fs.readFileSync(path.join(IN,'ru-01.wav.meta'),'utf8').replace(/guid: \w+/,'guid: '+createHash('md5').update('ascendant far sound '+n).digest('hex')));console.log(n,(x.length/R).toFixed(1)+' s, peak -3.1 dB, mean '+(10*Math.log10(e/x.length)).toFixed(1)+' dB')}
++let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
++const clash=fs.readdirSync(IN).filter(f=>/^sc-\d+\.wav$/.test(f)).map(f=>speed(read(f.slice(0,-4)),.8));const crowd=speed(read('loop-crowd'),.62);
++for(let k=0;k<3;k++){const L=11+k,x=new Float64Array(L*R|0);add(x,crowd.slice((2+k*6)*R,(2+k*6+L)*R),0,.5);for(let n=0,t=1;t<L-3;n++){add(x,clash[rnd()*clash.length|0],t,.25+.5*rnd());t+=.18+rnd()*rnd()*2.2}write('far-battle-'+k,fade(high(low(room(x,2.4,.75),650),90),2,3))}
++const boom=read('cm-explosion_crunch_004'),fall=read('cavein-0');
++for(let k=0;k<2;k++){const x=new Float64Array(8*R);add(x,speed(boom,.34-.06*k),.1,1);add(x,speed(fall,.4+.06*k),.9+.5*k,.8);write('far-eruption-'+k,fade(high(low(room(x,3,.6),380),35),.08,3.5))}
++for(const[k,g]of[[0,'s1-gong_01'],[1,'s1-gong_02']]){const x=new Float64Array(5.5*R);add(x,speed(read(g),.42),.05,1);write('temple-far-'+k,fade(high(low(room(x,4.5,.65),1500),70),.02,3))}
++// One blow each: forger holds three (at 0.03, 0.35 and 0.62 s), axe-0 four chops in a second; the game plays one for each stroke seen.
++const part=(n,a,b,out)=>{const s=read(n);write(out,fade(speed({x:s.x.slice(a*s.rate|0,b*s.rate|0),rate:s.rate},1),.002,out.startsWith('axe')?.04:.12),.89)};
++part('forger',.02,.335,'anvil-1');part('forger',.6,2.1,'anvil-2');part('axe-0',.01,.17,'axe-1');part('axe-0',.5,.68,'axe-2');
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Divers.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Divers.cs
+index 7eb2af8..3f56408 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Divers.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Divers.cs
+@@ -88,7 +88,7 @@ namespace AscendantDao.Game
+             else if (s < 16f) { part = 1; float k = (s - 12f) / 4f; tip = 160f * Mathf.SmoothStep(0f, 1f, k / 0.4f); y = Mathf.Lerp(up, low, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 1f, k))); }
+             else if (s < 28f) { part = 2; float k = (s - 16f) / 12f; tip = Mathf.Lerp(160f, 95f, Mathf.SmoothStep(0f, 1f, k * 5f)); y = low + 0.06f * Mathf.Sin(Time.time * 2f); along = Mathf.SmoothStep(0f, 1f, k); if (k > 0.9f) tip = Mathf.Lerp(95f, 20f, (k - 0.9f) * 10f); }
+             else { part = 3; float k = Mathf.Clamp01((s - 28f) / 3.5f); along = 1f; tip = 20f * (1f - k); y = Mathf.Lerp(low, up, Mathf.SmoothStep(0f, 1f, k)); }
+-            if (part != o.part) { if (part == 1 && o.part == 0) { Dives++; Ring(from, 1.6f); } if (part == 0 && o.part == 3) Ring(from, 0.9f); o.part = part; } if (part == 3 && s > 30.6f && s - Time.deltaTime <= 30.6f) Ring(to, 1.9f);
++            if (part != o.part) { if (part == 1 && o.part == 0) { Dives++; Ring(from, 1.6f); if (!SoundNear.None) SoundBook.At("near.dive", new Vector3(from.x, level, from.z), SoundBook.Rank.Place); } if (part == 0 && o.part == 3) Ring(from, 0.9f); o.part = part; } if (part == 3 && s > 30.6f && s - Time.deltaTime <= 30.6f) Ring(to, 1.9f);
+             var turn = Quaternion.Euler(tip, face, 0f); var chest = Vector3.Lerp(from, to, along); chest.y = y; o.body.t.SetPositionAndRotation(chest - turn * new Vector3(0f, Chest, 0f), turn); o.body.Do(part == 0 ? "Wait" : "Walk", 0.5f, part == 0 ? 1f : 0.7f);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs
+index 62e3889..14580db 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs
+@@ -37,7 +37,7 @@ namespace AscendantDao.Game
+             { "mirageSands", A(0.1f, 0.12f, 0.2f, 0.0f, 0.08f, 3200f, false, C("clank", Where.Any, 7, 21, 60, 160, 0.14f, 0.7f, 0.9f)) },
+             { "leviathanCoast", A(0.35f, 0.3f, 0.35f, 0.0f, 0.12f, 6500f, true, C("creak", Where.Town, 0, 24, 12, 40, 0.24f, 0.75f, 1.05f, SoundWorks.By.Water)) },
+             { "soulValley", A(0.15f, 0.35f, 0.3f, 0.0f, 0.12f, 1800f, false, C("hush", Where.Any, 19, 6, 30, 90, 0.2f, 0.7f, 1.05f)) },
+-            { "venomJungle", A(0.7f, 0.7f, 1.3f, 0.3f, 0.02f, 2000f, false, C("drip", Where.Wild, 0, 24, 6, 22, 0.16f, 0.9f, 1.3f), C("frog", Where.Wild, 18, 6, 10, 35, 0.2f, 1.2f, 1.6f, SoundWorks.By.Water)) },
++            { "venomJungle", A(0.7f, 0.7f, 1.0f, 0.15f, 0.02f, 2000f, false, C("drip", Where.Wild, 0, 24, 6, 22, 0.16f, 0.9f, 1.3f), C("frog", Where.Wild, 18, 6, 10, 35, 0.2f, 1.2f, 1.6f, SoundWorks.By.Water)) },
+             { "thousandIsles", A(0.6f, 0.5f, 0.6f, 0.06f, 0.07f, 7500f, true, C("bell", Where.Town, 5, 21, 40, 120, 0.16f, 1.5f, 1.7f), C("creak", Where.Town, 0, 24, 18, 50, 0.2f, 0.9f, 1.2f, SoundWorks.By.Water)) },
+             { "ghostlightFens", A(0.2f, 0.3f, 0.7f, 0.05f, 0.05f, 1700f, false, C("drip", Where.Any, 0, 24, 10, 35, 0.14f, 0.8f, 1.1f), C("bell", Where.Any, 19, 5, 80, 200, 0.12f, 0.7f, 0.8f)) },
+             { "fallenBattlefield", A(0.2f, 0.25f, 0.4f, 0.0f, 0.15f, 3000f, false, C("clank", Where.Wild, 0, 24, 30, 90, 0.16f, 0.55f, 0.75f), C("creak", Where.Any, 0, 24, 25, 70, 0.2f, 0.65f, 0.9f)) },
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NearSounds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NearSounds.cs
+new file mode 100644
+index 0000000..5025845
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NearSounds.cs
+@@ -0,0 +1,38 @@
++// What is heard from the thing itself (SoundNear.cs; -only nearsounds): the wheel at Willowmere loud beside it and silent sixty metres off, and the
++// rustle, sail, cloth, call and gong of six lands, each from such a thing and none where there is none. It says that they are played, not how they sound: that is for
++// ears. With -nonearsounds it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void NearSoundsPart() { More["nearsounds"] = t => t.NearSoundsRun(); }
++
++        static readonly string[,] NearBy = { { "willowmere", "wheel" }, { "azureFoothills", "bamboo" }, { "blackwindMarsh", "reeds" }, { "ghostlightFens", "cloth" }, { "cloudpiercer", "hall" }, { "thousandIsles", "sail" }, { "kunlun", "drill" }, { "emberWastes", "furnace" } };
++
++        IEnumerator NearSoundsRun()
++        {
++            var s = SoundNear.Here; if (s == null) { Say(false, "nearsounds: there are none"); yield break; } float wasHour = k.clock.hour;
++            for (int n = 0; n < NearBy.GetLength(0); n++)
++            {
++                string land = NearBy[n, 0], what = NearBy[n, 1]; k.clock.hour = what == "cloth" ? 20f : 10f; bool plant = what == "bamboo" || what == "reeds", loops = what == "wheel" || what == "furnace"; string kind = what == "bamboo" ? "trees/bamboo" : "nature/reedClump"; bool stood = false, heard = false; float loud = 0f; int tried = 0;
++                foreach (var p in k.places)
++                {
++                    if (p.region != land || heard || tried >= 14) continue; tried++; yield return Put(p.at, p.facing); Weather.Here.Hold("clear"); yield return Until(() => TileStreamer.HereId == land, 30f); yield return new WaitForSeconds(2.5f);
++                    var you = w.transform.position; Vector3 thing = you; if (plant) { if (!Wilds.Near(kind, you, 60f, out thing)) continue; } else if (what != "drill") { var t = s.Nearest(what, you, what == "hall" ? 190f : 90f); if (t == null) continue; thing = t.position; }
++                    if (what != "drill" && what != "hall") { var off = Low(you - thing); if (off.sqrMagnitude < 1f) off = Vector3.forward; var by = thing + off.normalized * (loops ? 9f : 7f); by.y = you.y; yield return Put(by, Beings.Yaw(thing - by)); yield return new WaitForSeconds(1f); }
++                    stood = true; int was; s.Heard.TryGetValue(what, out was);
++                    if (loops) { yield return Until(() => { loud = Mathf.Max(loud, s.Loop); return loud > 0.12f; }, 12f); heard = loud > 0.12f; }
++                    else for (int i = 0; i < 8 && !heard; i++) { s.Soon(); yield return new WaitForSeconds(1.5f); int now; s.Heard.TryGetValue(what, out now); heard = now > was; }
++                }
++                if (!stood && what != "drill") { said.Add("LOOK nearsounds: no " + what + " found in " + land + " from " + tried + " places: nothing was tried"); continue; }
++                if (!heard && what == "drill") { said.Add("LOOK nearsounds: nobody of whom we have a voice was at drill in " + land); continue; }
++                Say(heard, "nearsounds: " + what + " in " + land + (loops ? ", as loud as " + loud.ToString("0.00") : ", from " + (s.Last - w.transform.position).magnitude.ToString("0") + " m"));
++                if (what != "wheel" || !heard) continue; yield return Put(w.transform.position + Low(w.transform.position - s.Last).normalized * 60f, 0f); yield return new WaitForSeconds(4f); Say(s.Loop < 0.01f, "nearsounds: the wheel is not heard sixty metres off: " + s.Loop.ToString("0.00"));
++            }
++            k.clock.hour = wasHour;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NearSounds.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NearSounds.cs.meta
+new file mode 100644
+index 0000000..5d4497a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NearSounds.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: c692202dd5358588ed18a41926436b24
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundNear.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundNear.cs
+new file mode 100644
+index 0000000..f1f0a45
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundNear.cs
+@@ -0,0 +1,138 @@
++// What is heard from the thing itself (the owner's answers of 29 December): bamboo and reeds as the wind goes through them, a mill's wheel
++// at its paddles, the roar of a furnace, a sail, the cloth of a hall in the fens, a sword school at its drill, a temple on the heights.
++// Never where there is no such thing near. The lines are near.<land>.<thing> in the list: hours, seconds between two, and "wind" for what
++// only the wind moves. All of it is still in a fight, under a roof, below the ground and where a place asks for silence, so that a warning is
++// heard alone. It only listens: nothing in the world moves differently for it. `-nonearsounds` leaves it out.
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class SoundNear : MonoBehaviour
++    {
++        public static readonly bool None = Route.Flag("-nonearsounds");
++
++        /// <summary>The kit's names for the things that are looked for as a tile comes in (SoundWorks.cs), and what each is here.</summary>
++        static readonly Dictionary<string, string> Things = new Dictionary<string, string>
++        {
++            { "millWheel", "wheel" }, { "smelter", "furnace" }, { "artifactForge", "furnace" }, { "junk", "sail" }, { "junkRed", "sail" },
++            { "hmFensHall", "cloth" }, { "hmFensLongHouse", "cloth" }, { "cloudPagoda", "hall" }, { "summitHall", "hall" }, { "hmCloudHall", "hall" },
++        };
++        const float WheelHears = 24f, FurnaceHears = 26f; const int Paddles = 20; /* willow.py, _wheel */
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot() { if (Application.isBatchMode || None || Here != null || SoundBook.Under("near.").Count == 0) return; var go = new GameObject("Sounds near by"); DontDestroyOnLoad(go); Here = go.AddComponent<SoundNear>(); }
++        public static SoundNear Here { get; private set; }
++        void OnDestroy() { if (Here == this) Here = null; }
++
++        sealed class Thing { public Transform of; public string what; }
++        sealed class Call { public string name, what; public float from, until, least, most, due; public bool wind; }
++        static readonly List<Thing> things = new List<Thing>(); readonly List<Call> calls = new List<Call>(); Rig rig; string land = ""; float look, cut = 22000f;
++        SoundLoop loop; string looped = ""; Thing at; float much, turned = -1f;
++
++        /// <summary>For the checks: how often each thing was heard, where last, and how loud the loop is.</summary>
++        public readonly Dictionary<string, int> Heard = new Dictionary<string, int>(); public Vector3 Last { get; private set; } public float Loop { get { return loop != null ? loop.Loud : 0f; } }
++        /// <summary>For the checks: every wait is over now.</summary>
++        public void Soon() { foreach (var c in calls) c.due = 0f; SoundWorks.Next = 0f; }
++        /// <summary>For the checks: the nearest thing of a sort that is awake; null: none.</summary>
++        public Transform Nearest(string what, Vector3 you, float within) { var t = Of(what, you, within); return t != null ? t.of : null; }
++
++        /// <summary>A thing has come in with its tile.</summary>
++        internal static void Seen(string name, Transform t) { string what; if (None || !Things.TryGetValue(name, out what)) return; if (things.Count % 16 == 0) things.RemoveAll(q => q.of == null); things.Add(new Thing { of = t, what = what }); }
++
++        static Thing Of(string what, Vector3 you, float within)
++        {
++            Thing best = null; float most = within * within; foreach (var t in things) { if (t.what != what || t.of == null || !t.of.gameObject.activeInHierarchy) continue; float d = (t.of.position - you).sqrMagnitude; if (d < most) { most = d; best = t; } } return best;
++        }
++
++        void Update()
++        {
++            if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.3f; Look(); }
++            if (loop == null) return; float want = much;
++            if (looped == "wheel" && at != null && at.of != null && much > 0f)
++            {
++                float turn = Mathf.Repeat(at.of.localEulerAngles.z, 360f), into = Mathf.Repeat(turn, 360f / Paddles) * Paddles / 360f; want *= 0.45f + 0.55f * (1f - into) * (1f - into); // a paddle goes in, and the water runs off it until the next
++                if (turned >= 0f && turn < turned - 180f) Say("near.willowmere.wheel", "wheel", at.of.position, 1f); turned = turn; // one creak in a turn, always at the same spoke
++            }
++            loop.want = want; loop.cut = cut; loop.Run(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); if (loop.Silent && much <= 0f) { loop.Drop(); loop = null; looped = ""; at = null; }
++        }
++
++        void Look()
++        {
++            if (rig == null || rig.walker == null) { rig = FindAnyObjectByType<Rig>(); much = 0f; return; }
++            string now = TileStreamer.HereId ?? ""; if (now != land) { land = now; Learn(); }
++            var w = rig.walker; var you = w.transform.position; var sky = Weather.Here; bool below = Underground.Now != null, roofed = !below && sky != null && sky.Sheltered(you), fight = Hunts.Here != null && Hunts.Here.Threatened;
++            float hour = DayClock.Now != null ? DayClock.Now.hour : 10f, hush = 1f - School.Still, wind = sky != null ? Mathf.Clamp01(sky.Wind) : 0f, rain = sky != null && sky.Now.falls == Weather.Falls.Rain ? sky.Falling : 0f; cut = (roofed ? 700f : land == "emberWastes" ? 1100f : 6000f);
++            Goes(you, below ? 0f : hush * (roofed ? 0.35f : 1f) * (fight ? 0.3f : 1f));
++            if (below || roofed || fight || hush < 0.7f || Time.time < SoundWorks.Next) return;
++            foreach (var c in calls)
++            {
++                if (Time.time < c.due) continue; if (!SoundRules.Within(hour, c.from, c.until) || c.wind && UnityEngine.Random.value < rain * 0.7f) { c.due = Time.time + 4f; continue; }
++                Vector3 from; if (!Where(c.what, you, SoundBook.Line(c.name).reach, out from)) { c.due = Time.time + 3f; continue; }
++                float gust = c.wind ? Mathf.Lerp(0.55f, 1f, wind * 2f) : 1f; if (!Say(c.name, c.what, from, gust)) { c.due = Time.time + 2f; continue; }
++                c.due = Time.time + UnityEngine.Random.Range(c.least, c.most) * (c.wind ? Mathf.Lerp(1.4f, 0.7f, wind * 2f) : 1f); SoundWorks.Next = Time.time + 2f; return;
++            }
++        }
++
++        /// <summary>What goes on: the wheel in the water at Willowmere, a furnace in the Ember Wastes. One at a time, the nearest; another begins when this one is faded.</summary>
++        void Goes(Vector3 you, float open)
++        {
++            string what = land == "willowmere" ? "wheel" : land == "emberWastes" ? "furnace" : ""; float hears = what == "wheel" ? WheelHears : FurnaceHears; Thing near = what.Length > 0 && open > 0f ? Of(what, you, hears) : null;
++            if (near != null && what == "wheel") { var p = near.of.position; bool hot; float level = Waters.Over(p, out hot); if (hot || level < p.y - 3.4f) near = null; } // a wheel over a dry race says nothing here: it has its own voice (Wonders.cs)
++            if (near == null || loop != null && near != at) { much = 0f; return; }
++            if (loop == null)
++            {
++                var clip = Soundscape.Here != null ? Soundscape.Here.Clip(what == "wheel" ? "amb-river" : "amb-fire") : null; if (clip == null) return;
++                loop = new SoundLoop(clip, what == "wheel" ? "Mill wheel" : "Furnace", transform, 1f, what == "wheel" ? 1f : 0.55f) { pace = what == "wheel" ? 3f : 0.4f, cut = cut }; loop.Reach(what == "wheel" ? 3f : 5f, hears, 50f); looped = what; at = near; turned = -1f; loop.At = near.of.position + Vector3.up * (what == "wheel" ? -1.5f : 1.5f);
++            }
++            much = open * (what == "wheel" ? 0.4f : 0.5f);
++        }
++
++        /// <summary>Where such a thing is, near enough to be heard; false when there is none.</summary>
++        bool Where(string what, Vector3 you, float reach, out Vector3 from)
++        {
++            from = you; if (what == "bamboo") return Wilds.Near("trees/bamboo", you, reach * 0.8f, out from); if (what == "reeds") return Wilds.Near("nature/reedClump", you, reach * 0.8f, out from);
++            if (what == "drill") return Drill(you, reach * 0.9f, out from); if (what == "wheel") return false; // with its turning (Update)
++            var t = Of(what, you, reach * 0.9f); if (t == null) return false; from = t.of.position + Vector3.up * (what == "sail" ? 6f : what == "hall" ? 8f : 2.5f); return true;
++        }
++
++        /// <summary>One of the women at sword drill or in a practice bout: the calls we have are theirs. A robber's cry is a man's, so nobody takes the one for the other.</summary>
++        static bool Drill(Vector3 you, float within, out Vector3 from)
++        {
++            from = you; int many = 0; float most = within * within; var c = Land.Now != null ? Land.Now.crowd : null;
++            if (c != null && c.isActiveAndEnabled && c.people != null) for (int i = 0; i < c.people.Length; i++)
++            {
++                var act = c.people[i].act; if (act != Crowd.Act.Drill && act != Crowd.Act.Spar || !Woman(c.looks[c.people[i].look].name)) continue; var t = c.Shown(i); if (t == null || c.Doing(i) != "Work" || (t.position - you).sqrMagnitude > most) continue;
++                if (UnityEngine.Random.Range(0, ++many) == 0) from = t.position + Vector3.up * 1.5f;
++            }
++            var s = School.Here; if (s != null) foreach (var p in s.All) foreach (var one in p.people)
++            {
++                var b = one.body; if (b == null || b.go == null || one.now == null || one.now.does != "drills" || !Woman(one.look) || (b.go.transform.position - you).sqrMagnitude > most) continue;
++                if (UnityEngine.Random.Range(0, ++many) == 0) from = b.go.transform.position + Vector3.up * 1.5f;
++            }
++            return many > 0;
++        }
++        static bool Woman(string look) { return look != null && (look.EndsWith("Female", StringComparison.Ordinal) || look.IndexOf("oman", StringComparison.Ordinal) >= 0); }
++
++        bool Say(string name, string what, Vector3 from, float loud)
++        {
++            if (!SoundBook.At(name, from, SoundBook.Rank.Place, loud)) return false; int n; Heard.TryGetValue(what, out n); Heard[what] = n + 1; Last = from; return true;
++        }
++
++        void Learn()
++        {
++            calls.Clear(); if (land.Length == 0) return;
++            foreach (var e in SoundBook.Under("near." + land + "."))
++            {
++                var p = e.extra.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); var c = new Call { name = e.name, what = e.name.Substring(e.name.LastIndexOf('.') + 1), until = 24f, least = 30f, most = 90f };
++                if (p.Length > 0) Two(p[0], ref c.from, ref c.until); if (p.Length > 1) Two(p[1], ref c.least, ref c.most); c.wind = p.Length > 2 && p[2] == "wind"; c.due = Time.time + UnityEngine.Random.Range(0.2f, 0.8f) * c.most; SoundBook.Ready(e.name); if (c.what != "wheel") calls.Add(c);
++            }
++            if (land == "thousandIsles") SoundBook.Ready("near.dive");
++        }
++
++        static void Two(string s, ref float a, ref float b) { var p = s.Split('-'); float x, y; if (p.Length == 2 && float.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out x) && float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y)) { a = x; b = y; } }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundNear.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundNear.cs.meta
+new file mode 100644
+index 0000000..32504fa
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundNear.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 87631312082c255345bf31dad65ce026
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundWorks.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundWorks.cs
+index 7834de2..d532064 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundWorks.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundWorks.cs
+@@ -43,7 +43,7 @@ namespace AscendantDao.Game
+             for (int n = 0; n < Names && upTo < found.Count; n++, upTo++)
+             {
+                 var g = found[upTo]; if (g == null) continue; float size; string name = g.name;
+-                if (Forges.TryGetValue(name, out size)) forges.Add(new Work { of = g.transform, size = size }); else if (Fires.TryGetValue(name, out size)) fires.Add(new Work { of = g.transform, size = size });
++                if (Forges.TryGetValue(name, out size)) forges.Add(new Work { of = g.transform, size = size }); else if (Fires.TryGetValue(name, out size)) fires.Add(new Work { of = g.transform, size = size }); SoundNear.Seen(name, g.transform);
+             }
+             if (upTo >= found.Count) { found.Clear(); forges.RemoveAll(w => w.of == null); fires.RemoveAll(w => w.of == null); }
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+index e7be54e..d8be993 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+@@ -202,6 +202,26 @@ namespace AscendantDao.Game
+         }
+         bool[] leafy;
+ 
++        /// <summary>One plant of this kind within reach of a place, by chance; false where none grows (SoundNear.cs). Asked some times a minute, never every frame.</summary>
++        public static bool Near(string kind, Vector3 p, float within, out Vector3 at)
++        {
++            at = p; int many = 0; foreach (var l in Land.All) if (l != null && l.wilds != null) l.wilds.Some(kind, p, within, ref many, ref at); return many > 0;
++        }
++
++        void Some(string kind, Vector3 p, float within, ref int many, ref Vector3 at)
++        {
++            if (!items.IsCreated || !starts.IsCreated || apart == null) return; int k = Array.FindIndex(kinds, q => q.name == kind); if (k < 0) return;
++            for (int b = Mathf.FloorToInt((p.z - within - z0) / cell); b <= Mathf.FloorToInt((p.z + within - z0) / cell); b++)
++            {
++                int s, last; if (!Row(b, p.x, within, out s, out last)) continue;
++                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
++                {
++                    var it = items[i]; if (it.kind != k) continue; float dx = it.at.x - p.x, dz = it.at.z - p.z; if (dx * dx + dz * dz > within * within) continue;
++                    if (UnityEngine.Random.Range(0, ++many) == 0) at = it.at + Vector3.up * it.height * 0.5f;
++                }
++            }
++        }
++
+         /// <summary>Whether a trunk or a stone of the wilds stands within `room` of a straight way over the ground. Asked of the lists themselves: to a ray they are there only within some metres of the cultivator (Trunks). What is lower than `low` does not count: a knee-high stone hides nobody.</summary>
+         public static bool Grown(Vector3 a, Vector3 b, float room, float low = 0f)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Sounds/Resources/Sounds/book.txt b/unity/AscendantDaoSteam/Assets/Sounds/Resources/Sounds/book.txt
+index c4c60c0..6e1af0a 100644
+--- a/unity/AscendantDaoSteam/Assets/Sounds/Resources/Sounds/book.txt
++++ b/unity/AscendantDaoSteam/Assets/Sounds/Resources/Sounds/book.txt
+@@ -9,11 +9,11 @@
+ # ACTIONS: work done by hand. "hand.<the work>.<the sound>" is used first, then "hand.<the sound>".
+ hand.Rock | pick-0 pick-1 pick-2 pick-3 pick-4 pick-5 pick-6 pick-7 | 0.9 | 1 | 0
+ hand.Crack | rock rp-stones_01 rp-stones_04 cm-explosion_crunch_002 | 0.9 | 1 | 0
+-hand.Wood | axe-0 mw-wood_hit_07 mw-wood_hit_09 mw-wood_hammer_01 | 0.9 | 1 | 0
++hand.Wood | axe-1 axe-2 mw-wood_hit_07 mw-wood_hit_09 mw-wood_hammer_01 | 0.9 | 1 | 0
+ hand.Split | mw-wood_breaking_01 mw-wood_breaking_02 fell-0 mw-wood_falling_01 | 0.9 | 1 | 0
+ hand.Snip | rp-blade_01 rp-blade_02 rp-blade_03 mw-tools_07 | 0.8 | 1 | 0
+ hand.Rustle | ru-01 ru-05 ru-08 ru-10 ru-12 ru-16 ru-18 ru-20 | 0.8 | 1 | 0
+-hand.Ring | forger smith cm-Impact_01 sc-4 | 0.8 | 1 | 0
++hand.Ring | anvil-1 anvil-2 smith cm-Impact_01 sc-4 | 0.8 | 1 | 0
+ hand.Hiss | s2-air_01 s2-air_02 | 0.6 | 1 | 0
+ hand.Plop | s1-plop_01 s1-plop_02 wt-splash_09 wt-splash_10 | 0.8 | 1 | 0
+ hand.Splash | wt-splash_08 wt-splash_11 fsplash ws-04 | 0.9 | 1 | 0
+@@ -49,7 +49,7 @@ act.touchdown | sp-Wind_Spell_Impact_2 | 0.25 | 1 | 0
+ act.wade | s2-footstep_wet_01 s2-footstep_wet_02 s2-footstep_wet_03 ws-02 wt-splash_14 wt-splash_15 | 0.45 | 1 | 0
+ act.breakthrough | s1-gong_01 sp-Healing_Spell_Impact_3 | 0.6 | 0.8 | 0
+ act.breakthrough.hold | thunder-0 | 0.3 | 0.8 | 0
+-act.breakthrough.fail | s1-gong_02 cavein-0 | 0.35 | 0.7 | 0
++act.breakthrough.fail | s1-gong_02 | 0.35 | 0.7 | 0
+ act.page | bk-1 bk-2 bk-5 bk-7 bk-9 rp-book_04 | 0.35 | 1 | 0
+ act.map.open | mapopen | 0.4 | 1 | 0
+ act.map.shut | mapshut | 0.35 | 1 | 0
+@@ -696,7 +696,7 @@ cast.xueWuhen.greet | c2-misc_15 c1-ooh | 0.3 | 0.97 | 24
+ cast.xueWuhen.laugh | lau-10 | 0.24 | 0.97 | 27
+ 
+ # WORK. work.forge: a hammer, from the anvil itself, only while somebody stands at work there.
+-work.forge | forger smith mw-hammer_04 | 0.5 | 1 | 55
++work.forge | anvil-1 anvil-2 smith mw-hammer_04 | 0.5 | 1 | 55
+ 
+ # NATURE AND PLACES. land.<voice> takes the place of a sound that was made by code. place.<land>.<n> is heard there: hours, seconds between, where.
+ town.murmur | loop-crowd | 0.16 | 1 | 0 | loop
+@@ -717,26 +717,29 @@ place.willowmere.3 | nps-hens | 0.18 | 1 | 60 | town 6-18 50-130 people
+ place.willowmere.4 | loop-river-night | 0.14 | 1 | 0 | loop 19-5 water
+ place.blackwindMarsh.1 | nps-frogs | 0.2 | 1 | 0 | loop 18-5
+ place.blackwindMarsh.2 | crows-0 crow | 0.2 | 1 | 60 | wild 6-20 40-120
++place.blackwindMarsh.3 | wt-splash_08 wt-splash_11 | 0.12 | 0.8 | 60 | wild 0-24 90-240 water
+ place.redDust.1 | nps-wagon | 0.22 | 1 | 60 | town 7-19 90-220 people
+ place.redDust.2 | camel2-1 camel2-0 | 0.2 | 1 | 60 | town 6-20 60-160 people
+ place.redDust.3 | horse-0 | 0.22 | 1 | 60 | town 7-19 70-180 people
+ place.emberWastes.1 | nps-steam | 0.1 | 1 | 0 | loop 0-24
+ place.emberWastes.2 | nps-mud | 0.08 | 1 | 0 | loop 0-24
+-place.emberWastes.3 | thunder-0 | 0.12 | 0.7 | 60 | wild 0-24 120-300
++place.emberWastes.3 | far-eruption-0 far-eruption-1 | 0.3 | 1 | 60 | wild 0-24 300-700
+ place.frostpeak.1 | nps-wolves | 0.28 | 1 | 60 | wild 19-5 120-300
+ place.kunlun.1 | nps-eagle | 0.25 | 1 | 60 | wild 6-19 70-190
+ place.kunlun.2 | nps-clash | 0.2 | 1 | 60 | wild 7-18 120-300
+ place.kunlun.3 | sheep ba-Baa | 0.15 | 1 | 60 | town 6-19 60-150 people
+ place.mirageSands.1 | camel2-0 camel2-1 | 0.2 | 0.92 | 60 | town 6-20 60-160 people
+ place.leviathanCoast.1 | nps-gulls | 0.25 | 1 | 60 | any 5-19 25-80 sea
+-place.leviathanCoast.2 | nps-whale | 0.22 | 1 | 60 | wild 0-24 150-400 sea
++place.leviathanCoast.2 | nps-whale | 0.16 | 0.9 | 60 | wild 0-24 200-480 sea
+ place.soulValley.1 | nps-loon | 0.22 | 1 | 60 | wild 19-5 70-190 water
+ place.soulValley.2 | loop-dread | 0.07 | 1 | 0 | loop 20-4
+-place.venomJungle.1 | loop-jungle-night | 0.22 | 1 | 0 | loop 17-6
++place.soulValley.3 | hum-3 hum-4 | 0.07 | 0.85 | 60 | wild 20-5 240-600
++place.venomJungle.1 | loop-jungle-night | 0.12 | 1 | 0 | loop 17-6
+ place.venomJungle.2 | nps-growl | 0.22 | 1 | 60 | wild 18-6 120-300
+ place.venomJungle.3 | bc-bird2 bird-2 | 0.2 | 1 | 60 | wild 6-18 30-90
+ place.fallenBattlefield.1 | nps-raven | 0.25 | 1 | 60 | wild 6-20 40-120
+ place.fallenBattlefield.2 | crows-1 crows-2 | 0.18 | 1 | 60 | wild 6-20 60-160
++place.fallenBattlefield.3 | far-battle-0 far-battle-1 far-battle-2 | 0.16 | 1 | 60 | wild 0-24 240-600
+ place.thousandIsles.1 | nps-gulls | 0.22 | 1.08 | 60 | any 5-19 30-90 sea
+ place.ghostlightFens.1 | nps-ghost | 0.22 | 1 | 60 | wild 19-5 60-160
+ place.ghostlightFens.2 | loop-dread | 0.06 | 0.8 | 0 | loop 19-5
+@@ -745,6 +748,16 @@ place.cloudpiercer.2 | nps-highwind | 0.12 | 1 | 0 | loop 0-24
+ place.southernWilds.1 | loop-forest | 0.2 | 1 | 0 | loop 5-19
+ place.southernWilds.2 | nps-bellow | 0.22 | 1 | 60 | wild 6-20 120-300
+ place.southernWilds.3 | loop-jungle-night | 0.15 | 0.94 | 0 | loop 18-5
++
++# HEARD FROM THE THING ITSELF (SoundNear.cs). near.<land>.<thing>: hours, seconds between, and "wind" for what only the wind moves.
++near.azureFoothills.bamboo | ru-01 ru-08 ru-05 ru-20 | 0.14 | 0.85 | 26 | 0-24 14-45 wind
++near.blackwindMarsh.reeds | ru-08 ru-03 ru-07 ru-13 | 0.13 | 0.75 | 26 | 0-24 14-50 wind
++near.willowmere.wheel | mw-wood_squeak_01 mw-wood_squeak_02 | 0.16 | 0.7 | 24 | 0-24 0-0
++near.thousandIsles.sail | flap ri-cloth-heavy | 0.2 | 0.8 | 38 | 0-24 12-40 wind
++near.ghostlightFens.cloth | ri-cloth-heavy ri-cloth | 0.14 | 0.7 | 24 | 17-7 18-60 wind
++near.kunlun.drill | fv-1__attack1 fv-1__attack2 fv-2__attack3 | 0.16 | 1 | 40 | 5-21 25-70
++near.cloudpiercer.hall | temple-far-0 temple-far-1 | 0.3 | 1 | 220 | 5-22 170-400
++near.dive | wt-splash_08 wt-splash_11 | 0.3 | 0.85 | 45
+ cave.sea | loop-seacave | 0.25 | 1 | 0 | loop
+ cave.drip | loop-drip | 0.2 | 1 | 0 | loop
+ 

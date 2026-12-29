@@ -1,0 +1,78 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Beings.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Beings.cs
+index a659234..a3fec62 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Beings.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Beings.cs
+@@ -37,6 +37,10 @@ namespace AscendantDao.Game
+         public static bool Room(Vector3 p, float wide = 0.28f) { return !Physics.CheckCapsule(p + Vector3.up * 0.65f, p + Vector3.up * 1.5f, wide, Solid, QueryTriggerInteraction.Ignore); }
+ 
+         /// <summary>One of the people from Resources/Cast, brought in when somebody is near and let go when nobody is.</summary>
++        static readonly bool noOwn = Route.Flag("-noownclips");
++        /// <summary>Whether a body has been given one of the clips that are still to come: Bow, PourTea, Eat, PlayZither, PlayFlute (docs/world-plan/finish/patches/e5-clip-hooks.md).</summary>
++        public static bool OwnClip(Figure f, string clip) { return !noOwn && f != null && f.Has(clip); }
++
+         public sealed class Body
+         {
+             readonly string who; ResourceRequest coming; string clip = ""; float rate = 1f; public Transform t; public Figure figure;
+@@ -51,6 +55,8 @@ namespace AscendantDao.Game
+                 var go = Object.Instantiate((GameObject)coming.asset, at, Quaternion.Euler(0f, yaw, 0f), under); coming = null; t = go.transform; figure = go.GetComponentInChildren<Figure>(); clip = ""; Out++; foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false; return true;
+             }
+             public void Go() { if (t != null) { Out--; Object.Destroy(t.gameObject); } t = null; figure = null; coming = null; }
++            /// <summary>A clip of the owner's where this body has it, else what was played until now (-noownclips: always that).</summary>
++            public void Own(string clip, string until, float blend = 0.35f, float speed = 1f) { Do(OwnClip(figure, clip) ? clip : until, blend, speed); }
+             public void Do(string name, float blend = 0.35f, float speed = 1f)
+             {
+                 if (figure == null || clip == name && Mathf.Abs(rate - speed) < 0.05f) return; bool first = clip == ""; clip = name; rate = speed; if (!figure.Has(name)) name = "Stand"; if (first) figure.BeginLoop(name, Random.value); figure.Loop(name, first ? 0f : blend, speed);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.More.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.More.cs
+index e535eda..593f69d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.More.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.More.cs
+@@ -217,12 +217,12 @@ namespace AscendantDao.Game
+                     else if (p.stage == 1) { if (Goes(p, scene.line[1], Pace, you)) { p.stage = 2; p.since = Time.time; } }
+                     else if (p.stage == 2)
+                     {
+-                        p.body.Do("Stand", 0.4f); Turn(p, Beings.Yaw(scene.look - p.body.t.position)); bool pours = stood > 1f && stood < 4f || stood > 5f && stood < 7.5f; p.tilt = Mathf.MoveTowards(p.tilt, pours ? 1f : 0f, Time.deltaTime * 1.6f); int cup = stood > 5f ? 2 : stood > 1f ? 1 : 0; if (pours && p.stroke != cup) { p.stroke = cup; Poured++; }
++                        bool pours = stood > 1f && stood < 4f || stood > 5f && stood < 7.5f; if (pours) p.body.Own("PourTea", "Stand", 0.4f); else p.body.Do("Stand", 0.4f); Turn(p, Beings.Yaw(scene.look - p.body.t.position)); p.tilt = Mathf.MoveTowards(p.tilt, pours ? 1f : 0f, Time.deltaTime * 1.6f); int cup = stood > 5f ? 2 : stood > 1f ? 1 : 0; if (pours && p.stroke != cup) { p.stroke = cup; Poured++; }
+                         if (stood > 8.6f) { p.stage = 3; p.stroke = 0; p.tilt = 0f; }
+                     }
+                     else if (Goes(p, scene.line[0], Pace, you)) { p.stage = 0; p.since = Time.time; }
+                     return true;
+-                case "flute": p.body.Do("Meditate", 0.4f); p.tilt = Mathf.MoveTowards(p.tilt, quiet ? 1f : 0f, Time.deltaTime * 0.7f); return true;
++                case "flute": if (quiet) p.body.Do("Meditate", 0.4f); else p.body.Own("PlayFlute", "Meditate", 0.4f); p.tilt = Mathf.MoveTowards(p.tilt, quiet ? 1f : 0f, Time.deltaTime * 0.7f); return true;
+                 case "well":
+                     if (near < 11f) { none_.Add(scene.key); foreach (var q in scene.parts) Send(q, you, q == scene.parts[0] ? -70f : 70f, false); return true; }
+                     p.body.Do(Mathf.FloorToInt(Time.time / 6f) % 2 == i ? "Talk" : "Wait", 0.5f, 0.85f); return true;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
+index 92f2954..4994ebc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
+@@ -590,13 +590,16 @@ namespace AscendantDao.Game
+             t.rotation = Quaternion.Euler(0, l.yaw, 0);
+         }
+ 
++        static bool Meal { get { var c = DayClock.Now; return c != null && (DayClock.Within(c.hour, 11.5f, 13.5f) || DayClock.Within(c.hour, 17.5f, 19.5f)); } }
++
+         /// <summary>Two people talk by turns: one speaks while the other listens, and a keeper now and then sees to the goods.</summary>
+         void Together(Live l, Act act, int with)
+         {
+             int low = Mathf.Min(l.id, with);
+             int turn = Mathf.FloorToInt(Time.time / (4.5f + 3f * Chance(low, 3)) + low * 0.37f);
+             bool speaks = turn % 2 == 0 == (l.id == low), sits = act == Act.SitTalk || act == Act.Sit;
+-            Do(l, sits ? (speaks ? "SitTalk" : "Sit") : speaks ? "Talk" : "Wait", 0.5f);
++            bool eats = sits && !speaks && act == Act.SitTalk && Meal && Beings.OwnClip(l.body.figure, "Eat"); // whoever listens at a table eats, once there is a clip of it
++            Do(l, eats ? "Eat" : sits ? (speaks ? "SitTalk" : "Sit") : speaks ? "Talk" : "Wait", 0.5f);
+             if (turn == l.turn) return;
+             if (l.turn >= 0 && act == Act.Keep && !speaks && Chance(low, turn) < 0.45f) l.body.figure.Once("Use", 0.25f);
+             l.turn = turn;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DawnBow.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DawnBow.cs
+index 6924222..0947455 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DawnBow.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DawnBow.cs
+@@ -45,7 +45,7 @@ namespace AscendantDao.Game
+             for (int i = 0; i < all.Length; i++)
+             {
+                 // Down together, all but a breath; up again when they are done.
+-                if (!all[i].Here) continue; float s = Mathf.Repeat(Time.time - i * 0.6f, Round); bool down = s < 7.5f; if (i == 0) Bows = down; all[i].Do(down ? "Crouch" : "Stand", 0.8f);
++                if (!all[i].Here) continue; float s = Mathf.Repeat(Time.time - i * 0.6f, Round); bool down = s < 7.5f; if (i == 0) Bows = down; if (down) all[i].Own("Bow", "Crouch", 0.8f); else all[i].Do("Stand", 0.8f);
+             }
+         }
+ 
