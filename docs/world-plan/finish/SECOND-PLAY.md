@@ -256,3 +256,9 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 
 - **living-world**: `e5-hunters-dare` (8ea77ad0): hunters creep up on tuskers in the Wilds and on cranes in Cloudpiercer. Play `-savecheck herdlife -testcultivator -shots -land` southernWilds, cloudpiercer, azureFoothills; then southernWilds with `-nostandsto`, which must FAIL.
 - **The pirates' rock and village** (8410/-2838), if their words get a yes: take `isles-without-the-pirates` off and build the Isles.
+
+### World-e3, the first pass on the main PC, second part (29 December)
+- round-redDust-1: 183 PASS, 1 FAIL; 76 of 128 tasks done by the save
+- round-leviathanCoast-1: 146 PASS, 1 FAIL; 56 of 77 tasks done by the save
+- round-kunlun-1: 119 PASS, 0 FAIL; 47 of 76 tasks done by the save
+- round-fallenBattlefield-1: 107 PASS, 0 FAIL; 40 of 87 tasks done by the save
