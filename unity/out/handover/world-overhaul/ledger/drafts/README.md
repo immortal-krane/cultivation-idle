@@ -54,7 +54,7 @@ True of every piece:
 
 ## Second half (numbers 40 to 84)
 
-The Fens and Cloudpiercer have a second file each (`ghostlightFens-2.md`, `cloudpiercer-2.md`); pieces that belong to several lands are in `across-lands.md`. 57 and 80 need no new words. 84 is only the way in which 19 and 67 are played.
+Pieces that belong to several lands are in `across-lands.md`. 57 and 80 need no new words. 84 is only the way in which 19 and 67 are played.
 
 | No. | Row | Land | Piece |
 | --- | --- | --- | --- |
