@@ -1,0 +1,28 @@
+diff --git a/scripts/spots-layout/blackwindMarsh.json b/scripts/spots-layout/blackwindMarsh.json
+index 9c308bd..e5b308e 100644
+--- a/scripts/spots-layout/blackwindMarsh.json
++++ b/scripts/spots-layout/blackwindMarsh.json
+@@ -34,7 +34,8 @@
+  },
+  "moonIsland": {
+   "why": "the second long hall stands on the same islet",
+-  "items": {"bloodLongHall#2": [-57, -16, 90]}
++  "items": {"bloodLongHall#2": [-57, -16, 90]},
++  "gather": [{"at": "hall", "n": 6, "around": 3, "looks": ["oldMan", "oldWoman", "scholar"], "hours": [9, 11], "does": "stands"}]
+  },
+  "moonPool": {
+   "why": "the pool house stands 4 m nearer, so that the court keeps within the 51 m of places.json",
+diff --git a/scripts/spots-layout/soulValley.json b/scripts/spots-layout/soulValley.json
+index f4be682..45216dc 100644
+--- a/scripts/spots-layout/soulValley.json
++++ b/scripts/spots-layout/soulValley.json
+@@ -186,5 +186,9 @@
+  "lampOld": {
+   "lore": {"people": {"lamp.oldwoman": {"by": "ruinHut#1", "look": "oldWoman", "hours": [6, 21]}}}
+  },
++ "homesteadThatStayed": {"why": "the two of the house have a day in the field, at the shed, at the table and with the goats",
++  "turns": {"qu": [{"hours": [5.5, 9], "at": "beans 1.2 0", "facing": 270, "does": "works"}, {"hours": [9, 12], "at": "shedDoor 1 0", "facing": 270, "does": "works"}, {"hours": [12, 13], "at": "table -1 0", "facing": 90, "does": "stands"}, {"hours": [13, 17], "at": [-3449.51, 569.05], "facing": 146, "does": "sits"}, {"hours": [17, 21.5], "at": [-3450.3, 568.39], "facing": 107, "does": "sits"}, {"hours": [21.5, 5.5], "room": "main", "does": "sleeps"}],
++   "shulan": [{"hours": [6, 8], "at": "goatPen 1 0", "facing": 270, "does": "works"}, {"hours": [8, 12], "walk": [[-3467.13, 575.11], [-3463.63, 576.11], [-3451.63, 565.11], [-3463.63, 576.11]], "does": "walks"}, {"hours": [12, 13], "at": "table 1 0", "facing": 270, "does": "stands"}, {"hours": [13, 17], "at": "beans -1.2 0", "facing": 90, "does": "works"}, {"hours": [17, 21.5], "walk": [[-3467.13, 575.11], [-3463.63, 576.11], [-3451.63, 565.11], [-3463.63, 576.11]], "does": "walks"}, {"hours": [21.5, 6], "room": "main", "does": "sleeps"}]}
++ },
+  "spadeCamp": {"floors": [[-3408.82, 939.9, 10.95, 4, 5.5]], "why": "the tent by the way in stood with its sill under the ground before it"}
+ }

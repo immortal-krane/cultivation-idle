@@ -55,6 +55,14 @@ export type RoomAct = { label?: string; wants?: Wants; /** Not shown at any othe
   | { is: 'market' | 'restaurant' | 'teahouse' | 'auction' | 'board' | 'union' | 'merchant' | 'feast'; opens?: string }
   /** The town's doctor: what ails them, what it costs, and then being seen to. */
   | { is: 'heal' }
+  /** The cart of whoever of the travelling merchants is in this land today; not there on other days. */
+  | { is: 'cart' }
+  /** Where the ore of this land that is found in the fewest lands is mined, and what the market says to it (where.ts). */
+  | { is: 'dug' }
+  /** The land's hunting grounds and what roams them. */
+  | { is: 'roams' }
+  /** Something to go and see: it is told, and that is all. */
+  | { is: 'look'; text: string }
   /** One of their own pages: the ring, their home, their beasts (doors.ts, OWN). */
   | { is: 'own'; page: 'bag' | 'home' | 'beast' }
   | { is: 'bed' }

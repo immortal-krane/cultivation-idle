@@ -395,7 +395,7 @@ export const MORE: More[] = [
         { says: ['The crate is empty. On the inside of the lid, where the button had been drawn in full size, it says “On the road. Lamp Road, third post.” Gao Wenli has been to look, twice. It was still there. He was glad, and he was sorry.'], when: [{ chose: `${L}:spadeCamp.home`, as: 'road' }] },
       ],
     }],
-    changed: [{ id: 'pitTurfed', when: [{ did: `${L}:spadeCamp.wall` }], model: 'turnedEarth', by: 'pit' }],
+    changed: [...[1, 2, 3].map((tier) => ({ id: `trench${tier}`, when: [{ course: `${L}:spadeCamp.trench`, tier }] })), { id: 'pitTurfed', when: [{ did: `${L}:spadeCamp.wall` }], model: 'turnedEarth', by: 'pit' }],
     tasks: [
       {
         id: `${L}:spadeCamp.home`, title: 'Three that have an address', land: L, gives: { insight: 'karma', karma: 1 }, when: { realm: 2, done: [`${L}:spadeCamp.tray`] },

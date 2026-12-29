@@ -4,6 +4,7 @@
 import type { Goods, GroundDef, LenderDef, LibraryDef, MadeDef, MakerDef, WritingDef } from '../../data/steamWorks';
 import type { Ask } from '../spots/types';
 import { DEF_LISTS, type Defs } from '../works/types';
+import { MORE } from './waitingMore';
 import type { RoomAct, RoomKind, RoomKindId } from './types';
 
 /** What the owner has read and said yes to, by its name in ADDED. */
@@ -120,6 +121,7 @@ const bookStall: LibraryDef<Ask> = {
 };
 
 export const ADDED: Added[] = [
+  ...MORE,
   { id: 'bookStall', defs: { libraries: [bookStall] }, at: [['paperShop', 'ropes', { is: 'use', label: 'Look at the books he sells', work: { is: 'library', library: bookStall.id } }]] },
   { id: 'pledges', at: [['antiques', 'counter', { is: 'use', label: 'Leave something as a pledge', work: { is: 'pledge' } }]] },
   { id: 'furnaceForHire', at: [['herbs', 'furnace', { is: 'hire', craft: 'alchemy', beds: 3, until: TEA, label: 'Hire the furnace for a day' }]] },

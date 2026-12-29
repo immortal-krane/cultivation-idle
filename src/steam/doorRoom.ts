@@ -32,6 +32,7 @@ import { button, came, plain, refused, type Button, type Came, type Near, type P
 import { homesId, isIn, mayUse, pick, rightOf, roomAt, sayOf, STORY_DAYS, daysKnown, storyOf, workId, workPay, type Room } from './rooms/run';
 import { inHours } from './tasks/run';
 import type { RoomAct, Wants } from './rooms/types';
+import { cartSays, cartsAt, groundsOf, oreTold, rareOre, roamsTold } from './rooms/where';
 import { OWNS } from './works/own';
 import { moreButton, morePress, type Ctx } from './works/registry';
 
@@ -97,7 +98,7 @@ function home(g: Game, r: Room): Page {
     buttons: mine ? (r.thing.does ?? []).flatMap((act, i): Button[] => {
       if (!offered(g, r, act)) return [];
       const why = shutNow(g, r, act), shown = act.is === 'use' ? moreButton(g, ctx(r), act.work) : null;
-      return [button(`do:${i}`, act.label ?? shown?.label ?? WORDS[act.is] ?? '', why || shown?.under || told(act), !why)];
+      return [button(`do:${i}`, act.label ?? shown?.label ?? WORDS[act.is] ?? '', why || shown?.under || (act.is === 'cart' ? cartSays(cartsAt(s)) : told(act)), !why)];
     }).concat(hearsay(r) ? hearButton(s, innId(r), r.land) : []) : [],
   };
 }
@@ -113,6 +114,9 @@ function offered(g: Game, r: Room, act: RoomAct): boolean {
   if (!isIn(r, act) || (act.wants?.member !== undefined && !holder(r))) return false;
   if (act.season && act.season !== calendar(g.state).season && !(act.is === 'use' && moreButton(g, ctx(r), act.work).under)) return false;
   if (act.is === 'heal') return !!doorOf(r, 'market');
+  if (act.is === 'cart') return !!doorOf(r, 'merchant') && !!cartsAt(g.state).length;
+  if (act.is === 'dug') return !!rareOre(g.state, r.land);
+  if (act.is === 'roams') return !!groundsOf(r.land).length;
   if (act.is === 'own') return isUnlocked(g.state, OWNS[act.page]);
   if (act.is === 'hire') return daysKnown(g.state, r) < act.until || hired(g.state, r, act);
   if (act.is === 'viewing') return !!doorOf(r, 'auction');
@@ -166,6 +170,7 @@ function shutNow(g: Game, r: Room, act: RoomAct): string {
   if (act.is === 'offer') return g.state.legacy.seasonal ? RANKED : metToday(g.state, offerId(r)) ? 'You have left something here today.' : (cannotPart(g.state, act.goods.map(([itemId, qty]) => ({ itemId, qty }))) ?? '');
   if (isDoor(act.is)) return doorClosed(g, doorOf(r, act.is));
   if (act.is === 'heal') return doorClosed(g, doorOf(r, 'market'));
+  if (act.is === 'cart') return doorClosed(g, doorOf(r, 'merchant'));
   if (act.is === 'viewing') return doorClosed(g, doorOf(r, 'auction'));
   if (act.is === 'hire' && g.state.legacy.seasonal) return RANKED;
   if ((act.is === 'bench' || act.is === 'hire') && !isUnlocked(g.state, `skill:${act.craft}`)) return 'You have not learned this craft yet.';
@@ -184,6 +189,15 @@ function done(g: Game, r: Room, act: RoomAct, inner: string | null): RoomCame | 
     return go === undefined ? came({ page: doorPage(g, door, '') }) : doorPress(g, door, go);
   }
   switch (act.is) {
+    // One cart in town is opened at once; with two, their list comes first.
+    case 'cart': {
+      const door = doorOf(r, 'merchant')!, here = cartsAt(s);
+      if (inner !== null) return doorPress(g, door, inner);
+      return here.length === 1 ? doorPress(g, door, `cart:${here[0].merchant.id}`) : came({ page: doorPage(g, door, '') });
+    }
+    case 'dug': return came({ page: { title: act.label ?? '', sub: '', ...oreTold(s, r.land), buttons: [] } });
+    case 'roams': return came({ page: { title: act.label ?? '', sub: '', text: roamsTold(r.land), notes: [], buttons: [] } });
+    case 'look': return came({ page: { title: act.label ?? '', sub: '', text: [act.text], notes: [], buttons: [] } });
     case 'bed': {
       const c = inner === 'sleep' ? slept(g, 'inn') : null;
       if (c) return c;

@@ -730,7 +730,7 @@ export const MORE: More[] = [
       },
     },
     newThings: [{ id: 'cow', by: 'wall', name: 'The cow', use: 'Wish her a good day', works: [{ is: 'care', beast: `${PEAT}.cow`, label: 'See to the cow' }], text: [{ says: ['She is black, with one white foot, and it is the foot that she puts down first. She has a name, but the old man says that she does not like strangers to use it.'] }, { says: ['She has turned round to see who it is, and has turned back. That is what she does with family.'], when: [bond(`${PEAT}.cow`, 3)] }] }],
-    changed: [{ id: 'cowRibbon', when: [bond(`${PEAT}.cow`, 3)], model: 'redRibbon', by: 'cow' }],
+    changed: [{ id: 'peatCut', when: [did(`${PEAT}.kept`)] }, { id: 'cowRibbon', when: [bond(`${PEAT}.cow`, 3)], model: 'redRibbon', by: 'cow' }],
     beasts: [{
       id: `${PEAT}.cow`, place: PEAT, name: 'the cow', kind: 'cow', eats: ['spirit_grass', 'beast_feed', 'spirit_rice', 'dew_lotus'], likes: 'spirit_grass',
       says: [{ of: 0, says: 'She goes on chewing. She has seen a great many people go by, and one or two of them go down.' }, { of: 1, says: 'She lets you stand on the dry side. She has shown you, with one hip, which side that is.' }, { of: 2, says: 'When you come she breathes out. It is like having a stable opened at one.' }, { of: 3, says: 'She has begun to wait for you at the bad places. She does not wait for Shuan. He has noticed.' }, { of: 5, says: 'She puts her chin on your shoulder and leaves it there. It weighs about as much as a child, and is thinking of something else.' }],
