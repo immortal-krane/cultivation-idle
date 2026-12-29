@@ -5,7 +5,7 @@ The same piece as 22. Nothing to write.
 
 ## 21. Who Trims the Lamp, three beats more (L1735)
 **Where:** the Shrine in the Reeds. It goes on after the three beats that are in. The footprints and the furrow of the boat are there already, and come and go with the hour.
-- By day, at the statue: "The lamp is out. The glass is clean, and the wick has been cut straight across."
+- By day, at the statue: "By day the flame is hardly to be seen. The glass is clean, and the wick has been cut straight across."
 - **Look at the bank**, a little after three at night: "A long furrow in the mud, where a boat was drawn up. It is still filling with water."
 - Mu Chengfeng, after that: "So you were nearly in time. I was nearly in time once. Then I thought: somebody who comes at three does not want to be thanked."
 
