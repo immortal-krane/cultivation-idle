@@ -1,7 +1,7 @@
 # People and beasts with something to do (living-world, 28 December 2026)
 
-Six patches against the tip of `steam-lore`, best first. Each stands alone and they also go on together, before or after the fourteen `over-*`; no other patch here touches the same files.
-**Proven:** `git apply` on `3d36bd38`, the first five and then all fourteen; and on `905d2ef5`, all six and then `over-10`, `over-18` and `over-25`, which touch the same files or the fireflies. **Not yet:** compiled, run, or seen by anybody; written while the owner plays.
+Eight patches against the tip of `steam-lore`: one to six the first wave, best first; seven and eight the second (night of 28 December). **`people-7` needs `people-1` first;** every other one stands alone. They also go on together, before or after the fourteen `over-*`; no other patch here touches the same files.
+**Proven:** `git apply` on `3d36bd38`, the first five and then all fourteen; and on `905d2ef5`, all six and then `over-10`, `over-18` and `over-25`, which touch the same files or the fireflies. On `29201a0f` all eight after the `over-*`. **Compiled** outside Unity, all eight together, for the editor and for the pack: no errors. **Not yet:** the shader of `people-6` (only Unity can compile it), and nothing has been run or seen by anybody.
 No change to saves, pay, prices or fights; no new words, people, models, pictures or sound files. All of it is pack only: no land build.
 
 | Patch | Rows | Files | Switch off | Check | Look at |
@@ -12,6 +12,8 @@ No change to saves, pay, prices or fights; no new words, people, models, picture
 | `people-4-wolf-prints` | L1554 | WolfPrints.cs, LastLandsTour.WolfPrints.cs (both new) | `-nowolfprints` | `-only wolfprints`, on High | Do the prints lie beside the path, on the ground, and point to the den? |
 | `people-5-idol-eyes` | L2841 (without its line) | IdolEyes.cs, LastLandsTour.IdolEyes.cs (both new) | `-noidoleyes` | `-only idoleyes` | Do the lights sit in the eyes? Their place is worked out from the model's numbers and has not been measured |
 | `people-6-pond-life` | L2385, L2386, L3377 | PondLife.cs, PondLife.shader, LastLandsTour.PondLife.cs (new); Wilds.cs (one new function, `Perches`; nothing there is changed) | `-nopondlife`; one kind: `-nodragonflies`, `-nomoths`, `-nofrogs` | `-only pondlife`, on High (it sets that itself) | Venom Jungle first (its rows), then Marsh and Fens, at a fishing place: by day the dragonflies over the water, at dusk the frogs on the bank. Is a frog known for a frog from two metres, and does it leap into the water and not along the bank? In a town at nine at night: do the moths keep out of the wall and the paper? In the Foothills in rain: the old frog on its stone. Its stone is one of the land's own rocks: does it sit on the top, neither sunk in nor floating? If the check says there is no such stone, no small rock lies near enough to the water there |
+| `people-7-strangers` (after `people-1`) | L3177, L3366, L3370 | Bystanders.Strange.cs, LastLandsTour.Strange.cs (both new); Bystanders.More.cs (seven lines, each only hands on to the new file: in the functions `More`, `LayMore`, `NextMore`, `FitsMore`, `Equip`, `Hands`, `LiveMore`) | `-nostrangers` | `-only strange`, and `-only bytheway` again | Does the splint lie on the shin and the bandage on the arm, and does he look hurt or only tired? Is the old one's light seen by day, and is its end plainly a failure? Is the stone with its strokes understood? From some 30 m: is the fisherman plainly out on the water, and not in it? Does the walk back look calm, and do the feet not sink at the bank? |
+| `people-8-jungle-voices` | L2390 | JungleVoices.cs, LastLandsTour.JungleVoices.cs (both new) | `-nojunglevoices` | `-only junglevoices` | Only an ear can tell: does the bird come from overhead, and the rustle from the ground? Does either come too often? |
 
 ## What each does
 
@@ -21,8 +23,12 @@ No change to saves, pay, prices or fights; no new words, people, models, picture
 4. **A wolf's prints** beside the last 70 m of the path to Greymane's den, while Greymane lives.
 5. **The idol's eyes** take light for whoever comes with a beast.
 6. **By still water and by a lamp** (the owner's yes of 28 December: these three, no other creature). At most six dragonflies by day, which stand in the air and dart; at most nine moths round lit lanterns; at most six frogs on the bank, more at dusk and in rain, which leap in with a ring and a plop when one comes within 2.7 m. In the Azure Foothills one old frog sits on the same stone in every rain: of the small rocks that stand by the first fishing place already, the nearest with water a leap away. No land is built for it. Dragonflies and frogs: the Venom Jungle, the Marsh, the Fens, Willowmere, the Foothills, the Southern Wilds. Moths: every land that has butterflies. None on the lighter setting. The frog's call is a clip the game already has (`bc-frog`, CC0, in SOUNDS.md).
+7. **Three nobody explains.** By day, on some roads, a hurt porter with a splint and a bound arm, and a woman who tends them and gets up when one comes near. Near the seat under the Patriarch's Pine an old one who gathers light, loses it in a grey puff, scratches one more stroke into a stone full of strokes, and sits down again. By the first fishing place of Willowmere, early and late, a fisherman who stands out on the water while nobody is within 25 m, and walks back to the bank when somebody comes. No words, no pay, nothing to use. Only one such scene is about at a time, as before.
+8. **The jungle has a height.** In the Venom Jungle a bird calls from high overhead by day, something rustles at one's feet and is still, and there is a low growl by the pens of the beast yard. Recordings the game already has; not in towns, not in rain, not near a lord's den.
 
 ## Left out, and why
+
+- **Ways that beasts have trodden** (L2817): tried on paper as prints and dropped: all the prints of the game share 32 places, so a way long enough to be read as one would wipe out the player's own. It wants the ground's paint: a land build, after Thursday.
 
 - **Pirates by the hulk** (L2454, L2452): pirates are hunted there, so harmless ones beside them would be wrong. The camp itself needs a land build: after Thursday.
 - **The bandits' tents and palisade** (the rest of L1826): a land build, after Thursday.
