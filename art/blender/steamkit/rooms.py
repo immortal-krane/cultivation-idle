@@ -347,6 +347,16 @@ def shop(spec, sockets, r, plaster):
     chest(r, r.at(s * (X - 0.28), yq + 1.6, z2, -90 * s))
     altar(r, r.at(s * (X - 0.25), yq + 3.2, z2, -90 * s))
     lamp(r, g2 - s * 0.2, yq + 2.2, t2 - 0.2, drop=0.5, reach=4.5)
+    # .. and what a family keeps up there: the shop's accounts along the back wall, stores by the rail, a mat to kneel on
+    rug(r, r.at(s * (X - 1.0), yq + 3.2, z2, 90), 1.3, 0.75)
+    stores(r, r.at((hx1 if s > 0 else hx0) + s * 0.38, hy0 + 1.7, z2, 90 * s), w=1.1)
+    if y1 - yq > 4.9:
+        books(r, r.at(s * (X - 0.72), y1 - 0.2, z2), w=1.1)
+        desk(r, r.at(s * (X - 2.3), y1 - 0.36, z2, 180))
+        r.spots.pop()  # nobody is sent up to it: who lives here has a place already
+        lamp(r, s * (X - 1.9), y1 - 1.0, t2 - 0.2, drop=0.5, reach=4.5)
+    else:
+        pot(r, r.at(s * (X - 0.35), y1 - 0.35, z2))
 
 
 def room(spec):
