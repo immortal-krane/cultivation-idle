@@ -1,4 +1,5 @@
-"""The second wave into another checkout's kit: the caverns of set `undergrounds` (the tomb with its riddle), the tall shops' rooms, and the three dugouts.
+"""The second wave into another checkout's kit: the caverns of set `undergrounds` (the tomb with its riddle), the tall shops' rooms, the three dugouts,
+and four caves with their dark spots lit.
 
     python unity/out/handover/world-overhaul/prep/kit-d2/eleventh/second/take.py <the other checkout> [--shops] [--write]
 
@@ -43,8 +44,12 @@ rows, out = {}, {}
 today, _ = load(os.path.join(FROM, 'rows', 'today.json'))
 place(today, kit, 'today')
 glbs = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(FROM, '*.glb'))}
-rows.update({v['name']: v for v in today['variants'] if v['name'] in glbs and not v['name'].startswith(('cavern_', 'hm', 'coolWall', 'dugout'))})
-for p in sorted(glob.glob(os.path.join(FROM, 'rows', 'homes*.json'))) + ([] if SHOPS else [os.path.join(FROM, 'rows', 'wildsouth.json')]):
+rows.update({v['name']: v for v in today['variants'] if v['name'] in glbs and not v['name'].startswith(('cavern', 'hm', 'coolWall', 'dugout'))})
+if not SHOPS:
+    dens, _ = load(os.path.join(FROM, 'rows', 'caves-today.json'))
+    place(dens, kit, 'caves-today')
+    rows.update({v['name']: v for v in dens['variants']})
+for p in sorted(glob.glob(os.path.join(FROM, 'rows', 'homes*.json'))) + ([] if SHOPS else [os.path.join(FROM, 'rows', s + '.json') for s in ('wildsouth', 'caves')]):
     part, _ = load(p)
     path = os.path.join(INTO, 'sets', os.path.basename(p))
     whole, text = load(path)
