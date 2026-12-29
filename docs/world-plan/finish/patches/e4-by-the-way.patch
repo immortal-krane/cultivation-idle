@@ -1,0 +1,185 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.More.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.More.cs
+index 676a1d2..e535eda 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.More.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.More.cs
+@@ -1,6 +1,7 @@
+ // More that goes on by the way (Bystanders.cs has the first four, and how a place is found for them and how they come and go):
+ //   broom    before a shop's door, from six to eight in the morning: somebody sweeps the step, some strokes here, a pace on, some strokes there, and back;
+-//   tea      by day, where guests sit at a tea table: whoever keeps the tea house brings the pot out to them, pours, and goes back for more;
++//   tea      by day, where guests sit at a tea table: whoever keeps the tea house brings the pot out to them, pours, and goes back for more. No tea house has its tables before its door, so it is
++//            above all by a tea seller's stand in a market that this is seen: somebody who helps there does the same (-noteastands: only from tea houses);
+ //   flute    before a tea house, from five to nine in the evening: somebody sits on a mat and plays, rests, and plays again. It is heard near by and no further;
+ //   well     by the Debtors' Well, at eleven at night: two who talk. When one comes near they part, each their own way, and that night they do not come back;
+ //   camp     by the watchtower on the old salt road, while its master lives: four of his men round a fire. They want no part of a fight and run from one;
+@@ -17,7 +18,7 @@ namespace AscendantDao.Game
+ {
+     public sealed partial class Bystanders
+     {
+-        const string Dust = "redDust"; static readonly bool Few = Route.Flag("-nomorebystanders");
++        const string Dust = "redDust"; static readonly bool Few = Route.Flag("-nomorebystanders"), NoStands = Route.Flag("-noteastands");
+         MaterialPropertyBlock glow; float smoke; int note, notes; float noteAt; bool quiet;
+ 
+         /// <summary>For the checks: strokes of the broom, cups poured, notes played, and how many of those here are on their way off.</summary>
+@@ -42,6 +43,8 @@ namespace AscendantDao.Game
+                     var table = Vector3.zero; if (tea && !Table(d.DoorAt, hour, out table)) continue;
+                     near = off; var o = d.Outward; o.y = 0f; best = new Scene { kind = kind, key = key, want = d.DoorAt, door = d.DoorAt, fore = o.normalized, look = table, tries = 32 };
+                 }
++            Vector3 stand, set; if (tea && !NoStands && Stand(you, hour, near, true, out stand, out set))
++            { near = Beings.Flat(stand, you); var o = set - stand; o.y = 0f; best = new Scene { kind = "tea", key = "tea" + Own(stand), want = stand, door = stand, fore = o.normalized, look = set, tries = 32, stall = true }; }
+             if (here == Dust)
+             {
+                 var sites = Sites.Here;
+@@ -59,6 +62,18 @@ namespace AscendantDao.Game
+         /// <summary>The middle of the leviathan's ribs (World/Regions/leviathanCoast.json: 10735 E, 850 N).</summary>
+         internal static readonly Vector3 Ribs = new Vector3(-10735f, 0f, -850f);
+ 
++        /// <summary>The nearest tea seller at work within so far who has guests at a table, and that table. `may`: only where it is held today.</summary>
++        internal bool Stand(Vector3 you, float hour, float within, bool may, out Vector3 at, out Vector3 table)
++        {
++            at = table = Vector3.zero; bool found = false; var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd == null || crowd.people == null) return false; var all = crowd.people;
++            for (int i = 0; i < all.Length; i++)
++            {
++                if (all[i].act != Crowd.Act.Keep || all[i].path == null || all[i].path.Length != 1 || all[i].from > hour - 0.2f || all[i].until < hour + 1f || crowd.looks[all[i].look].name != "teaMaster") continue; var o = all[i].path[0]; float off = Beings.Flat(o, you); if (off >= within) continue;
++                if (may && (none_.Contains("tea" + Own(o)) || only == null && Chance(Own(o) + 3, day) > 0.8f)) continue; Vector3 t; if (!Table(o, hour, out t)) continue; within = off; at = o; table = t; found = true;
++            }
++            return found;
++        }
++
+         /// <summary>The nearest table before that door at which somebody sits for a good while yet: its middle.</summary>
+         static bool Table(Vector3 door, float hour, out Vector3 at)
+         {
+@@ -79,7 +94,7 @@ namespace AscendantDao.Game
+             switch (s.kind)
+             {
+                 case "broom": s.from = 6f; s.until = 8f; s.parts = new[] { P(Chance(Own(s.door), 3) < 0.5f ? "townswoman" : "oldMan", 0f, 0f, 0f, Does.Stands) }; s.props = Nothing; HandSound.Ready(HandSound.Of.Rustle); return true;
+-                case "tea": s.from = 9.5f; s.until = 16f; s.parts = new[] { P("teaMaster", 0f, 0f, 0f, Does.Stands) }; s.props = Nothing; return true;
++                case "tea": s.from = 9.5f; s.until = 16f; s.parts = new[] { P(s.stall ? "townswoman" : "teaMaster", 0f, 0f, 0f, Does.Stands) }; s.props = Nothing; return true;
+                 case "flute": s.from = 17f; s.until = 21f; s.parts = new[] { P(Chance(Own(s.door), 7) < 0.5f ? "scholar" : "oldMan", 0f, 0f, 0f, Does.Stands) }; s.props = new[] { O("player's mat", Rush, 0f, 0f) }; HandSound.Ready(HandSound.Of.Flute); return true;
+                 case "well": s.from = 22.7f; s.until = 23.95f; s.parts = new[] { P("merchant", -0.5f, 0f, 80f, Does.Talks), P("scholar", 0.5f, 0f, -80f, Does.Talks) }; s.props = Nothing; return true;
+                 case "camp":
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs
+index dda925a..117267a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs
+@@ -20,7 +20,7 @@ namespace AscendantDao.Game
+         sealed class Part { public string who; public Vector2 at; public float turn; public Does does; public Beings.Body body; public Vector3 spot; public float yaw, faces; public GameObject staff; /* the rest: Bystanders.More.cs */ public HandArms arms; public bool off, runs; public int stage, stroke; public float since, tilt; public Vector3 goes; }
+         sealed class Prop { public string name; public Action<HandMesh> how; public Vector2 at; public float turn; public Matrix4x4 where; }
+         /// <summary>One of them, as it is laid out: to the right and out, from its middle; `turn` from the way it faces.</summary>
+-        sealed class Scene { public string kind, key; public Vector3 want, look, right, fore; public Sites.Site site; public float from, until, yaw; public Part[] parts; public Prop[] props; public int tried, tries; public bool found; public Vector3 middle, door; /* on the open land, with no height known */ public bool open; public Vector3[] line; public float met; }
++        sealed class Scene { public string kind, key; public Vector3 want, look, right, fore; public Sites.Site site; public float from, until, yaw; public Part[] parts; public Prop[] props; public int tried, tries; public bool found; public Vector3 middle, door; /* on the open land, with no height known */ public bool open; /* the tea is from a seller's stand, not a house */ public bool stall; public Vector3[] line; public float met; }
+ 
+         /// <summary>The land's landmark one would go to for this: a statue, an idol, an old tree. The other lands have none of the kind.</summary>
+         static readonly Dictionary<string, string> Shrines = new Dictionary<string, string>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs
+index 7473dec..0fd7049 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bout.cs
+@@ -16,6 +16,19 @@ namespace AscendantDao.Game
+             ("mirageSands", "a caravan yard", new Vector3(-7773.3f, 17f, 2391.4f)), ("willowmere", "the spirit kitchen", new Vector3(1831.4f, 7.5f, 1219.1f)), ("leviathanCoast", "the spirit kitchen", new Vector3(-9877.7f, 5f, -327.5f)),
+         };
+ 
++        /// <summary>Till it is so, looking another way every moment: nobody comes or goes while the camera has them in sight, and it may stand right before some of them.</summary>
++        IEnumerator LookRound(System.Func<bool> so, float seconds)
++        {
++            var f = k.rig.follow; float was = f.yaw, end = Time.realtimeSinceStartup + seconds; for (int i = 1; !so() && Time.realtimeSinceStartup < end; i++) { yield return Until(so, 1.6f); if (!so()) f.yaw = was + 40f * i; } f.yaw = was; yield return null;
++        }
++        /// <summary>A place to take a picture of it from: as far off as asked or nearer, a little to the side if need be, with no wall between.</summary>
++        static Vector3 EyeOn(Vector3 mid, float yaw, float far, float high)
++        {
++            foreach (float part in new[] { 1f, 0.8f, 0.65f, 0.5f }) foreach (float turn in new[] { 0f, 30f, -30f, 60f, -60f })
++                { var eye = mid + Quaternion.Euler(0f, yaw + turn, 0f) * Vector3.forward * (far * part) + Vector3.up * Mathf.Max(1.5f, high * part); if (!Physics.Linecast(mid + Vector3.up * 1.2f, eye, Beings.Solid, QueryTriggerInteraction.Ignore) && !Physics.CheckSphere(eye, 0.45f, Beings.Solid, QueryTriggerInteraction.Ignore)) return eye; }
++            return mid + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * far + Vector3.up * high;
++        }
++
+         IEnumerator BoutsRun()
+         {
+             var a = Bystanders.Here; if (a == null) { Say(false, "bouts: there are no bystanders"); yield break; } Weather.Here.Hold("clear"); float wasHour = k.clock.hour;
+@@ -24,9 +37,9 @@ namespace AscendantDao.Game
+                 string at = "bouts: " + one.land + ", " + one.house; k.clock.hour = 17f; a.only = "nothing"; yield return Put(one.at, 0f); yield return Until(() => Land.Of(one.land) != null, 60f); if (Land.Of(one.land) == null) { Say(false, at + ": the land did not come in"); continue; }
+                 a.only = "show"; yield return Until(() => a.Kind == "show" && a.Found, 15f); if (!a.Found) { Say(false, at + ": no place for it (the log says why)"); continue; }
+                 Say(true, at + ": a place " + Beings.Flat(a.Middle, one.at).ToString("0") + " m from the door, " + (-a.Middle.x).ToString("0") + " E, " + (-a.Middle.z).ToString("0") + " N"); Say(a.Apart >= 0.85f && !a.Middling, at + ": the nearest way of the townsfolk is " + a.Apart.ToString("0.0") + " m off" + (a.Middling ? ", and they pass on both sides" : "")); Say(!a.Roofed, at + ": under the open sky");
+-                var front = Quaternion.Euler(0f, a.Yaw, 0f) * Vector3.forward; yield return Put(a.Middle + front * 5f, a.Yaw); /* with their back to them */ k.rig.follow.yaw = a.Yaw; yield return Until(() => a.Many == a.Most, 25f); Say(a.Most > 0 && a.Many == a.Most, at + ": " + a.Many + " of " + a.Most + " have come"); if (a.Many == 0) continue;
++                var front = Quaternion.Euler(0f, a.Yaw, 0f) * Vector3.forward; yield return Put(a.Middle + front * 5f, a.Yaw); /* with their back to them */ k.rig.follow.yaw = a.Yaw; yield return LookRound(() => a.Many == a.Most, 40f); Say(a.Most > 0 && a.Many == a.Most, at + ": " + a.Many + " of " + a.Most + " have come"); if (a.Many == 0) continue;
+                 int was = a.Blows, off = 0; for (int i = 0; i < a.Most; i++) { var t = a.Body(i); Vector3 g; if (t == null || !Beings.Ground(t.position, 0.4f, 0.4f, false, out g) || Mathf.Abs(g.y - t.position.y) > 0.06f) off++; } Say(off == 0, at + ": " + off + " not on the ground");
+-                yield return From(a.Middle + front * 8f + Vector3.up * 3.2f, a.Middle + Vector3.up * 0.9f, "bout-" + one.land); yield return Until(() => a.Blows > was, 30f); Say(a.Blows > was, at + ": they fight");
++                yield return From(EyeOn(a.Middle, a.Yaw, 8f, 3.2f), a.Middle + Vector3.up * 0.9f, "bout-" + one.land); yield return Until(() => a.Blows > was, 30f); Say(a.Blows > was, at + ": they fight");
+             }
+             a.only = null; k.clock.hour = wasHour;
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.ByTheWay.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.ByTheWay.cs
+index 8d597ea..b540204 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.ByTheWay.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.ByTheWay.cs
+@@ -9,29 +9,40 @@ namespace AscendantDao.Game
+     {
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void ByTheWayPart() { More["bytheway"] = t => t.ByTheWayRun(); }
+ 
++        /// <summary>A place on the map, set down on the land.</summary>
++        static void Lowered(ref Vector3 p)
++        {
++            if (p.y == 0f) foreach (var t in Terrain.activeTerrains) { var o = p - t.transform.position; if (o.x >= 0f && o.z >= 0f && o.x <= t.terrainData.size.x && o.z <= t.terrainData.size.z) p.y = t.SampleHeight(p) + t.transform.position.y; }
++        }
++
+         IEnumerator ByTheWayRun()
+         {
+             var a = Bystanders.Here; if (a == null) { Say(false, "bytheway: there are none"); yield break; } Weather.Here.Hold("clear"); if (TownWalkers.Here != null) TownWalkers.Here.safe = false;
+-            foreach (var one in new[] { new[] { "broom", "azureFoothills", "6.6" }, new[] { "tea", "azureFoothills", "11" }, new[] { "flute", "azureFoothills", "18.5" }, new[] { "well", "redDust", "23" }, new[] { "camp", "redDust", "11" }, new[] { "quarrel", "redDust", "12" }, new[] { "ribs", "leviathanCoast", "10" } })
++            foreach (var one in new[] { new[] { "broom", "azureFoothills", "6.6" }, new[] { "tea", "azureFoothills", "11" }, new[] { "tea", "redDust", "11" }, new[] { "flute", "azureFoothills", "18.5" }, new[] { "well", "redDust", "23" }, new[] { "camp", "redDust", "11" }, new[] { "quarrel", "redDust", "12" }, new[] { "ribs", "leviathanCoast", "10" } })
+             {
+-                string kind = one[0], land = one[1]; k.clock.hour = float.Parse(one[2], System.Globalization.CultureInfo.InvariantCulture); a.only = "nothing"; var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "bytheway: no place in " + land); continue; }
+-                yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(land) != null && Sites.Here != null, 60f); if (Sites.Here == null) { Say(false, "bytheway: " + land + " did not come in"); continue; } Vector3 to = Vector3.zero, along; int which; bool known = false; if (LairKeeper.Here != null) LairKeeper.Here.pretend = false;
++                string kind = one[0], land = one[1], name = kind == "tea" ? "tea in " + land : kind, shot = kind == "tea" ? "tea-" + land : kind; k.clock.hour = float.Parse(one[2], System.Globalization.CultureInfo.InvariantCulture); a.only = "nothing"; var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "bytheway: no place in " + land); continue; }
++                yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(land) != null && Sites.Here != null, 60f); if (Sites.Here == null) { Say(false, "bytheway: " + land + " did not come in"); continue; } Vector3 to = Vector3.zero, along = Vector3.zero; int which = -1; bool known = false; if (LairKeeper.Here != null) LairKeeper.Here.pretend = false;
+                 if (kind == "well" || kind == "camp") { var s = Sites.Here.Find(kind == "well" ? "hpDebtorsWell" : "terror_" + land); if (s != null) { to = kind == "camp" && s.way != null && s.way.Length > 0 ? s.way[0] : s.stand; known = true; } }
+                 else if (kind == "quarrel") known = TownWalkers.Here != null && TownWalkers.Here.Road(land, gate.at, 1e6f, out to, out along, out which);
+                 else if (kind == "ribs") { to = Bystanders.Ribs; known = true; }
++                else if (kind == "tea") { Vector3 table; yield return Until(() => Land.Now != null && Land.Now.crowd != null && Land.Now.crowd.people != null, 20f); known = a.Stand(w.transform.position, k.clock.hour, 1e6f, false, out to, out table); if (known) to += (table - to) * 0.5f; }
+                 else { float best = 400f; var you = w.transform.position; foreach (var d in Doorway.All) { if (d == null || d.Great || d.kind != Doorway.Kind.Teahouse || d.title == null || !d.title.StartsWith("teahouse")) continue; float off = Beings.Flat(d.DoorAt, you); if (off < best) { best = off; to = d.DoorAt + d.Outward * 3f; known = true; } } }
+                 if (!known) { Say(false, "bytheway: " + kind + ", no such place in " + land); continue; }
+-                if (to.y == 0f) foreach (var t in Terrain.activeTerrains) { var o = to - t.transform.position; if (o.x >= 0f && o.z >= 0f && o.x <= t.terrainData.size.x && o.z <= t.terrainData.size.z) to.y = t.SampleHeight(to) + t.transform.position.y; }
+-                var stand = to + (kind == "well" ? new Vector3(20f, 0f, 0f) : Vector3.zero); yield return Put(stand, 0f); a.only = kind; yield return Until(() => a.Kind == kind && a.Found, 15f); if (!a.Found) { Say(false, "bytheway: " + kind + ", no free, level place for it, or nobody to serve (the log says why)"); continue; }
+-                float far = kind == "well" ? 17f : kind == "quarrel" || kind == "camp" ? 13f : 5.5f; var front = Quaternion.Euler(0f, a.Yaw, 0f) * Vector3.forward; yield return Put(a.Middle + front * far, a.Yaw); /* with their back to them */ yield return Until(() => a.Many == a.Most, 20f); Say(a.Many == a.Most, "bytheway: " + kind + ", " + a.Many + " of " + a.Most + " have come");
+-                k.rig.follow.yaw = a.Yaw + 180f; k.rig.follow.pitch = 10f; yield return new WaitForSeconds(2.5f); int off_ = 0; for (int i = 0; i < a.Most; i++) { var t = a.Body(i); Vector3 g; if (t == null || !Beings.Ground(t.position, 0.4f, 0.4f, false, out g) || Mathf.Abs(g.y - t.position.y) > 0.08f) off_++; } Say(off_ == 0, "bytheway: " + kind + ", " + off_ + " not on the ground"); yield return Shot("bytheway-" + kind);
+-                if (kind == "broom") { int was = a.Strokes; yield return Until(() => a.Strokes >= was + 6, 20f); Say(a.Strokes >= was + 6, "bytheway: " + (a.Strokes - was) + " strokes of the broom"); yield return Shot("bytheway-broom-further"); }
+-                if (kind == "tea") { int was = a.Poured; yield return Until(() => a.Poured > was, 60f); yield return new WaitForSeconds(1.2f); Say(a.Poured > was, "bytheway: a cup is poured"); yield return Shot("bytheway-tea-poured"); yield return Cost("by the way, the tea (the crowd draws as few without them)", a.Hide, a.Middle + front * 7f + Vector3.up * 2.5f, a.Middle + Vector3.up); }
+-                if (kind == "flute") { int was = a.Played; yield return Until(() => a.Played >= was + 5, 40f); Say(a.Played >= was + 5, "bytheway: " + (a.Played - was) + " notes of the flute"); yield return Shot("bytheway-flute-played"); }
++                Lowered(ref to);
++                var stand = to + (kind == "well" ? new Vector3(20f, 0f, 0f) : Vector3.zero); yield return Put(stand, 0f); a.only = kind; yield return Until(() => a.Kind == kind && a.Found, 15f);
++                for (int n = 0; n < 2 && kind == "quarrel" && !a.Found; n++) // not every place on a road has room for it: on to the next
++                { said.Add("LOOK bytheway: quarrel, no room at place " + which + " of the road"); int was = which; if (!TownWalkers.Here.Road(land, to + along * 90f, 1e6f, out to, out along, out which) || which == was) break; Lowered(ref to); yield return Put(to, 0f); yield return Until(() => a.Kind == kind && a.Found, 15f); }
++                if (!a.Found) { Say(false, "bytheway: " + name + ", no free, level place for it, or nobody to serve (the log says why)"); continue; }
++                float far = kind == "well" ? 17f : kind == "quarrel" || kind == "camp" ? 13f : 5.5f; var front = Quaternion.Euler(0f, a.Yaw, 0f) * Vector3.forward; yield return Put(a.Middle + front * far, a.Yaw); /* with their back to them */ yield return LookRound(() => a.Many == a.Most, 40f); Say(a.Many == a.Most, "bytheway: " + name + ", " + a.Many + " of " + a.Most + " have come");
++                k.rig.follow.yaw = a.Yaw + 180f; k.rig.follow.pitch = 10f; yield return new WaitForSeconds(2.5f); int off_ = 0; for (int i = 0; i < a.Most; i++) { var t = a.Body(i); Vector3 g; if (t == null || !Beings.Ground(t.position, 0.4f, 0.4f, false, out g) || Mathf.Abs(g.y - t.position.y) > 0.08f) off_++; } Say(off_ == 0, "bytheway: " + name + ", " + off_ + " not on the ground"); bool one_ = a.Most == 1; yield return From(EyeOn(a.Middle, a.Yaw, one_ ? 4f : 6.5f, one_ ? 1.9f : 2.5f), a.Middle + Vector3.up * 0.9f, "bytheway-" + shot); // not from behind the cultivator, who would stand before them
++                if (kind == "broom") { int was = a.Strokes; yield return Until(() => a.Strokes >= was + 6, 20f); Say(a.Strokes >= was + 6, "bytheway: " + (a.Strokes - was) + " strokes of the broom"); if (a.Body(0) != null) yield return From(EyeOn(a.Body(0).position, a.Yaw, 3f, 1.7f), a.Body(0).position + Vector3.up * 0.7f, "bytheway-broom-further"); }
++                if (kind == "tea") { int was = a.Poured; yield return Until(() => a.Poured > was, 60f); var t = a.Body(0); if (t != null) { var cup = t.position + t.forward * 0.5f; var eye = EyeOn(cup, t.eulerAngles.y + 100f, 2.8f, 1.7f); k.rig.follow.enabled = false; k.rig.follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(cup + Vector3.up * 0.9f - eye)); } yield return new WaitForSeconds(1.2f); Say(a.Poured > was, "bytheway: " + name + ", a cup is poured"); yield return Shot("bytheway-" + shot + "-poured"); k.rig.follow.enabled = true; yield return null; yield return Cost("by the way, the tea (the crowd draws as few without them)", a.Hide, a.Middle + front * 7f + Vector3.up * 2.5f, a.Middle + Vector3.up); }
++                if (kind == "flute") { int was = a.Played; yield return Until(() => a.Played >= was + 5, 40f); Say(a.Played >= was + 5, "bytheway: " + (a.Played - was) + " notes of the flute"); yield return From(EyeOn(a.Middle, a.Yaw + 40f, 2.8f, 1.5f), a.Middle + Vector3.up * 0.8f, "bytheway-flute-played"); }
+                 if (kind == "well" || kind == "quarrel")
+                 {
+                     const int go = 2; yield return Put(a.Middle + front * 6.5f, a.Yaw + 180f); yield return Until(() => a.Leaving >= go, 15f); Say(a.Leaving >= go, "bytheway: " + kind + ", " + a.Leaving + " on their way off once one is near"); yield return new WaitForSeconds(1.8f); yield return Shot("bytheway-" + kind + "-part");
+-                    k.rig.follow.yaw = a.Yaw; int left = a.Most - go; yield return Until(() => a.Many <= left, 20f); Say(a.Many <= left, "bytheway: " + kind + ", " + a.Many + " still there, " + left + " may be"); yield return new WaitForSeconds(4f); Say(a.Many <= left, "bytheway: " + kind + ", they do not come back");
++                    k.rig.follow.yaw = a.Yaw; int left = a.Most - go; if (kind == "well") k.clock.hour = 23f; yield return LookRound(() => a.Many <= left, 60f); // they walk off in the open, some past whoever came: only out of sight are they gone
++                    Say(a.Many <= left, "bytheway: " + kind + ", " + a.Many + " still there, " + left + " may be"); yield return new WaitForSeconds(4f); Say(a.Many <= left, "bytheway: " + kind + ", they do not come back");
+                 }
+                 if (LairKeeper.Here != null) LairKeeper.Here.pretend = null;
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Strange.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Strange.cs
+index 60a36d7..a53b8ce 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Strange.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Strange.cs
+@@ -18,14 +18,14 @@ namespace AscendantDao.Game
+         IEnumerator StrangeRun()
+         {
+             var a = Bystanders.Here; if (a == null) { Say(false, "strange: there are none"); yield break; } Weather.Here.Hold("clear"); k.Hud.CloseAll(); float wasHour = k.clock.hour;
+-            foreach (var one in new[] { new[] { "hurt", "azureFoothills", "11" }, new[] { "stuck", "azureFoothills", "12" }, new[] { "angler", "willowmere", "17" } })
++            foreach (var one in new[] { new[] { "hurt", "redDust", "11" }, new[] { "stuck", "azureFoothills", "12" }, new[] { "angler", "willowmere", "17" } })
+             {
+                 string kind = one[0], land = one[1]; k.clock.hour = float.Parse(one[2], System.Globalization.CultureInfo.InvariantCulture); a.only = "nothing"; var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "strange: no place in " + land); continue; }
+                 yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Sites.Here.region == land, 60f); if (Sites.Here == null) { Say(false, "strange: " + land + " did not come in"); continue; } Vector3 to = Vector3.zero, along; int which; bool known = false;
+                 if (kind == "hurt") known = TownWalkers.Here != null && TownWalkers.Here.Road(land, gate.at, 1e6f, out to, out along, out which); else foreach (var s in Sites.Here.sites) if (kind == "stuck" ? s.id == "seatKnoll" : s.kind == "fish") { to = s.stand; known = true; break; }
+                 if (!known) { Say(false, "strange: " + kind + ", no such place in " + land); continue; } if (to.y == 0f) foreach (var t in Terrain.activeTerrains) { var o = to - t.transform.position; if (o.x >= 0f && o.z >= 0f && o.x <= t.terrainData.size.x && o.z <= t.terrainData.size.z) to.y = t.SampleHeight(to) + t.transform.position.y; }
+                 yield return Put(to, 0f); a.only = kind; yield return Until(() => a.Kind == kind && a.Found, 15f); if (!a.Found) { Say(false, "strange: " + kind + ", no free, level place for it (the log says why)"); continue; }
+-                Vector3 stand; float far = kind == "angler" ? 31f : 8f; if (!DryBy(a.Middle, far, out stand)) { Say(false, "strange: " + kind + ", nowhere to look at it from"); continue; } yield return Put(stand, Beings.Yaw(stand - a.Middle)); yield return Until(() => a.Many == a.Most, 25f); Say(a.Many == a.Most, "strange: " + kind + ", " + a.Many + " of " + a.Most + " have come"); if (a.Many == 0) continue;
++                Vector3 stand; float far = kind == "angler" ? 31f : 8f; if (!DryBy(a.Middle, far, out stand)) { Say(false, "strange: " + kind + ", nowhere to look at it from"); continue; } yield return Put(stand, Beings.Yaw(stand - a.Middle)); yield return LookRound(() => a.Many == a.Most, 40f); Say(a.Many == a.Most, "strange: " + kind + ", " + a.Many + " of " + a.Most + " have come"); if (a.Many == 0) continue;
+                 k.rig.follow.yaw = Beings.Yaw(a.Middle - w.transform.position); k.rig.follow.pitch = 9f; yield return new WaitForSeconds(2.5f); var by = w.transform.position - a.Middle; by.y = 0f; by = by.normalized; var body = a.Body(0); Vector3 g; bool hot;
+                 if (kind == "hurt")
+                 {

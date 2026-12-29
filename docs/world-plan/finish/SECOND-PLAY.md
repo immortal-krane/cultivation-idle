@@ -184,7 +184,7 @@ Hand in until Wednesday 14:00, the set closes at 16:00; as many lands as need it
 - **lands-c**: `tour-uses-pages` (the tour uses orders, beds, loans, rooms, rides, books and bouts with `-use`; 489 open rows wait on it; one land first, on a readied account). It also holds the mend for the set-down at Lantern-Vixen Wood: the map still carries them to the town after the tour has set them down.
 - **lands-c**: `set-down-near-side-ways`, one word: ways in on the place's own side of a border come first (Envoy's Tomb, most likely Fordkeeper's Rest and Keelrest too). Look: `-places -only venomJungle:envoysTomb,redDust:fordkeepersRest,thousandIsles:keelrest -shots`.
 - **lands-c**: `clever-beast-has-room`, one number; then `last-clever` again.
-- **living-world** looks at bouts (three onlookers missing in four towns) and bytheway (quarrel, tea, ribs, well).
+- **living-world**: `e4-by-the-way`: tea is served at the tea sellers' stands (off: `-noteastands`), and the checks `bouts`, `bytheway` and `strange` look the right way. Compiled, not run; play those three again with `-shots`. Judged below.
 - **Venom Jungle, 23 people without a way home:** at least 16 at the Moth Market, twelve stalls with no house near; the longer search (`way-home-far-out`) found no free door. It wants a place to sleep by the market.
 - **Soul Valley, 5 without a way home** (today 0): three or four on the paths by the mill at about -3710/1770, one farmer at -3452/552. The long look never ran: more than 60 were left at that point, most of them people who are taken out afterwards. Mend in `FoothillsWays.cs`: one more look at 1,100 m before giving up, however many are left.
 - **Red Dust, rooms with places nobody can walk to:** wtDustCottage at the Twin Ropes (3566/414), resCommonG (2327/-1487), resCommonI (2583/-1294). **Venom Jungle:** stiltHouseB (4453/-5090), one way from the door too short.
@@ -222,3 +222,19 @@ Five first sittings: 421 of 629 tasks, 0 exceptions in all logs.
 | bouts | 28 PASS, 8 FAIL: they fight in all six towns, in four the three onlookers are missing |
 | bytheway | 11 PASS, 6 FAIL: quarrel and tea found no place, one of three missing at the ribs, the well's people do not come back |
 | last-bystanders | 14 PASS, 0 FAIL |
+
+### Bouts and bytheway judged (living-world, 29 December)
+
+All fourteen pictures looked at; no exception in either log. None of these is the room test touching the ground: the bystanders ask with 0.34 m at most, and the other room tests of my checks and shows leave the ground alone too.
+
+| FAIL | Whose fault | Why |
+|---|---|---|
+| bouts, four towns: 2 of 5 have come, 3 not on the ground (8 lines) | the check's | the camera stood right before the three who watch, and nobody appears while in sight; the second line is the same three. In Willowmere and Tidewatch all five came. The two fight on their mat beside the steps, level and clear of the door, in the pictures of the other four towns. |
+| bytheway, ribs: 2 of 3 have come, 1 not on the ground | the check's | the same: the old one stands nearest to the camera |
+| bytheway, tea | **the game's** | no tea house has guests at a table within 15 m of its door, so it could never happen. Mended in `e4-by-the-way`. |
+| bytheway, quarrel | the check's | one of the six places on Red Dust's roads has no level ground, and that was the one tried. Reckoned from the built land, the other five have 18 to 40 spots. |
+| bytheway, well: 1 still there, they do not come back | the check's, most likely | the picture shows both walking off; one comes past the cultivator and then stays in sight. The second line only repeats the first. |
+
+**Pictures that prove nothing**, for want of a clear view: the bout in Willowmere and in Tidewatch (a roof before it), the broom and the flute (behind the cultivator), the camp (nobody in the picture). They are taken from elsewhere now.
+
+`strange` and `junglevoices` have not been played in World-e3. `strange` would have failed at the hurt porter through its own fault; play it with the patch.
