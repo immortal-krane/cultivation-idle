@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
-index e85fb05..6ebac63 100644
+index e85fb05..56b198e 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
 @@ -1,6 +1,10 @@
@@ -86,7 +86,7 @@ index e85fb05..6ebac63 100644
 +        /// <summary>A task taken up and played to its end by the engine's own answers (-play).</summary>
 +        IEnumerator Play(string who, string id, string label)
 +        {
-+            string name = who + " > " + label, task = id.Substring(5), words = ""; JsonValue came = null; yield return Ask(who, id, v => came = v); var page = came == null ? null : came["page"];
++            string task = id.Substring(5), name = who + " > " + label + " [" + task + "]", words = ""; JsonValue came = null; yield return Ask(who, id, v => came = v); var page = came == null ? null : came["page"];
 +            if (page == null || !page.IsObject) { Say(false, name + ": the task has no page"); yield break; }
 +            if (pages) foreach (var n in page["text"].Items) said.Add("       " + Short(n.AsString()));
 +            if (!Rows(page).Any(q => Hunts.S(q, "id") == id + ">begin")) { var why = new List<string>(); foreach (var n in page["notes"].Items) why.Add(n.AsString()); Look(name + ": not now: " + Short(string.Join(" ", why))); yield break; }
