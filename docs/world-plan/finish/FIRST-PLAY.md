@@ -70,3 +70,24 @@ No place stands in the air, in water or without its buildings.
 - Isles, the Late Boat: one stood on the sea's bed under the boat. `patches/set-down-on-the-deck` (to go in at the next start of Unity). Once more at dusk in rain, when it is out.
 - Venom Jungle, the Salt-Frog Farm: tips of a fern's leaves stick out of the sand. The plant lies under ground that was raised for the farm. To be seen in the Jungle's build whether others lie so.
 - Rain makes no rings on water: `patches/rain-rings-on-water.patch`, not compiled yet. No spray at the lower fall in the Foothills (582.6/680.9): cause not known.
+
+## Built with the first set (number 86), compared with today's game
+
+| Land | Houses of today | New spots | People in the country, before | No way home |
+| --- | --- | --- | --- | --- |
+| Frostpeak | 226, all kept | 83 | 369 (339) | 0 |
+| Ember Wastes | 547, all kept | 90 | not noted | 2 |
+| Azure Foothills | 1,349, all kept | 49 | 443 (399) | 0 |
+| Red Dust | 1,113, all kept | 148 | 435 (389) | 14 |
+| Blackwind Marsh | 156, all kept | 84 | 277 (239) | 2 |
+| Soul Valley | 204, all kept | 169 | 300 (256) | 5 |
+| Willowmere | all kept, 8 in Reed Landing changed on the owner's word | not noted | 775 (742) | 2 |
+| Ghostlight Fens | 143, all kept | 73 | 249 (258) | 3 |
+| Mirage Sands | 331, all kept | 12 | 349 (319) | 0 |
+| Kunlun | 184, all kept | 35 | 302 (287) | 2 |
+| Leviathan Coast | 258, all kept | 35 | 349 (368) | 2 |
+| Cloudpiercer | 228, all kept | 95 | 340 (334) | 0 |
+
+The Coast has 19 people fewer in the country (ten in the fields, ten in the yards, one more on the roads). Cloudpiercer: the Foot of the Long Stair stands 6 m and the monks' jar 3 m from today's spot, as in every build since number 65.
+
+The Fens have nine people fewer in the country (five in the yards, three in the fields, one on the roads). Fens: 46 clumps of reed found no room, as before.
