@@ -1,0 +1,35 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+index f1b01ff6..e647cdd0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+@@ -168,7 +168,7 @@ namespace AscendantDao.Game
+             return new Sites.Site { id = vein.id, kind = "ore", look = ore, name = u.title, stand = from, at = wall.point, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] };
+         }
+ 
+-        /// <summary>Named places of the lands beyond the Foothills that are a craft's own ground: the craft, and where one stands for it from the
++        /// <summary>Named places of the lands beyond the Foothills that are a craft's own ground, or one's to sit on: the craft, and where one stands for it from the
+         /// middle of the place: metres out front, metres to the side (its own right as it looks out), metres up. The Foothills' own are kept places (FoothillsSites.cs, Benches).</summary>
+         struct Station { public string land, place, craft; public float ahead, side, up; public Station(string land, string place, string craft, float ahead, float side = 0f, float up = 0f) { this.land = land; this.place = place; this.craft = craft; this.ahead = ahead; this.side = side; this.up = up; } }
+         static readonly Station[] stations =
+@@ -177,8 +177,10 @@ namespace AscendantDao.Game
+             new Station("emberWastes", "smelterSlagfoot", "forging", 7.2f, -4.6f), // beside the runs of slag, on the side away from the still
+             new Station("venomJungle", "mbYard", "beastTaming", 8f), // before the gateway of the kennels
+             new Station("soulValley", "nsTerrace", "divination", 4.4f, 0f, 1.4f), // up on the terrace, before the bronze sphere
++            new Station("frostpeak", "frozenSage", Seat, Route.Flag("-nosageseat") ? -999f : 4.7f), // on the swept ground before the Sage's step, face to face with him: no craft, a quiet seat like the land's own
+             new Station("frostpeak", "westTerrace", "divination", 4.4f, 0f, 1.4f), new Station("frostpeak", "eastTerrace", "divination", 4.4f, 0f, 1.4f)
+         };
++        const string Seat = "seat";
+         static string stationsOf; static Sites.Site[] stationSites = new Sites.Site[0];
+ 
+         /// <summary>The stations of one land, from where its named places stand.</summary>
+@@ -188,8 +190,9 @@ namespace AscendantDao.Game
+             var list = new List<Sites.Site>();
+             foreach (var q in stations)
+             {
+-                if (q.land != land) continue; var p = keeper.Spot(q.land, q.place); if (p == null) continue;
++                if (q.land != land || q.ahead < -900f) continue; var p = keeper.Spot(q.land, q.place); if (p == null) continue;
+                 var front = p.at - p.centre; front.y = 0f; front.Normalize(); var stand = p.centre + front * q.ahead + Vector3.Cross(Vector3.up, front) * q.side + Vector3.up * q.up;
++                if (q.craft == Seat) { list.Add(new Sites.Site { id = "seat_" + q.place, kind = "seat", look = "", name = p.title, stand = stand, at = stand, yaw = Mathf.Atan2(-front.x, -front.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] }); continue; }
+                 list.Add(new Sites.Site { id = "bench_" + q.craft + "_" + q.place, kind = "bench", look = q.craft, name = p.title, stand = stand, at = stand, yaw = Mathf.Atan2(-front.x, -front.z) * Mathf.Rad2Deg, room = 3f, way = new Vector3[0] });
+             }
+             stationsOf = land; return stationSites = list.ToArray();

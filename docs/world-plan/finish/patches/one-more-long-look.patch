@@ -1,0 +1,22 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+index 2bf537fc..41a0fb13 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+@@ -339,12 +339,14 @@ namespace AscendantDao.EditorTools
+             // Three looks, each wider than the last. Then, while anybody is still left and the look before found somebody a door: the
+             // same again with every house taking eight more. A peak with no dormitory of its own (the Supreme Peak) fills its
+             // neighbours' before everybody up there has a bed, and whoever is left over would stand at their post all night.
+-            for (int look_ = 0; look_ < 7; look_++)
++            // Nobody is given up before the long look (1,100 m) has run once, however many are left: it was kept for the last few, and a land with many far out never had it.
++            bool long_ = false; const int looks = 7;
++            for (int look_ = 0; look_ < looks; look_++)
+             {
+             if (look_ > 0)
+             {
+-                if (left.Count == 0 || look_ > 3 && n == housed) break;
+-                all = left; left = new List<int>(); further = true; perMetre = look_ == 1 ? 2 : 1; furthest = look_ == 1 ? 120f : look_ > 2 && Few(all) ? 1100f : 480f; // the last few, at work far out on a road, walk to the nearest house however far it is
++                bool done = look_ > 3 && n == housed; if (left.Count == 0 || done && long_) break;
++                all = left; left = new List<int>(); further = true; perMetre = look_ == 1 ? 2 : 1; long_ |= look_ > 2 && (Few(all) || done || look_ == looks - 1); furthest = look_ == 1 ? 120f : long_ ? 1100f : 480f; // the last few, at work far out on a road, walk to the nearest house however far it is
+                 if (look_ > 2) foreach (var d in doors) d.room += 8;
+                 MoreDoors(look_ == 1);
+             }
