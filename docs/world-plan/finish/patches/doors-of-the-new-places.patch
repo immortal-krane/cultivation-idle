@@ -1,0 +1,36 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+index 41a0fb13..e7c6dedb 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+@@ -73,13 +73,14 @@ namespace AscendantDao.EditorTools
+ 
+         sealed class Door { public Vector3 step; public Vector3[] inside; public Foot foot; public int living, room = 6; public bool shop; }
+         static readonly List<Door> doors = new List<Door>();
++        static readonly List<Door> passedBy = new List<Door>(); // houses out in the land (the new places'), which the first look does not know: it walks only the city, the villages and the farms
+         static Dictionary<int, Door> doorAt;
+         static Dictionary<int, bool> open;
+ 
+         /// <summary>The doors people live behind: a house on the street, rooms over a shop, or a compound's gate.</summary>
+         static void Doors()
+         {
+-            high = 0; doors.Clear(); doorAt = new Dictionary<int, Door>(); open = new Dictionary<int, bool>();
++            high = 0; doors.Clear(); passedBy.Clear(); doorAt = new Dictionary<int, Door>(); open = new Dictionary<int, bool>();
+             foreach (var k in kitPicks)
+             {
+                 if (k.v == null || k.v.kit != "res" && k.v.kit != "shop" && k.v.kit != "gate") continue;
+@@ -87,6 +88,7 @@ namespace AscendantDao.EditorTools
+                 var d = DoorOf(k);
+                 if (TooHigh(d)) { high++; continue; }
+                 int cell; Vector2 at = new Vector2(d.step.x, d.step.z);
++                if (!InCity(at) && !InSect(at) && !InCountry(at)) { if (k.f.use != "pupils") passedBy.Add(d); continue; } // MoreDoors has them from the second look on; a school's own houses are SchoolPeople's
+                 if (!NearestOpen(at, 3f, out cell) || doorAt.ContainsKey(cell)) continue;
+                 doorAt[cell] = d; doors.Add(d);
+             }
+@@ -305,6 +307,7 @@ namespace AscendantDao.EditorTools
+             {
+                 foreach (var d in doors) d.room += 8;
+                 foreach (var k in kitPicks) if (k.v != null && k.v.kit == "res" && InLot(k.f.c, 0f)) { var d = DoorOf(k); if (!TooHigh(d)) doors.Add(d); }
++                doors.AddRange(passedBy); report.Add("  homes: " + passedBy.Count + " houses out in the land, away from the villages, are lived in too"); passedBy.Clear();
+             }
+             foreach (var d in doors) { int cell; if (NearestOpen(new Vector2(d.step.x, d.step.z), 2.5f, out cell) && !doorAt.ContainsKey(cell)) doorAt[cell] = d; }
+         }

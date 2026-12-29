@@ -6,7 +6,9 @@
 
 **What is new.** Nobody is given up before the long look has run once, however many are left. Once it has run, the looks after it are long too. A land where at most 60 are left is built as before.
 
-**Only Soul Valley gains by it.** By the reports of 29 December the long look ran in Red Dust and in the Fallen Battlefield already (and in Venom Jungle), and found nobody a door ("no door with room within 1100 m"). Those 10 and 9 (and 23) stay as they are: they need somewhere to sleep near by, which is a matter of the layout and not of this file. In Red Dust eight of the ten stand together at 1850/690; in the Battlefield the six that the report names are at the stalls at 400/-2795.
+**Only Soul Valley gains by it.** By the reports of 29 December the long look ran in Red Dust, the Fallen Battlefield and the Venom Jungle already, and found nobody a door.
+
+**Corrected the same day: distance was not the main cause.** The houses of the new places did not count as doors at all, in Soul Valley neither (`doors-of-the-new-places`). That patch is the real mend for Red Dust and Soul Valley. This one stays as a second net for people far out.
 
 **What may change besides.** Some of the bench sitters of Soul Valley stay, as they do in the other lands, instead of being taken out. The build takes longer by the long looks of about 118 people.
 
