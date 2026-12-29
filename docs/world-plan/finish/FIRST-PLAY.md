@@ -76,7 +76,7 @@ No place stands in the air, in water or without its buildings.
 | Land | Houses of today | New spots | People in the country, before | No way home |
 | --- | --- | --- | --- | --- |
 | Frostpeak | 226, all kept | 83 | 369 (339) | 0 |
-| Ember Wastes | 547, all kept | 90 | not noted | 2 |
+| Ember Wastes | 547, all kept | 90 | 238 (240) | 2 |
 | Azure Foothills | 1,349, all kept | 49 | 443 (399) | 0 |
 | Red Dust | 1,113, all kept | 148 | 435 (389) | 14 |
 | Blackwind Marsh | 156, all kept | 84 | 277 (239) | 2 |

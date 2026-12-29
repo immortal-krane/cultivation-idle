@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+index c6b0055..2bf537f 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+@@ -328,7 +328,7 @@ namespace AscendantDao.EditorTools
+             folk.Clear(); folk.AddRange(stay); return n;
+         }
+ 
+-        static bool Few(List<int> still) { int far = 0; string why; foreach (int i in still) if (!whyLeft.TryGetValue(folk[i].path[0], out why) || !why.StartsWith("shut in")) far++; return far <= 8; } // those Leave takes out do not count
++        static bool Few(List<int> still) { int far = 0; string why; foreach (int i in still) if (!whyLeft.TryGetValue(folk[i].path[0], out why) || !why.StartsWith("shut in")) far++; return far <= 60; } // those Leave takes out do not count; 8 was enough until the new places put whole groups far out: with more left over nobody got the long look
+ 
+         /// <summary>Everybody's way home, once everybody has their place.</summary>
+         static void WaysHome(System.Random rnd)
