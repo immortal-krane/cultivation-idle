@@ -1,0 +1,8 @@
+# Views that missed their thing in World-e1, from better points. For -savecheck views -views <this file>
+# name how east north up yaw pitch far [hour] [burst] [every]
+# F136: two files of six small mounds with staves and bells, 13 to 31 m past the wagons on the oasis side (south-east)
+hid-caravan-2 eye 5066 -2665 3 129 12 0 hour=10 burst=6 every=2
+hid-caravan-3 eye 5068 -2685 3 39 10 0 hour=10
+# L1385: a rock at the water's edge, darker and shining below, dry above: 9638.4 E, -3022.8 N, from the water's side and along the shore
+wet-rock-3 eye 9634 -3025 1.8 63 14 0 hour=10
+wet-rock-4 eye 9638.4 -3027.5 1.8 0 14 0 hour=10
