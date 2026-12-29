@@ -3,6 +3,8 @@
   "land": "fallenBattlefield",
   "spots": ["all"],
   "stands": [
+    { "set": "a game not finished", "why": "L2667", "things": [{"what":"pavilionTorn","at":[2078,-3122],"face":246}] },
+    { "set": "two armies' cloth", "why": "L2651", "things": [{"what":"bannerSideB","at":[3571,-3266],"face":270},{"what":"bannerSideB","at":[3571,-3303],"face":270},{"what":"bannerSideA","at":[1308,-3745],"face":90},{"what":"bannerSideA","at":[1308,-3765],"face":90}] },
     { "set": "the General's line", "why": "the host that stood east of the river, under his hill: a wall, a row of shields, the wall again, blue cloth", "things": [
       {"what":"warWall","at":[3524,-3232],"face":270},
       {"what":"spearLine","at":[3524,-3252],"face":270},
