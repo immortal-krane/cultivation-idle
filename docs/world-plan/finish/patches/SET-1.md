@@ -1,4 +1,4 @@
-# The first set: 56 patches, one order (prep-code, 28 December 2026, 23:10)
+# The first set: 57 patches, one order (prep-code, 28 December 2026, 23:10)
 
 For the expansion. The order is in `set-1.txt`, one name to a line.
 **Proven:** all 55 go on in this order, on a copy of the tip (29201a0f) and on copies of the very files that lie in your checkout, uncommitted ones too. With all of them in, game, editor and pack compile outside Unity with 0 errors. `ship-spots.mjs` runs; the two engine files have no type fault; tests of the abode, the gate, the lands and the places: 1,891 passed. Every new piece that a land asks for is in the kit, once step 1 is done.
@@ -46,6 +46,7 @@ If time is short, build in this order: Frostpeak, Ember, Azure, Red Dust, Marsh,
 | 54 | `desert-trees` | FoothillsWilds.cs, FoothillsPlants.cs, Mirage Sands' plan | leave it out | the western dunes, near and from 100 m |
 | 55 | `lands-a-c-last-people` | four layouts | leave the row out | 10 h on the Palace Island: six elders on dry ground |
 | 56 | `tour-plays-tasks` (came at 23:30; tried last, compiled with the 55) | PlacesTour.cs (a check only) | without `-play` it is as before | `-savecheck places -land <land> -play -pages -shots -hour 10`, with a new account each time: it plays the tasks, which the tour passed by until now |
+| 57 | `places-over-a-border` (compiled with all the others) | School.cs, School.Edge.cs (new) | `-noedges` | Dust Devils' Parliament, 3033/-2314, coming from the north: the pan still answers; walk on south, and the Battlefield's places come in |
 
 ## Two in one file
 No two change the same lines. **Any one patch can be left out and the rest still goes on** (tried for each of the 55), but for three pairs: without `over-06` leave out `over-24`; without `over-09`, `over-15`; without `over-10`, `over-18`. The compile was only done with all in.
