@@ -167,7 +167,7 @@ The giver is there for only one hour of the task's own time, which is one minute
 | `leviathanCoast:townDewfield.snails` | 19 to 5 | lian, 4 to 17 | 4 to 5 |
 | `soulValley:lampNames.read` | 5 to 8 | miao, 7 to 20 | 7 to 8 |
 
-Cause: the task's hours are also the hours in which it can be accepted. Mend: let the giver stay two or three hours longer in the draft (`src/steam/tasks/lands`, `src/steam/spots/lands`), then make the shipped files anew. Not mended yet.
+Cause: the task's hours are also the hours in which it can be accepted. Mend: let the giver stay two or three hours longer in the draft (`src/steam/tasks/lands`, `src/steam/spots/lands`), then make the shipped files anew. **Mended 29 December** (4b26cbd0): Raker Yan stays until 22, Forester Shan until 20, Lotus Uncle Zhen until 21, Copyist He Miao comes at 5. The engine in World-e3 has these hours. The people standing in the land have them only in Ember Wastes; Frostpeak, Leviathan Coast and Soul Valley get them with their next land build. Until then a tour in those three may still miss its giver: that is known, not a new fault.
 
 ### The last three lands (29 December)
 
