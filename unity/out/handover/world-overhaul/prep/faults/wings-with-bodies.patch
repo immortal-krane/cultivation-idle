@@ -1,0 +1,61 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
+index 18157c9..8fcaa5f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
+@@ -432,8 +432,8 @@ namespace AscendantDao.Game
+ 
+         // ------------------------------------------------------------ ten thousand wings, or as many of them as one counts before one of them moves
+ 
+-        const int ManyBirds = 260, CornersEach = 12;
+-        sealed class Flock { public Vector3[] seat = new Vector3[ManyBirds], v = new Vector3[ManyBirds * CornersEach]; public float[] own = new float[ManyBirds], face = new float[ManyBirds], up = new float[ManyBirds]; public int set; public Mesh mesh; public float calm; public bool still; }
++        const int ManyBirds = 260, CornersEach = 54;
++        sealed class Flock { public Vector3[] seat = new Vector3[ManyBirds], v = new Vector3[ManyBirds * CornersEach], n = new Vector3[ManyBirds * CornersEach]; public float[] own = new float[ManyBirds], face = new float[ManyBirds], up = new float[ManyBirds]; public int set; public Mesh mesh; public float calm; public bool still; }
+         /// <summary>They sit on the ledges. If one goes up they all go up: for whoever stands and runs there, or comes through the air. When it has been quiet for a while they come down again, each to its own place.</summary>
+         static void Wings(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
+         {
+@@ -441,12 +441,12 @@ namespace AscendantDao.Game
+             if (f.set < ManyBirds) // the ledges are looked over a few at a time
+             {
+                 for (int i = 0; i < 26 && f.set < ManyBirds; i++) { int n = f.set++; float a = n * 2.39996f, r = 1.6f + 15f * Mathf.Sqrt(n / (float)ManyBirds); Vector3 on; var q = o.at + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); f.own[n] = Mathf.Repeat(n * 0.618034f, 1f); f.face[n] = f.own[n] * 6.28f + n; f.seat[n] = Level(q, 0f, out on) ? on - o.at : new Vector3(0f, float.NaN, 0f); }
+-                if (f.set < ManyBirds) return; f.mesh = new Mesh { name = "wings" }; f.mesh.MarkDynamic(); var ink = new Color[f.v.Length]; var tri = new int[f.v.Length]; var up = new Vector3[f.v.Length]; Color white = HandMesh.Ink("#e9e7df"), grey = HandMesh.Ink("#8d949a"), tip = HandMesh.Ink("#33363a");
+-                for (int i = 0; i < f.v.Length; i++) { int k = i % CornersEach; tri[i] = i; up[i] = Vector3.up; ink[i] = k < 6 ? (i / CornersEach) % 3 == 0 ? grey : white : k == 8 || k == 11 ? tip : grey; }
+-                Draw(f, 0f); f.mesh.vertices = f.v; f.mesh.normals = up; f.mesh.colors = ink; f.mesh.triangles = tri; f.mesh.bounds = new Bounds(Vector3.up * 14f, new Vector3(90f, 60f, 90f)); o.skin = Skin(o.go.gameObject, f.mesh, Color.clear); f.still = true;
++                if (f.set < ManyBirds) return; f.mesh = new Mesh { name = "wings" }; f.mesh.MarkDynamic(); var ink = new Color[f.v.Length]; var tri = new int[f.v.Length]; Color white = HandMesh.Ink("#e9e7df"), grey = HandMesh.Ink("#8d949a"), slate = HandMesh.Ink("#6c7379"), tip = HandMesh.Ink("#33363a");
++                for (int i = 0; i < f.v.Length; i++) { int k = i % CornersEach; bool dull = (i / CornersEach) % 3 == 0; tri[i] = i; ink[i] = k < 24 ? dull ? grey : white : k < 42 ? k < 36 && k % 3 == 0 ? tip : dull ? grey : white : k == 44 || k == 46 || k == 49 || k == 53 ? tip : dull ? slate : grey; }
++                Draw(f, 0f); f.mesh.vertices = f.v; f.mesh.normals = f.n; f.mesh.colors = ink; f.mesh.triangles = tri; f.mesh.bounds = new Bounds(Vector3.up * 14f, new Vector3(90f, 60f, 90f)); o.skin = Skin(o.go.gameObject, f.mesh, Color.clear); f.still = true;
+             }
+             float near = Flat(o.at, you); bool scared = near < 24f && (s.walker.Speed > 3.4f || s.walker.Flying) || o.a > 0f && near < 8f && s.walker.Speed > 2.6f; if (scared) { if (o.a <= 0f) { HandSound.Play(HandSound.Of.Rustle, 0.9f, 0.55f); HandSound.Play(HandSound.Of.Blow, 0.6f, 0.7f); } f.calm = Time.time + 13f; }
+-            bool goes = Time.time < f.calm; o.a = Mathf.MoveTowards(o.a, goes ? 1f : 0f, dt / (goes ? 2.2f : 6f)); if (o.a <= 0f && f.still) return; Draw(f, o.a); f.mesh.vertices = f.v; f.still = o.a <= 0f;
++            bool goes = Time.time < f.calm; o.a = Mathf.MoveTowards(o.a, goes ? 1f : 0f, dt / (goes ? 2.2f : 6f)); if (o.a <= 0f && f.still) return; Draw(f, o.a); f.mesh.vertices = f.v; f.mesh.normals = f.n; f.still = o.a <= 0f;
+         }
+         static void Draw(Flock f, float air)
+         {
+@@ -454,11 +454,25 @@ namespace AscendantDao.Game
+             {
+                 int n = i * CornersEach; var seat = f.seat[i]; if (float.IsNaN(seat.y)) { for (int k = 0; k < CornersEach; k++) f.v[n + k] = Vector3.zero; continue; }
+                 float own = f.own[i], rise = Mathf.Clamp01((air - 0.25f * own) / 0.75f), up = rise * rise * (3f - 2f * rise), a = t * (0.42f + 0.3f * own) * (i % 5 == 0 ? -1f : 1f) + i, r = 9f + 20f * own; var fly = new Vector3(Mathf.Cos(a) * r, 9f + 15f * Mathf.Repeat(own * 7f, 1f) + 1.4f * Mathf.Sin(t * 0.7f + i), Mathf.Sin(a) * r); var at = Vector3.Lerp(seat, fly, up);
+-                float face = up > 0.02f ? (i % 5 == 0 ? -a : -a + Mathf.PI) : f.face[i]; Vector3 fwd = new Vector3(Mathf.Sin(face), 0f, Mathf.Cos(face)), side = new Vector3(fwd.z, 0f, -fwd.x); float beat = up > 0.02f ? Mathf.Sin(t * (9f + 3f * own) + i) : 0f, span = Mathf.Lerp(0.1f, 0.62f, up); Vector3 mid = at + Vector3.up * 0.12f, nose = mid + fwd * 0.27f + Vector3.up * 0.09f * (1f - up), tail = mid - fwd * 0.26f, back = mid + Vector3.up * 0.1f, belly = mid - Vector3.up * 0.1f;
+-                f.v[n] = nose; f.v[n + 1] = back; f.v[n + 2] = belly; f.v[n + 3] = tail; f.v[n + 4] = belly; f.v[n + 5] = back; Vector3 lift = Vector3.up * (0.34f * beat * up + 0.05f);
+-                f.v[n + 6] = mid + fwd * 0.12f; f.v[n + 7] = mid - fwd * 0.12f; f.v[n + 8] = mid + side * span - fwd * 0.06f + lift; f.v[n + 9] = mid - fwd * 0.12f; f.v[n + 10] = mid + fwd * 0.12f; f.v[n + 11] = mid - side * span - fwd * 0.06f + lift;
++                float face = up > 0.02f ? (i % 5 == 0 ? -a : -a + Mathf.PI) : f.face[i]; Vector3 fwd = new Vector3(Mathf.Sin(face), 0f, Mathf.Cos(face)), side = new Vector3(fwd.z, 0f, -fwd.x); float beat = up > 0.02f ? Mathf.Sin(t * (9f + 3f * own) + i) : 0f; Vector3 high = Vector3.up, mid = at + high * 0.1f;
++                // The body: a breast, a tail and four sides between them, so that it is a bird from above as well as from beside.
++                Vector3 breast = mid + fwd * 0.17f + high * 0.04f, tail = mid - fwd * 0.3f + high * 0.03f, back = mid + high * 0.1f, belly = mid - high * 0.09f, right = mid + side * 0.085f, left = mid - side * 0.085f;
++                Three(f, n, breast, right, back, fwd, side, high); Three(f, n + 3, breast, belly, right, fwd, -high, side); Three(f, n + 6, breast, left, belly, fwd, -side, -high); Three(f, n + 9, breast, back, left, fwd, high, -side);
++                Three(f, n + 12, tail, back, right, high, high, side); Three(f, n + 15, tail, right, belly, high, side, -high); Three(f, n + 18, tail, belly, left, high, -high, -side); Three(f, n + 21, tail, left, back, high, -side, high);
++                // The head: held up while it sits, stretched forward while it flies.
++                Vector3 head = mid + fwd * Mathf.Lerp(0.16f, 0.22f, up) + high * Mathf.Lerp(0.17f, 0.07f, up), beak = head + fwd * 0.12f - high * 0.012f, crown = head + high * 0.045f, chin = head - high * 0.045f, cheek = head + side * 0.042f, other = head - side * 0.042f, nape = mid + fwd * 0.05f + high * 0.07f;
++                Three(f, n + 24, beak, cheek, crown, fwd, side, high); Three(f, n + 27, beak, chin, cheek, fwd, -high, side); Three(f, n + 30, beak, other, chin, fwd, -side, -high); Three(f, n + 33, beak, crown, other, fwd, high, -side);
++                Three(f, n + 36, nape, crown, cheek, high, high, side); Three(f, n + 39, nape, other, crown, high, -side, high);
++                // The wings: laid along the flanks, their tips over the tail, or spread and beating.
++                Vector3 lift = high * (0.34f * beat * up + 0.05f * up);
++                for (int w = 0; w < 2; w++)
++                {
++                    float hand = w == 0 ? 1f : -1f; var way = side * hand; Vector3 fore = mid + way * 0.05f + fwd * 0.1f + high * 0.075f, hind = mid + way * 0.03f - fwd * 0.12f + high * 0.085f, bend = Vector3.Lerp(mid + way * 0.1f + fwd * 0.03f + high * 0.02f, mid + way * 0.34f + fwd * 0.09f + lift * 0.6f + high * 0.05f, up), end = Vector3.Lerp(mid + way * 0.03f - fwd * 0.33f + high * 0.06f, mid + way * 0.66f - fwd * 0.07f + lift + high * 0.04f, up), lean = Vector3.Lerp(way, high, up);
++                    if (w == 0) { Three(f, n + 42, fore, bend, end, high, lean, high); Three(f, n + 45, fore, end, hind, high, high, high); } else { Three(f, n + 48, fore, end, bend, high, high, lean); Three(f, n + 51, fore, hind, end, high, high, high); }
++                }
+             }
+         }
++        static void Three(Flock f, int n, Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc) { f.v[n] = a; f.v[n + 1] = b; f.v[n + 2] = c; f.n[n] = na; f.n[n + 1] = nb; f.n[n + 2] = nc; }
+         static void WingsGone(Shaped o) { var f = o.more as Flock; if (f != null && f.mesh != null) Destroy(f.mesh); }
+     }
+ }
