@@ -12,7 +12,7 @@ Seen in Blender only (`quiet-1.jpg`, `quiet-2.jpg`; `ribs.jpg` is drawn on paper
 | L2754 | `wellGrotto`: a pool under the Well Into the Sky | 19.4 x 17.4, 9.6 high, zero in the middle | the needle's foot, back in the slope, mouth free. Cloudpiercer |
 | L3372 | `bookPavilion`: a room behind a bookcase; part of the model, no code | 11.6 x 11 | level, front free. Kunlun or Azure |
 | L1244 | `tamersFloor`: a wooden boar on a formation, four bowls of real fire | 9.4 x 9.4 | level. The Myriad Beast sect in Venom |
-| L1992 | `matRing`: eight mats round a stone | 5.8 | before the Frozen Sage. Sitting there is the run-time half |
+| L1992 | `matRing`: eight mats round a stone | 5.8 | its middle 7.1 m straight before the Frozen Sage's middle, turned the same way as he is: then a worn mat lies on the seat of the patch `seat-at-the-sage` (4.7 m). It wants free, level ground out to 10 m |
 | L4327 | `mealLeft`, `swordByGrave`, `brokenCircle`: silent scenes | 3.2 x 2.4, 2.6 x 2.4, 8.6 | one a land, off the road |
 | L2926 | `paleSlabs`: 62 of them make a crane, 122 x 101 m, read from the air | 6.5 x 1.5 | nearly level open ground. Places: `node crane.mjs <east> <north> <turn>` |
 | L3369 | `bonesAtChess`: two skeletons at a board | 1.4 x 3 | **HELD.** In the kit, but place it only when the coordinator says so |
