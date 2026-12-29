@@ -21,3 +21,6 @@ What each one shows, its check and its pictures: main's `unity/out/handover/worl
 | `over-12-h-door-view` | L3064, L3549, L0905 | FollowCamera.cs, Hunts.cs, Walker.cs | `-straight` | the doors check on wtLoftHouse, wtDustTallHouse, crossTower: does the turn feel like a jolt? Then leave it out |
 | `over-13-h-mine-cut` | L2976 | Underground.cs, Cave.shader | `-onecut` | the caverns' check `-shots` |
 | `over-14-h-checks` | L1162, L1163, L3239, L4402 | ActsTour.cs, LastLandsTour.Answer.cs, LastLandsTour.Dusk.cs |  | `-only dusk-round` (20 min), `-only dusk-far`, `-only answer`, the acts check |
+
+**The first round of checks** for these fourteen is drafted in main's `unity/out/overhaul/g3/` (`TURN.md`, `play.sh`), by lands-13-16. Its paths point at a pack `World-g3` that will not be made: turn them to the expansion's pack.
+**In one long last-lands run** the sword stayed drawn after `atnothing`, and the bell, the jars and the motes failed for it. `over-04-j-order` puts the sword away between the parts and says a LOOK naming the part that left it drawn.
