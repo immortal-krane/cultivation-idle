@@ -110,8 +110,8 @@ def years(c, x, y0, y1, z):
 
 
 def black_iron(c):
-    """A small vein that the sawing laid open, low in the lower hall's west wall under the long stair. The masons went round it.
-    It comes last and throws dice of its own, so all else in the quarry stays where it was."""
+    """A small vein that the sawing laid open, low in the lower hall's west wall under the long stair. The game shows
+    the few seam lumps in the two carts as the same iron (MineOre.cs). It comes last, with dice of its own, so nothing else moves."""
     was, c.rnd = c.rnd, random.Random(4169)
     try:
         c.vein((-6.0, 42.2, LOW), (-1, 0), 'blackIron', P.flat('#2f3238', name='blackIron'), n=20, wide=1.2)
