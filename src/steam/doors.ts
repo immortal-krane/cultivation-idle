@@ -4,6 +4,7 @@
 // It adds no rule, price or reward. Each door is a page of the website's (the town's sheet, the Sects page), open when that
 // page is open there and shut for the reasons it is shut there. One thing is asked besides: the engine trades in the land
 // the save counts them in, so somebody who walked over a border is asked for the journey first, as at every other place.
+import { LINES } from './doorLines';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { ELDER_BY_ID, ELDERS } from '../data/sectElders';
 import { isUpperSect, SECT_BY_ID, type SectDef } from '../data/sects';
@@ -50,10 +51,7 @@ export type TownDoor = { is: Keeps; land: string; town: SettlementDef; line: str
 export type SectDoor = { is: 'sect'; land: string; sect: SectDef; elder: string; line: string };
 export type Door = TownDoor | SectDoor;
 
-export const LINES: Record<Keeps, string> = {
-  market: 'Trade with them', teahouse: 'Sit down for tea', restaurant: 'Ask what the kitchen has', board: 'Ask what the town wants done', auction: 'Ask what goes under the hammer',
-  union: 'Ask about the craft unions', merchant: 'Ask what the caravans brought', feast: 'Ask about the festivals',
-};
+export { LINES };
 
 /**
  * What somebody of the crowd keeps, by what they are: "<land>|<what they are>|<number>", and "|keep" after it when they stand

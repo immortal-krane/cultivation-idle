@@ -63,11 +63,11 @@
       {"what":"potBlue","at":[-77.6,-32.4],"face":225}
     ] },
     { "set": "inside the gates", "why": "L1489", "things": [
-      {"what":"stoneBench","at":[214,8.6],"face":180},
-      {"what":"goodsCartSacks","at":[225,-8],"face":0},
-      {"what":"stoneBench","at":[238,9],"face":180},
-      {"what":"goodsCartPots","at":[231,-13],"face":0},
-      {"what":"waterTrough","at":[241,-6],"face":0},
+      {"what":"stoneBench","at":[213,4.3],"face":180,"paved":true},
+      {"what":"goodsCartSacks","at":[219,-4],"face":0,"paved":true},
+      {"what":"stoneBench","at":[231,4.3],"face":180,"paved":true},
+      {"what":"goodsCartPots","at":[225.5,-4],"face":0,"paved":true},
+      {"what":"waterTrough","at":[230,-4.3],"face":0,"paved":true},
       {"what":"stoneBench","at":[10,-212],"face":270},
       {"what":"goodsCartMelons","at":[-19,-220],"face":90},
       {"what":"stoneBench","at":[15,220],"face":270},
@@ -78,7 +78,7 @@
       {"what":"stage","at":[201.1,-142.1],"face":135},
       {"what":"roadShrine","at":[260.4,-82],"face":270},
       {"what":"roadShrine","at":[226,-125.7],"face":0},
-      {"what":"fishRack","at":[274.5,-51],"face":270},
+      {"what":"fishRack","at":[268.5,-52.5],"face":270},
       {"what":"netRack","at":[197.5,-138],"face":135}
     ] },
     { "set": "river homes", "why": "L1510", "things": [
@@ -126,7 +126,8 @@
       {"what":"trunkShort","at":[797.3,641.6],"face":331}
     ] },
     { "set": "those who did not come back", "why": "L1555; what they say waits for the owner", "things": [
-      {"what":"courierBag","at":[708.7,594.2],"face":253},
+      {"what":"emptyHookPost","at":[708.7,594.2],"face":253},
+      {"what":"courierBag","at":[708.39,594.11],"face":253,"up":1.95},
       {"what":"walkingSticks","at":[765.4,632.2],"face":140},
       {"what":"bootPair","at":[794.7,661.1],"face":258}
     ] }

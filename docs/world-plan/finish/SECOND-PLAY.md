@@ -8,6 +8,7 @@ Packed 29 December 2026, 04:28 to 05:14, from `ee8d74ca`: 5,748 MB, 0 errors, 2,
 | --- | --- |
 | start (first views) | exit 0, no exception, 165 s. The worn plaster is seen in Cloudrest |
 | plan-again, again, again-2 | exit 0, no exception, 1,069 + 145 + 48 s. Judged by prep-6-8: nine of the overhaul's rows closed. Good: rain rings on the pond, no slanted bands on the Foothills' fall (seen by me too, `again-2/fall-close-03`), the boardwalk on the mud, the garden from the front. Spray at that fall: a small faint cloud at its left half only |
+| plan-front, houses-doubt | exit 0, no exception; plan-front judged by prep-6-8: 16 of the overhaul's rows closed. Doubtful houses, day and night: Azure's duelling hall, Red Dust's debate house, Cloudpiercer's temple and house of seclusion look right from outside. Azure's bounty office looks like any house. Not seen, my views met a wall or the gate: Frostpeak's temple, Red Dust's house of punishment, Ember's silent cells |
 
 ## Faults
 
@@ -17,6 +18,14 @@ Packed 29 December 2026, 04:28 to 05:14, from `ee8d74ca`: 5,748 MB, 0 errors, 2,
 | An "eye" view stands 4.8 m higher than its line says | The ray that looks for the ground meets the waiting cultivator's head | ViewTour stays as it is: older lists were set by their pictures. New lists ask for 4.8 m less; done in the views of the doubtful houses |
 | Frostpeak, 2 of 314 road ways cut short (4 before): the lane to The Nine Hundredth Step at -238.6/1953.2, the track to The Blue Throat at 5755/2991.5 | Each stops 1.3 m before a flight of steps | open, needs a land build |
 | Frostpeak, 2 rooms wrong: cloudPagoda (4619/2855), scriptureTower (4210/2760) | the way from the door ends too soon | open |
+| **Buttons without a word** in houses and at places, wherever they lead to the town's market, tea, kitchen, board, auction, unions, caravans or festivals. New in this pack, World-e1 had it right | `doors.ts`, `doorRoom.ts` and `doorSpot.ts` load each other; in the packed engine the list of words was copied before it was there | mended: `src/steam/doorLines.ts`, and `build-steam-engine.mjs` refuses such an engine. House and place tests pass (154). **World-e2's loose `engine.js` was changed for the mended one on 29 December about 06:20**, after start, plan-again, again, again-2, rain-without, houses-doubt and plan-front, while the first `under` ran; as packed it lies beside the pack as `World-e2-engine-as-packed.js` |
+| Soul Valley: Master's Tower steps (-2709.6/2374.5), the lanes to The Lip Where Names Come Back (-4214.4/3004.9) and The Array Works (-2002.5/3424.9) each cut short once; hmSoulTallHouse (-2697/2379) upper floor not reached | not looked at yet | Soul Valley is built for the third pack: to be mended before |
+| Ember: the lane to Twin Basin Baths cut short 7 times (5600 to 6046 E, 240 to 362 N), the bank at Cooling Ford once | steps and ground don't meet | to be mended before Ember is built |
+| Azure, inside the east gate (L1489): two carts in a walled yard, the trough on the river bank, two benches on a steep slope with their people in the air | The plan took the ground beside the avenue for level; only its own ten metres are | moved on to the avenue's edge in `foothills.json`; needs a build |
+| Azure, the fish rack at 274.5/-51 | stood in the city wall | moved to 268.5/-52.5; needs a build |
+| Azure, the courier's bag not seen | It is made to hang on a nail and reaches 0.86 m below it, so it hung under the grass | hangs on `emptyHookPost` now; needs a build |
+| Watcher's Platform: no bow (F258.1) | `watchers_tree` in `wildwood.py` has none | open: a small kit piece, if there is time |
+| Red Dust's house of punishment (2320/-1397) and Ember's silent cells (6075/-665) are the city gates themselves | The rule took the building furthest out with guards in it | each gets a real house at the city's edge (`of`: resRich, then resCommon, in `shared/world/house-kinds.json`); the other 71 looked through by their models, none is a gate or a wall. Needs a build of both lands |
 | Fewer people in the country: Coast 349 (368), Fens 249 (258), Isles 248 (253), Ember 238 (240) | Most likely chance, not proven: one row of dice runs through all fields and yards, so every new thing shifts each throw after it. Twelve lands gained, four lost. The Coast has one field fewer | open; a build throws the dice anew |
 
 Checklist, country people: **not proven**, four lands, at most 19 people; left as it is (coordinator, 29 December).
@@ -25,7 +34,7 @@ Checklist, country people: **not proven**, four lands, at most 19 people; left a
 
 Mends only, gathered until 29 December 18:00, packed on the coordinator's word.
 
-- **Lands to build, at most six:** Venom Jungle, Red Dust, Fallen Battlefield, Soul Valley; Azure Foothills only if its fall's mend is written by 18:00; the sixth goes to the worst thing the play shows.
+- **Lands to build, at most six:** Venom Jungle, Red Dust, Fallen Battlefield, Soul Valley; Azure Foothills (its seven moved things are ready; the fall's mend if it is written by 18:00); **Ember Wastes as the sixth**: its silent cells are the city gate.
 - **First:** compile `way-home-far-out` when Unity's land checks are over, and build Venom Jungle alone as a trial: is 60 enough?
 - **Goes in:** `people-7-strangers` and `people-8-jungle-voices`. Only time kept them out. Both apply to the tip, and neither has words a player reads. Played with `-only strange`, `-only junglevoices` and `-only bytheway` again.
 - **Second PC:** the overhaul's 25 patches, `over-01` to `over-14` among them, by lands-13-16's split.
