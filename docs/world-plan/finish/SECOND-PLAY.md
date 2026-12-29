@@ -40,6 +40,9 @@ Mends only, gathered until 29 December 18:00, packed on the coordinator's word.
 - **First:** compile `way-home-far-out` when Unity's land checks are over, and build Venom Jungle alone as a trial: is 60 enough?
 - **Lands, settled with the coordinator:** Venom Jungle, Red Dust, Fallen Battlefield, Soul Valley, Azure Foothills, Ember Wastes; Azure may be swapped for something worse before 18:00.
 - **Pictures asked for:** a mended button at a place in World-e2 (run `words`); in World-e3 the house of punishment and the silent cells, with the door tried and their pages (`house-pages`).
+- **The kit's third list** (main e2ee9784, `prep/kit-d2/eleventh/third/LIST.md`), taken in when Unity's land checks are over; import only, no land for it. `take.py` was tried without writing. Five models and one sheet: frost on the windows of three Frostpeak houses, pale timber on the two bleached houses of the Mirage Sands. Patches `watchers-bow` (Wonders.cs, the bow at the Watcher's Platform), `frost-on-panes` and `sun-bleached-timber`; all three apply, none is compiled.
+  - **Look first in Unity:** does every part of `wtBleachedHouse` and `wtBleachedCottage` as they stand in the Sands wear its own material? If a door or roof is wrong, those two models and the sheet stay out until the Sands are built again.
+  - **Then in World-e3:** the panes by day and with light behind, the pale timber, the bow on the deck.
 - **Before the pack:** the house and place tests, `npx vitest run src/steam/rooms src/steam/doorRoom src/steam/doorSpot src/steam/spots`.
 - **Goes in:** `house-pages`, `people-7-strangers` and `people-8-jungle-voices`. Only time kept them out. Both apply to the tip, and neither has words a player reads. Played with `-only strange`, `-only junglevoices` and `-only bytheway` again.
 - **Second PC:** the overhaul's 25 patches, `over-01` to `over-14` among them, by lands-13-16's split.
