@@ -1,0 +1,146 @@
+diff --git a/docs/world-plan/finish/TO-READ-EXPANSION.md b/docs/world-plan/finish/TO-READ-EXPANSION.md
+index eabe564a..d490798e 100644
+--- a/docs/world-plan/finish/TO-READ-EXPANSION.md
++++ b/docs/world-plan/finish/TO-READ-EXPANSION.md
+@@ -84,9 +84,10 @@ In every pawnshop you can borrow stones on something of your own.
+ 
+ You can cancel an order with any craftsman.
+ 
+-- You can take the order back until it is ready, and get all your materials, in their plainest grade. The stones come back only in the first hour, before the work begins. (or: in the first half of the time)
++- You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins.
+ - Take an order back
+-- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, of the plainest grade. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, and what you paid for it is not returned.)
++- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, in the plainest grade. If you gave better ones, the difference is lost. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, so the 60 spirit stones that you paid are lost.)
++- Once it is ready, in place of taking it back: Fetch what is ready
+ - Take it back / Leave it
+ - You take the order back, and your materials with it. (or: You take the order back, with your materials and 60 spirit stones.)
+ 
+@@ -578,11 +579,11 @@ In Red Dust City you swap a sheet of Xuan paper for a strip of a map that shows
+ 
+ In the Arrow Orchard you gather fallen ironwood, every tenth day.
+ 
+-★ *New to the story of the world:* Old Ge prunes the red trees, but nobody has ever cut one for its wood.
++★ *New to the story of the world:* Old Ge prunes the red trees, but no tree here is felled for timber.
+ 
+ **What the wind has let go**
+ 
+-- “I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
++- “I prune,” says Old Ge. “That is for the tree. No tree here is felled for timber. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
+ - *Go along the rows, and take up what lies there.*
+   - A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.
+   - Here one is hanging by a strip of bark. You put your hands behind your back and go on.
+@@ -668,7 +669,7 @@ At the Beast Head, a tamer of the sect from the fourth rank on may ask Ba Tiesha
+ 
+ ★ *New to the story of the world:* Ba Tieshan’s dragon ride as it really was: he was nine, the dragon was as long as he was, and hurt, and he carried it.
+ 
+-- Something to know, **How one leads a strong beast**: Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.
++- *Steward Bo Shan, afterwards.* **How one leads a strong beast** Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.
+ 
+ **One question, through the door**
+ 
+diff --git a/docs/world-plan/finish/WORDS-lands-a.md b/docs/world-plan/finish/WORDS-lands-a.md
+index 2015f5a9..38864614 100644
+--- a/docs/world-plan/finish/WORDS-lands-a.md
++++ b/docs/world-plan/finish/WORDS-lands-a.md
+@@ -190,7 +190,7 @@ Owner: [ ] yes  [ ] changes:
+ 
+ **What the wind has let go**
+ 
+-- “I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
++- “I prune,” says Old Ge. “That is for the tree. No tree here is felled for timber. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
+ - *Go along the rows, and take up what lies there.*
+   - A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.
+   - Here one is hanging by a strip of bark. You put your hands behind your back and go on.
+diff --git a/docs/world-plan/finish/WORDS-lands-b-d.md b/docs/world-plan/finish/WORDS-lands-b-d.md
+index 8df7c5a0..38b9a8f1 100644
+--- a/docs/world-plan/finish/WORDS-lands-b-d.md
++++ b/docs/world-plan/finish/WORDS-lands-b-d.md
+@@ -56,7 +56,7 @@ E226, the Beast Head. For tamers of the sect from the fourth rank on: one talk w
+ 
+ Owner: [ ] yes  [ ] changes:
+ 
+-- Something to know, **How one leads a strong beast**: Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.
++- beastHead, xiaobo, afterwards. **How one leads a strong beast** Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.
+ 
+ **One question, through the door**
+ 
+diff --git a/src/steam/rooms/waiting.ts b/src/steam/rooms/waiting.ts
+index 8f227b49..9251f61a 100644
+--- a/src/steam/rooms/waiting.ts
++++ b/src/steam/rooms/waiting.ts
+@@ -8,7 +8,7 @@ import { MORE } from './waitingMore';
+ import type { RoomAct, RoomKind, RoomKindId } from './types';
+ 
+ /** What the owner has read and said yes to, by its name in ADDED. */
+-export const APPROVED_ADDED: string[] = [];
++export const APPROVED_ADDED: string[] = ['merchantAtTable', 'supper', 'denBeasts', 'furnaceForHire', 'viewingTheSale', 'sideChambers', 'rareOre', 'bookStall', 'pledges', 'cavesApart', 'craftToCraft', 'seasonDishes', 'elderHour', 'teaQuestion', 'shrineBlessing', 'craftLessons', 'permit', 'plays'];
+ 
+ /** `at`: the kind of house, the thing in it, and the button that comes last on its page. */
+ export interface Added { id: string; at: [kind: RoomKindId, thing: string, act: RoomAct][]; defs?: Partial<Defs> }
+diff --git a/src/steam/spots/list.ts b/src/steam/spots/list.ts
+index 3c6447f1..740407d2 100644
+--- a/src/steam/spots/list.ts
++++ b/src/steam/spots/list.ts
+@@ -371,7 +371,7 @@ export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken:
+ /** One file of the second layer. `broken`: why it could not be read at all. */
+ export interface MoreDraft { file: string; more: More[]; broken: string[] }
+ /** New words for places whose second layer they have read already (more/waiting/, docs/world-plan/finish/WORDS*.md), group by group. */
+-export const APPROVED_WAITING: string[] = [];
++export const APPROVED_WAITING: string[] = ['lentInTheHills', 'fiveThingsTold', 'nightInTheStable', 'rodAndNet', 'stripInTheWindow', 'eelSupper', 'throughTheDoor', 'twineOnTheNail', 'supperOfRazors', 'lettingOut', 'boxInTheVault', 'atHerFeet', 'lampsOfTheGuests', 'shardThatSweats', 'postsAsYouLike', 'lowestStep', 'gateIsOpen', 'offTheCart', 'ownBeastInThePens', 'sluiceIsTold', 'priceInSilk', 'mirrorKnows', 'vinegarToOrder', 'lampOfBone', 'theGoodColumn', 'lentAndUseful', 'redWindfall', 'loadTheCart', 'dressTheStone', 'fieldLunch', 'greyToWhite', 'doorInLine', 'riders', 'redSnowInWinter'];
+ const WAITING: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/waiting/*.ts', '!./more/waiting/*.test.ts', '!./more/waiting/lay.ts']);
+ const MORE: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/*.ts', '!./more/*.test.ts']);
+ /** The second layer as its writers leave it: `export const MORE: More[]` in each file. */
+diff --git a/src/steam/spots/more/waiting/landsA.ts b/src/steam/spots/more/waiting/landsA.ts
+index 5e5d0207..fd6ff095 100644
+--- a/src/steam/spots/more/waiting/landsA.ts
++++ b/src/steam/spots/more/waiting/landsA.ts
+@@ -192,7 +192,7 @@ export const WAITING: Waiting[] = [
+     people: { ge: { offers: [`${ORCHARD}.windfall`] } },
+     tasks: [{
+       id: `${ORCHARD}.windfall`, title: 'What the wind has let go', land: 'redDust', again: true, when: { every: { days: 10, on: 4 }, hours: [6, 19], done: [`${ORCHARD}.bank`] }, pay: { itemId: 'ironwood' },
+-      asks: ['“I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”'],
++      asks: ['“I prune,” says Old Ge. “That is for the tree. No tree here is felled for timber. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”'],
+       parts: [{ is: 'marks', inOrder: true, holding: 'bundle', says: 'Go along the rows, and take up what lies there.', marks: [
+         at('thick', 'A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.'),
+         at('thin', 'Here one is hanging by a strip of bark. You put your hands behind your back and go on.'),
+diff --git a/src/steam/spots/more/waiting/landsBD.ts b/src/steam/spots/more/waiting/landsBD.ts
+index 30551666..0058bb0b 100644
+--- a/src/steam/spots/more/waiting/landsBD.ts
++++ b/src/steam/spots/more/waiting/landsBD.ts
+@@ -65,10 +65,10 @@ export const WAITING: Waiting[] = [
+   // ---- E226.1c, E226.1a. One audience with the head of the sect, through the door, and one thing for tamers
+   { id: 'throughTheDoor', more: [{
+     id: HEAD,
+-    people: { xiaobo: { offers: [`${HEAD}.audience`] } },
+-    topics: [{ id: `${HEAD}.after`, place: HEAD, name: 'How one leads a strong beast', says: 'Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.' }],
++    // Told by the steward afterwards, and no topic: nobody anywhere asks about it.
++    people: { xiaobo: { offers: [`${HEAD}.audience`], asks: [{ id: 'after', when: [{ did: `${HEAD}.audience` }], ask: 'How one leads a strong beast', says: 'Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.' }] } },
+     tasks: [{
+-      id: `${HEAD}.audience`, title: 'One question, through the door', land: 'venomJungle', gives: { topic: `${HEAD}.after` }, when: { sect: 'myriadBeast', sectRank: 4, hours: [9, 20], done: [`${HEAD}.long`] },
++      id: `${HEAD}.audience`, title: 'One question, through the door', land: 'venomJungle', when: { sect: 'myriadBeast', sectRank: 4, hours: [9, 20], done: [`${HEAD}.long`] },
+       asks: ['“He will see you,” says Steward Bo Shan. “That is to say, he will hear you. He is at dinner, and when he is at dinner he does not like to be looked at. It is on account of the soup.” He puts down a mat before the door. “One question. He counts.”'],
+       parts: [
+         { is: 'marks', inOrder: true, says: 'Sit down where one sits.', marks: [at('mat', 'Behind the door somebody puts down a spoon. It is quiet. Then something very large breathes out, and it is not the head of the sect. “Never mind her,” says the voice of Ba Tieshan. “Ask.”')] },
+diff --git a/src/steam/works/read.ts b/src/steam/works/read.ts
+index 32bb6061..7a0f1125 100644
+--- a/src/steam/works/read.ts
++++ b/src/steam/works/read.ts
+@@ -1,4 +1,4 @@
+ // Words that stand in the code of the works and not in a place's file. Each group is shown only once the owner has read it and said
+ // yes: they stand in docs/world-plan/finish/WORDS.md, and a yes is its name in this list.
+-export const READ: string[] = [];
++export const READ: string[] = ['pledges'];
+ export const wasRead = (group: 'takeBack' | 'pledges'): boolean => READ.includes(group);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+index 87be6d06..54ba278a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+@@ -85,7 +85,7 @@ namespace AscendantDao.Game
+                 See("mast", 0.9f, 4.8f, 0f, 1.4f, "Look up", "A square of sky, where a mast once stood."),
+                 See("line", 0f, 12.4f, -0.24f, 1.8f, "Look at the walls", "A dark line runs round the hold, as high as your knee. The tide comes up to it.") } }
+         };
+-        const bool AllCaves = false;
++        const bool AllCaves = true;
+         static bool HeldWords { get { return heldWords ?? (heldWords = AllCaves || Route.Flag("-waitingwords")).Value; } } static bool? heldWords;
+ 
+         static bool Dumb { get { return dumb ?? (dumb = Route.Flag("-noreads")).Value; } } static bool? dumb; // to see the game, and the check, without them

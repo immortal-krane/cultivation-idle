@@ -1,0 +1,201 @@
+diff --git a/docs/world-plan/finish/WORDS.md b/docs/world-plan/finish/WORDS.md
+index 5264705b..7638f7c9 100644
+--- a/docs/world-plan/finish/WORDS.md
++++ b/docs/world-plan/finish/WORDS.md
+@@ -258,13 +258,14 @@ Owner: [ ] yes  [ ] changes:
+ 
+ ## takeBack
+ 
+-S1211. An order at a craftsman can be taken back before it is ready. All materials return, in their plainest grade; the stones only in the first hour, before the work begins (in the first half for what takes under two hours). A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
++S1211. An order at a craftsman can be taken back before it is ready. All materials return, in their plainest grade; the stones only in the first hour, before the work begins, whatever is made. The owner asked for this one rule on 29 December; the lines changed for it wait for their yes. A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
+ 
+ Owner: [ ] yes  [ ] changes:
+ 
+-- You can take the order back until it is ready, and get all your materials, in their plainest grade. The stones come back only in the first hour, before the work begins. (or: in the first half of the time)
++- You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins.
+ - Take an order back
+-- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, of the plainest grade. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, and what you paid for it is not returned.)
++- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, in the plainest grade. If you gave better ones, the difference is lost. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, so the 60 spirit stones that you paid are lost.)
++- Once it is ready, in place of taking it back: Fetch what is ready
+ - Take it back / Leave it
+ - You take the order back, and your materials with it. (or: You take the order back, with your materials and 60 spirit stones.)
+ 
+diff --git a/src/engine/systems/world/commission.test.ts b/src/engine/systems/world/commission.test.ts
+index b69d5499..4d609362 100644
+--- a/src/engine/systems/world/commission.test.ts
++++ b/src/engine/systems/world/commission.test.ts
+@@ -83,10 +83,18 @@ describe('something made to order', () => {
+     wait(2);
+     placeOrder(g, SMITH, SWORD, 0);
+     expect([takeBack(g, SMITH, SWORD), takeBack(g, SMITH, SWORD)]).toEqual([{ fee: priceOf(SWORD) }, { fee: 0 }]);
+-    // What takes an hour in all is begun after half of it.
+-    placeOrder(g, SMITH, RICE, 0);
+-    wait(0.5);
+-    expect([canTakeBack(s(), SMITH, RICE), feeBack(s(), SMITH, RICE)]).toEqual([true, 0]);
++  });
++  it.each([1, 1.5, 2, 6])('follows one rule when it takes %s hours: the price for the first hour, the materials until it is ready', (hours) => {
++    const made: MadeDef = { ...SWORD, hours }, to = (sec: number): void => { s().time.worldSec = s().kept.world.orders[0].since + sec; }, ready = hours * 3600;
++    expect(placeOrder(g, SMITH, made, 0)).toBe(true);
++    const now = (sec: number) => { to(sec); return [canTakeBack(s(), SMITH, made), feeBack(s(), SMITH, made)]; };
++    expect(now(0)).toEqual([true, priceOf(made)]);
++    expect(now(3599)).toEqual([true, priceOf(made)]);
++    expect(now(3600)).toEqual([hours > 1, 0]);
++    expect(now(ready - 1)).toEqual([true, hours > 1 ? 0 : priceOf(made)]);
++    expect(now(ready)).toEqual([false, 0]);
++    expect(takeBack(g, SMITH, made)).toBeNull();
++    expect(takeOrders(g, SMITH)).toHaveLength(1);
+   });
+ 
+   it('takes nothing at all when something is missing: a material, the stones, the bond, a free place', () => {
+diff --git a/src/engine/systems/world/commission.ts b/src/engine/systems/world/commission.ts
+index f7a92745..5eb32604 100644
+--- a/src/engine/systems/world/commission.ts
++++ b/src/engine/systems/world/commission.ts
+@@ -21,7 +21,7 @@ import { isKey, type MadeOrder } from './state';
+ export const FINE_CHANCE = [0.04, 0.08, 0.13, 0.19, 0.26, 0.35];
+ /** The maker's own work costs at least this share of what is made. */
+ export const WORK_SHARE = 0.1;
+-/** The work begins an hour after the order, or half way through what takes no two hours. Until then the price comes back as well. */
++/** The work begins an hour after the order, whatever it is and however long it takes. Until then the price comes back as well. */
+ export const BEGINS = 1;
+ export const HOURS_MOST = 72, MADE_MOST = 10;
+ 
+@@ -91,12 +91,13 @@ const undone = (s: GameState, maker: string, made: MadeDef): MadeOrder | undefin
+   s.legacy.seasonal || !fairMade(made) ? undefined : s.kept.world.orders.findLast((o) => o.maker === maker && o.what === made.what && o.n === made.n && o.hours === made.hours && readyAt(o) > s.time.worldSec);
+ export const canTakeBack = (s: GameState, maker: string, made: MadeDef): boolean => undone(s, maker, made) !== undefined;
+ /**
+- * What comes back of the price now: all of it until the work has begun, then nothing. The price is one number for a thing, the same on
++ * What comes back of the price now: all of it in the first hour, before the work has begun, then nothing. What is ready is not taken
++ * back at all, so of a thing that takes an hour the price comes back until it is ready. The price is one number for a thing, the same on
+  * every day and for everybody, so it can never be more than was paid.
+  */
+ export function feeBack(s: GameState, maker: string, made: MadeDef): number {
+   const o = undone(s, maker, made);
+-  return o && s.time.worldSec < o.since + Math.min(BEGINS, o.hours / 2) * 3600 ? priceOf(made) : 0;
++  return o && s.time.worldSec < o.since + BEGINS * 3600 ? priceOf(made) : 0;
+ }
+ /**
+  * Take an order back before it is ready. Every material returns, each in its poorest grade, for the save does not say in which they
+diff --git a/src/steam/works/order.test.ts b/src/steam/works/order.test.ts
+index 925b6e6d..bf12d2b3 100644
+--- a/src/steam/works/order.test.ts
++++ b/src/steam/works/order.test.ts
+@@ -91,7 +91,7 @@ describe('something made to order', () => {
+     press(press(c, 'Cold Iron Sword'), 'Order it');
+     const stones = state().spiritStones;
+     expect(press(c, 'Cold Iron Sword').page!.buttons.map((b) => b.label)).not.toContain('Take an order back');
+-    answer('work:0>undo:2:iron_sword');
++    answer(`work:0>undo:2:${priceOf(MAKER.makes[0])}:iron_sword`);
+     expect(state().kept.world.orders).toHaveLength(2);
+     READ.push('takeBack');
+     expect(press(c, 'Cold Iron Sword').page!.notes.join(' ')).toContain('only in the first hour');
+@@ -106,10 +106,42 @@ describe('something made to order', () => {
+     expect([state().bank.spirit_wood, state().spiritStones]).toEqual([47, stones]);
+     pass(6);
+     expect(press(speak(), 'Have something made').page!.buttons[0].label).toBe('Fetch it');
+-    answer('work:0>undo:1:iron_sword');
++    answer('work:0>undo:1:0:iron_sword');
+     expect(state().kept.world.orders).toHaveLength(1);
+   });
+ 
++  it('says what is lost before the yes, and asks again when the first hour ran out over the page', () => {
++    READ.push('takeBack');
++    const price = priceOf(MAKER.makes[0]), stones = state().spiritStones;
++    let c = press(press(press(speak(), 'Have something made'), 'Cold Iron Sword'), 'Order it');
++    c = press(press(c, 'Cold Iron Sword'), 'Take an order back');
++    expect(c.page!.notes.join(' ')).toContain('the difference is lost');
++    expect(c.page!.notes.join(' ')).toContain('you get back your');
++    const early = find(c, 'Take it back').id;
++    pass(1);
++    c = answer(early);
++    expect([c.toast, state().kept.world.orders.length]).toEqual(['', 1]);
++    expect(c.page!.notes.join(' ')).toContain('that you paid are lost');
++    expect(press(c, 'Take it back').toast).toBe('You take the order back, and your materials with it.');
++    expect([state().bank.spirit_wood, state().spiritStones, state().kept.world.orders]).toEqual([50, stones - price, []]);
++  });
++
++  it('gives the price of a short order back until it is ready, and then offers to hand it over', () => {
++    READ.push('takeBack');
++    const short = MAKER.makes.find((m) => m.what === 'thin_cane')!, stones = state().spiritStones;
++    const page = () => answer('work:0>pick:thin_cane');
++    answer('work:0>make:0:thin_cane');
++    change((s) => { s.time.worldSec = s.kept.world.orders[0].since + 3599; });
++    expect(press(page(), 'Take an order back').page!.notes.join(' ')).toContain('you get back your');
++    const late = find(press(page(), 'Take an order back'), 'Take it back').id;
++    change((s) => { s.time.worldSec = s.kept.world.orders[0].since + 3600; });
++    const c = answer(late);
++    expect([c.toast, c.page!.buttons[0].label]).toEqual(['', 'Fetch it']);
++    expect(page().page!.buttons.map((b) => b.label)).not.toContain('Take an order back');
++    expect(press(page(), 'Fetch what is ready').toast).toMatch(/^You fetch/);
++    expect([state().spiritStones, state().kept.world.orders]).toEqual([stones - priceOf(short), []]);
++  });
++
+   it('is kept for whom the maker knows well enough', () => {
+     let c = press(speak(), 'Have something made');
+     const ink = find(c, '2 ');
+diff --git a/src/steam/works/order.ts b/src/steam/works/order.ts
+index 6267f404..04887d0b 100644
+--- a/src/steam/works/order.ts
++++ b/src/steam/works/order.ts
+@@ -4,7 +4,7 @@ import { itemName } from '../../data/itemNames';
+ import { BOND_NAMES, type MadeDef, type MakerDef } from '../../data/steamWorks';
+ import type { Game } from '../../engine/game';
+ import { haveAnyGrade } from '../../engine/systems/inventory';
+-import { BEGINS, canTakeBack, feeBack, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders, type OrderView } from '../../engine/systems/world/commission';
++import { canTakeBack, feeBack, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders, type OrderView } from '../../engine/systems/world/commission';
+ import { PLEDGED } from '../../engine/systems/world/state';
+ import { about, fmtInt } from '../../ui/format';
+ import { tells } from '../doorAuction';
+@@ -55,7 +55,7 @@ function home(g: Game, c: Ctx, def: MakerDef, page: number, says = def.says): Pa
+   };
+ }
+ function pick(g: Game, c: Ctx, def: MakerDef, m: MadeDef): Page {
+-  const s = g.state, why = orderedWhy(s, keyOf(c, def), m, stage(g, c, def));
++  const s = g.state, why = orderedWhy(s, keyOf(c, def), m, stage(g, c, def)), waits = wasRead('takeBack') && views(g, c, def).some((v) => v.ready && v.what === m.what);
+   const [words = '', ...numbers] = tells(m.what);
+   return {
+     title: itemName(m.what), sub: def.name, text: [words, numbers.join('; ')].filter(Boolean),
+@@ -63,20 +63,21 @@ function pick(g: Game, c: Ctx, def: MakerDef, m: MadeDef): Page {
+       `It takes ${and(m.uses.map(([id, n]) => `${n} ${itemName(id)} (you have ${fmtInt(haveAnyGrade(s, id))})`))}.`,
+       `The work costs ${fmtInt(priceOf(m))} spirit stones, and you have ${fmtInt(s.spiritStones)}. It takes ${about(m.hours * 3600)}, and then it waits for you.`,
+       def.who ? 'Now and then it turns out better than you asked. For a friend it does so more often.' : 'Now and then it turns out better than you asked.',
+-      ...(wasRead('takeBack') ? [`You can take the order back until it is ready, and get all your materials, in their plainest grade. The stones come back only in the first ${m.hours < 2 * BEGINS ? 'half of the time' : 'hour'}, before the work begins.`] : []),
++      ...(wasRead('takeBack') ? ['You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins.'] : []),
+     ],
+     // How many are being made stands in the press: a second press of the same page orders nothing more.
+-    buttons: [button(`make:${s.kept.world.orders.length}:${m.what}`, m.n > 1 ? `Order ${m.n} of them` : 'Order it', why ?? '', !why), ...(wasRead('takeBack') && canTakeBack(s, keyOf(c, def), m) ? [button(`back:${m.what}`, 'Take an order back')] : []), button('home', 'See the rest')],
++    buttons: [button(`make:${s.kept.world.orders.length}:${m.what}`, m.n > 1 ? `Order ${m.n} of them` : 'Order it', why ?? '', !why), ...(waits ? [button('take', 'Fetch what is ready')] : []), ...(wasRead('takeBack') && canTakeBack(s, keyOf(c, def), m) ? [button(`back:${m.what}`, 'Take an order back')] : []), button('home', 'See the rest')],
+   };
+ }
+-/** Asked once more, for the stones may be lost. */
++/** Asked once more, with all that is lost by it. */
+ function back(g: Game, c: Ctx, def: MakerDef, m: MadeDef): Page {
+   const fee = feeBack(g.state, keyOf(c, def), m);
+   return {
+     title: 'Take an order back', sub: def.name, text: [`${m.n} ${itemName(m.what)}, not ready yet.`],
+-    notes: [`You get back ${and(m.uses.map(([id, n]) => `${n} ${itemName(id)}`))}, of the plainest grade.`, fee ? `The work has not begun, so you get back your ${fmtInt(fee)} spirit stones too.` : 'The work has begun, and what you paid for it is not returned.'],
+-    // As with ordering: a second press of the same page takes nothing more back.
+-    buttons: [button(`undo:${g.state.kept.world.orders.length}:${m.what}`, 'Take it back'), button('home', 'Leave it')],
++    notes: [`You get back ${and(m.uses.map(([id, n]) => `${n} ${itemName(id)}`))}, in the plainest grade. If you gave better ones, the difference is lost.`, fee ? `The work has not begun, so you get back your ${fmtInt(fee)} spirit stones too.` : `The work has begun, so the ${fmtInt(priceOf(m))} spirit stones that you paid are lost.`],
++    // As with ordering: a second press of the same page takes nothing more back. What comes back stands in the press too, so that nobody
++    // loses stones by a page that still promised them.
++    buttons: [button(`undo:${g.state.kept.world.orders.length}:${fee}:${m.what}`, 'Take it back'), button('home', 'Leave it')],
+   };
+ }
+ 
+@@ -97,13 +98,14 @@ export const order: Handler<'order'> = {
+       const toast = got.length ? [`You fetch ${and(got.map((x) => `${x.qty} ${itemName(x.itemId)}`))}.`, ...(got.some((x) => x.fine) ? ['It turned out better than you asked.'] : [])].join(' ') : '';
+       return came({ toast, page: home(g, c, def, 0, got.length ? def.done : def.says) });
+     }
+-    const counted = verb === 'make' || verb === 'undo', what = (counted ? rest.slice(1) : rest).join(':'), m = def.makes.find((x) => x.what === what);
++    const counted = verb === 'make' || verb === 'undo', what = rest.slice(verb === 'undo' ? 2 : counted ? 1 : 0).join(':'), m = def.makes.find((x) => x.what === what);
+     const undoes = wasRead('takeBack') && (verb === 'back' || verb === 'undo');
+     if (!m || (verb !== 'pick' && verb !== 'make' && !undoes)) return came({ page: home(g, c, def, 0) });
+     if (verb === 'pick') return came({ page: pick(g, c, def, m) });
+     if (verb === 'back') return came({ page: canTakeBack(g.state, keyOf(c, def), m) ? back(g, c, def, m) : home(g, c, def, 0) });
+     if (Number(rest[0]) !== g.state.kept.world.orders.length) return came({ page: home(g, c, def, 0) });
+     if (verb === 'undo') {
++      if (canTakeBack(g.state, keyOf(c, def), m) && Number(rest[1]) !== feeBack(g.state, keyOf(c, def), m)) return came({ page: back(g, c, def, m) });
+       const got = g.world((x) => takeBack(x, keyOf(c, def), m));
+       return came({ toast: !got ? '' : got.fee ? `You take the order back, with your materials and ${fmtInt(got.fee)} spirit stones.` : 'You take the order back, and your materials with it.', page: home(g, c, def, 0) });
+     }

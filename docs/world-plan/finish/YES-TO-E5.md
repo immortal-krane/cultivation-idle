@@ -1,5 +1,7 @@
 # From the owner's yes into World-e5
 
+**The answers are here (29 December, evening).** What goes in, and what is held: `patches/e5-owner-answers.md`. The tables below are how each kind goes in; numbers 47 and 48 and all the rest named there have their yes, number 50 is held, number 3 waits until its changed lines are read, and 49, 51 to 61 and 62 to 79 come after World-e5.
+
 By prep-code, 29 December 2026. The coordinator passes the answers on by Wednesday 30 December, 14:00; World-e5 is packed that evening. **Only what the owner has named goes in. No answer means it stays out**, and a changed line goes in as they wrote it.
 
 ## The 48 numbers of `TO-READ-EXPANSION.md`, and the two later sheets
