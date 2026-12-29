@@ -1,0 +1,55 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
+@@ -14,3 +14,7 @@
+       {"what":"secretCairn","at":[2485.2,2557.4],"face":0},
+-      {"what":"secretCairn","at":[2495.4,2553.5],"face":15}
++      {"what":"secretCairn","at":[2495.4,2553.5],"face":15},
++      {"what":"kneelStone","at":[2488.6,2557],"face":175},
++      {"what":"kneelStone","at":[2492.8,2555.3],"face":229},
++      {"what":"kneelStone","at":[2493.5,2552.9],"face":259},
++      {"what":"kneelStone","at":[2484.6,2554.4],"face":119}
+     ] },
+@@ -79,3 +83,3 @@
+     { "set": "snow blown against the north and east walls", "why": "L1949.2, L1962: each has its back to a wall", "things": [
+-      {"what":"snowDriftA","at":[4116.5,2826.8],"face":90},
++      {"what":"snowDriftA","at":[4118.5,2826.8],"face":90},
+       {"what":"snowDriftA","at":[4061.6,2790.5],"face":13},
+@@ -83,6 +87,6 @@
+       {"what":"snowDriftA","at":[4100.2,2857.2],"face":24},
+-      {"what":"snowDriftA","at":[4039.4,2855.1],"face":104},
++      {"what":"snowDriftA","at":[4041,2855.2],"face":104},
+       {"what":"snowDriftA","at":[4044.1,2787.9],"face":27},
+       {"what":"snowDriftA","at":[4029.4,2810.5],"face":90},
+-      {"what":"snowDriftA","at":[4095.5,2795.3],"face":90},
++      {"what":"snowDriftA","at":[4097.5,2795.3],"face":90},
+       {"what":"snowDriftA","at":[4007,2814.6],"face":109},
+@@ -90,3 +94,3 @@
+       {"what":"snowDriftA","at":[4125.8,2893.4],"face":69},
+-      {"what":"snowDriftA","at":[3977.5,2840.3],"face":63},
++      {"what":"snowDriftA","at":[3978.6,2839.2],"face":63},
+       {"what":"snowDriftA","at":[3970.6,2819.4],"face":90},
+@@ -104,3 +108,3 @@
+       {"what":"snowDriftA","at":[1723.6,2439.7],"face":333},
+-      {"what":"snowDriftA","at":[1722.7,2402.2],"face":330},
++      {"what":"snowDriftA","at":[1721.6,2402.1],"face":330},
+       {"what":"snowDriftA","at":[1701.8,2432.7],"face":0},
+@@ -111,3 +115,3 @@
+       {"what":"snowDriftA","at":[2755.4,2591],"face":331},
+-      {"what":"snowDriftA","at":[2762.7,2607.9],"face":312},
++      {"what":"snowDriftA","at":[2760.9,2608.9],"face":312},
+       {"what":"snowDriftA","at":[2744.8,2560.1],"face":45},
+@@ -118,3 +122,3 @@
+       {"what":"snowDriftA","at":[5035.9,2848.7],"face":345},
+-      {"what":"snowDriftA","at":[4973.8,2826.1],"face":335},
++      {"what":"snowDriftA","at":[4973.2,2827.5],"face":335},
+       {"what":"snowDriftA","at":[5006.9,2837.4],"face":62},
+@@ -167,5 +171,5 @@
+     {"set":"The Novices’ Court","why":"novices: brooms for the snow, buckets, a stone each to kneel on","things":[{"what":"threeBrooms","at":[3887.1,2521.8],"face":280},{"what":"threeBrooms","at":[3894.3,2490.6],"face":190},{"what":"threeBrooms","at":[3934.3,2489.8],"face":190},{"what":"yokeAndBuckets","at":[3927.1,2488.6],"face":56},{"what":"yokeAndBuckets","at":[3865.8,2495.2],"face":305},{"what":"yokeAndBuckets","at":[3904.2,2472.8],"face":44},{"what":"kneelStone","at":[3901.7,2474.5],"face":46},{"what":"kneelStone","at":[3886.8,2470],"face":100},{"what":"kneelStone","at":[3854.5,2500.9],"face":46},{"what":"kneelStone","at":[3918.6,2516.2],"face":152},{"what":"kneelStone","at":[3879.1,2485.3],"face":15},{"what":"kneelStone","at":[3953.9,2471.9],"face":93},{"what":"woodPile","at":[3916.7,2520.3],"face":100},{"what":"woodPile","at":[3901.3,2489.5],"face":190},{"what":"woodPile","at":[3936,2489.6],"face":190},{"what":"woodPile","at":[3883,2486.3],"face":190},{"what":"woodPile","at":[3940.2,2469.4],"face":190},{"what":"stoneLantern","at":[3895.4,2510.5],"face":190},{"what":"stoneLantern","at":[3907.2,2502.5],"face":100},{"what":"stoneLantern","at":[3932.4,2495.7],"face":280},{"what":"stoneLantern","at":[3889.2,2492.2],"face":100},{"what":"stoneLantern","at":[3936.1,2476],"face":280},{"what":"waterVat","at":[3887.2,2526],"face":280},{"what":"waterVat","at":[3902,2508.7],"face":10},{"what":"waterVat","at":[3882.8,2505.8],"face":10}]},
+-    {"set":"The Bell Quarter","why":"they cast bells: wood, cut stone, crates of straw, water at hand","things":[{"what":"woodPile","at":[4126,2959.2],"face":166},{"what":"woodPile","at":[4044.2,2918.9],"face":246},{"what":"woodPile","at":[4027,2798.5],"face":90},{"what":"woodPile","at":[4027,2801.5],"face":90},{"what":"woodPile","at":[4105.7,2943.3],"face":78},{"what":"cutBlocks","at":[4102.5,2927.1],"face":351},{"what":"cutBlocks","at":[4069.4,2916.8],"face":331},{"what":"strawCrate","at":[4106.7,2965.5],"face":261},{"what":"strawCrate","at":[4125.8,2956.4],"face":126},{"what":"strawCrate","at":[4127.6,2982.6],"face":19},{"what":"waterVat","at":[4121.1,2957.7],"face":166},{"what":"waterVat","at":[4043,2921.3],"face":246},{"what":"waterVat","at":[4023.5,2798],"face":0},{"what":"stoneBench","at":[4108.2,2960.7],"face":256},{"what":"stoneBench","at":[4061.3,2919.7],"face":156},{"what":"stoneBench","at":[4008,2804.5],"face":180},{"what":"stoneLantern","at":[4106.7,2970.4],"face":256},{"what":"stoneLantern","at":[4048.3,2913.9],"face":156},{"what":"stoneLantern","at":[4017,2804.5],"face":0}]},
+-    {"set":"The Monks’ Garden","why":"a garden under snow: stones, lanterns, benches swept clean","things":[{"what":"stoneLantern","at":[4154.5,2790.9],"face":342},{"what":"stoneLantern","at":[4190.6,2801.1],"face":209},{"what":"stoneLantern","at":[4196.4,2819.4],"face":17},{"what":"stoneLantern","at":[4225,2765.6],"face":197},{"what":"stoneLantern","at":[4137.9,2795.2],"face":64},{"what":"stoneLantern","at":[4193.6,2767.4],"face":311},{"what":"stoneBench","at":[4177.5,2770.5],"face":38},{"what":"stoneBench","at":[4150.3,2752.8],"face":237},{"what":"stoneBench","at":[4191.5,2791.9],"face":72},{"what":"stoneBench","at":[4195.8,2784.1],"face":11},{"what":"stoneBench","at":[4173,2779.2],"face":254},{"what":"threeBrooms","at":[4160.2,2779],"face":293},{"what":"threeBrooms","at":[4203.2,2774.1],"face":113},{"what":"nature/rock2","at":[4146.5,2774.7],"size":0.71},{"what":"nature/rock2","at":[4227.6,2761.4],"size":0.85},{"what":"nature/rock2","at":[4165.4,2788.4],"size":0.89},{"what":"nature/rock2","at":[4204.7,2785.2],"size":0.97},{"what":"woodPile","at":[4175.1,2766.1],"face":113},{"what":"woodPile","at":[4185.9,2781],"face":293},{"what":"woodPile","at":[4202.2,2764.1],"face":293}]},
+-    {"set":"The Abbot’s Court","why":"the abbot has little: a bench, a broom, two lamps","things":[{"what":"stoneLantern","at":[4223.9,2742.9],"face":356},{"what":"stoneLantern","at":[4228.8,2735.7],"face":10},{"what":"stoneLantern","at":[4227.1,2737.7],"face":348},{"what":"stoneBench","at":[4248.7,2794],"face":240},{"what":"stoneBench","at":[4271.3,2793.6],"face":223},{"what":"threeBrooms","at":[4258,2803],"face":330},{"what":"woodPile","at":[4250.8,2798.7],"face":330},{"what":"woodPile","at":[4280.4,2794.1],"face":133}]}
++    {"set":"The Bell Quarter","why":"they cast bells: wood, cut stone, crates of straw, water at hand","things":[{"what":"woodPile","at":[4126,2959.2],"face":166},{"what":"woodPile","at":[4044.2,2918.9],"face":246},{"what":"woodPile","at":[4027,2798.5],"face":90},{"what":"woodPile","at":[4027,2801.5],"face":90},{"what":"woodPile","at":[4105.7,2943.3],"face":78},{"what":"cutBlocks","at":[4102.5,2927.1],"face":351},{"what":"cutBlocks","at":[4069.4,2916.8],"face":331},{"what":"strawCrate","at":[4106.7,2965.5],"face":261},{"what":"strawCrate","at":[4125.8,2956.4],"face":126},{"what":"strawCrate","at":[4127.6,2982.6],"face":19},{"what":"waterVat","at":[4121.1,2957.7],"face":166},{"what":"waterVat","at":[4043,2921.3],"face":246},{"what":"waterVat","at":[4023.5,2797],"face":0},{"what":"stoneBench","at":[4108.2,2960.7],"face":256},{"what":"stoneBench","at":[4061.3,2919.7],"face":156},{"what":"stoneBench","at":[4008,2804.5],"face":180},{"what":"stoneLantern","at":[4106.7,2970.4],"face":256},{"what":"stoneLantern","at":[4048.3,2913.9],"face":156},{"what":"stoneLantern","at":[4017,2804.5],"face":0}]},
++    {"set":"The Monks’ Garden","why":"a garden under snow: stones, lanterns, benches swept clean","things":[{"what":"stoneLantern","at":[4154.5,2790.9],"face":342},{"what":"stoneLantern","at":[4186.6,2802.2],"face":209},{"what":"stoneLantern","at":[4196.4,2819.4],"face":17},{"what":"stoneLantern","at":[4225,2765.6],"face":197},{"what":"stoneLantern","at":[4137.9,2795.2],"face":64},{"what":"stoneLantern","at":[4193.6,2767.4],"face":311},{"what":"stoneBench","at":[4177.5,2770.5],"face":38},{"what":"stoneBench","at":[4151.1,2753.3],"face":237},{"what":"stoneBench","at":[4193.4,2786.2],"face":72},{"what":"stoneBench","at":[4195.8,2784.1],"face":11},{"what":"stoneBench","at":[4173,2779.2],"face":254},{"what":"threeBrooms","at":[4160.2,2779],"face":293},{"what":"threeBrooms","at":[4203.2,2774.1],"face":113},{"what":"nature/rock2","at":[4146.5,2774.7],"size":0.71},{"what":"nature/rock2","at":[4227.6,2761.4],"size":0.85},{"what":"nature/rock2","at":[4165.4,2788.4],"size":0.89},{"what":"nature/rock2","at":[4204.7,2785.2],"size":0.97},{"what":"woodPile","at":[4175.1,2766.1],"face":113},{"what":"woodPile","at":[4185.9,2781],"face":293},{"what":"woodPile","at":[4202.2,2764.1],"face":293}]},
++    {"set":"The Abbot’s Court","why":"the abbot has little: a bench, a broom, two lamps","things":[{"what":"stoneLantern","at":[4224,2741.9],"face":356},{"what":"stoneLantern","at":[4228.6,2734.7],"face":10},{"what":"stoneLantern","at":[4227.3,2736.7],"face":348},{"what":"stoneBench","at":[4248.7,2794],"face":240},{"what":"stoneBench","at":[4271.3,2793.6],"face":223},{"what":"threeBrooms","at":[4258,2803],"face":330},{"what":"woodPile","at":[4250.8,2798.7],"face":330},{"what":"woodPile","at":[4280.4,2794.1],"face":133}]}
+   ],

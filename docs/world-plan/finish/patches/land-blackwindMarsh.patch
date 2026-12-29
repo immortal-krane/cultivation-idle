@@ -1,0 +1,42 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
+@@ -27,4 +27,4 @@
+       {"what":"woodPile","at":[-1503.3,-2479.2],"face":137}, {"what":"woodPile","at":[-1530.4,-2525.6],"face":27}, {"what":"vegBed","at":[-1524.9,-2510.3],"face":248}, {"what":"vegBed","at":[-1525.4,-2527.4],"face":353},
+-      {"what":"vegBed","at":[-1508.5,-2543.3],"face":109}, {"what":"stoneBench","at":[-1496.5,-2524.9],"face":113}, {"what":"stoneBench","at":[-1506.6,-2468.6],"face":47}, {"what":"waterVat","at":[-1504.6,-2531.7],"face":203},
+-      {"what":"waterVat","at":[-1509.7,-2470.8],"face":317}, {"what":"stoneQuern","at":[-1494.3,-2488.8],"face":114}
++      {"what":"vegBed","at":[-1508.5,-2543.3],"face":109}, {"what":"stoneBench","at":[-1496.5,-2524.9],"face":113}, {"what":"stoneBench","at":[-1506.6,-2468.6],"face":47}, {"what":"waterVat","at":[-1502.8,-2532.5],"face":203},
++      {"what":"waterVat","at":[-1509.7,-2470.8],"face":317}, {"what":"stoneQuern","at":[-1496.1,-2492.9],"face":114}
+     ] },
+@@ -52,3 +52,3 @@
+       {"what":"potBlue","at":[190.2,-2530.6],"face":140}, {"what":"potBlue","at":[212.2,-2512.3],"face":140}, {"what":"potBlue","at":[195.9,-2537.7],"face":140}, {"what":"stoneBench","at":[199.8,-2508.7],"face":140},
+-      {"what":"stoneBench","at":[188.9,-2522.1],"face":50}, {"what":"stoneBench","at":[207.2,-2513.4],"face":230}, {"what":"postLanternCream","at":[189.5,-2516.6],"face":140}, {"what":"postLanternCream","at":[188.7,-2520.4],"face":50},
++      {"what":"stoneBench","at":[189.9,-2522.5],"face":50}, {"what":"stoneBench","at":[206.4,-2514],"face":230}, {"what":"postLanternCream","at":[189.5,-2516.6],"face":140}, {"what":"postLanternCream","at":[188.7,-2520.4],"face":50},
+       {"what":"goodsRackCool","at":[225.1,-2512.7],"face":221}, {"what":"goodsRackCool","at":[216.8,-2532.5],"face":295}, {"what":"vegBed","at":[226.5,-2515.8],"face":189}
+@@ -61,3 +61,3 @@
+       {"what":"stoneLantern","at":[-4220.7,-4308.8],"face":261}, {"what":"foldedRobe","at":[-4222.9,-4302.1],"face":13}, {"what":"foldedRobe","at":[-4235.3,-4338.8],"face":133}, {"what":"woodPile","at":[-4229.9,-4325.4],"face":171},
+-      {"what":"woodPile","at":[-4225.8,-4325.8],"face":351}, {"what":"woodPile","at":[-4224.4,-4344.2],"face":351}, {"what":"woodPile","at":[-4214.2,-4315.6],"face":171}, {"what":"waterVat","at":[-4229.7,-4311.1],"face":351},
++      {"what":"woodPile","at":[-4225.8,-4325.8],"face":351}, {"what":"woodPile","at":[-4224.4,-4344.2],"face":351}, {"what":"woodPile","at":[-4213.9,-4314],"face":171}, {"what":"waterVat","at":[-4229.7,-4311.1],"face":351},
+       {"what":"waterVat","at":[-4226.9,-4344.1],"face":171}, {"what":"waterVat","at":[-4214.8,-4305.2],"face":351}, {"what":"stoneBench","at":[-4234.2,-4324.3],"face":261}, {"what":"stoneBench","at":[-4233.5,-4332.2],"face":261},
+@@ -71,3 +71,3 @@
+       {"what":"bannerRed","at":[-2472.9,-3270.1],"face":218}, {"what":"bannerRed","at":[-2483.7,-3255.8],"face":82}, {"what":"bannerRed","at":[-2505.8,-3257.7],"face":306}, {"what":"bannerRed","at":[-2484.7,-3253.7],"face":134},
+-      {"what":"postCresset","at":[-2517.8,-3257.2],"face":280}, {"what":"postCresset","at":[-2488.7,-3282.3],"face":270}, {"what":"postCresset","at":[-2505.8,-3260.1],"face":175}, {"what":"postCresset","at":[-2481.5,-3289],"face":181},
++      {"what":"postCresset","at":[-2517.8,-3257.2],"face":280}, {"what":"postCresset","at":[-2487.7,-3282.3],"face":270}, {"what":"postCresset","at":[-2505.8,-3260.1],"face":175}, {"what":"postCresset","at":[-2481.5,-3290],"face":181},
+       {"what":"stoneBench","at":[-2504,-3259.1],"face":180}, {"what":"stoneBench","at":[-2487.3,-3269.9],"face":270}
+@@ -75,6 +75,6 @@
+     { "set": "The Outer Quarter", "why": "the outer quarter, where the servants of the palace live: jars, wood, washing vats, baskets", "things": [
+-      {"what":"goodsJars","at":[-2750.7,-3279.7],"face":340}, {"what":"goodsJars","at":[-2750,-3288.9],"face":160}, {"what":"goodsJars","at":[-2741.5,-3264.9],"face":166}, {"what":"goodsJars","at":[-2729.2,-3261.4],"face":177},
+-      {"what":"woodPile","at":[-2747.7,-3288],"face":160}, {"what":"woodPile","at":[-2752.1,-3280.5],"face":340}, {"what":"woodPile","at":[-2734.3,-3261.5],"face":177}, {"what":"woodPile","at":[-2731.3,-3261.3],"face":177},
++      {"what":"goodsJars","at":[-2750.7,-3279.7],"face":340}, {"what":"goodsJars","at":[-2750,-3288.9],"face":160}, {"what":"goodsJars","at":[-2741.1,-3266.4],"face":166}, {"what":"goodsJars","at":[-2729.6,-3262.9],"face":177},
++      {"what":"woodPile","at":[-2747.7,-3288],"face":160}, {"what":"woodPile","at":[-2752.1,-3280.5],"face":340}, {"what":"woodPile","at":[-2734.3,-3261.5],"face":177}, {"what":"woodPile","at":[-2731.2,-3263.3],"face":177},
+       {"what":"woodPile","at":[-2736.2,-3307.9],"face":142}, {"what":"waterVat","at":[-2749.2,-3279],"face":340}, {"what":"waterVat","at":[-2730.9,-3236.9],"face":357}, {"what":"waterVat","at":[-2733.3,-3237],"face":357},
+-      {"what":"waterVat","at":[-2727.7,-3261.4],"face":177}, {"what":"goodsBaskets","at":[-2759.1,-3227.3],"face":279}, {"what":"goodsBaskets","at":[-2716.4,-3212.8],"face":239}, {"what":"goodsBaskets","at":[-2734.9,-3269.5],"face":183},
++      {"what":"waterVat","at":[-2727.7,-3261.4],"face":177}, {"what":"goodsBaskets","at":[-2759.1,-3227.3],"face":279}, {"what":"goodsBaskets","at":[-2716.4,-3212.8],"face":239}, {"what":"goodsBaskets","at":[-2735,-3270.5],"face":183},
+       {"what":"goodsBaskets","at":[-2788.6,-3255.9],"face":149}, {"what":"postLanternRed","at":[-2728.1,-3301.4],"face":231}, {"what":"postLanternRed","at":[-2753.8,-3287.8],"face":250}, {"what":"postLanternRed","at":[-2744.8,-3264.3],"face":256},
+@@ -177,3 +177,5 @@
+     { "set": "the empty pen at Eelgrass", "why": "L1737", "things": [
+-      {"what":"stockPen","at":[-1482,-3924],"face":90}
++      {"what":"stockPen","at":[-1482,-3924],"face":90},
++      {"what":"eelTrap","at":[-1490.5,-3862],"face":0},
++      {"what":"eelTrap","at":[-1494.5,-3900],"face":40}
+     ] },

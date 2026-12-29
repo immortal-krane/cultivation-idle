@@ -1,0 +1,43 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
+@@ -8,3 +8,3 @@
+       {"what":"smithyFront","at":[-188.7,-110],"face":90},
+-      {"what":"smithyFront","at":[-167.2,-81],"face":189},
++      {"what":"smithyFront","at":[-161.9,-79.3],"face":189},
+       {"what":"goodsBaskets","at":[-231.2,-86],"face":90},
+@@ -12,3 +12,3 @@
+       {"what":"goodsCrates","at":[-231.2,-104],"face":90},
+-      {"what":"goodsBaskets","at":[-186.2,-56],"face":91},
++      {"what":"goodsBaskets","at":[-186.2,-54],"face":91},
+       {"what":"goodsBarrels","at":[-180.7,-63.5],"face":258},
+@@ -19,3 +19,3 @@
+     { "set": "herb lane", "why": "trays drying before the herb shops of one lane in the Jade ward (L1506)", "things": [
+-      {"what":"herbTrays","at":[31.5,69.2],"face":190},
++      {"what":"herbTrays","at":[31.9,71.7],"face":190},
+       {"what":"herbTrays","at":[48,66.7],"face":183},
+@@ -36,3 +36,3 @@
+       {"what":"stallN","at":[70.5,-45],"face":273,"late":true},
+-      {"what":"stallH","at":[30.5,-64.5],"face":358,"late":true},
++      {"what":"stallH","at":[32.1,-66.9],"face":358,"late":true},
+       {"what":"stallJ","at":[87.5,-64],"face":342,"late":true},
+@@ -66,3 +66,3 @@
+       {"what":"stoneBench","at":[214,8.6],"face":180},
+-      {"what":"goodsCartSacks","at":[225,-7],"face":0},
++      {"what":"goodsCartSacks","at":[225,-8],"face":0},
+       {"what":"stoneBench","at":[238,9],"face":180},
+@@ -70,3 +70,3 @@
+       {"what":"waterTrough","at":[241,-6],"face":0},
+-      {"what":"stoneBench","at":[11,-212],"face":270},
++      {"what":"stoneBench","at":[10,-212],"face":270},
+       {"what":"goodsCartMelons","at":[-19,-220],"face":90},
+@@ -79,3 +79,3 @@
+       {"what":"roadShrine","at":[260.4,-82],"face":270},
+-      {"what":"roadShrine","at":[226,-125.7],"face":0},
++      {"what":"roadShrine","at":[226.5,-126.7],"face":0},
+       {"what":"fishRack","at":[274.5,-51],"face":270},
+@@ -88,3 +88,3 @@
+       {"what":"washHooks","at":[-547.5,-172],"face":330},
+-      {"what":"washHooks","at":[-567.9,-259.1],"face":225},
++      {"what":"washHooks","at":[-569.7,-257.3],"face":225},
+       {"what":"washHooks","at":[-503.5,-104.8],"face":240},

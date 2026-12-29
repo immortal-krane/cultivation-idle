@@ -1,0 +1,23 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+@@ -29,3 +29,3 @@
+       {"what":"namedOars","at":[8256.3,-1566.5],"face":350}, {"what":"namedOars","at":[8231.2,-1572.7],"face":359}, {"what":"namedOars","at":[8246.2,-1513.3],"face":243}, {"what":"namedOars","at":[8246.8,-1517],"face":28},
+-      {"what":"lakePaddle","at":[8226.7,-1546.4],"face":89}, {"what":"lakePaddle","at":[8225.8,-1544.1],"face":271}, {"what":"lakePaddle","at":[8226.5,-1565.3],"face":99}, {"what":"netRack","at":[8267.4,-1548.4],"face":292},
++      {"what":"lakePaddle","at":[8226.2,-1547.4],"face":89}, {"what":"lakePaddle","at":[8225.8,-1544.1],"face":271}, {"what":"lakePaddle","at":[8226.5,-1565.3],"face":99}, {"what":"netRack","at":[8267.4,-1548.4],"face":292},
+       {"what":"netRack","at":[8263.8,-1542.7],"face":98}, {"what":"goodsCrates","at":[8233.9,-1577.1],"face":226}, {"what":"goodsCrates","at":[8251.7,-1551.1],"face":26}, {"what":"goodsCrates","at":[8257.8,-1550.3],"face":190},
+@@ -52,3 +52,3 @@
+       {"what":"craneNest","at":[8614.1,-1130.6],"face":342}, {"what":"craneNest","at":[8608.9,-1142.3],"face":171}, {"what":"craneNest","at":[8624.7,-1131.4],"face":58}, {"what":"craneNest","at":[8595.4,-1150.4],"face":148},
+-      {"what":"craneEgg","at":[8600.3,-1123.4],"face":93}, {"what":"craneEgg","at":[8598.1,-1124.8],"face":114}, {"what":"driftwoodB","at":[8591.7,-1152.4],"face":83}, {"what":"driftwoodB","at":[8577.5,-1130],"face":299},
++      {"what":"craneEgg","at":[8599.3,-1123.3],"face":93}, {"what":"craneEgg","at":[8598.1,-1124.8],"face":114}, {"what":"driftwoodB","at":[8591.7,-1152.4],"face":83}, {"what":"driftwoodB","at":[8577.5,-1130],"face":299},
+       {"what":"seatStone","at":[8597.6,-1121.6],"face":111}, {"what":"waterBarrel","at":[8612.9,-1135.9],"face":74}
+@@ -58,3 +58,3 @@
+       {"what":"racePennantRed","at":[10025.3,-1441.9],"face":113}, {"what":"racePennantRed","at":[10059.6,-1359.8],"face":338}, {"what":"racePennantRed","at":[10085.9,-1355.5],"face":30}, {"what":"racePennantGreen","at":[10058.6,-1415.9],"face":30},
+-      {"what":"racePennantGreen","at":[10056.2,-1361.2],"face":194}, {"what":"racePennantGreen","at":[10027.1,-1415.8],"face":164}, {"what":"racePennantGreen","at":[10087.5,-1396.6],"face":213}, {"what":"ropeDrum","at":[10093.2,-1409.7],"face":147},
++      {"what":"racePennantGreen","at":[10056.4,-1360.2],"face":194}, {"what":"racePennantGreen","at":[10027.1,-1415.8],"face":164}, {"what":"racePennantGreen","at":[10087.5,-1396.6],"face":213}, {"what":"ropeDrum","at":[10093.2,-1409.7],"face":147},
+       {"what":"ropeDrum","at":[10020.1,-1443.7],"face":246}, {"what":"ropeDrum","at":[10027.2,-1445.2],"face":163}, {"what":"stoneBench","at":[10060.1,-1376.9],"face":143}, {"what":"stoneBench","at":[10041.8,-1410.4],"face":53},
+@@ -65,3 +65,3 @@
+       {"what":"threeBrooms","at":[10067.8,-1364.8],"face":53}, {"what":"vegBed","at":[10058,-1409.6],"face":122}, {"what":"vegBed","at":[10043.5,-1402.6],"face":227}, {"what":"namedOars","at":[10029.9,-1396.1],"face":271},
+-      {"what":"namedOars","at":[10027.2,-1400.2],"face":202}, {"what":"driftwoodA","at":[10063.4,-1351.6],"face":0}, {"what":"driftwoodA","at":[10015.9,-1421.2],"face":143}, {"what":"trees/seaPalm","at":[10025.1,-1447.6],"height":6.2},
++      {"what":"namedOars","at":[10027.2,-1400.2],"face":202}, {"what":"driftwoodA","at":[10063.4,-1351.6],"face":0}, {"what":"driftwoodA","at":[10014.8,-1421.4],"face":143}, {"what":"trees/seaPalm","at":[10025.1,-1447.6],"height":6.2},
+       {"what":"trees/seaPalm","at":[10088,-1353.8],"height":7.2}, {"what":"trees/seaPalm","at":[10036.6,-1400.6],"height":8}, {"what":"trees/seaPalm","at":[10088.2,-1362.8],"height":6.3}, {"what":"trees/seaPalm","at":[10046.8,-1438.2],"height":7.3},

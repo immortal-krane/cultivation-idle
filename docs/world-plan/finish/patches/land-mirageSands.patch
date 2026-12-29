@@ -1,0 +1,8 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
+@@ -204,3 +204,3 @@
+       {"what":"nature/rock1","at":[6643.4,-3371.2],"face":183,"size":0.5},
+-      {"what":"nature/rock2","at":[6638.6,-3370.9],"face":44,"size":0.4},
++      {"what":"nature/rock2","at":[6640.4,-3372.6],"face":44,"size":0.4},
+       {"what":"nature/rock1","at":[6630,-3348],"face":76,"size":1.4},

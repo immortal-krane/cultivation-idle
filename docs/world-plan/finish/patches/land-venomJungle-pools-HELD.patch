@@ -1,0 +1,12 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+@@ -264,5 +264,5 @@
+     {"id": "poolA", "name": "a venom pool", "model": "venomPoolA", "size": [20, 16, 2], "near": [3740, -5620], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 30, "clear": 2},
+-    {"id": "poolB", "name": "a venom pool", "model": "venomPoolA", "size": [20, 16, 2], "near": [3700, -5668], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 200, "clear": 2},
+-    {"id": "poolC", "name": "a venom pool", "model": "venomPoolB", "size": [12, 10, 2], "near": [3768, -5662], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 80, "clear": 2},
+-    {"id": "poolD", "name": "a venom pool", "model": "venomPoolB", "size": [12, 10, 2], "near": [3674, -5628], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 310, "clear": 2},
++    {"id": "poolB", "name": "a venom pool", "model": "venomPoolA", "size": [20, 16, 2], "near": [3709, -5587], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 200, "clear": 2},
++    {"id": "poolC", "name": "a venom pool", "model": "venomPoolB", "size": [12, 10, 2], "near": [3752, -5577], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 80, "clear": 2},
++    {"id": "poolD", "name": "a venom pool", "model": "venomPoolB", "size": [12, 10, 2], "near": [3711, -5612], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 310, "clear": 2},
+     {"id": "lookout", "name": "the pavilion above the gorge", "model": "soulPavilion", "size": [6, 7, 5], "near": [5458, -5176], "to": 40, "rise": 4, "on": "hill", "clear": 3, "grade": 0.24, "path": 500, "about": [{"what": "stoneLantern", "at": [4.4, 4.6]}, {"what": "nature/fern", "at": [5.4, -4], "size": 0.9}]},

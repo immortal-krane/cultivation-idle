@@ -1,0 +1,10 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json b/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
+@@ -44,3 +44,5 @@
+       {"what":"fishRack","at":[-1577.6,-893.2],"face":330},
+-      {"what":"netRack","at":[-1731.6,-985.4],"face":330}
++      {"what":"netRack","at":[-1731.6,-985.4],"face":330},
++      {"what":"riceRack","at":[-1571,-896],"face":330},
++      {"what":"riceRack","at":[-1566,-899],"face":330}
+     ] },

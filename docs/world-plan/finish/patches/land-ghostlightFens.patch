@@ -1,0 +1,8 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+@@ -140,3 +140,3 @@
+       {"what":"kneelStone","at":[-4219.7,-5858.3],"face":343}, {"what":"kneelStone","at":[-4185.8,-5842],"face":11}, {"what":"kneelStone","at":[-4190.6,-5846.9],"face":157}, {"what":"sixBrooms","at":[-4181.9,-5847.3],"face":42},
+-      {"what":"lampIncenseRack","at":[-4179.4,-5849.2],"face":42}, {"what":"paperOnStick","at":[-4181.2,-5841.2],"face":315}, {"what":"paperOnStick","at":[-4193.9,-5842.2],"face":274}, {"what":"paperOnStick","at":[-4215.1,-5841.4],"face":295},
++      {"what":"lampIncenseRack","at":[-4179.4,-5849.2],"face":42}, {"what":"paperOnStick","at":[-4181.2,-5841.2],"face":315}, {"what":"paperOnStick","at":[-4194.9,-5842.1],"face":274}, {"what":"paperOnStick","at":[-4215.1,-5841.4],"face":295},
+       {"what":"stoneBench","at":[-4194.9,-5854.2],"face":312}, {"what":"stoneBench","at":[-4212.2,-5848.1],"face":222}, {"what":"nature/bushFlowers","at":[-4222.5,-5858.5],"size":1.06}, {"what":"nature/bushFlowers","at":[-4211.8,-5827.2],"size":1.09},
