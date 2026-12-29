@@ -1,7 +1,7 @@
 # lands-a-c-last-people.patch
 
 Two rows in the layouts, for the next run of the layout tool in **Soul Valley** and the **Blackwind Marsh**. People only: no house, way or thing moves, so no land has to be built for it alone.
-Applies to the tip of `steam-lore`, 28 December. **Not laid out, not seen.** Switch off: leave the row out.
+Applies to the tip of `steam-lore`, 28 December. Tried with the layout tool on a copy (`--only`, 28 December): no wrong lines, and no new flag at any of the four places. **Not built, not seen.** Switch off: leave the row out.
 
 | Row | What | Look at |
 | --- | --- | --- |
