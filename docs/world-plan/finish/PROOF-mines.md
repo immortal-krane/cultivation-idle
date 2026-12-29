@@ -2,6 +2,8 @@
 
 The owner keeps all three: Kunlun's quarry (the Ramstone diggings), the Battlefield's tunnels (the black-iron trenches) and the Gorgehead jade workings. Before the approach is copied, each must show five things: a route of its own, landmarks, ore, a safe way out, and a second visit after the ore is taken. Written 29 December from the code, the caves' plans and World-e3's pictures. **Nothing here has been run in World-e4 yet.** The owner's own verdict is pending and no run replaces it.
 
+**Written since, for World-e5:** the check of run B (`patches/e5-mines-walked`), the seam that looks worked (`patches/e5-worked-seams`) and the tool for the accounts (`mines-account.mjs`). Kunlun's vein is asked of structures. None of it is compiled or seen yet. In World-e4 nothing is played for this card: the check covers it.
+
 ## Where each stands before World-e4
 
 | | Kunlun, 7199 E, 988 N | Battlefield, 659 E, 3403 S | Gorgehead, -1520 E, 2246 N |
@@ -40,7 +42,7 @@ AscendantDao.exe -savecheck under -account <the same account> -out unity/out/e4/
 
 It goes through all 22 undergrounds each time, 19 minutes in World-e3, so six runs are about two hours. It proves the ore (the pick is swung at each seam) and shows the seams a second time after a new start. It cannot prove a route.
 
-**B. With a check of its own**, `-savecheck lastlands -only mines`, which has to be written. Script only, so it needs a pack but no land. For each mine, on foot all the way:
+**B. With a check of its own**, `-savecheck lastlands -only mines` (written, `patches/e5-mines-walked`). Script only, so it needs a pack but no land. For each mine, on foot all the way:
 
 1. From the nearest road to the mouth: 66 m in Kunlun, 31 m on the Battlefield, 22 m at Gorgehead.
 2. The route below, point after point. Fails where they stick for four seconds, fall more than 1.5 m or leave the floor.
@@ -48,11 +50,11 @@ It goes through all 22 undergrounds each time, 19 minutes in World-e3, so six ru
 4. From the far end back to daylight on foot, by the other way where there is one. Then once more off the path, at the places below, to see that nobody is shut in.
 5. Out, saved, the game closed. A second start on the same save: in again, the seams looked at and tried. A third with three days gone by (`test-account.mjs next`): grown back.
 
-I would do B and skip A: B proves all that A does, and only in the three mines. A is the fallback if no pack takes the check.
+B is done and A is skipped (agreed with the coordinator, 29 December): B proves all that A does, and only in the three mines. A is the fallback if no pack takes the check.
 
 ### Routes to walk
 
-Points in the cave's own metres: sideways as the kit counts it, ahead from the mouth, height. From the caves' plans, not tried.
+Points in the cave's own metres: sideways as the kit counts it, ahead from the mouth, height. From the caves' plans, not tried. The check walks them with a few more points, round the carts and the miners.
 
 | Mine | On the way in | Back | Off the path |
 | --- | --- | --- | --- |
@@ -62,7 +64,7 @@ Points in the cave's own metres: sideways as the kit counts it, ahead from the m
 
 ## Pictures, each looked at in full size
 
-`under-<land>-mine-...` names what A writes; B writes the same views as `mines-<land>-...`.
+`under-<land>-mine-...` names what A writes; B writes one at every point of the way (`lastlands-mines-<land>-way<nn>`) and two at every seam, before and after.
 
 | What | Kunlun | Battlefield | Gorgehead | Good when |
 | --- | --- | --- | --- | --- |

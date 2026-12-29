@@ -1,0 +1,152 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+index e647cdd..23c39e7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+@@ -153,6 +153,14 @@ namespace AscendantDao.Game
+             return below_;
+         }
+ 
++        static Sites.Site VeinOf(Underground u, RoomPlan.Place q, Sites land)
++        {
++            string ore = u.Ore(q); if (ore == null || land == null || Array.Exists(u.Plan.places, o => o.look == "miner" && Flat(o.at, q.at) < 0.9f)) return null;
++            return Array.Find(land.sites, s => s.kind == "ore" && s.look == ore);
++        }
++        /// <summary>The id of the vein a seam of a mine goes by, wherever the player is (SeamNode.cs); null where Seam gives none, or while the land's kept places are not in.</summary>
++        internal static string Vein(Underground u, RoomPlan.Place q) { var land = Land.At(u.transform.position); var vein = land != null ? VeinOf(u, q, land.sites) : null; return vein != null ? vein.id : null; }
++
+         /// <summary>
+         /// A seam in the wall of a mine. It is no vein of its own: it is one of the land's own veins of that ore come up to from below, and goes by that one's id. So the
+         /// engine counts the two as one: the same level, time and yield, and what comes away in the hand first is had once in three days, up there or down here.
+@@ -160,8 +168,7 @@ namespace AscendantDao.Game
+         /// </summary>
+         static Sites.Site Seam(Underground u, RoomPlan.Place q)
+         {
+-            string ore = u.Ore(q); var here = Sites.Here; if (ore == null || here == null || Array.Exists(u.Plan.places, o => o.look == "miner" && Flat(o.at, q.at) < 0.9f)) return null;
+-            var vein = Array.Find(here.sites, s => s.kind == "ore" && s.look == ore); if (vein == null) return null;
++            string ore = u.Ore(q); var vein = VeinOf(u, q, Sites.Here); if (vein == null) return null;
+             var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing); face.y = 0f; face.Normalize(); RaycastHit wall;
+             if (!Physics.Raycast(stand + Vector3.up * 1.1f, face, out wall, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return null;
+             var from = wall.point - face; from.y = stand.y; // a pick's length from the rock
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandMesh.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandMesh.cs
+index cf1103d..1648fb7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandMesh.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandMesh.cs
+@@ -43,6 +43,9 @@ namespace AscendantDao.Game
+         public int Count { get { return at.Count; } }
+         public HandMesh Move(int since, Vector3 by, float turn, float size) { var q = Quaternion.Euler(0, turn, 0); for (int i = since; i < at.Count; i++) at[i] = by + q * (at[i] * size); return this; }
+ 
++        /// <summary>All of another shape, as it is.</summary>
++        public HandMesh Add(HandMesh o) { int n = at.Count; at.AddRange(o.at); colour.AddRange(o.colour); foreach (int i in o.tri) tri.Add(n + i); return this; }
++
+         // ------------------------------------------------------------ the shapes
+ 
+         public HandMesh Tri(Vector3 a, Vector3 b, Vector3 c, Color col) { int n = at.Count; at.Add(a); at.Add(b); at.Add(c); colour.Add(col); colour.Add(col); colour.Add(col); tri.Add(n); tri.Add(n + 1); tri.Add(n + 2); return this; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
+index 4b3b376..d8c979e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
+@@ -30,6 +30,7 @@ namespace AscendantDao.Game
+         const string Pale = "#e2d6bd", Dark = "#26221f";
+         const float Shine = 0.35f; // how much of its own light an ore that has any gives off
+         const int Tris = 56, Corners = 30; // a lump of rock as the kit makes one (country.py _rock): seven sides, four rings and two tips. By its faces alone an old shield's rim would pass for one
++        const float Back = 0.13f, BackSharp = 0.26f; // how far a worked seam's lumps stand back into the rock, and those that grow in points (SeamNode.cs)
+         const float Near = 2.5f; // how far from where one stands to work a seam its lumps lie
+ 
+         /// <summary>A cavern's mesh without its lumps of ore, and the lumps, in the cavern's own frame.</summary>
+@@ -76,10 +77,18 @@ namespace AscendantDao.Game
+             foreach (var kv in inWall)
+             {
+                 string act = kv.Key; var lumps = kv.Value; var c = HandColours.Of[act]; bool shines = c[3].Length > 0; string bed = shines ? Dark : Bed(c[2], wall, lamp);
+-                var go = new GameObject("Ore " + act); go.transform.SetParent(plan.transform, false);
+-                go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("ore " + cavern + " " + land + " " + act, h => Seam(h, lumps, s.faces, wall.linear, c[0] == "crystal", HandMesh.Ink(c[2], shines ? 0.5f : 0f), HandMesh.Ink(bed)));
+-                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = HandMesh.Paint; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+-                if (shines) { block.Clear(); block.SetColor(HandMesh.Glow, HandMesh.Ink(c[3]) * Shine); r.SetPropertyBlock(block); }
++                // In parts, all made in one go: what stays in the wall and in the carts, and for each seam its lumps, which stand back once it has been worked.
++                HandMesh[] made = null; bool sharp = c[0] == "crystal"; int count = plan.places.Length;
++                System.Func<int, HandMesh> part = n => { if (made == null) { made = new HandMesh[count + 1]; for (int i = 0; i <= count; i++) made[i] = new HandMesh(); Seam(made, lumps, s.faces, wall.linear, sharp, HandMesh.Ink(c[2], shines ? 0.5f : 0f), HandMesh.Ink(bed)); } return made[n]; };
++                for (int n = 0; n <= count; n++)
++                {
++                    int one = n; if (n > 0 && !lumps.Exists(l => l.Value == one - 1)) continue; string which = act + (n > 0 ? " " + (n - 1) : "");
++                    var go = new GameObject("Ore " + which); go.transform.SetParent(plan.transform, false);
++                    go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("ore " + cavern + " " + land + " " + which, h => h.Add(part(one)));
++                    var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = HandMesh.Paint; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
++                    if (shines) { block.Clear(); block.SetColor(HandMesh.Glow, HandMesh.Ink(c[3]) * Shine); r.SetPropertyBlock(block); }
++                    if (n > 0) SeamNode.On(go, plan, plan.places[n - 1], sharp ? BackSharp : Back);
++                }
+                 said.Add(act.Substring(5).Replace('_', ' '));
+             }
+             return string.Join(", ", said.ToArray());
+@@ -133,12 +142,13 @@ namespace AscendantDao.Game
+ 
+         // ------------------------------------------------------------ what is put there instead
+ 
+-        static void Seam(HandMesh h, List<KeyValuePair<Vector3[], int>> lumps, Face[] faces, Color wall, bool sharp, Color ore, Color bed)
++        /// <summary>The first of `to` takes the beds, the lines and what lies loose; each of the others the lumps of the seam of the place before it by number.</summary>
++        static void Seam(HandMesh[] to, List<KeyValuePair<Vector3[], int>> lumps, Face[] faces, Color wall, bool sharp, Color ore, Color bed)
+         {
+-            var rnd = new System.Random(5); var light = Color.Lerp(ore, Color.white, 0.35f); light.a = ore.a; int nth = 0; var under = Color.Lerp(bed, wall, 0.2f); under.a = bed.a;
++            var h = to[0]; var rnd = new System.Random(5); var light = Color.Lerp(ore, Color.white, 0.35f); light.a = ore.a; int nth = 0; var under = Color.Lerp(bed, wall, 0.2f); under.a = bed.a;
+             foreach (var one in lumps)
+             {
+-                var lump = one.Key; var c = Middle(lump); var face = one.Value < 0 ? null : faces[one.Value]; bool set = face != null; var into = set ? face.into : Vector3.zero; float deep = 0f;
++                var own = to[one.Value + 1]; var lump = one.Key; var c = Middle(lump); var face = one.Value < 0 ? null : faces[one.Value]; bool set = face != null; var into = set ? face.into : Vector3.zero; float deep = 0f;
+                 foreach (var p in lump) deep = Mathf.Max(deep, set ? Mathf.Abs(Vector3.Dot(p - c, into)) : p.y - c.y);
+                 bool bare = set; if (set) { nth++; var held = Let(h, rnd, face, lump, c, deep, nth, under); if (held != null) { lump = held; c = Middle(lump); bare = false; } }
+                 // Where no rock was found behind it, the bed is the same lump wider and not so thick.
+@@ -146,9 +156,9 @@ namespace AscendantDao.Game
+                 for (int i = 0; i < lump.Length; i += 3)
+                 {
+                     var shade = rnd.Next(7) == 0 ? light : ore * (0.88f + 0.24f * (float)rnd.NextDouble()); shade.a = ore.a;
+-                    h.Tri(lump[i], lump[i + 1], lump[i + 2], shade);
++                    own.Tri(lump[i], lump[i + 1], lump[i + 2], shade);
+                 }
+-                if (sharp) for (int k = 0; k < 3; k++) Point(h, rnd, c, set ? -into : Vector3.up, deep, ore, light);
++                if (sharp) for (int k = 0; k < 3; k++) Point(own, rnd, c, set ? -into : Vector3.up, deep, ore, light);
+             }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SeamNode.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SeamNode.cs
+new file mode 100644
+index 0000000..064e117
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SeamNode.cs
+@@ -0,0 +1,30 @@
++// The lumps of one seam in a mine's wall (MineOre.cs). Once the vein has been worked they stand back into the rock, so that little more than the dark
++// holes they came out of is seen, and they come out again when the vein is whole: the same three days, and the same word of the engine's, as an outcrop
++// above (GatherNode.cs). Nothing is kept for it: the save has always known which veins were picked. A seam a miner stands at is never the player's, and
++// stays as it is. -fullseams: no seam ever changes, as it was.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class SeamNode : MonoBehaviour
++    {
++        const float Pace = 0.8f; // as fast as an outcrop sinks
++        Underground mine; RoomPlan.Place place; Vector3 back; string id; float spent = -1f, next;
++
++        /// <summary>Lets the lumps of a place's seam go `deep` metres into the rock behind it once it has been worked.</summary>
++        public static void On(GameObject lumps, RoomPlan plan, RoomPlan.Place place, float deep)
++        {
++            if (Route.Flag("-fullseams")) return; var mine = plan.GetComponentInParent<Underground>(); if (mine == null) return;
++            var n = lumps.AddComponent<SeamNode>(); n.mine = mine; n.place = place; n.back = place.facing.normalized * deep;
++        }
++
++        void Update()
++        {
++            // Whose vein it is waits for the land's kept places to be in.
++            if (id == null) { if (Time.time < next || mine.Plan == null) return; next = Time.time + 0.5f; id = Acts.Vein(mine, place); if (id == null) return; }
++            float want = Acts.Bare(id) ? 1f : 0f; if (spent == want) return;
++            spent = spent < 0f ? want : Mathf.MoveTowards(spent, want, Time.deltaTime * Pace); // as one comes in it already is as it is
++            transform.localPosition = back * Mathf.SmoothStep(0f, 1f, spent);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SeamNode.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/SeamNode.cs.meta
+new file mode 100644
+index 0000000..002e598
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SeamNode.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5e1c7b0a4d3f4e6f9a2b8c7d6e5f4a31
+\ No newline at end of file
