@@ -274,6 +274,7 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - `cloudpiercer:stairThatGoesDown`: the wall ends hang over the slope, their slanted undersides in the open (the land's plan).
 - `thousandIsles:unlitSteps`: the boat cave shows its bare back to the way one arrives; turn it, if at all.
 - From the 109 pictures of `one-main` (World-e3), judged by prep-6-8. **Views that miss** and get new ones from that session: Battlefield banner-red, Soul Valley bamboo, Red Dust river-no-lotus, Azure signs-street and earthgod, Ember slag-channel by day and night, Venom fall-coast and fall-creek.
-- **Not there, or not to be told:** the burnt camp's tents are whole; the sick tent is upright and clean; no broken weapon at the Sword Grave; the Last Word's cuts read as scratches; no shrine under the ribs; no quarter of trades in the Ember city; the Pool of the Valley is a plain basin.
+- **Not there, or not to be told:** no broken weapon at the Sword Grave; the Last Word's cuts read as scratches; no quarter of trades in the Ember city; the Pool of the Valley is a plain basin.
 - **Wrong:** the hollow tree's mouth in Venom has flat dark patches with roots across; the board over the caravanserai's gate is blank and a sand heap lies in the gateway.
 - In World-e4, look at `venomJungle-e3-pools-night` and the same at noon for the glow caps (`-noglowcaps` leaves them out).
+- **Taken back by prep-6-8, the views were wrong:** the burnt camp's tents (one stands behind a red tree), the sick tent (taken from behind, still open), the shrine under the ribs (it stands at about 10735, 870). In World-e4 play main's `prep/views/e4-again.txt` (16 views, 3 minutes, the three pool views among them).
