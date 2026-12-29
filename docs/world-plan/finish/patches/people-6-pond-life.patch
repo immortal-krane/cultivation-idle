@@ -59,11 +59,11 @@ index 00000000..06d32d6e
 +guid: 468af12b01dd5d83ba8c01653dd962e3
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.PondLife.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.PondLife.cs
 new file mode 100644
-index 00000000..370fbfdc
+index 00000000..722a3500
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.PondLife.cs
 @@ -0,0 +1,59 @@
-+// Dragonflies, moths and frogs (PondLife.cs; -only pondlife): by still water in the Marsh and the Fens, by a lantern at night, and the old frog on its stone in the rain. Where each
++// Dragonflies, moths and frogs (PondLife.cs; -only pondlife): by still water in the Venom Jungle, the Marsh and the Fens, by a lantern at night, and the old frog on its stone in the rain. Where each
 +// one is, is asked of the water and the ground again, not of the rule that put it there. With -nopondlife it must say FAIL.
 +using System.Collections;
 +using UnityEngine;
@@ -79,7 +79,7 @@ index 00000000..370fbfdc
 +        IEnumerator PondLifeRun()
 +        {
 +            var p = PondLife.Here; if (p == null) { Say(false, "pondlife: there is none"); yield break; } k.Hud.CloseAll(); float wasHour = k.clock.hour; int preset = Settings.Preset; Settings.PresetForTest(0); Vector3 at, other; bool hot;
-+            foreach (var land in new[] { "blackwindMarsh", "ghostlightFens" })
++            foreach (var land in new[] { "venomJungle", "blackwindMarsh", "ghostlightFens" })
 +            {
 +                Weather.Here.Hold("clear"); k.clock.hour = 12f; var gate = System.Array.Find(k.places, q => q.region == land && !q.underground); if (gate == null) { Say(false, "pondlife: no place to stand in " + land); continue; } yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Sites.Here.region == land, 60f); if (Sites.Here == null) continue;
 +                bool flew = false, sat = false, leapt = false, few = false, moths = false; int wrong = 0, tried = 0;
@@ -132,7 +132,7 @@ index 00000000..f1b3f2c1
 +guid: cb5c37921fbbb9852e42fe76e47109f0
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PondLife.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PondLife.cs
 new file mode 100644
-index 00000000..01460cfd
+index 00000000..12cfcc7e
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PondLife.cs
 @@ -0,0 +1,309 @@
@@ -151,7 +151,7 @@ index 00000000..01460cfd
 +    {
 +        const int Flies = 6, Moths = 9, Frogs = 6, Rings = 4, Room = 16; const float Shy = 2.7f, Gone = 30f;
 +        /// <summary>The lands with still, sweet water that is neither frozen, burnt nor salt.</summary>
-+        static readonly string[] Wet = { "blackwindMarsh", "ghostlightFens", "willowmere", "venomJungle", "azureFoothills", "southernWilds" };
++        static readonly string[] Wet = { "venomJungle", "blackwindMarsh", "ghostlightFens", "willowmere", "azureFoothills", "southernWilds" };
 +        const string StoneLand = "azureFoothills";
 +        static readonly int SeatsId = Shader.PropertyToID("_Seats"), HowsId = Shader.PropertyToID("_Hows"), TintsId = Shader.PropertyToID("_Tints"), SortId = Shader.PropertyToID("_Sort");
 +
