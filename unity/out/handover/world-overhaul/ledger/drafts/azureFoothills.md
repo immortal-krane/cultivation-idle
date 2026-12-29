@@ -41,7 +41,7 @@
 
 ## 16. Still Owing (L1566)
 **Where:** the tea seller in Cloudrest, then the hermit's cave. Only after the cup was seen.
-- The tea seller: "A cup half full, in a cave, and still warm? With a chip in the foot? Then he has not finished. That is one of ours. It is in my great-grandmother's book, under 'owing'."
+- The tea seller: "A cup half full, in a cave, and still warm? With a chip in the foot? Then he has not finished. That is one of ours. It is in the oldest book that we have, on the first page, under 'owing'."
 - **Look at the foot of the cup** (in the cave, after that): "There is the chip. You put it back exactly where it stood. It is not paid for."
 
 **New to the world's story:** the hermit had his cup from a tea seller in Cloudrest. No name and no date.

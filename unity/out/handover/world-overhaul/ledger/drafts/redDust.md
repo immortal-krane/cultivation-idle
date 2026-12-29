@@ -12,7 +12,7 @@
 
 ## 23. Could Not Pay (L1813.1)
 **Where:** the counting room of the Old Customs House, then the gutted watchtower of Red Ledger.
-- **Read the thin ledger** (behind the others in the counting room): "It is a list of what he let through for nothing. A midwife. A blind man's goat. One wedding, both ways."
+- **Read the thin ledger** (behind the others in the counting room): "The others are rotted to lace. This one was wrapped in oilcloth. It is a list of what he let through for nothing. A midwife. A blind man's goat. One wedding, both ways."
 - **Read the last page:** "'If anybody adds this up, it comes out of my own pay.' Somebody has added it up. It did."
 - **Read the book under the stair** (in the watchtower): "The same columns in a smaller hand: who would not pay, and who could not. He must have learnt it from somewhere."
 
