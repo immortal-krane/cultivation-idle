@@ -268,3 +268,8 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - round-fallenBattlefield-1: 107 PASS, 0 FAIL; 40 of 87 tasks done by the save
 - `womanWhoFishesWithoutALine` is a known FAIL, no fault met in play: only the tour sets anybody down on her rock, 12 m up in the sea. Her three tasks ended. Still to be seen once: saving on that rock and opening the game again.
 - All nine sittings are judged by lands-c: 119 rows closed from them, 166 proven in all; Red Dust closed none so far.
+
+### For the fifth pack, seen by prep-6-8 in the pictures
+
+- `cloudpiercer:stairThatGoesDown`: the wall ends hang over the slope, their slanted undersides in the open (the land's plan).
+- `thousandIsles:unlitSteps`: the boat cave shows its bare back to the way one arrives; turn it, if at all.
