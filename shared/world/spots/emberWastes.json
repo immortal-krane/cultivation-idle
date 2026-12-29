@@ -10977,13 +10977,13 @@
       "look": "farmer",
       "day": [
        {
-        "hours": [5, 15.1],
+        "hours": [5, 17.2],
         "at": [6631.85, -1895.5],
         "facing": 69,
         "does": "stands"
        },
        {
-        "hours": [15.1, 19],
+        "hours": [17.2, 22],
         "at": [6581.58, -1878.24],
         "facing": 118,
         "does": "stands"

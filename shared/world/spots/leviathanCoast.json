@@ -4003,13 +4003,13 @@
       "look": "farmer",
       "day": [
        {
-        "hours": [4, 13.4],
+        "hours": [4, 16.2],
         "at": [10140.26, 1400.72],
         "facing": 239,
         "does": "stands"
        },
        {
-        "hours": [13.4, 17],
+        "hours": [16.2, 21],
         "at": [10134.44, 1431.09],
         "facing": 292,
         "does": "stands"

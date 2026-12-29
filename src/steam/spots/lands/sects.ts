@@ -1171,7 +1171,7 @@ export const SECTS_SPOTS: Spot[] = [
   {
     id: `${LAMP}Names`,
     people: [{
-      id: 'miao', name: 'Copyist He Miao', who: 'She has the tray of things that nobody has a name for yet.', look: 'youthFemale', hours: [7, 20], offers: [`${LAMP}Names.thimble`],
+      id: 'miao', name: 'Copyist He Miao', who: 'She has the tray of things that nobody has a name for yet.', look: 'youthFemale', hours: [5, 20], offers: [`${LAMP}Names.thimble`],
       lines: [
         { says: 'The walkers bring them in at four. A buckle, a pipe, a shoe. I write down where they lay. Then I look at the list of halves, until my eyes cross.' },
         { says: 'She is on the stone now. Tong Sanniang. I ran my hand over it. Mu Shiyin told me not to, and then she did it as well.', when: [{ did: `${LAMP}Names.thimble` }] },

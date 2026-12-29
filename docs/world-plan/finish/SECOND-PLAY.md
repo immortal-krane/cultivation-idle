@@ -179,5 +179,6 @@ Hand in until Wednesday 14:00, the set closes at 16:00; as many lands as need it
 
 - **living-world, six patches** (35d62075, `patches/e4-*`): e4-open-forge, e4-leaves-in-a-gale, e4-low-mist, e4-qi-signs; checks only: e4-lives-played, e4-day-walked. Three change shaders: watch the import. Low mist stays out if it costs over 0.1 ms. The look of the qi signs is a proposal and waits for the owner.
 - **Venom Jungle, 23 people without a way home:** at least 16 at the Moth Market, twelve stalls with no house near; the longer search (`way-home-far-out`) found no free door. It wants a place to sleep by the market.
+- **Soul Valley, 5 without a way home** (today 0): three or four on the paths by the mill at about -3710/1770, one farmer at -3452/552. The long look never ran: more than 60 were left at that point, most of them people who are taken out afterwards. Mend in `FoothillsWays.cs`: one more look at 1,100 m before giving up, however many are left.
 - **Red Dust, rooms with places nobody can walk to:** wtDustCottage at the Twin Ropes (3566/414), resCommonG (2327/-1487), resCommonI (2583/-1294). **Venom Jungle:** stiltHouseB (4453/-5090), one way from the door too short.
 - **Hours of four givers** (Saltash, Pinewatch, Dewfield, the Lamp of Names): longer in the drafts. The people of Frostpeak and Leviathan Coast get them with those lands' next build.

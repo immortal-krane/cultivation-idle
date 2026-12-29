@@ -763,7 +763,7 @@ const FAR: Spot[] = [
     ] },
   ], things: [{ id: 'lamp', name: 'A lamp with green glass', use: 'Hold it to the wall', text: [{ says: ['In green light a scorpion shines. You hold the lamp to the wall that you have been leaning on, and step away from the wall.'] }] }] },
   { id: T.saltash, people: [
-    { id: 'yan', name: 'Raker Yan', who: 'He walks backwards all day. It is so that he does not tread on it.', look: 'farmer', hours: [5, 19], serves: ['trade'], goods: ['roast_beast_meat'], offers: [`${T.saltash}.rake`], lines: [
+    { id: 'yan', name: 'Raker Yan', who: 'He walks backwards all day. It is so that he does not tread on it.', look: 'farmer', hours: [5, 22], serves: ['trade'], goods: ['roast_beast_meat'], offers: [`${T.saltash}.rake`], lines: [
       { says: 'White salt from the top, for the table. Grey salt from below, for the hides. The pink, that is where Little Yan fell in with a beetroot.' },
       { says: 'They would like to know in the kitchen who raked the third pan. It has got no footprints in it. I said that it was me. I am sorry.', when: [did(`${T.saltash}.rake`)] },
     ] },
@@ -782,7 +782,7 @@ const FAR: Spot[] = [
     ] },
   ], things: [{ id: 'coats', name: 'The coat on the hook by the gate', use: 'Look in the pockets', text: [{ says: ['It belongs to nobody. Whoever comes to the gate without a coat puts it on, and whoever has found one hangs it up again. In the left pocket there are two walnuts. In the right one a slip of paper: “Take the walnuts. Put something in.”'] }] }] },
   { id: T.pinewatch, people: [
-    { id: 'shan', name: 'Forester Shan', who: 'He knocks on trees and says “come in”.', look: 'porter', hours: [6, 18], offers: [`${T.pinewatch}.fell`], lines: [
+    { id: 'shan', name: 'Forester Shan', who: 'He knocks on trees and says “come in”.', look: 'porter', hours: [6, 20], offers: [`${T.pinewatch}.fell`], lines: [
       { says: 'That one comes down today. That one comes down tomorrow. That one is my wife’s, and stays. Have you got a hat? Not to wear.' },
       { says: 'It lies exactly where you put your hat. The hat is a bit flat. You are going to want to keep it.', when: [did(`${T.pinewatch}.fell`)] },
     ] },
@@ -897,7 +897,7 @@ const FAR: Spot[] = [
     ] },
   ], things: [{ id: 'arch', name: 'The street of ribs', use: 'Walk along it', text: [{ says: ['Twenty-two pairs. The washing hangs from the ninth to the fourteenth. In a storm the whole street hums on one note, very low, and the dogs lie down and are quite calm.'] }] }] },
   { id: T.dewfield, people: [
-    { id: 'lian', name: 'Lotus Uncle Zhen', who: 'He grows lotus three steps from the salt sea. Everybody told him.', look: 'farmer', hours: [4, 17], offers: [`${T.dewfield}.bank`], lines: [
+    { id: 'lian', name: 'Lotus Uncle Zhen', who: 'He grows lotus three steps from the salt sea. Everybody told him.', look: 'farmer', hours: [4, 21], offers: [`${T.dewfield}.bank`], lines: [
       { says: 'Sweet water floats on salt. That is all. Please do not lean over it. I am sorry. It is only that somebody leant over it once.' },
       { says: 'It held. I went out in my nightshirt, twice, and it held. There is a bud on your side.', when: [did(`${T.dewfield}.bank`)] },
     ] },
