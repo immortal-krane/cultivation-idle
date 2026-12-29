@@ -15,7 +15,7 @@ index 0000000..9f4a44e
 +        static readonly bool noEdges = Array.IndexOf(Environment.GetCommandLineArgs(), "-noedges") >= 0;
 +
 +        /// <summary>The land one was in, for as long as one is still inside one of its places; or null.</summary>
-+        Land Still()
++        Land StillHere()
 +        {
 +            if (noEdges || land.Length == 0 || land == TileStreamer.HereId || string.IsNullOrEmpty(TileStreamer.HereId)) return null;
 +            var you = walker.transform.position; foreach (var p in places) if (p.Spot && Flat(you, p.middle) <= p.reach) return Land.Of(land);
@@ -30,5 +30,5 @@ index 0ea41d9..56c2f29 100644
 @@ -186,3 +186,3 @@ namespace AscendantDao.Game
              if (rig == null) { rig = keeper.rig; walker = rig.walker; } Listen();
 -            var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
-+            var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? Still() ?? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
++            var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? StillHere() ?? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
              if (id != land) { Rest(); skyNow = null; SkyClouds.Lift(); Dry(); land = id; if (id.Length > 0) places = Of(here); }

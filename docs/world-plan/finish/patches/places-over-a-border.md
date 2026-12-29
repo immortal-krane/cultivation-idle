@@ -21,4 +21,4 @@ In the first pack's tour somebody was set down on the far side at four places, a
 
 **Look at.** Stand at Dust Devils' Parliament, 3033/-2314, coming from the north (the border runs at north -2304): the pan still answers. Walk on south out of the place: the Battlefield's places come in.
 
-**State.** Applies together with the shown things, the carts and the tour. **Not compiled, not run.**
+**State.** Applies together with the shown things, the carts and the tour. Compiles with the first set, by prep-code (28 Dec), under the name `StillHere`. **Not run.**
