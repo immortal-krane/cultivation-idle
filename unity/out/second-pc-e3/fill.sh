@@ -13,6 +13,10 @@ put shared/fixtures/late-game-two-lives.json $H/doors/{doors-check.py,newborn.cj
 mkdir -p "$F/unity/AscendantDaoSteam/Assets/StreamingAssets/engine" "$F/unity/out/second-pc-e3" "$F/unity/out/second-pc/e3-notes"
 cp "$A/$E" "$F/unity/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js"; cp $N/tasks.py "$F/unity/out/second-pc-e3/"
 git show "$C:src/steam/spots/shipped.ts" > "$F/shipped.ts"; node $N/tasklist.mjs "$F/shipped.ts" "$F/unity/out/second-pc-e3/tasks.json"; rm "$F/shipped.ts"
+L="$F/unity/out/second-pc-e3/lore"; T=docs/world-plan/finish/test-account.mjs # the expansion's tool between two sittings, in its newest form, with the packed lands beside it
+for f in src/data/steamCrafts.ts src/data/festivals.ts src/steam/spots/shipped.ts src/steam/works/shipped.ts src/steam/living/shipped.ts; do mkdir -p "$L/$(dirname $f)"; git show "$C:$f" > "$L/$f"; done
+mkdir -p "$L/docs/world-plan/finish"; git fetch -q; git show "origin/steam-lore:$T" > "$L/$T"
+node --input-type=module -e "const m = await import(process.argv[1]); if (!m.TASKS.length) throw 1; m.festivals('willowmere')" "file:///$L/$T" || { echo "THE TOOL WANTS ANOTHER FILE from the branch"; exit 1; }
 for f in patches/over-README patches/people-and-beasts SECOND-PLAY; do git show "$C:docs/world-plan/finish/$f.md" > "$F/unity/out/second-pc/e3-notes/$(basename $f).md"; done
 cp $N/play.sh $N/setup.sh $N/START-HERE.md $D/; echo "World-e3, steam-lore $(git log -1 --format='%h %ad %s' $C)" > $D/PACK.txt
 [ ! -e $D/files ] || mv $D/files $D/files-before; mv "$F" $D/files; rm -f $D/engine.sha256

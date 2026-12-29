@@ -14,4 +14,5 @@ cp -r "$HERE/files/." "$R/"
 PY=; for p in python "py -3" py; do [ "$($p -c 'print(42)' 2>/dev/null | tr -d '\r')" = 42 ] && { PY=$p; break; }; done # on some PCs "python" only opens the Store
 ok=1; for t in git node; do command -v $t >/dev/null || { echo "MISSING: $t"; ok=0; }; done
 [ -n "$PY" ] || { echo "MISSING: a working Python"; ok=0; }
+node --input-type=module -e "await import(process.argv[1])" "file:///$(cygpath -m "$R")/unity/out/second-pc-e3/lore/src/data/steamCrafts.ts" 2>/dev/null || { echo "MISSING: a Node that reads .ts files by itself (22.18 or newer; here $(node --version)). Only the part 'more' needs it."; ok=0; }
 [ $ok = 1 ] && echo "READY, Python is: $PY"

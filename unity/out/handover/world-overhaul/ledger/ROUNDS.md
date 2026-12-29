@@ -91,7 +91,7 @@ World-e3 comes about noon, with `tour-goes-round`: the tour stays in a land unti
 | Main | Venom Jungle, Red Dust, Fallen Battlefield, Soul Valley, Azure Foothills, Ember Wastes (the six built anew), Kunlun, Leviathan Coast | 913 |
 | Second | Mirage Sands, Willowmere, Frostpeak, Blackwind Marsh, Cloudpiercer, Southern Wilds, Thousand Isles, Ghostlight Fens | 919 |
 
-Proposed to the expansion; it stands unless they say otherwise. The second PC then plays `patches` (with `strange` and `junglevoices`), `lands`, `houses`, `mouse` and `long` as in the table for e2 below. What is done is read from the save by `unity/out/second-pc-e3/tasks.py`; its lists come into the notes as `Reference/E3-tasks.md`.
+Agreed with the expansion. Mirage Sands is played first on both, to compare; the second PC's counts. **The order of sittings is the same on both:** the first plain one for all lands, the second for all, then the readied 3 and 4 (`docs/world-plan/finish/test-account.mjs` on steam-lore: `ready` once, `next` before each), then one for each festival. A copy of the account is kept before each. The second PC plays `patches` (with `strange` and `junglevoices`) between the plain and the readied ones; then `lands`, `houses`, `mouse` and `long` as in the table for e2 below. What is done is read from the save by `unity/out/second-pc-e3/tasks.py`; its lists come into the notes as `Reference/E3-tasks.md`.
 
 # World-e2: who plays what (29 December, by lands-13-16)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks of the pack World-e3 (steam-lore) on the second PC. Usage: bash play.sh [first|tasks|patches|lands|houses|mouse|long|list]
+# Checks of the pack World-e3 (steam-lore) on the second PC. Usage: bash play.sh [first|tasks|patches|more|lands|houses|mouse|long|list]
 # Finished runs are skipped when it is started again; a run that was cut off is played again whole.
 # To stop: make a file STOP beside this script (it ends after the run), or end python and AscendantDao.exe that this script started.
 HERE=$(cd "$(dirname "$0")" && pwd); export PACK=$(cygpath -m "$HERE/World-e3") FRONT=0
@@ -53,6 +53,11 @@ if is patches; then # the overhaul's patches and the people's, never run before:
   tour old-wood lastlands -only wood -palewood
   tour old-skywell lastlands -only skywell -flatwell
   tour old-air lastlands -only air -nopetals
+fi
+if is more; then # the same cultivators go on, readied by the expansion's tool: goods, rank and crafts are given, days go by; last the festivals
+  for l in $LANDS; do sitting $l 3; done
+  for l in $LANDS; do sitting $l 4; done
+  for l in $LANDS; do sitting $l festivals; done
 fi
 if is lands; then # what the sixteen newly built lands may have broken
   tour sites sites -shots
