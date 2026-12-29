@@ -1,0 +1,95 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/SmallLife.shader b/unity/AscendantDaoSteam/Assets/Resources/SmallLife.shader
+index 12cf7d5..093fca2 100644
+--- a/unity/AscendantDaoSteam/Assets/Resources/SmallLife.shader
++++ b/unity/AscendantDaoSteam/Assets/Resources/SmallLife.shader
+@@ -17,8 +17,8 @@ Shader "AscendantDao/SmallLife"
+             #pragma fragment Frag
+             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+-            float4 _Seats[64];
+-            float4 _Leans[64]; // how much the ground rises for each metre along x and z
++            float4 _Seats[96]; // as many as SmallLife.cs has room for
++            float4 _Leans[96]; // how much the ground rises for each metre along x and z
+             float4 _You;    // whoever walks there, and the clock in seconds
+             float4 _Sort;   // 0 a firefly, 1 a butterfly, 2 a midge; how large in metres; how far off it begins to fade, and is gone
+             float4 _Tints[4];
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FenFlies.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FenFlies.cs
+new file mode 100644
+index 0000000..3b13274
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FenFlies.cs
+@@ -0,0 +1,27 @@
++// In the Ghostlight Fens after dusk the fireflies are many and wide enough to be seen (-only fenflies). FAILS with -nofenflies.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void FenFliesPart() { More["fenflies"] = t => t.FenFliesRun(); }
++
++        IEnumerator FenFliesRun()
++        {
++            var life = SmallLife.Here; if (life == null) { Say(false, "fenflies: there is no small life here"); yield break; }
++            k.Hud.CloseAll(); var was = w.transform.position; var wasYaw = w.transform.eulerAngles.y; var wasHour = k.clock.hour; k.clock.hour = 21f; if (Weather.Here != null) Weather.Here.Hold("clear");
++            int tried = 0, most = 0, asked = 0; float size = 0f;
++            foreach (var p in k.places)
++            {
++                if (tried >= 4 || most >= 12 || p.region != "ghostlightFens" || p.underground) continue; tried++;
++                yield return Put(p.at, p.facing); yield return new WaitForSeconds(8f);
++                asked = Mathf.Max(asked, life.FirefliesAsked); size = life.FireflySize; if (life.Fireflies > most) { most = life.Fireflies; yield return Shot("fenflies"); }
++            }
++            int usual = Mathf.CeilToInt(60 * (Settings.Preset == 0 ? 1f : 0.5f));
++            Say(most > 0 && asked > usual && size > 0.1f, "fenflies: " + (tried == 0 ? "no place in the fens" : most + " seen at once, room for " + asked + " where the other lands have " + usual + ", each " + size.ToString("0.000") + " m"));
++            k.clock.hour = wasHour; yield return Put(was, wasYaw);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FenFlies.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FenFlies.cs.meta
+new file mode 100644
+index 0000000..3616612
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FenFlies.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 45f4bc94b89651c1416bcb896b398102
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SmallLife.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SmallLife.cs
+index c289f1a..91252f4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SmallLife.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SmallLife.cs
+@@ -18,7 +18,7 @@ namespace AscendantDao.Game
+             public readonly Vector4[] seats = new Vector4[Room], leans = new Vector4[Room]; public readonly bool[] taken = new bool[Room]; public Mesh mesh; public MaterialPropertyBlock block; public int shown;
+         }
+ 
+-        const int Room = 64; public const float Round = 1.6f; /* how far each strays from its place, along x and along z */ const float Fast = 12f; // at a gallop or in the air nobody looks for them
++        const int Room = 96; /* and _Seats in SmallLife.shader */ public const float Round = 1.6f; /* how far each strays from its place, along x and along z */ const float Fast = 12f; // at a gallop or in the air nobody looks for them
+         static readonly string[] Barren = { "emberWastes", "fallenBattlefield", "soulValley", "frostpeak", "mirageSands", "cloudpiercer" };
+         static readonly string[] Wet = { "blackwindMarsh", "ghostlightFens", "willowmere", "venomJungle" };
+         static readonly int SeatsId = Shader.PropertyToID("_Seats"), LeansId = Shader.PropertyToID("_Leans"), YouId = Shader.PropertyToID("_You"), SortId = Shader.PropertyToID("_Sort"), TintsId = Shader.PropertyToID("_Tints");
+@@ -35,6 +35,8 @@ namespace AscendantDao.Game
+         public int Swarms { get { return midges != null ? midges.shown : 0; } }
+         public bool Swarm(int i, out Vector3 at) { at = midges != null ? (Vector3)midges.seats[i] : Vector3.zero; return midges != null && midges.seats[i].w > 0.5f; }
+         public static bool Swarming(string land) { return !string.IsNullOrEmpty(land) && Array.IndexOf(Wet, land) >= 0; }
++        public int FirefliesAsked { get { return flies != null ? Wanted(flies) : 0; } }
++        public float FireflySize { get { return flies != null ? flies.size : 0f; } }
+         public bool Drawn { get { return paint != null && paint.shader != null && paint.shader.isSupported && paint.shader.name == "AscendantDao/SmallLife"; } }
+         public bool Place(bool butterfly, int i, out Vector3 at, out Vector2 lean) { var k = butterfly ? wings : flies; at = k != null ? (Vector3)k.seats[i] : Vector3.zero; lean = k != null ? (Vector2)k.leans[i] : Vector2.zero; return k != null && k.seats[i].w > 0.5f; }
+         [NonSerialized] public bool none;
+@@ -94,11 +96,14 @@ namespace AscendantDao.Game
+             if (!still && Swarming(TileStreamer.HereId)) wet = Mathf.Clamp01(Mathf.Min(clock.hour - 6f, 21f - clock.hour)); // from the first light until it is dark
+         }
+ 
+-        bool still; void Awake() { still = Route.Flag("-nomidges"); }
++        bool still, plain; void Awake() { still = Route.Flag("-nomidges"); plain = Route.Flag("-nofenflies"); }
++
++        // Over the Ghostlight Fens they were easily missed: half as many more there, and each glows a little wider.
++        void Fen() { bool fen = !plain && TileStreamer.HereId == "ghostlightFens"; flies.most = fen ? 90 : 60; flies.size = fen ? 0.115f : 0.09f; }
+ 
+         void Update()
+         {
+-            if (Time.time >= look) { look = Time.time + 0.5f; float dusk, day, wet; Judge(out dusk, out day, out wet); if (flies == null) { if (dusk <= 0f && day <= 0f && wet <= 0f) return; Make(); } flies.level = dusk; wings.level = day; midges.level = wet; }
++            if (Time.time >= look) { look = Time.time + 0.5f; float dusk, day, wet; Judge(out dusk, out day, out wet); if (flies == null) { if (dusk <= 0f && day <= 0f && wet <= 0f) return; Make(); } flies.level = dusk; wings.level = day; midges.level = wet; Fen(); }
+             if (flies == null || flies.level <= 0f && flies.shown == 0 && wings.level <= 0f && wings.shown == 0 && midges.level <= 0f && midges.shown == 0) return;
+             if (walker == null) { walker = FindAnyObjectByType<Walker>(); if (walker == null) return; }
+             float dt = Time.deltaTime; if (dt <= 0f) dt = 0f; var you = walker.transform.position;
