@@ -1,5 +1,7 @@
 # What the next pack can still close
 
+**The order for the last two rounds stands in `ROUNDS.md` (28 December, evening).** This file keeps the tables: what must be seen in each view, and the sittings by hand. Closed on G2 since: L2192, L2276, L2358, L2444, L1949.1, F195, F202, L2491, F115.
+
 The 240 rows that wanted only a picture, a check or play by hand (rows.json of 28 December), sorted by what one run can show. Each row stands in one group only. Nothing here was played for this list. By prep-6-8.
 
 | Group | Rows | Time |

@@ -1,0 +1,104 @@
+# The two rounds until Thursday: what to run, what to look at, what it closes
+
+By prep-6-8, 28 December 2026. For both lists: ours (`rows.json`, L… and F…) and the expansion's (`docs/world-plan/finish/rows/` on `steam-lore`, E…, S…, W…). Nothing here has been run. Where it says "not measured", the first run gives the time: write it in.
+
+**The first pack** is the expansion's own, perhaps tonight. **The second** is Wednesday's, with the set of patches of Tuesday night in it. A run that passes in the first round and whose code and land did not change is not played again in the second, except for the short list at the end.
+
+## How one look closes a row in both lists
+1. The expansion's row gets `done` with build, evidence and seen, in its own list, by its session.
+2. Then in the main folder: `node unity/out/handover/world-overhaul/ledger/parts.mjs` says what that closes with us, `--write` writes it, `ledger.mjs check` after it.
+3. 180 of our open rows close wholly that way (`tie: full`). 214 more get only their share; what is left stands in their `next`. In `parts.mjs --land <land>` those have a star.
+4. 219 heading rows close by themselves with the last of their parts, by the same script. They are no work of their own, so count them apart.
+
+`node …/ledger/parts.mjs --land venomJungle` lists place by place what to look at there and what each closes. Use it as the paper beside the pictures.
+
+```bash
+export PACK=<the whole path of the pack> FRONT=0           # from the main folder
+Q="python unity/out/overhaul/c1/quiet.py"; H=unity/out/handover; V="$(cygpath -m "$PWD")/$H/world-overhaul/prep/views"; X=overhaul/x1-play
+```
+
+# First round: the expansion's first pack
+
+Best first: from the top down, stop anywhere. Main PC = M, second PC = S. Each PC runs one game at a time. The second PC starts with one run of the main PC's as well (step 1): it must say the same before anything from there counts. Runs that need the front window, the ear or quiet are the main PC's.
+
+| | Run | PC | Time | Look at | Closes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `node unity/tools/kit-links.mjs .claude/worktrees/world-save` before the pack, then `$Q tour $X/places-<land> -places -land <land> -pages -shots`, **one land a run**, in the order below | M and S, shared below | not measured | `places-tour.txt`: every FAIL. Then every picture: is the thing there that one presses, does it stand on the ground | with the reading of steps 2 and 3 the 180 full ties and the shares of 214; the expansion's `.play` rows but for "left, come back, opened again" |
+| 2 | `$Q tour $X/next-rows -savecheck views -views "$V/next-rows.txt"` and the same with `next-rows-expansion.txt` | M | about 15 min and 2 min, and the looking | the tables in `NEXT-PACK-ROWS.md`, group 2 and second list; leave out `drifts-pine` and `drifts-open`, closed on G2. The points are main's: where a wall or tree stands before one, move it and play that one again with `-only <name>` | about 40 of ours: hidden places, porters, children, water, steam, pools, camps |
+| 3 | `$Q tour $X/lands-c -savecheck views -views <steam-lore>/docs/world-plan/finish/proof-lands-c-views.txt` | S | not measured, 42 pictures twice | the table B in `PROOF-lands-c.md` | 14 rows of the expansion |
+| 4 | `$Q tour $X/lairs -savecheck lairs -shots`, then `$Q run $H/hunts/lairs-check.py --kings` for all sixteen lands | S | 35 min or so for the terrors on G2; the kings not measured | "0 wrong" and four PASS for the two new rooms (then `-savecheck hunts -lair frostpeak` and `-lair mirageSands`); the KING lines; the picture of each king | L0047; the rooms behind Whitefang's cave and the noon tomb |
+| 5 | `$Q tour $X/under -savecheck under -shots`, **twice on one account that has the Venom Jungle open** | S | 14 min each | is the way in seen in each of the five mines; the room under the Mother Tree; the picture `-stroke` | L1412, L2406, L2979, L3018, L5576, L5584, L3220 |
+| 6 | `$Q tour $X/rooms-<land> -savecheck rooms -shots`, the lands with new houses first: Red Dust, Willowmere, Azure, Soul Valley | S | known by land from F3 | an open great tent; the lamp in the caravanserai; two more arrangements; no man in a table | L1307, L1441, L5387, L5595; E456 to E472 as far as a check can; S1405, S1407, S1585 |
+| 7 | No run of its own for most: the street pictures of steps 1 and 6. For Azure and Willowmere also `-savecheck views -views "$V/g-look.txt"` (its azure- and willow- views) | M | not measured | streets of Azure, Red Dust and Willowmere: moss on no more than one roof in three, roof beasts, painted beams, awnings, crafts by the door; no arch stone in the air under the drum tower | F017, L1430, L1431, L1433, L1438, L1442, L1445, L1448, L5386, L2813 (Wilds) |
+| 8 | `$Q tour $X/bystanders -savecheck lastlands -only bystanders -shots`, then `-only clever`, then `-only divers` | S | 3 to 5 min each | the show by a restaurant one can enter; the clever beast on a road of the Wilds; a diver in the picture, not behind the player's head | L1797, L2848, L2465 |
+| 9 | `$Q tour $X/herd-wilds -savecheck herdlife -land southernWilds -shots`, then `-land redDust`; `$Q tour $X/birds -savecheck birds -shots` | S | 10 min each, birds 4 to 8 | a head down to the grass; one at the water; a bird that lands and one that takes off | L3157, L3159, L3161, L3163, L3160 |
+| 10 | `$Q run $H/hunts/faults-check.py -shots`, `$Q run $H/hunts/stir-check.py -shots`. **Keep the logs** | S | 3 and 6 min | a burst without qi takes nothing and says why; the water stirs before its terror | L1260 and with it L1248 and L0095; L1739, L2253 |
+| 11 | `$Q run $H/doors/doors-check.py folk`; then `… doors-check.py` whole | S | 8 min; the whole one by night | nobody walks through a wall; the pages open | L3539; W07 to W09, S1614, L2898 in part |
+| 12 | `$Q tour $X/long -savecheck lastlands` in one piece | M, at night | 96 min on G2 | against G2's 251 PASS and the 17 known ones (`g2/JUDGED.md`): only what is new | nothing new; shows what the join broke. First of the night if there is only one night |
+| 13 | the journey through all lands, `$H/journey/journey-check.py -shots` | M, at night | known from F3 | the borders, Kunlun and Ember at 6912/11 first (48 cm) | W13, W14, L3898 in part |
+
+## Step 1, land by land: shortest way first
+
+"Full" and "part" are our rows; "ready" the expansion's rows that only the pack still proves. If the places tour takes longer than half an hour a land, take the places with a number first, with `-only`.
+
+| | PC | Land | Places | Full | Part | Ready | Look first at |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 1 | **both** | Mirage Sands | 17 | 18 | 12 | 77 | yongsha (7), waterUnderTheSand (5), secondOasis (3), redAwningPeople |
+| 2 | M | Thousand Isles | 17 | 16 | 11 | 71 | tideLockTomb (4), keelrest, isleWithNoName, lashedMarket, lung, pearlStair (3 each) |
+| 3 | S | Venom Jungle | 36 | 25 | 16 | 168 | highLoosetop (5), beastKennels (4), beastTrack (3) |
+| 4 | M | Willowmere | 22 | 12 | 13 | 155 | sluiceUnderTheDyke (4), hoofmarshStud (3) |
+| 5 | S | Red Dust | 27 | 12 | 14 | 109 | ironAbacusHall, underArchMarket (3 each) |
+| 6 | M | Fallen Battlefield | 18 | 9 | 11 | 29 | gravediggerGeneralsRows, pickersRow, parleyTable, shrineOfBothArmies |
+| 7 | S | Ghostlight Fens | 19 | 9 | 10 | 32 | hallOfLevelWater, paperProcession, townLampwick |
+| 8 | M | Ember Wastes | 26 | 12 | 11 | 140 | pillTerraces, twinBasinBaths (3 each) |
+| 9 | S | Soul Valley | 42 | 18 | 14 | 196 | ninefoldArrayField, starTerraces (3 each) |
+| 10 | M | Cloudpiercer | 23 | 10 | 14 | 92 | lowcloudLanding (3), undercliff, sunkenStream |
+| 11 | S | Southern Wilds | 20 | 8 | 9 | 36 | drumHoles, upperleaf, barrowOfTheWoodsBride |
+| 12 | M | Kunlun | 18 | 7 | 9 | 39 | westDoor |
+| 13 | S | Frostpeak | 35 | 11 | 18 | 161 | manWithThePaperUmbrella, redSnow, lastchimney |
+| 14 | M | Azure Foothills | 22 | 5 | 5 | 128 | azureSpur |
+| 15 | S | Blackwind Marsh | 32 | 5 | 6 | 52 | otherLampwick |
+| 16 | M | Leviathan Coast | 18 | 2 | 25 | 82 | streetBehindTheGate, manWhoOwesABoat |
+
+Houses (17 kinds: 8 full), days (47: 3 full) and rumours (16) are not in the tour's lands: houses with step 6 and one press in each kind, days and rumours by the engine's checks and one day of each kind by hand.
+
+**Our rows that hang on the shared rows** (28 full, 20 in part) close when these are done: S1213 to S1215, S1227, S1229, S1235, S1237, S1300, S1301, S1305, S1326, S1343 to S1347, S1357, S1360, S1361, S1409, S1475 to S1490, S1531, W02, W19, W22, W26. Most are seen by the way in steps 1, 2 and 11: note them while there, not in a run of their own. W22 is on paper already.
+
+## By hand, one person at the keys (main PC, about two hours, best first)
+
+On a test save, never the owner's. If the owner plays the pack themself, their word is worth more than all of this: ask them only for A and D.
+
+| | What | Closes |
+| --- | --- | --- |
+| A | The first journey: Cloudrest, the sect road, the sect, back after dark; buy at three shops, sit once, fly once | L0043, F030, L1536, L3855, L3856, L3857, L3859, L3862, L3864, L3865, L3867, L3870 |
+| B | One place of each land to its very end: found by its clue, everything done, left, back the next day, saved, opened again. Ride one ferry on the way and look at it leave | stands for the last part of `.play`; F200.1, F200.2, L2485.1, L2485.2, L1098, L4658 |
+| C | Table C of `PROOF-lands-c.md` | 17 rows of the expansion |
+| D | With headphones: one stop in each land by day and by night, the harbour bell, E252.r1, E326.r1, E341.r1 | the owner only: S1440 to S1469, W23, L3351, L0096, L3017, L3245, L3451 |
+| E | `NEXT-PACK-ROWS.md` group 4, sitting "Walking, stairs, sword and mount" | 26 of ours |
+| F | The same, "A fight, a death, a next life" | 12 of ours, S1606 to S1618 |
+
+## In quiet, main PC only
+
+The five single costs of G2 first (`cost.sh` waits by itself). Then the expansion's pack against G2 at the same settings: `prep/F-LOOK.md` D1 to D3. Closes L3715, L3735, L3739, L3740, L3741, L3745, L3747, L3748, L3760, L3835, L4006, W24.
+
+# Second round: Wednesday's pack
+
+First what is new, then what changed ground, then the short list. **When the set is closed on Tuesday night, each patch's own line "what to look at" is added here; the lands built anew are played again in step 1.**
+
+| | Run | PC | Look at | Closes |
+| --- | --- | --- | --- | --- |
+| 1 | The fourteen patches of the overhaul (`over-01` to `over-14` in `finish/patches/`), in the order of `prep/faults/F-ORDER.md`: each its own line there, with and without its switch | S | `h-door-view` and `h-angry-wood` first: they are the ones that may have to come out | L1415, L2728, L2752, L2855.1, L2976, L3064, L3549, L3638, L4164, L1881 |
+| 2 | `$Q tour $X/lastlands -savecheck lastlands` in one piece, with `i-checks` and `j-order` in | M, night | the bell, the jars, the motes and the second act pass in one piece now; `below` and `divers` without their own FAIL | L2909 with a save that has made the journeys |
+| 3 | Step 1 of the first round for the lands built anew on Tuesday night, only the places that changed and those that failed | both, as before | what the first round called wrong | the failed ones |
+| 4 | `$Q tour $X/moves -savecheck moves -shots` at 1280 by 720 and at 2560 by 1440 | S | words whole, none over another | L3630, L3637, L3641 |
+| 5 | Ember's road from the air, one view; the wet edge of the Isles; every view of the first round whose point stood wrong | M | two wheel tracks from the air; no squares | L1302, L2456 and what was left |
+| 6 | Rooms, folk, stories of the lands built anew | S | no new line against the first round | W14 to W17 |
+| 7 | `$Q run $H/journey/long-check.py -minutes 120` | S, last at night | memory level after the first round | L4461 |
+| 8 | The same test save in Unity, on the web and back | M | nothing twice, nothing lost | L3911, L4034, L0035, W10 |
+
+**The short list, on Thursday's last pack, whatever else happens:** it starts, an old save opens with nothing lost, one hunt, one shop, one place of the expansion, the map, save and open again; `lastlands` in one piece; `kit-links` PASS.
+
+## What neither round closes
+- Words, clips, money and "do you want this" from the owner: they stay open or held, each says which.
+- What needs a land or a kit piece that is not handed in by Tuesday: "after Thursday", said in its row.
+- 44 of the rows that were waiting for the expansion have **no** answer in it. That was found today by reading its rows; each says now what it needs. Most are one short story each: L1736, L2003, L2162, L2416, L2768, L2851, L2853, F090.2, F222.3 and others, all with words for the owner.
