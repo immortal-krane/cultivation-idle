@@ -44,7 +44,7 @@ for (const f of fs.readdirSync(path.join(here, 'rows'))) for (const r of JSON.pa
   if (w.how !== 'task' || !w.tasks?.length || w.unknown) continue
   asked++
   const no = w.tasks.filter((t) => !done.has(t)), shut = (w.pages ?? []).filter((p) => !opened.has(p)), more = [], next = r.next ?? ''
-  if (r.state === 'partial') more.push('it is only partly built'); if (w.works) more.push('a work named beside its tasks: ' + w.works[0])
+  if (r.state === 'partial') more.push('it is only partly built'); if (/^Layout:/.test(r.ask)) more.push('a layout: the tour does not walk to the marks'); if (w.works) more.push('a work named beside its tasks: ' + w.works[0])
   if (/build the land|look at it as|by day and by night|After Thursday|then walk|owner/i.test(next)) more.push('its next asks more: ' + next.slice(0, 70))
   if (/open again/.test(next) && !w.tasks.every(reopened)) more.push('no save opened again with it')
   if (/look at it/.test(next) && !w.tasks.every((t) => shot.has(t.slice(0, t.lastIndexOf('.'))))) more.push('no picture of the place')
