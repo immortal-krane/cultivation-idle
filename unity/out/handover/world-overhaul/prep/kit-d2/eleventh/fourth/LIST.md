@@ -8,7 +8,7 @@ Seen in Blender only (`lamps-and-floor.jpg`, before and after). **Nothing has be
 
 | Row | What | Look at |
 |---|---|---|
-| L5387 | The two lamps hung on the very line between the camera and the miner. Each hangs about 2 m aside now, Kunlun's also 0.8 m higher. The Battlefield's cannot go higher: the roof there is 3.3 m. | `under-fallenBattlefield-mine-4-stand`, `under-kunlun-mine-5-stand` |
+| L5387 | The two lamps hung on the very line between the camera and the miner. Each hangs about 2 m aside now, Kunlun's also 0.8 m higher. The Battlefield's cannot go higher: the roof there is 3.3 m. A third one, at the Battlefield's old wall, touched a miner's hat and hangs 0.8 m higher. Every other lamp in both caves was checked and is clear. | `under-fallenBattlefield-mine-4-stand`, `under-kunlun-mine-5-stand`, `under-fallenBattlefield-mine-7-stand` |
 | L5393 | The board was blank because the script that letters boards knows gates, halls and shops, but no mines. It says "Foothills Mine" now, the name the game already tells on finding it. No new words. | `under-mine-mouth` |
 | L5584 | The blotches are most likely the daylight from the split in the roof, shining back from a wet floor: that floor is dry now, in the same brown. Its edge follows the foot of the rock instead of the corners of the carving. | `under-hermitCave-0-arrive`, and that the hollow's water still looks right |
 | L5572 | Not here: the expansion's patch `mine-yard-stones`. That one **does** need a land build: Red Dust, Ember and the Battlefield with World-e3, Kunlun and Frostpeak with their next. | |
