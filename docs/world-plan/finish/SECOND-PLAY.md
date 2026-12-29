@@ -282,3 +282,6 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **Wrong:** the hollow tree's mouth in Venom has flat dark patches with roots across; the board over the caravanserai's gate is blank and a sand heap lies in the gateway.
 - In World-e4, look at `venomJungle-e3-pools-night` and the same at noon for the glow caps (`-noglowcaps` leaves them out).
 - **Taken back by prep-6-8, the views were wrong:** the burnt camp's tents (one stands behind a red tree), the sick tent (taken from behind, still open), the shrine under the ribs (it stands at about 10735, 870). In World-e4 play main's `prep/views/e4-again.txt` (16 views, 3 minutes, the three pool views among them).
+- **World-e5, Kunlun:** `kunlun-open-walk` brings the planked walk back with a piece without the wall rope (`cliffWalkOpen`, structures makes it once World-e4 stands). First the piece, then the patch, then Kunlun; without the piece leave the patch out. Look at the walk behind the Westwind Bell (7894/1105) first: does its rope hang in the air too? L2071 stays partial.
+- **World-e5, Battlefield:** `untouched-flowers` goes on over set 4.
+- **When World-e4 stands:** tell structures that Blender may run (`cliffWalkOpen`, `lastWordCuts`).
