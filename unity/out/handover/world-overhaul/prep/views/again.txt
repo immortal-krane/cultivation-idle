@@ -4,5 +4,20 @@
 hid-caravan-2 eye 5066 -2665 3 129 12 0 hour=10 burst=6 every=2
 hid-caravan-3 eye 5068 -2685 3 39 10 0 hour=10
 # L1385: a rock at the water's edge, darker and shining below, dry above: 9638.4 E, -3022.8 N, from the water's side and along the shore
-wet-rock-3 eye 9634 -3025 1.8 63 14 0 hour=10
+wet-rock-3b eye 9634 -3025 1.8 63 14 0 hour=10
 wet-rock-4 eye 9638.4 -3027.5 1.8 0 14 0 hour=10
+# F178: the garden from before and behind, not from its crown: a tree in flower with hung beds, petals come down
+garden-front eye 6776 -5624.3 5 150 8 0 hour=10 burst=6 every=1.5
+garden-back eye 6810 -5683 5 330 8 0 hour=10
+# F253 F258.1 L2833: the stool, the book on its stand and the bow against the post, on the deck
+deck-n eye 8229 -4640 13 180 25 0 hour=10
+deck-e eye 8240 -4651 13 270 25 0 hour=10
+deck-s eye 8229 -4662 13 0 25 0 hour=10
+deck-w eye 8218 -4651 13 90 25 0 hour=10
+# F150: the swell breaks on one pier after another
+gate-near eye 10832 701 2.5 100 6 0 hour=10 burst=16 every=0.8
+# L1383: spray at the fall's foot
+spray-near eye 582.6 680.9 1.8 352 4 0 hour=10 burst=12 every=0.2
+# L1380: ripples, and rings where rain falls
+ripples-near eye -908 -2096 2.2 90 25 0 hour=10 burst=12 every=0.25
+ripples-rain-near eye -908 -2096 2.2 90 25 0 hour=10 weather=rain burst=8 every=0.25
