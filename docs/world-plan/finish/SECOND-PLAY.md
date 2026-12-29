@@ -207,6 +207,9 @@ Packed from bbf42b5f, begun 09:15. Built anew: Venom Jungle, Soul Valley, Ember 
 | round-leviathanCoast-1 | 146 PASS, 1 FAIL, 30 LOOK, 0 exceptions; 55 tasks. The FAIL, `womanWhoFishesWithoutALine`, is the tour's alone: she sits 12 m up on a rock in the sea, one comes by flight or boat, and nothing in the game sets anybody down there. No mend; expect it again. Her three tasks ended. |
 | round-kunlun-1 | 119 PASS, 0 FAIL, 27 LOOK, 0 exceptions; 48 tasks. |
 | round-fallenBattlefield-1 | 107 PASS, 0 FAIL, 35 LOOK, 0 exceptions; 40 tasks. |
+| round-willowmere-1 | 164 PASS, 1 FAIL, 74 LOOK, 0 exceptions; 74 tasks. The FAIL, `shrineOfTheWhisker`, is set down in Soul Valley: the border again, for a place with ways in of its own. So in `set-down` it was carried off, and without that it would have failed too. It needs both `set-down-near-side-ways` and `tour-uses-pages`. |
+| round-frostpeak-1 | 199 PASS, 0 FAIL, 58 LOOK, 0 exceptions; 80 tasks, Forester Shan's tracks among them. |
+| round-cloudpiercer-1 | 171 PASS, 0 FAIL, 50 LOOK, 0 exceptions; 53 tasks. |
 | set-down | Late Boat: mended, one stands on its deck (picture looked at). Shrine of the Whisker and Rope Basket Library FAIL only because each is the first asked in its land: the map screen carries them off, as at the Lantern Vixen's wood (the third picture says "Your road ends in Willowmere Plains"). Mend in `tour-uses-pages`; run them again after it. |
 | last-clever | FAIL, the game's: "no room" on all twelve stretches. The room test touched the ground itself, so no spot could pass. My mistake; mend `patches/clever-beast-has-room`, one number, compiled, not run. |
 | room-punishment (Red Dust 2533/-1064) | in and out, three at home at 10, two at 18 and at 22:30, shut at night, kept out. The camera is too near for 0.3 s (0.5 m). The run says nothing about its things: a fault of the check, or no things found; run again. |
