@@ -60,3 +60,34 @@ Mends only, gathered until 29 December 18:00, packed on the coordinator's word.
 - **Before the pack:** the house and place tests, `npx vitest run src/steam/rooms src/steam/doorRoom src/steam/doorSpot src/steam/spots`.
 - **Goes in:** `mine-yard-stones`, `house-pages`, `people-7-strangers` and `people-8-jungle-voices`. Only time kept them out. Both apply to the tip, and neither has words a player reads. Played with `-only strange`, `-only junglevoices` and `-only bytheway` again.
 - **Second PC:** the overhaul's 25 patches, `over-01` to `over-14` among them, by lands-13-16's split.
+
+## Judged against the expansion's rows (lands-c, 29 December, 06:50)
+
+Runs `deck`, `words` and `border` (14 pictures, all looked at), and `under`, `start`, `herdlife-azure` and `last-fallspray` on sheets: every cave mouth, the 22 first views, five caverns inside. Pictures are in `unity/out/e2/<run>/`.
+
+**No row is closed.** What the rows about these places still ask for is a task played to its end, a tide, rain at dusk, a day followed, or a way walked. A still, or a page that opens, does not show that.
+
+**Seen mended (faults of FIRST-PLAY.md):**
+
+- 11, both halves: at the Eel-Lantern Market and the Poison Eaters' Raft one stands on boards (`deck`), and Mei Kushen's two pages and her stove answer.
+- 8: the dugout roof at Pickers' Row is dry red-brown (`deck`).
+- 9: the Candle Cellar is an earth mound with a half-open hatch now, no longer a box (`deck`).
+- 7, in part: Rustwater, Dust Devils' Parliament and the Azure Seclusion set one down in their own land (`border`). The Shrine of the Whisker does not, see below.
+- The buttons have their words, at Lowcloud Landing and the Dry Boot, 11 of 11 (`words`).
+- The three cave mouths that let nobody in: the Court of Small Foxes, the sun-gold cuttings and the wreck's holds are gone into and out of (`under`).
+- The hunt in Azure happened: crept up four times, rushed twice, the prey ran twice, never nearer than 4.8 m (`herdlife-azure`).
+
+**Faults:**
+
+| Place | Picture | What | Likely cause | State |
+| --- | --- | --- | --- | --- |
+| `thousandIsles:lateBoat` | `deck` | set down in a street of Pearlhaven, not on the boat | my patch: water is known only near the cultivator | `patches/set-down-near-side`, not run |
+| `willowmere:shrineOfTheWhisker` | `border` | set down in Soul Valley, where nobody knows of it | the first landing spot lies over the border | the same patch |
+| `soulValley:lanternVixenWood` | `deck`, black | not at the place; the same in World-e1 | not found. The curtain is down in the picture | the same patch makes the tour say where they stand; play it once more |
+| `kunlun:ropeBasketLibrary` | `border`, half dark | in a town's street, the plate says Cloudpiercer; it passed in World-e1 | not found. The curtain is moving; perhaps the same as above | as above |
+| `ghostlightFens:candleCellar` | `deck` | a bright turquoise pool with hard corners beside grey water, one stands in its edge | a guess: a water of the place itself, in another colour than the fen's | open, look by day from the side |
+| `cloudpiercer:lowcloudLanding`, `venomJungle:rustwater`, `azureFoothills:azureSeclusion` | `words`, `border` | one is set down in the trees, the place is not in sight | none of the three has a way in laid out, so a spot in a ring round it is taken | small; a way in with the next build of each land |
+| `soulValley:soulKilns` | `under-soulKilns-mouth` | the camera stands in the rock, only grey is seen | the mouth lies close between two rocks | small; walk up to it once by hand |
+| The Great Jaw's cave, the wreck's holds | `under` | fewer than three things to look at | the six lines wait for the owner's yes (`WORDS-lands-c-2.md`) | waits, no fault of the build |
+
+`leviathanCoast:orderBrokenOar` is known to the land and not to the engine: it waits behind its gate, as agreed.
