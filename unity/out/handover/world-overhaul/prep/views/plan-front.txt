@@ -1,164 +1,27 @@
 # PLAN-FRONT: made by plan-front.mjs, do not edit. For -savecheck views -views <this file>. The heights are 4.8 m less than meant: plan-front.mjs says why.
 # name how east north up yaw pitch far [hour]
-# == blackwindMarsh
-# L1737: before Old Sunken-Eye
-blackwindMarsh-front-1a-trapBroken-0 eye -2405.9 -3772.1 1.7 315 24 0 hour=11 floor=0.5
-blackwindMarsh-front-1a-trapBroken-70 eye -2409.3 -3772.7 1.7 25 24 0 hour=11 floor=0.5
-blackwindMarsh-front-1b-ropeIntoWater-0 eye -2395.1 -3756.1 2.0 225 6 0 hour=11 floor=0.5
-blackwindMarsh-front-1b-ropeIntoWater-70 eye -2393.7 -3764.0 2.0 295 6 0 hour=11 floor=0.5
-blackwindMarsh-front-1c-postBitten-0 eye -2408.0 -3741.5 2.0 180 6 0 hour=11 floor=0.5
-blackwindMarsh-front-1c-postBitten-70 eye -2401.4 -3746.1 2.0 250 6 0 hour=11 floor=0.5
-# L1737: the empty pen at Eelgrass
-blackwindMarsh-front-2a-stockPen-0 eye -1475.0 -3924.0 -2.8 270 6 0 hour=11
-blackwindMarsh-front-2a-stockPen-70 eye -1479.6 -3930.6 -2.8 340 6 0 hour=11
-blackwindMarsh-front-2b-eelTrap-0 eye -1490.5 -3855.0 -2.8 180 6 0 hour=11
-blackwindMarsh-front-2b-eelTrap-70 eye -1483.9 -3859.6 -2.8 250 6 0 hour=11
-blackwindMarsh-front-2c-eelTrap-0 eye -1490.0 -3894.6 -2.8 220 6 0 hour=11
-blackwindMarsh-front-2c-eelTrap-70 eye -1487.9 -3902.4 -2.8 290 6 0 hour=11
-# L1726: the way behind the reeds
-blackwindMarsh-front-3a-plaitedReeds-0 eye -2358.0 -3603.0 1.7 180 24 0 hour=11 floor=0.5
-blackwindMarsh-front-3a-plaitedReeds-70 eye -2355.2 -3605.0 1.7 250 24 0 hour=11 floor=0.5
-blackwindMarsh-front-3b-plaitedReeds-0 eye -2359.9 -3611.9 1.7 225 24 0 hour=11 floor=0.5
-blackwindMarsh-front-3b-plaitedReeds-70 eye -2359.3 -3615.3 1.7 295 24 0 hour=11 floor=0.5
 # == foothills
-# L1506: herb lane
-foothills-front-1a-herbTrays-0 eye 30.7 64.8 -2.8 10 6 0 hour=11
-foothills-front-1a-herbTrays-70 eye 25.0 70.5 -2.8 80 6 0 hour=11
-foothills-front-1b-goodsJars-0 eye 131.0 51.2 -2.8 4 6 0 hour=11
-foothills-front-1b-goodsJars-70 eye 124.8 56.3 -2.8 74 6 0 hour=11
-foothills-front-1c-goodsBaskets-0 eye 82.5 54.4 -2.8 12 6 0 hour=11
-foothills-front-1c-goodsBaskets-70 eye 77.1 60.2 -2.8 82 6 0 hour=11
-# L1551: the cave behind the fall
-foothills-front-2a-fallMouth-0 eye 722.0 664.0 -2.8 270 0 0 hour=11
-foothills-front-2a-fallMouth-70 eye 713.4 651.8 -2.8 340 0 0 hour=11
-# L1515: auction porch
-foothills-front-3a-lotsBoard-0 eye -19.5 39.6 -2.8 0 6 0 hour=11
-foothills-front-3a-lotsBoard-70 eye -26.1 44.2 -2.8 70 6 0 hour=11
-foothills-front-3b-stoneLantern-0 eye -34.5 39.5 -2.8 0 6 0 hour=11
-foothills-front-3b-stoneLantern-70 eye -41.1 44.1 -2.8 70 6 0 hour=11
-foothills-front-3c-goodsCartSacks-0 eye -42.0 39.4 -2.8 330 6 0 hour=11
-foothills-front-3c-goodsCartSacks-70 eye -50.0 40.1 -2.8 40 6 0 hour=11
-foothills-front-3d-goodsCartPots-0 eye -18.0 38.8 -2.8 35 6 0 hour=11
-foothills-front-3d-goodsCartPots-70 eye -20.8 46.3 -2.8 105 6 0 hour=11
 # L1489: inside the gates
-foothills-front-4a-stoneBench-0 eye 214.0 1.6 -2.8 0 6 0 hour=11
-foothills-front-4a-stoneBench-70 eye 207.4 6.2 -2.8 70 6 0 hour=11
-foothills-front-4b-goodsCartSacks-0 eye 225.0 -1.0 -2.8 180 6 0 hour=11
-foothills-front-4b-goodsCartSacks-70 eye 231.6 -5.6 -2.8 250 6 0 hour=11
-foothills-front-4c-goodsCartPots-0 eye 231.0 -6.0 -2.8 180 6 0 hour=11
-foothills-front-4c-goodsCartPots-70 eye 237.6 -10.6 -2.8 250 6 0 hour=11
-foothills-front-4d-waterTrough-0 eye 241.0 1.0 -2.8 180 6 0 hour=11
-foothills-front-4d-waterTrough-70 eye 247.6 -3.6 -2.8 250 6 0 hour=11
+foothills-front-1a-stoneBench-0 eye 213.0 -2.7 -2.8 0 6 0 hour=11
+foothills-front-1a-stoneBench-70 eye 206.4 1.9 -2.8 70 6 0 hour=11
+foothills-front-1b-goodsCartSacks-0 eye 219.0 3.0 -2.8 180 6 0 hour=11
+foothills-front-1b-goodsCartSacks-70 eye 225.6 -1.6 -2.8 250 6 0 hour=11
+foothills-front-1c-goodsCartPots-0 eye 225.5 3.0 -2.8 180 6 0 hour=11
+foothills-front-1c-goodsCartPots-70 eye 232.1 -1.6 -2.8 250 6 0 hour=11
+foothills-front-1d-waterTrough-0 eye 230.0 2.7 -2.8 180 6 0 hour=11
+foothills-front-1d-waterTrough-70 eye 236.6 -1.9 -2.8 250 6 0 hour=11
 # L1534: east bank
-foothills-front-5a-stage-0 eye 257.5 -46.0 -2.8 90 0 0 hour=11
-foothills-front-5a-stage-70 eye 266.1 -33.8 -2.8 160 0 0 hour=11
-foothills-front-5b-roadShrine-0 eye 253.4 -82.0 -2.8 90 6 0 hour=11
-foothills-front-5b-roadShrine-70 eye 258.0 -75.4 -2.8 160 6 0 hour=11
-foothills-front-5c-fishRack-0 eye 267.5 -51.0 -2.8 90 6 0 hour=11
-foothills-front-5c-fishRack-70 eye 272.1 -44.4 -2.8 160 6 0 hour=11
-foothills-front-5d-netRack-0 eye 202.4 -142.9 -2.8 315 6 0 hour=11
-foothills-front-5d-netRack-70 eye 194.5 -144.3 -2.8 25 6 0 hour=11
-# L1559: what to follow
-foothills-front-6a-secretCairn-0 eye -375.4 -390.8 -3.1 10 24 0 hour=11
-foothills-front-6a-secretCairn-70 eye -377.9 -388.3 -3.1 80 24 0 hour=11
-foothills-front-6b-rootRingA-0 eye 658.9 849.5 -3.1 240 24 0 hour=11
-foothills-front-6b-rootRingA-70 eye 658.6 846.1 -3.1 310 24 0 hour=11
-foothills-front-6c-bentRod-0 eye -534.1 325.9 -3.1 285 24 0 hour=11
-foothills-front-6c-bentRod-70 eye -536.7 323.7 -3.1 355 24 0 hour=11
-# L1556: the way to Greymane
-foothills-front-7a-secretBones-0 eye 727.1 581.2 -3.1 153 24 0 hour=11
-foothills-front-7a-secretBones-70 eye 730.5 580.7 -3.1 223 24 0 hour=11
-foothills-front-7b-secretBones-0 eye 793.5 652.9 -3.1 243 24 0 hour=11
-foothills-front-7b-secretBones-70 eye 793.0 649.5 -3.1 313 24 0 hour=11
-foothills-front-7c-trunkShort-0 eye 733.9 588.1 -2.8 120 6 0 hour=11
-foothills-front-7c-trunkShort-70 eye 741.2 591.5 -2.8 190 6 0 hour=11
-foothills-front-7d-trunkShort-0 eye 793.9 647.7 -2.8 151 6 0 hour=11
-foothills-front-7d-trunkShort-70 eye 801.9 646.9 -2.8 221 6 0 hour=11
-# L1555: those who did not come back
-foothills-front-8a-courierBag-0 eye 705.8 593.3 -3.1 73 24 0 hour=11
-foothills-front-8a-courierBag-70 eye 706.9 596.6 -3.1 143 24 0 hour=11
-foothills-front-8b-walkingSticks-0 eye 767.3 629.9 -3.1 320 24 0 hour=11
-foothills-front-8b-walkingSticks-70 eye 763.9 629.6 -3.1 30 24 0 hour=11
-foothills-front-8c-bootPair-0 eye 791.8 660.5 -3.1 78 24 0 hour=11
-foothills-front-8c-bootPair-70 eye 793.1 663.6 -3.1 148 24 0 hour=11
-# == frostpeak
-# L1949.2 L1962: snow blown against the north and east walls
-frostpeak-front-1a-snowDriftA-0 eye 4125.5 2826.8 -2.8 270 6 0 hour=11
-frostpeak-front-1a-snowDriftA-70 eye 4120.9 2820.2 -2.8 340 6 0 hour=11
-frostpeak-front-1b-snowDriftA-0 eye 4063.2 2797.3 -2.8 193 6 0 hour=11
-frostpeak-front-1b-snowDriftA-70 eye 4068.5 2791.4 -2.8 263 6 0 hour=11
-# L1969: houses dressed for the winter
-frostpeak-front-2a-frostDressD-0 eye 1723.3 2433.7 -2.8 180 0 0 hour=11
-frostpeak-front-2a-frostDressD-70 eye 1735.5 2425.1 -2.8 250 0 0 hour=11
-frostpeak-front-2b-frostDressA-0 eye 1693.8 2428.3 -2.8 180 0 0 hour=11
-frostpeak-front-2b-frostDressA-70 eye 1706.0 2419.7 -2.8 250 0 0 hour=11
-frostpeak-front-2c-frostDressB-0 eye 2779.4 2576.1 -2.8 180 0 0 hour=11
-frostpeak-front-2c-frostDressB-70 eye 2791.6 2567.5 -2.8 250 0 0 hour=11
-# == mirageSands
-# L2149: lost on the way
-mirageSands-front-1a-walnutBell-0 eye 5386.8 -2479.7 -3.1 260 24 0 hour=11
-mirageSands-front-1a-walnutBell-70 eye 5385.3 -2482.8 -3.1 330 24 0 hour=11
-mirageSands-front-1b-cartWheelRoll-0 eye 5222.3 -2577.4 -2.8 310 6 0 hour=11
-mirageSands-front-1b-cartWheelRoll-70 eye 5214.5 -2579.5 -2.8 20 6 0 hour=11
-# L1446: houses the sun has bleached
-mirageSands-front-2a-wtBleachedHouse-0 eye 5991.0 -2247.3 -2.8 176 0 0 hour=11
-mirageSands-front-2a-wtBleachedHouse-70 eye 6003.8 -2255.0 -2.8 246 0 0 hour=11
-mirageSands-front-2b-wtBleachedCottage-0 eye 7991.3 -2813.8 -2.8 21 0 0 hour=11
-mirageSands-front-2b-wtBleachedCottage-70 eye 7983.0 -2801.5 -2.8 91 0 0 hour=11
-# L2149: a bridle in the sand
-mirageSands-front-3a-bridleInSand-0 eye 5299.7 -2525.6 -3.1 220 24 0 hour=11
-mirageSands-front-3a-bridleInSand-70 eye 5300.6 -2528.9 -3.1 290 24 0 hour=11
-# == redDust
-# L1796: the night bazaar
-redDust-front-1a-stallM-0 eye 2210.9 -1089.0 -2.8 210 6 0 hour=20
-redDust-front-1a-stallM-70 eye 2214.3 -1096.3 -2.8 280 6 0 hour=20
-redDust-front-1b-stallN-0 eye 2217.8 -1093.0 -2.8 30 6 0 hour=20
-redDust-front-1b-stallN-70 eye 2214.4 -1085.7 -2.8 100 6 0 hour=20
-redDust-front-1c-stallH-0 eye 2231.7 -1101.0 -2.8 210 6 0 hour=20
-redDust-front-1c-stallH-70 eye 2235.1 -1108.3 -2.8 280 6 0 hour=20
-redDust-front-1d-stallB-0 eye 2193.6 -1078.9 -2.8 30 6 0 hour=20
-redDust-front-1d-stallB-70 eye 2190.2 -1071.6 -2.8 100 6 0 hour=20
-# L1801: auction porch
-redDust-front-2a-lotsBoard-0 eye 2375.7 -1075.0 -2.8 235 6 0 hour=11
-redDust-front-2a-lotsBoard-70 eye 2375.7 -1083.0 -2.8 305 6 0 hour=11
-redDust-front-2b-goodsCartSacks-0 eye 2381.1 -1076.5 -2.8 240 6 0 hour=11
-redDust-front-2b-goodsCartSacks-70 eye 2380.4 -1084.5 -2.8 310 6 0 hour=11
-redDust-front-2c-goodsCrates-0 eye 2375.1 -1087.5 -2.8 300 6 0 hour=11
-redDust-front-2c-goodsCrates-70 eye 2367.8 -1090.9 -2.8 10 6 0 hour=11
-redDust-front-2d-goodsCartPots-0 eye 2380.0 -1075.0 -2.8 270 6 0 hour=11
-redDust-front-2d-goodsCartPots-70 eye 2375.4 -1081.6 -2.8 340 6 0 hour=11
-# == soulValley
-# L2308: a bowl by the door at dusk
-soulValley-front-1a-onionBowl-0 eye -2563.8 1903.3 -3.1 242 24 0 hour=20
-soulValley-front-1a-onionBowl-70 eye -2564.2 1899.9 -3.1 312 24 0 hour=20
-soulValley-front-1b-onionBowl-0 eye -2625.2 1934.4 -3.1 273 24 0 hour=20
-soulValley-front-1b-onionBowl-70 eye -2627.3 1931.7 -3.1 343 24 0 hour=20
-soulValley-front-1c-emptyChair-0 eye -2624.0 1933.2 -3.1 273 24 0 hour=20
-soulValley-front-1c-emptyChair-70 eye -2626.1 1930.5 -3.1 343 24 0 hour=20
-# == venomJungle
-# L2419: what is left on the way to the hollow tree
-venomJungle-front-1a-clothTornRed-0 eye 6997.9 -5072.7 -3.1 220 24 0 hour=11
-venomJungle-front-1a-clothTornRed-70 eye 6998.8 -5076.0 -3.1 290 24 0 hour=11
-venomJungle-front-1b-secretBones-0 eye 7024.5 -5064.0 -3.1 190 24 0 hour=11
-venomJungle-front-1b-secretBones-70 eye 7027.0 -5066.5 -3.1 260 24 0 hour=11
-venomJungle-front-1c-lanternFallen-0 eye 7049.0 -5074.3 -3.1 260 24 0 hour=11
-venomJungle-front-1c-lanternFallen-70 eye 7047.5 -5077.4 -3.1 330 24 0 hour=11
-venomJungle-front-1d-trapBroken-0 eye 7071.5 -5062.6 -3.1 210 24 0 hour=11
-venomJungle-front-1d-trapBroken-70 eye 7073.0 -5065.7 -3.1 280 24 0 hour=11
-# L2384: orchids that look like something else
-venomJungle-front-2a-orchidSpider-0 eye 4656.4 -5838.9 -3.1 249 24 0 hour=11
-venomJungle-front-2a-orchidSpider-70 eye 4655.6 -5842.3 -3.1 319 24 0 hour=11
-venomJungle-front-2b-orchidSpider-0 eye 6570.4 -5454.6 -3.1 73 24 0 hour=11
-venomJungle-front-2b-orchidSpider-70 eye 6571.5 -5451.3 -3.1 143 24 0 hour=11
-venomJungle-front-2c-orchidMask-0 eye 4693.3 -6068.3 -3.1 104 24 0 hour=11
-venomJungle-front-2c-orchidMask-70 eye 4695.9 -6066.0 -3.1 174 24 0 hour=11
-venomJungle-front-2d-orchidMask-0 eye 6469.8 -5390.6 -3.1 216 24 0 hour=11
-venomJungle-front-2d-orchidMask-70 eye 6470.9 -5393.8 -3.1 286 24 0 hour=11
-# L2368: the hollow tree's crown
-venomJungle-front-3a-far-0 eye 7154.0 -4898.0 40.2 180 5 0 hour=11
-venomJungle-front-3a-far-120 eye 7292.6 -5138.0 40.2 300 5 0 hour=11
-venomJungle-front-3a-far-240 eye 7015.4 -5138.0 40.2 60 5 0 hour=11
-venomJungle-front-3a-road eye 7094.0 -5058.0 -2.8 90 -15 0 hour=11
-# F258.1 L2833: the bow on the watcher's deck: deck-a and deck-b of again-2.txt, 4.8 m lower
-deck-low-a eye 8226.5 -4654.5 5.8 329 20 0 hour=10
-deck-low-b eye 8222.5 -4653.0 5.6 68 20 0 hour=10
+foothills-front-2a-stage-0 eye 257.5 -46.0 -2.8 90 0 0 hour=11
+foothills-front-2a-stage-70 eye 266.1 -33.8 -2.8 160 0 0 hour=11
+foothills-front-2b-roadShrine-0 eye 253.4 -82.0 -2.8 90 6 0 hour=11
+foothills-front-2b-roadShrine-70 eye 258.0 -75.4 -2.8 160 6 0 hour=11
+foothills-front-2c-fishRack-0 eye 261.5 -52.5 -2.8 90 6 0 hour=11
+foothills-front-2c-fishRack-70 eye 266.1 -45.9 -2.8 160 6 0 hour=11
+foothills-front-2d-netRack-0 eye 202.4 -142.9 -2.8 315 6 0 hour=11
+foothills-front-2d-netRack-70 eye 194.5 -144.3 -2.8 25 6 0 hour=11
+# L1555: the courier's bag, on its post since steam-lore f897f419 (it hung under the grass before)
+courierBag-e3-0 eye 704.6 592.9 -2.8 73 6 0 hour=11
+courierBag-e3-70 eye 706.0 597.3 -2.8 143 6 0 hour=11
+# L1534: the ferry with its ferryman, from two sides; its bed lies 5 m under the river, so they count from the water
+ferry-e3-45 eye -548.1 264.9 3.0 225 8 0 hour=11 floor=14
+ferry-e3-225 eye -567.9 245.1 3.0 45 8 0 hour=11 floor=14

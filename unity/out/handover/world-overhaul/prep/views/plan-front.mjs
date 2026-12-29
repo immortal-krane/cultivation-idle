@@ -25,5 +25,6 @@ for (const f of readdirSync(D).filter(f => f.endsWith('.json')).sort()) { const 
       const far = SMALL.test(w) ? 3 : BIG.test(w) ? 13 : 7, up = SMALL.test(w) ? 1.7 : 2, pitch = SMALL.test(w) ? 24 : BIG.test(w) ? 0 : 6, face = t.face ?? 0;
       for (const d of [0, 70]) { const l = from(`${id}-${w}-${d}`, t.at, face + d, far, up, pitch, hour); mine.push(AFLOAT.includes(s.set) ? ashore(l) : l); } } }
   if (mine.length) o.push(`# == ${land}`, ...mine); }
-o.push('# F258.1 L2833: the bow on the watcher\'s deck: deck-a and deck-b of again-2.txt, 4.8 m lower', line('deck-low-a', 8226.5, -4654.5, 10.6, 329, 20, 10), line('deck-low-b', 8222.5, -4653, 10.4, 68, 20, 10));
+const bag = [708.39, 594.11];
+o.push('# L1555: the courier\'s bag, on its post since steam-lore f897f419 (it hung under the grass before)', ...[0, 70].map(d => from(`courierBag-e3-${d}`, bag, 253 + d, 4, 2, 6, 11)), '# L1534: the ferry with its ferryman, from two sides; its bed lies 5 m under the river, so they count from the water', ...[45, 225].map(d => from(`ferry-e3-${d}`, [-558, 255], d, 14, 3 + HEAD, 8, 11) + ' floor=14'));
 writeFileSync(join(here, 'plan-front.txt'), o.join('\n') + '\n'); console.log(`${n} views, ${seen.size} rows; without a spot in any plan: ${[...want].filter(i => !seen.has(i)).join(' ') || 'none'}`);
