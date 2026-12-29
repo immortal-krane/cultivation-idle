@@ -37,3 +37,13 @@
 **How to play it.** `-places -land mirageSands -play -rounds 6 -pages -account <dir> -out <dir>`, no `-hour 21` runs needed beside it.
 
 **Rows.** All that say "play it in the expansion's pack". The save in the account's folder is read afterwards (`known.steps`), so no row hangs on the tour's own word.
+
+## Between the sittings: `test-account.mjs` (needs no build)
+
+Two plain sittings leave 536 of 1,832 tasks in rehearsal (it was 485 the time before: guesses are chance). Nearly all of them want days to pass, goods, a rank, a craft or a certain day. So after the plain sittings, for one account at a time, with the game closed:
+
+1. `node docs/world-plan/finish/test-account.mjs unity/out/e3/sittings/<land> ready <land>` once: a rank in the land's sect, the crafts, the tasks of other lands that this one waits for, 60 of all that is asked for, and the lamps and coats that are lent elsewhere. It never touches the land's own tasks.
+2. `... next <land>` before each further sitting: it looks 30 days ahead and has the save wake on the day on which most is offered. No waiting of 25 minutes.
+3. `... festivals <land>` last: the dates for `-wallday` (tour-on-a-festival), one sitting for each.
+
+It refuses anybody whose name does not end in "(test)", keeps `slot0.before.json`, and marks the save as edited, openly.

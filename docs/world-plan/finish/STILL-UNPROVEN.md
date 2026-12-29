@@ -1,0 +1,50 @@
+# What World-e3 leaves unproven (29 December)
+
+3,030 rows are built and wait for their proof (a few of them only partly built). By what proves them (`row-tasks.json`, one line a row):
+
+| What proves it | Rows |
+| --- | --- |
+| tasks played to their end, and nothing else | 684 |
+| a page or a bench of the place that is opened and used | 489 |
+| the whole place played once by hand (the 472 `.play` rows) | 472 |
+| a picture | 284 |
+| playing something that is no task (a day, an order, a visit) | 262 |
+| a house and its trade used from inside | 202 |
+| several things at once | 175 |
+| a way walked, climbed, ridden or steered | 149 |
+| a test, not the game | 98 |
+| people or animals watched for a while | 57 |
+| an ear | 47 |
+| the map at its depths | 22 |
+| a fight | 8 |
+| other | 32 |
+| After Thursday | 35 |
+| the owner's yes | 14 |
+
+The sorting was done by reading, not by playing; a row may sit one line off.
+
+## The tasks
+
+Two plain sittings leave 536 of 1,832 in rehearsal (guesses are chance; it was 485 the time before). Why:
+
+| Reason | Tasks | What helps |
+| --- | --- | --- |
+| a try or a step a day | 251 | more days: `test-account.mjs next` |
+| a certain day of the calendar, or somebody or something there only then | 136 | `next`; for the 21 of the festivals `-wallday` |
+| goods to hand over | about 55 | `test-account.mjs ready` |
+| the weather | 44 | more days: `next` |
+| a sect or a rank in it | 28 | `ready` |
+| another land's task | 11 | `ready` |
+| the hour | 9 | the tour asks at more hours in a further sitting |
+| a craft | 5 | `ready` |
+| an earlier answer shuts it | 1 (willowmere:roofsBelow.rhythm) | another account |
+
+No fight among them. How to use the tool: `patches/tour-goes-round.md`. All of it is rehearsed with the engine of World-e2, none of it in the game.
+
+## Closing rows
+
+`node docs/world-plan/finish/close-from-saves.mjs` shows what the saves prove; `--near` adds what lacks one thing; `--write` writes. By the rehearsal two plain sittings finish the tasks of 382 of the 684 rows; the rows that also ask for a picture of their place or for a save opened again are held back until that is there too.
+
+## Pictures
+
+`proof-views.txt` (made by `make-views.mjs`): 230 rows, 209 views from two sides each, most rows for a view first. The other 54 of the 284 name no single place: 22 are "look at one in the built lands", 24 are old faults to look for again at their spot, the rest are festival days and flagged spots.

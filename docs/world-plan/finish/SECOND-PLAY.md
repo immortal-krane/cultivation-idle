@@ -112,12 +112,15 @@ Judged by the save that each run leaves behind: it says which tasks are done. Al
 
 | Land | Tasks | Met | Done | Faults |
 | --- | --- | --- | --- | --- |
+| azureFoothills | 125 | 79 | 27 | 0 |
+| blackwindMarsh | 143 | 55 | 17 | 0 |
 | cloudpiercer | 98 | 54 | 22 | 0 |
 | emberWastes | 102 | 57 | 12 | 0 |
 | fallenBattlefield | 87 | 27 | 7 | 0 |
 | frostpeak | 150 | 61 | 19 | 0 |
 | ghostlightFens | 80 | 39 | 17 | 0 |
 | kunlun | 76 | 28 | 11 | 0 |
+| leviathanCoast | 77 | 31 | 9 | 1 |
 | mirageSands | 84 | 19 | 6 | 0 |
 | redDust | 128 | 47 | 13 | 1 |
 | soulValley | 171 | 65 | 20 | 1 |
@@ -141,3 +144,7 @@ Judged by the save that each run leaves behind: it says which tasks are done. Al
 - `kunlun:ropeBasketLibrary`: this time the check passed, but the plate in the picture says Cloudpiercer. So one stands over the border here too, which is the likely cause of the fault in `border`. `patches/set-down-near-side` takes the place's own side first.
 - `soulValley:lanternVixenWood`: the same as before, a black picture, for the third time. Cause still not found.
 - Among trees, the place hardly in sight: `frostpeak:fieldOfUnreturnedSwords`, `frostpeak:sledOfLittleBells`, `kunlun:boneShelf`, `cloudpiercer:nineGaps`, `southernWilds:oysterRacks`, `southernWilds:walkingGrove`, `soulValley:nettleGlen`.
+
+### The last three lands (29 December)
+
+Azure Foothills, Blackwind Marsh and Leviathan Coast ran to their end with no exception; all their pictures were looked at. One fault: `leviathanCoast:womanWhoFishesWithoutALine` is set down in the sea and lands where one last stood firm, so its picture (`unity/out/e2/play-leviathanCoast-10/places-leviathanCoast-womanWhoFishesWithoutALine.png`) shows the ship on the hill. Same cause as the Late Boat: the patch `set-down-near-side` is meant for it.

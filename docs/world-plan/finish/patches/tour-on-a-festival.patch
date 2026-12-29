@@ -1,0 +1,20 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+index ef39381..83d0bd6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+@@ -192,2 +192,3 @@ namespace AscendantDao.Game
+             {
++                string day = WallDay(); if (day != null) e.Execute("wallday.js", day);
+                 e.Execute("engine.js", File.ReadAllText(path));
+@@ -199,2 +200,11 @@ namespace AscendantDao.Game
+ 
++        /// <summary>-places (or -savecheck) with -wallday 2027-02-06, for the checks only: the engine's own clock stands at noon of that day, so that a festival of the real calendar can be played. The PC's clock is not touched.
++        /// Never without -account: a save that has seen that day has it as its last moment.</summary>
++        static string WallDay()
++        {
++            string day = Route.Arg("-wallday"); DateTime at; if (day == null || Route.Arg("-account") == null || Array.IndexOf(Environment.GetCommandLineArgs(), "-places") < 0 && Route.Arg("-savecheck") == null) return null;
++            if (!DateTime.TryParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out at)) { Debug.LogError("[Engine] -wallday wants a day like 2027-02-06"); return null; }
++            return "(function(){var R=Date,on=new R(" + at.Year + "," + (at.Month - 1) + "," + at.Day + ",12).getTime()-R.now();globalThis.Date=class extends R{constructor(){if(arguments.length)super(...arguments);else super(R.now()+on);}static now(){return R.now()+on;}};})();";
++        }
++
+         string Text(string call, params object[] args) { return api.InvokeMethod(call, args) as string ?? ""; }

@@ -1,0 +1,862 @@
+# Pictures for 230 rows of the finish list that a picture can prove, 209 views from two sides each, most rows for a view first. Made by make-views.mjs; do not edit.
+#   AscendantDao.exe -savecheck views -views <this file> -account unity/out/e3/sittings/<land> -out <dir> -only <land>
+# One land at a time, with the account that has played that land: what only stands after a deed is there then. The rows a view is for stand above it.
+# An eye stands 4.8 m higher than its line says over dry ground (-2.2 is 2.6 m), and as it says over the sea with floor=0.1.
+# Not tried in the game: a tree or a house may be between, which is what the second side is for.
+
+# E308.1a The quarry peopled with workers
+# E308.1e visible transport
+# E308.r1 Layout: masons at work in the yard: `gather` by the hour, up to 14, at the blocks
+kunlun-townRamstone-whole-11-a eye 7143.6 939.7 -2.2 214 1.2 0 hour=11
+kunlun-townRamstone-whole-11-b eye 7159.7 856.4 -2.2 304 1.7 0 hour=11
+
+# E443.2a bird populations
+# E443.r1 Code: birds by the thousand: Birds.cs has a few at a time
+# S1397 Water placement at Ten Thousand Wings.
+thousandIsles-tenThousandWings-whole-11-a eye 8589.9 -1090.7 2.6 164 1.6 0 hour=11 burst=4 every=1.5 floor=0.1
+thousandIsles-tenThousandWings-whole-11-b eye 8644.3 -1120.9 2.6 254 1.6 0 hour=11 burst=4 every=1.5 floor=0.1
+
+# E046.3 Make tracks physically readable.
+# E046.o1 On purpose: the prints of each single lot are told and not drawn
+azureFoothills-townHunter-clearing-11-a eye -740 642.9 -2.2 261 7 0 hour=11
+azureFoothills-townHunter-clearing-11-b eye -749.2 630.3 -2.2 351 8.2 0 hour=11
+
+# E257.1a Architecture above the water
+# E257.1e leadership presence
+blackwindMarsh-moonIsland-whole-11-a eye -2500 -3338 2.6 0 1.8 0 hour=11 floor=0.1
+blackwindMarsh-moonIsland-whole-11-b eye -2548 -3290 2.6 90 1.8 0 hour=11 floor=0.1
+
+# E251.1b kite flying
+# E251.1c environmental signals
+blackwindMarsh-whereTheWindIsBlack-whole-11-a eye -176 -2258 -2.2 0 2.1 0 hour=11 burst=4 every=1.5
+blackwindMarsh-whereTheWindIsBlack-whole-11-b eye -224 -2210 -2.2 90 0.8 0 hour=11 burst=4 every=1.5
+
+# E368.1a contrasting snow and ash cultivation
+# E368.r1 Code: snow and ash falling side by side (Weather.cs has one kind at a time, and so has a place’s own `sky`)
+emberWastes-warmSnowHermitage-whole-11-a eye 6872.7 5 -2.2 168 13.2 0 hour=11 burst=4 every=1.5
+emberWastes-warmSnowHermitage-whole-11-b eye 6903 -14.7 -2.2 258 -20.4 0 hour=11 burst=4 every=1.5
+
+# E278.1 Make the barrow physically drift along a safe defined route.
+# S1399 Floating barrow movement.
+ghostlightFens-barrowThatFloats-whole-11-a eye -3430.7 -6066.7 -2.2 194 2.3 0 hour=11 burst=4 every=1.5
+ghostlightFens-barrowThatFloats-whole-11-b eye -3402.7 -6113.3 2.6 284 2.2 0 hour=11 burst=4 every=1.5 floor=0.1
+
+# E273.1c consequences for putting out the player’s lamp
+# E273.r1 Code: a lamp in the hand that goes out, and burns in another colour afterwards
+ghostlightFens-marketOfTheSnuffedLamp-whole-22-a eye -2717.7 -5935.3 2.6 237 1.4 0 hour=22 floor=0.1
+ghostlightFens-marketOfTheSnuffedLamp-whole-22-b eye -2735.3 -6018.3 2.6 327 1.4 0 hour=22 floor=0.1
+
+# E283.1c changing visibility
+# E283.r1 Code: mist that thickens as one goes along the line (a place’s own `sky` is the same all over)
+ghostlightFens-reedWalkersLine-whole-11-a eye -1954.7 -5640.6 -2.2 229 2.8 0 hour=11
+ghostlightFens-reedWalkersLine-whole-11-b eye -1960.6 -5725.3 2.6 319 1.4 0 hour=11 floor=0.1
+
+# E310.1c communication in the noise
+# E310.r1 Code: hand signs, a movement for the figures
+kunlun-townUnderfall-whole-11-a eye 5645.1 1744.7 -2.2 173 1.7 0 hour=11 burst=4 every=1.5
+kunlun-townUnderfall-whole-11-b eye 5689.7 1709.9 -2.2 263 1.8 0 hour=11 burst=4 every=1.5
+
+# E301.1d consequences for closing the formation for a while
+# E301.r1 Code: the wind of a whole land that stops by a deed (a place’s own `sky` is for that place alone); it is told
+kunlun-westDoor-whole-11-a eye 4806.5 776.4 -2.2 338 2.7 0 hour=11 burst=4 every=1.5
+kunlun-westDoor-whole-11-b eye 4728.4 809.5 -2.2 68 2.8 0 hour=11 burst=4 every=1.5
+
+# E399.1a a real tidal entrance
+# E399.r1 Unity: the tide in the cave: it rises and falls inside
+leviathanCoast-thirdTideCave-whole-11-a eye 10529.6 410.1 -2.2 72 1.1 0 hour=11 burst=4 every=1.5
+leviathanCoast-thirdTideCave-whole-11-b eye 10550.1 450.4 -2.2 162 3.8 0 hour=11 burst=4 every=1.5
+
+# E432.1a a visible performance
+# E432.r1 Code: shadows that move on the sheet
+mirageSands-townNinewells-whole-11-a eye 6521.1 -3776.1 -2.2 183 1.5 0 hour=11 burst=4 every=1.5
+mirageSands-townNinewells-whole-11-b eye 6577.9 -3839.1 -2.2 273 1.6 0 hour=11 burst=4 every=1.5
+
+# E086.1 Physically suspend the arrows in the landscape.
+# E086.r1 Unity: the arrows from below and among them: do they hang, and can one sit under them? Do they want to stir?
+soulValley-fieldOfStoppedArrows-arrows-11-a eye -4126.7 755.5 -2.2 81 5.9 0 hour=11
+soulValley-fieldOfStoppedArrows-arrows-11-b eye -4117.5 768.1 -2.2 171 9.1 0 hour=11
+
+# E100.2b rare consequences for particular names
+# E100.r2 Unity: the small lamp on the road below (bucketLight): is it seen from the lip?
+soulValley-lipWhereNamesComeBack-light-22-a eye -4195.7 3054.2 -2.2 38 -13.9 0 hour=22
+soulValley-lipWhereNamesComeBack-light-22-b eye -4197.6 3069.6 -2.2 128 7.3 0 hour=22
+
+# E089.2b night blooming
+# E089.r1 Code: flowers that open by night: the sixth bed flowers by day as well
+soulValley-moonOrchidCourt-open-22-a eye -2934.8 1025.4 -2.2 210 5.6 0 hour=22 burst=4 every=1.5
+soulValley-moonOrchidCourt-open-22-b eye -2930.8 1010.4 -2.2 300 8.4 0 hour=22 burst=4 every=1.5
+
+# E088.r1 Unity: the pit under its boards, then turfed (pitTurfed): does one see that it is closed?
+# E088.r2 Code: the trench does not get deeper
+soulValley-spadeCamp-pit-11-a eye -3428 935.9 -2.2 355 10.1 0 hour=11
+soulValley-spadeCamp-pit-11-b eye -3439.9 945.9 -2.2 85 22.3 0 hour=11
+
+# E438.1d water-level changes
+# E438.r1 Unity: the tide in the tomb: it rises and falls inside the cavern
+thousandIsles-tideLockTomb-whole-11-a eye 10292 -3473.8 -2.2 210 -33.9 0 hour=11 burst=4 every=1.5
+thousandIsles-tideLockTomb-whole-11-b eye 10302.2 -3512 -2.2 300 -21.2 0 hour=11 burst=4 every=1.5
+
+# E011.1d geese
+# E011.o1 On purpose: the geese belong to Goosewater, and are there
+willowmere-hoofmarshStud-hay-11-a eye -327.7 -1793.5 -2.2 151 8.4 0 hour=11
+willowmere-hoofmarshStud-hay-11-b eye -312.7 -1797.7 -2.2 241 8.9 0 hour=11
+
+# E036.r1 Layout: the six marks of the ride round the peak lie at one spot (the tool puts a mark with `after` where the 
+azureFoothills-azureSword-whole-11-a eye 1087.3 1292.3 -2.2 31 1.6 0 hour=11 burst=4 every=1.5
+azureFoothills-azureSword-whole-11-b eye 1072.3 1352.7 -2.2 121 1.5 0 hour=11 burst=4 every=1.5
+
+# E050.1b inspect finished batches
+azureFoothills-blueBowlKiln-trestle-11-a eye -280.3 639.3 -2.2 0 7.7 0 hour=11
+azureFoothills-blueBowlKiln-trestle-11-b eye -291.3 650.3 -2.2 90 6.9 0 hour=11
+
+# E028.2 Make the green line beneath the pool physically visible.
+azureFoothills-coldPineHollow-line-11-a eye -1135.3 -408.1 -2.2 31 2.4 0 hour=11
+azureFoothills-coldPineHollow-line-11-b eye -1139.1 -393 -2.2 121 4.7 0 hour=11
+
+# E049.1b visible festival crowds
+azureFoothills-townCloudrest-arch-11-a eye 2.7 22.9 -2.2 118 7.9 0 hour=11
+azureFoothills-townCloudrest-arch-11-b eye 17.6 27.5 -2.2 208 8.4 0 hour=11
+
+# E031.3 The gate should visibly respond to opening times.
+azureFoothills-witheredBoneGate-greatRib-11-a eye -797.9 -811.3 -2.2 135 9.8 0 hour=11
+azureFoothills-witheredBoneGate-greatRib-11-b eye -782.4 -811.3 -2.2 225 11.1 0 hour=11
+
+# E237.1c sleeping behaviour
+blackwindMarsh-baskingBanks-whole-11-a eye -3440 -3532 2.6 0 1.4 0 hour=11 burst=4 every=1.5 floor=0.1
+blackwindMarsh-baskingBanks-whole-11-b eye -3500 -3472 2.6 90 1.4 0 hour=11 burst=4 every=1.5 floor=0.1
+
+# E253.1 Make the boat physically carry the player where appropriate.
+blackwindMarsh-boatWithNoOars-boat-11-a eye -3534.1 -4252.4 2.6 230 7.8 0 hour=11 floor=0.1
+blackwindMarsh-boatWithNoOars-boat-11-b eye -3535.4 -4267.9 2.6 320 7.8 0 hour=11 floor=0.1
+
+# E246.1 Add functioning accommodation, equipment drying, traveller encounters, local rumours and meaningful investigat
+blackwindMarsh-dryBoot-stove-11-a eye -60.2 -4606.3 -2.2 0 6.3 0 hour=11
+blackwindMarsh-dryBoot-stove-11-b eye -71.2 -4595.3 -2.2 90 8.7 0 hour=11
+
+# E243.1 Make the floating market move between defined locations.
+blackwindMarsh-eelLanternMarket-eelgrass-11-a eye -1832.6 -4096.2 -2.2 318 7.8 0 hour=11 burst=4 every=1.5
+blackwindMarsh-eelLanternMarket-eelgrass-11-b eye -1848.2 -4095.4 -2.2 48 5.9 0 hour=11 burst=4 every=1.5
+
+# E250.1 Develop actual crossing, offerings, knot tying, midnight events and supernatural passengers.
+blackwindMarsh-ferrymensRopeShrine-cable-22-a eye -1855.2 -3616.4 2.6 221 7.8 0 hour=22 floor=0.1
+blackwindMarsh-ferrymensRopeShrine-cable-22-b eye -1854.1 -3631.9 2.6 311 7.8 0 hour=22 floor=0.1
+
+# E261.1c spectators
+blackwindMarsh-moonDuel-stand-11-a eye -2232.5 -3217.5 -2.2 233 7.6 0 hour=11
+blackwindMarsh-moonDuel-stand-11-b eye -2234.6 -3232.9 2.6 323 2.4 0 hour=11 floor=0.1
+
+# E240.1 Develop the 24 buildings into believable novice quarters with beds, lessons, chores, food and investigation be
+blackwindMarsh-novicesStilts-whole-11-a eye -2901.4 -3079.1 -2.2 121 2.4 0 hour=11
+blackwindMarsh-novicesStilts-whole-11-b eye -2819.1 -3058.6 2.6 211 1.1 0 hour=11 floor=0.1
+
+# E255.1 Create the distant reflected settlement as a real visual mystery.
+blackwindMarsh-otherLampwick-whole-11-a eye -2530 -4566.6 2.6 310 -0.4 0 hour=11 floor=0.1
+blackwindMarsh-otherLampwick-whole-11-b eye -2614.6 -4574 -2.2 40 8.3 0 hour=11
+
+# E239.1 Make the four inhabited and eight abandoned houses distinct.
+blackwindMarsh-stubbornHollow-whole-11-a eye -1452 -2512 -2.2 270 0.8 0 hour=11
+blackwindMarsh-stubbornHollow-whole-11-b eye -1496 -2556 -2.2 0 -0.8 0 hour=11
+
+# E238.1b changing smoke
+blackwindMarsh-threeChimneys-smokeSeventh-11-a eye -2563.6 -2689.4 -2.2 169 5.9 0 hour=11 burst=4 every=1.5
+blackwindMarsh-threeChimneys-smokeSeventh-11-b eye -2550.8 -2698.1 -2.2 259 5.3 0 hour=11 burst=4 every=1.5
+
+# E244.1 Develop the five rooms into a specialist inheritance and investigation sequence with serpent-related challenge
+blackwindMarsh-tombOfTheNinthSerpent-whole-11-a eye -870 -4144 2.6 90 3.9 0 hour=11 floor=0.1
+blackwindMarsh-tombOfTheNinthSerpent-whole-11-b eye -848 -4122 2.6 180 3.9 0 hour=11 floor=0.1
+
+# E251.r1 Code: a gust that can be seen coming over the reeds, and a kite in the air on its string (Breeze.cs has one wi
+blackwindMarsh-whereTheWindIsBlack-gust-11-a eye -173.1 -2226.5 -2.2 0 7.2 0 hour=11 burst=4 every=1.5
+blackwindMarsh-whereTheWindIsBlack-gust-11-b eye -184.1 -2215.5 -2.2 90 7.5 0 hour=11 burst=4 every=1.5
+
+# E177.2 Give the apes actual behaviours and reactions to the player's actions.
+cloudpiercer-apesWinery-atTheVats-13.5-a eye 8435.1 2359.2 -2.2 76 10.4 0 hour=13.5 burst=4 every=1.5
+cloudpiercer-apesWinery-atTheVats-13.5-b eye 8443.1 2372.5 -2.2 166 18.7 0 hour=13.5 burst=4 every=1.5
+
+# E177.r1 Unity: the winery: the log over the first vat and the ledge behind the ninth
+cloudpiercer-apesWinery-ninth-11-a eye 8436.3 2348.7 -2.2 76 7.5 0 hour=11
+cloudpiercer-apesWinery-ninth-11-b eye 8444.4 2362 -2.2 166 7.2 0 hour=11
+
+# E174.1b physically represented
+cloudpiercer-dewGarden-nets-11-a eye 8042.3 2772.5 -2.2 212 5.9 0 hour=11
+cloudpiercer-dewGarden-nets-11-b eye 8045.8 2757.4 -2.2 302 9.4 0 hour=11
+
+# E176.1a flying beast observation
+cloudpiercer-needleRoost-onTheGrass-12.5-a eye 7237.1 2174.7 -2.2 135 7.4 0 hour=12.5
+cloudpiercer-needleRoost-onTheGrass-12.5-b eye 7252.6 2174.7 -2.2 225 8.2 0 hour=12.5
+
+# E173.r1 Unity: the Second Cup: the ninth fire, the window seat, and the marks of the guests’ things
+cloudpiercer-secondCup-whole-11-a eye 6304 2836 -2.2 0 1.8 0 hour=11 burst=4 every=1.5
+cloudpiercer-secondCup-whole-11-b eye 6276 2864 -2.2 90 3.7 0 hour=11 burst=4 every=1.5
+
+# E192.1d personal records
+cloudpiercer-secondCup-board-11-a eye 6296.3 2853 -2.2 0 2.1 0 hour=11
+cloudpiercer-secondCup-board-11-b eye 6285.3 2864 -2.2 90 5.1 0 hour=11
+
+# E193.1 Ensure the event has viable weather conditions.
+cloudpiercer-stillrainMonastery-whole-11-a eye 9665.4 3105.7 -2.2 130 1.7 0 hour=11
+cloudpiercer-stillrainMonastery-whole-11-b eye 9721.7 3110.6 -2.2 220 1.3 0 hour=11
+
+# E389.r1 Unity: the cranes that go up at about six: twenty-four of the forty
+emberWastes-ashCraneRookery-byDay-12.8-a eye 6918.6 -717.9 -2.2 37 5.8 0 hour=12.8 burst=4 every=1.5
+emberWastes-ashCraneRookery-byDay-12.8-b eye 6916.4 -702.5 -2.2 127 8.9 0 hour=12.8 burst=4 every=1.5
+
+# E363.1a physically visible vent cycles
+emberWastes-emberVents-whole-11-a eye 5127.4 -263.2 -2.2 337 27.4 0 hour=11 burst=4 every=1.5
+emberWastes-emberVents-whole-11-b eye 5163.6 -215.3 -2.2 277 31.1 0 hour=11 burst=4 every=1.5
+
+# E374.r1 Layout: boats that come in by the light at night: `drifts` of kind boat past the channel’s light, 19 to 5 o’cl
+emberWastes-falseLightShore-whole-22-a eye 7579.8 -1434.4 -2.2 137 3.2 0 hour=22 burst=4 every=1.5
+emberWastes-falseLightShore-whole-22-b eye 7621.6 -1435.8 2.6 227 2.9 0 hour=22 burst=4 every=1.5 floor=0.1
+
+# E365.1a the changing light
+emberWastes-grottoDoor-whole-11-a eye 6640 -1146 -2.2 180 8.7 0 hour=11
+emberWastes-grottoDoor-whole-11-b eye 6662 -1168 -2.2 270 -4.5 0 hour=11
+
+# E362.r1 Unity: the Pill Terraces from below: do they look like a sect on five steps?
+emberWastes-pillTerraces-whole-11-a eye 6646.8 -1553.3 -2.2 134 9.8 0 hour=11
+emberWastes-pillTerraces-whole-11-b eye 6731.7 -1551.8 -2.2 224 0.9 0 hour=11
+
+# E364.1c salamander investigation
+emberWastes-salamandersEmberTomb-byTheStep-11-a eye 5679.8 -1257.4 -2.2 171 24 0 hour=11
+emberWastes-salamandersEmberTomb-byTheStep-11-b eye 5692.4 -1266.6 -2.2 261 1.9 0 hour=11
+
+# E386.r1 Layout: scorpions on the walls by night: `beasts` with emberScorpion, small, does clings
+emberWastes-townEmberhook-nearTheLamp-22-a eye 6114.7 -1698.2 -2.2 294 3.7 0 hour=22
+emberWastes-townEmberhook-nearTheLamp-22-b eye 6100.2 -1703.8 -2.2 24 6.9 0 hour=22
+
+# E329.1 Physically represent patrols through the gorge.
+fallenBattlefield-dogsOfTheLeftWing-ease-11-a eye 3469.4 -2736.6 -2.2 54 9.1 0 hour=11 burst=4 every=1.5
+fallenBattlefield-dogsOfTheLeftWing-ease-11-b eye 3471.8 -2721.2 -2.2 144 14.3 0 hour=11 burst=4 every=1.5
+
+# E317.1 Represent the enormous graveyard convincingly.
+fallenBattlefield-gravediggerGeneralsRows-whole-11-a eye 1365.7 -2738.6 -2.2 239 3.6 0 hour=11
+fallenBattlefield-gravediggerGeneralsRows-whole-11-b eye 1351.4 -2795.7 -2.2 329 5 0 hour=11
+
+# E327.1 Make the cart travel and support actual delivery requests.
+fallenBattlefield-letterCart-whole-11-a eye 3420.9 -3983.2 -2.2 252 8 0 hour=11 burst=4 every=1.5
+fallenBattlefield-letterCart-whole-11-b eye 3406.8 -4010.9 -2.2 342 -0.1 0 hour=11 burst=4 every=1.5
+
+# E316.r1 Layout: the bearers’ round of the 24 buildings: `rounds` as at the Outpost of the Blood Moon
+fallenBattlefield-orderOfTheLevelGrave-hall-11-a eye 2908.4 -3170.7 -2.2 83 10.9 0 hour=11 burst=4 every=1.5
+fallenBattlefield-orderOfTheLevelGrave-hall-11-b eye 2917.9 -3158.4 -2.2 173 -1.8 0 hour=11 burst=4 every=1.5
+
+# E318.1 Develop the two communities, actual ferry, dispute resolution, changing relationships and local trade.
+fallenBattlefield-quarrelsEndFord-shed-11-a eye 3731.9 -2487.9 -2.2 341 9.7 0 hour=11 burst=4 every=1.5
+fallenBattlefield-quarrelsEndFord-shed-11-b eye 3718 -2481.1 -2.2 71 5.5 0 hour=11 burst=4 every=1.5
+
+# E326.2 Provide visual access to spoken information.
+fallenBattlefield-rollCall-whole-11-a eye 2112 -2690 -2.2 240 -4 0 hour=11
+fallenBattlefield-rollCall-whole-11-b eye 2090 -2772 -2.2 330 -2.1 0 hour=11
+
+# E321.1 Create a genuine underground exploration area with twelve distinct rooms, interconnected passages, navigation 
+fallenBattlefield-sappersTown-whole-11-a eye 989.5 -4586.5 -2.2 347 1.6 0 hour=11 burst=4 every=1.5
+fallenBattlefield-sappersTown-whole-11-b eye 917.5 -4541.5 -2.2 77 2.5 0 hour=11 burst=4 every=1.5
+
+# E328.1 Implement physical fields, soil recovery, unusual crops, night dangers and investigation of the unexpected gro
+fallenBattlefield-secondPlanting-beds-22-a eye 1138.7 -5054 -2.2 90 7.7 0 hour=22
+fallenBattlefield-secondPlanting-beds-22-b eye 1149.7 -5043 -2.2 180 5.3 0 hour=22
+
+# E323.2a The 300 straw soldiers stand there
+fallenBattlefield-strawArmy-whole-11-a eye 4220.9 -3269 -2.2 120 5.1 0 hour=11
+fallenBattlefield-strawArmy-whole-11-b eye 4251 -3260.9 -2.2 210 10.3 0 hour=11
+
+# E331.1 Create a proper expedition settlement with quartermaster supplies, memorial items, equipment repairs, battlefi
+fallenBattlefield-townBannersRest-whole-11-a eye 2446.3 -3839.9 -2.2 103 1.8 0 hour=11
+fallenBattlefield-townBannersRest-whole-11-b eye 2500.1 -3806.3 -2.2 193 1.9 0 hour=11
+
+# E333.1 Make the water supply important to the settlement.
+fallenBattlefield-townLastWell-whole-11-a eye 3868.9 -3969.3 -2.2 194 2.3 0 hour=11
+fallenBattlefield-townLastWell-whole-11-b eye 3895.7 -4013.9 -2.2 284 1.5 0 hour=11
+
+# E324.r1 Code: shirts that move on their hooks by themselves
+fallenBattlefield-washingStone-hooks-11-a eye 1018.8 -5851.1 -2.2 239 6.5 0 hour=11 burst=4 every=1.5
+fallenBattlefield-washingStone-hooks-11-b eye 1015.1 -5866.2 -2.2 329 5.6 0 hour=11 burst=4 every=1.5
+
+# E151.2a the frozen guards
+frostpeak-doorOfTheFrozenSky-guards-11-a eye 2153.2 3366.2 -2.2 84 -4.9 0 hour=11
+frostpeak-doorOfTheFrozenSky-guards-11-b eye 2163 3378.3 -2.2 174 29.6 0 hour=11
+
+# E140.2c unusual beast behaviour
+frostpeak-eldersLarder-elder-18.8-a eye 4277.4 2070 -2.2 90 -33.3 0 hour=18.8 burst=4 every=1.5
+frostpeak-eldersLarder-elder-18.8-b eye 4288.4 2081 -2.2 180 -21.4 0 hour=18.8 burst=4 every=1.5
+
+# E135.2 Reflect changing seasonal conditions.
+frostpeak-lowthaw-pondOpen-11-a eye 3931 682.8 -2.2 131 7.4 0 hour=11
+frostpeak-lowthaw-pondOpen-11-b eye 3946.5 683.9 -2.2 221 7.4 0 hour=11
+
+# E139.1c the pools
+frostpeak-monkeysBath-pool-11-a eye 3157.1 1855.5 -2.2 277 -1.4 0 hour=11
+frostpeak-monkeysBath-pool-11-b eye 3144.9 1845.9 -2.2 7 8.1 0 hour=11
+
+# E139.2b beast observation
+frostpeak-monkeysBath-bathers-13-a eye 3157.1 1855.5 -2.2 277 -1.4 0 hour=13
+frostpeak-monkeysBath-bathers-13-b eye 3144.9 1845.9 -2.2 7 8.1 0 hour=13
+
+# E143.1a sample collection
+frostpeak-redSnow-whole-11-a eye 624 2364 -2.2 180 2.4 0 hour=11
+frostpeak-redSnow-whole-11-b eye 684 2304 -2.2 270 1.2 0 hour=11
+
+# E147.2c roc observation
+frostpeak-rocsSill-atTheNest-0-a eye 5502.9 2308.5 -2.2 173 21.5 0 hour=0
+frostpeak-rocsSill-atTheNest-0-b eye 5515.1 2298.9 -2.2 263 -13.9 0 hour=0
+
+# E147.r1 Unity: tufts of down on the wind above the sill: do they show where it comes from?
+frostpeak-rocsSill-tufts-11-a eye 5504.9 2317.2 -2.2 203 -9.7 0 hour=11 burst=4 every=1.5
+frostpeak-rocsSill-tufts-11-b eye 5510.8 2302.8 -2.2 293 -33.8 0 hour=11 burst=4 every=1.5
+
+# E152.1b reindeer
+frostpeak-sledOfLittleBells-sled-11-a eye 188.3 2349.2 -2.2 127 10.7 0 hour=11
+frostpeak-sledOfLittleBells-sled-11-b eye 203.7 2351.4 -2.2 217 -0.1 0 hour=11
+
+# E165.1d distinct visible winter preparations
+frostpeak-threeBlanketHouse-nightCandles-11-a eye 462.4 1835.6 -2.2 276 17.7 0 hour=11
+frostpeak-threeBlanketHouse-nightCandles-11-b eye 450.3 1825.8 -2.2 6 0.1 0 hour=11
+
+# E162.1a improve lighting
+frostpeak-townColdforge-coldLamp-11-a eye 2780.7 2581.6 -2.2 124 7.7 0 hour=11
+frostpeak-townColdforge-coldLamp-11-b eye 2796 2584.5 -2.2 214 6.8 0 hour=11
+
+# E282.1 Build the five rooms, wax traces, spiritual candle crafting and investigation of the unusual inhabitant.
+ghostlightFens-candleCellar-whole-11-a eye -279.1 -5656.8 -2.2 288 4.4 0 hour=11
+ghostlightFens-candleCellar-whole-11-b eye -306.8 -5670.9 2.6 18 3.9 0 hour=11 floor=0.1
+
+# E281.1 Physically represent cranes, nesting, feeding and reactions to the player's movement.
+ghostlightFens-craneFlats-sentinel-7-a eye -898 -5541.3 -2.2 55 6.9 0 hour=7 burst=4 every=1.5
+ghostlightFens-craneFlats-sentinel-7-b eye -895.3 -5526 -2.2 145 7.2 0 hour=7 burst=4 every=1.5
+
+# E281.r2 Layout: the marks of craneFlats.near lie at one spot (the tool puts a mark with `after` where the last one is)
+ghostlightFens-craneFlats-flock-7-a eye -895 -5537.3 -2.2 55 7.1 0 hour=7 burst=4 every=1.5
+ghostlightFens-craneFlats-flock-7-b eye -892.3 -5522 -2.2 145 4.1 0 hour=7 burst=4 every=1.5
+
+# E279.1 Develop lodging, footwear drying, punt handling, traveller information and identification of misleading marsh 
+ghostlightFens-dryFoot-stove-11-a eye -1608.7 -5112.4 2.6 174 7.8 0 hour=11 floor=0.1
+ghostlightFens-dryFoot-stove-11-b eye -1596.6 -5122.2 2.6 264 7.8 0 hour=11 floor=0.1
+
+# E275.1c visible changes on the day nobody fishes
+ghostlightFens-eelward-netsHungUp-11-a eye -1426.7 -5588.6 -2.2 54 10.7 0 hour=11 burst=4 every=1.5
+ghostlightFens-eelward-netsHungUp-11-b eye -1424.2 -5573.2 -2.2 144 12.1 0 hour=11 burst=4 every=1.5
+
+# E275.r1 Code: nets that hang in the water where one has set them
+ghostlightFens-eelward-whole-11-a eye -1460.9 -5610.8 -2.2 54 2.5 0 hour=11
+ghostlightFens-eelward-whole-11-b eye -1450.8 -5547.1 2.6 144 0.7 0 hour=11 floor=0.1
+
+# E284.r1 Code: a spade in the hand and a hole that stays
+ghostlightFens-grandfatherPeatsFarm-whole-11-a eye -176 -6494.4 -2.2 180 6.7 0 hour=11
+ghostlightFens-grandfatherPeatsFarm-whole-11-b eye -150.4 -6520 -2.2 270 3.5 0 hour=11
+
+# E272.1a The 40-roof complex as an exploration area
+ghostlightFens-hallOfLevelWater-whole-11-a eye -3725.4 -4595.6 2.6 155 1.4 0 hour=11 floor=0.1
+ghostlightFens-hallOfLevelWater-whole-11-b eye -3645.6 -4624.6 2.6 245 1.4 0 hour=11 floor=0.1
+
+# E287.1b lighting rounds
+ghostlightFens-townLampwick-poles-11-a eye -2133.4 -5120.7 -2.2 32 7 0 hour=11 burst=4 every=1.5
+ghostlightFens-townLampwick-poles-11-b eye -2136.9 -5105.6 -2.2 122 7.5 0 hour=11 burst=4 every=1.5
+
+# E290.1 Develop the final pier, boat tracking, rescue opportunities, waiting for missing travellers and night-specific
+ghostlightFens-townLastLight-sixth-22-a eye -641.5 -6119 -2.2 113 7.5 0 hour=22
+ghostlightFens-townLastLight-sixth-22-b eye -627 -6113.1 -2.2 203 7.2 0 hour=22
+
+# E280.1d accessible spiritual perception assistance
+ghostlightFens-unlitQuarter-whole-11-a eye -4148 -5104 -2.2 270 1.7 0 hour=11
+ghostlightFens-unlitQuarter-whole-11-b eye -4208 -5164 2.6 0 1.4 0 hour=11 floor=0.1
+
+# E274.2 Include local workers and independent activities.
+ghostlightFens-whitepan-whole-11-a eye 250 -5655.2 -2.2 180 2.7 0 hour=11
+ghostlightFens-whitepan-whole-11-b eye 294.8 -5700 -2.2 270 0.9 0 hour=11
+
+# E307.1a Changing spring locations
+kunlun-brineSpring-spring-11-a eye 9460.9 899.6 -2.2 8 8.8 0 hour=11
+kunlun-brineSpring-spring-11-b eye 9451.5 912 -2.2 98 10.8 0 hour=11
+
+# E294.1a Livestock handling
+kunlun-douIronWoolClan-atTheTable-1-a eye 5817.2 1255.3 -2.2 290 10.4 0 hour=1
+kunlun-douIronWoolClan-atTheTable-1-b eye 5803.1 1248.7 -2.2 20 15.1 0 hour=1
+
+# E304.1 Implement operating hours, descending with ore, worker relationships, payroll investigation and the omitted me
+kunlun-nightWinch-lift-11-a eye 6618.5 1468.4 -2.2 330 0.1 0 hour=11
+kunlun-nightWinch-lift-11-b eye 6603.5 1472.4 -2.2 60 7 0 hour=11
+
+# E306.1 Physically represent the ram's delivery route.
+kunlun-ramWithTheMedicineBag-theRam-12.5-a eye 6288.1 576 -2.2 317 9.1 0 hour=12.5
+kunlun-ramWithTheMedicineBag-theRam-12.5-b eye 6272.5 576.5 -2.2 47 11.1 0 hour=12.5
+
+# E296.2 Implement actual book lending, basket transport, reading desks, annotation comparison, damaged books and rare 
+kunlun-ropeBasketLibrary-lift-11-a eye 7392.6 1585.7 -2.2 293 -11.7 0 hour=11
+kunlun-ropeBasketLibrary-lift-11-b eye 7386.8 1600.2 -2.2 203 -18.8 0 hour=11
+
+# E302.1b the glassy landscape
+kunlun-struckTable-robes-11-a eye 4927.6 1187.5 -2.2 63 8.5 0 hour=11
+kunlun-struckTable-robes-11-b eye 4932.4 1202.3 -2.2 153 7.7 0 hour=11
+
+# E309.1 Differentiate it visually from Ramstone.
+kunlun-townHornfold-whole-11-a eye 5851.8 729.1 -2.2 24 0.8 0 hour=11
+kunlun-townHornfold-whole-11-b eye 5829.1 788.2 -2.2 114 1.1 0 hour=11
+
+# E309.2c improved terraces
+kunlun-townHornfold-fourthWall-11-a eye 5877 774.7 -2.2 24 8.5 0 hour=11
+kunlun-townHornfold-fourthWall-11-b eye 5871.4 789.2 -2.2 114 9.6 0 hour=11
+
+# E311.1 Repair the trench-like road.
+kunlun-townSeafoot-mendedRoad-11-a eye 9040.6 629.2 -2.2 208 4.6 0 hour=11
+kunlun-townSeafoot-mendedRoad-11-b eye 9045.1 614.3 -2.2 298 4.8 0 hour=11
+
+# E402.1 Represent the unusual lights visibly.
+leviathanCoast-blueFireOnThePines-whole-11-a eye 9493.5 -180.8 -2.2 243 3.4 0 hour=11
+leviathanCoast-blueFireOnThePines-whole-11-b eye 9467.2 -261.5 -2.2 333 4.2 0 hour=11
+
+# E402.r1 Code: blue lights on the tips of the pines, an effect; and lightning over the ridge, for which School.Adrift.c
+leviathanCoast-blueFireOnThePines-pines-11-a eye 9482 -251.3 -2.2 243 4.5 0 hour=11 storm burst=4 every=1.5
+leviathanCoast-blueFireOnThePines-pines-11-b eye 9477.2 -266.1 -2.2 333 -5.4 0 hour=11 storm burst=4 every=1.5
+
+# E410.r1 Unity: the frame of the house, which grows at 8, at 11 and at 15 o'clock on its day, and stays afterwards
+leviathanCoast-driftrow-whole-11-a eye 9514.4 1480 -2.2 270 1.7 0 hour=11
+leviathanCoast-driftrow-whole-11-b eye 9472 1437.6 -2.2 0 0.8 0 hour=11
+
+# E397.r1 Code: the leviathan’s eye at the launch: the page tells it, nothing is seen
+leviathanCoast-houseUnderThePines-still-11-a eye 9606.3 -400.9 -2.2 203 6.5 0 hour=11
+leviathanCoast-houseUnderThePines-still-11-b eye 9612.1 -415.3 2.6 293 5.8 0 hour=11 floor=0.1
+
+# E403.1 Ensure the multi-stage boat construction visibly progresses.
+leviathanCoast-manWhoOwesABoat-boat-11-a eye 10322.7 1601.9 -2.2 241 5.8 0 hour=11
+leviathanCoast-manWhoOwesABoat-boat-11-b eye 10318.4 1586.9 -2.2 331 13.5 0 hour=11
+
+# E398.2b appropriate creatures
+leviathanCoast-shedSkins-oneOfTheThree-11-a eye 9791.6 1260.4 -2.2 225 10.1 0 hour=11
+leviathanCoast-shedSkins-oneOfTheThree-11-b eye 9791.6 1244.8 -2.2 315 6.9 0 hour=11
+
+# E406.1 Correct lotus placement.
+leviathanCoast-townDewfield-pond-11-a eye 10161.7 1417.6 -2.2 0 6 0 hour=11
+leviathanCoast-townDewfield-pond-11-b eye 10150.7 1428.6 -2.2 90 4.8 0 hour=11
+
+# E409.r1 Unity: the boat that comes in from the sea in the afternoon
+leviathanCoast-townGullwatch-whole-11-a eye 9763.5 -182.8 -2.2 302 3 0 hour=11 burst=4 every=1.5
+leviathanCoast-townGullwatch-whole-11-b eye 9717.2 -193.5 -2.2 32 3.7 0 hour=11 burst=4 every=1.5
+
+# E404.1a deep-sea fishing
+leviathanCoast-townTidewatch-pier-11-a eye 9853.9 323.3 -2.2 33 6.9 0 hour=11 burst=4 every=1.5
+leviathanCoast-townTidewatch-pier-11-b eye 9850.6 338.6 -2.2 123 7.3 0 hour=11 burst=4 every=1.5
+
+# E412.1a changing catches
+leviathanCoast-townTidewatch-whole-11-a eye 9832.3 272.7 -2.2 33 1.6 0 hour=11
+leviathanCoast-townTidewatch-whole-11-b eye 9814.7 355.7 -2.2 123 1.2 0 hour=11
+
+# E422.1a fox behaviour
+mirageSands-courtOfSmallFoxes-lying-1-a eye 5477.1 -2891.5 -2.2 127 14.2 0 hour=1 burst=4 every=1.5
+mirageSands-courtOfSmallFoxes-lying-1-b eye 5492.5 -2889.3 -2.2 217 19.3 0 hour=1 burst=4 every=1.5
+
+# E422.r1 Unity: the twelve foxes of the court: do they go about like small animals, and not like something that hunts?
+mirageSands-courtOfSmallFoxes-court-11-a eye 5476.6 -2893.1 -2.2 127 15.8 0 hour=11
+mirageSands-courtOfSmallFoxes-court-11-b eye 5492 -2890.9 -2.2 217 20.5 0 hour=11
+
+# E424.1a physical pits
+mirageSands-diggersCamp-whole-11-a eye 7539 -2700.3 -2.2 264 -10.9 0 hour=11
+mirageSands-diggersCamp-whole-11-b eye 7507.7 -2739 -2.2 354 -6.2 0 hour=11
+
+# E424.r1 Unity: the drum of the winch, which turns as the lift goes
+mirageSands-diggersCamp-winch-11-a eye 7515.5 -2705.6 -2.2 264 -14.6 0 hour=11 burst=4 every=1.5
+mirageSands-diggersCamp-winch-11-b eye 7505.7 -2717.6 -2.2 354 -5.7 0 hour=11 burst=4 every=1.5
+
+# E420.1a shifting sand
+mirageSands-duneThatRuns-whole-11-a eye 7217.7 -3616 -2.2 358 3.2 0 hour=11
+mirageSands-duneThatRuns-whole-11-b eye 7264 -3566.3 -2.2 268 5.9 0 hour=11
+
+# E418.r1 Unity: do the pieces look like glass (shardGarden, unpouredPot, glassBedFrame), and can one see through them?
+mirageSands-houseOfUnpouredGlass-whole-11-a eye 6840.8 -3089.5 -2.2 33 -9.8 0 hour=11
+mirageSands-houseOfUnpouredGlass-whole-11-b eye 6830.5 -3040.8 -2.2 123 -12.3 0 hour=11
+
+# E430.1d visible consequences for fields
+mirageSands-townGreenEdge-whole-11-a eye 6176.5 -4039.8 -2.2 5 1.6 0 hour=11
+mirageSands-townGreenEdge-whole-11-b eye 6140.2 -3996.5 -2.2 95 1.7 0 hour=11
+
+# E430.r1 Unity: the furrow, the twelfth peg and the lamps after the judgment (furrowOut, twelfthPeg, nightLamps): does 
+mirageSands-townGreenEdge-furrowOut-22-a eye 6173 -4016.7 -2.2 5 6.6 0 hour=22
+mirageSands-townGreenEdge-furrowOut-22-b eye 6163 -4004.8 -2.2 95 5.9 0 hour=22
+
+# E423.r1 Code: water that flows: CaveWater.cs makes it dark and still
+mirageSands-waterUnderTheSand-whole-11-a eye 5910.4 -3359.1 -2.2 350 2.2 0 hour=11 burst=4 every=1.5
+mirageSands-waterUnderTheSand-whole-11-b eye 5843.6 -3279.5 -2.2 110 -7.5 0 hour=11 burst=4 every=1.5
+
+# E061.1b unusual spiritual trees, combat traces
+redDust-arrowOrchard-oldest-11-a eye 1448.9 -2382.4 -2.2 145 7.7 0 hour=11
+redDust-arrowOrchard-oldest-11-b eye 1464.2 -2385.1 -2.2 235 7.5 0 hour=11
+
+# E064.1 Make repairs affect water flow and surrounding farms.
+redDust-dryAqueduct-channelWater-11-a eye 1199.7 -1201.2 -2.2 357 5.8 0 hour=11 burst=4 every=1.5
+redDust-dryAqueduct-channelWater-11-b eye 1188.1 -1190.8 -2.2 87 9.3 0 hour=11 burst=4 every=1.5
+
+# E070.2 Make the environmental phenomenon physically occur.
+redDust-dustDevilsParliament-pan-11-a eye 3013.9 -2301.6 -2.2 254 NaN 0 hour=11
+redDust-dustDevilsParliament-pan-11-b eye 3006.4 -2315.2 -2.2 344 NaN 0 hour=11
+
+# E070.r1 Unity: the five dust devils at noon (School.Adrift.cs, `drifts`): thick enough to be seen, loose enough to see
+redDust-dustDevilsParliament-middle-11-a eye 3008.5 -2294.5 -2.2 254 6.2 0 hour=11 burst=4 every=1.5
+redDust-dustDevilsParliament-middle-11-b eye 2994.9 -2286.9 -2.2 164 5.5 0 hour=11 burst=4 every=1.5
+
+# E055.1b camp politics
+redDust-hollowReedCamp-hall-11-a eye 114.4 -1527.5 -2.2 126 5.2 0 hour=11
+redDust-hollowReedCamp-hall-11-b eye 129.8 -1525 -2.2 216 5.5 0 hour=11
+
+# E066.2 Make the enormous map physically readable.
+redDust-mapMendersRoof-whole-11-a eye 440 -1842 -2.2 0 2.7 0 hour=11
+redDust-mapMendersRoof-whole-11-b eye 418 -1820 -2.2 90 -1.5 0 hour=11
+
+# E062.1 Implement the cliff pipes as interactive environmental objects with matching visual feedback.
+redDust-redOrgan-pipes-11-a eye 4425.2 -1937.7 -2.2 88 6.9 0 hour=11
+redDust-redOrgan-pipes-11-b eye 4435.8 -1926.3 -2.2 178 10.2 0 hour=11
+
+# S1403 Incorrect kiln smoke placement.
+redDust-townKilnrow-kiln-11-a eye 2328.5 -1972.5 -2.2 97 5.3 0 hour=11 burst=4 every=1.5
+redDust-townKilnrow-kiln-11-b eye 2340.8 -1962.9 -2.2 187 7.7 0 hour=11 burst=4 every=1.5
+
+# E057.2c visible consequences for cooperation
+redDust-twinRopes-bride-13.8-a eye 3560.9 346.1 2.6 264 3.7 0 hour=13.8 floor=0.1
+redDust-twinRopes-bride-13.8-b eye 3551.1 334.1 2.6 354 3.7 0 hour=13.8 floor=0.1
+
+# E102.r1 Unity: the market after dark: can one find each mat by its light?
+soulValley-borrowersMarket-mat-11-a eye -682.6 2023.8 -2.2 148 38.4 0 hour=11
+soulValley-borrowersMarket-mat-11-b eye -667.5 2020.3 -2.2 238 7.5 0 hour=11
+
+# E093.r1 Unity: the door ajar (tombDoorAjar): is it dark behind it, and does one see the difference from the sill?
+soulValley-doorOfTheGhostKing-door-11-a eye -3441.1 1476.5 -2.2 356 43.8 0 hour=11
+soulValley-doorOfTheGhostKing-door-11-b eye -3452.8 1486.7 -2.2 86 10.6 0 hour=11
+
+# E085.r1 Unity: the wall of boards: does it look like two hundred?
+soulValley-hallOfSmallNames-shelves-11-a eye -380.9 1699.9 -2.2 120 -4.8 0 hour=11
+soulValley-hallOfSmallNames-shelves-11-b eye -365.9 1703.9 -2.2 210 17.5 0 hour=11
+
+# E087.r1 Unity: the two goats and the terrace: are they on the ground, and can the hollow be found?
+soulValley-homesteadThatStayed-goats-11-a eye -3455.7 582.2 -2.2 146 4 0 hour=11 burst=4 every=1.5
+soulValley-homesteadThatStayed-goats-11-b eye -3440.5 579.2 -2.2 236 4.1 0 hour=11 burst=4 every=1.5
+
+# E115.r1 Unity: the legs on the trestle (walkerLegs): do they stand at the bench and not in it?
+soulValley-lampCraft-walkerBench-11-a eye -3314.5 2512.2 -2.2 320 3.1 0 hour=11 burst=4 every=1.5
+soulValley-lampCraft-walkerBench-11-b eye -3330 2513.6 -2.2 50 3.9 0 hour=11 burst=4 every=1.5
+
+# E119.r1 Unity: the great lamp trimmed (landing, wick): does the light change?
+soulValley-lampHead-gallery-22-a eye -3420.3 2752.6 -2.2 339 16.3 0 hour=22
+soulValley-lampHead-gallery-22-b eye -3434.6 2758.9 -2.2 69 12 0 hour=22
+
+# E117.r2 Unity: the bench outside: does one sit on it, and face the hall?
+soulValley-lampMirror-waitBench-11-a eye -3550.4 2736.6 -2.2 174 9.3 0 hour=11
+soulValley-lampMirror-waitBench-11-b eye -3538.4 2726.9 -2.2 264 -1.7 0 hour=11
+
+# E113.r1 Unity: the shelf of lamps and the tray of finds: is there something on them to look at?
+soulValley-lampNames-shelf-22-a eye -3536.1 2564.7 -2.2 223 64.5 0 hour=22
+soulValley-lampNames-shelf-22-b eye -3535.5 2549.2 -2.2 313 0.4 0 hour=22
+
+# E121.r1 Unity: the ground at a low sun: are the chalk lines (chalkLines), the seven signs (signHooks) and the steps to
+soulValley-lampOld-chalkKitchen-11-a eye -3567.2 2051.2 -2.2 270 6.8 0 hour=11 burst=4 every=1.5
+soulValley-lampOld-chalkKitchen-11-b eye -3578.2 2040.2 -2.2 0 11.9 0 hour=11 burst=4 every=1.5
+
+# E111.r2 Unity: the odd lamp at night: is it seen on the road, and does somebody seem to carry it?
+soulValley-lampRoad-oddLamp-22-a eye -3182 2170.6 -2.2 164 8.4 0 hour=22
+soulValley-lampRoad-oddLamp-22-b eye -3168.4 2163.1 -2.2 254 3.9 0 hour=22
+
+# E084.1b misleading lights
+soulValley-lanternVixenWood-false1-11-a eye -1440.2 288.3 -2.2 309 12.4 0 hour=11
+soulValley-lanternVixenWood-false1-11-b eye -1455.6 286.7 -2.2 39 10.5 0 hour=11
+
+# E084.r2 Unity: the cub (Kept.cs): is it a fox, and small enough?
+soulValley-lanternVixenWood-whole-11-a eye -1364.7 262.6 -2.2 279 4.8 0 hour=11
+soulValley-lanternVixenWood-whole-11-b eye -1414.6 331.3 -2.2 189 -1.7 0 hour=11
+
+# E099.r2 Unity: the wall and the saucer at night: can one read the page there?
+soulValley-listenerOnTheNorthLip-cups-22-a eye -2907.4 3390.1 -2.2 114 14.9 0 hour=22
+soulValley-listenerOnTheNorthLip-cups-22-b eye -2892.9 3395.7 -2.2 204 4.9 0 hour=22
+
+# E089.r2 Unity: the beds: do seedling and ripe orchid look different (Kept.cs)?
+soulValley-moonOrchidCourt-whole-11-a eye -2942.4 1040.5 -2.2 210 2.2 0 hour=11
+soulValley-moonOrchidCourt-whole-11-b eye -2929.5 992.4 -2.2 300 3.2 0 hour=11
+
+# E092.r2 Unity: the loom and the cocoons after dusk: is there light enough to work by?
+soulValley-mothfall-loom-18.5-a eye -3193 1283.2 -2.2 144 16.9 0 hour=18.5
+soulValley-mothfall-loom-18.5-b eye -3177.6 1280.8 -2.2 234 8.1 0 hour=18.5
+
+# E091.r2 Unity: sit down among the nettles: is the body on the mat, and not in the leaves?
+soulValley-nettleGlen-nettles-11-a eye -1798.5 673 -2.2 45 10.8 0 hour=11
+soulValley-nettleGlen-nettles-11-b eye -1798.5 688.6 -2.2 135 9 0 hour=11
+
+# E101.r1 Unity: the vat, the screen and the drying walls: do hands and paper meet?
+soulValley-palewater-longVat-11-a eye -4189.8 318.1 -2.2 49 8.9 0 hour=11
+soulValley-palewater-longVat-11-b eye -4188.7 333.6 -2.2 139 7.3 0 hour=11
+
+# E095.r1 Unity: the smoke that stops (kilnsOut) and the lamp in the cold kiln: does it look finished, and not broken?
+soulValley-soulKilns-yard-22-a eye -2747.2 3054.7 -2.2 354 18.6 0 hour=22 burst=4 every=1.5
+soulValley-soulKilns-yard-22-b eye -2759.2 3064.5 -2.2 84 11.2 0 hour=22 burst=4 every=1.5
+
+# E104.r1 Unity: low down on each of the four gates: are the signs where the page says?
+soulValley-starGate-gates-11-a eye -2229.7 3189.6 -2.2 309 8.3 0 hour=11
+soulValley-starGate-gates-11-b eye -2245.2 3188 -2.2 39 13 0 hour=11
+
+# E105.r2 Unity: the tin lid seat and the reading table: does one sit, and does one face the rings?
+soulValley-starTerraces-ringSeat-11-a eye -2716.9 2332.2 -2.2 120 7.3 0 hour=11
+soulValley-starTerraces-ringSeat-11-b eye -2701.8 2336.2 -2.2 210 7.3 0 hour=11
+
+# E108.r1 Unity: the works with people at the benches: does each face what they work at?
+soulValley-starWorks-drawing-11-a eye -1862.6 3177.9 -2.2 182 -5.2 0 hour=11
+soulValley-starWorks-drawing-11-b eye -1852 3166.5 -2.2 272 7.8 0 hour=11
+
+# E125.r1 Unity: the dog with the bell (Kept.cs): is he a hound, and does the bell sit on his neck?
+soulValley-townLampfold-bellDog-11-a eye -1556.1 1166.2 -2.2 7 8.2 0 hour=11
+soulValley-townLampfold-bellDog-11-b eye -1565.7 1178.5 -2.2 97 7.1 0 hour=11
+
+# E122.r1 Unity: the painter’s lanterns: do they hang at the inn, and not in the air?
+soulValley-townLanternRest-lanterns-22-a eye -2616.2 1969.9 -2.2 98 8.4 0 hour=22
+soulValley-townLanternRest-lanterns-22-b eye -2603.8 1979.2 -2.2 188 7.3 0 hour=22
+
+# E124.r1 Unity: the trees and the jars: does one see which trees are ripe?
+soulValley-townPlumbank-trees-11-a eye -2399.8 814.4 -2.2 103 9.4 0 hour=11
+soulValley-townPlumbank-trees-11-b eye -2386.6 822.6 -2.2 193 9.7 0 hour=11
+
+# E090.r1 Unity: your lamp on the road (yourLampOnTheRoad) after dark: does one see it from the bend?
+soulValley-wickhouse-yourLamp-22-a eye -2224.3 1504.8 -2.2 180 9.1 0 hour=22
+soulValley-wickhouse-yourLamp-22-b eye -2235.3 1493.8 -2.2 90 5.4 0 hour=22
+
+# E090.r2 Code: the shed burns down in the words only
+soulValley-wickhouse-shed-11-a eye -2222.8 1509.8 -2.2 180 10.4 0 hour=11
+soulValley-wickhouse-shed-11-b eye -2233.8 1498.8 -2.2 90 5.6 0 hour=11
+
+# E352.1 Build four distinct living rooms, a functional loom, investigation of textile patterns and connections to the 
+southernWilds-barrowOfTheWoodsBride-whole-11-a eye 9974.4 -5464.4 -2.2 135 5.2 0 hour=11
+southernWilds-barrowOfTheWoodsBride-whole-11-b eye 10005.6 -5464.4 -2.2 225 8.5 0 hour=11
+
+# E340.1 Develop the three ships and tavern into an operational hidden harbour.
+southernWilds-brokenOathCove-whole-11-a eye 8417.4 -6692.3 -2.2 210 2.8 0 hour=11
+southernWilds-brokenOathCove-whole-11-b eye 8436.7 -6764.4 -2.2 300 5.4 0 hour=11
+
+# E341.1 Build all five linked caves.
+southernWilds-drumHoles-answer-11-a eye 9515.8 -6416.5 2.6 183 7.8 0 hour=11 floor=0.1
+southernWilds-drumHoles-answer-11-b eye 9526.2 -6428.1 2.6 273 7.8 0 hour=11 floor=0.1
+
+# E341.3 Include visible environmental responses and investigateable hidden spaces.
+southernWilds-drumHoles-whole-11-a eye 9521.2 -6408 -2.2 183 5 0 hour=11
+southernWilds-drumHoles-whole-11-b eye 9542 -6431.2 2.6 273 3.9 0 hour=11 floor=0.1
+
+# S1396 Water placement at The Oyster Racks.
+southernWilds-oysterRacks-racks-11-a eye 8521.8 -3428.3 -2.2 61 13.6 0 hour=11
+southernWilds-oysterRacks-racks-11-b eye 8526.1 -3413.3 2.6 151 4.8 0 hour=11 floor=0.1
+
+# E342.1 Physically represent nesting creatures, hatchling protection, wildlife observation and appropriately timed coa
+southernWilds-shellbackStrand-layer-0-a eye 10282.9 -5735.5 -2.2 239 7.6 0 hour=0 burst=4 every=1.5
+southernWilds-shellbackStrand-layer-0-b eye 10279.1 -5750.6 -2.2 329 11.4 0 hour=0 burst=4 every=1.5
+
+# E345.1 Develop the nine abandoned buildings, old production records, environmental changes and appropriate restoratio
+southernWilds-silentSawyard-book-11-a eye 10009.5 -4980.4 -2.2 181 1.7 0 hour=11
+southernWilds-silentSawyard-book-11-b eye 10020.3 -4991.6 -2.2 271 7.4 0 hour=11
+
+# E338.1 Make the seasonal camp genuinely move between planned locations.
+southernWilds-tentsOfLongGrass-camp-11-a eye 7380.4 -6773.1 -2.2 97 10.6 0 hour=11 burst=4 every=1.5
+southernWilds-tentsOfLongGrass-camp-11-b eye 7392.7 -6763.5 -2.2 187 8.1 0 hour=11 burst=4 every=1.5
+
+# E338.2f temporary accommodation
+southernWilds-tentsOfLongGrass-whole-11-a eye 7365.2 -6808.3 -2.2 97 2.2 0 hour=11
+southernWilds-tentsOfLongGrass-whole-11-b eye 7426.7 -6760.2 -2.2 187 1.6 0 hour=11
+
+# E356.1 Make the harbour operational with berths, passenger transport, cargo, ships, markets and local opportunities.
+southernWilds-townCordhaven-berth-11-a eye 10517.4 -4829.7 -2.2 86 26.6 0 hour=11
+southernWilds-townCordhaven-berth-11-b eye 10527.6 -4817.9 -2.2 176 5.1 0 hour=11
+
+# E346.1a A substantial settlement of sixty buildings
+southernWilds-upperleaf-thirty-11-a eye 8529.2 -5333 -2.2 180 6 0 hour=11
+southernWilds-upperleaf-thirty-11-b eye 8540.2 -5344 -2.2 270 0.4 0 hour=11
+
+# E346.2 Include vertical navigation, elevators, homes, specialist markets, professional facilities and meaningful use 
+southernWilds-upperleaf-lift-11-a eye 8528 -5422.3 -2.2 180 14.5 0 hour=11
+southernWilds-upperleaf-lift-11-b eye 8539 -5433.3 -2.2 270 7.4 0 hour=11
+
+# E351.1 Implement a moving or changing grove with consistent location persistence.
+southernWilds-walkingGrove-grove-11-a eye 7590.2 -6563.6 -2.2 264 2.3 0 hour=11 burst=4 every=1.5
+southernWilds-walkingGrove-grove-11-b eye 7580.4 -6575.7 -2.2 354 7.9 0 hour=11 burst=4 every=1.5
+
+# E439.r1 Unity: the cat, who is a small snow leopard (Kept.cs): does she pass for one? She is seen only at the last run
+thousandIsles-isleWithNoName-whole-11-a eye 11381.6 -2708.6 -2.2 41 42 0 hour=11 burst=4 every=1.5
+thousandIsles-isleWithNoName-whole-11-b eye 11379.4 -2677.6 -2.2 131 2.4 0 hour=11 burst=4 every=1.5
+
+# E436.1a operational slipways
+thousandIsles-keelrest-whole-11-a eye 7938.3 -1027.3 2.6 237 1.4 0 hour=11 floor=0.1
+thousandIsles-keelrest-whole-11-b eye 7920.7 -1110.3 2.6 327 1.4 0 hour=11 floor=0.1
+
+# E452.r1 Unity: the new ship that slides down the slip once
+thousandIsles-keelrest-slides-11-a eye 7861.6 -1066.1 2.6 147 7.8 0 hour=11 burst=4 every=1.5 floor=0.1
+thousandIsles-keelrest-slides-11-b eye 7876.8 -1069.3 2.6 237 7.8 0 hour=11 burst=4 every=1.5 floor=0.1
+
+# E440.1d visible effects on maritime navigation
+thousandIsles-lampNobodyLit-lampLit-11-a eye 10467.9 -1089.2 -2.2 9 9.2 0 hour=11
+thousandIsles-lampNobodyLit-lampLit-11-b eye 10458.8 -1076.6 -2.2 99 8.8 0 hour=11
+
+# E440.r1 Unity: the beam of the lamp that goes round
+thousandIsles-lampNobodyLit-whole-22-a eye 10474.6 -1102.7 -2.2 9 14 0 hour=22 burst=4 every=1.5
+thousandIsles-lampNobodyLit-whole-22-b eye 10456.3 -1077.6 -2.2 99 3.6 0 hour=22 burst=4 every=1.5
+
+# E447.1 Make the ferry physically appear in the correct conditions.
+thousandIsles-lateBoat-ferry-18.5-a eye 9702.9 -2588.6 2.6 167 7.8 0 hour=18.5 burst=4 every=1.5 floor=0.1
+thousandIsles-lateBoat-ferry-18.5-b eye 9716.1 -2596.9 2.6 257 7.8 0 hour=18.5 burst=4 every=1.5 floor=0.1
+
+# E444.r1 Code: a tide in a cavern: School.Waters.cs has tides only in the open air. The tasks work with waiting
+thousandIsles-lung-whole-11-a eye 9837.9 -1040.2 2.6 186 3.1 0 hour=11 burst=4 every=1.5 floor=0.1
+thousandIsles-lung-whole-11-b eye 9862.8 -1070.9 2.6 276 3.1 0 hour=11 burst=4 every=1.5 floor=0.1
+
+# E449.1 Move the existing boat interaction to a suitable waterside location.
+thousandIsles-townGoldsteps-pier-11-a eye 9632.8 -2094.5 -2.2 114 7.5 0 hour=11 burst=4 every=1.5
+thousandIsles-townGoldsteps-pier-11-b eye 9647.3 -2088.9 -2.2 204 6.4 0 hour=11 burst=4 every=1.5
+
+# E451.r1 Unity: the boat that goes round the ring
+thousandIsles-townLotusRing-round-11-a eye 9649 -3324 2.6 85 7.8 0 hour=11 burst=4 every=1.5 floor=0.1
+thousandIsles-townLotusRing-round-11-b eye 9659 -3312 2.6 175 7.8 0 hour=11 burst=4 every=1.5 floor=0.1
+
+# E222.1a actual beasts
+venomJungle-beastKennels-hounds-11-a eye 4655.4 -5198.7 -2.2 231 7.3 0 hour=11
+venomJungle-beastKennels-hounds-11-b eye 4653.8 -5214.2 -2.2 321 7.3 0 hour=11
+
+# E227.1 Create an appropriately imposing facility.
+venomJungle-beastPerch-whole-11-a eye 4311.6 -4816.4 -2.2 60 19 0 hour=11
+venomJungle-beastPerch-whole-11-b eye 4323.6 -4771.6 -2.2 150 -0.2 0 hour=11
+
+# E223.1a functional agility courses
+venomJungle-beastTrack-whole-11-a eye 4452.7 -5316.5 -2.2 286 -1.3 0 hour=11
+venomJungle-beastTrack-whole-11-b eye 4378.5 -5357.7 -2.2 16 -1.8 0 hour=11
+
+# E219.1 Physically represent the glowing environmental phenomenon.
+venomJungle-glowingRain-whole-22-a eye 7468.6 -4808.9 -2.2 11 1.8 0 hour=22 burst=4 every=1.5
+venomJungle-glowingRain-whole-22-b eye 7538.9 -4761.4 -2.2 281 4.1 0 hour=22 burst=4 every=1.5
+
+# E219.r1 Unity: the light that runs along the ridge with the clock: can one race it?
+venomJungle-glowingRain-whole-11-a eye 7468.6 -4808.9 -2.2 11 1.8 0 hour=11 burst=4 every=1.5
+venomJungle-glowingRain-whole-11-b eye 7538.9 -4761.4 -2.2 281 4.1 0 hour=11 burst=4 every=1.5
+
+# E205.r1 Unity: the hole and its lake, which are dug by code now (LandDug.cs, greenEyeHole): is there water at the bott
+venomJungle-greenEye-whole-11-a eye 3405.5 -5892.6 -2.2 305 1.7 0 hour=11
+venomJungle-greenEye-whole-11-b eye 3355.4 -5901.5 -2.2 35 1.5 0 hour=11
+
+# E198.1 Make the enormous broken weapon physically impressive.
+venomJungle-haft-ladder-11-a eye 2042.4 -6578.4 -2.2 304 8.7 0 hour=11
+venomJungle-haft-ladder-11-b eye 2027.2 -6581.4 -2.2 34 5.4 0 hour=11
+
+# E198.r1 Unity: the shaft from the sea side and from below: is it as large as the words make it?
+venomJungle-haft-whole-11-a eye 2059.7 -6653.6 2.6 304 1.4 0 hour=11 floor=0.1
+venomJungle-haft-whole-11-b eye 2043.6 -6570.3 -2.2 214 4.2 0 hour=11
+
+# E233.1 Make the canopy visibly transform.
+venomJungle-highLoosetop-garlands-11-a eye 3839.1 -6264.4 -2.2 45 11.4 0 hour=11
+venomJungle-highLoosetop-garlands-11-b eye 3839.1 -6248.9 -2.2 135 -7.4 0 hour=11
+
+# E207.1d actual moth behaviour
+venomJungle-loomTrees-evening-20-a eye 6656 -4529.8 -2.2 6 6.5 0 hour=20 burst=4 every=1.5
+venomJungle-loomTrees-evening-20-b eye 6646.2 -4517.8 -2.2 96 8.3 0 hour=20 burst=4 every=1.5
+
+# E201.2a controlled spirit beast observation
+venomJungle-ninthJarHouse-byTheToadJar-11-a eye 5651.6 -6147.8 -2.2 55 3.7 0 hour=11
+venomJungle-ninthJarHouse-byTheToadJar-11-b eye 5654.3 -6132.5 -2.2 145 -14 0 hour=11
+
+# E234.1c visible improvement in the transport system
+venomJungle-ropewater-ropeTurned-11-a eye 3104.3 -5031.8 -2.2 202 18 0 hour=11
+venomJungle-ropewater-ropeTurned-11-b eye 3110.3 -5046.2 -2.2 292 19.1 0 hour=11
+
+# E214.1a the frog ponds
+venomJungle-saltFrogFarm-ponds-11-a eye 5868.9 -6690.9 -2.2 144 12 0 hour=11
+venomJungle-saltFrogFarm-ponds-11-b eye 5884.2 -6693.3 -2.2 234 10.1 0 hour=11
+
+# E214.1b escaping frogs
+venomJungle-saltFrogFarm-byTheWater-11-a eye 5868.9 -6689.3 -2.2 144 12.7 0 hour=11
+venomJungle-saltFrogFarm-byTheWater-11-b eye 5884.2 -6691.7 -2.2 234 10.1 0 hour=11
+
+# E204.1a nine ruined halls with distinct purposes
+venomJungle-stranglerCourt-records-11-a eye 2257.6 -4587.3 -2.2 231 10.6 0 hour=11
+venomJungle-stranglerCourt-records-11-b eye 2256 -4602.7 -2.2 321 0.3 0 hour=11
+
+# E211.1a serpent observation
+venomJungle-templeOfTheKindSerpent-onTheWarmStair-13-a eye 2418.3 -6613.6 -2.2 233 10.3 0 hour=13
+venomJungle-templeOfTheKindSerpent-onTheWarmStair-13-b eye 2416.2 -6629 2.6 323 6.4 0 hour=13 floor=0.1
+
+# E199.1a goat care
+venomJungle-thornfold-goat-11-a eye 7119.2 -4160.3 -2.2 251 4.5 0 hour=11
+venomJungle-thornfold-goat-11-b eye 7112.4 -4174.3 -2.2 341 13.1 0 hour=11
+
+# E232.1 Represent the herd physically.
+venomJungle-thornfold-outByDay-12-a eye 7150.3 -4160.4 -2.2 251 7 0 hour=12
+venomJungle-thornfold-outByDay-12-b eye 7143.5 -4174.4 -2.2 341 9.4 0 hour=12
+
+# E229.1c aquatic beast observation
+venomJungle-townFernwater-byTheFerns-8-a eye 4971.9 -5009.3 -2.2 90 8.5 0 hour=8
+venomJungle-townFernwater-byTheFerns-8-b eye 4982.9 -4998.3 -2.2 180 7.7 0 hour=8
+
+# E218.1 Make the cart travel between believable stops.
+venomJungle-walkingMedicineCart-whole-11-a eye 3608 -6581.5 -2.2 147 11.6 0 hour=11 burst=4 every=1.5
+venomJungle-walkingMedicineCart-whole-11-b eye 3638.5 -6588 -2.2 237 3.5 0 hour=11 burst=4 every=1.5
+
+# E024.1 Make the festival visibly transform the settlement.
+willowmere-heronwatch-slipway-11-a eye -3471.6 -131.8 -2.2 171 10.8 0 hour=11
+willowmere-heronwatch-slipway-11-b eye -3459 -140.9 -2.2 261 9 0 hour=11
+
+# E024.2c decorated boats
+willowmere-heronwatch-boatDress-11-a eye -3472.7 -130.7 -2.2 171 11.4 0 hour=11
+willowmere-heronwatch-boatDress-11-b eye -3460.1 -139.9 -2.2 261 8.7 0 hour=11
+
+# E011.1a buffalo
+willowmere-hoofmarshStud-wallow-11-a eye -377.1 -1765.3 -2.2 151 5.6 0 hour=11
+willowmere-hoofmarshStud-wallow-11-b eye -362.1 -1769.6 -2.2 241 8 0 hour=11
+
+# E011.1b calves
+willowmere-hoofmarshStud-calf-11-a eye -339.6 -1788.2 -2.2 151 5.7 0 hour=11
+willowmere-hoofmarshStud-calf-11-b eye -324.6 -1792.5 -2.2 241 7.8 0 hour=11
+
+# E013.1 Make the repaired roof and restored structures visibly persistent.
+willowmere-lowWater-streetTable-11-a eye -2585.5 -1937.3 -2.2 225 4.8 0 hour=11
+willowmere-lowWater-streetTable-11-b eye -2585.5 -1952.9 -2.2 315 6.8 0 hour=11
+
+# E008.1 Develop an actual shipping centre.
+willowmere-ninePaddleLanding-quay-11-a eye -3590.6 -2189.8 -2.2 306 7.2 0 hour=11
+willowmere-ninePaddleLanding-quay-11-b eye -3605.9 -2192.3 -2.2 36 6.8 0 hour=11
+
+# E023.1c visible spectators
+willowmere-ninePaddleLanding-raceBoard-11-a eye -3633.1 -2173.8 -2.2 306 20.7 0 hour=11
+willowmere-ninePaddleLanding-raceBoard-11-b eye -3648.5 -2176.2 -2.2 36 15.9 0 hour=11
+
+# E014.2 Make clearing the outlet visibly affect the spring.
+willowmere-rainCupSpring-outlet-11-a eye -3123.8 -1874.7 -2.2 212 4.7 0 hour=11
+willowmere-rainCupSpring-outlet-11-b eye -3120.3 -1889.9 -2.2 302 6.8 0 hour=11
+
+# E007.2a water-level changes
+willowmere-roofsBelow-ridge-11-a eye -3524.4 -896.2 2.6 288 7.8 0 hour=11 floor=0.1
+willowmere-roofsBelow-ridge-11-b eye -3538.3 -903.3 2.6 18 7.8 0 hour=11 floor=0.1
+
+# E007.2b safe traversal
+willowmere-roofsBelow-whole-11-a eye -3454.3 -914.8 2.6 288 1.8 0 hour=11 floor=0.1
+willowmere-roofsBelow-whole-11-b eye -3514.8 -945.7 2.6 18 1.8 0 hour=11 floor=0.1
+
+# E006.2 Allow the unusual whisker to react to appropriate player discoveries.
+willowmere-shrineOfTheWhisker-case-11-a eye -4070 -2.8 -2.2 231 5.8 0 hour=11
+willowmere-shrineOfTheWhisker-case-11-b eye -4071.6 -18.3 -2.2 321 4.2 0 hour=11
+
+# E015.2b repaired structures
+willowmere-sluiceUnderTheDyke-bootsOnStep-11-a eye -2469.5 -2459 -2.2 248 8.4 0 hour=11
+willowmere-sluiceUnderTheDyke-bootsOnStep-11-b eye -2475.5 -2473.3 -2.2 338 7.2 0 hour=11
+
+# E001.4b the inn rooms
+willowmere-tipsyHeron-xia-11.9-a eye -1517.8 -403.2 -2.2 315 6.7 0 hour=11.9
+willowmere-tipsyHeron-xia-11.9-b eye -1533.4 -403.2 -2.2 45 5.3 0 hour=11.9
+
+# E018.1 Build an eel-fishing and riverside trading identity.
+willowmere-townReedLanding-windows-11-a eye -2686.3 -1403.4 -2.2 318 7.3 0 hour=11 burst=4 every=1.5
+willowmere-townReedLanding-windows-11-b eye -2701.8 -1402.6 -2.2 48 5.8 0 hour=11 burst=4 every=1.5
+
+# E017.2a council decisions
+willowmere-townWillowmere-hall-11-a eye -1826.9 -1237.2 -2.2 329 8.1 0 hour=11
+willowmere-townWillowmere-hall-11-b eye -1842 -1233.4 -2.2 59 8.6 0 hour=11
+
+# E017.2c the bridge
+willowmere-townWillowmere-bridge-11-a eye -1858.1 -1239.7 -2.2 329 7.9 0 hour=11
+willowmere-townWillowmere-bridge-11-b eye -1873.2 -1236 -2.2 59 7 0 hour=11
+
+# E017.3a buildings
+willowmere-townWillowmere-wetBeam-11-a eye -1826.9 -1236.2 -2.2 329 7.7 0 hour=11
+willowmere-townWillowmere-wetBeam-11-b eye -1842 -1232.4 -2.2 59 8.6 0 hour=11
+
+# E004.2 Lighting the lanterns should visibly improve the crossing and influence subsequent ferry activity.
+willowmere-twoLanternCrossing-lantern-22-a eye -2652.4 183.4 -2.2 319 9.7 0 hour=22 burst=4 every=1.5
+willowmere-twoLanternCrossing-lantern-22-b eye -2668 184.5 -2.2 49 6.1 0 hour=22 burst=4 every=1.5
+
+# E009.2b environmental changes
+willowmere-whistlingCanes-lanternPath-11-a eye -3094.6 -2412.6 -2.2 49 9.8 0 hour=11
+willowmere-whistlingCanes-lanternPath-11-b eye -3093.5 -2397.1 -2.2 139 7.9 0 hour=11
