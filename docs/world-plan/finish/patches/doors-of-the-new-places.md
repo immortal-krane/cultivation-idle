@@ -8,10 +8,10 @@
 
 | Left without a way home | Houses that should have counted, near by |
 | --- | --- |
-| Red Dust, 8 at 1850/690 | Bittersweet Vale: 10 of its 15 |
+| Red Dust, 8 at 1850/690 | Bittersweet Vale: 11 of its 16 |
 | Red Dust, farmer at 3611/319 | the Twin Ropes: a cottage 12 m away, and many more |
 | Red Dust, old woman at 3824/-2276 | Fordkeeper's Rest: 8, the nearest 11 m away |
-| Venom Jungle, 4 at 7461 to 7499/-5560 | Tanglehouse: 9 |
+| Venom Jungle, 4 at 7461 to 7499/-5560 | Tanglehouse: 10 |
 | Soul Valley, 4 at -3710/1770 | the Orchid Terraces: 10 |
 | Soul Valley, farmer at -3452/552 | the Homestead That Stayed: its house, 10 m away |
 
