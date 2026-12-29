@@ -133,9 +133,9 @@
   ],
   "state": "adopted",
   "who": "lands-6-8",
-  "pack": "proof",
+  "pack": "World-e5",
   "built": "",
-  "evidence": "steam-lore fde2c96e docs/world-plan/finish/PROOF-mines.md: the list only, nothing run in World-e4. World-e3: landmarks and way out passed in all three; no route walked, no ore taken. By the code Kunlun has no ore and a worked seam looks full",
+  "evidence": "docs/world-plan/finish/PROOF-mines.md on steam-lore. Written for World-e5, 78126f30: patches/e5-mines-walked (walks each route, takes ore, comes back the same day and three days on; ore not taken fails) and patches/e5-worked-seams (a worked seam looks worked and grows back, save untouched). Kunlun's small vein is in structures' recipe. Not compiled, not built, not run. The owner's own play is pending.",
   "heard": "",
   "played": "",
   "note": "Keep all three. Prove routes, landmarks, ore, safe exits, return visits before copying the approach. The owner's own verdict is pending."
