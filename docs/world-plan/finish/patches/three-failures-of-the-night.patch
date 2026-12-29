@@ -1,0 +1,103 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
+index b9b0177..b3bc0dc 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
+@@ -695,3 +695,3 @@ namespace AscendantDao.EditorTools
+             if (model != null && model.StartsWith(Drawn)) Named(f, model.Substring(Drawn.Length), -outward);
+-            if (Fits(f, 3f, 0.25f)) { feet.Add(f); Tally(name); }
++            if (Fits(f, 3f, 0.25f)) { feet.Add(f); Tally(name); } else { int by = 0; foreach (var o in feet) if (Overlap(f, o, 0.25f)) by++; report.Add("    LEFT OUT, " + name + ": no room at " + (-f.c.x).ToString("0") + " E, " + (-f.c.y).ToString("0") + " N (" + by + " houses or stalls in its way; if none, a road, water, a wall or a slope)"); }
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CleverBeast.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CleverBeast.cs
+index 68c9923..b253004 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CleverBeast.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CleverBeast.cs
+@@ -16,3 +16,4 @@ namespace AscendantDao.Game
+         const string Land = "southernWilds", Kind = "shadowTiger"; const int Prints = 9; const float Comes = 95f, Lays = 38f, Reads = 5f, Shy = 13f, Leaves = 130f;
+-        static readonly string[] Roads = { "shelter_southernWilds_12", "shelter_southernWilds_13", "shelter_southernWilds_1" };
++        static readonly string[] Roads = { "shelter_southernWilds_12", "shelter_southernWilds_19", "shelter_southernWilds_13", "shelter_southernWilds_1" }; static readonly int[] Shifts = { 0, -8, 8 };
++        readonly List<Vector3[]> roads = new List<Vector3[]>(); int which, shift; int Mid { get { return Mathf.Clamp(road.Length / 2 + Shifts[shift], 13, road.Length - 13); } }
+         Vector3[] road; readonly Vector3[] at = new Vector3[3], way = new Vector3[3]; readonly int[][] marks = { new int[Prints], new int[Prints], new int[Prints] }; readonly bool[] read = new bool[3], laid = new bool[3]; Vector3 post, off; bool ready, failed, gone, watched; int tried; float next, yaw, speed, still; ResourceRequest coming; Beast beast; Walker walker;
+@@ -31,3 +32,5 @@ namespace AscendantDao.Game
+         public bool Gone { get { return gone; } }
+-        internal bool Start_(out Vector3 p) { p = Vector3.zero; if (road == null) Take(); if (road == null) return false; p = road[road.Length / 2]; return true; }
++        internal bool Start_(out Vector3 p) { p = Vector3.zero; if (road == null) Take(); if (road == null) return false; p = road[Mid]; return true; }
++        /// <summary>For the checks: which stretch of which road it is trying.</summary>
++        internal int Stretch { get { return which * Shifts.Length + shift; } }
+ 
+@@ -49,3 +52,3 @@ namespace AscendantDao.Game
+                 next = Time.time + 0.4f; Vector3 you; if (none || TileStreamer.HereId != Land || !Beings.You(out you)) { if (ready || beast != null) Afresh(); if (TileStreamer.HereId != Land) failed = false; return; } if (failed) return;
+-                if (road == null) { Take(); if (road == null) { failed = true; return; } } if (!ready) { if (Beings.Flat(road[road.Length / 2], you) < Comes) Seek(); return; }
++                if (road == null) { Take(); if (road == null) { failed = true; return; } } if (!ready) { if (Beings.Flat(road[Mid], you) < Comes) Seek(); return; }
+                 for (int i = 0; i < 3; i++) { float d = Beings.Flat(at[i], you); if (d < Lays) Print(i); if (!read[i] && d < Reads && (i == 0 || read[i - 1])) read[i] = true; }
+@@ -59,3 +62,3 @@ namespace AscendantDao.Game
+         {
+-            var text = Resources.Load<TextAsset>("ShelterRoads"); if (text == null) return; var c = CultureInfo.InvariantCulture; var lines = text.text.Split('\n');
++            var text = Resources.Load<TextAsset>("ShelterRoads"); if (text == null) return; var c = CultureInfo.InvariantCulture; var lines = text.text.Split('\n'); roads.Clear(); which = shift = 0;
+             foreach (var id in Roads) foreach (var line in lines)
+@@ -64,4 +67,11 @@ namespace AscendantDao.Game
+                     foreach (var en in part[2].Split(' ')) { var x = en.Split(','); float e, n; if (x.Length == 2 && float.TryParse(x[0], NumberStyles.Float, c, out e) && float.TryParse(x[1], NumberStyles.Float, c, out n)) p.Add(new Vector3(-e, 0f, -n)); }
+-                    if (p.Count > 40) { road = p.ToArray(); return; }
++                    if (p.Count > 40) roads.Add(p.ToArray());
+                 }
++            if (roads.Count > 0) road = roads[0];
++        }
++
++        /// <summary>This stretch will not do: the next of this road, then the next road. After the last there is no such beast until one has been out of the land.</summary>
++        void Another(string why)
++        {
++            Debug.Log("[Clever beast] road " + (which + 1) + ", stretch " + (shift + 1) + ": " + why); tried = 0; if (++shift < Shifts.Length) return; shift = 0; if (++which < roads.Count) { road = roads[which]; return; } road = null; failed = true;
+         }
+@@ -71,3 +81,3 @@ namespace AscendantDao.Game
+         {
+-            var world = TileStreamer.World; int mid = road.Length / 2; if (world != null && !world.ReadyRound(Down(road[mid]), 90f)) return;
++            var world = TileStreamer.World; int mid = Mid; if (world != null && !world.ReadyRound(Down(road[mid]), 90f)) return;
+             if (tried == 0)
+@@ -76,3 +86,3 @@ namespace AscendantDao.Game
+                 {
+-                    int k = where[i]; var along = road[k + 1] - road[k - 1]; along.y = 0f; along.Normalize(); var across = new Vector3(along.z, 0f, -along.x); if (!Beings.Ground(Down(road[k]), 1f, 1f, true, out at[i])) { failed = true; Debug.Log("[Clever beast] no open road at its " + (i + 1) + ". track"); return; }
++                    int k = where[i]; var along = road[k + 1] - road[k - 1]; along.y = 0f; along.Normalize(); var across = new Vector3(along.z, 0f, -along.x); if (!Beings.Ground(Down(road[k]), 1f, 1f, true, out at[i])) { Another("no open road at its " + (i + 1) + ". track"); return; }
+                     way[i] = i == 0 ? (across + along * 0.7f).normalized : i == 1 ? (along * 0.5f - across).normalized : (across * 0.25f - along).normalized;
+@@ -82,3 +92,3 @@ namespace AscendantDao.Game
+             {
+-                if (tried >= 60) { failed = true; Debug.Log("[Clever beast] no spot off the road from where it could watch"); return; } int i = tried++; var along = road[mid - 11] - road[mid - 13]; along.y = 0f; along.Normalize(); float side = i % 2 == 0 ? 1f : -1f;
++                if (tried >= 60) { Another("no spot off it from where it could watch"); return; } int i = tried++; var along = road[mid - 11] - road[mid - 13]; along.y = 0f; along.Normalize(); float side = i % 2 == 0 ? 1f : -1f;
+                 var p = at[0] + new Vector3(along.z, 0f, -along.x) * (side * (20f + 2f * (i / 10))) + along * (4f * (i / 2 % 5) - 8f); Vector3 g; bool hot; if (!Beings.Ground(Down(p), 1f, 1f, true, out g) || Mathf.Abs(g.y - at[0].y) > 6f || Waters.Over(g, out hot) > g.y || !Beings.Room(g, 0.8f) || Wilds.Grown(g, g, 1f)) continue;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
+index 5d1d416..a82582f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
+@@ -77,3 +77,3 @@ namespace AscendantDao.Game
+         /// <summary>What a hunter would go for: a grazer at its ease, and no bigger than itself.</summary>
+-        static bool Hunted(Quarry q, Quarry o) { return o.Alive && o.mode == Quarry.Mode.Roam && !o.breed.king && o.beast.way == Beast.Way.Grazes && o.beast.hover <= 0f && o.doing != Doing.Bolts && o.beast.Weight <= q.beast.Weight * 1.05f; }
++        internal static bool Hunted(Quarry q, Quarry o) { return o.Alive && o.mode == Quarry.Mode.Roam && !o.breed.king && o.beast.way == Beast.Way.Grazes && o.beast.hover <= 0f && o.doing != Doing.Bolts && o.beast.Weight <= q.beast.Weight * 1.05f; }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
+index 119fc0f..b622aef 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
+@@ -137,4 +137,5 @@ namespace AscendantDao.Game
+             {
+-                for (int i = 0; i < 8; i++) { yield return By(hunted); if (h.Herd != null && h.Herd.all.Exists(Creeper) && h.Herd.all.Exists(Grazer)) break; yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); }
+-                if (h.Herd == null || !h.Herd.all.Exists(Creeper) || !h.Herd.all.Exists(Grazer)) said.Add("LOOK eight times no hunter came together with a grazer: creeping up not tried");
++                bool both = false, fit = false; bool Pair() => h.Herd != null && h.Herd.all.Exists(q => Creeper(q) && h.Herd.all.Exists(o => o != q && Herd.Hunted(q, o)));
++                for (int i = 0; i < 8; i++) { yield return By(hunted); both |= h.Herd != null && h.Herd.all.Exists(Creeper) && h.Herd.all.Exists(Grazer); if (fit = Pair()) break; yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); }
++                if (!fit) said.Add("LOOK (new) eight times " + (both ? "every grazer that came with a hunter was bigger than it, and none goes for those" : "no hunter came together with a grazer") + ": creeping up NOT TRIED here, and not proven"); // Herd.Hunted: no bigger than itself
+                 else
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bystanders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bystanders.cs
+index c9e14a3..15acd04 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bystanders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bystanders.cs
+@@ -14,3 +14,3 @@ namespace AscendantDao.Game
+             var a = Bystanders.Here; if (a == null) { Say(false, "bystanders: there are none"); yield break; } Weather.Here.Hold("clear");
+-            foreach (var one in new[] { new[] { "show", "azureFoothills", "17", "20.5" }, new[] { "pills", "azureFoothills", "11", "17.5" }, new[] { "shrine", "willowmere", "7", "10" }, new[] { "road", "redDust", "10", "18" } })
++            foreach (var one in new[] { new[] { "show", "emberWastes", "17", "20.5" } /* Cinderforge City has a restaurant one can enter; Cloudrest has none yet */, new[] { "pills", "azureFoothills", "11", "17.5" }, new[] { "shrine", "willowmere", "7", "10" }, new[] { "road", "redDust", "10", "18" } })
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.CleverBeast.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.CleverBeast.cs
+index b73cf98..256b191 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.CleverBeast.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.CleverBeast.cs
+@@ -15,3 +15,3 @@ namespace AscendantDao.Game
+             var gate = System.Array.Find(k.places, q => q.region == "southernWilds" && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "clever: no place in the Wilds"); yield break; } yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("southernWilds") != null, 60f);
+-            to.y = gate.at.y + 60f; yield return Put(to, 0f); yield return Until(() => a.Ready, 15f); Say(a.Ready, "clever: its tracks lie on the road, with a spot off it to watch from"); if (!a.Ready) yield break;
++            for (int n = 0; n < 12 && !a.Ready && a.Start_(out to); n++) { int was = a.Stretch; to.y = gate.at.y + 60f; yield return Put(to, 0f); yield return Until(() => a.Ready || a.Stretch != was, 20f); if (!a.Ready && a.Stretch == was) break; } // where it will not do, it tries farther on, and one has to go there Say(a.Ready, "clever: its tracks lie on the road, with a spot off it to watch from"); if (!a.Ready) yield break;
+             for (int i = 0; i < 3; i++)
