@@ -1,0 +1,188 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StormShape.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StormShape.cs
+new file mode 100644
+index 0000000..aea5890
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StormShape.cs
+@@ -0,0 +1,33 @@
++// The shape of a storm (SkyClouds.cs, Sky.shader): heavy and thin clouds side by side, curtains of rain far off, and the thunder's light inside a
++// cloud ahead. None of it in clear weather or with -nostormshape.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void StormShapePart() { More["stormshape"] = t => t.StormShapeRun(); }
++
++        IEnumerator StormShapeRun()
++        {
++            var sky = SkyClouds.Here; var h = Thunder.Here; if (sky == null || h == null || Weather.Here == null) { Say(false, "stormshape: no clouds, thunder or weather in this world"); yield break; }
++            var town = System.Array.Find(k.places, q => q.region == "cloudpiercer"); if (town == null) { Say(false, "stormshape: no place in Cloudpiercer"); yield break; }
++            var was = w.transform.position; float faced = w.transform.eulerAngles.y, hour = k.clock.hour; k.clock.hour = 12f; yield return Put(town.at, town.facing);
++            Weather.Here.Hold("violent:storm"); yield return Until(() => sky.Storming > 0.95f && sky.Downpour > 0.95f, 40f); yield return new WaitForSeconds(1f);
++            Say(sky.Storming > 0.95f && sky.Downpour > 0.95f, "stormshape: in a violent storm the sky shows " + sky.Storming.ToString("0.00") + " of it, and " + sky.Downpour.ToString("0.00") + " of curtains");
++            Say(sky.Clouds >= 3 && sky.Lightest - sky.Darkest > 0.4f, "stormshape: " + sky.Clouds + " clouds in the picture, shaded " + sky.Darkest.ToString("0.00") + " to " + sky.Lightest.ToString("0.00"));
++            var eye = town.at + Vector3.up * 190f; var to = eye + Quaternion.Euler(0f, town.facing, 0f) * Vector3.forward * 600f + Vector3.up * 40f;
++            yield return From(eye, to, "stormshape-aloft"); sky.noShape = true; yield return new WaitForSeconds(21f); yield return From(eye, to, "stormshape-aloft-flat"); sky.noShape = false; yield return new WaitForSeconds(21f);
++            if (Settings.CalmCamera) said.Add("LOOK stormshape: the calm setting is on, so no light was asked for in the cloud");
++            else
++            {
++                int lit = sky.InnerLights; sky.InnerBrightest = 0f; h.Soon(0f); yield return Until(() => sky.InnerLights > lit, 3f); yield return new WaitForSeconds(0.12f); yield return Shot("stormshape-light"); yield return new WaitForSeconds(1.5f);
++                Say(sky.InnerLights == lit + 1 && sky.InnerBrightest > 0.3f, "stormshape: " + (sky.InnerLights - lit) + " cloud lit from inside, at most " + sky.InnerBrightest.ToString("0.00"));
++                said.Add("LOOK stormshape: calm setting, by hand: in a storm no cloud may light");
++            }
++            Weather.Here.Hold("clear"); yield return Until(() => sky.Storming <= 0f && sky.Downpour <= 0f, 40f); Say(sky.Storming == 0f && sky.Downpour == 0f, "stormshape: in clear weather " + sky.Storming.ToString("0.00") + " and " + sky.Downpour.ToString("0.00"));
++            Weather.Here.Let(); k.clock.hour = hour; yield return Put(was, faced);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StormShape.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StormShape.cs.meta
+new file mode 100644
+index 0000000..9aa98b1
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StormShape.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 7db47080267b6cfce8943e1e72c1cb31
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
+index 5bba62e..5d1cc2f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
+@@ -24,6 +24,19 @@ namespace AscendantDao.Game
+         const float Net = 640f, WispBox = 90f; const int Kinds = 6, Full = 20, Light = 11, Wisps = 12, BankPuffs = 15, Room = 1800, MostBanks = 48;
+         static readonly int PuffsId = Shader.PropertyToID("_Puffs"), StormyId = Shader.PropertyToID("_Stormy"), AboveId = Shader.PropertyToID("_FromAbove"), BelowId = Shader.PropertyToID("_FromBelow"), WindId = Shader.PropertyToID("_Breeze");
+ 
++        // A storm has shape: dark and light masses that go with the wind, curtains of rain far off (Sky.shader), and the thunder's light inside a cloud. -nostormshape.
++        static readonly bool flatStorm = Route.Flag("-nostormshape");
++        static readonly int StormId = Shader.PropertyToID("_Storm"), DownpourId = Shader.PropertyToID("_Downpour");
++        /// <summary>For the checks: how much of a storm and of hard rain the sky shows, the darkest and lightest cloud drawn, how often and how brightly one lit from inside, and a way to have it flat.</summary>
++        public float Storming { get; private set; }
++        public float Downpour { get; private set; }
++        public float Darkest { get; private set; }
++        public float Lightest { get; private set; }
++        public int InnerLights { get; private set; }
++        public float InnerBrightest { get; set; }
++        [NonSerialized] public bool noShape;
++        float shade = 1f, glint, glow, aheadBest; Vector2 ahead; int aheadA, aheadB, litA = int.MinValue, litB;
++
+         /// <summary>How deep in one of them the eye is, 0 to 1, as the air is to show it.</summary>
+         public static float Inside { get; private set; }
+         // A storm that lies under one, as a sea does: below a monastery on a peak, when its guests have come up to look down on it (School.Adrift.cs, "sky").
+@@ -81,7 +94,7 @@ namespace AscendantDao.Game
+                 }
+         }
+ 
+-        void OnDestroy() { if (buffer != null) buffer.Release(); if (paint != null) Destroy(paint); if (dull != null) Destroy(dull); if (Here == this) { Here = null; Inside = 0f; } }
++        void OnDestroy() { Shader.SetGlobalFloat(StormId, 0f); Shader.SetGlobalFloat(DownpourId, 0f); if (buffer != null) buffer.Release(); if (paint != null) Destroy(paint); if (dull != null) Destroy(dull); if (Here == this) { Here = null; Inside = 0f; } }
+ 
+         /// <summary>A number from 0 to 1 that belongs to a square of the net.</summary>
+         static float Own(int a, int b, int n) { unchecked { uint h = (uint)a * 374761393u + (uint)b * 668265263u + (uint)n * 2246822519u; h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xffffff) / 16777215f; } }
+@@ -103,6 +116,16 @@ namespace AscendantDao.Game
+             var wind = Shader.GetGlobalVector(WindId); var along = new Vector2(wind.x, wind.y); if (along.sqrMagnitude < 0.01f) along = new Vector2(0.8f, 0.6f);
+             blown += along.normalized * (2.5f + 9f * wind.z) * dt;
+ 
++            bool shape = !flatStorm && !noShape;
++            Storming = Mathf.MoveTowards(Storming, shape && sky != null && sky.Now.kind == "storm" ? Ease(0.55f, 1f, closed) : 0f, slow);
++            Downpour = Mathf.MoveTowards(Downpour, shape && sky != null && sky.Now.falls == Weather.Falls.Rain ? Ease(0.45f, 0.8f, sky.Falling) * (1f - Mathf.Clamp01(sky.opens)) : 0f, first ? 1f : dt / 8f);
++            Shader.SetGlobalFloat(StormId, Storming); Shader.SetGlobalFloat(DownpourId, Downpour);
++            // The thunder's own light (never in the calm setting) is also in one cloud ahead: the one picked in the last picture.
++            float now = shape && Storming > 0f && Thunder.Here != null ? Thunder.Here.Glow : 0f;
++            if (now > 0f && glow <= 0f && aheadBest < float.MaxValue) { litA = aheadA; litB = aheadB; InnerLights++; }
++            if (now <= 0f) litA = int.MinValue;
++            glow = now; var fore = cam.transform.forward; ahead = new Vector2(fore.x, fore.z).normalized; aheadBest = float.MaxValue; Darkest = float.MaxValue; Lightest = 0f;
++
+             var eye = cam.transform.position; GeometryUtility.CalculateFrustumPlanes(cam, planes); seen = 0; Clouds = 0; float most = 0f;
+             int a0 = Mathf.FloorToInt((eye.x - reach - blown.x) / Net), a1 = Mathf.FloorToInt((eye.x + reach - blown.x) / Net), b0 = Mathf.FloorToInt((eye.z - reach - blown.y) / Net), b1 = Mathf.FloorToInt((eye.z + reach - blown.y) / Net);
+             for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++) One(world, eye, a, b, reach, each, ref most);
+@@ -131,7 +154,16 @@ namespace AscendantDao.Game
+             float here = Ease(0f, 0.16f, chance - Own(a, b, 3)); if (here <= 0f) return; // it gathers and thins; it is never suddenly there
+             float big = Mathf.Lerp(0.75f, 1.25f, Own(a, b, 4)) * Mathf.Lerp(0.7f, 1f, here), wide = 175f * big, tall = 62f * big;
+             c.y = ground + Mathf.Lerp(Mathf.Lerp(215f, 330f, Own(a, b, 5)), 170f, peak * 0.7f);
++            if (Storming > 0f)
++            {
++                shade = Mathf.Lerp(1f, Mathf.Lerp(0.15f, 1.35f, Own(a, b, 9)), Storming); // some are heavy and some are thin: they go by with the wind
++                if (a == litA && b == litB) glint = glow;
++                // One well ahead, some 700 m off, for the next light.
++                float off = Mathf.Abs(gap - 700f); if (off < aheadBest && (c.x - eye.x) * ahead.x + (c.z - eye.z) * ahead.y > gap * 0.8f) { aheadBest = off; aheadA = a; aheadB = b; }
++                Darkest = Mathf.Min(Darkest, shade); Lightest = Mathf.Max(Lightest, shade);
++            }
+             Heap(c, eye, gap, a, b, here, big, wide, tall, Own(a, b, 6) * Mathf.PI * 2f, Mathf.Lerp(0.62f, 0.95f, Own(a, b, 7)), 0.6f, reach, each, ref most); // longer than it is broad
++            shade = 1f; glint = 0f;
+         }
+ 
+         /// <summary>The banks that have climbed out of a sea of cloud. Each goes slowly the length of its hollow and gathers again at the other end.</summary>
+@@ -211,7 +243,9 @@ namespace AscendantDao.Game
+             for (int i = 0; i < each && seen < Room - Wisps; i++)
+             {
+                 var m = made[kind, each == Full ? i : i * Full / each]; float x = m.x * wide, z = m.z * wide * flat, size = m.w * 78f * big * (each == Full ? 1f : 1.2f);
+-                Add(new Vector3(c.x + x * cos - z * sin, c.y + m.y * tall, c.z + x * sin + z * cos), size, thick, Mathf.InverseLerp(-0.45f, 0.7f, m.y), Own(a, b, 20 + i), 0f, eye);
++                float high = Mathf.InverseLerp(-0.45f, 0.7f, m.y) * shade;
++                if (glint > 0f) { float within = glint * (1f - 0.7f * i / each); high += within; InnerBrightest = Mathf.Max(InnerBrightest, within); } // brightest at its heart, where the first puffs are
++                Add(new Vector3(c.x + x * cos - z * sin, c.y + m.y * tall, c.z + x * sin + z * cos), size, thick, Mathf.Min(high, 1.4f), Own(a, b, 20 + i), 0f, eye); // under 1.5, which is sand's mark
+             }
+         }
+ 
+@@ -256,6 +290,6 @@ namespace AscendantDao.Game
+             dull.enabled = true; dull.cutoffFrequency = 22000f * Mathf.Pow(0.13f, by); // to about 2,900
+         }
+ 
+-        void Rest(float dt) { deep = 0f; Inside = 0f; seen = Puffs = Clouds = Banks = LowBanks = Plumes = 0; if (dull != null) dull.enabled = false; }
++        void Rest(float dt) { Storming = Downpour = glow = 0f; litA = int.MinValue; aheadBest = float.MaxValue; Shader.SetGlobalFloat(StormId, 0f); Shader.SetGlobalFloat(DownpourId, 0f); deep = 0f; Inside = 0f; seen = Puffs = Clouds = Banks = LowBanks = Plumes = 0; if (dull != null) dull.enabled = false; }
+     }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Thunder.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Thunder.cs
+index e2da09b..da15c6a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Thunder.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Thunder.cs
+@@ -19,6 +19,8 @@ namespace AscendantDao.Game
+         public int Rolled { get; private set; }
+         public float Brightest { get; set; }
+         [NonSerialized] public bool none;
++        /// <summary>How far the soft light is up now, 0 to 1: a cloud lights from inside with it (SkyClouds.cs). Stays 0 where nothing lightens.</summary>
++        public float Glow { get; private set; }
+ 
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+         static void Boot()
+@@ -49,7 +51,7 @@ namespace AscendantDao.Game
+             if (lit >= 0f && day != null)
+             {
+                 float age = Time.time - lit, glow = age < Rises ? Mathf.SmoothStep(0f, 1f, age / Rises) : Mathf.Pow(Mathf.Clamp01(1f - (age - Rises) / Fades), 2f); if (age > Rises + Fades) { glow = 0f; lit = -1f; }
+-                day.flash = glow * Bright * Mathf.Lerp(1f, 0.45f, far); Brightest = Mathf.Max(Brightest, day.flash);
++                Glow = glow; day.flash = glow * Bright * Mathf.Lerp(1f, 0.45f, far); Brightest = Mathf.Max(Brightest, day.flash);
+             }
+             if (heard >= 0f && Time.time >= heard && made != null && made.IsCompleted) { heard = -1f; Speak(); }
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Sky.shader b/unity/AscendantDaoSteam/Assets/Shaders/Sky.shader
+index 2422260..e597871 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Sky.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Sky.shader
+@@ -31,6 +31,7 @@ Shader "AscendantDao/Sky"
+                 float4 _SunAt;
+             CBUFFER_END
+             float _Shower, _GreatMoon; // Scripts/Game/Heavens.cs; 0 on most nights
++            float _Storm, _Downpour; // Scripts/Game/SkyClouds.cs; 0 but in a storm, and in hard rain
+ 
+             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
+             Varyings Vert(float4 p : POSITION)
+@@ -100,7 +101,19 @@ Shader "AscendantDao/Sky"
+                     float2 p = d.xz / (d.y + 0.12) * float2(1.1, 2.3) + _Time.y * float2(0.004, 0.0015);
+                     float n = Fbm(p + Fbm(p * 1.7) * 0.6);
+                     float m = smoothstep(1 - _CloudCover, 1.25 - _CloudCover * 0.6, n + 0.22) * smoothstep(0.02, 0.28, d.y);
+-                    c = lerp(c, _Cloud.rgb + _Glow.rgb * pow(towards, 5) * 0.2, m * 0.75);
++                    float3 body = _Cloud.rgb;
++                    // A storm's cloud is not one grey: broad heavy and thin masses that move across it.
++                    if (_Storm > 0.01) body *= 1 + _Storm * 0.6 * (Noise(p * 0.55 + _Time.y * float2(0.02, 0.008)) + 0.5 * Noise(p * 1.3 - _Time.y * float2(0.012, 0.004)) - 0.75);
++                    c = lerp(c, body + _Glow.rgb * pow(towards, 5) * 0.2, m * 0.75);
++                }
++                if (_Downpour > 0.01 && d.y > 0 && d.y < 0.32)
++                {
++                    // Rain hanging far off: darker curtains low in the sky, streaked and slanting, slowly moving. None in the haze band.
++                    float2 round = d.xz / max(length(d.xz), 0.001);
++                    float2 q = round * 4.5 + _Time.y * float2(0.012, 0.005);
++                    float hangs = smoothstep(0.5, 0.72, Noise(q) * 0.7 + Noise(q * 3.1 + 5.3) * 0.3);
++                    float streak = 0.75 + 0.5 * Noise(round * 55 + d.y * float2(9, 4));
++                    c *= 1 - 0.24 * _Downpour * hangs * streak * smoothstep(0, 0.07, d.y) * (1 - smoothstep(0.1, 0.32, d.y));
+                 }
+                 return half4(c, 1);
+             }

@@ -1,0 +1,150 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs
+index a48664b..ed10d5f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs
+@@ -9,7 +9,7 @@ namespace AscendantDao.Game
+ {
+     public sealed class AirBits : MonoBehaviour
+     {
+-        static readonly Dictionary<string, string[]> Leaves = new Dictionary<string, string[]>
++        internal static readonly Dictionary<string, string[]> Leaves = new Dictionary<string, string[]>
+         {
+             { "azureFoothills", new[] { "#8a9a4a", "#b08a3a" } }, { "willowmere", new[] { "#9aa858", "#c0b060" } }, { "soulValley", new[] { "#8f86a8", "#b9a8c4" } }, { "kunlun", new[] { "#8f8a5a", "#6f7a4c" } },
+             { "cloudpiercer", new[] { "#7a8a58", "#a89a5a" } }, { "venomJungle", new[] { "#5f7a3a", "#8a7a34" } }, { "ghostlightFens", new[] { "#6f7450", "#8a7a50" } }, { "blackwindMarsh", new[] { "#6a7048", "#80704a" } }, { "southernWilds", new[] { "#5f7038", "#7a5a2c" } },
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BrushPast.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BrushPast.cs
+new file mode 100644
+index 0000000..a615365
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BrushPast.cs
+@@ -0,0 +1,44 @@
++// Pushing past a bush: its leaves rustle and one or two are shaken loose. Once for each bush gone into, louder at a run, nothing
++// from one who stands, flies or swims. It starts itself; nothing is saved. -nobrush leaves it out.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class BrushPast : MonoBehaviour
++    {
++        static readonly string[] Green = { "#6a7c40", "#8a8a48" }; // where the land names no colours of its own (AirBits.cs)
++        public static BrushPast Here { get; private set; }
++        /// <summary>For the checks: how many bushes have been brushed, and how loud the last was.</summary>
++        public int Rustles { get; private set; }
++        public float Loud { get; private set; }
++        HandBits leaves; Walker walker; Vector3 last; float look, next;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null || Route.Flag("-nobrush")) return;
++            var go = new GameObject("Brushed leaves"); DontDestroyOnLoad(go); Here = go.AddComponent<BrushPast>(); HandSound.Ready(HandSound.Of.Rustle);
++        }
++
++        void OnDestroy() { if (leaves != null) leaves.Forget(); if (Here == this) Here = null; }
++
++        void Update()
++        {
++            if (Time.time < look) return; look = Time.time + 0.1f;
++            if (walker == null) { walker = FindAnyObjectByType<Walker>(); if (walker == null) { look = Time.time + 1f; return; } }
++            if (walker.Speed < 0.6f || walker.Flying || walker.Swimming || Underground.Now != null) return;
++            var feet = walker.transform.position; Vector3 top = default; bool touched = false;
++            foreach (var l in Land.All) if (l != null && l.wilds != null && l.wilds.Bush(feet, out top)) { touched = true; break; }
++            if (!touched) { last = default; return; }
++            // Once for a bush however long one is in it, and in a thicket not for every step.
++            if (top == last || Time.time < next) return;
++            bool run = walker.Speed > 3.5f; last = top; next = Time.time + (run ? 0.45f : 0.7f);
++            Loud = run ? 0.4f : 0.2f; Rustles++; HandSound.Play(HandSound.Of.Rustle, Loud, run ? 1.15f : 0.95f);
++            string[] hue; if (!AirBits.Leaves.TryGetValue(TileStreamer.HereId ?? "", out hue)) hue = Green;
++            if (leaves == null) leaves = new HandBits();
++            leaves.Throw(HandBits.Sort.Petals, top, walker.transform.forward * (run ? 0.6f : 0.25f) + Vector3.down * 0.5f, 0.3f, run ? 0.03f : 0.015f, 0.055f, 3.5f, HandMesh.Ink(hue[0]), HandMesh.Ink(hue[1]), feet.y);
++        }
++
++        void LateUpdate() { if (leaves != null) leaves.Draw(0); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BrushPast.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/BrushPast.cs.meta
+new file mode 100644
+index 0000000..f9832f6
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BrushPast.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 9851fae0156c7d20c6e886089b82ae0a
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Brush.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Brush.cs
+new file mode 100644
+index 0000000..47e418a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Brush.cs
+@@ -0,0 +1,34 @@
++// Bushes answer who pushes past them (-only brush): a rustle for one who walks or runs through, none for one who stands in it. It proves
++// that the rustle was asked for; how it sounds wants the owner's ear. With -nobrush it fails.
++using System.Collections;
++using UnityEngine;
++using UnityEngine.InputSystem;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void BrushPart() { More["brush"] = t => t.BrushRun(); }
++
++        IEnumerator BrushRun()
++        {
++            var brush = BrushPast.Here; if (brush == null) { Say(false, "brush: bushes answer nobody here"); yield break; }
++            Keys(); k.Hud.CloseAll(); k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); var was = w.transform.position; var wasYaw = w.transform.eulerAngles.y; float wasLook = k.rig.follow.yaw;
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "brush: no gate to start from"); yield break; }
++            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 30f); var land = Land.Of("azureFoothills"); if (land == null || land.wilds == null) { Say(false, "brush: the Foothills grow nothing"); yield break; }
++            int tried = 0; bool heard = false; Vector3 top = default, last = default;
++            for (int i = 40; i < 4000 && tried < 6 && !heard; i++)
++            {
++                var p = gate.at + Quaternion.Euler(0f, i * 137.5f, 0f) * Vector3.forward * (3f * Mathf.Sqrt(i)); p.y = w.world.CoarseHeight(p.x, p.z);
++                RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 20f, Vector3.down, out hit, 40f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue;
++                if (!land.wilds.Bush(hit.point, out top) || (top - last).sqrMagnitude < 9f) continue; last = top; tried++;
++                var from = new Vector3(top.x, hit.point.y + 0.3f, top.z - 3f); yield return Put(from, 0f);
++                var to = top - w.transform.position; k.rig.follow.yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; int before = brush.Rustles;
++                InputSystem.QueueStateEvent(Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState(Key.W)); for (float t = 0f; t < 2f && brush.Rustles == before; t += Time.deltaTime) yield return null; heard = brush.Rustles > before; if (heard) yield return Shot("brush"); InputSystem.QueueStateEvent(Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState());
++            }
++            Say(heard, "brush: walking into a bush rustles it (" + tried + " tried, loudness " + brush.Loud.ToString("0.00") + "; the owner's ear is needed for how it sounds)");
++            if (heard) { yield return new WaitForSeconds(2.5f); int still = brush.Rustles; yield return new WaitForSeconds(3f); Say(brush.Rustles == still, "brush: and nothing is heard from one who stands, " + (brush.Rustles - still)); }
++            k.rig.follow.yaw = wasLook; yield return Put(was, wasYaw);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Brush.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Brush.cs.meta
+new file mode 100644
+index 0000000..438f379
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Brush.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5b07d2c0c4b9e411aa420e8483526018
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+index b0b3a06..1dd3a8f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+@@ -182,6 +182,26 @@ namespace AscendantDao.Game
+             return null;
+         }
+ 
++        /// <summary>Whether a bush or a fern in leaf reaches a body standing at `feet`, and where its top is (BrushPast.cs). A dry one has no leaves to give.</summary>
++        public bool Bush(Vector3 feet, out Vector3 top)
++        {
++            top = default; if (!items.IsCreated || !starts.IsCreated || apart == null) return false; const float R = 3f;
++            if (leafy == null || leafy.Length != kinds.Length) { leafy = new bool[kinds.Length]; for (int k = 0; k < kinds.Length; k++) { var n = kinds[k].name ?? ""; leafy[k] = n.EndsWith("/bushGreen", StringComparison.Ordinal) || n.EndsWith("/bushWild", StringComparison.Ordinal) || n.EndsWith("/fern", StringComparison.Ordinal); } }
++            for (int b = Mathf.FloorToInt((feet.z - R - z0) / cell); b <= Mathf.FloorToInt((feet.z + R - z0) / cell); b++)
++            {
++                int s, last; if (!Row(b, feet.x, R, out s, out last)) continue;
++                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
++                {
++                    var it = items[i]; if (!leafy[it.kind]) continue;
++                    float r = kinds[it.kind].reach * it.height * 0.55f + 0.25f, dx = feet.x - it.at.x, dz = feet.z - it.at.z; // the picture's reach is wider than the leaves; 0.25: a body's own width
++                    if (dx * dx + dz * dz >= r * r || Mathf.Abs(it.at.y - feet.y) > 1.2f) continue;
++                    top = it.at + Vector3.up * (it.height * 0.7f); return true;
++                }
++            }
++            return false;
++        }
++        bool[] leafy;
++
+         /// <summary>Whether a trunk or a stone of the wilds stands within `room` of a straight way over the ground. Asked of the lists themselves: to a ray they are there only within some metres of the cultivator (Trunks).</summary>
+         public static bool Grown(Vector3 a, Vector3 b, float room)
+         {

@@ -1,0 +1,201 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Footing.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Footing.cs
+new file mode 100644
+index 0000000..a732b2c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Footing.cs
+@@ -0,0 +1,40 @@
++// The ground is heard as what it is (-only footing): sand in the desert's dunes, not in its oasis, mud on a marsh's bank. It proves which
++// take was chosen and played; how it sounds wants the owner's ear. With -nosandsteps it fails.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void FootingPart() { More["footing"] = t => t.FootingRun(); }
++
++        IEnumerator FootingRun()
++        {
++            var sound = Soundscape.Here; if (sound == null) { Say(false, "footing: nothing is heard here"); yield break; }
++            Keys(); k.Hud.CloseAll(); k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); var was = w.transform.position; var wasYaw = w.transform.eulerAngles.y;
++            foreach (var spot in new[] { ("the western dunes", EN(5000f, 0f, -2900f), "step-sand-"), ("the oasis", EN(6518f, 0f, -3610f), "") })
++            {
++                var at = spot.Item2; at.y = w.world != null ? w.world.CoarseHeight(at.x, at.z) + 1f : 1f; yield return Put(at, 0f);
++                string heard = sound.Tread(w) ?? "nothing"; bool sand = heard.StartsWith("step-sand-");
++                if (spot.Item3.Length > 0) Say(sand, "footing: a step on " + spot.Item1 + " is heard as " + heard + " (the owner's ear is needed for how it sounds)");
++                else Say(!sand && heard.StartsWith("step-"), "footing: a step in " + spot.Item1 + " is not sand: " + heard);
++            }
++            // A bank is looked for round the marsh's places: ground a hand over its water.
++            bool found = false;
++            foreach (var p in k.places)
++            {
++                if (found || p.region != "blackwindMarsh" || p.underground) continue; yield return Put(p.at, p.facing);
++                for (float r = 4f; r <= 90f && !found; r += 3f) for (int d = 0; d < 24 && !found; d++)
++                {
++                    var q = p.at + Quaternion.Euler(0f, d * 15f, 0f) * Vector3.forward * r; RaycastHit hit; if (!Physics.Raycast(q + Vector3.up * 30f, Vector3.down, out hit, 60f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue;
++                    bool hot; float high = hit.point.y - Waters.Over(hit.point, out hot); if (hot || high < 0.05f || high > 0.3f) continue;
++                    yield return Put(hit.point + Vector3.up * 0.05f, d * 15f); string heard = sound.Tread(w) ?? "nothing"; found = true;
++                    Say(heard.StartsWith("step-mud-"), "footing: a step on a marsh bank by " + p.title + " is heard as " + heard + " (the owner's ear is needed for how it sounds)"); yield return Shot("footing-bank");
++                }
++            }
++            if (!found) Say(false, "footing: no bank of marsh water was found");
++            yield return Put(was, wasYaw);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Footing.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Footing.cs.meta
+new file mode 100644
+index 0000000..510ffb8
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Footing.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: f1ff2fae31d59a0b4bb79ad5c12ef84f
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
+index efa885f..634b31c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
+@@ -1,6 +1,6 @@
+ // What is heard where one stands: birds and fields by day, crickets by night, a street's voices as full as the street is,
+ // the river when one is near it, rain and wind from the weather, air rushing past in flight, and the cultivator's own feet
+-// on grass, earth, stone, timber and snow. The recordings are the website's (src/assets/sfx, all CC0), brought in by
++// on grass, earth, stone, timber, snow, sand and mud (StepSounds.cs). The recordings are the website's (src/assets/sfx, all CC0), brought in by
+ // unity/tools/sync-models.mjs. The Effects volume is the listener's own (Menus.cs).
+ using System;
+ using System.Collections.Generic;
+@@ -36,6 +36,7 @@ namespace AscendantDao.Game
+             Here = this; SoundLoop.All = Settings.Around; if (Application.isBatchMode) { enabled = false; return; }
+             foreach (var c in clips) if (c != null) named[c.name] = c;
+             once = gameObject.AddComponent<AudioSource>(); once.playOnAwake = false; once.spatialBlend = 0f;
++            if (!StepSounds.Off) StepSounds.Into(named); // sand and mud have no recording: made here once, so that no step waits
+             lands = new LandSound(transform, n => { AudioClip c; return named.TryGetValue(n, out c) ? c : null; });
+             for (int i = 0; i < rivers.Length; i++)
+             {
+@@ -159,17 +160,24 @@ namespace AscendantDao.Game
+         {
+             if (w.burden < 0.99f && w.riding == null) { loud *= 1f + 0.8f * (1f - w.burden); pitch *= 1f - 0.3f * (1f - w.burden); } bool hot; var p = w.transform.position; float deep = Waters.Over(p, out hot) - p.y;
+             if (deep > 0.06f && !hot && SoundBook.Play("act.wade", loud * 2f * Mathf.Lerp(0.6f, 1f, deep / 0.6f), pitch)) return;
+-            Play("step-" + Under(w), loud, pitch); if (w.riding != null) Play("body", loud * 0.5f, 0.6f);
++            Play("step-" + Under(w), loud, pitch); Trod = last; if (w.riding != null) Play("body", loud * 0.5f, 0.6f);
+         }
+ 
+-        /// <summary>What is underfoot: grass, concrete (earth and stone), wood or snow.</summary>
++        /// <summary>For the checks: one step as the feet would take it now, and the name of what was heard of it (null: nothing of the ground was).</summary>
++        public string Tread(Walker w) { Trod = null; last = null; Step(w, 0.3f, 1f); return Trod; }
++        public string Trod { get; private set; }
++        string last;
++
++        /// <summary>What is underfoot: grass, concrete (earth and stone), wood, snow, sand or mud.</summary>
+         static string Under(Walker w)
+         {
+             RaycastHit hit; if (!Physics.Raycast(w.transform.position + Vector3.up * 0.4f, Vector3.down, out hit, 1.2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return "grass";
+             var t = hit.collider as TerrainCollider; if (t == null) { for (var p = hit.collider.transform; p != null; p = p.parent) { var n = p.name; if (Has(n, "bridge") || Has(n, "stilt") || Has(n, "landing") || Has(n, "ferry") || Has(n, "Room") || Has(n, "pier")) return "wood"; } return "concrete"; }
+             var data = t.terrainData; var local = hit.point - t.transform.position; int x = Mathf.Clamp((int)(local.x / data.size.x * data.alphamapWidth), 0, data.alphamapWidth - 1), z = Mathf.Clamp((int)(local.z / data.size.z * data.alphamapHeight), 0, data.alphamapHeight - 1);
+             if (LandColours.Snowy(hit.point)) return "snow";
+-            var mix = data.GetAlphamaps(x, z, 1, 1); int n_ = mix.GetLength(2); return n_ > 2 && mix[0, 0, 0] + mix[0, 0, 1] < 0.5f ? "concrete" : "grass";
++            var mix = data.GetAlphamaps(x, z, 1, 1); int n_ = mix.GetLength(2);
++            var soft = StepSounds.Off || n_ < 4 ? null : StepSounds.Soft(hit.point, mix[0, 0, 2], mix[0, 0, 3]); if (soft != null) return soft;
++            return n_ > 2 && mix[0, 0, 0] + mix[0, 0, 1] < 0.5f ? "concrete" : "grass";
+         }
+ 
+         static bool Has(string s, string part) { return s.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0; }
+@@ -179,7 +187,7 @@ namespace AscendantDao.Game
+         {
+             if (once == null) return; AudioClip[] all;
+             if (!takes.TryGetValue(name, out all)) { var list = new List<AudioClip>(); AudioClip c; for (int i = 0; named.TryGetValue(name + "-" + i, out c); i++) list.Add(c); takes[name] = all = list.ToArray(); }
+-            if (all.Length == 0) return; int k = UnityEngine.Random.Range(0, all.Length); if (k == lastTake && all.Length > 1) k = (k + 1) % all.Length; lastTake = k;
++            if (all.Length == 0) return; int k = UnityEngine.Random.Range(0, all.Length); if (k == lastTake && all.Length > 1) k = (k + 1) % all.Length; lastTake = k; last = all[k].name;
+             once.pitch = pitch * UnityEngine.Random.Range(0.93f, 1.07f); once.PlayOneShot(all[k], loud * UnityEngine.Random.Range(0.8f, 1f));
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StepSounds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StepSounds.cs
+new file mode 100644
+index 0000000..679bd1a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StepSounds.cs
+@@ -0,0 +1,76 @@
++// The two grounds the recordings have no step for: sand, soft and hissing, and mud, low and sucking. Made by code, a few takes of each
++// so that walking does not tick. Which ground is which follows what is painted there (Marks.cs, Mud.hlsl). -nosandsteps: as before.
++using System;
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    static class StepSounds
++    {
++        public static readonly bool Off = Route.Flag("-nosandsteps");
++        const int Rate = 32000, Takes = 4;
++
++        /// <summary>"sand", "mud" or null for the ground at a place on the terrain, by how much of rock and of bare earth is painted there.</summary>
++        public static string Soft(Vector3 p, float rock, float bare)
++        {
++            string land = TileStreamer.HereId ?? ""; bool hot; float level = Waters.Over(p, out hot);
++            // The banks, as they are painted: a fen's by any water, the jungle's and the wilds' by water above the sea (their coasts are sand).
++            bool fen = land == "blackwindMarsh" || land == "ghostlightFens", wet = fen || (land == "venomJungle" || land == "southernWilds") && Mathf.Abs(level) >= 0.3f;
++            if (wet && !hot && p.y - level > -0.1f && p.y - level < 0.6f) return "mud";
++            if (rock > 0.5f) return null;
++            // The desert is sand all over but for its two green grounds (mirageSands.json: the oasis, and where the jungle's rain reaches).
++            if (land == "mirageSands") return Within(p, 6518f, -3610f, 330f, 300f) || Within(p, 6300f, -4060f, 2300f, 190f) ? null : "sand";
++            // Elsewhere the beach: bare ground just over the sea, in the lands that have one. A road through low fields is bare and low too, and is earth.
++            bool shore = land == "leviathanCoast" || land == "thousandIsles" || land == "southernWilds" || land == "venomJungle";
++            return shore && bare > 0.5f && p.y > 0.05f && p.y < 1.9f ? "sand" : null;
++        }
++
++        static bool Within(Vector3 p, float east, float north, float we, float ns) { return Mathf.Abs(-p.x - east) < we && Mathf.Abs(-p.z - north) < ns; }
++
++        /// <summary>The takes, by the names the steps are asked for: step-sand-0, step-mud-0 and on.</summary>
++        public static void Into(Dictionary<string, AudioClip> named)
++        {
++            for (int i = 0; i < Takes; i++) { Keep(named, "step-sand-" + i, Sand(new System.Random(31 + i))); Keep(named, "step-mud-" + i, Mud(new System.Random(67 + i))); }
++        }
++
++        static void Keep(Dictionary<string, AudioClip> named, string name, float[] d)
++        {
++            if (named.ContainsKey(name)) return; // a recording, should one come, goes first
++            float most = 0.0001f; foreach (var x in d) most = Math.Max(most, Math.Abs(x)); for (int i = 0; i < d.Length; i++) d[i] *= 0.5f / most;
++            for (int i = 0; i < 64; i++) d[d.Length - 1 - i] *= i / 64f;
++            var c = AudioClip.Create(name, d.Length, 1, Rate, false); c.SetData(d, 0); named[name] = c;
++        }
++
++        static float Noise(System.Random r) { return (float)(r.NextDouble() * 2 - 1); }
++        static float Part(float cut) { return 1f - (float)Math.Exp(-2 * Math.PI * cut / Rate); }
++
++        /// <summary>A hiss of grains: noise between two pitches, swelling softly and dying, never quite even.</summary>
++        static float[] Sand(System.Random r)
++        {
++            var d = new float[(int)(Rate * (0.2f + 0.06f * (float)r.NextDouble()))]; float top = Part(4200f + 1400f * (float)r.NextDouble()), under = Part(1100f), a = 0f, b = 0f, grain = 1f;
++            for (int i = 0; i < d.Length; i++)
++            {
++                float t = i / (float)d.Length; a += top * (Noise(r) - a); b += under * (a - b); if (i % 96 == 0) grain = 0.55f + 0.45f * (float)r.NextDouble();
++                d[i] = (a - b) * grain * (t < 0.22f ? t / 0.22f : (float)Math.Pow(1f - (t - 0.22f) / 0.78f, 2.2));
++            }
++            return d;
++        }
++
++        /// <summary>A dull press into it, and after it the foot drawn out: a small tone that climbs, with wet noise on it.</summary>
++        static float[] Mud(System.Random r)
++        {
++            var d = new float[(int)(Rate * 0.34f)]; float soft = Part(380f + 120f * (float)r.NextDouble()), a = 0f, b = 0f, phase = 0f;
++            float from = 90f + 40f * (float)r.NextDouble(), to = 260f + 110f * (float)r.NextDouble(), at = 0.09f + 0.04f * (float)r.NextDouble();
++            for (int i = 0; i < d.Length; i++)
++            {
++                float s = i / (float)Rate; a += soft * (Noise(r) - a); b += soft * (a - b);
++                d[i] = b * 3f * Math.Min(1f, s / 0.008f) * (float)Math.Exp(-s * 24f);
++                float u = (s - at) / 0.16f; if (u <= 0f || u >= 1f) continue;
++                phase += 2f * (float)Math.PI * Mathf.Lerp(from, to, u * u) / Rate; float swell = (float)Math.Sin(Math.PI * u);
++                d[i] += swell * swell * (0.35f * (float)Math.Sin(phase) + 1.2f * b);
++            }
++            return d;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StepSounds.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/StepSounds.cs.meta
+new file mode 100644
+index 0000000..a8bd387
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StepSounds.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 047e64f90c9682fd8d7fbff62f5c2dc6

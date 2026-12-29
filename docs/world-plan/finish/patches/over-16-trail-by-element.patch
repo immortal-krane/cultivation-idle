@@ -1,0 +1,134 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TrailTint.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TrailTint.cs
+new file mode 100644
+index 0000000..f68c7b2
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TrailTint.cs
+@@ -0,0 +1,34 @@
++// The sword's light takes the colour of the root's purest element (SwordFlight.cs): red for fire, blue for water, as it was for none or with -notrailtint.
++using System.Collections;
++using UnityEngine;
++using UnityEngine.InputSystem;
++using UnityEngine.InputSystem.LowLevel;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void TrailTintPart() { More["trailtint"] = t => t.TrailTintRun(); }
++
++        IEnumerator TrailTintRun()
++        {
++            var sword = w.GetComponent<SwordFlight>(); if (sword == null || sword.light == null) { Say(false, "trailtint: nobody flies here"); yield break; }
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "trailtint: no gate in the Foothills"); yield break; }
++            Keys(); Weather.Here.Hold("clear"); float hour = k.clock.hour; k.clock.hour = 17f; var was = w.transform.position; float faced = w.transform.eulerAngles.y; yield return Put(gate.at, gate.facing);
++            if (!w.Flying && !w.Fly()) { Say(false, "trailtint: could not take off"); yield break; }
++            yield return new WaitForSeconds(3f); // the keeper has looked by now, and said which element is theirs
++            var own = k.Session.Data != null ? SwordFlight.Purest(k.Session.Data["player"]) : null; Say(own != null && sword.element == own, "trailtint: the save's purest element is " + (own ?? "none") + ", and the sword was told " + (sword.element ?? "none"));
++            var plain = sword.light.GetColor("_Colour"); var kept = sword.element;
++            sword.element = "fire"; yield return null; yield return null; var fire = sword.Hue;
++            sword.element = "water"; yield return null; yield return null; var water = sword.Hue;
++            sword.element = null; yield return null; yield return null; var none = sword.Hue;
++            Say(fire.a > 0f && fire.r > fire.g && fire.r > fire.b && water.b > water.r && water.b >= water.g, "trailtint: fire " + fire + ", water " + water);
++            Say(none == plain, "trailtint: with no element it is as it was, " + none);
++            foreach (var element in new[] { "fire", "water" })
++            {
++                sword.element = element; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.W)); yield return new WaitForSeconds(2.5f); Say(sword.Lit, "trailtint: the light is drawn as they fly, " + element); yield return Shot("trailtint-" + element); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
++            }
++            sword.element = kept; k.clock.hour = hour; Weather.Here.Let(); yield return Put(was, faced);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TrailTint.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TrailTint.cs.meta
+new file mode 100644
+index 0000000..9bf5fcf
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TrailTint.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 19db53f513704854f2bb83b7b1fd8504
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index 206dac3..dedade4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -212,7 +212,7 @@ namespace AscendantDao.Game
+             Card();
+             Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
+             if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Errand.Says && !Rest.Says && !Peek.Says && !AbodeHome.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+-            if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
++            if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) { air.realm = (int)Session.Data["player"]["realm"].Number; air.element = SwordFlight.Purest(Session.Data["player"]); } }
+             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
+index 65dcc2b..7f5345f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
+@@ -1,6 +1,7 @@
+ // The cultivator on the flying sword: it leaves the hip, grows under their feet, banks with them, and leaves a tail of
+ // light that lengthens with speed and realm. Only looks: where they go is Walker.cs. The pose is the standing one, turned
+ // side on to the blade with its knees soft; a riding clip made for it can take its place.
++using AscendantDao.Crossplay;
+ using UnityEngine;
+ 
+ namespace AscendantDao.Game
+@@ -14,6 +15,43 @@ namespace AscendantDao.Game
+         public float length = 2.5f;
+         /// <summary>The cultivator's realm, which the light shows.</summary>
+         [System.NonSerialized] public int realm;
++        /// <summary>Their root's purest element, by the website's name, which the light is tinted by; null leaves it as it was. -notrailtint.</summary>
++        [System.NonSerialized] public string element;
++        static readonly bool oneTint = Route.Flag("-notrailtint");
++        static readonly int ColourId = Shader.PropertyToID("_Colour"); // SwordTrail.shader's
++        Material painted; string tinted;
++        /// <summary>For the checks: the colour the light is drawn in now, clear (no alpha) before there is one.</summary>
++        public Color Hue { get { return tail != null && tail.sharedMaterial != null ? tail.sharedMaterial.GetColor(ColourId) : Color.clear; } }
++
++        /// <summary>The website's colour of an element (src/data/palette.ts, ELEMENT_COLOR).</summary>
++        static string Of(string element)
++        {
++            switch (element)
++            {
++                case "metal": return "#cfd8d4"; case "wood": return "#8fd3b8"; case "water": return "#5aa9e6"; case "fire": return "#e77a75";
++                case "earth": return "#d8b44a"; case "lightning": return "#b58cff"; case "ice": return "#9fe3f5"; case "wind": return "#4fbf9f";
++                default: return null;
++            }
++        }
++
++        /// <summary>The element their root is purest in, as the save tells it.</summary>
++        public static string Purest(JsonValue player)
++        {
++            var root = player != null ? player["root"] : null; var all = root != null ? root["elements"] : null; if (all == null || all.Items == null) return null;
++            string best = null; double most = -1;
++            foreach (var e in all.Items) { var purity = e["purity"]; var name = e["element"]; if (name != null && purity != null && purity.Number > most) { most = purity.Number; best = name.AsString(); } }
++            return best;
++        }
++
++        /// <summary>The light takes that colour, paled, and as bright as it always was.</summary>
++        void Tint()
++        {
++            if (element == tinted || tail == null || light == null) return; tinted = element; var hex = oneTint ? null : Of(element); Color c;
++            if (hex == null || !ColorUtility.TryParseHtmlString(hex, out c)) { tail.sharedMaterial = light; return; }
++            if (painted == null) painted = new Material(light) { name = "Sword light, tinted" };
++            var was = light.GetColor(ColourId); c = Color.Lerp(c, Color.white, 0.35f); c *= was.maxColorComponent / Mathf.Max(0.01f, c.maxColorComponent); c.a = was.a;
++            painted.SetColor(ColourId, c); tail.sharedMaterial = painted;
++        }
+ 
+         const float Stance = 62f; // how far side on they stand, degrees
+         Walker walker;
+@@ -97,6 +135,7 @@ namespace AscendantDao.Game
+                 else blade.localPosition = Walker.Plain ? new Vector3(0, Mathf.Lerp(0.5f, 0.015f, ease), 0) : rest;
+                 blade.localRotation = Quaternion.Euler(lean * 0.8f, (1f - ease) * 200f, bank) * sway;
+                 blade.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, ease);
++                Tint();
+                 tail.emitting = up && new Vector2(v.x, v.z).magnitude > 5f && light != null; float grown = Mathf.Clamp01(realm / 9f);
+                 tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast); tail.minVertexDistance = sweeps ? 0.06f : 0.35f;
+                 // The sweep has its own light, gone before they are off the ground.
+@@ -134,7 +173,7 @@ namespace AscendantDao.Game
+             if (puffs != null) puffs.Draw(gameObject.layer);
+         }
+ 
+-        void OnDestroy() { if (puffs != null) puffs.Forget(); }
++        void OnDestroy() { if (puffs != null) puffs.Forget(); if (painted != null) Destroy(painted); }
+ 
+         void Turn(Transform bone, float by) { if (bone != null) bone.rotation = Quaternion.AngleAxis(by, pose.up) * bone.rotation; }
+ 

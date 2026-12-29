@@ -1,0 +1,154 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs
+index e2e970c..62e3889 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs
+@@ -116,6 +116,24 @@ namespace AscendantDao.Game
+             }
+         }
+ 
++        // ---- The marsh's water and the spirit water have a voice of their own over whatever runs: a still pool is heard from nowhere else.
++
++        /// <summary>The voice of the water of a land, or null where it is water like any other. -nomarshvoice: none has one.</summary>
++        public static string WaterVoiceOf(string land) { return NoWaterVoice ? null : land == "blackwindMarsh" || land == "ghostlightFens" ? "slough-loop" : land == "soulValley" ? "spirit-loop" : null; }
++        static readonly bool NoWaterVoice = Route.Flag("-nomarshvoice");
++
++        readonly bool[] pool = new bool[16]; int asked;
++        /// <summary>How much water lies close about, 0 to 1: two places are looked at each time, eight ways, near and a little farther.</summary>
++        public float Pools(Vector3 at)
++        {
++            for (int n = 0; n < 2; n++)
++            {
++                int k = asked = (asked + 1) % 16; float a = k % 8 * Mathf.PI / 4f, far = k < 8 ? 6f : 18f; bool hot; float level = Waters.Over(at + new Vector3(Mathf.Sin(a) * far, 0, Mathf.Cos(a) * far), out hot);
++                pool[k] = !hot && level > at.y - 4f && level < at.y + 2f;
++            }
++            float sum = 0f; for (int k = 0; k < 16; k++) if (pool[k]) sum += k < 8 ? 1.6f : 1f; return Mathf.Clamp01(sum / 6f);
++        }
++
+         // ---- The sea, which lies level and so is heard by none of the rivers' places (WaterSound.cs).
+ 
+         readonly bool[] wet = new bool[16]; int ask;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandVoice.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandVoice.cs
+index 11a0dba..b2de2f9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandVoice.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandVoice.cs
+@@ -29,6 +29,8 @@ namespace AscendantDao.Game
+                 case "hush": seed = 21; d = Hush(); break;
+                 case "call": seed = 22; d = Call(); break;
+                 case "insects-loop": seed = 23; d = Insects(); break;
++                case "slough-loop": seed = 25; d = Slough(); break;
++                case "spirit-loop": seed = 26; d = Spirit(); break;
+                 default: seed = 24; d = Surf(); break;
+             }
+             return Level(d, name.EndsWith("-loop"));
+@@ -175,6 +177,32 @@ namespace AscendantDao.Game
+             return d;
+         }
+ 
++        /// <summary>Marsh water, thick and slow: now and then a fat bubble coming up, and the water lapping lazily under it, going round without a seam.</summary>
++        double[] Slough()
++        {
++            int n = 12 * Rate; double[] lap = Round(12, 420); double[] d = new double[n];
++            for (int i = 0; i < n; i++) { double u = 1.0 * i / n, swell = Math.Max(0, Math.Sin(2 * Math.PI * 5 * u + 2 * Math.Sin(2 * Math.PI * 2 * u))); d[i] = lap[i] * (0.25 + 1.6 * swell * swell); }
++            for (int b = 0; b < 17; b++)
++            {
++                int at = (int)Math.Floor((b + 0.8 * Math.Abs(Noise())) * n / 17); double from = 80 + 70 * Math.Abs(Noise()), loud = 0.25 + 0.4 * Math.Abs(Noise()), seconds = 0.1 + 0.12 * Math.Abs(Noise()), ph = 0;
++                int len = (int)Math.Floor(seconds * Rate);
++                for (int i = 0; i < len; i++) { double u = 1.0 * i / len; ph += 2 * Math.PI * from * (1 + 1.4 * u * u) / Rate; d[(at + i) % n] += loud * Math.Sin(ph) * Math.Min(1, u * 6) * Math.Pow(1 - u, 1.5); }
++            }
++            return d;
++        }
++
++        /// <summary>Spirit water: a clear ring in it now and then, soft to come and long to go, going round without a seam.</summary>
++        double[] Spirit()
++        {
++            int n = 14 * Rate; double[] d = new double[n];
++            for (int b = 0; b < 7; b++)
++            {
++                double hz = b % 3 == 0 ? 1318.5 : b % 3 == 1 ? 1760 : 1975.5; int at = (int)Math.Floor((b + 0.6 * Math.Abs(Noise())) * n / 7), len = (int)Math.Floor(3.2 * Rate); double loud = 0.5 + 0.5 * Math.Abs(Noise());
++                for (int i = 0; i < len; i++) { double t = 1.0 * i / Rate, fade = Math.Min(1, t / 0.12) * Math.Exp(-t * 1.5) * (1 - 1.0 * i / len); d[(at + i) % n] += loud * fade * (Math.Sin(2 * Math.PI * hz * t) + 0.6 * Math.Sin(2 * Math.PI * (hz + 2.3) * t) + 0.15 * Math.Sin(2 * Math.PI * hz * 2.76 * t)); }
++            }
++            return d;
++        }
++
+         /// <summary>The sea on its own shore: two swells, unlike, going round without a seam.</summary>
+         double[] Surf()
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Waters.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Waters.cs
+new file mode 100644
+index 0000000..3caa842
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Waters.cs
+@@ -0,0 +1,38 @@
++// Marsh water and spirit water have a voice of their own (-only waters): bubbles by the marsh's pools, a ring by Soul Valley's, neither by a
++// stream of the Foothills. It proves which voice is played where; how it sounds wants the owner's ear. With -nomarshvoice it fails.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void WatersPart() { More["waters"] = t => t.WatersRun(); }
++
++        IEnumerator WatersRun()
++        {
++            var sound = Soundscape.Here; if (sound == null) { Say(false, "waters: nothing is heard here"); yield break; }
++            Keys(); k.Hud.CloseAll(); k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); var was = w.transform.position; var wasYaw = w.transform.eulerAngles.y;
++            foreach (var land in new[] { ("blackwindMarsh", "slough-loop", "spirit-loop"), ("soulValley", "spirit-loop", "slough-loop"), ("azureFoothills", "", "") })
++            {
++                bool found = false;
++                foreach (var p in k.places)
++                {
++                    if (found || p.region != land.Item1 || p.underground) continue; yield return Put(p.at, p.facing);
++                    for (float r = 4f; r <= 90f && !found; r += 3f) for (int d = 0; d < 24 && !found; d++)
++                    {
++                        var q = p.at + Quaternion.Euler(0f, d * 15f, 0f) * Vector3.forward * r; RaycastHit hit; if (!Physics.Raycast(q + Vector3.up * 30f, Vector3.down, out hit, 60f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue;
++                        bool hot; float high = hit.point.y - Waters.Over(hit.point, out hot); if (hot || high < 0.05f || high > 0.5f) continue;
++                        yield return Put(hit.point + Vector3.up * 0.05f, d * 15f); found = true;
++                    }
++                }
++                if (!found) { Say(false, "waters: no water's edge was found in " + land.Item1); continue; }
++                if (land.Item2.Length > 0) yield return Until(() => sound.Heard(land.Item2) > 0.02f, 15f); else yield return new WaitForSeconds(6f);
++                float slough = sound.Heard("slough-loop"), spirit = sound.Heard("spirit-loop"); string said = "waters: by water in " + land.Item1 + " the bubbles are at " + slough.ToString("0.00") + " and the ring at " + spirit.ToString("0.00");
++                if (land.Item2.Length > 0) Say(sound.Heard(land.Item2) > 0.02f && sound.Heard(land.Item3) < 0.02f, said + " (the owner's ear is needed for how they sound)"); else Say(slough < 0.02f && spirit < 0.02f, said);
++                yield return Shot("waters-" + land.Item1);
++            }
++            yield return Put(was, wasYaw);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Waters.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Waters.cs.meta
+new file mode 100644
+index 0000000..c31c959
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Waters.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 3baa9a924cb4f45e582a2094e93ab584
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
+index 634b31c..f013642 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
+@@ -100,6 +100,8 @@ namespace AscendantDao.Game
+             Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall) * hush, Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : Time.unscaledTime < aired ? 0.8f : turn);
+             Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
+             Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
++            string voice = LandSound.WaterVoiceOf(land); float pools = voice != null && !below ? lands.Pools(at) * low * wall * hush : 0f;
++            Made("slough-loop", voice == "slough-loop" ? 0.34f * pools : 0f, cut); Made("spirit-loop", voice == "spirit-loop" ? 0.16f * pools : 0f, cut);
+             bool cave = below && LandSound.Drips(land, Underground.Now.room);
+             lands.Look(land, at, w.world, hour, street, rain, cave, below && !cave || roofed || over > 25f || hush < 0.7f || Hunts.Pressed);
+ 
+@@ -114,9 +116,12 @@ namespace AscendantDao.Game
+                     if (d < da) { if (((Vector3)a - (Vector3)s).sqrMagnitude > 400f || da == float.MaxValue) { b = a; db = da; } a = s; da = d; } else if (((Vector3)a - (Vector3)s).sqrMagnitude > 400f) { b = s; db = d; }
+                 }
+             }
+-            ByWater = below ? 0f : 1f - Over(20f, 110f, da == float.MaxValue ? 999f : ((Vector3)a - at).magnitude); River(0, a, da, below, wall, cut); River(1, b, db, below, wall, cut);
++            ByWater = below ? 0f : 1f - Over(20f, 110f, da == float.MaxValue ? 999f : ((Vector3)a - at).magnitude); float runs = voice == "slough-loop" ? 0.55f : 1f; River(0, a, da, below, wall * runs, cut); River(1, b, db, below, wall * runs, cut); // a marsh's stream is under its bubbles
+         }
+ 
++        /// <summary>For the checks: how loud one of the loops made by code is heard now.</summary>
++        public float Heard(string voice) { SoundLoop l; return loops.TryGetValue("land-" + voice, out l) && l != null ? l.Loud : 0f; }
++
+         /// <summary>As Want, for a loop made by code: not asked for before it is wanted, nor before it is made.</summary>
+         void Made(string voice, float loud, float cut)
+         {
