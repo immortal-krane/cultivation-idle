@@ -11,6 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../.
 const D = [join(root, '.claude/worktrees/world-save/unity/AscendantDaoSteam/Assets/World/Regions'), join(root, 'unity/AscendantDaoSteam/Assets/World/Regions')].find(existsSync);
 const want = new Set(JSON.parse(readFileSync(join(here, '../../ledger/rows.json'), 'utf8')).rows.filter(r => r.state !== 'done' && (r.next ?? '').includes('plan-front.txt')).map(r => r.id));
 const NIGHT = ['L2308', 'L1796'], COMMON = /^(goods|stoneBench|potBlue|waterTrough|waterVat|woodPile|post|nature\/)/, SMALL = /^(walnutBell|bridleInSand|bentRod|bootPair|courierBag|onionBowl|orchid|secret|clothTorn|lanternFallen|trapBroken|rootRing|walkingSticks|emptyChair|plaitedReeds)/, BIG = /^(wtBleached|frostDress|fallMouth|stage)/;
+// Before the marsh the bed lies under the sea: 4.8 m less would stand in the water. Those spots count from a fixed height instead (floor=), and ask for what is meant.
+const AFLOAT = ['before Old Sunken-Eye', 'the way behind the reeds'], ashore = l => l.replace(/ eye (\S+) (\S+) (\S+) /, (m, x, z, up) => ` eye ${x} ${z} ${(+up + HEAD).toFixed(1)} `) + ' floor=0.5';
 const o = ['# PLAN-FRONT: made by plan-front.mjs, do not edit. For -savecheck views -views <this file>. The heights are 4.8 m less than meant: plan-front.mjs says why.', '# name how east north up yaw pitch far [hour]'], seen = new Set(); let n = 0;
 const line = (name, x, z, up, yaw, pitch, hour) => { n++; return `${name} eye ${x.toFixed(1)} ${z.toFixed(1)} ${(up - HEAD).toFixed(1)} ${Math.round((yaw + 360) % 360)} ${pitch} 0 hour=${hour}`; };
 const from = (name, [e, no], dir, far, up, pitch, hour) => { const a = dir * Math.PI / 180; return line(name, e + Math.sin(a) * far, no + Math.cos(a) * far, up, dir + 180, pitch, hour); };
@@ -21,7 +23,7 @@ for (const f of readdirSync(D).filter(f => f.endsWith('.json')).sort()) { const 
     for (const w of kinds) for (const t of at.filter(u => u.what === w).slice(0, kinds.length > 2 ? 1 : 2)) { const id = `${land}-front-${k}${'abcdefgh'[q++]}`;
       if (w === 'hollowTreeCrown') { for (const d of [0, 120, 240]) mine.push(from(`${id}-far-${d}`, t.at, d, 160, 45, 5, hour)); mine.push(from(`${id}-road`, t.at, 270, 60, 2, -15, hour)); continue; }
       const far = SMALL.test(w) ? 3 : BIG.test(w) ? 13 : 7, up = SMALL.test(w) ? 1.7 : 2, pitch = SMALL.test(w) ? 24 : BIG.test(w) ? 0 : 6, face = t.face ?? 0;
-      for (const d of [0, 70]) mine.push(from(`${id}-${w}-${d}`, t.at, face + d, far, up, pitch, hour)); } }
+      for (const d of [0, 70]) { const l = from(`${id}-${w}-${d}`, t.at, face + d, far, up, pitch, hour); mine.push(AFLOAT.includes(s.set) ? ashore(l) : l); } } }
   if (mine.length) o.push(`# == ${land}`, ...mine); }
 o.push('# F258.1 L2833: the bow on the watcher\'s deck: deck-a and deck-b of again-2.txt, 4.8 m lower', line('deck-low-a', 8226.5, -4654.5, 10.6, 329, 20, 10), line('deck-low-b', 8222.5, -4653, 10.4, 68, 20, 10));
 writeFileSync(join(here, 'plan-front.txt'), o.join('\n') + '\n'); console.log(`${n} views, ${seen.size} rows; without a spot in any plan: ${[...want].filter(i => !seen.has(i)).join(' ') || 'none'}`);
