@@ -35,3 +35,4 @@ land2-fallenBattlefield
 land2-thousandIsles
 isles-without-the-pirates
 kunlun-hung-walk
+bare-stones
