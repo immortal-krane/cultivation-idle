@@ -48,10 +48,10 @@ index ff7b38a..feaf3bf 100644
                          if (!o.begun) { o.begun = true; o.on = o.due ? 1f : 0f; o.gone = h * keeper.clock.HourSeconds; if (o.m.how == PieceMove.How.Shift && o.due) { o.step = o.m.Step(TownNews.Day, h); o.at = o.m.Place(o.step, s.seed); } }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
 new file mode 100644
-index 0000000..4755908
+index 0000000..f4b6ef9
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
-@@ -0,0 +1,449 @@
+@@ -0,0 +1,464 @@
 +// What is shown at which place (School.Shown.cs), and the shapes of it. All of them are plain ones, made here.
 +using System;
 +using System.Collections;
@@ -83,6 +83,7 @@ index 0000000..4755908
 +            { "blackwindMarsh:otherLampwick", new[] { new Show { name = "town in the water", e = -2539f, n = -4515.5f, face = 90f, on = On.Water, up = 0.03f, from = 20f, until = 4f, seen = 70f, mesh = OtherTown, glow = Warm * 1.5f, moves = OnlyFromTheShore } } },
 +
 +            // ---- Kunlun
++            { "kunlun:brineSpring", new[] { Welling(0, "plank"), Welling(1, "lift"), Welling(2, "set") } },
 +            { "kunlun:townUnderfall", new[] { new Show { by = "spray", name = "signs", seen = 45f, moves = Signs } } },
 +
 +            // ---- The Fallen Battlefield. By night there is nothing on any of the hooks.
@@ -120,6 +121,7 @@ index 0000000..4755908
 +            { "southernWilds:drumHoles", new[] { new Show { by = "hands", name = "beat", under = true, moves = Beat } } },
 +
 +            // ---- Willowmere and Red Dust
++            { "willowmere:shrineOfTheWhisker", new[] { new Show { name = "whisker gleam", e = -4087.39f, n = -3.74f, face = 51.3f, up = 1.3f, seen = 40f, any = If("did:still"), moves = Gleam } } },
 +            { "redDust:compassThatWillNotSettle", new[] { new Show { by = "inlay", name = "needle peg", mesh = h => h.Rod(Vector3.zero, new Vector3(0f, 0.34f, 0f), 0.05f, 0.03f, HandMesh.Ink("#7c6a3a"), HandMesh.Ink("#a08a4c")), moves = Needle } } },
 +            { "redDust:mapMendersRoof", new[] { new Show { name = "roof of the lands", e = 440f, n = -1814.2f, laid = LandsOnRoof, seen = 130f } } },
 +        };
@@ -441,6 +443,19 @@ index 0000000..4755908
 +            if (Physics.Raycast(you + Vector3.up * 0.3f, Vector3.down, 0.75f, Solid, QueryTriggerInteraction.Ignore)) return; if (o.more == null) o.more = s.walker.GetComponent<CharacterController>(); // whoever stands is let stand
 +            var way = Quaternion.Euler(0f, 53f, 0f) * Vector3.forward; ((CharacterController)o.more).Move(way * (1.1f * dt)); // the way the rain is driven (Breeze.cs)
 +        }
++
++        // ------------------------------------------------------------ the whisker, and the salt water that comes up somewhere else
++
++        /// <summary>After the still night a pale gleam in the whisker comes along to where they stand, and trembles when they are close.</summary>
++        static void Gleam(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        {
++            if (o.parts == null) o.parts = new[] { Part(o, "whisker gleam", h => { Color c = HandMesh.Ink("#e6d9ae", 1f); h.Rod(new Vector3(-0.3f, 0f, 0f), Vector3.zero, 0.005f, 0.05f, c, c); h.Rod(Vector3.zero, new Vector3(0.3f, 0f, 0f), 0.05f, 0.005f, c, c); }, Color.clear) };
++            float d = Flat(o.at, you), near = 1f - Mathf.InverseLerp(4f, 11f, d), want = near > 0f ? Mathf.Clamp(o.go.InverseTransformPoint(you).x, -3.9f, 3.9f) : 0f; o.a = Mathf.Lerp(o.a, want, 1f - Mathf.Exp(-0.9f * dt)); o.b = Mathf.Lerp(o.b, near, 1f - Mathf.Exp(-1.2f * dt));
++            o.parts[0].localPosition = new Vector3(o.a, d < 3.5f && !Settings.CalmCamera ? 0.015f * Mathf.Sin(Time.time * 23f) : 0f, 0f); Shines(o.parts[0].GetComponent<Renderer>(), new Color(0.9f, 0.85f, 0.6f) * (0.1f + 0.9f * o.b));
++        }
++
++        /// <summary>A small pool with a rim of salt: on every third day it is this one.</summary>
++        static Show Welling(int day, string mark) { return new Show { by = mark, name = "salt pool", right = 1.6f, up = 0.02f, seen = 60f, only = () => TownNews.Day >= 0 && TownNews.Day % 3 == day, mesh = h => h.Turned(Vector3.zero, HandMesh.Ink("#e4dfd2"), 20, new Vector2(1f, 0f), new Vector2(0.8f, 0.03f), new Vector2(0.72f, 0.008f)).Turned(Vector3.zero, HandMesh.Ink("#5d7d80"), 20, new Vector2(0.74f, 0.008f), new Vector2(0f, 0.012f)) }; }
 +
 +        // ------------------------------------------------------------ the needle, and the play behind the sheet
 +

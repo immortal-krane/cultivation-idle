@@ -34,5 +34,7 @@ After it, run `node scripts/ship-spots.mjs`: two places have new lasting changes
 | E341.3 | Drum Holes | the drop, the ring and the sand that jumps on the beat |
 | E054.r1 | the Compass That Will Not Settle | a needle on a peg at the inlay; the one in the hand does not turn |
 | E066.2 | the Map Mender's Roof | tiles in the colours of the lands, none floating |
+| E006.2 | Shrine of the Whisker | after the still night: a pale gleam in the whisker comes along to where one stands |
+| E307.1a | Brine Spring | a small salt pool at one of three spots, another each day |
 
 Everywhere: nothing floats, nothing stands in a wall, and nothing stays behind when one goes away and comes back.
