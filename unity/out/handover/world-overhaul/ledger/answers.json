@@ -188,7 +188,7 @@
   "who": "prep-code",
   "pack": "check",
   "built": "",
-  "evidence": "",
+  "evidence": "Read in the code, 29 Dec: the settings page (Menus.cs) has no music slider, it was taken out; none of the game's scripts names music. Not looked at in the game.",
   "heard": "",
   "played": "",
   "note": "No music until the owner supplies it; the slider stays hidden."
