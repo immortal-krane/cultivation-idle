@@ -60,4 +60,20 @@ Pictures: about 390 seen small by a sub-agent; seen by me: its surest findings. 
 
 None is a reason to take anything out. The drifts are the dearest.
 
-Still open: the second PC's half.
+The second PC's half is in, see the end.
+
+# The second PC's half (28 December, 22:00, to 29 December, 04:17; its lines read and judged by me, its pictures by its own helper)
+
+**G2 is sound on both PCs. Nothing has to come out.** Rows in `Reference/Second-PC-checks.md` of the notes; the logs lie on that PC.
+
+| Run | Pass / fail | Verdict |
+| --- | --- | --- |
+| Willowmere's shelters, again, twice | 7 / 0, 7 / 0 | the two misses (1.8 and 2.0 m) did not come back: chance |
+| herd-dust, birds, sizes, long | 10, 9, 96, 4 / 0 | clean. `long`: two hours, nothing thrown, a picture takes 1.00 times as long in the middle one at the end; least memory free 20.2 GB. `sizes` missed the mount at two window sizes the first time, alone it is clean |
+| next-willow | 12 / 2 | both known (`gone_willowmere`) |
+| roads: soulwillow, soulazure, soularch, frostazure, frosttown, frostred | 24 / 0 | played by hand. My play.sh had left out the road's name; e3's has no such line |
+| herd-wilds, twice | 17 / 1 | **the check's fault, not the game's**, below |
+
+**"A hunter crept up 0 times" in the Southern Wilds**, word for word on F1, F2 and G2. By the code: a hunter goes for nothing heavier than itself (`Herd.Hunted`, Herd.Life.cs). In the run whose list I have (F2) the grounds hold a shadow tiger with ancient tuskers, and a walking elder with a white stag. The check picks a ground by the kinds' ways alone and does not ask whether the one may hunt the other (HerdLifeTour.cs, `hunted`), so it waits for what cannot come. Elsewhere the same check passes (Foothills, F1: crept 6 times, rushed 2). Not proven by the two weights themselves. Mend, check code only: ask `Hunted` when choosing, and say LOOK if no pair fits.
+
+**In `unity/Builds/World` since 29 December, 12:20:** G2, all 214 files equal to `F:/AscendantDao-packs/World-g2` (`World-g2.sha256`). F2 lies whole in `F:/AscendantDao-packs/World-f2`.
