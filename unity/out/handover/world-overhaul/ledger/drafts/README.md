@@ -51,3 +51,55 @@ True of every piece:
 | 37 | L2077 | Kunlun | Three Names |
 | 38 | L2078 | Kunlun | The Bell Put Down, one line more |
 | 39 | L2080 | Kunlun | The Darned Sleeve |
+
+## Second half (numbers 40 to 84)
+
+The Fens and Cloudpiercer have a second file each (`ghostlightFens-2.md`, `cloudpiercer-2.md`); pieces that belong to several lands are in `across-lands.md`. 57 and 80 need no new words. 84 is only the way in which 19 and 67 are played.
+
+| No. | Row | Land | Piece |
+| --- | --- | --- | --- |
+| 40 | L2162 | Mirage Sands | Five Shovels |
+| 41 | L2165 | Mirage Sands | Why She Looks Away |
+| 42 | L2246 | Leviathan Coast | Is It Dead? |
+| 43 | L2247 | Leviathan Coast | Under the Boat |
+| 44 | L2248 | Leviathan Coast | Clearing the Bell |
+| 45 | L2249 | Leviathan Coast | The Patient Goose |
+| 46 | L2322 | Valley of Wailing Souls | Words That Lead On |
+| 47 | L2329 | Valley of Wailing Souls | The Last Flag |
+| 48 | L2330 | Valley of Wailing Souls | Count Them Again |
+| 49 | L2331 | Valley of Wailing Souls | Eat Without Me |
+| 50 | L2333 | Valley of Wailing Souls | First the Sentence |
+| 51 | L2414 | Myriad Venom Jungle | Not Three of the First |
+| 52 | L2415 | Myriad Venom Jungle | She Moved Over |
+| 53 | L2416 | Myriad Venom Jungle | It Tastes of Mud Again |
+| 54 | L2509 | Thousand Isles | We Have Been Rude to It |
+| 55 | L2591 | Ghostlight Fens | Nearly Ready |
+| 56 | L2596 | Ghostlight Fens | He Left Early |
+| 57 | L2744.4 | Cloudpiercer Peaks | A line on each landing |
+| 58 | L2744.5 | Cloudpiercer Peaks | Room for a Name |
+| 59 | L2766 | Cloudpiercer Peaks | When He Is Not Well He Rolls It |
+| 60 | L2767 | Cloudpiercer Peaks | Out of Habit |
+| 61 | L2768 | Cloudpiercer Peaks | The One With the Blue Thread |
+| 62 | L2769 | Cloudpiercer Peaks | Ten Grooves |
+| 63 | L2847 | Southern Wilds | Half Done, and Very Good |
+| 64 | L2850 | Southern Wilds | It Has Begun to Knock |
+| 65 | L2851 | Southern Wilds | Nobody Counted the Trees |
+| 66 | L2852 | Southern Wilds | Whose Tree It Was |
+| 67 | L2853 | Southern Wilds | The Path Was First |
+| 68 | L3141 | Across the lands | What They Say of Each Other |
+| 69 | L3322 | Across the lands | The Same Cup |
+| 70 | L3328 | Across the lands | In the Wrong Place |
+| 71 | L3340 | Across the lands | The Sword That Never Rusted |
+| 72 | L3350 | Leviathan Coast | By Hand |
+| 73 | L3354 | Across the lands | Four Bells |
+| 74 | L3375 | Across the lands | The Song With an Address |
+| 75 | L3381 | Across the lands | He Has Been Told |
+| 76 | L3384 | Across the lands | What Everybody Knows |
+| 77 | L3385 | Across the lands | Kettlefold |
+| 78 | L3838 | Across the lands | Small things to do with one's hands |
+| 79 | L4061 | Across the lands | What Was It You Came For? |
+| 80 | L4310 | Across the lands | An old betrayal |
+| 81 | L4312 | Across the lands | The Matter of the Gate |
+| 82 | L4313 | Across the lands | Thirty Years Without a Tax Collector |
+| 83 | L4314 | Across the lands | The Missing Page |
+| 84 | L4641 | Across the lands | Tales with a choice |
