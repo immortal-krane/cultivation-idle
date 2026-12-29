@@ -1,0 +1,446 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/BuildPlayer.cs b/unity/AscendantDaoSteam/Assets/Editor/BuildPlayer.cs
+index 6fa03d2..f300566 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/BuildPlayer.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/BuildPlayer.cs
+@@ -59,6 +59,7 @@ namespace AscendantDao.EditorTools
+             if (!File.Exists(FoothillsBuilder.WorldScene)) FoothillsBuilder.BuildAll();
+             var dir = Path.GetFullPath(folder);
+             Directory.CreateDirectory(dir);
++            PlasterWalls.Put(); // lands that are not built again wear it too
+             PlayerSettings.bakeCollisionMeshes = true; // the shapes one stands on are worked out here, not while walking
+             var options = new BuildPlayerOptions
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+index ae54683..9a3206b 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -594,7 +594,7 @@ namespace AscendantDao.EditorTools
+             string matPath = dst + name + ".mat";
+             var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(matPath);
+             if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); UnityEditor.AssetDatabase.CreateAsset(mat, matPath); }
+-            mat.shader = Shader.Find(name == "roofTiles" ? "AscendantDao/Snowy" : "Universal Render Pipeline/Lit");
++            mat.shader = Shader.Find(name == "roofTiles" ? "AscendantDao/Snowy" : name == "plaster" ? PlasterWalls.Wears : "Universal Render Pipeline/Lit");
+             Texture2D t;
+             mat.SetColor("_BaseColor", maps.ContainsKey("albedo") ? Color.white : plain);
+             mat.SetTexture("_BaseMap", maps.TryGetValue("albedo", out t) ? t : null);
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/PlasterWalls.cs b/unity/AscendantDaoSteam/Assets/Editor/PlasterWalls.cs
+new file mode 100644
+index 0000000..071708d
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/PlasterWalls.cs
+@@ -0,0 +1,33 @@
++// The plaster of every land wears its own shader (Shaders/Plaster.shader): the marks no longer lie the same on every wall.
++// The materials are shared by all the lands, so this changes them where they are and no land has to be built again.
++using UnityEditor;
++using UnityEngine;
++
++namespace AscendantDao.EditorTools
++{
++    public static class PlasterWalls
++    {
++        public const string Wears = "AscendantDao/Plaster", Before = "Universal Render Pipeline/Lit";
++        const string Folder = "Assets/World/Materials/MaterialMaker/plaster";
++
++        /// <summary>On every plaster there is: the plain one, the tinted and the worn. The pack calls it too (BuildPlayer.WorldTo). Says how many it changed.</summary>
++        [MenuItem("Ascendant Dao/World/Plaster: every wall its own marks")]
++        public static void Put() { Give(Wears); }
++
++        /// <summary>Back to one picture side by side, for good. In the game, to compare: -sameplaster.</summary>
++        [MenuItem("Ascendant Dao/World/Plaster: as it was")]
++        public static void Back() { Give(Before); }
++
++        static void Give(string name)
++        {
++            var shader = Shader.Find(name); if (shader == null || !shader.isSupported) { Debug.LogError("[Plaster] no shader " + name + ": nothing changed"); return; }
++            int all = 0, n = 0;
++            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { Folder }))
++            {
++                var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid)); if (m == null) continue; all++;
++                if (m.shader == shader) continue; m.shader = shader; EditorUtility.SetDirty(m); n++; // same properties, same keywords
++            }
++            AssetDatabase.SaveAssets(); Debug.Log("[Plaster] " + name + ": " + n + " of " + all + " materials changed");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/PlasterWalls.cs.meta b/unity/AscendantDaoSteam/Assets/Editor/PlasterWalls.cs.meta
+new file mode 100644
+index 0000000..cdcc134
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/PlasterWalls.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: e1888930808269cbf660ac1fcb544a94
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlasterMarks.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlasterMarks.cs
+new file mode 100644
+index 0000000..1147b30
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlasterMarks.cs
+@@ -0,0 +1,11 @@
++// Every wall its own marks (Shaders/Plaster.hlsl), or with -sameplaster the one picture side by side as it was, to compare looks and frames.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public static class PlasterMarks
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
++        static void Begin() { Shader.SetGlobalFloat("_SamePlaster", Route.Flag("-sameplaster") ? 1f : 0f); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlasterMarks.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlasterMarks.cs.meta
+new file mode 100644
+index 0000000..91d9d0f
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlasterMarks.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 27cb20d4b9d98e6bf05212815013c524
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Plaster.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Plaster.hlsl
+new file mode 100644
+index 0000000..4c0eefb
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Plaster.hlsl
+@@ -0,0 +1,66 @@
++// Plaster that is not the same on every wall. The picture is 3 m wide, holds five cracks and a dozen peeled spots, and does not meet
++// itself at its edges (its normal map has a hard line all round): laid side by side it showed the same marks every 3 m, and dead
++// straight lines between. Here each stretch of wall of about 1.8 m takes its own piece of it, some of them turned left to right,
++// by the house, the wall and the place on the wall; the pieces run into each other over 20 cm, and the picture's edges are never shown.
++// Nearly everywhere that is one look into each picture, as before; where two pieces meet it is two, at a corner more.
++#ifndef PLASTER_INCLUDED
++#define PLASTER_INCLUDED
++float _SamePlaster; // 1: the one picture side by side, as it was (-sameplaster)
++
++uint WallMix(uint h) { h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; return h ^ (h >> 16); }
++uint WallMix(uint seed, int2 at) { return WallMix(WallMix(seed + (uint)at.x * 0x9e3779b9u) + (uint)at.y * 0x85ebca6bu); }
++
++// Which wall of which house: the same number for all of one flat wall, another for the next wall, for its other side and for the same house elsewhere.
++// How far the wall stands off is counted in half metres with a remainder no house of whole 5 cm can fall between.
++uint WallSeed(float3 positionOS, float3 normalOS)
++{
++    float3 house = floor(TransformObjectToWorld(float3(0, 0, 0)) * 8), n = floor(normalize(normalOS) * 4 + 0.37); float off = floor(dot(positionOS, normalize(normalOS)) * 2 + 0.137);
++    uint h = WallMix((uint)(int)house.x); h = WallMix(h + (uint)(int)house.y * 3u); h = WallMix(h + (uint)(int)house.z * 5u);
++    h = WallMix(h + (uint)(int)n.x * 7u); h = WallMix(h + (uint)(int)n.y * 11u); h = WallMix(h + (uint)(int)n.z * 13u); return WallMix(h + (uint)(int)off * 17u);
++}
++
++struct Plaster { half4 albedo; half3 normalTS; half occlusion; };
++
++void WallLook(float2 uv, float2 dx, float2 dy, half much, half turned, inout Plaster all)
++{
++    all.albedo += much * SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uv, dx, dy);
++    #ifdef _NORMALMAP
++        half3 n = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uv, dx, dy), _BumpScale); n.x *= turned; all.normalTS += much * n;
++    #else
++        all.normalTS += much * half3(0, 0, 1);
++    #endif
++    #ifdef _OCCLUSIONMAP
++        all.occlusion += much * LerpWhiteTo(SAMPLE_TEXTURE2D_GRAD(_OcclusionMap, sampler_OcclusionMap, uv, dx, dy).g, _OcclusionStrength);
++    #else
++        all.occlusion += much;
++    #endif
++}
++
++Plaster WallPlaster(float2 uv, uint seed)
++{
++    Plaster all = (Plaster)0; float2 dx = ddx(uv), dy = ddy(uv);
++    const float piece = 0.6, meet = 0.12, edge = 0.012, soft = 0.035; // of the picture's 3 m; `meet` of a piece
++    float2 own = float2(seed & 1023u, (seed >> 10) & 1023u) * (6.2832 / 1024);
++    float2 c = uv / piece + 0.13 * sin(uv.yx * float2(8.3, 7.1) + own) + 0.05 * sin(uv.yx * float2(24.7, 28.1) + own.yx) + own; // no piece ends in a straight line
++    float row = floor(c.y), up = smoothstep(1 - meet, 1, c.y - row); bool same = _SamePlaster > 0.5; if (same) WallLook(uv, dx, dy, 1, 1, all);
++    [loop] for (int r = 0; r < 2; r++)
++    {
++        float wr = r ? up : 1 - up; [branch] if (same || wr <= 0.002) continue;
++        int y = (int)row + r; float x = c.x + (WallMix(seed, int2(y, 77)) & 1023u) / 1024.0, col = floor(x), on = smoothstep(1 - meet, 1, x - col);
++        [loop] for (int k = 0; k < 2; k++)
++        {
++            float w = wr * (k ? on : 1 - on); [branch] if (w <= 0.002) continue;
++            uint h = WallMix(seed, int2((int)col + k, y)); float turned = (h & 1u) ? -1 : 1;
++            float2 p = float2(uv.x * turned, uv.y) + float2((h >> 1) & 4095u, (h >> 13) & 4095u) / 4096.0, d = float2(dx.x * turned, dx.y), e = float2(dy.x * turned, dy.y);
++            // At the picture's own edge, what lies half a picture further on: first across, then up.
++            float2 f = frac(p), near = smoothstep(edge, edge + soft, min(f, 1 - f));
++            [loop] for (int s = 0; s < 4; s++)
++            {
++                float2 half_ = float2(s & 1, s >> 1); float2 part = lerp(near, 1 - near, half_); float ws = w * part.x * part.y;
++                [branch] if (ws > 0.002) WallLook(p + half_ * 0.5, d, e, ws, turned, all);
++            }
++        }
++    }
++    return all;
++}
++#endif
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Plaster.hlsl.meta b/unity/AscendantDaoSteam/Assets/Shaders/Plaster.hlsl.meta
+new file mode 100644
+index 0000000..04f1040
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Plaster.hlsl.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: 80d2397b63c1a45a415b6f3dc7d4ac4f
++ShaderIncludeImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Plaster.shader b/unity/AscendantDaoSteam/Assets/Shaders/Plaster.shader
+new file mode 100644
+index 0000000..b56ad87
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Plaster.shader
+@@ -0,0 +1,243 @@
++// URP's Lit shader for plaster walls, inside and out: each stretch of wall wears its own piece of the picture (Plaster.hlsl).
++// All else is Lit's: the properties, the light and the other passes, made from URP's Lit.shader as Snowy.shader was, without what this
++// game never uses (parallax, detail maps, lightmaps, decals). If URP is upgraded, compare the two. Materials: Editor/PlasterWalls.cs.
++Shader "AscendantDao/Plaster"
++{
++    Properties
++    {
++        // Specular vs Metallic workflow
++        _WorkflowMode("WorkflowMode", Float) = 1.0
++
++        [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
++        [MainColor] _BaseColor("Color", Color) = (1,1,1,1)
++
++        _Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
++
++        _Smoothness("Smoothness", Range(0.0, 1.0)) = 0.5
++        _SmoothnessTextureChannel("Smoothness texture channel", Float) = 0
++
++        _Metallic("Metallic", Range(0.0, 1.0)) = 0.0
++        _MetallicGlossMap("Metallic", 2D) = "white" {}
++
++        _SpecColor("Specular", Color) = (0.2, 0.2, 0.2)
++        _SpecGlossMap("Specular", 2D) = "white" {}
++
++        [ToggleOff] _SpecularHighlights("Specular Highlights", Float) = 1.0
++        [ToggleOff] _EnvironmentReflections("Environment Reflections", Float) = 1.0
++        [ToggleOff] _ScreenSpaceReflections("Screen Space Reflections", Float) = 1.0
++        [ToggleOff] _ScreenSpaceReflectionsContributeTransparent("Screen Space Reflections Contribute Transparent", Float) = 1.0
++
++        _BumpScale("Scale", Float) = 1.0
++        _BumpMap("Normal Map", 2D) = "bump" {}
++
++        _Parallax("Scale", Range(0.005, 0.08)) = 0.005
++        _ParallaxMap("Height Map", 2D) = "black" {}
++
++        _OcclusionStrength("Strength", Range(0.0, 1.0)) = 1.0
++        _OcclusionMap("Occlusion", 2D) = "white" {}
++
++        [HDR] _EmissionColor("Color", Color) = (0,0,0)
++        _EmissionMap("Emission", 2D) = "white" {}
++
++        _DetailMask("Detail Mask", 2D) = "white" {}
++        _DetailAlbedoMapScale("Scale", Range(0.0, 2.0)) = 1.0
++        _DetailAlbedoMap("Detail Albedo x2", 2D) = "linearGrey" {}
++        _DetailNormalMapScale("Scale", Range(0.0, 2.0)) = 1.0
++        [Normal] _DetailNormalMap("Normal Map", 2D) = "bump" {}
++
++        // SRP batching compatibility for Clear Coat (Not used in Lit)
++        [HideInInspector] _ClearCoatMask("_ClearCoatMask", Float) = 0.0
++        [HideInInspector] _ClearCoatSmoothness("_ClearCoatSmoothness", Float) = 0.0
++
++        // Blending state
++        _Surface("__surface", Float) = 0.0
++        _Blend("__blend", Float) = 0.0
++        _Cull("__cull", Float) = 2.0
++        [ToggleUI] _AlphaClip("__clip", Float) = 0.0
++        [HideInInspector] _SrcBlend("__src", Float) = 1.0
++        [HideInInspector] _DstBlend("__dst", Float) = 0.0
++        [HideInInspector] _SrcBlendAlpha("__srcA", Float) = 1.0
++        [HideInInspector] _DstBlendAlpha("__dstA", Float) = 0.0
++        [HideInInspector] _ZWrite("__zw", Float) = 1.0
++        [HideInInspector] _BlendModePreserveSpecular("_BlendModePreserveSpecular", Float) = 1.0
++        [HideInInspector] _AlphaToMask("__alphaToMask", Float) = 0.0
++        [HideInInspector] _AddPrecomputedVelocity("_AddPrecomputedVelocity", Float) = 0.0
++        [HideInInspector] _XRMotionVectorsPass("_XRMotionVectorsPass", Float) = 1.0
++
++        [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
++        // Editmode props
++        _QueueOffset("Queue offset", Float) = 0.0
++
++        // ObsoleteProperties
++        [HideInInspector] _MainTex("BaseMap", 2D) = "white" {}
++        [HideInInspector] _Color("Base Color", Color) = (1, 1, 1, 1)
++        [HideInInspector] _GlossMapScale("Smoothness", Float) = 0.0
++        [HideInInspector] _Glossiness("Smoothness", Float) = 0.0
++        [HideInInspector] _GlossyReflections("EnvironmentReflections", Float) = 0.0
++
++        [HideInInspector][NoScaleOffset]unity_Lightmaps("unity_Lightmaps", 2DArray) = "" {}
++        [HideInInspector][NoScaleOffset]unity_LightmapsInd("unity_LightmapsInd", 2DArray) = "" {}
++        [HideInInspector][NoScaleOffset]unity_ShadowMasks("unity_ShadowMasks", 2DArray) = "" {}
++    }
++
++    SubShader
++    {
++        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "IgnoreProjector" = "True" }
++        LOD 300
++
++        Pass
++        {
++            // Lightmode matches the ShaderPassName set in UniversalRenderPipeline.cs. SRPDefaultUnlit and passes with
++            // no LightMode tag are also rendered by Universal Render Pipeline
++            Name "ForwardLit"
++            Tags
++            {
++                "LightMode" = "UniversalForward"
++            }
++
++            // -------------------------------------
++            // Render State Commands
++            Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]
++            ZWrite[_ZWrite]
++            Cull[_Cull]
++            AlphaToMask[_AlphaToMask]
++
++            HLSLPROGRAM
++            #pragma target 3.5
++
++            // -------------------------------------
++            // Shader Stages
++            #pragma vertex WallVertex
++            #pragma fragment WallFragment
++
++            // -------------------------------------
++            // Material Keywords
++            #pragma shader_feature_local _NORMALMAP
++            #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
++            #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT
++            #pragma shader_feature_local_fragment _ALPHATEST_ON
++            #pragma shader_feature_local_fragment _EMISSION
++            #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
++            #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
++            #pragma shader_feature_local_fragment _OCCLUSIONMAP
++            #pragma shader_feature_local_fragment _SPECULARHIGHLIGHTS_OFF
++            #pragma shader_feature_local_fragment _ENVIRONMENTREFLECTIONS_OFF
++            #pragma shader_feature_local_fragment _SCREENSPACEREFLECTIONS_OFF
++
++            // -------------------------------------
++            // Universal Pipeline keywords
++            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
++            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
++            #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
++            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
++            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
++            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
++            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
++            #pragma multi_compile_fragment _ _SCREEN_SPACE_REFLECTION
++            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
++            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
++            #pragma multi_compile_fragment _ _SCREEN_SPACE_IRRADIANCE
++            #pragma multi_compile_fragment _ _LIGHT_COOKIES
++            #pragma multi_compile _ _LIGHT_LAYERS
++            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
++            #include_with_pragmas "Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl"
++            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
++
++
++            // -------------------------------------
++            // Unity defined keywords
++            #pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION
++            #pragma multi_compile _ LOD_FADE_CROSSFADE
++            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
++            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
++
++            //--------------------------------------
++            // GPU Instancing
++            #pragma multi_compile_instancing
++            #pragma instancing_options renderinglayer
++
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
++            #include "Plaster.hlsl"
++
++            struct WallVaryings { Varyings lit; nointerpolation uint seed : COLOR0; };
++            WallVaryings WallVertex(Attributes input) { WallVaryings o; UNITY_SETUP_INSTANCE_ID(input); o.seed = WallSeed(input.positionOS.xyz, input.normalOS); o.lit = LitPassVertex(input); return o; }
++
++            // URP's own LitPassFragment, with the wall's own piece of the pictures. The picture of gloss is one even grey, so it is looked up as it lies.
++            half4 WallFragment(WallVaryings i) : SV_Target
++            {
++                Varyings input = i.lit;
++                UNITY_SETUP_INSTANCE_ID(input);
++                #ifdef LOD_FADE_CROSSFADE
++                    LODFadeCrossFade(input.positionCS);
++                #endif
++                Plaster wall = WallPlaster(input.uv, i.seed);
++                SurfaceData surface = (SurfaceData)0; surface.alpha = Alpha(wall.albedo.a, _BaseColor, _Cutoff); surface.albedo = AlphaModulate(wall.albedo.rgb * _BaseColor.rgb, surface.alpha);
++                half4 gloss = SampleMetallicSpecGloss(input.uv, wall.albedo.a); surface.metallic = gloss.r; surface.smoothness = gloss.a; surface.normalTS = wall.normalTS; surface.occlusion = wall.occlusion;
++                surface.emission = SampleEmission(input.uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));
++                InputData data; InitializeInputData(input, surface.normalTS, data);
++                InitializeBakedGIData(input, data);
++                half4 color = UniversalFragmentPBR(data, surface);
++                return half4(MixFog(color.rgb, data.fogCoord), 1);
++            }
++            ENDHLSL
++        }
++        // Lit's own.
++        Pass
++        {
++            Name "ShadowCaster"
++            Tags { "LightMode" = "ShadowCaster" }
++            ZWrite On Cull[_Cull] ZTest LEqual ColorMask 0
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex ShadowPassVertex
++            #pragma fragment ShadowPassFragment
++            #pragma shader_feature_local _ALPHATEST_ON
++            #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
++            #pragma multi_compile_instancing
++            #pragma multi_compile _ LOD_FADE_CROSSFADE
++            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
++            ENDHLSL
++        }
++        // Lit's own.
++        Pass
++        {
++            Name "DepthOnly"
++            Tags { "LightMode" = "DepthOnly" }
++            ZWrite On Cull[_Cull] ColorMask R
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex DepthOnlyVertex
++            #pragma fragment DepthOnlyFragment
++            #pragma shader_feature_local _ALPHATEST_ON
++            #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
++            #pragma multi_compile_instancing
++            #pragma multi_compile _ LOD_FADE_CROSSFADE
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
++            ENDHLSL
++        }
++        // Lit's own, with the picture side by side: the contact shade here reads depth alone, so nothing shows these.
++        Pass
++        {
++            Name "DepthNormals"
++            Tags { "LightMode" = "DepthNormals" }
++            ZWrite On Cull[_Cull]
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex DepthNormalsVertex
++            #pragma fragment DepthNormalsFragment
++            #pragma shader_feature_local _ALPHATEST_ON
++            #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
++            #pragma multi_compile_instancing
++            #pragma multi_compile _ LOD_FADE_CROSSFADE
++            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
++            #pragma shader_feature_local _NORMALMAP
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
++            ENDHLSL
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Plaster.shader.meta b/unity/AscendantDaoSteam/Assets/Shaders/Plaster.shader.meta
+new file mode 100644
+index 0000000..5021429
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Plaster.shader.meta
+@@ -0,0 +1,9 @@
++fileFormatVersion: 2
++guid: 75f4b365589c03c16d905e61be929211
++ShaderImporter:
++  externalObjects: {}
++  defaultTextures: []
++  nonModifiableTextures: []
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
