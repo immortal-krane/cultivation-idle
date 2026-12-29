@@ -1,0 +1,27 @@
+# The tour that plays goes round again
+
+`Scripts/Game/PlacesTour.cs` only. Goes on top of `set-down-near-side`. Off unless one writes `-rounds 6`; without it the tour does what it did, but for one mended line (below). Compiled outside Unity with 0 errors, **not run in the game**. No land build, nothing saved, no words, nothing a player meets.
+
+**Why.** The first `play-` runs meet a fifth to a half of a land's tasks and end about a tenth. That is no fault of the game: most tasks open only when another is done, at their own hour, or after a cup has been drunk. The tour came by once, at one hour, and did not wait.
+
+**What it does with `-rounds 6`.** After the first look round it stays in the land and asks everybody again at eight hours of the day, takes up what has opened, waits for a mark that says "Not yet", goes to the hour a mark wants, and finds the right turns of a puzzle by trying. It stops when a whole round brings nothing new. What never ended is told once, with why.
+
+**The mended line, also without `-rounds`.** What can be done again tomorrow never says "Done.", so the tour called it "out of hand again". Now it counts as played.
+
+**Rehearsed** outside the game, the same steps against World-e2's own `engine.js` (this proves the steps and the engine, not the picture):
+
+| Land | Tasks | Done by the tour of today | After one sitting | Two | Three |
+| --- | --- | --- | --- | --- | --- |
+| azureFoothills | 125 | not played yet | 67 | 81 | 94 |
+| fallenBattlefield | 87 | 7 | 44 | 60 | |
+| mirageSands | 84 | 6 | 44 | | 73 after four |
+| venomJungle | 147 | 36 | 105 | 115 | |
+| willowmere | 181 | 13 | 46 | 84 | 99 |
+
+**What it costs.** By the rehearsal 5 to 15 minutes of waiting a land and sitting, and some thousand questions to the engine on top; allow 25 minutes a land.
+
+**Two or three sittings.** What says "come back tomorrow" needs another day of the game, which is 24 minutes. Play the same land again with the same `-account` folder (another `-out`) at least 25 minutes later: do all 16 lands once, then all of them again. That also proves that the save is opened again as it was left.
+
+**How to play it.** `-places -land mirageSands -play -rounds 6 -pages -account <dir> -out <dir>`, no `-hour 21` runs needed beside it.
+
+**Rows.** All that say "play it in the expansion's pack". The save in the account's folder is read afterwards (`known.steps`), so no row hangs on the tour's own word.

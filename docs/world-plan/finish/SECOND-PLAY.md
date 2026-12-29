@@ -103,3 +103,28 @@ Runs `deck`, `words` and `border` (14 pictures, all looked at), and `under`, `st
 | `last-bystanders` | three of four right: the scolded alchemist and the puff over the door, the two at the Rice Mother, the two resting by the road. FAIL: the bout with staves before the eating house finds no level, free spot at Cinderforge's restaurant. Open: nobody has looked at another city's restaurant, so whether it is to be met anywhere is not known |
 
 **53 rows waited for a patch that has gone in since** (all 16 lands were built after it). 46 of them are ready now and want to be looked at; seven stay partial, because a part is named for after Thursday.
+
+### The tasks, land by land (`play-<land>-10`, World-e2)
+
+Judged by the save that each run leaves behind: it says which tasks are done. All runs: 0 exceptions, no page without an answer, no mark outside its land.
+
+| Land | Tasks | Met | Done | Faults |
+| --- | --- | --- | --- | --- |
+| emberWastes | 102 | 57 | 12 | 0 |
+| fallenBattlefield | 87 | 27 | 7 | 0 |
+| ghostlightFens | 80 | 39 | 17 | 0 |
+| mirageSands | 84 | 19 | 6 | 0 |
+| redDust | 128 | 47 | 13 | 1 |
+| thousandIsles | 88 | 17 | 7 | 2 |
+| venomJungle | 147 | 88 | 36 | 1 |
+| willowmere | 181 | 47 | 13 | 1 |
+
+**Pictures** (one per place, all looked at): the places stand as they should, nothing broken or floating that should not. `stranglerCourt`, `rustwater`, `windmaneFlats`, `paperProcession`, `warmSnowHermitage` and some town pictures look at a trunk or a wall: set down among trees, as in the table above.
+
+**Faults.** Four places set one down over the border, where nobody knows of them: `thousandIsles:keelrest` (Ember Wastes), `redDust:fordkeepersRest` and `venomJungle:envoysTomb` (Battlefield), `willowmere:shrineOfTheWhisker` (Soul Valley). One cause, and `patches/set-down-near-side` is meant for it. `thousandIsles:lateBoat` as before.
+
+**These runs close few rows, and more runs like them will not close many more.** The tour comes by once at one hour; most tasks open only after another one. `patches/tour-goes-round` (for World-e3) goes round until nothing new comes.
+
+**23 rows closed**: 19 whose every named task the save has as done, and four whose page gave what the row asks (three benches, and the sand of Glasswind). Not closed: rows where only a page opened and the thing itself was not done.
+
+`last-divers` is right: two in the water and one on deck, five dives in 80 s down to 4.3 m, upright, none at eleven at night.
