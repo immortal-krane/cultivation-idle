@@ -95,7 +95,7 @@
     {"id":"willowmere:landOffice","land":"willowmere","town":"willowmereTown","word":"landOffice","of":"wtStoneHouse home","which":"centre","why":"Every dyke and paddy has an owner, and there are two maps."},
     {"id":"willowmere:ferry","land":"willowmere","town":"reedLanding","word":"ferry","of":"wt home","which":"edge","why":"The boats start here."},
     {"id":"willowmere:hatchery","land":"willowmere","town":"goosewater","word":"hatchery","of":"wt home","which":"edge","why":"The village of the geese."},
-    {"id":"redDust:debate","land":"redDust","town":"redDustCity","word":"debate","of":"noble","which":"centre","why":"In the heat of the day nothing is left but to talk."},
+    {"id":"redDust:debate","land":"redDust","town":"redDustCity","word":"debate","of":"resRich","which":"centre","why":"In the heat of the day nothing is left but to talk."},
     {"id":"redDust:punishment","land":"redDust","town":"redDustCity","word":"punishment","of":"guard government","which":"edge","why":"The city of the edict keeps its rules on boards."},
     {"id":"redDust:pawnshop","land":"redDust","town":"redDustCity","word":"pawnshop","of":"home","which":"centre","why":"Everybody comes through, and not everybody can pay for going on."},
     {"id":"redDust:camelYard","land":"redDust","town":"caravanRest","word":"camelYard","of":"wtDust home","which":"large","why":"The caravans rest here, and so do the camels."},

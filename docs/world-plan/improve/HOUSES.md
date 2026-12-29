@@ -78,7 +78,7 @@ To approve: put the id into `approved`. Its kind must also be let into the engin
 
 | Id | Where | Becomes | Why |
 | --- | --- | --- | --- |
-| `redDust:debate` | redDustCity, by the centre of `noble` | debate | In the heat of the day nothing is left but to talk. |
+| `redDust:debate` | redDustCity, by the centre of `resRich` | debate | In the heat of the day nothing is left but to talk. |
 | `redDust:punishment` | redDustCity, at the edge of `guard`, `government` | punishment | The city of the edict keeps its rules on boards. |
 | `redDust:pawnshop` | redDustCity, by the centre of `home` | pawnshop | Everybody comes through, and not everybody can pay for going on. |
 | `redDust:camelYard` | caravanRest, the largest of `wtDust`, `home` | camelYard | The caravans rest here, and so do the camels. |

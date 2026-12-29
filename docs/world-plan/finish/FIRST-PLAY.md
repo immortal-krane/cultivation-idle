@@ -55,3 +55,15 @@ No place stands in the air, in water or without its buildings.
 - `under-hermitCave`: a loose pale wedge on the floor. `under-den-1-lair`: the wolf's bed is a flat pale disc.
 - Ten mine mouths with the same grey door: `mine-mouths` mends it, in with the second pack.
 - `last-clever`: "its tracks lie on the road, with a spot off it to watch from" fails. `last-bystanders`: no such place near the arrival in Azure for the show. Both to be looked at.
+
+## The night's round is through (29 December, 00:56): no exception in any run
+
+- Lairs 4 of 4, birds 9 of 9, the Moon Duel and the House Under the Pines 4 of 4 each.
+- Open, with L3: the clever beast's tracks; the show in Azure ("no such place near the arrival"); a hunter in the Wilds that crept up 0 times.
+- Divers: 21 degrees too far in one frame. Unity was building beside it; once more alone.
+- Frostpeak is built with the first set (number 86): 226 houses of today, all as they were, 83 new spots, 14 footpaths as today, 369 people with a way home. A step of 0.75 m is left in the lane at the Blue Throat (5757/2993).
+- Ember Wastes is built with the first set (86): 547 houses of today, all as they were, 90 new spots, 358 trees and bushes off the lava's edge. Two people outside the city have no home within reach at night (6432/-1544, 5633/-1400).
+- The show in Azure: Cloudrest has no restaurant, and had none in any report since mid-December (its plot does not fit). After Thursday. The check goes to Cinderforge City.
+- Seen by prep-6-8 for a later land build: Frostpeak's path to the bell ends in the snow just before its lantern; the stone wedge at the Red Dust end of the Kunlun bridge; Slagfoot's slag heap reads as a tent; Kunlun's plank walk lies on the slope.
+- **Red Dust City's debating hall had taken the auction house** (2356/-1089): the rule took the most central building on a noble plot. It now takes a rich family's house in the centre; the auction keeps its own. Changed before Red Dust was built (86). The other 72 were looked through: none took a building with a job of its own.
+- The 96 places the first tour lost are played (`places-<land>-2`): 0 lost, one failure, `thousandIsles:lateBoat` not on dry ground. The auction house itself: in, up, out, shut at 23:00, its people at home at night.
