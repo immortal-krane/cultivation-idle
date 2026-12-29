@@ -1,17 +1,18 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs
-index d527c79..9dc2c84 100644
+index d527c79..046bd82 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs
-@@ -14,6 +14,8 @@
+@@ -14,6 +14,9 @@
  //               "exact": true stands it on that very spot or not at all, beside things that belong to it (a seat before a statue, a village on its rock);
  //               "sill": [a, b, c] sets it into a slope: level with the ground at its foot, and under it the hill is cut down to 0 as far as a metres behind its
  //               front edge, then to b metres more for each metre, c at most; the piece's own rock covers that,
 +//             hang [{ what, line [[east, north], ...], deck, open }]: a walk of planks pinned to a cliff, one piece (12 m) from point to point, all at that height over
-+//               the sea; "open": the side with the fall under it as one walks the line, "left" or "right". Only its two ends touch the ground, which is brought to it there,
++//               the sea; "open": the side with the fall under it as one walks the line, "left" or "right". The ground is brought to it at its two ends, and all along the
++//               side of the rock, so that nobody slips in between planks and wall; the fall on the open side stays,
  //             rope [{ road, within [east, north, metres], off, every, drop }]: posts with a guide rope along the outer side of a way, where the ground falls away,
  //             deep { from [kinds], to [kinds], height [low, high], share }: in the deep wood that share of the first kinds of tree is one of the others }
  //   a place's "drawn": [metres to its front, metres up]: its model stands that far off its own ground, which stays where it was
-@@ -39,7 +41,7 @@ namespace AscendantDao.EditorTools
+@@ -39,7 +42,7 @@ namespace AscendantDao.EditorTools
          static void LooseGround(float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
          {
              var j = Loose(); if (j == null) return;
@@ -20,13 +21,13 @@ index d527c79..9dc2c84 100644
          }
  
          static void LateStands(JsonValue j)
-@@ -70,6 +72,38 @@ namespace AscendantDao.EditorTools
+@@ -70,6 +73,70 @@ namespace AscendantDao.EditorTools
              }
              ToldStands("set down last of all, where nothing moves for them", put, none); report.Add("    " + moved + " of them a few steps beside the planned spot; " + grown + " wild plants gone from under them");
          }
 +        static void HungWalks(JsonValue j)
 +        {
-+            if (j == null) return; int put = 0; var none = new List<string>();
++            if (j == null) return; int put = 0; float beside = 0f; var none = new List<string>();
 +            foreach (var t in j.Items)
 +            {
 +                string what = t["what"].AsString(); var v = AnyVariant(what); var pts = new List<Vector2>(); foreach (var q in t["line"].Items) pts.Add(U(EN(q))); string told = what + " at " + t["line"].Items[0].Items[0].Number + " E, " + t["line"].Items[0].Items[1].Number + " N";
@@ -47,6 +48,7 @@ index d527c79..9dc2c84 100644
 +                        float away = Mathf.Max(s - 2f, a - 1.4f); if (away < 2f) field[k] = Mathf.Lerp(deck - 0.04f, field[k], Mathf.SmoothStep(0, 1, Mathf.Clamp01(away / 2f)));
 +                    }
 +                }
++                RockUpTo(pts, open, deck); beside = Mathf.Max(beside, GapBeside(pts, open, deck));
 +                for (int i = 0; i + 1 < pts.Count; i++)
 +                {
 +                    var along = (pts[i + 1] - pts[i]).normalized; var front = new Vector2(-along.y, along.x) * open; var c = (pts[i] + pts[i + 1]) * 0.5f; Uproot(c, front, along, v.w * 0.5f + 1f, v.d * 0.5f + 2f); // no crown comes up through the planks
@@ -54,7 +56,38 @@ index d527c79..9dc2c84 100644
 +                    feet.Add(f); newFeet.Add(f); kitPicks.Add(NamedPick(f, v)); kitted.Add(f); put++;
 +                }
 +            }
-+            ToldStands("hung on a cliff", put, none);
++            ToldStands("hung on a cliff", put, none); if (put > 0) report.Add("    on the side of the rock the ground lies at most " + beside.ToString("0.00") + " m under the planks" + (beside > 0.3f ? ": A GAP TO FALL INTO" : ""));
++        }
++        /// <summary>The rock brought up to the planks on its own side: flat for 2 m, then easing down by half a metre a metre, and only where the ground lies lower. The open side keeps its fall.</summary>
++        static void RockUpTo(List<Vector2> pts, float open, float deck)
++        {
++            const float Flat = 2f, Reach = 12f; Vector2 lo = pts[0], hi = pts[0]; foreach (var p in pts) { lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }
++            var by = feet.FindAll(f => f.c.x > lo.x - 40f && f.c.x < hi.x + 40f && f.c.y > lo.y - 40f && f.c.y < hi.y + 40f); var to = new Dictionary<int, float>();
++            for (float x = Mathf.Floor(lo.x - Reach); x <= hi.x + Reach; x++) for (float z = Mathf.Floor(lo.y - Reach); z <= hi.y + Reach; z++)
++            {
++                var p = new Vector2(x, z); if (!Within(p)) continue; float best = float.MaxValue, rock = 0f;
++                for (int i = 0; i + 1 < pts.Count; i++)
++                {
++                    var along = (pts[i + 1] - pts[i]).normalized; var o = p - pts[i]; float d = (o - along * Mathf.Clamp(Vector2.Dot(o, along), 0f, Vector2.Distance(pts[i], pts[i + 1]))).magnitude;
++                    if (d < best) { best = d; rock = -Vector2.Dot(o, new Vector2(-along.y, along.x) * open); }
++                }
++                int k = Cell(x, z); float up = deck - 0.04f - Mathf.Max(0f, best - Flat) * 0.5f; // from under the middle of the planks on: the ground is one height a metre, and slopes from there to the next
++                if (best > Reach || rock < -0.45f || field[k] >= up || !float.IsNaN(waterAt[k]) || roadAt[k] > 0.1f || used[k] != 0 || by.Exists(f => InFoot(f, p, 1f))) continue; to[k] = up;
++            }
++            var near = new List<int>(); for (int i = 0; i < wilds.Count; i++) { var w = wilds[i].at; if (w.x > lo.x - Reach - 2f && w.x < hi.x + Reach + 2f && w.z > lo.y - Reach - 2f && w.z < hi.y + Reach + 2f) near.Add(i); }
++            var was = near.ConvertAll(i => Hat(wilds[i].at.x, wilds[i].at.z)); foreach (var c in to) field[c.Key] = c.Value;
++            for (int n = 0; n < near.Count; n++) { var w = wilds[near[n]]; w.at.y += Hat(w.at.x, w.at.z) - was[n]; wilds[near[n]] = w; }
++        }
++        /// <summary>How far under the planks the ground lies at the most, from their edge to 2 m towards the rock.</summary>
++        static float GapBeside(List<Vector2> pts, float open, float deck)
++        {
++            float worst = 0f;
++            for (int i = 0; i + 1 < pts.Count; i++)
++            {
++                var along = (pts[i + 1] - pts[i]).normalized; var rock = new Vector2(along.y, -along.x) * open;
++                for (float s = 0f; s <= Vector2.Distance(pts[i], pts[i + 1]); s += 0.25f) for (float o = 0.85f; o <= 2f; o += 0.23f) { var q = pts[i] + along * s + rock * o; worst = Mathf.Max(worst, deck - Hat(q.x, q.y)); }
++            }
++            return worst;
 +        }
          /// <summary>Whether a thing this big may stand here: dry, off roads, footpaths, yards, fields and doorways, with nothing planted or put there, and fairly level.</summary>
          static bool FreeFor(Vector2 c, Vector2 front, Vector2 side, float w, float d, float rise)
