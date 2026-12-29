@@ -183,6 +183,8 @@ Hand in until Wednesday 14:00, the set closes at 16:00; as many lands as need it
 - **prep-code**, on steam-lore (672a7009): `doors-of-the-new-places` (the search never counted the houses of the new places), `one-more-long-look`; `two-houses-at-pickers-row` (374/-2797, 363/-2803; needs the doors patch in the same build); `moth-market-keeps-its-hours` (tea sellers 20 to 4, guests 21:30 to 2:30; 16 still have no door and leave out of sight, as fits a market where nobody is seen). Look once at noon: steam over the empty tea stands?
 - **lands-c**: `tour-uses-pages` (the tour uses orders, beds, loans, rooms, rides, books and bouts with `-use`; 489 open rows wait on it; one land first, on a readied account). It also holds the mend for the set-down at Lantern-Vixen Wood: the map still carries them to the town after the tour has set them down.
 - **lands-c**: `set-down-near-side-ways`, one word: ways in on the place's own side of a border come first (Envoy's Tomb, most likely Fordkeeper's Rest and Keelrest too). Look: `-places -only venomJungle:envoysTomb,redDust:fordkeepersRest,thousandIsles:keelrest -shots`.
+- **lands-c**: `clever-beast-has-room`, one number; then `last-clever` again.
+- **living-world** looks at bouts (three onlookers missing in four towns) and bytheway (quarrel, tea, ribs, well).
 - **Venom Jungle, 23 people without a way home:** at least 16 at the Moth Market, twelve stalls with no house near; the longer search (`way-home-far-out`) found no free door. It wants a place to sleep by the market.
 - **Soul Valley, 5 without a way home** (today 0): three or four on the paths by the mill at about -3710/1770, one farmer at -3452/552. The long look never ran: more than 60 were left at that point, most of them people who are taken out afterwards. Mend in `FoothillsWays.cs`: one more look at 1,100 m before giving up, however many are left.
 - **Red Dust, rooms with places nobody can walk to:** wtDustCottage at the Twin Ropes (3566/414), resCommonG (2327/-1487), resCommonI (2583/-1294). **Venom Jungle:** stiltHouseB (4453/-5090), one way from the door too short.
@@ -215,3 +217,8 @@ Five first sittings: 421 of 629 tasks, 0 exceptions in all logs.
 
 **Envoy's Tomb:** the tomb and its slab stand on Venom's own ground (tile by tile, all 410 places looked at), its three tasks were played to their end, lands-c found another cause in the code: a place with ways in of its own never had them sorted by side (`patches/set-down-near-side-ways`), so this one is a fault of the game, small. No further run needed: it is the second place of its sitting, so nobody carried them off.
 **One place does cross a border:** the pan and the rings of the Dust Devils' Parliament (3003/-2304.6) lie 0.6 m inside the Battlefield. For the fourth pack: the place 6 m further north.
+| set-down | the Late Boat is mended, seen on its deck; Shrine of the Whisker and Rope Basket Library fail only as first places of their land (the tour's fault) |
+| last-clever | 1 FAIL: its own room test touched the ground, so no spot could pass (`clever-beast-has-room`) |
+| bouts | 28 PASS, 8 FAIL: they fight in all six towns, in four the three onlookers are missing |
+| bytheway | 11 PASS, 6 FAIL: quarrel and tea found no place, one of three missing at the ribs, the well's people do not come back |
+| last-bystanders | 14 PASS, 0 FAIL |
