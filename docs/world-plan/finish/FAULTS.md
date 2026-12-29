@@ -18,6 +18,7 @@ Rows W13 to W17. Made by `node docs/world-plan/improve/tools/wrongs.mjs 74 <land
 | Where | What | Mend |
 | --- | --- | --- |
 | Cloudpiercer, the track to the Sunken Stream (6461/2615, 6465/2634); Ember, the lane to Warm Snow Hermitage (7488/-516, 7481/-504) | a field's fence | the fence rule |
+| Willowmere, the way to the Crimson Bloodvine at -2733/-1636, stuck at -2594/-1592 and -2611/-1601 (seen after tonight's build, 29 December) | a field's fence; one can walk round the field | the fence rule, World-e5 |
 | Ember, the lane to the Elders' Court, 6340/-1647 | it began in the court of the Hundred Pills | mended in the layout: it leaves the Herb Terraces' lane at 6358/-1650 |
 | Ember, Twin Basin Baths: eleven lanes between its flights of steps | where lane and steps meet | open, to measure |
 | Ember, the lane to the Throat, 6626/-201 | the ground | open |
