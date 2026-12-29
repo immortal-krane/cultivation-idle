@@ -1,0 +1,177 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+index 23be509..1b842b5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+@@ -284,6 +284,17 @@ namespace AscendantDao.Game
+         /// <summary>What a button above it does, or why not: fainter than the rest.</summary>
+         public Text Aside(Transform panel, string text) { return Label(panel, text, 20, Paper.Faded); }
+ 
++        /// <summary>The same on the map's card, as large as the lines beside it: at 20 the thin letters came out at 3.9 to 1 on the paper. Whoever has set the text larger has large letters already, and the card its full height: there it stays at 20.</summary>
++        public Text CardAside(Transform panel, string text) { return Label(panel, text, Paper.Faint || scaler.referenceResolution.y < 985f ? 20 : 22, Paper.Faded); }
++
++        /// <summary>A sheet at the side that is taller than the screen is drawn smaller, as a page is, and keeps its corner. `fresh`: it was made in this very frame, and nothing has measured it yet.</summary>
++        public void FitSide(Transform sheet, bool fresh)
++        {
++            var r = (RectTransform)sheet; if (fresh) LayoutRebuilder.ForceRebuildLayoutImmediate(r);
++            float room = Size.y + 2f * r.anchoredPosition.y, tall = r.rect.height, s = tall > room && room > 0f ? room / tall : 1f;
++            if (Mathf.Abs(r.localScale.x - s) > 0.002f) r.localScale = new Vector3(s, s, 1f);
++        }
++
+         public Button Button(Transform panel, string text, Action onClick)
+         {
+             var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(PaperButton), typeof(LayoutElement), typeof(VerticalLayoutGroup));
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.Marks.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.Marks.cs
+index 98af565..84d89dd 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.Marks.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.Marks.cs
+@@ -172,17 +172,17 @@ namespace AscendantDao.Game
+             var m = chosen; JsonValue pin; Doorway d;
+             if (pinOf.TryGetValue(m, out pin))
+             {
+-                if (S(pin, "part") != "") { foreach (var x in pinOf) if (S(x.Value, "id") == S(pin, "part")) { hud.Aside(card, "At " + x.Key.title + "."); break; } }
++                if (S(pin, "part") != "") { foreach (var x in pinOf) if (S(x.Value, "id") == S(pin, "part")) { hud.CardAside(card, "At " + x.Key.title + "."); break; } }
+                 // The land's own warning says it already where the whole land is shut.
+                 if (S(pin, "shut") != "" && Lock(m.region) == null) hud.Line(card, S(pin, "shut"), Paper.Cinnabar);
+                 string today = S(pin, "today"); bool said = false; var notes = placePage?["notes"]; if (notes != null) foreach (var x in notes.Items) if (today != "" && x.AsString().IndexOf("today", StringComparison.OrdinalIgnoreCase) >= 0) said = true;
+-                if (today != "" && !said) hud.Line(card, "On there today: " + today + "."); int soon = (int)F(pin, "soon", -1f); if (soon > 0 && (notes == null || notes.Items.Count == 0)) hud.Aside(card, soon == 1 ? "Something is on there tomorrow." : "Something is on there in " + soon + " days.");
+-                if (pin["notes"] != null) foreach (var x in pin["notes"].Items) hud.Aside(card, x.AsString());
++                if (today != "" && !said) hud.Line(card, "On there today: " + today + "."); int soon = (int)F(pin, "soon", -1f); if (soon > 0 && (notes == null || notes.Items.Count == 0)) hud.CardAside(card, soon == 1 ? "Something is on there tomorrow." : "Something is on there in " + soon + " days.");
++                if (pin["notes"] != null) foreach (var x in pin["notes"].Items) hud.CardAside(card, x.AsString());
+             }
+-            if (doors.TryGetValue(m, out d) && d != null) hud.Aside(card, "Open from " + Clock(d.from) + " to " + Clock(d.until) + ".");
++            if (doors.TryGetValue(m, out d) && d != null) hud.CardAside(card, "Open from " + Clock(d.from) + " to " + Clock(d.until) + ".");
+             if (m.goal && goalTold != null) hud.Line(card, (small.Contains(m) ? "" : "In hand, " + S(goalTold, "title") + ": ") + S(goalTold, "says"));
+             var high = HeightWords(m); if (high != "") hud.Line(card, high);
+-            var also = Gathered(m); if (also != "") hud.Aside(card, also);
++            var also = Gathered(m); if (also != "") hud.CardAside(card, also);
+         }
+         string Gathered(MapMark m)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.Places.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.Places.cs
+index 3512936..9a5b0ea 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.Places.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.Places.cs
+@@ -96,14 +96,14 @@ namespace AscendantDao.Game
+ 
+         void PlaceLines()
+         {
+-            if (placePage == null) return; foreach (var l in placePage["text"].Items) if (l.AsString().Length > 0) hud.Line(card, l.AsString()); foreach (var l in placePage["notes"].Items) hud.Aside(card, l.AsString());
++            if (placePage == null) return; foreach (var l in placePage["text"].Items) if (l.AsString().Length > 0) hud.Line(card, l.AsString()); foreach (var l in placePage["notes"].Items) hud.CardAside(card, l.AsString());
+         }
+ 
+         /// <summary>One button, or the whole list of signs: with the mouse any of them, with the keys one after the other and then that one.</summary>
+         void PlaceButtons()
+         {
+             if (placePage == null || placePage["buttons"] == null) return; var list = placePage["buttons"].Items; int n = list.Count; if (n == 0) return; placePick = Mathf.Clamp(placePick, 0, n - 1);
+-            if (n > 1) hud.Aside(card, hud.controls.Label(second) + "  the next     " + hud.controls.Label(go) + "  take it");
++            if (n > 1) hud.CardAside(card, hud.controls.Label(second) + "  the next     " + hud.controls.Label(go) + "  take it");
+             for (int i = 0; i < n; i++)
+             {
+                 string id = S(list[i], "id"), label = S(list[i], "label"); bool key = n == 1 && other == null; if (key) other = () => PressPlace(id);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+index 546ba60..15de9ac 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+@@ -438,7 +438,7 @@ namespace AscendantDao.Game
+             if (Time.unscaledTime >= nextYou) { nextYou = Time.unscaledTime + 0.5f; float e = youE, n = youN, t = youTurn; You(); Rises(); if (e != youE || n != youN || t != youTurn) dirty = true; }
+             if (land < 0) return;
+             if (keeper.Living && Time.unscaledTime > nextAsk) { nextAsk = Time.unscaledTime + 3f; keeper.Engine.AskLand(sheet.names[land].id); } // stones come and go while one looks
+-            Card();
++            var was = card; Card(); if (card != null) hud.FitSide(card, card != was);
+         }
+ 
+         // ------------------------------------------------------------ drawing
+@@ -500,24 +500,24 @@ namespace AscendantDao.Game
+             if (says == cardSays) return;
+             cardSays = says; if (card != null) Destroy(card.gameObject); first = other = third = null;
+             card = hud.Side(root, chosen != null ? chosen.title : l.name, 520);
+-            if (chosen != null) hud.Aside(card, KindWords(chosen) + ", " + l.name + (PlaceTold(chosen) != null ? ". " + S(placePage, "sub") : chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
++            if (chosen != null) hud.CardAside(card, KindWords(chosen) + ", " + l.name + (PlaceTold(chosen) != null ? ". " + S(placePage, "sub") : chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
+             if (chosen != null) { PlaceLines(); MarkLines(); }
+             if (chosen != null && !small.Contains(chosen) && whole != null && l.built)
+             {
+                 if (S(place, "line") != "") hud.Line(card, S(place, "line"));
+-                if (S(place, "closed") != "") hud.Aside(card, S(place, "closed"));
++                if (S(place, "closed") != "") hud.CardAside(card, S(place, "closed"));
+                 hud.Line(card, S(whole, "danger") + ".");
+             }
+             else if (chosen == null && page != null)
+             {
+                 hud.Line(card, S(page, "terrain") + ". " + S(page, "weather") + ".");
+                 hud.Line(card, S(page, "danger") + (S(page, "held") != "" ? ". Held by " + S(page, "held") : "") + ".");
+-                hud.Aside(card, S(page, "about"));
+-                if (S(whole, "line") != "") hud.Aside(card, S(whole, "line"));
++                hud.CardAside(card, S(page, "about"));
++                if (S(whole, "line") != "") hud.CardAside(card, S(whole, "line"));
+             }
+             if (warn != "") hud.Line(card, warn, Paper.Cinnabar);
+             // What they have begun: on the land's own card, and at a place of it that has to do with it.
+-            if (l.built && whole != null && whole["begun"] != null && (chosen == null || Tagged(place, "business"))) foreach (var b in whole["begun"].Items) hud.Aside(card, b.AsString());
++            if (l.built && whole != null && whole["begun"] != null && (chosen == null || Tagged(place, "business"))) foreach (var b in whole["begun"].Items) hud.CardAside(card, b.AsString());
+             if (!Extra(chosen) && !Signing) Ways(l, page, a, r, aloft); if (chosen != null) PlaceButtons();
+             if (chosen != null && l.built && Settings.Compass && !chosen.vague && !Vague(chosen) && (PlaceTold(chosen) == null || chosen.state == MarkState.Found))
+             {
+@@ -545,27 +545,27 @@ namespace AscendantDao.Game
+             if ((l.id == here || l.id == counts) && !(walkedIn && (chosen == null || atIt)))
+             {
+                 if (atIt) { hud.Line(card, "You are here."); return; }
+-                if (spot != null && (found || spot == town && l.id == counts)) { var to = spot; first = () => StartCoroutine(Carry(to, null)); Button(go, chosen != null ? "Go there" : "Go to " + town.title, first); if (journeyIs != null) hud.Aside(card, journeyIs); return; }
+-                hud.Line(card, "Walk there once, and you can come back to it by the map."); if (journeyIs != null) hud.Aside(card, journeyIs); return;
++                if (spot != null && (found || spot == town && l.id == counts)) { var to = spot; first = () => StartCoroutine(Carry(to, null)); Button(go, chosen != null ? "Go there" : "Go to " + town.title, first); if (journeyIs != null) hud.CardAside(card, journeyIs); return; }
++                hud.Line(card, "Walk there once, and you can come back to it by the map."); if (journeyIs != null) hud.CardAside(card, journeyIs); return;
+             }
+             if (!keeper.Living || !keeper.Engine.Maps) { hud.Line(card, "Cultivation is not running, so no way leads to another land."); return; }
+-            if (page == null) { hud.Aside(card, "Asking the way…"); return; }
+-            if (walkedIn) { if (atIt) hud.Line(card, "You are here."); var c = Array.Find(sheet.names, q => q.id == counts); hud.Aside(card, "You walked here, and your cultivation still counts you in " + (c != null ? c.name : "the land you left") + ". Make the journey, and you can hunt and gather here."); }
++            if (page == null) { hud.CardAside(card, "Asking the way…"); return; }
++            if (walkedIn) { if (atIt) hud.Line(card, "You are here."); var c = Array.Find(sheet.names, q => q.id == counts); hud.CardAside(card, "You walked here, and your cultivation still counts you in " + (c != null ? c.name : "the land you left") + ". Make the journey, and you can hunt and gather here."); }
+             var land = found ? spot : town; var id = l.id; var name = l.name;
+             if (B(a, "can"))
+             {
+                 first = () => StartCoroutine(Array_(id, land));
+                 Button(go, "By the array: " + S(a, "cost") + " spirit stones", first);
+-                hud.Aside(card, "At once, to " + land.title + "." + (B(a, "first") ? " Dearer the first time, while the array has yet to find the way." : ""));
++                hud.CardAside(card, "At once, to " + land.title + "." + (B(a, "first") ? " Dearer the first time, while the array has yet to find the way." : ""));
+             }
+             else hud.Line(card, S(a, "why"));
+             if (B(r, "can"))
+             {
+                 var told = "You set out for " + name + ": " + S(r, "time") + ", about " + S(r, "real") + ". Walk where you like until then; you circulate qi as on the road."; other = () => StartCoroutine(Road(id, told));
+-                Button(second, "By road: " + S(r, "supplies") + " spirit stones", other); hud.Aside(card, S(r, "time") + ", about " + S(r, "real") + ", circulating qi as you go. It ends in " + town.title + ".");
++                Button(second, "By road: " + S(r, "supplies") + " spirit stones", other); hud.CardAside(card, S(r, "time") + ", about " + S(r, "real") + ", circulating qi as you go. It ends in " + town.title + ".");
+             }
+-            else if (S(r, "way") != "") hud.Aside(card, S(r, "way"));
+-            else if (S(r, "why") != S(a, "why")) hud.Aside(card, "By road: " + S(r, "why"));
++            else if (S(r, "way") != "") hud.CardAside(card, S(r, "way"));
++            else if (S(r, "why") != S(a, "why")) hud.CardAside(card, "By road: " + S(r, "why"));
+         }
+ 
+         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+@@ -586,6 +586,9 @@ namespace AscendantDao.Game
+         public float North { get { return plan.north; } }
+         public MapMark Chosen { get { return chosen; } }
+         public bool CardUp { get { return card != null; } }
++        /// <summary>For the checks: how far the card runs off the screen, in dots, and how large it is drawn.</summary>
++        public float CardOff { get { if (card == null) return 0f; var c = new Vector3[4]; ((RectTransform)card).GetWorldCorners(c); return Mathf.Max(Mathf.Max(-c[0].x, -c[0].y), Mathf.Max(c[2].x - Screen.width, c[2].y - Screen.height)); } }
++        public float CardDrawn { get { return card != null ? card.localScale.x : 1f; } }
+         /// <summary>The card offers a way there.</summary>
+         public bool Offers { get { return first != null; } }
+         public bool Loaded { get { return sheet != null || coming != null; } }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+index 5b2148b..f2dc97a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+@@ -120,6 +120,13 @@ namespace AscendantDao.Game
+                 Say(Controls.UsingGamepad && words.Contains("D-pad"), "(new) the " + at + " letters: the filter buttons name a gamepad's buttons: " + words);
+                 Say(seen.Count == 5 && wrong == "", "(new) the " + at + " letters: " + seen.Count + " filter buttons, each on one line, on the screen and clear of the others" + wrong); yield return Shot("pad-" + at);
+             }
++            // The card at its longest, whole on the screen: at the usual letters, at the largest, and at the largest on a very wide screen, which has less height.
++            yield return Choose("willowmere", SaveKeeper.Arrival); yield return Until(() => map.Offers, 5f);
++            foreach (var size in new[] { 1f, 1.6f, 1.86f })
++            {
++                page.referenceResolution = new Vector2(1920, 1080) / size; yield return new WaitForSecondsRealtime(0.6f); string at = size > 1.7f ? "wide" : size > 1f ? "largest" : "usual";
++                Say(map.CardUp && map.CardOff < 1f, "(new) the " + at + " letters: the card is whole on the screen, " + N(map.CardOff) + " dots over, drawn at " + N(map.CardDrawn * 100f, "0") + "%"); yield return Shot("card-" + at);
++            }
+             page.referenceResolution = was; InputSystem.RemoveDevice(pad);
+         }
+ 

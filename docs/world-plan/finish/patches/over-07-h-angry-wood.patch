@@ -1,0 +1,93 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+index dd50def..f9ee8bb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+@@ -45,6 +45,10 @@ namespace AscendantDao.Game
+         [Range(0, 1), NonSerialized] public float deep;
+         /// <summary>How closed the sky is and how thick the air (Weather.cs).</summary>
+         [Range(0, 1), NonSerialized] public float cloud, mist;
++        /// <summary>How dark a wood's anger makes the day (AngryWood.cs, by Weather.cs): a closed sky alone lights grass as evenly as ever. -palewood leaves it out.</summary>
++        [Range(0, 1), NonSerialized] public float gloom;
++        public static readonly bool Pale = Route.Flag("-palewood");
++        float shownGloom;
+         /// <summary>What colour the thick air is at noon: blown sand, ash. Clear (no alpha) for mist, which takes the sky's.</summary>
+         [NonSerialized] public Color air;
+         /// <summary>The air of the region one is in, turning slowly into the next one's over a border.</summary>
+@@ -110,7 +114,7 @@ namespace AscendantDao.Game
+         void Update()
+         {
+             Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime));
+-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || flash != shownFlash) Apply(evening);
++            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || flash != shownFlash) Apply(evening);
+             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
+             under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
+             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
+@@ -152,17 +156,19 @@ namespace AscendantDao.Game
+         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
+         public void Apply(float t)
+         {
+-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash;
++            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom;
+             float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
++            float dim = gloom * (1f - Dark(now)); // the night is dark already, and one has to see what one fights
+             if (sun != null)
+             {
+                 sun.transform.rotation = Quaternion.Euler(now.sunAngles);
+                 sun.color = now.sun;
+-                sun.intensity = now.strength * (1f - deep) * Mathf.Lerp(1f, 0.3f, cloud) * Mathf.Lerp(1f, 0.6f, mist); sun.enabled = deep < 1f;
++                sun.intensity = now.strength * (1f - deep) * Mathf.Lerp(1f, 0.3f, cloud) * Mathf.Lerp(1f, 0.6f, mist) * (1f - 0.5f * dim); sun.enabled = deep < 1f;
+                 sun.shadowStrength = now.shadow * Mathf.Lerp(1f, 0.45f, cloud);
+             }
+             var own = land.haze * (Bright(now.haze) / Mathf.Max(0.05f, noon)); own.a = now.haze.a;
+             var haze = Dull(Color.Lerp(now.haze, own, land.haze.a), Mathf.Max(cloud, mist)); haze = Color.Lerp(haze, new Color(air.r, air.g, air.b, haze.a) * Mathf.Clamp01(haze.g * 1.35f), air.a * Mathf.Sqrt(mist));
++            if (dim > 0f) haze = Color.Lerp(haze, new Color(haze.r * 0.62f, haze.g * 0.68f, haze.b * 0.64f, haze.a), dim);
+             RenderSettings.ambientSkyColor = Color.Lerp(Dull(now.skyShade, cloud) * Mathf.Lerp(1f, 1.18f, cloud), /* the light comes from all over instead */ DeepShade, deep);
+             RenderSettings.ambientEquatorColor = Color.Lerp(Dull(now.wallShade, cloud) * Mathf.Lerp(1f, 1.1f, cloud), DeepShade, deep);
+             if (flash > 0f) { var light = new Color(0.62f, 0.68f, 0.82f) * (flash * (1f - deep)); RenderSettings.ambientSkyColor += light; RenderSettings.ambientEquatorColor += light * 0.7f; haze = Color.Lerp(haze, new Color(0.72f, 0.76f, 0.86f, haze.a), flash * 0.5f); }
+@@ -186,7 +192,7 @@ namespace AscendantDao.Game
+             if (grade != null)
+             {
+                 if (exposure == null) { var p = Application.isPlaying ? grade.profile : grade.sharedProfile; if (p != null) p.TryGet(out exposure); }
+-                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(now.exposure, 0.35f, deep);
++                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(now.exposure - 0.8f * dim, 0.35f, deep);
+             }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Wood.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Wood.cs
+index 73582d0..dd5ee71 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Wood.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Wood.cs
+@@ -15,10 +15,19 @@ namespace AscendantDao.Game
+             Weather.Here.Hold("clear"); k.clock.hour = 11f; yield return Put(town.at, town.facing); yield return Until(() => Land.Of("southernWilds") != null, 30f); yield return new WaitForSeconds(2f); float far = a.Level;
+             var s = Land.Of("southernWilds").sites.Find("terror_southernWilds"); if (s == null) { Say(false, "wood: no stump"); yield break; }
+             yield return Put(s.stand, s.yaw); yield return Until(() => a.Level > 0.9f, 60f); float near = a.Level, sky = Weather.Here.SeenCloud, wind = Weather.Here.FeltWind; yield return Shot("wood-angry");
++            // Into the wood, not beside the stump: the way from it that has the most crowns before one.
++            var wilds = Land.Of("southernWilds").wilds; Vector3 eye = s.stand + Vector3.up * 2.2f, into = eye + Vector3.forward * 30f; int most = -1;
++            for (int a0 = 0; a0 < 360 && wilds != null; a0 += 20)
++            {
++                var way = Quaternion.Euler(0f, a0, 0f) * Vector3.forward; int crowns = 0; for (float d = 10f; d < 50f; d += 5f) for (float h = 3f; h < 12f; h += 3f) if (wilds.InCrown(eye + way * d + Vector3.up * h)) crowns++;
++                if (crowns > most) { most = crowns; into = eye + way * 30f; }
++            }
++            var light = k.clock.light; Say(light != null && (DayLight.Pale || light.gloom > 0.9f), "wood: the day is darker there, " + (light != null ? light.gloom.ToString("0.0") : "no light") + "; " + most + " crowns in the picture's way"); yield return From(eye, into, "wood-into");
++            k.clock.hour = 23f; yield return new WaitForSeconds(3f); yield return From(eye, into, "wood-into-night"); yield return Shot("wood-angry-night"); k.clock.hour = 11f; yield return new WaitForSeconds(2f); // can the beast be made out?
+             Say(far == 0f && near > 0.9f && sky > 0.8f && wind > 0.7f, "wood: " + far.ToString("0.0") + " by the town, " + near.ToString("0.0") + " at the stump, cloud " + sky.ToString("0.00") + ", wind " + wind.ToString("0.00"));
+             if (near <= 0.9f) { Say(false, "wood: it was never angry, so whether it grows quiet is not known"); yield break; }
+             var herd = Hunts.Here.Herd; if (herd == null) { Say(false, "wood: the beast was gone before it could fall"); yield break; } foreach (var q in herd.all.ToArray()) if (q.Alive) herd.Fell(q);
+-            yield return Until(() => a.Level <= 0f, 20f); yield return new WaitForSeconds(1f); Say(a.Level <= 0f && Weather.Here.darkens <= 0f && Weather.Here.SeenCloud < 0.5f, "wood: quiet again once it has fallen (" + a.Level.ToString("0.0") + ")"); yield return Shot("wood-after");
++            yield return Until(() => a.Level <= 0f, 20f); yield return new WaitForSeconds(1f); Say(a.Level <= 0f && Weather.Here.darkens <= 0f && Weather.Here.SeenCloud < 0.5f, "wood: quiet again once it has fallen (" + a.Level.ToString("0.0") + ")"); yield return Shot("wood-after"); Say(light != null && light.gloom <= 0f, "wood: and light again"); yield return From(eye, into, "wood-into-after");
+         }
+     }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+index ee71355..c29af0e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+@@ -172,7 +172,7 @@ namespace AscendantDao.Game
+         {
+             float dt = Time.deltaTime; Ask(); Take(dt / Turn);
+             Wet = Mathf.MoveTowards(Wet, falling == Falls.Rain && Falling > 0.05f ? 1f : 0f, dt / (Falling > 0.05f ? Mathf.Lerp(60f, 15f, Falling) : 150f)); // the stones dry slowly
+-            if (light != null) { light.cloud = SeenCloud; light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
++            if (light != null) { light.cloud = SeenCloud; light.gloom = DayLight.Pale ? 0f : Mathf.Clamp01(darkens); light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
+             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
+             if (Wet > 0.02f && Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))) < 0.01f && Underground.Now == null && Camera.main != null) Survey(Camera.main.transform.position, Rays / 2); // while things dry it is still asked what lies under a roof (WetCoat.cs)
+             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f);

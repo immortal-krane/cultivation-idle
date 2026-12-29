@@ -1,0 +1,218 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/SkyCloud.shader b/unity/AscendantDaoSteam/Assets/Resources/SkyCloud.shader
+index df38818..4121fab 100644
+--- a/unity/AscendantDaoSteam/Assets/Resources/SkyCloud.shader
++++ b/unity/AscendantDaoSteam/Assets/Resources/SkyCloud.shader
+@@ -20,7 +20,7 @@ Shader "AscendantDao/SkyCloud"
+             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+             #include "Assets/Shaders/LandTint.hlsl"
+ 
+-            struct Puff { float4 at; float4 look; }; // where and how wide | how thick, how high in its cloud (0 to 1), a number of its own, 1 for a wisp close by
++            struct Puff { float4 at; float4 look; }; // where and how wide | how thick, how high in its cloud (0 to 1; 2 blown sand, which has sand's colour), a number of its own, 1 for a wisp close by
+             StructuredBuffer<Puff> _Puffs;
+             float _Stormy; // how dark they are below
+             float4 _FromAbove, _FromBelow; // the light in the shade, from the sky and from the ground
+@@ -52,6 +52,7 @@ Shader "AscendantDao/SkyCloud"
+                 float rim = pow(saturate(dot(-to, sun.direction)), 4) * (1 - body) * 0.5; // thin edges shine, looking toward the sun
+                 float3 c = lerp(lerp(half3(0.64, 0.68, 0.74), half3(0.42, 0.48, 0.58), _Stormy), half3(0.80, 0.82, 0.85), smoothstep(0.1, 0.8, high)) * lerp(1, lerp(0.5, 0.8, high), _Stormy);
+                 wrap = lerp(lerp(0.6, 1, wrap), wrap, _Stormy); // a fair day's cloud lets the light through: its far side is never dark, only a storm's
++                if (i.look.y > 1.5) c *= half3(1.0, 0.80, 0.56);
+                 c *= sun.color * (wrap * 0.8 + rim) + lerp(_FromBelow.rgb, _FromAbove.rgb, n.y * 0.5 + 0.5) * 0.8;
+                 return half4(MixFog(c, i.fogWide.x) * a, a);
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clouds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clouds.cs
+index bf0d054..65d54a2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clouds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clouds.cs
+@@ -21,6 +21,10 @@ namespace AscendantDao.Game
+             }
+             Say(dawn >= 15 && between * 2 >= dawn && lowest > 125f && highest < 240f, "clouds at dawn over Cloudpiercer: " + dawn + " banks between " + lowest.ToString("0") + " and " + highest.ToString("0") + " m up, " + between + " of them with a peak beside them that stands higher");
+             yield return From(EN(8330f, 151f, 2896f), EN(9500f, 165f, 2790f), "clouds-east-dawn"); yield return From(EN(7978f, 245f, 2862f), EN(8700f, 150f, 3205f), "clouds-stair-dawn"); yield return From(EN(8560f, 268f, 3246f), EN(9500f, 150f, 2780f), "clouds-hall-dawn"); yield return From(EN(7700f, 175f, 2700f), EN(7285f, 150f, 2225f), "clouds-west-dawn");
++            // Looked down on from above the hall: heaped, not a level sheet. The same without the low ones beside it.
++            Say(sky.noLow || sky.LowBanks >= 12, "clouds at dawn lie low on the sea as well: " + sky.LowBanks); Say(sky.Puffs < SkyClouds.PuffsAtMost, "clouds at dawn: " + sky.Puffs + " puffs in the picture, and there is room for " + SkyClouds.PuffsAtMost); yield return From(EN(8560f, 300f, 3246f), EN(9300f, 120f, 2700f), "clouds-down-dawn");
++            bool low = sky.noLow; sky.noLow = true; yield return From(EN(8560f, 300f, 3246f), EN(9300f, 120f, 2700f), "clouds-down-dawn-without"); sky.noLow = low;
++            yield return Cost("clouds, the low banks at dawn", off => sky.noLow = off || low, EN(8560f, 300f, 3246f), EN(9300f, 120f, 2700f));
+             // What the banks may hide: the street of the town, and the view the seat at the edge of the cloud is for.
+             var street = town.at + Vector3.up * 1.7f; yield return From(street, street + Quaternion.Euler(0f, town.facing, 0f) * Vector3.forward * 60f, "clouds-street-dawn");
+             if (shots)
+@@ -31,7 +35,7 @@ namespace AscendantDao.Game
+             }
+             yield return Cost("clouds, the banks at dawn", off => sky.noBanks = off, EN(8330f, 151f, 2896f), EN(9500f, 165f, 2790f));
+             sky.noBanks = true; yield return new WaitForSeconds(1f); int none = sky.Banks; yield return From(EN(8330f, 151f, 2896f), EN(9500f, 165f, 2790f), "clouds-east-dawn-without"); sky.noBanks = false;
+-            k.clock.hour = 12f; yield return Until(() => sky.Climbed < 0.65f, 90f); int noon = sky.Banks; float half = sky.Climbed; yield return From(EN(8330f, 151f, 2896f), EN(9500f, 165f, 2790f), "clouds-east-noon"); Say(full > half + 0.25f, "clouds are thicker at dawn: climbed " + full.ToString("0.00") + " at six, " + half.ToString("0.00") + " at noon"); Say(noon >= 15 && none == 0, "clouds at noon: " + noon + " banks, and " + none + " with the switch");
++            k.clock.hour = 12f; yield return Until(() => sky.Climbed < 0.65f, 90f); int noon = sky.Banks; float half = sky.Climbed; yield return From(EN(8330f, 151f, 2896f), EN(9500f, 165f, 2790f), "clouds-east-noon"); Say(full > half + 0.25f, "clouds are thicker at dawn: climbed " + full.ToString("0.00") + " at six, " + half.ToString("0.00") + " at noon"); Say(sky.LowBanks == 0, "clouds at noon: " + sky.LowBanks + " low on the sea"); Say(noon >= 15 && none == 0, "clouds at noon: " + noon + " banks, and " + none + " with the switch");
+             var far = System.Array.Find(k.places, q => q.region == "azureFoothills"); yield return Put(far.at, far.facing); Say(sky.Banks == 0, "clouds in the Foothills, which have no sea of cloud: " + sky.Banks + " banks");
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Plumes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Plumes.cs
+new file mode 100644
+index 0000000..77445fb
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Plumes.cs
+@@ -0,0 +1,26 @@
++// Snow blown off far crests and sand off far dunes (SkyClouds.cs, Stream): some in a strong wind, none in still air, none with the switch, and what they cost.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void PlumesPart() { More["plumes"] = t => t.PlumesRun(); }
++
++        IEnumerator PlumesRun()
++        {
++            var sky = SkyClouds.Here; if (sky == null) { Say(false, "plumes: no clouds in this world"); yield break; }
++            foreach (var land in new[] { "frostpeak", "mirageSands" })
++            {
++                var town = System.Array.Find(k.places, q => q.region == land); if (town == null) { Say(false, "plumes: no place in " + land); continue; }
++                Weather.Here.Hold("clear"); k.clock.hour = 10f; Breeze.Held = 0.8f; yield return Put(town.at, town.facing); yield return Until(() => sky.Plumes > 0, 25f); yield return new WaitForSeconds(3f);
++                int many = sky.Plumes; Say(sky.noPlumes || many > 0, "plumes: in " + land + " something blows off " + many + " far crests in a strong wind"); Say(sky.Crests < SkyClouds.CrestsAtMost, "plumes: " + sky.Crests + " crests found in " + land + ", and " + SkyClouds.CrestsAtMost + " can be kept"); Say(sky.Puffs < SkyClouds.PuffsAtMost, "plumes: " + sky.Puffs + " puffs in the picture, and there is room for " + SkyClouds.PuffsAtMost); if (many == 0) { Breeze.Held = -1f; continue; }
++                Vector3 best = sky.Crest(0), eye = town.at + Vector3.up * 30f; float near = float.MaxValue; for (int i = 0; i < many; i++) { float d = Mathf.Abs(Vector3.Distance(sky.Crest(i), eye) - 650f); if (d < near) { near = d; best = sky.Crest(i); } }
++                yield return From(eye, best, "plumes-" + land); bool was = sky.noPlumes; sky.noPlumes = true; yield return new WaitForSeconds(0.5f); Say(sky.Plumes == 0, "plumes: none in " + land + " with the switch"); yield return From(eye, best, "plumes-" + land + "-without"); sky.noPlumes = was;
++                yield return Cost("plumes in " + land, off => sky.noPlumes = off || was, eye, best);
++                Breeze.Held = 0f; yield return Until(() => sky.Plumes == 0, 20f); Say(sky.Plumes == 0, "plumes: in still air " + sky.Plumes + " in " + land); Breeze.Held = -1f;
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Plumes.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Plumes.cs.meta
+new file mode 100644
+index 0000000..dfac931
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Plumes.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: ff981d84dfa67afddb0b17d7f61a0d11
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
+index cfda450..5bba62e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
+@@ -3,7 +3,10 @@
+ // `Inside`), a few wisps go by and what is heard is softer. One still sees some 250 m, or 430 m with the calm camera: never nothing.
+ //
+ // Where a land has a sea of cloud in its hollows (CloudSea.cs), banks of it climb and hang between the peaks that stand there, half way
+-// up them: thickest about dawn and dusk and after rain, thinner at noon, never quite gone. -nobanks leaves those out.
++// up them: thickest about dawn and dusk and after rain, thinner at noon, never quite gone. -nobanks leaves those out. About dawn and dusk many
++// more lie low on the sea itself, so that from a summit one looks down on heaped cloud and not on a level sheet: -nolowbanks.
++//
++// Off high crests far away the wind takes the snow, and in Mirage Sands the sand: a flag of it downwind of each, gone when one comes near. -noplumes.
+ //
+ // It starts itself; nothing is saved, nothing depends on it. The sky is a net of squares that moves with the wind, a cloud to a square at
+ // the most, each made from its square's own number, so it is the same cloud wherever it is seen from. All are drawn in one draw
+@@ -18,7 +21,7 @@ namespace AscendantDao.Game
+     {
+         struct Puff { public Vector4 at, look; }
+ 
+-        const float Net = 640f, WispBox = 90f; const int Kinds = 6, Full = 20, Light = 11, Wisps = 12, BankPuffs = 15, Room = 1400, MostBanks = 48;
++        const float Net = 640f, WispBox = 90f; const int Kinds = 6, Full = 20, Light = 11, Wisps = 12, BankPuffs = 15, Room = 1800, MostBanks = 48;
+         static readonly int PuffsId = Shader.PropertyToID("_Puffs"), StormyId = Shader.PropertyToID("_Stormy"), AboveId = Shader.PropertyToID("_FromAbove"), BelowId = Shader.PropertyToID("_FromBelow"), WindId = Shader.PropertyToID("_Breeze");
+ 
+         /// <summary>How deep in one of them the eye is, 0 to 1, as the air is to show it.</summary>
+@@ -37,7 +40,17 @@ namespace AscendantDao.Game
+         public int Banks { get; private set; }
+         /// <summary>How far the banks have climbed out of the sea: 1 in full at dawn, at dusk and after rain, about half at noon.</summary>
+         public float Climbed { get { return climbed; } }
+-        [NonSerialized] public bool noBanks;
++        [NonSerialized] public bool noBanks, noLow, noPlumes;
++        /// <summary>For the checks: how many banks lie low on the sea, and the crests something is blown off.</summary>
++        public int LowBanks { get; private set; }
++        public int Plumes { get; private set; }
++        /// <summary>How many crests the last search kept, and the most it can: at the most, the farthest give way to nearer ones in plain view.</summary>
++        public int Crests { get { return seenCrests; } }
++        public const int CrestsAtMost = MostCrests, PuffsAtMost = Room - Wisps;
++        public Vector3 Crest(int i) { return crests[i].at; }
++        struct Crested { public Vector3 at; public bool sand; public float gap; }
++        const int MostCrests = 32, Streamed = 6; const float Between = 140f, FarCrest = 1650f;
++        Crested[] crests = new Crested[MostCrests], finding = new Crested[MostCrests]; int found, row = int.MaxValue;
+         readonly Vector3[] bankAt = new Vector3[MostBanks];
+         public Vector3 Bank(int i) { return bankAt[i]; }
+         public static SkyClouds Here { get; private set; }
+@@ -57,7 +70,7 @@ namespace AscendantDao.Game
+         void Awake()
+         {
+             var shader = Resources.Load<Shader>("SkyCloud"); if (shader == null || !shader.isSupported) { Debug.LogWarning("[SkyClouds] the shader cannot be used here"); enabled = false; return; }
+-            noBanks = Route.Flag("-nobanks"); paint = new Material(shader) { name = "Sky cloud" }; buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Room, 32);
++            noBanks = Route.Flag("-nobanks"); noLow = Route.Flag("-nolowbanks"); noPlumes = Route.Flag("-noplumes"); paint = new Material(shader) { name = "Sky cloud" }; buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Room, 32);
+             var rnd = new System.Random(4177); Func<float> one = () => (float)rnd.NextDouble();
+             for (int k = 0; k < Kinds; k++)
+                 for (int i = 0; i < Full; i++)
+@@ -93,7 +106,7 @@ namespace AscendantDao.Game
+             var eye = cam.transform.position; GeometryUtility.CalculateFrustumPlanes(cam, planes); seen = 0; Clouds = 0; float most = 0f;
+             int a0 = Mathf.FloorToInt((eye.x - reach - blown.x) / Net), a1 = Mathf.FloorToInt((eye.x + reach - blown.x) / Net), b0 = Mathf.FloorToInt((eye.z - reach - blown.y) / Net), b1 = Mathf.FloorToInt((eye.z + reach - blown.y) / Net);
+             for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++) One(world, eye, a, b, reach, each, ref most);
+-            Climb(eye, reach, each, slow, dt, ref most);
++            Climb(eye, reach, each, slow, dt, ref most); Stream(world, eye, along.normalized, wind.z);
+             deep = Mathf.Lerp(deep, most, 1f - Mathf.Exp(-2.2f * dt));
+             // In flight one goes into them; on foot, on a high road, they only thicken the air a little, and under a roof not at all.
+             var w = rig != null ? rig.walker : null; float open = w == null ? 0f : w.Flying ? 1f : sky != null && sky.Sheltered(w.transform.position) ? 0f : 0.2f; Inside = deep * (calm ? 0.42f : 0.75f) * open; if (Inside < 0.004f) Inside = 0f;
+@@ -124,7 +137,7 @@ namespace AscendantDao.Game
+         /// <summary>The banks that have climbed out of a sea of cloud. Each goes slowly the length of its hollow and gathers again at the other end.</summary>
+         void Climb(Vector3 eye, float reach, int each, float slow, float dt, ref float most)
+         {
+-            Banks = 0; var seas = CloudSea.Seas; if (noBanks || seas.Length == 0) return;
++            Banks = LowBanks = 0; var seas = CloudSea.Seas; if (noBanks || seas.Length == 0) return;
+             float hour = DayClock.Now != null ? DayClock.Now.hour : 12f, low = Mathf.Max(Ease(3f, 4.5f, hour) * Ease(9f, 6.5f, hour), Ease(16f, 18f, hour) * Ease(22f, 20f, hour)), wet = Weather.Here != null ? Weather.Here.Wet : 0f;
+             float want = Mathf.Lerp(0.55f, 1f, Mathf.Max(low, Mathf.Max(wet, stormy))); climbed = Mathf.MoveTowards(climbed < 0f ? want : climbed, want, slow); crept += 1.4f * dt;
+             for (int s = 0; s < seas.Length; s++)
+@@ -139,8 +152,53 @@ namespace AscendantDao.Game
+                     float big = Mathf.Lerp(0.6f, 0.95f, Own(id, i, 4)); bankAt[Banks++] = c;
+                     Heap(c, eye, gap, id, i, here, big, 250f * big, 34f * big, a + (wideX ? 0f : Mathf.PI * 0.5f) + (Own(id, i, 6) - 0.5f) * 0.5f, 0.55f, 0.6f, reach, each == Full ? BankPuffs : Light, ref most);
+                 }
++                // Low on the sea, broad and flat, and only while the sun is low: the higher ones above count on their own.
++                float lies = Ease(0.7f, 1f, climbed) * low; if (noLow || lies <= 0.02f) continue;
++                for (int i = 0; i < many * 2; i++)
++                {
++                    int id = 9500 + s; float t = Mathf.Repeat((i + 0.7f * Own(id, i, 1)) / (many * 2) + crept / (3f * longer), 1f), here = lies * Ease(0f, 0.14f, t) * Ease(1f, 0.86f, t); if (here <= 0.02f) continue;
++                    float x = (t * 2f - 1f) * 0.98f, y = (Own(id, i, 2) * 2f - 1f) * 0.9f * Mathf.Sqrt(Mathf.Max(0f, 1f - x * x)), qx = (wideX ? x : y) * b.half.x, qy = (wideX ? y : x) * b.half.y;
++                    var c = new Vector3(b.middle.x + qx * cos - qy * sin, b.level + Mathf.Lerp(3f, 26f, Own(id, i, 3)), b.middle.y + qx * sin + qy * cos); float gap = new Vector2(c.x - eye.x, c.z - eye.z).magnitude; if (gap > reach) continue;
++                    float big = Mathf.Lerp(0.85f, 1.25f, Own(id, i, 4)); LowBanks++;
++                    Heap(c, eye, gap, id, i, here, big, 210f * big, 20f * big, a + (wideX ? 0f : Mathf.PI * 0.5f) + (Own(id, i, 6) - 0.5f) * 0.9f, 0.6f, 0.62f, reach, 7, ref most);
++                }
++            }
++        }
++
++        /// <summary>
++        /// Snow or sand blown off crests a good way off. The crests are looked for a row of the land's coarse heights a frame, some four times a minute at the
++        /// least; which place is one depends on the land alone, so none comes or goes but by how far off it is.
++        /// </summary>
++        void Stream(TileStreamer world, Vector3 eye, Vector2 along, float strong)
++        {
++            Plumes = 0; float blows = Ease(0.2f, 0.5f, strong); if (noPlumes || blows <= 0f) { row = int.MaxValue; seenCrests = 0; return; }
++            int a0 = Mathf.FloorToInt((eye.x - FarCrest) / Between), a1 = Mathf.CeilToInt((eye.x + FarCrest) / Between), b0 = Mathf.FloorToInt((eye.z - FarCrest) / Between), b1 = Mathf.CeilToInt((eye.z + FarCrest) / Between);
++            if (row > b1) { var t = crests; crests = finding; finding = t; seenCrests = row == int.MaxValue ? 0 : found; found = 0; row = b0; }
++            bool sands = TileStreamer.HereId == "mirageSands";
++            for (int a = a0; a <= a1; a++)
++            {
++                float x = a * Between, z = row * Between, gap = new Vector2(x - eye.x, z - eye.z).magnitude; if (gap < 320f || gap > FarCrest) continue;
++                float h = world.CoarseHeight(x, z), n = world.CoarseHeight(x, z + Between), e = world.CoarseHeight(x + Between, z), so = world.CoarseHeight(x, z - Between), w = world.CoarseHeight(x - Between, z);
++                if (h < 4f || h <= n || h <= e || h < so || h < w) continue; float drop = h - Mathf.Min(Mathf.Min(n, so), Mathf.Min(e, w)); if (drop < (sands ? 8f : 40f)) continue;
++                var at = new Vector3(x, h, z); if (!sands && !LandColours.Snowy(at)) continue;
++                int into = found; if (found < MostCrests) found++; else { into = -1; float most = gap; for (int i = 0; i < MostCrests; i++) if (finding[i].gap > most) { most = finding[i].gap; into = i; } if (into < 0) continue; }
++                finding[into] = new Crested { at = at, sand = sands, gap = gap };
++            }
++            row++;
++            for (int k = 0; k < seenCrests; k++)
++            {
++                var c = crests[k]; float gap = new Vector2(c.at.x - eye.x, c.at.z - eye.z).magnitude, much = blows * Ease(320f, 520f, gap) * Ease(FarCrest, 1350f, gap); if (much <= 0.01f) continue; Plumes++;
++                float size = c.sand ? 0.55f : 1f, longs = (90f + 80f * strong) * size; bool away = false; foreach (var pl in planes) if (pl.GetDistanceToPoint(c.at) < -longs - 40f) { away = true; break; } if (away) continue;
++                int one = Mathf.RoundToInt(c.at.x / Between), two = Mathf.RoundToInt(c.at.z / Between);
++                for (int i = 0; i < Streamed && seen < Room - Wisps; i++)
++                {
++                    float t = Mathf.Repeat(i / (float)Streamed + Time.time * (0.05f + 0.07f * strong) + Own(one, two, 31), 1f); // each goes the length of the flag and thins as it goes
++                    var p = c.at + new Vector3(along.x, 0f, along.y) * (longs * t) + Vector3.up * ((c.sand ? 2f : 5f) + (9f * t + 5f * Mathf.Sin(t * 5f + Own(one, two, 32) * 6f)) * size);
++                    Add(p, Mathf.Lerp(12f, 36f, t) * size, 0.42f * much * Ease(0f, 0.12f, t) * (1f - t), c.sand ? 2f : 0.95f, Own(one, two, 33 + i), 0.5f, eye);
++                }
+             }
+         }
++        int seenCrests;
+ 
+         /// <summary>One cloud: how deep in it the eye is, and its puffs, if any of it can be in the picture. `a` and `b` are the number it is made from.</summary>
+         void Heap(Vector3 c, Vector3 eye, float gap, int a, int b, float here, float big, float wide, float tall, float turn, float flat, float body, float reach, int each, ref float most)
+@@ -198,6 +256,6 @@ namespace AscendantDao.Game
+             dull.enabled = true; dull.cutoffFrequency = 22000f * Mathf.Pow(0.13f, by); // to about 2,900
+         }
+ 
+-        void Rest(float dt) { deep = 0f; Inside = 0f; seen = Puffs = Clouds = Banks = 0; if (dull != null) dull.enabled = false; }
++        void Rest(float dt) { deep = 0f; Inside = 0f; seen = Puffs = Clouds = Banks = LowBanks = Plumes = 0; if (dull != null) dull.enabled = false; }
+     }
+ }
