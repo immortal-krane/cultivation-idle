@@ -5326,8 +5326,10 @@
       "name": "the lane to Twin Basin Baths",
       "kind": "lane",
       "points": [
-       [5609.0, 262.0],
-       [5602.0, 262.0]
+       [5611.9, 259.1],
+       [5609, 260.6],
+       [5605.5, 261.5],
+       [5602, 262]
       ],
       "why": "on foot, by the ground as it lies"
      },
@@ -5384,8 +5386,9 @@
       "name": "the lane to Twin Basin Baths",
       "kind": "lane",
       "points": [
-       [5686.0, 239.0],
-       [5677.7, 239.3]
+       [5686, 239],
+       [5681, 240.2],
+       [5676, 241]
       ],
       "why": "on foot, by the ground as it lies"
      },
@@ -5472,8 +5475,13 @@
       "name": "the lane to Twin Basin Baths",
       "kind": "lane",
       "points": [
-       [5904.0, 247.0],
-       [5899.0, 239.0],
+       [5908.8, 259.8],
+       [5907, 257.5],
+       [5905, 254],
+       [5903.7, 250.5],
+       [5902, 246.5],
+       [5900.5, 242.5],
+       [5899, 239],
        [5897.9, 224.9]
       ],
       "why": "on foot, by the ground as it lies"
@@ -5702,98 +5710,6 @@
       ]
      },
      {
-      "id": "twinBasinBathsSteps3",
-      "name": "the steps to Twin Basin Baths",
-      "of": "twinBasinBaths",
-      "wide": 1.8,
-      "steps": [
-       {
-        "model": "stepsStonePad",
-        "at": [5609.0, 262.0],
-        "y": 162.0,
-        "facing": 315.0
-       },
-       {
-        "model": "stepsStone10",
-        "at": [5610.17, 260.83],
-        "y": 162.0,
-        "facing": 315.0
-       },
-       {
-        "model": "stepsStone05",
-        "at": [5610.96, 260.04],
-        "y": 163.0,
-        "facing": 315.0
-       },
-       {
-        "model": "stepsStonePad",
-        "at": [5611.86, 259.14],
-        "y": 163.5,
-        "facing": 315.0
-       }
-      ],
-      "bed": [
-       {
-        "from": [5608.36, 262.64, 162.0],
-        "to": [5609.64, 261.36, 162.0],
-        "half": 1.0,
-        "bank": 3.0
-       },
-       {
-        "from": [5609.64, 261.36, 162.0],
-        "to": [5610.7, 260.3, 163.0],
-        "half": 1.0,
-        "bank": 3.0
-       },
-       {
-        "from": [5610.7, 260.3, 163.0],
-        "to": [5611.23, 259.77, 163.5],
-        "half": 1.0,
-        "bank": 3.0
-       },
-       {
-        "from": [5611.23, 259.77, 163.5],
-        "to": [5612.5, 258.5, 163.5],
-        "half": 1.0,
-        "bank": 3.0
-       }
-      ]
-     },
-     {
-      "id": "twinBasinBathsSteps5",
-      "name": "the steps to Twin Basin Baths",
-      "of": "twinBasinBaths",
-      "wide": 1.8,
-      "steps": [
-       {
-        "model": "stepsStonePad",
-        "at": [5676.0, 240.0],
-        "y": 176.5,
-        "facing": 292.5
-       },
-       {
-        "model": "stepsStonePad",
-        "at": [5677.66, 239.31],
-        "y": 176.5,
-        "facing": 292.5
-       }
-      ],
-      "bed": [
-       {
-        "from": [5675.17, 240.34, 176.5],
-        "to": [5676.83, 239.66, 176.5],
-        "half": 1.0,
-        "bank": 3.0
-       },
-       {
-        "from": [5676.83, 239.66, 176.5],
-        "to": [5678.49, 238.97, 176.5],
-        "half": 1.0,
-        "bank": 3.0
-       }
-      ]
-     },
-     {
       "id": "twinBasinBathsSteps6",
       "name": "the steps to Twin Basin Baths",
       "of": "twinBasinBaths",
@@ -5938,98 +5854,6 @@
        {
         "from": [5897.23, 224.23, 182.0],
         "to": [5898.5, 225.5, 182.0],
-        "half": 1.0,
-        "bank": 3.0
-       }
-      ]
-     },
-     {
-      "id": "twinBasinBathsSteps9",
-      "name": "the steps to Twin Basin Baths",
-      "of": "twinBasinBaths",
-      "wide": 1.8,
-      "steps": [
-       {
-        "model": "stepsStonePad",
-        "at": [5905.0, 249.0],
-        "y": 184.5,
-        "facing": 180.0
-       },
-       {
-        "model": "stepsStone20",
-        "at": [5905.0, 251.4],
-        "y": 182.5,
-        "facing": 0.0
-       },
-       {
-        "model": "stepsStonePad",
-        "at": [5905.0, 253.8],
-        "y": 182.5,
-        "facing": 180.0
-       }
-      ],
-      "bed": [
-       {
-        "from": [5905.0, 248.1, 184.5],
-        "to": [5905.0, 249.9, 184.5],
-        "half": 1.0,
-        "bank": 3.0
-       },
-       {
-        "from": [5905.0, 252.9, 182.5],
-        "to": [5905.0, 249.9, 184.5],
-        "half": 1.0,
-        "bank": 3.0
-       },
-       {
-        "from": [5905.0, 252.9, 182.5],
-        "to": [5905.0, 254.7, 182.5],
-        "half": 1.0,
-        "bank": 3.0
-       }
-      ]
-     },
-     {
-      "id": "twinBasinBathsSteps10",
-      "name": "the steps to Twin Basin Baths",
-      "of": "twinBasinBaths",
-      "wide": 1.8,
-      "steps": [
-       {
-        "model": "stepsStonePad",
-        "at": [5907.0, 258.0],
-        "y": 182.5,
-        "facing": 225.0
-       },
-       {
-        "model": "stepsStone05",
-        "at": [5907.9, 258.9],
-        "y": 182.5,
-        "facing": 225.0
-       },
-       {
-        "model": "stepsStonePad",
-        "at": [5908.8, 259.8],
-        "y": 183.0,
-        "facing": 225.0
-       }
-      ],
-      "bed": [
-       {
-        "from": [5906.36, 257.36, 182.5],
-        "to": [5907.64, 258.64, 182.5],
-        "half": 1.0,
-        "bank": 3.0
-       },
-       {
-        "from": [5907.64, 258.64, 182.5],
-        "to": [5908.17, 259.17, 183.0],
-        "half": 1.0,
-        "bank": 3.0
-       },
-       {
-        "from": [5908.17, 259.17, 183.0],
-        "to": [5909.44, 260.44, 183.0],
         "half": 1.0,
         "bank": 3.0
        }
