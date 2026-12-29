@@ -20,7 +20,7 @@ put() { for f in "$@"; do mkdir -p "$F/$(dirname "$f")"; if git cat-file -e "$C:
 H=unity/out/handover
 put shared/fixtures/late-game-two-lives.json $H/doors/{doors-check.py,newborn.cjs} $H/extras/terror-save.cjs $H/folk/{folk-check.py,newborn.cjs} $H/hunts/{faults-check.py,hunts-check.py,lairs-check.py,stir-check.py,newborn.cjs} \
   $H/journey/long-check.py $H/keep/{keep-check.py,lair-save.cjs} $H/map/map-check.py $H/stories/{slay.cjs,story-check.py} $H/acts/acts-check.py unity/out/overhaul/c1/quiet.py unity/out/overhaul/c2/idle.ps1 unity/out/overhaul/f3/each-groups.txt
-for f in $H/world-overhaul/prep/views/{g-look,e4-again,e3-one-picture-second}.txt $H/world-overhaul/prep/routes/routes.txt; do mkdir -p "$F/$(dirname $f)"; cp $f "$F/$f"; done # these are main's own
+for f in $H/world-overhaul/prep/views/{g-look,e4-again,e3-one-picture-second}.txt $H/world-overhaul/prep/views/e4-stops-*.txt $H/world-overhaul/prep/routes/{routes,stops-*}.txt $H/world-overhaul/ledger/STOPS-*.md; do mkdir -p "$F/$(dirname $f)"; cp $f "$F/$f"; done # these are main's own
 mkdir -p "$F/unity/AscendantDaoSteam/Assets/StreamingAssets/engine" "$F/unity/out/second-pc-e4" "$F/unity/out/second-pc/e4-notes"
 cp "$A/$E" "$F/unity/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js"; cp $N/tasks.py $N/one.py "$F/unity/out/second-pc-e4/"; accounts "$F/unity/out/second-pc/e4/accounts"
 git show "$C:src/steam/spots/shipped.ts" > "$F/shipped.ts"; node $N/tasklist.mjs "$F/shipped.ts" "$F/unity/out/second-pc-e4/tasks.json"; rm "$F/shipped.ts"

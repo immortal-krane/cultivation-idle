@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Checks of the pack World-e4 (steam-lore) on the second PC. Usage: bash play.sh [patches|tasks|checks|more|lands|houses|walks|uses|spare|mouse|long|list]
+# Checks of the pack World-e4 (steam-lore) on the second PC. Usage: bash play.sh [stops|patches|tasks|checks|more|lands|houses|walks|uses|spare|mouse|long|list]
 # Finished runs are skipped when it is started again; a run that was cut off is played again whole.
 # To stop: make a file STOP beside this script (it ends after the run), or end python and AscendantDao.exe that this script started.
 HERE=$(cd "$(dirname "$0")" && pwd); export PACK=$(cygpath -m "$HERE/World-e4") FRONT=0
 cd /c/Users/keife/Project/cultivation-idle/unity || exit 1
 PY=; for p in python "py -3" py; do [ "$($p -c 'print(42)' 2>/dev/null | tr -d '\r')" = 42 ] && { PY=$p; break; }; done # on some PCs "python" only opens the Store
 [ -n "$PY" ] || { echo "MISSING: a working Python"; exit 1; }
-N=second-pc/e4; X=out/$N; H=out/handover; Q="$PY out/overhaul/c1/quiet.py"; V="$(cygpath -m "$PWD")/$H/world-overhaul/prep/views"; PART=${1:-patches}
+N=second-pc/e4; X=out/$N; H=out/handover; Q="$PY out/overhaul/c1/quiet.py"; V="$(cygpath -m "$PWD")/$H/world-overhaul/prep/views"; PART=${1:-stops}
 [ "$PART" = list ] || mkdir -p $X
 run() { local n=$1; shift
   [ "$PART" = list ] && { echo "$n: $*"; return; }
@@ -31,6 +31,11 @@ one() { local n=$1 a=$2; shift 2; run $n $Q run out/second-pc-e4/one.py $N/$n $a
 made() { [ "$PART" = list ] || [ -e $X/made/$1/slot0.json ] || { mkdir -p $X/made; local d=$1; shift; echo "== makes the account $d"; rm -rf "$X/made/$d"; node "$@" || echo "MISSING: the account $d was not made"; }; }
 have() { [ "$PART" != list ] || return 1; local k; for k in 2 3 4; do [ $k -ge $2 ] && [ -e $X/accounts/$1-$k/slot0.json ] && return; done; return 1; } # that sitting or a later one is there
 LANDS="mirageSands ghostlightFens blackwindMarsh southernWilds thousandIsles cloudpiercer frostpeak willowmere" # agreed with the expansion; the main PC plays the other eight
+if is stops; then # the owner's walk with their points, ledger/STOPS-9-16.md: lands-13-16 judges the pictures
+  for f in $H/world-overhaul/prep/views/e4-stops-*.txt; do [ -e "$f" ] && tour stops-$(basename $f .txt) views -views "$(cygpath -m "$PWD")/$f"; done
+  for f in $H/world-overhaul/prep/routes/stops-*.txt; do [ -e "$f" ] && for r in $(grep -o '^stop-[a-zA-Z0-9]*' $f); do tour road-$r road -route "$(cygpath -m "$PWD")/$f" -only $r -every 25; done; done
+  last isle
+fi
 if is patches; then # the overhaul's patches and the people's, never run before: out/second-pc/e4-notes/over-README.md and people-and-beasts.md
   for n in settings foeplate bow wood clouds plumes air skywell answer stormshape trailtint footing brush underroof glassmark waters elderroom wetrock fenflies; do last $n; done
   for n in bytheway strange grazing leadbird wolfprints idoleyes pondlife; do last $n; done

@@ -93,6 +93,7 @@ World-e4 comes about 20:00. All first sittings were played in World-e3 on the ma
 
 | Second PC, in this order | What | Steps below |
 | --- | --- | --- |
+| `stops` | the owner's walk, stop by stop: `STOPS-9-16.md` | |
 | `patches` | the overhaul's and the people's patches, never run | 1, 1b, 1c, 1d |
 | `tasks` | sittings 2 and 3 of its eight lands | |
 | `checks` | bouts (and once without `bout-farther`), e3's six new checks, the pages and ways of `e4-checks`, the second PC's one-picture views; last the long ones | 1h, 1i |
