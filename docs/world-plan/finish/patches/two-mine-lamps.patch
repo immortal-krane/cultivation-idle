@@ -1,0 +1,24 @@
+diff --git a/art/blender/steamkit/cave_fallenBattlefield.py b/art/blender/steamkit/cave_fallenBattlefield.py
+--- a/art/blender/steamkit/cave_fallenBattlefield.py
++++ b/art/blender/steamkit/cave_fallenBattlefield.py
+@@ -134,7 +134,7 @@
+ 
+     # .. the fork: what the diggers have set by the way
+     c.cart(1.9, 21.6, -1.0, 35)
+-    c.hang(-0.6, 21.2, -1.0, 9, low=2.5)
++    c.hang(0.3, 22.7, -1.0, 9, low=2.5)  # not between the digger at the fork and whoever comes to talk
+     c.rubble([(-1.7, 23.6, -1.0)], 0.4)
+ 
+     # .. the seams, and the basket of what comes out with the iron
+diff --git a/art/blender/steamkit/cave_kunlun.py b/art/blender/steamkit/cave_kunlun.py
+--- a/art/blender/steamkit/cave_kunlun.py
++++ b/art/blender/steamkit/cave_kunlun.py
+@@ -146,7 +146,7 @@
+     stacked(c, -5.6, 37.0, LOW, (3, 3, 1), 0)
+     c.cart(9.6, 42.4, LOW, 95)
+     c.rubble([(-6.2, 47.2, LOW), (14.6, 49.8, LOW + 1.2)], 0.5)
+-    for x, y, z, r, low in ((9.4, 45.4, LOW, 11, 3.0), (-2.4, 39.4, LOW, 11, 3.0), (-4.6, 49.0, LOW, 9, 2.8), (13.9, 40.6, LOW + 1.2, 9, 2.8)):
++    for x, y, z, r, low in ((9.4, 45.4, LOW, 11, 3.0), (-2.4, 39.4, LOW, 11, 3.0), (-5.0, 46.4, LOW, 9, 3.6), (13.9, 40.6, LOW + 1.2, 9, 2.8)):
+         c.hang(x, y, z, r, low=low)
+ 
+     # .. the long stair, the gallery and the masons' room
