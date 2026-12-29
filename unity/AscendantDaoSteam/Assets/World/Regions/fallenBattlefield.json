@@ -96,21 +96,21 @@
       {"what":"treeSnapped","at":[1923.5,-3678],"face":145}
     ] },
     { "set": "where nothing was trodden", "why": "a hollow no road goes to: flowers in a ring, green grass, a seat", "things": [
-      {"what":"nature/flowers","at":[1976,-4487.9],"face":0,"size":0.9},
-      {"what":"nature/flowers","at":[1978.3,-4487.1],"face":50,"size":0.9},
-      {"what":"nature/flowersTall","at":[1979.2,-4489.4],"face":100,"size":1.1},
-      {"what":"nature/flowers","at":[1981.3,-4490.8],"face":150,"size":0.9},
-      {"what":"nature/flowers","at":[1980,-4492.9],"face":200,"size":0.9},
-      {"what":"nature/flowersTall","at":[1980.2,-4495.4],"face":250,"size":1.1},
-      {"what":"nature/flowers","at":[1977.8,-4495.7],"face":300,"size":0.9},
-      {"what":"nature/flowers","at":[1976,-4497.4],"face":350,"size":0.9},
-      {"what":"nature/flowersTall","at":[1974.2,-4495.7],"face":40,"size":1.1},
-      {"what":"nature/flowers","at":[1971.8,-4495.4],"face":90,"size":0.9},
-      {"what":"nature/flowers","at":[1972,-4492.9],"face":140,"size":0.9},
-      {"what":"nature/flowersTall","at":[1970.7,-4490.8],"face":190,"size":1.1},
-      {"what":"nature/flowers","at":[1972.8,-4489.4],"face":240,"size":0.9},
-      {"what":"nature/flowers","at":[1973.7,-4487.1],"face":290,"size":0.9},
-      {"what":"stoneBench","at":[1976,-4490.5],"face":180}
+      {"what":"nature/flowers","at":[2460,-4185.9],"face":0,"size":0.9},
+      {"what":"nature/flowers","at":[2462.3,-4185.1],"face":50,"size":0.9},
+      {"what":"nature/flowersTall","at":[2463.2,-4187.4],"face":100,"size":1.1},
+      {"what":"nature/flowers","at":[2465.3,-4188.8],"face":150,"size":0.9},
+      {"what":"nature/flowers","at":[2464,-4190.9],"face":200,"size":0.9},
+      {"what":"nature/flowersTall","at":[2464.2,-4193.4],"face":250,"size":1.1},
+      {"what":"nature/flowers","at":[2461.8,-4193.7],"face":300,"size":0.9},
+      {"what":"nature/flowers","at":[2460,-4195.4],"face":350,"size":0.9},
+      {"what":"nature/flowersTall","at":[2458.2,-4193.7],"face":40,"size":1.1},
+      {"what":"nature/flowers","at":[2455.8,-4193.4],"face":90,"size":0.9},
+      {"what":"nature/flowers","at":[2456,-4190.9],"face":140,"size":0.9},
+      {"what":"nature/flowersTall","at":[2454.7,-4188.8],"face":190,"size":1.1},
+      {"what":"nature/flowers","at":[2456.8,-4187.4],"face":240,"size":0.9},
+      {"what":"nature/flowers","at":[2457.7,-4185.1],"face":290,"size":0.9},
+      {"what":"stoneBench","at":[2460,-4188.5],"face":180}
     ] },
     { "set": "old wood and a cart", "why": "for whoever walks the south road", "things": [
       {"what":"trunkShort","at":[912.7,-5165.7],"face":296},
@@ -171,7 +171,7 @@
       {"at":[2260,-3180],"half":[45,95],"grass":"5f4d42","earth":"4f423a","blades":0.25,"thin":0.5,"why":"trodden clay by the trench"},
       {"at":[2660,-3300],"half":[34,34],"grass":"57443a","earth":"463a33","blades":0.25,"thin":0.6,"why":"a wood that burnt"},
       {"at":[1640,-4500],"half":[32,32],"grass":"57443a","earth":"463a33","blades":0.25,"thin":0.6,"why":"a wood that burnt"},
-      {"at":[1976,-4492],"half":[13,13],"grass":"6f9050","earth":"5d5038","blades":1,"thin":1,"why":"where nothing was trodden: green"}
+      {"at":[2460,-4190],"half":[13,13],"grass":"6f9050","earth":"5d5038","blades":1,"thin":1,"why":"where nothing was trodden: green"}
     ]
   },
   "hills": {"jag": 4, "ridge": 6, "from": 50, "full": 130, "scale": 150},
