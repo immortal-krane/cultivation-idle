@@ -1,0 +1,10 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
+index 7031cea..d037ef7 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
+@@ -1,4 +1,5 @@
+ {
++  "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.5, "floor": 0.5, "stand": [{"what": "waysideShrine", "at": [6690, 2640], "face": 351}, {"what": "goodsPylon", "at": [8520, 2640], "face": 119}, {"what": "kilnChimney", "at": [7749, 2796], "face": 226}, {"what": "signalMastFlags", "at": [9470, 2130], "face": 238}, {"what": "summitPavilion", "at": [8544, 2930], "face": 187}]},
+   "newFloors": "after", "newSites": "after",
+   "land": "cloudpiercer",
+   "spots": ["all"],

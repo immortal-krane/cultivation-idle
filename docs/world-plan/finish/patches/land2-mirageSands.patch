@@ -1,0 +1,10 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
+index b14838c..b0b7ecb 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
+@@ -1,4 +1,5 @@
+ {
++  "loose": {"bushes": 0.9, "stone": "b98f5a", "alone": 0.5},
+   "land": "mirageSands",
+   "spots": ["all"], "newFloors": "after",
+   "stands": [

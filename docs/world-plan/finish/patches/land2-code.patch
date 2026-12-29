@@ -1,0 +1,317 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsBuilder.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsBuilder.cs
+index 2aaf151..b70ff37 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsBuilder.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsBuilder.cs
+@@ -197,6 +197,7 @@ namespace AscendantDao.EditorTools
+             float meadow = Mathf.Clamp01(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.4f, 0.8f, patch)) * 0.45f + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(60f, 140f, y)) * 0.6f) * Mathf.Max(0, 1 - rock - snow - earth);
+             // Under the trees the grass is thin: needles, leaves and bare soil.
+             if (woodAt != null && !green) { float shade = 0.34f * woodAt[gz * FW + gx] * Mathf.Max(0, 1 - rock - earth); earth += shade; meadow = Mathf.Max(0, meadow - shade); }
++            LooseOver(gz * FW + gx, ref meadow, ref rock, ref earth); // LandLoose.cs
+             float grass = Mathf.Max(0, 1 - rock - snow - earth - meadow);
+             return new[] { grass, meadow, rock, earth };
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsLandmarks.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsLandmarks.cs
+index 5a7d8e2..c54bb73 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsLandmarks.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsLandmarks.cs
+@@ -22,7 +22,7 @@ namespace AscendantDao.EditorTools
+         static KitPick NamedPick(Foot f, KitStreet.Variant v)
+         {
+             bool fit = f.face != 0 && !f.round;
+-            return new KitPick { f = f, v = v, at = new Vector3(f.c.x, f.y + f.lift, f.c.y), yaw = f.yaw + 90f * f.face, sx = fit ? f.w / v.w : 1f, sz = fit ? f.d / v.d : 1f };
++            return new KitPick { f = f, v = v, at = new Vector3(f.c.x, f.y + f.lift, f.c.y) + DrawnFrom(f), yaw = f.yaw + 90f * f.face, sx = fit ? f.w / v.w : 1f, sz = fit ? f.d / v.d : 1f };
+         }
+ 
+         /// <summary>The city wall's own pieces and towers (Walls, Bastions), drawn from the kit.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+index f33f6d2..0dc5aaf 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+@@ -35,6 +35,7 @@ namespace AscendantDao.EditorTools
+                 m.meshes.Add(mf.sharedMesh); m.places.Add(mf.transform);
+                 var own = r.sharedMaterials; var mats = new Material[own.Length];
+                 for (int i = 0; i < own.Length; i++) mats[i] = ofKit ? (own[i] != null ? KitMaterial(own[i].name) : null) ?? kitMat : PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
++                OwnStones(name, mats, m.meshes.Count); // LandLoose.cs
+                 m.mats.Add(mats);
+             }
+             float foot; if (Buried.TryGetValue(name, out foot) && m.box.min.y < foot) m.box.min = new Vector3(m.box.min.x, foot, m.box.min.z);
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
+index e6ebfac..70afbab 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
+@@ -46,7 +46,7 @@ namespace AscendantDao.EditorTools
+ 
+         static int WK(string model) { for (int i = 0; i < wildKinds.Length; i++) if (wildKinds[i].model.EndsWith("/" + model)) return i; throw new System.Exception("no wild kind " + model); }
+ 
+-        static void ForgetWilds() { Mixes(); wilds.Clear(); spires.Clear(); wildViews.Clear(); wildBy = null; woodAt = null; }
++        static void ForgetWilds() { Mixes(); wilds.Clear(); spires.Clear(); wildViews.Clear(); wildBy = null; woodAt = null; ForgetLoose(); }
+ 
+         /// <summary>A trunk, a stone or a needle of the wild land within `r` of here (up to about a metre).</summary>
+         static bool ByWild(Vector2 p, float r)
+@@ -257,6 +257,7 @@ namespace AscendantDao.EditorTools
+             Trunks(rnd); // LandTrees.cs: only of the new places
+             WoodFloor(road, water, built, city); // LandStands.cs: only where the plan asks
+             ShowFaces(); OffLava(); // LandLava.cs
++            LooseGround(road, water, built, city); // LandLoose.cs: only where the plan asks
+             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
+                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
+         }
+@@ -291,9 +292,10 @@ namespace AscendantDao.EditorTools
+                 foreach (var r in roads) foreach (var p in r.pts) { float far = Vector2.Distance(p, pl.c); if (far > 12f && far < 55f) { looks.Add(new KeyValuePair<Vector2, Vector2>(p, pl.c)); wide.Add(half); } }
+             }
+             AddViews(looks, wide); // LandStands.cs
++            float low = BushFrom(); // LandLoose.cs
+             int n = wilds.RemoveAll(w =>
+             {
+-                var kind = wildKinds[w.kind]; if (kind.small || kind.stone) return false; var p = new Vector2(w.at.x, w.at.z); if (BetweenClumps(p)) return true;
++                var kind = wildKinds[w.kind]; if (kind.stone || kind.small && (w.height < low || !kind.model.StartsWith("nature/bush"))) return false; var p = new Vector2(w.at.x, w.at.z); if (!kind.small && BetweenClumps(p)) return true;
+                 for (int i = 0; i < faces.Count; i++) { var o = p - faces[i].Key; var f = faces[i].Value; float on = Vector2.Dot(o, f); if (on > 0f && on < room[i].y && Mathf.Abs(o.x * f.y - o.y * f.x) < room[i].x) return true; }
+                 for (int i = 0; i < looks.Count; i++) // as wide as the gate where it stands, narrowing to the eye
+                 { var l = looks[i]; var o = p - l.Key; var f = l.Value - l.Key; float far = f.magnitude, on = Vector2.Dot(o, f) / far; if (on > 0f && on < far && Mathf.Abs(o.x * f.y - o.y * f.x) / far < Mathf.Lerp(2f, wide[i], on / far)) return true; }
+diff --git b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs
+new file mode 100644
+index 0000000..55a31e4
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs
+@@ -0,0 +1,211 @@
++// The last touches of a land's ground, by its plan. All of it comes after everything that grows and stands, with dice of its own, so no house, road,
++// place or tree of today moves for it; a land whose plan has no "loose" is built as before.
++//
++//   "loose" { scree (0 to 1: small loose stones at the foot of steep ground),
++//             bushes (metres: bushes that high or higher come out from before landmarks and gates, as trees do),
++//             soil (0 to 1: patches of bare earth on slopes and round the edges of villages), floor (0 to 1: bare earth instead of grass under close trees),
++//             crust (0 to 1: dark patches of bare rock in open level ground),
++//             trod [{ from, to, half, much }]: a strip of bare earth from one point to another,
++//             stone (hex: the colour of the land's boulders and stones), alone (0 to 1: how many of the stones between the clumps are taken away),
++//             stand [{ what, at, face, wet (in water: metres over its face) }]: pieces of the kit set down when everything else stands and grows. "stands" sets a building down before the yards are
++//             dressed, and one watch tower moved a village's well, its notice board and half the land's trees; these move nothing: each looks up to 40 m
++//             ("within") round for free ground, and only what grows wild on that spot goes,
++//             deep { from [kinds], to [kinds], height [low, high], share }: in the deep wood that share of the first kinds of tree is one of the others }
++//   a place's "drawn": [metres to its front, metres up]: its model stands that far off its own ground, which stays where it was
++using System.Collections.Generic;
++using AscendantDao.Crossplay;
++using UnityEditor;
++using UnityEngine;
++
++namespace AscendantDao.EditorTools
++{
++    public static partial class FoothillsBuilder
++    {
++        static float[] looseAt; // 0 to 1: how much of the grass is gone here, for the paint alone
++        static float[] crustAt; // and how much of it is rock
++        static readonly Dictionary<Foot, Vector3> drawnOff = new Dictionary<Foot, Vector3>();
++
++        static JsonValue Loose() { return land == null || land.plan == null ? null : land.plan["loose"]; }
++        static void ForgetLoose() { looseAt = null; crustAt = null; plantModels.Clear(); }
++
++        /// <summary>How high a bush must be to come out from before a landmark; out of reach where the plan does not ask.</summary>
++        static float BushFrom() { var j = Loose(); return j == null || j["bushes"] == null ? float.MaxValue : Num(j, "bushes", 1f); }
++
++        static void LooseGround(float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
++        {
++            var j = Loose(); if (j == null) return;
++            LateStands(j["stand"]); DeepWood(j["deep"]); LoneStones(Num(j, "alone", 0f)); Scree(Num(j, "scree", 0f), road, water, built, city); LoosePaint(j, road, water, built, city);
++        }
++
++        static void LateStands(JsonValue j)
++        {
++            if (j == null) return; int put = 0, moved = 0, grown = 0; var none = new List<string>();
++            foreach (var t in j.Items)
++            {
++                string what = t["what"].AsString(); var v = AnyVariant(what); if (v == null) { none.Add(ToldAt("loose", t) + ": NOT IN THE KIT"); continue; }
++                var front = LooksTo(t); var side = new Vector2(front.y, -front.x); var c0 = U(EN(t["at"])); var c = c0; float best = float.MaxValue; bool stone = what.StartsWith("boulder");
++                if (t["wet"] != null)
++                {
++                    float face = waterAt[Cell(c0.x, c0.y)]; if (float.IsNaN(face) || roadAt[Cell(c0.x, c0.y)] > 0.1f || Blocked(c0, v.w * 0.5f + 0.3f)) { none.Add(ToldAt("loose", t) + ": no open water"); continue; } face += Num(t, "wet", 0f); put++;
++                    if (v.kit == "prop") { Stand(what, c0, YawOfDir(front), face); continue; }
++                    var lies = new Foot { c = c0, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 0.3f, cat = "shrine", face = 1, fixedY = true, y = face, model = Drawn + what }; feet.Add(lies); kitPicks.Add(NamedPick(lies, v)); kitted.Add(lies); continue;
++                }
++                int within = (int)Num(t, "within", 40); for (int x = -within; x <= within; x++) for (int z = -within; z <= within; z++)
++                {
++                    float m = Mathf.Sqrt(x * x + z * z); if (m > within || m >= best) continue; var q = c0 + new Vector2(x, z); if (FreeFor(q, front, side, v.w, v.d, stone ? 1.8f : 0.9f)) { best = m; c = q; }
++                }
++                if (best > within) { none.Add(ToldAt("loose", t)); continue; } if (best > 0f) moved++; put++;
++                if (v.kit == "prop") { grown += Uproot(c, front, side, v.w * 0.5f + 0.2f, v.d * 0.5f + 0.2f); Stand(what, c, YawOfDir(front)); continue; }
++                grown += Uproot(c, front, side, v.w * 0.5f + 0.7f, v.d * 0.5f + 0.7f); float sum = 0f, low = float.MaxValue; int n = 0;
++                for (float a = -0.5f; a <= 0.5f; a += 0.1f) for (float b = -0.5f; b <= 0.5f; b += 0.1f) { var q = c + side * (v.w * a) + front * (v.d * b); float h = Hat(q.x, q.y); sum += h; n++; low = Mathf.Min(low, h); }
++                var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 3f, roof = 1f, cat = "shrine", face = 1, fixedY = true, y = stone ? low : sum / n, model = Drawn + what };
++                if (!stone) LevelFor(f, front, side); feet.Add(f); newFeet.Add(f); kitPicks.Add(NamedPick(f, v)); kitted.Add(f);
++            }
++            ToldStands("set down last of all, where nothing moves for them", put, none); report.Add("    " + moved + " of them a few steps beside the planned spot; " + grown + " wild plants gone from under them");
++        }
++        /// <summary>Whether a thing this big may stand here: dry, off roads, footpaths, yards, fields and doorways, with nothing planted or put there, and fairly level.</summary>
++        static bool FreeFor(Vector2 c, Vector2 front, Vector2 side, float w, float d, float rise)
++        {
++            if (!OwnsRound(c, 6f)) return false; float lo = float.MaxValue, hi = float.MinValue, a1 = w * 0.5f + 0.8f, b1 = d * 0.5f + 0.8f, far = Mathf.Max(a1, b1) + 1f;
++            for (float a = -a1; a < a1 + 0.5f; a += 0.6f) for (float b = -b1; b < b1 + 0.5f; b += 0.6f)
++            {
++                var q = c + side * a + front * b; if (!Within(q)) return false; int k = Cell(q.x, q.y); if (!float.IsNaN(waterAt[k]) || roadAt[k] > 0.1f || used[k] != 0 || greenAt[k]) return false; float h = Hat(q.x, q.y); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h);
++            }
++            if (hi - lo > rise || Kept(c, far)) return false; foreach (var s in keptPlaces) if (Vector2.Distance(s.at, c) < far + 1.5f) return false;
++            foreach (var f in feet)
++            {
++                if ((f.c - c).sqrMagnitude > 1600f || f.model == Drawn) continue; float W, D; var n = Front(f, out W, out D); var o = c - f.c; float fwd = Vector2.Dot(o, n) - D * 0.5f, lat = Mathf.Abs(Vector2.Dot(o, new Vector2(-n.y, n.x)));
++                if (fwd > -0.5f && fwd < far + 4f && lat < far + 1f) return false; // the way to a door stays open
++            }
++            for (float a = -a1; a < a1 + 0.5f; a += 1f) for (float b = -b1; b < b1 + 0.5f; b += 1f) if (Blocked(c + side * a + front * b, 0.4f)) return false;
++            foreach (var p in plants) if (InBox(new Vector2(p.at.x, p.at.z) - c, front, side, a1 + 0.8f, b1 + 0.8f) && !p.model.StartsWith("nature/")) return false;
++            foreach (var p in dress) if (InBox(new Vector2(p.at.x, p.at.z) - c, front, side, a1 + 0.8f, b1 + 0.8f)) return false;
++            foreach (var y in walkedWays) if (OnLine(y.Value, c, far)) return false; foreach (var s in keptPlaces) if (s.way != null && s.way.Count > 1 && OnLine(s.way.ToArray(), c, far)) return false;
++            return true;
++        }
++        static bool InBox(Vector2 o, Vector2 front, Vector2 side, float a, float b) { return Mathf.Abs(Vector2.Dot(o, side)) < a && Mathf.Abs(Vector2.Dot(o, front)) < b; }
++        static int Uproot(Vector2 c, Vector2 front, Vector2 side, float a, float b)
++        {
++            plants.RemoveAll(p => p.model.StartsWith("nature/") && InBox(new Vector2(p.at.x, p.at.z) - c, front, side, a, b));
++            return wilds.RemoveAll(w => InBox(new Vector2(w.at.x, w.at.z) - c, front, side, a + wildKinds[w.kind].trunk * w.height, b + wildKinds[w.kind].trunk * w.height));
++        }
++        /// <summary>The ground made level under it, with 2.5 m of slope round it; what grows on that slope goes up or down with it.</summary>
++        static void LevelFor(Foot f, Vector2 front, Vector2 side)
++        {
++            const float Ease = 2.5f; float reach = (f.w + f.d) * 0.5f + Ease + 2f; var near = new List<int>(); for (int i = 0; i < wilds.Count; i++) if ((new Vector2(wilds[i].at.x, wilds[i].at.z) - f.c).sqrMagnitude < reach * reach) near.Add(i); var was = near.ConvertAll(i => Hat(wilds[i].at.x, wilds[i].at.z)); var by = feet.FindAll(o => (o.c - f.c).magnitude < reach + (o.w + o.d) * 0.5f);
++            for (float x = Mathf.Floor(f.c.x - reach); x <= f.c.x + reach; x++) for (float z = Mathf.Floor(f.c.y - reach); z <= f.c.y + reach; z++)
++            {
++                var p = new Vector2(x, z); int k = Cell(x, z); var o = p - f.c; float away = Mathf.Max(Mathf.Abs(Vector2.Dot(o, side)) - f.w * 0.5f, Mathf.Abs(Vector2.Dot(o, front)) - f.d * 0.5f) - 0.7f;
++                if (away > Ease || !float.IsNaN(waterAt[k]) || roadAt[k] > 0.1f || used[k] != 0 || by.Exists(q => InFoot(q, p, 1f))) continue; field[k] = away <= 0f ? f.y : Mathf.Lerp(f.y, field[k], Mathf.SmoothStep(0, 1, away / Ease));
++            }
++            for (int n = 0; n < near.Count; n++) { var w = wilds[near[n]]; w.at.y += Hat(w.at.x, w.at.z) - was[n]; wilds[near[n]] = w; }
++        }
++
++        static void DeepWood(JsonValue j)
++        {
++            if (j == null) return; var from = new HashSet<int>(); var to = new List<int>(); int n = 0; float share = Num(j, "share", 0.5f), low = (float)j["height"].Items[0].Number, high = (float)j["height"].Items[1].Number;
++            foreach (var k in j["from"].Items) from.Add(WK(k.AsString())); foreach (var k in j["to"].Items) to.Add(WK(k.AsString()));
++            for (int i = 0; i < wilds.Count; i++)
++            {
++                var w = wilds[i]; if (!from.Contains(w.kind)) continue; var p = new Vector2(w.at.x, w.at.z); if (!Within(p) || woodAt[Cell(p.x, p.y)] < 0.5f || Hash01(p, 5) > share) continue;
++                w.kind = to[Mathf.Min(to.Count - 1, (int)(Hash01(p, 6) * to.Count))]; w.height = Mathf.Lerp(low, high, Hash01(p, 7)); wilds[i] = w; n++;
++                wildBy.Add(new Vector3(p.x, p.y, wildKinds[w.kind].trunk * w.height), p, 2.2f);
++            }
++            report.Add("    trees of the deep wood that are another kind: " + n);
++        }
++        static bool Within(Vector2 p) { return p.x > X0 && p.y > Z0 && p.x < X0 + FW - 1 && p.y < Z0 + FH - 1; }
++
++        static void LoneStones(float much)
++        {
++            if (much <= 0f) return;
++            int n = wilds.RemoveAll(w => { if (!wildKinds[w.kind].stone) return false; var p = new Vector2(w.at.x, w.at.z); return Perlin(p, 38f, 619f) < 0.6f && Hash01(p, 8) < much; });
++            report.Add("    lone stones taken from between the clumps: " + n);
++        }
++
++        static void Scree(float much, float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
++        {
++            if (much <= 0f) return; const float G = 2.2f; const int Most = 14000; var rnd = new System.Random(4519); var found = new List<Vector2>(); int r1 = WK("rock1"), r2 = WK("rock2");
++            for (float z = Z0 + 12; z < Z0 + FH - 14; z += G) for (float x = X0 + 12; x < X0 + FW - 14; x += G)
++            {
++                var p = new Vector2(x + Rand(rnd, 0, G), z + Rand(rnd, 0, G)); double r = rnd.NextDouble(); int k = Cell(p.x, p.y);
++                if (road[k] < 1.4f || built[k] < 2.5f || water[k] < 0.8f) continue;
++                var up = new Vector2(Hat(p.x + 2, p.y) - Hat(p.x - 2, p.y), Hat(p.x, p.y + 2) - Hat(p.x, p.y - 2)); float s = up.magnitude / 4f; if (s < 0.05f || s > 0.6f) continue;
++                up.Normalize(); var over = p + up * 5f; if (SlopeAt(over) < 0.8f || Hat(over.x, over.y) - Hat(p.x, p.y) < 2.2f) continue; // steep ground stands over it
++                if (r > much * (Perlin(p, 13f, 271f) > 0.5f ? 0.9f : 0.3f) || city(p) || Kept(p)) continue; found.Add(p);
++            }
++            float keep = Mathf.Min(1f, Most / (float)Mathf.Max(1, found.Count)); int n = 0;
++            foreach (var p in found) { double a = rnd.NextDouble(), b = rnd.NextDouble(), c = rnd.NextDouble(); if (a > keep) continue; AddWild(b < 0.55 ? r1 : r2, p, Hat(p.x, p.y) - 0.05f, Mathf.Lerp(0.14f, 0.5f, (float)(c * c)), rnd); n++; }
++            report.Add("    loose stones at the foot of steep ground: " + n + (keep < 1f ? " of " + found.Count + " spots" : ""));
++        }
++
++        /// <summary>Worked out once, when the woods stand: what Paint lays over its own. Gone 40 m before a border, where the neighbour paints on without it.</summary>
++        static void LoosePaint(JsonValue j, float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
++        {
++            float soil = Num(j, "soil", 0f), floor = Num(j, "floor", 0f), crust = Num(j, "crust", 0f); var trod = j["trod"]; if (soil <= 0f && floor <= 0f && crust <= 0f && trod == null) return;
++            looseAt = new float[FW * FH]; if (crust > 0f) crustAt = new float[FW * FH]; int me = Lands.World.Index(land.id), bare = 0, dark = 0; const int B = 16; var wood = floor > 0f ? Spread(woodAt, 22) : woodAt; // the woods' own edge can be a straight line, where two patches of the plan meet
++            for (int bz = 0; bz < FH; bz += B) for (int bx = 0; bx < FW; bx += B)
++            {
++                int who; float edge = ToBorder(new Vector2(X0 + bx + B / 2, Z0 + bz + B / 2), 90f, me, out who); if (who >= 0 && edge < 24f) continue; bool near = who >= 0;
++                for (int z = bz; z < bz + B && z < FH; z++) for (int x = bx; x < bx + B && x < FW; x++)
++                {
++                    int k = z * FW + x; if (road[k] < 0.5f || water[k] < 1f || greenAt[k]) continue; var p = new Vector2(X0 + x, Z0 + z); if (city(p)) continue;
++                    float fade = near ? Step01(40f, 80f, ToBorder(p, 90f, me, out who)) : 1f; if (fade <= 0f) continue;
++                    float w = wood[k], v = 0f;
++                    if (soil > 0f)
++                    {
++                        float n = Perlin(p, 21f, 811f) * 0.62f + Perlin(p, 6f, 823f) * 0.38f; float here = Step01(0.54f, 0.64f, n);
++                        if (here > 0f) v = soil * here * Mathf.Max(Step01(0.16f, 0.34f, SlopeAt(p)), 0.9f * Step01(16f, 4f, built[k]));
++                    }
++                    if (floor > 0f && w > 0.2f) v = Mathf.Max(v, floor * Step01(0.36f, 0.54f, Perlin(p, 10f, 839f) * 0.6f + Perlin(p, 3.4f, 853f) * 0.4f - 0.5f * Step01(0.8f, 0.25f, w)) * Step01(1f, 4f, road[k]) * Step01(1f, 4f, built[k]));
++                    v *= fade; looseAt[k] = v; if (v > 0.25f) bare++;
++                    if (crust > 0f && w < 0.3f && built[k] > 3f) { float c = crust * fade * Step01(0.56f, 0.63f, Perlin(p, 34f, 877f) * 0.6f + Perlin(p, 8f, 881f) * 0.4f); crustAt[k] = c; if (c > 0.5f) dark++; }
++                }
++            }
++            if (trod != null) foreach (var t in trod.Items)
++            {
++                var a = U(EN(t["from"])); var b = U(EN(t["to"])); float half = Num(t, "half", 1f), much = Num(t, "much", 0.95f), reach = half * 1.6f + 1f; var lo = Vector2.Min(a, b) - Vector2.one * reach; var hi = Vector2.Max(a, b) + Vector2.one * reach;
++                for (float z = Mathf.Floor(lo.y); z <= hi.y; z++) for (float x = Mathf.Floor(lo.x); x <= hi.x; x++)
++                {
++                    var p = new Vector2(x, z); if (!Within(p)) continue; int k = Cell(x, z); if (!float.IsNaN(waterAt[k]) || greenAt[k]) continue;
++                    float far = SegDist(p, a, b) / half + (Perlin(p, 7f, 907f) - 0.5f) * (half > 3f ? 0.9f : 0.3f); looseAt[k] = Mathf.Max(looseAt[k], much * Step01(1.15f, 0.7f, far));
++                }
++            }
++            report.Add("    bare earth painted between the grass: " + bare + " m2" + (crust > 0f ? ", dark crust " + dark + " m2" : ""));
++        }
++
++        /// <summary>The mean over a square of so many metres to each side.</summary>
++        static float[] Spread(float[] of, int r)
++        {
++            var a = new float[of.Length]; var b = new float[of.Length]; float n = 2 * r + 1;
++            for (int z = 0; z < FH; z++) { float s = 0f; for (int x = -r; x < FW; x++) { if (x + r < FW) s += of[z * FW + x + r]; if (x - r - 1 >= 0) s -= of[z * FW + x - r - 1]; if (x >= 0) a[z * FW + x] = s / n; } }
++            for (int x = 0; x < FW; x++) { float s = 0f; for (int z = -r; z < FH; z++) { if (z + r < FH) s += a[(z + r) * FW + x]; if (z - r - 1 >= 0) s -= a[(z - r - 1) * FW + x]; if (z >= 0) b[z * FW + x] = s / n; } }
++            return b;
++        }
++
++        /// <summary>Paint's last word: grass and meadow give way to earth, and to rock where the land has a crust.</summary>
++        static void LooseOver(int k, ref float meadow, ref float rock, ref float earth)
++        {
++            if (looseAt == null) return; float free = Mathf.Max(0f, 1f - rock - earth), v = looseAt[k], c = crustAt == null ? 0f : crustAt[k]; if (v <= 0f && c <= 0f) return;
++            float up = free * v, dark = (free - up) * c; earth += up; rock += dark; meadow *= (1f - v) * (1f - c);
++        }
++
++        /// <summary>The land's own colour for its stones: a material of its own for each, in the land's folder, so no other land's change.</summary>
++        static void OwnStones(string name, Material[] mats, int part)
++        {
++            var j = Loose(); if (j == null || j["stone"] == null || !(name.StartsWith("nature/rock") || name == "nature/mossyBoulder")) return; Color to = Hex(j["stone"].AsString()), usual = new Color(78 / 255f, 88 / 255f, 64 / 255f); // the mean of their picture
++            for (int i = 0; i < mats.Length; i++)
++            {
++                if (mats[i] == null) continue; string key = mats[i].HasProperty("baseColorFactor") ? "baseColorFactor" : mats[i].HasProperty("_BaseColor") ? "_BaseColor" : null; if (key == null) continue;
++                string dir = Out + "Stones"; if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Out.TrimEnd('/'), "Stones"); string path = dir + "/" + name.Substring(name.LastIndexOf('/') + 1) + " " + part + " " + i + ".mat"; var m = new Material(mats[i]) { enableInstancing = true };
++                m.SetColor(key, new Color(to.r / usual.r, to.g / usual.g, to.b / usual.b, 1f)); AssetDatabase.CreateAsset(m, path); mats[i] = m;
++            }
++        }
++
++        static void DrawnOff(JsonValue j, Foot f, Place pl)
++        {
++            if (j["drawn"] == null) return; var d = j["drawn"].Items; var on = pl.front.normalized * (float)d[0].Number; drawnOff[f] = new Vector3(on.x, (float)d[1].Number, on.y);
++            report.Add("    " + pl.name + ": its model stands " + d[0].Number.ToString("0.0") + " m to the front and " + d[1].Number.ToString("0.0") + " m up from its ground");
++        }
++        static Vector3 DrawnFrom(Foot f) { Vector3 v; return drawnOff.TryGetValue(f, out v) ? v : Vector3.zero; }
++    }
++}
+diff --git b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs.meta b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs.meta
+new file mode 100644
+index 0000000..c8621fc
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5e4d1c0b7a9f4c36b1d28e60a3f7c915
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+index 5e5f25c..863cb36 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+@@ -36,7 +36,7 @@ namespace AscendantDao.EditorTools
+ 
+         static void PlannedPlaces(System.Random rnd)
+         {
+-            foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); WalkSteps(); Waterside(rnd); var list = land.plan["places"]; if (list == null) { LanesNow(); return; } var newer = OfNew("places"); // NewLanes.cs
++            drawnOff.Clear(); foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); WalkSteps(); Waterside(rnd); var list = land.plan["places"]; if (list == null) { LanesNow(); return; } var newer = OfNew("places"); // NewLanes.cs
+             foreach (var j in list.Items)
+             {
+                 if (j["id"] != null && newer.Contains(j["id"].AsString())) LanesNow();
+@@ -53,7 +53,7 @@ namespace AscendantDao.EditorTools
+                 System.Func<Vector2, Vector2> faces = null; if (on == "hill") faces = Down; else if (on == "shore") faces = p => ToWater(p, big);
+                 if (j["facing"] != null) { float to = Num(j, "facing", 180) * Mathf.Deg2Rad; var look = (U(new Vector2(Mathf.Sin(to), Mathf.Cos(to))) - U(Vector2.zero)).normalized; faces = p => look; }
+                 var f = Raise(j["model"] != null ? j["model"].AsString() : "pineSeat", "shrine", w, d, h, U(EN(j["near"])), Num(j, "from", 0), Num(j, "to", 120), Num(j, "rise", 2f), rnd, score, faces, false); if (f != null && j["use"] != null) f.use = j["use"].AsString();
+-                var pl = Put(id, name, f, f == null ? Vector2.up : FrontOf(f)); if (pl == null) continue;
++                var pl = Put(id, name, f, f == null ? Vector2.up : FrontOf(f)); if (pl == null) continue; DrawnOff(j, f, pl); // LandLoose.cs
+                 bool turned = j["wheelIn"] != null && IntoCanal(pl);
+                 if (j["clear"] != null) Open(pl.c, big * 0.5f + Num(j, "clear", 6), 0.2f);
+                 float out_ = d * 0.5f + 2.5f; if (on == "shore" && !turned) out_ = -out_; // one comes to the waterside from the land, where a turned mill has its door
