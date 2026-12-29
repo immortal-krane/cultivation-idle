@@ -10,7 +10,7 @@ Second pass, the same morning: the desk rows are done, the yes-or-no rows settle
 | closes by itself with its parts | 213 |
 | closes with an expansion row (full tie) | 179 |
 | closes with one picture | 137 |
-| closes with a run that exists | 289 |
+| closes with a run that exists | 286 |
 | needs a run nobody had written | 95 |
 | needs building: code only, a pack | 25 |
 | needs building: a kit piece or a land | 95 |
@@ -18,9 +18,9 @@ Second pass, the same morning: the desk rows are done, the yes-or-no rows settle
 | needs quiet for frame times | 13 |
 | bookkeeping: closes with the last rows | 2 |
 | not before Thursday | 32 |
-| **all open** | **1295** |
+| **all open** | **1292** |
 
-**Within reach of World-e3's play: 426 rows (a picture or a run that exists), and part of the 95 whose run was missing.**
+**Within reach of World-e3's play: 423 rows (a picture or a run that exists), and part of the 95 whose run was missing.**
 That a picture is taken does not close a row: it must show the thing.
 
 ## One picture: the views
@@ -113,17 +113,17 @@ F046.4 F048.1 F048.2 F057.1 F081.1 F081.2 F081.4 F082 F097.1 F098.3 F099.1 F100.
 - **one picture: the kit piece stands, its text was written before** (12): L1224 L1353 L1356 L1440 L1874 L2056 L2250 L2335 L2756 L3224 L5592 L5615
 - **one picture: a land still being built** (1): L1362
 
-### A run that exists (289)
+### A run that exists (286)
 
 
 - **plan-front (step 1g)** (8): F029.1 F258.1 L1446 L1489 L1534 L1969 L2465 L2833
-- **under** (15): F085 L1638 L1813.2 L1813.3 L1906 L2324 L2406 L2421 L2497 L2577 L3015 L5387 L5393 L5572 L5584
+- **under** (14): F085 L1638 L1813.2 L1813.3 L1906 L2324 L2406 L2421 L2497 L2577 L3015 L5387 L5393 L5572
 - **rooms, one house of each kind (step 6)** (20): L1307 L1414 L1441 L1801 L1980 L3035 L3057 L3062 L3069 L3071 L5436 L5441 L5595 L5610 L5611 L5612 L5613 L5614 L5617 L5631
 - **houses' look on the street (step 7)** (8): F017 L1430 L1431 L1433 L1438 L1442 L1445 L1448
 - **the people's and beasts' own checks (bytheway, wolfprints, leadbird, grazing, idoleyes, pondlife, strange, bouts, clever)** (4): L1797 L2848 L4262 L4263
 - **beasts' day, birds, stir, lairs, faults, walkers** (14): F025.3 L0047 L1260 L1525 L1739 L2226 L2253 L2477 L2512 L2739 L3157 L3159 L3163 L3442
 - **other checks that stand: doors, roads, moves, long, journey, below, clue, secondact, pool, summit, harbourbell, acts, stories** (22): L1650 L2587 L2771 L2906 L2909 L3023.4 L3067 L3211 L3227 L3229 L3351 L3539 L3556 L3637 L3641 L3826 L3828 L3898 L4005 L4461 L4518 L4522
-- **the expansion's place, in its own land's tour (step 1); then the part it answers is seen or stays** (134): F046.3 F046.5 F049 F051.2 F067 F069.2 F080.3 F081.5 F081.9 F090.1 F090.3 F097.10 F098.5 F099.2 F099.3 F100.3 F112.2 F112.5 F113.1 F117.2 F117.3 F120.1 F128.2 F128.3 F128.5 F139.3 F140.2 F146 F153.3 F154.1 F154.2 F154.6 F156.1 F156.3 F158.1 F158.3 F166.1 F166.3 F166.4 F166.5 F168 F181.5 F181.6 F182.5 F183 F188 F191.1 F191.2 F199.4 F201 F209.2 F215.6 F215.7 F222.4 F223.1 F231.6 F232.1 F235.1 F242.4 F242.5 F243.2 F246.1 F247 F256.3 F256.9 F259.1 F263.2 L1306 L1605 L1621 L1626 L1716 L1728 L1792 L1795 L1819 L1822 L1823 L1882 L1888 L1913 L1967 L2001 L2049 L2054 L2134 L2168 L2238.1 L2238.2 L2298 L2305 L2306 L2310.1 L2450 L2467 L2473 L2485.3 L2487 L2508 L2563 L2567 L2659.1 L2659.2 L2674 L2737 L2746.2 L2827.4 L2898 L2927 L2934 L2935 L2991 L2993 L3039 L3046 L3054 L3058 L3073 L3135 L3305 L3374 L3401 L3408 L3409 L3410 L3581 L3622 L3623 L3791 L3793 L3796 L3798 L4638 L5386
+- **the expansion's place, in its own land's tour (step 1); then the part it answers is seen or stays** (132): F046.3 F046.5 F049 F051.2 F067 F069.2 F080.3 F081.5 F081.9 F090.1 F090.3 F097.10 F098.5 F099.2 F099.3 F100.3 F112.2 F112.5 F113.1 F117.2 F117.3 F120.1 F128.2 F128.3 F128.5 F139.3 F140.2 F146 F153.3 F154.1 F154.2 F154.6 F156.1 F156.3 F158.1 F158.3 F166.1 F166.3 F166.4 F166.5 F168 F181.5 F181.6 F182.5 F183 F188 F191.1 F191.2 F199.4 F201 F209.2 F215.6 F215.7 F222.4 F223.1 F231.6 F232.1 F235.1 F242.4 F242.5 F243.2 F246.1 F247 F256.3 F256.9 F259.1 F263.2 L1306 L1605 L1621 L1626 L1716 L1728 L1792 L1795 L1819 L1822 L1823 L1882 L1888 L1913 L2001 L2054 L2134 L2168 L2238.1 L2238.2 L2298 L2305 L2306 L2310.1 L2450 L2467 L2473 L2485.3 L2487 L2508 L2563 L2567 L2659.1 L2659.2 L2674 L2737 L2746.2 L2827.4 L2898 L2927 L2934 L2935 L2991 L2993 L3039 L3046 L3054 L3058 L3073 L3135 L3305 L3374 L3401 L3408 L3409 L3410 L3581 L3622 L3623 L3791 L3793 L3796 L3798 L4638 L5386
 - **the engine's and the lands' tasks as played twice for e3** (6): L2874 L3299 L3306 L3314 L3387 L3391
 - **the patches' own checks (second PC, `patches`), names in over-README and people-and-beasts** (51): L0905 L1162 L1163 L1385 L1394.2 L1406 L1412 L1415 L1522 L1528 L1529 L1554 L1799 L1826 L1904 L1961 L2124 L2200 L2385 L2386 L2390 L2452 L2564 L2728 L2752 L2841 L2855.1 L2887 L2976 L3048 L3064 L3177 L3239 L3366 L3370 L3376 L3377 L3455 L3540 L3549 L3554 L3575 L3597 L3630 L3638 L3645 L4164 L4292 L4402 L4421 L5440
 - **fallspray (a patch in the tree for e3)** (1): L1384
