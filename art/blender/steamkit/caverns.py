@@ -114,9 +114,10 @@ class Cavern(Room):
 
     # -- carving it ------------------------------------------------------------------------------------------
 
-    def carve(self, floor, walls, low=None):
+    def carve(self, floor, walls, low=None, toe=None):
         """The shell: one point in each cell the rock's face passes through, a face between every four. `low`: under this height a
-        steeper face is floor too."""
+        steeper face is floor too. `toe`: there the floor ends along a smooth line instead, where the rock grows steeper than this (the up part of
+        its normal), and not in the corners of the cells."""
         pts = [q for t in self.tunnels for q in t[0]]
         r = max(t[1] for t in self.tunnels) + 2
         lo = np.array([min(q.x for q in pts) - r, min(q.y for q in pts) - r, min([q.z for q in pts] + [b[2] - b[4] for b in self.bowls]) - 1.5])
@@ -167,7 +168,7 @@ class Cavern(Room):
                 # towards the open: the face looks back along the axis where the open is on its low side
                 under = bool(ia[tuple(e)])
                 faces.append((q[::-1] if under != (axis == 1) else q, axis, -1.0 if under else 1.0))
-        groups = {}
+        groups, near_floor = {}, []
         for q, axis, side in faces:
             # Split along the diagonal that leaves both halves facing the open, as the whole does.
             halves = [((q[0], q[1], q[2]), (q[0], q[2], q[3])), ((q[0], q[1], q[3]), (q[1], q[2], q[3]))]
@@ -175,15 +176,56 @@ class Cavern(Room):
             best = max((0, 1), key=lambda k: min(side * n[axis] / (np.linalg.norm(n) + 1e-9) for n in ways[k]))
             for tri, n in zip(halves[best], ways[best]):
                 long = np.linalg.norm(n)
-                if long > 1e-7:
+                if long > 1e-7 and toe is not None and max(verts[i][2] for i in tri) < low:
+                    near_floor.append((tri, n))
+                elif long > 1e-7:
                     groups.setdefault(floor if n[2] / long > (0.5 if low is not None and max(verts[i][2] for i in tri) < low else 0.75) else walls, []).append((tri, n))
+        whole = [t for tris in groups.values() for t, _ in tris] + [t for t, _ in near_floor]
+        if near_floor:
+            verts = self._toe(verts, near_floor, groups, floor, walls, toe)
         for m, tris in groups.items():
             own = sorted({i for t, _ in tris for i in t})
             to = {i: k for k, i in enumerate(own)}
             ways = iter([n for _, n in tris])
             self.m.add([tuple(verts[i]) for i in own], [tuple(to[i] for i in t) for t, _ in tris], m, smooth=True, hint=lambda q, ways=ways: Vector(next(ways)))
-        self.shell = ([tuple(p) for p in verts], [t for tris in groups.values() for t, _ in tris])
+        self.shell = ([tuple(p) for p in verts], whole)
         return self
+
+    @staticmethod
+    def _toe(verts, tris, groups, floor, walls, toe):
+        """Cuts the triangles low down along the line where the rock turns up out of the floor. No point of the shell moves."""
+        up = np.zeros((len(verts), 3))
+        for t, n in tris:
+            for i in t:
+                up[i] += n
+        for part in groups.values():  # the rock above them pulls at their upper points too
+            for t, n in part:
+                for i in t:
+                    up[i] += n
+        f = up[:, 2] / (np.linalg.norm(up, axis=1) + 1e-9) - toe
+        f = np.where(np.abs(f) < 0.02, 0.02, f)  # no slivers
+        more, cuts = [], {}
+
+        def cut(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in cuts:
+                t = f[k[0]] / (f[k[0]] - f[k[1]])
+                more.append(verts[k[0]] + (verts[k[1]] - verts[k[0]]) * min(0.94, max(0.06, t)))
+                cuts[k] = len(verts) + len(more) - 1
+            return cuts[k]
+
+        for tri, n in tris:
+            on = [f[i] > 0 for i in tri]
+            if all(on) or not any(on):
+                groups.setdefault(floor if on[0] else walls, []).append((tri, n))
+                continue
+            k = next(k for k in range(3) if on[k] != on[k - 1] and on[k] != on[(k + 1) % 3])  # the one that is alone on its side
+            a, b, c = tri[k], tri[(k + 1) % 3], tri[(k + 2) % 3]
+            p, q = cut(a, b), cut(a, c)
+            alone, others = (floor, walls) if f[a] > 0 else (walls, floor)
+            groups.setdefault(alone, []).append(((a, p, q), n))
+            groups.setdefault(others, []).extend([((p, b, c), n), ((p, c, q), n)])
+        return np.concatenate([verts, np.array(more)]) if more else verts
 
     def _trodden(self, x, y, keep=1.5):
         """On a way somebody walks, or in the water."""
@@ -592,7 +634,7 @@ def hermit(c):
     c.shaft(0.4, 22.4, 4.5, 13.0, 1.5)
     c.bowl(3.1, 24.4, 1.6, 1.5, 0.6)
     lit = c.crack(0.6, 5.4, 0.36)
-    c.carve(mat('caveFloor'), C._rockmat(), 0.95)  # its wall comes in low over the floor by the mouth: a pale slab of it otherwise
+    c.carve(mat('caveFloor'), C._rockmat(), 0.95, toe=0.6)  # its wall comes in low over the floor by the mouth: a pale slab of it otherwise
     c.mouth(1.55, 2.6, 12.0, 2.2)
     c.foot(0.6, 9.0, 1.55)
     c.daylight(0, 13)

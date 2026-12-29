@@ -33,7 +33,7 @@ namespace AscendantDao.Game
 
         void More(Vector3 you, float hour, ref float near, ref Scene best)
         {
-            if (Few) return;
+            Strange(you, hour, ref near, ref best); if (Few) return;
             bool broom = May("broom") && DayClock.Within(hour, 6f, 7.7f), tea = May("tea") && DayClock.Within(hour, 9.5f, 15.5f), flute = May("flute") && DayClock.Within(hour, 17f, 20.7f);
             if (broom || tea || flute) foreach (var d in Doorway.All)
                 {
@@ -90,7 +90,7 @@ namespace AscendantDao.Game
                 case "quarrel":
                     s.from = 9f; s.until = 16f; s.parts = new[] { P("merchant", -0.75f, 0.1f, 90f, Does.Talks), P("porter", -1.7f, -0.7f, 70f, Does.Stands), P("townsman", 0.8f, 0.15f, -90f, Does.Talks), P("farmer", 1.5f, -0.75f, -75f, Does.Stands) };
                     s.props = new[] { O("carrying pole", Load, -2.5f, 0.7f, 80f) }; return true;
-                default: return false;
+                default: return LayStrange(s);
             }
         }
 
@@ -107,7 +107,7 @@ namespace AscendantDao.Game
                 case "flute": at += s.fore * (2.2f + 0.7f * (i / 8)) + s.right * (Off[i % 8] * 1.3f); return true;
                 case "quarrel": at += s.fore * (4f * (i / 8)) + s.right * ((i % 2 == 0 ? 1f : -1f) * (3.2f + 0.8f * (i % 8 / 2))); return true; // at the roadside: whoever comes by keeps the road
                 case "well": case "camp": case "ribs": float a = (i % 12) * 30f + (i / 12) * 15f, far = s.kind == "well" ? 3.6f : s.kind == "camp" ? 7f : 0.5f; at += Quaternion.Euler(0f, a, 0f) * Vector3.forward * (far + 1.7f * (i / 12)); return true;
-                default: return false;
+                default: return NextStrange(s, i, out at);
             }
         }
 
@@ -126,7 +126,7 @@ namespace AscendantDao.Game
                 s.line = new Vector3[4]; var side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right; for (int i = 0; i < 4; i++) if (!Fits(s, mid + side * (0.8f * i - 1.2f), mid.y, 0.3f, out s.line[i])) return false;
                 return Clear(s.line[0], s.line[3]);
             }
-            if (s.kind != "tea") return true; var from = s.parts[0].spot; float to = Beings.Yaw(from - s.look);
+            if (s.kind != "tea") return FitsStrange(s, mid, yaw); var from = s.parts[0].spot; float to = Beings.Yaw(from - s.look);
             foreach (float turn in new[] { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 130f, -130f })
             {
                 Vector3 at; var p = s.look + Quaternion.Euler(0f, to + turn, 0f) * Vector3.forward * 1.2f; p.y = mid.y; if (!Beings.Ground(p, 0.8f, 0.8f, false, out at) || !Beings.Room(at, 0.26f) || Sits(at) || !Clear(from, at)) continue; s.line = new[] { from, at }; return true;
@@ -152,13 +152,13 @@ namespace AscendantDao.Game
             p.arms = null; p.stage = 0; p.since = Time.time; p.stroke = 0; p.tilt = 0f; string what = null; Action<HandMesh> how = null;
             if (scene.kind == "broom") { what = "broom"; how = Broom; } else if (scene.kind == "tea") { what = "tea pot"; how = Pot; } else if (scene.kind == "flute") { what = "player's flute"; how = Pipe; }
             else if (scene.kind == "quarrel" && i >= 2 || scene.kind == "camp" && i == 3) { what = "red staff"; how = RedStaff; }
-            if (what == null) return; p.arms = new HandArms(); p.staff = new GameObject(what); p.staff.transform.SetParent(p.body.t, true); p.staff.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get(what, how); p.staff.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
+            if (what == null) { EquipStrange(p); return; } p.arms = new HandArms(); p.staff = new GameObject(what); p.staff.transform.SetParent(p.body.t, true); p.staff.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get(what, how); p.staff.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
         }
 
         /// <summary>After their clips have been played: the hands go to what they hold, and that to its work.</summary>
         void Hands()
         {
-            if (scene == null || !scene.found) return;
+            if (scene == null || !scene.found || HandsStrange()) return;
             foreach (var p in scene.parts)
             {
                 if (p.arms == null || !p.body.Here || p.staff == null) continue; var t = p.body.t; p.arms.Wear(p.body.figure, t); HandArms.Arm r = p.arms.right, l = p.arms.left; if (!r.Ready || !l.Ready) { p.staff.SetActive(false); continue; }
@@ -221,7 +221,7 @@ namespace AscendantDao.Game
                     float since = Time.time - scene.met; if (since > 6f && theirs) { none_.Add(scene.key); Send(p, scene.middle + scene.fore * -5f, i == 2 ? 8f : -8f, false); return true; } // down the road, not over the fields
                     if (since < 9f) { Turn(p, Beings.Yaw(you - p.body.t.position)); p.body.Do("Stand", 0.3f); } else { Turn(p, p.yaw + (i == 0 ? 130f : -20f)); p.body.Do(i == 0 && since % 9f < 4f ? "Talk" : "Wait", 0.5f); }
                     return true;
-                default: return false;
+                default: return LiveStrange(p, i, you);
             }
         }
 

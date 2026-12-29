@@ -63,7 +63,15 @@ namespace AscendantDao.Game
         public Vector3 Mouth { get { return transform.TransformPoint(outside); } }
         public float MouthFacing { get { return transform.eulerAngles.y; } }
 
-        void OnEnable() { All.Add(this); if (hatch) Hatch(); }
+        void OnEnable() { All.Add(this); if (hatch) Hatch(); if (name == "mineMouth") Board(); }
+
+        /// <summary>The name of a mine on the board over its mouth, where it has one: "the Foothills mine" is, "the pale-clay pits" is not (Core/BoardNames.cs). The kit's own mouth only (country.py, mine): the lands' own have no board.</summary>
+        void Board()
+        {
+            string says = BoardNames.Place(title); if (says == null || transform.Find("Boards") != null) return; Vector3 s = transform.lossyScale; if (s.x == 0f || s.y == 0f || s.z == 0f) return;
+            var go = new GameObject("Boards"); go.transform.SetParent(transform, false); go.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z); // Boards.cs measures in the world's own metres
+            go.AddComponent<Boards>().all = new[] { new Boards.One { text = says, at = transform.TransformPoint(new Vector3(0f, 2.93f, 1.97f)), face = transform.forward, up = transform.up, wide = 1.5f * Mathf.Abs(s.x), high = 0.42f * Mathf.Abs(s.y) } };
+        }
 
         void Hatch()
         {

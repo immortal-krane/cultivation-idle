@@ -273,12 +273,17 @@ CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Roc
         'caveWood': 'Rock_6a5038', 'caveWoodFloor': 'Floor_4c3b29',
         'caveIce': 'Rock_8fa3b0', 'caveIceFloor': 'Floor_a4b4bd',
         'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
+# One building's own rock or floor, by the same rule. `dry` in the name: little water lies on it (Unity's CaveRock). The hermit's first steps lie right under
+# the split in the roof, and a wet floor there shone back at whoever came in.
+CAVE_OF = {'cavernHermit': {'caveFloor': 'Floor_dry_57503f'}}
 _rock = getattr(sys.modules.get(SET), 'ROCK', None); CAVE.update(_rock if isinstance(_rock, dict) else {})  # a set's own rocks, by the same rule (undergrounds.py)
 
 
 def material_target(name):
     """The Material Maker material a kit material becomes on a near model, with its size in metres and the grain
     axis for timber; None to stay on the atlas."""
+    if name in getattr(sys.modules.get(SET), 'ON_THE_SHEET', ()):  # a set's own paint, which no tint of the game's texture reaches (weathered.py)
+        return None
     if name == 'flate6dfcd':
         return ('mm_plaster', 3.0, None)
     if name == 'flatb39268b':  # rammed earth walls: the plaster texture tinted to earth
@@ -346,7 +351,7 @@ if SET and '--keep-sheet' in sys.argv:
     with open(os.path.join(ROOT, 'art', 'models', 'steam', 'kit', 'sets', SET + '.json')) as f:
         last = json.load(f)
     if {m.name for m in slots} != set(last['materials']) or last['size'] != atlas.SIZE:
-        raise RuntimeError('the sheet cannot stay: the set has other colours now')
+        raise RuntimeError('the sheet cannot stay: the set has other colours now: ' + ' '.join(sorted({m.name for m in slots} ^ set(last['materials']))))
     slots = {m: tuple(last['materials'][m.name]) for m in slots}
     print('SHEET kept as it was')
 # A guest's colour that is not on the sheet takes the square of the same colour under another name.
@@ -381,7 +386,7 @@ def metric_uvs(obj):
     me, out = obj.data, {}
     for p in me.polygons:
         mat = me.materials[p.material_index]
-        under = mat is not None and obj.name.startswith('cavern') and CAVE.get(mat.name)
+        under = mat is not None and obj.name.startswith('cavern') and CAVE_OF.get(obj.name.split('_LOD')[0], {}).get(mat.name, CAVE.get(mat.name))
         cliff = mat is not None and obj.name.startswith(IN_CLIFF) and mat.name.startswith('crag')
         hit = ('own_cave' + under, 1.0, None) if under else ('own_cliffRock', 1.0, None) if cliff else material_target(mat.name) if mat is not None else None
         if hit is None:

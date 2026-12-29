@@ -81,8 +81,16 @@ namespace AscendantDao.Game
             if (all.Count > 0) { if (!moved) Guess(all, p.at, 0f); return all; } float far = Mathf.Clamp(p.reach * 0.7f, 6f, 40f);
             if (!moved) Aboard(all, p);
             for (int ring = 0; ring < 2; ring++) for (int k = 0; k < 4; k++) { float a = (k * 90f + ring * 45f) * Mathf.Deg2Rad; Guess(all, p.at + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * far, a * Mathf.Rad2Deg + 180f); }
-            Guess(all, p.at, 0f); return all;
+            Guess(all, p.at, 0f); return Ours(all);
         }
+        /// <summary>A place by the border: the spots on its own side first. Set down on the other, one stands in a land that knows nothing of it.</summary>
+        static List<Rig.Footing> Ours(List<Rig.Footing> all)
+        {
+            var world = Here.rig != null ? Here.rig.streamer : null; if (world == null || noDecks) return all; var near = new List<Rig.Footing>(); var over = new List<Rig.Footing>();
+            foreach (var f in all) { string l = world.LandAt(f.at); if (l == null || l == Here.Land_) near.Add(f); else over.Add(f); }
+            near.AddRange(over); return near;
+        }
+        const float Sea = 0.1f;
         static readonly bool noDecks = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nodecks") >= 0;
         /// <summary>A place on open water with no way in of its own: one comes to its deck, by what is to be done there. Guess looks for a floor near the bed only, and a boat on deep water lies far above that.</summary>
         static void Aboard(List<Rig.Footing> into, Place p)
@@ -90,7 +98,7 @@ namespace AscendantDao.Game
             if (noDecks) return; var world = Here.rig != null ? Here.rig.streamer : null; if (world == null) return; bool hot;
             foreach (var t in p.things)
             {
-                if (t.room.Length > 0 || t.inside.Length > 0) continue; float bed = world.CoarseHeight(t.at.x, t.at.z), top = Waters.Over(new Vector3(t.at.x, bed, t.at.z), out hot); if (hot || float.IsNaN(bed) || top < bed + 1.4f) continue;
+                if (t.room.Length > 0 || t.inside.Length > 0) continue; float bed = world.CoarseHeight(t.at.x, t.at.z), top = Waters.Over(new Vector3(t.at.x, bed, t.at.z), out hot); if (top < bed && bed < -1.5f) top = Sea; /* only the water near the cultivator is known, and they are still far off */ if (hot || float.IsNaN(bed) || top < bed + 1.4f) continue;
                 into.Add(new Rig.Footing { at = new Vector3(t.at.x, top + 0.9f, t.at.z), facing = float.IsNaN(t.yaw) ? 0f : t.yaw }); // from 1.9 m over the water down to 0.3 under it: a deck, a raft or a boat's boards
             }
         }

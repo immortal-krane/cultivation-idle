@@ -300,8 +300,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2743,
-    "LOD1": 588,
+    "LOD0": 3383,
+    "LOD1": 652,
     "LOD2": 141
    },
    "sockets": {
@@ -319,7 +319,7 @@
     "mm_darkTimber_46352a": 120,
     "mm_darkTimber_6a4a36": 59
    },
-   "bytes": 274292
+   "bytes": 331508
   },
   {
    "name": "frostDressB",
@@ -354,12 +354,12 @@
    "name": "frostDressD",
    "kit": "land",
    "w": 8.6,
-   "d": 9.0,
+   "d": 9,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2224,
-    "LOD1": 466,
+    "LOD0": 2544,
+    "LOD1": 498,
     "LOD2": 96
    },
    "sockets": {
@@ -377,18 +377,18 @@
     "mm_darkTimber_46352a": 96,
     "mm_darkTimber_6a4a36": 59
    },
-   "bytes": 221632
+   "bytes": 249920
   },
   {
    "name": "frostDressLong",
    "kit": "land",
-   "w": 14.0,
+   "w": 14,
    "d": 10.6,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3418,
-    "LOD1": 784,
+    "LOD0": 4058,
+    "LOD1": 848,
     "LOD2": 159
    },
    "sockets": {
@@ -406,7 +406,7 @@
     "mm_darkTimber_46352a": 120,
     "mm_darkTimber_6a4a36": 59
    },
-   "bytes": 344516
+   "bytes": 401928
   },
   {
    "name": "iceDenFront",

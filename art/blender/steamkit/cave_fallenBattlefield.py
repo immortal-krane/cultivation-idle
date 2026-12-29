@@ -134,7 +134,7 @@ def tunnels(c):
 
     # .. the fork: what the diggers have set by the way
     c.cart(1.9, 21.6, -1.0, 35)
-    c.hang(-0.6, 21.2, -1.0, 9, low=2.5)
+    c.hang(0.3, 22.7, -1.0, 9, low=2.5)  # not between the digger at the fork and whoever comes to talk
     c.rubble([(-1.7, 23.6, -1.0)], 0.4)
 
     # .. the seams, and the basket of what comes out with the iron
@@ -155,7 +155,7 @@ def tunnels(c):
 
     # .. the wall's foot
     foundation(c)
-    c.hang(0, 40.9, -2.4, 10, low=2.6)
+    c.hang(0, 40.9, -2.4, 10, low=3.4)
     c.hang(0, 47.3, -2.4, 9, low=2.5)
     F._shield(c.m, (2.2, 48.0, -2.38), 0.42, 20, 0.2, 0)
     for x, y, lean, yaw in ((-1.6, 48.6, -0.24, 10), (-1.2, 48.7, -0.2, -6), (-0.8, 48.7, -0.27, 4)):  # left standing against the rock

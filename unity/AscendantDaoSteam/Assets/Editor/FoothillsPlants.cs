@@ -264,12 +264,12 @@ namespace AscendantDao.EditorTools
 
         static readonly Color DayOutside = new Color(1.15f, 1.3f, 1.42f);
 
-        /// <summary>A cavern's walls or its floor, in the colour its name ends in (build.py CAVE). Red ground is dry: little water, no moss.</summary>
+        /// <summary>A cavern's walls or its floor, in the colour its name ends in (build.py CAVE). Red ground is dry, and what is called so: little water, no moss.</summary>
         static Material CaveRock(string name)
         {
             System.IO.Directory.CreateDirectory(MMDir + "own"); string path = MMDir + "own/" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(Shader.Find("AscendantDao/Cave")); AssetDatabase.CreateAsset(m, path); }
-            Color c; ColorUtility.TryParseHtmlString("#" + name.Substring(name.LastIndexOf('_') + 1), out c); bool dry = c.r > c.g * 1.4f;
+            Color c; ColorUtility.TryParseHtmlString("#" + name.Substring(name.LastIndexOf('_') + 1), out c); bool dry = c.r > c.g * 1.4f || name.Contains("_dry_");
             m.SetColor("_BaseColor", c); m.SetFloat("_Floor", name.StartsWith("own_caveFloor_") ? 1f : 0f); m.SetFloat("_Damp", dry ? 0.12f : 0.7f); m.SetFloat("_Moss", dry ? 0f : 0.6f);
             EditorUtility.SetDirty(m); mmMats[name] = m; return m;
         }

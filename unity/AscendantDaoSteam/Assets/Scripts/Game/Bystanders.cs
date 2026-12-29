@@ -1,5 +1,5 @@
 // Small things that go on by the way, each at its own hours, one at a time and only near you:
-//   show    before an eating house, from four to eight in the evening: two at a bout with staves on a mat, a bowl for coins, and three who watch;
+//   show    near an eating house, from four to eight in the evening: two at a bout with staves on a mat, a bowl for coins, and three who watch (Bystanders.Bout.cs);
 //   shrine  before a land's holy place, on some mornings: two who stand there a while, a bowl of incense before them;
 //   road    where the way to a lair leaves the road, once its terror is slain: two with their loads put down, talking, where nobody would have stopped before;
 //   pills   before a hall where pills are made, by day: an elder and a disciple. Now and then a puff of the wrong colour comes out over the door, and the disciple hears about it.
@@ -87,8 +87,8 @@ namespace AscendantDao.Game
             bool show = May("show") && DayClock.Within(hour, 16f, 19.6f), pills = May("pills") && DayClock.Within(hour, 9.5f, 16.6f);
             if (show || pills) foreach (var d in Doorway.All)
                 {
-                    if (d == null || !(show && d.kind == Doorway.Kind.Teahouse && d.title != null && d.title.StartsWith("restaurant", StringComparison.Ordinal) || pills && d.use == "pills")) continue; var door = d.ways.Length > 0 ? d.ways[0].at.position : d.DoorAt; float off = Beings.Flat(door, you); if (off >= near) continue;
-                    string kind = d.use == "pills" ? "pills" : "show", key = kind + Own(door); if (none_.Contains(key) || kind == "show" && only == null && Chance(Own(door), day) > 0.7f) continue; near = off; var o = d.Outward; o.y = 0f; best = new Scene { kind = kind, key = key, want = door, door = door, fore = o.normalized, tries = 42 };
+                    if (d == null || !(show && Eats(d) || pills && d.use == "pills")) continue; var door = d.ways.Length > 0 ? d.ways[0].at.position : d.DoorAt; float off = Beings.Flat(door, you); if (off >= near) continue;
+                    string kind = d.use == "pills" ? "pills" : "show", key = kind + Own(door); if (none_.Contains(key) || kind == "show" && only == null && Chance(Own(door), day) > Evenings(d)) continue; near = off; var o = d.Outward; o.y = 0f; best = new Scene { kind = kind, key = key, want = door, door = door, fore = o.normalized, tries = kind == "show" ? Tries(d) : 42 };
                 }
             if (sites != null)
             {
@@ -97,7 +97,7 @@ namespace AscendantDao.Game
                 if (May("road") && DayClock.Within(hour, 8f, 17f) && LairKeeper.Here != null && LairKeeper.Here.Dead && !none_.Contains("road"))
                 { var s = sites.Find("terror_" + here); if (s != null) { bool by = s.way == null || s.way.Length == 0; var at = by ? s.stand : s.way[0]; if (Beings.Flat(at, you) < near) { near = Beings.Flat(at, you); best = new Scene { kind = "road", key = "road", site = s, want = at, fore = Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward, tries = 48 }; } } }
             }
-            More(you, hour, ref near, ref best); if (best == null) return; var world = TileStreamer.World; if (world != null && !world.ReadyRound(best.want, 24f)) return; scene = best; Lay(best); Walked(best.want);
+            More(you, hour, ref near, ref best); if (best == null) return; float wide = best.kind == "show" && !AsItWas ? Wide + 6f : 26f; var world = TileStreamer.World; if (world != null && !world.ReadyRound(best.want, wide - 2f)) return; scene = best; Lay(best); Walked(best.want, wide);
         }
 
         /// <summary>Kept while you are near and its hours last. Whoever comes or goes does it unseen.</summary>
@@ -139,9 +139,9 @@ namespace AscendantDao.Game
         // ------------------------------------------------------------ a place for it
 
         /// <summary>Where the townsfolk walk and stand near there, and the doors, looked through once.</summary>
-        void Walked(Vector3 about)
+        void Walked(Vector3 about, float Far)
         {
-            ways.Clear(); doors.Clear(); foreach (var d in Doorway.All) if (d != null) { var at = d.DoorAt; if (Beings.Flat(at, about) < 30f) doors.Add(at); } var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd == null || crowd.people == null) return; const float Far = 26f;
+            ways.Clear(); doors.Clear(); foreach (var d in Doorway.All) if (d != null) { var at = d.DoorAt; if (Beings.Flat(at, about) < Far + 4f) doors.Add(at); } var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd == null || crowd.people == null) return;
             foreach (var q in crowd.people)
             {
                 int n = q.path.Length; if (n == 0 || n < 80 && Beings.Flat(q.path[0], about) > Far + 2f * n) continue;
@@ -164,17 +164,17 @@ namespace AscendantDao.Game
 
         void Seek()
         {
-            var s = scene; if (s.tried >= s.tries) { none_.Add(s.key); Debug.Log("[Bystanders] no level, free place for " + s.key + " in " + here); Drop(); return; }
+            var s = scene; if (s.kind == "show" && !AsItWas) { SeekBout(); return; } if (s.tried >= s.tries) { none_.Add(s.key); Debug.Log("[Bystanders] no level, free place for " + s.key + " in " + here); Drop(); return; }
             var p = Next(s); Vector3 mid; if (!(s.open ? Below(p, out mid) : Beings.Ground(p, 1.8f, 2.6f, false, out mid))) return; float yaw = s.yaw; if (s.kind == "road") yaw = Beings.Yaw(s.want - mid); else if (s.kind == "shrine") yaw = Beings.Yaw(s.look - mid);
             var q = Quaternion.Euler(0f, yaw, 0f); foreach (var a in s.parts) if (!Fits(s, mid + q * new Vector3(a.at.x, 0f, a.at.y), mid.y, 0.34f, out a.spot)) return;
             foreach (var o in s.props) { Vector3 at; if (!Fits(s, mid + q * new Vector3(o.at.x, 0f, o.at.y), mid.y, 0.3f, out at)) return; o.where = Matrix4x4.TRS(at, Quaternion.Euler(0f, yaw + o.turn, 0f), Vector3.one); }
             if (!FitsMore(s, mid, yaw)) return; s.middle = mid; s.yaw = yaw; s.found = true; foreach (var a in s.parts) a.yaw = a.does == Does.Watches ? Beings.Yaw(mid - a.spot) : yaw + a.turn; // whoever watches looks at the middle
         }
 
-        bool Fits(Scene s, Vector3 p, float level, float wide, out Vector3 at)
+        bool Fits(Scene s, Vector3 p, float level, float wide, out Vector3 at, float slope = 0f, List<Vector4> of = null)
         {
-            bool hot; if (!Beings.Ground(p, 1.4f, 1.4f, false, out at) || Mathf.Abs(at.y - level) > (s.kind == "show" ? 0.1f : 0.3f) || Waters.Over(at, out hot) > at.y - 0.05f || !Beings.Room(at, wide)) return false;
-            foreach (var w in ways) if (Beside(w, at) < 0.85f) return false;
+            bool hot; if (!Beings.Ground(p, 1.4f, 1.4f, false, out at) || Mathf.Abs(at.y - level) > (slope > 0f ? slope : s.kind == "show" ? 0.1f : 0.3f) || Waters.Over(at, out hot) > at.y - 0.05f || !Beings.Room(at, wide)) return false;
+            foreach (var w in of ?? ways) if (Beside(w, at) < 0.85f) return false;
             foreach (var d in doors) if (Beings.Flat(d, at) < 2.1f && Mathf.Abs(d.y - at.y) < 3f) return false;
             var sites = Sites.Here; if (sites != null) foreach (var o in sites.sites) if (o.kind != "land" && o.kind != "hunt" && Beings.Flat(o.stand, at) < (o == s.site ? 1.3f : 2.2f)) return false;
             if (Folk.Here != null) foreach (var o in Folk.Here.People) if (Beings.Flat(o.at, at) < 1.8f || Beings.Flat(Folk.OwnPlace(o), at) < 1.8f) return false; return !Wilds.Grown(at, at, 0.4f);

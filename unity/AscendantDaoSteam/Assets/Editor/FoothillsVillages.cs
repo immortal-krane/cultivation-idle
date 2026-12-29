@@ -765,6 +765,8 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>Lands where no bright moss grows on the stones of a mine's yard: too dry, burnt or cold.</summary>
+        static readonly HashSet<string> bareStones = new HashSet<string> { "redDust", "emberWastes", "fallenBattlefield", "kunlun", "frostpeak" };
         static void MineYard(Foot f, System.Random rnd)
         {
             var o = Ax(f.yaw) * f.face; var s = new Vector2(-o.y, o.x);
@@ -774,7 +776,7 @@ namespace AscendantDao.EditorTools
             for (int i = 0; i < 16; i++)
             {
                 float side = i % 2 == 0 ? 1f : -1f; var p = f.c + s * side * Rand(rnd, 6.5f, 14f) - o * Rand(rnd, -3f, 6f);
-                if (roadAt[Cell(p.x, p.y)] < 0.2f && !Blocked(p, 0.3f)) { float h = Rand(rnd, 1.2f, 3.4f); Grow(i % 3 == 0 ? "nature/mossyBoulder" : "nature/rock3", p, h, rnd, -0.2f * h - Mathf.Min(0.45f * h, Rise(p, h * 0.6f) * 0.5f)); } // sunk by the slope, so none hangs over it
+                if (roadAt[Cell(p.x, p.y)] < 0.2f && !Blocked(p, 0.3f)) { float h = Rand(rnd, 1.2f, 3.4f); Grow(i % 3 == 0 && !bareStones.Contains(land.id) ? "nature/mossyBoulder" : "nature/rock3", p, h, rnd, -0.2f * h - Mathf.Min(0.45f * h, Rise(p, h * 0.6f) * 0.5f)); } // sunk by the slope, so none hangs over it
             }
         }
 

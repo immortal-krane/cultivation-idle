@@ -16,7 +16,7 @@ namespace AscendantDao.Game
         const string Land = "southernWilds", Kind = "shadowTiger"; const int Prints = 9; const float Comes = 95f, Lays = 38f, Reads = 5f, Shy = 13f, Leaves = 130f;
         static readonly string[] Roads = { "shelter_southernWilds_12", "shelter_southernWilds_19", "shelter_southernWilds_13", "shelter_southernWilds_1" }; static readonly int[] Shifts = { 0, -8, 8 };
         readonly List<Vector3[]> roads = new List<Vector3[]>(); int which, shift; int Mid { get { return Mathf.Clamp(road.Length / 2 + Shifts[shift], 13, road.Length - 13); } }
-        Vector3[] road; readonly Vector3[] at = new Vector3[3], way = new Vector3[3]; readonly int[][] marks = { new int[Prints], new int[Prints], new int[Prints] }; readonly bool[] read = new bool[3], laid = new bool[3]; Vector3 post, off; bool ready, failed, gone, watched; int tried; float next, yaw, speed, still; ResourceRequest coming; Beast beast; Walker walker;
+        Vector3[] road; readonly Vector3[] at = new Vector3[3], way = new Vector3[3]; readonly int[][] marks = { new int[Prints], new int[Prints], new int[Prints] }; readonly bool[] read = new bool[3], laid = new bool[3]; Vector3 post, off; bool ready, failed, gone, watched; int tried; readonly int[] no = new int[5]; float next, yaw, speed, still; ResourceRequest coming; Beast beast; Walker walker;
 
         public static CleverBeast Here { get; private set; }
         /// <summary>For the checks and for measuring.</summary>
@@ -82,6 +82,7 @@ namespace AscendantDao.Game
             var world = TileStreamer.World; int mid = Mid; if (world != null && !world.ReadyRound(Down(road[mid]), 90f)) return;
             if (tried == 0)
             {
+                Array.Clear(no, 0, no.Length);
                 int[] where = { mid - 12, mid + 1, mid + 11 }; for (int i = 0; i < 3; i++)
                 {
                     int k = where[i]; var along = road[k + 1] - road[k - 1]; along.y = 0f; along.Normalize(); var across = new Vector3(along.z, 0f, -along.x); if (!Beings.Ground(Down(road[k]), 1f, 1f, true, out at[i])) { Another("no open road at its " + (i + 1) + ". track"); return; }
@@ -90,9 +91,9 @@ namespace AscendantDao.Game
             }
             for (int n = 0; n < 3; n++)
             {
-                if (tried >= 60) { Another("no spot off it from where it could watch"); return; } int i = tried++; var along = road[mid - 11] - road[mid - 13]; along.y = 0f; along.Normalize(); float side = i % 2 == 0 ? 1f : -1f;
-                var p = at[0] + new Vector3(along.z, 0f, -along.x) * (side * (20f + 2f * (i / 10))) + along * (4f * (i / 2 % 5) - 8f); Vector3 g; bool hot; if (!Beings.Ground(Down(p), 1f, 1f, true, out g) || Mathf.Abs(g.y - at[0].y) > 6f || Waters.Over(g, out hot) > g.y || !Beings.Room(g, 0.8f) || Wilds.Grown(g, g, 1f)) continue;
-                if (Physics.Linecast(g + Vector3.up * 1.1f, at[0] + Vector3.up * 1.5f, Beings.Solid, QueryTriggerInteraction.Ignore) || Wilds.Grown(g, at[0], 0.3f)) continue; post = g; off = g - at[0]; off.y = 0f; off.Normalize(); ready = true; return;
+                if (tried >= 120) { Another("no spot off it from where it could watch: " + no[0] + " no open ground, " + no[1] + " water or a slope, " + no[2] + " no room, " + no[3] + " ground or a wall between, " + no[4] + " trunks between"); return; } int i = tried++; var along = road[mid - 11] - road[mid - 13]; along.y = 0f; along.Normalize(); float side = i % 2 == 0 ? 1f : -1f;
+                var p = at[0] + new Vector3(along.z, 0f, -along.x) * (side * (i < 60 ? 20f + 2f * (i / 10) : 15f + 0.8f * ((i - 60) / 10))) + along * (4f * (i / 2 % 5) - 8f); Vector3 g; bool hot; if (!Beings.Ground(Down(p), 1f, 1f, true, out g)) { no[0]++; continue; } if (Mathf.Abs(g.y - at[0].y) > 6f || Waters.Over(g, out hot) > g.y) { no[1]++; continue; } if (!Beings.Room(g, 0.8f) || Wilds.Grown(g, g, 1f, 0.5f)) { no[2]++; continue; }
+                if (Physics.Linecast(g + Vector3.up * 1.1f, at[0] + Vector3.up * 1.5f, Beings.Solid, QueryTriggerInteraction.Ignore)) { no[3]++; continue; } if (Wilds.Grown(g, at[0], 0.3f, 1.2f)) { no[4]++; continue; } post = g; off = g - at[0]; off.y = 0f; off.Normalize(); ready = true; return;
             }
         }
         /// <summary>That place, on the land under it.</summary>

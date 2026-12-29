@@ -18,13 +18,37 @@ def worn(hexcol):
 
 
 DAMP, STAIN, BLEACHED, EARTH = '#cfc8b4', '#8f8a76', '#efe6d0', '#b39268'
+SUN, OF_OLD = '#b7a88f', '#8a6238'  # timber gone silver in the sun, and the name its squares on the sheet have had from the start
+ON_THE_SHEET = tuple('timber' + OF_OLD.lstrip('#') + a for a in 'XZ')  # near by too: the game's dark timber cannot be tinted this pale (build.py material_target)
+_timber, _shell = P.timber, P.shell
+
+
+def timber(hexcol, name=None, depth=0.17):
+    if hexcol != OF_OLD:
+        return _timber(hexcol, name, depth)
+    way = _timber(SUN, 'timber' + OF_OLD.lstrip('#'), depth)
+    return {'X': way['X'], 'Y': way['X'], 'Z': way['Z'], 'old': way['Y']}
+
+
+def shell(m, x0, x1, y0, y1, z0, *rest, **more):
+    """A built land has written down which materials a house wears, and in which order. So that it need not be built again, a crumb of the old timber lies
+    under the floor, where it always came: after the walls and before the door."""
+    out = _shell(m, x0, x1, y0, y1, z0, *rest, **more)
+    old = next((a['old'] for a in rest if isinstance(a, dict) and 'old' in a), None)
+    if old:
+        x, y, z = (x0 + x1) / 2, (y0 + y1) / 2, z0 + 0.02
+        m.add([(x, y, z), (x + 0.01, y, z), (x, y + 0.01, z)], [(0, 1, 2)], old, smooth=False, hint=(0, 0, 1))
+    return out
+
+
+P.timber, P.shell = timber, shell
 kits.WALLS.update(damp=lambda: worn(DAMP), bleached=lambda: worn(BLEACHED))
 HOUSES = [
     ('res', 'wtDampHouse', 8.4, 9.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'damp', 'tile': '#45484a', 'frame': '#4a2f22'}, 'wear': 'damp'}),
     ('res', 'wtDampCottage', 9.4, 5.8, 1, 0, {'roof': 'gable', 'porch': True, 'style': {'wall': 'damp', 'tile': '#3d434b', 'frame': '#4a2f22'}, 'wear': 'damp'}),
     ('shop', 'wtDampShop', 6.0, 11.0, 1, 1, {'roof': None, 'style': {'wall': 'damp', 'tile': '#45484a', 'frame': '#4a2f22'}, 'wear': 'damp'}),
-    ('res', 'wtBleachedHouse', 10.0, 6.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': '#8a6238'}, 'wear': 'sun'}),
-    ('res', 'wtBleachedCottage', 7.0, 5.0, 1, 1, {'roof': 'gable', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': '#8a6238'}, 'wear': 'sun'}),
+    ('res', 'wtBleachedHouse', 10.0, 6.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': OF_OLD}, 'wear': 'sun'}),
+    ('res', 'wtBleachedCottage', 7.0, 5.0, 1, 1, {'roof': 'gable', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': OF_OLD}, 'wear': 'sun'}),
 ]
 
 

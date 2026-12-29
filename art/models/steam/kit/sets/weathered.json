@@ -333,20 +333,20 @@
   {
    "name": "wtBleachedHouse",
    "kit": "res",
-   "w": 10.0,
-   "d": 6.0,
+   "w": 10,
+   "d": 6,
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 4249,
-    "LOD1": 3106,
+    "LOD0": 4250,
+    "LOD1": 3107,
     "LOD2": 28
    },
    "sockets": {
     "doors": [
      {
-      "x": 0.0,
-      "y": -3.0,
+      "x": 0,
+      "y": -3,
       "z": 0.45,
       "w": 1.8,
       "h": 2.5
@@ -363,25 +363,25 @@
    },
    "materials": {
     "mm_darkTimber": 406,
-    "mm_darkTimber_8a6238": 823,
+    "mm_darkTimber_8a6238": 1,
     "mm_doorsShutters": 25,
     "mm_plaster_b39268": 9,
     "mm_plaster_efe6d0": 20,
     "mm_roofTiles_8a7f6e": 824,
     "mm_stoneFoundation": 15
    },
-   "bytes": 449676
+   "bytes": 450504
   },
   {
    "name": "wtBleachedCottage",
    "kit": "res",
-   "w": 7.0,
-   "d": 5.0,
+   "w": 7,
+   "d": 5,
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 2148,
-    "LOD1": 1244,
+    "LOD0": 2149,
+    "LOD1": 1245,
     "LOD2": 28
    },
    "sockets": {
@@ -405,14 +405,14 @@
    },
    "materials": {
     "mm_darkTimber": 200,
-    "mm_darkTimber_8a6238": 667,
+    "mm_darkTimber_8a6238": 1,
     "mm_doorsShutters": 15,
     "mm_plaster_b39268": 8,
     "mm_plaster_efe6d0": 50,
     "mm_roofTiles_8a7f6e": 104,
     "mm_stoneFoundation": 15
    },
-   "bytes": 219340
+   "bytes": 220028
   }
  ],
  "mmMaterials": [

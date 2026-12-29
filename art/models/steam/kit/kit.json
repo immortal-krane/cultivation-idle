@@ -91831,7 +91831,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 8200
+    "LOD0": 8356
    },
    "sockets": {
     "boxes": [
@@ -91949,12 +91949,12 @@
     "mm_avenuePaving": 59,
     "mm_darkTimber": 12,
     "mm_redLacquer": 12,
-    "own_caveFloor_57503f": 918,
-    "own_caveRock_868b82": 5364,
+    "own_caveFloor_dry_57503f": 1012,
+    "own_caveRock_868b82": 5426,
     "own_caveSky": 3,
     "own_pondWater": 1
    },
-   "bytes": 1043132
+   "bytes": 1058660
   },
   {
    "name": "teaAwning",
@@ -191219,9 +191219,9 @@
       "day": false
      },
      {
-      "x": -4.6,
-      "y": 49,
-      "z": -0.4,
+      "x": -5,
+      "y": 46.4,
+      "z": 0.4,
       "reach": 9,
       "day": false
      },
@@ -191848,8 +191848,8 @@
       "day": false
      },
      {
-      "x": -0.6,
-      "y": 21.2,
+      "x": 0.3,
+      "y": 22.7,
       "z": 1.3,
       "reach": 9,
       "day": false
@@ -191885,7 +191885,7 @@
      {
       "x": 0,
       "y": 40.9,
-      "z": 0,
+      "z": 0.8,
       "reach": 10,
       "day": false
      },
@@ -263670,8 +263670,8 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 4249,
-    "LOD1": 3106,
+    "LOD0": 4250,
+    "LOD1": 3107,
     "LOD2": 28
    },
    "sockets": {
@@ -263695,14 +263695,14 @@
    },
    "materials": {
     "mm_darkTimber": 406,
-    "mm_darkTimber_8a6238": 823,
+    "mm_darkTimber_8a6238": 1,
     "mm_doorsShutters": 25,
     "mm_plaster_b39268": 9,
     "mm_plaster_efe6d0": 20,
     "mm_roofTiles_8a7f6e": 824,
     "mm_stoneFoundation": 15
    },
-   "bytes": 449676,
+   "bytes": 450504,
    "sheet": "steamKit_weathered"
   },
   {
@@ -263713,8 +263713,8 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 2148,
-    "LOD1": 1244,
+    "LOD0": 2149,
+    "LOD1": 1245,
     "LOD2": 28
    },
    "sockets": {
@@ -263738,14 +263738,14 @@
    },
    "materials": {
     "mm_darkTimber": 200,
-    "mm_darkTimber_8a6238": 667,
+    "mm_darkTimber_8a6238": 1,
     "mm_doorsShutters": 15,
     "mm_plaster_b39268": 8,
     "mm_plaster_efe6d0": 50,
     "mm_roofTiles_8a7f6e": 104,
     "mm_stoneFoundation": 15
    },
-   "bytes": 219340,
+   "bytes": 220028,
    "sheet": "steamKit_weathered"
   },
   {
@@ -267303,8 +267303,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2743,
-    "LOD1": 588,
+    "LOD0": 3383,
+    "LOD1": 652,
     "LOD2": 141
    },
    "sockets": {
@@ -267322,7 +267322,7 @@
     "mm_darkTimber_46352a": 120,
     "mm_darkTimber_6a4a36": 59
    },
-   "bytes": 274292,
+   "bytes": 331508,
    "sheet": "steamKit_crests"
   },
   {
@@ -267363,8 +267363,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2224,
-    "LOD1": 466,
+    "LOD0": 2544,
+    "LOD1": 498,
     "LOD2": 96
    },
    "sockets": {
@@ -267382,7 +267382,7 @@
     "mm_darkTimber_46352a": 96,
     "mm_darkTimber_6a4a36": 59
    },
-   "bytes": 221632,
+   "bytes": 249920,
    "sheet": "steamKit_crests"
   },
   {
@@ -267393,8 +267393,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3418,
-    "LOD1": 784,
+    "LOD0": 4058,
+    "LOD1": 848,
     "LOD2": 159
    },
    "sockets": {
@@ -267412,7 +267412,7 @@
     "mm_darkTimber_46352a": 120,
     "mm_darkTimber_6a4a36": 59
    },
-   "bytes": 344516,
+   "bytes": 401928,
    "sheet": "steamKit_crests"
   },
   {

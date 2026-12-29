@@ -146,7 +146,7 @@ def quarry(c):
     stacked(c, -5.6, 37.0, LOW, (3, 3, 1), 0)
     c.cart(9.6, 42.4, LOW, 95)
     c.rubble([(-6.2, 47.2, LOW), (14.6, 49.8, LOW + 1.2)], 0.5)
-    for x, y, z, r, low in ((9.4, 45.4, LOW, 11, 3.0), (-2.4, 39.4, LOW, 11, 3.0), (-4.6, 49.0, LOW, 9, 2.8), (13.9, 40.6, LOW + 1.2, 9, 2.8)):
+    for x, y, z, r, low in ((9.4, 45.4, LOW, 11, 3.0), (-2.4, 39.4, LOW, 11, 3.0), (-5.0, 46.4, LOW, 9, 3.6), (13.9, 40.6, LOW + 1.2, 9, 2.8)):
         c.hang(x, y, z, r, low=low)
 
     # .. the long stair, the gallery and the masons' room
