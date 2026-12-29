@@ -68,7 +68,7 @@ prep-6-8 judges the pictures and logs and fills in the last column. What another
 
 | Fails | Mend | Who makes it |
 | --- | --- | --- |
-| w-2: no current in the town canal | A direction along the canal's own line, at a slow walk, where the build now writes none (`Stream` in `FoothillsGround.cs`), asked for in Willowmere's plan. The ripples then run by themselves: the water's paint does that already. It needs **Willowmere built again**. Leaves on the water would do it in a pack alone, but then the water under them stands still | prep-6-8 writes it; the expansion builds the land, after World-e4 |
+| w-2: no current in the town canal | `prep/faults/canal-runs.patch`: both canals run slowly, leaves drift on them, the mill wheels turn with the water. It needs **Willowmere built again** | written by prep-6-8, not compiled yet; the expansion builds it for World-e5 |
 | w-A, w-B: nobody ever tested three shops or the cave behind the fall | `prep/checks/walk-checks.patch` | written; the expansion puts it into World-e5 |
 | w-B: the mouth looks walled up | Only if `wB-mouth` shows it again: the back of the hole goes dark, as in the other mouths | prep-6-8, a kit piece or its paint |
 
