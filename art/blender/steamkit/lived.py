@@ -44,6 +44,8 @@ TOWN = {'resPoorA': ('res', 7.0, 5.0, 1, 0, None), 'resPoorB': ('res', 8.5, 5.5,
         'shopPoorA': ('shop', 5.0, 10.0, 1, 0, None), 'shopPoorB': ('shop', 5.5, 10.5, 2, 0, None), 'shopPoorC': ('shop', 5.0, 13.8, 1, 0, None), 'shopCommonA': ('shop', 6.0, 11.0, 1, 1, None),
         'shopCommonB': ('shop', 6.5, 12.0, 2, 1, None), 'shopCommonC': ('shop', 4.9, 14.0, 2, 1, None)}
 
+MORE = {}  # what a house of TOWN has beside its row: its style, its porch (aged.py)
+
 
 class Standing:
     """A house of the kits, built once on a model nobody keeps, and what a dress needs to know of it."""
@@ -53,11 +55,11 @@ class Standing:
         self.name, self.slopes, self.caps, self.windows, self.roofs, self.shells = name, [], [], [], [], []
         if name in TOWN:
             kind, w, d, storeys, wealth, roof = TOWN[name]
-            more = {}
+            more = dict(MORE.get(name, {}))
         else:
             kind, w, d, storeys, wealth, roof = 'land', *next((r[1], r[2]) for r in L.LANDMARKS if r[0] == name), 1, 2, None
             more = next(r[3] for r in L.LANDMARKS if r[0] == name)
-        self.kind, self.w, self.d, self.wealth = kind, w, d, wealth
+        self.kind, self.w, self.d, self.wealth, self.roof = kind, w, d, wealth, roof
         spec = dict({'name': name, 'w': w, 'd': d, 'storeys': storeys, 'wealth': wealth, 'roof': roof, 'seed': sum(ord(c) * (i + 1) for i, c in enumerate(name))}, **more)
         add, window, roof_, shell = kit.Model.add, kits.window, P.roof, P.shell
 
@@ -86,7 +88,7 @@ class Standing:
             kit.Model.add, kits.window, P.roof, P.shell = add, window, roof_, shell
         self.sockets = out[1] if isinstance(out, tuple) else {}
         t = np.array([s for s in self.slopes if abs(Vector(s[1]).cross(Vector(s[2])).z - Vector(s[0]).cross(Vector(s[2])).z + Vector(s[0]).cross(Vector(s[1])).z) > 1e-6], float)
-        self.tri = t[t[:, :, 2].min(1) > 0.5]
+        self.tri = t[t[:, :, 2].min(1) > 0.5] if len(t) else t  # none over a flat roof
 
     @classmethod
     def of(cls, name):

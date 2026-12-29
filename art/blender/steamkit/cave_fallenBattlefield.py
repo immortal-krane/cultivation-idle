@@ -6,11 +6,13 @@ spearheads. The straight way has fallen in; one goes round it, west or east, and
 back from the wall's foot, is the soldiers' bunk room, bowls still on the table. The way in is at the origin and leads to +y.
 """
 import math
+import random
 
 from mathutils import Matrix, Vector
 
 import country as C
 import fallen as F
+import kits
 import parts as P
 from cave_parts import I, bowl, box, loose, oil_lamp, way_out
 from caves import bigjar, mat, rockwall
@@ -94,6 +96,19 @@ def foundation(c):
         bigjar(c, x + u, y + v, z, s, mat('jar4a2f24'), mat('flatc2a27a'))
 
 
+def far_lamps(c):
+    """Lanterns set down on a stone by the outer wall, on the two ways to the wall's foot where no timbers carry one."""
+    for a, b, t, side in (((-11.0, 30.5, -2.2), (-8.0, 38.5, -2.6), 0.85, 1), ((-8.0, 38.5, -2.6), WALL, 0.5, 1),
+                          (SEAMS, (9.0, 39.5, -2.2), 0.75, -1), ((9.0, 39.5, -2.2), WALL, 0.45, -1)):
+        a, b = Vector(a), Vector(b)
+        p = a.lerp(b, t)
+        d = Vector((a.y - b.y, b.x - a.x, 0)).normalized() * side
+        q = c.reach(p + Vector((0, 0, 0.6)), d, 5.0) - d * 0.42
+        C._rock(c.m, random.Random(f'trench lamp {p.x:.1f} {p.y:.1f}'), (q.x, q.y, p.z + 0.05), (0.26, 0.24, 0.2), C._rockmat())
+        P.lantern(c.m, (q.x, q.y, p.z + 0.84), r=0.16, paper=kits.LANTERN_CREAM)
+        c.light(q.x, q.y, p.z + 1.05, 8.0)
+
+
 def tunnels(c):
     west = [FORK, (-7.0, 23.0, -1.4), (-11.0, 30.5, -2.2), (-8.0, 38.5, -2.6), WALL]
     east = [FORK, (6.5, 23.5, -1.2), SEAMS, (9.0, 39.5, -2.2), WALL]
@@ -156,6 +171,7 @@ def tunnels(c):
     oil_lamp(c, x + 0.12, y - 0.85, z + 0.76, 7.0)
     for px, py, pz, f in ((2.5, 19.2, -1.0, 60), (10.8, 32.4, -1.8, 90), (-11.4, 30.0, -2.17, -150), (1.9, 41.0, -2.4, 90)):
         c.spot('stand', I, px, py, f, z=pz, look='miner')
+    far_lamps(c)
 
 
 PLANS = {'fallenBattlefield': (loose(('caveAshLoose', '#625a56'), ('blackIronSeam', '#2f3238'))(tunnels), 'cavern_fallenBattlefield', 0.26)}
