@@ -71,8 +71,24 @@ namespace AscendantDao.Game
             go.AddComponent<MeshFilter>().sharedMesh = stone ? HandMesh.Get("cellar stair", Stones) : HandMesh.Get("cellar doors", Leaves); go.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
         }
 
-        /// <summary>A low frame of planks against a wall, one leaf lying open and the dark of a stair between them. It opens along +Z.</summary>
-        static void Leaves(HandMesh h) { Frame_(h, HandMesh.Ink("#5a4532")); Doors(h); }
+        /// <summary>A cellar's mouth: earth banked against a sloping frame of old timbers, its two leaves lying open on the bank, and steps that go down into the dark between them. It opens along +Z.</summary>
+        static void Leaves(HandMesh h)
+        {
+            Color earth = HandMesh.Ink("#5c5243"), wood = HandMesh.Ink("#574c3e"), pale = HandMesh.Ink("#6d604e"), step = HandMesh.Ink("#77705f"), dark = HandMesh.Ink("#0e0c0b"), iron = HandMesh.Ink("#34322f"); var lie = Quaternion.Euler(24f, 0f, 0f);
+            h.Lump(new Vector3(0f, 0.12f, -1.12f), new Vector3(3.5f, 1.75f, 0.95f), earth, 17);
+            foreach (int s in new[] { -1, 1 })
+            {
+                h.Lump(new Vector3(s * 1.5f, 0f, -0.45f), new Vector3(1.5f, 1.15f, 1.9f), earth, 20 + s).Lump(new Vector3(s * 1.4f, 0f, 0.55f), new Vector3(1.1f, 0.5f, 1.3f), earth, 30 + s); // the bank
+                h.Box(new Vector3(s * 0.96f, 0.46f, 0f), new Vector3(0.16f, 0.2f, 1.86f), pale, lie).Box(new Vector3(s * 0.96f, 0.4f, -0.8f), new Vector3(0.16f, 0.95f, 0.16f), wood); // the frame
+                var turn = Quaternion.Euler(20f, 0f, 0f) * Quaternion.Euler(0f, 0f, -s * 14f); var mid = new Vector3(s * 1.56f, 0.62f, -0.12f); // a leaf, of four boards and two ledges
+                for (int k = 0; k < 4; k++) h.Box(mid + turn * new Vector3((k - 1.5f) * 0.25f, 0f, 0.02f * (k % 2)), new Vector3(0.235f, 0.05f, 1.66f), k % 2 == 0 ? wood : pale, turn);
+                foreach (float z in new[] { -0.52f, 0.52f }) h.Box(mid + turn * new Vector3(0f, 0.045f, z), new Vector3(0.94f, 0.05f, 0.13f), wood, turn);
+                h.Box(mid + turn * new Vector3(s * 0.33f, 0.06f, 0f), new Vector3(0.05f, 0.05f, 0.26f), iron, turn);
+            }
+            h.Box(new Vector3(0f, 0.42f, -0.9f), new Vector3(2f, 0.84f, 0.08f), wood).Box(new Vector3(0f, 0.9f, -0.84f), new Vector3(2.2f, 0.17f, 0.2f), pale).Box(new Vector3(0f, 0.05f, 0.86f), new Vector3(1.9f, 0.16f, 0.26f), step);
+            h.Quad(new Vector3(-0.9f, 0.76f, -0.8f), new Vector3(-0.9f, 0.06f, 0.82f), new Vector3(0.9f, 0.06f, 0.82f), new Vector3(0.9f, 0.76f, -0.8f), dark).Quad(new Vector3(0.9f, 0.76f, -0.8f), new Vector3(0.9f, 0.06f, 0.82f), new Vector3(-0.9f, 0.06f, 0.82f), new Vector3(-0.9f, 0.76f, -0.8f), dark);
+            for (int k = 0; k < 5; k++) { float z = 0.6f - 0.27f * k; h.Box(new Vector3(0f, 0.07f + (0.82f - z) * 0.432f, z), new Vector3(1.72f - 0.17f * k, 0.02f, 0.13f - 0.014f * k), Color.Lerp(step, dark, 0.15f + 0.19f * k), lie); } // each step lies deeper and darker
+        }
         static void Stones(HandMesh h) { Frame_(h, HandMesh.Ink("#77756d")); }
         static void Frame_(HandMesh h, Color wood)
         {
@@ -80,11 +96,6 @@ namespace AscendantDao.Game
             h.Box(new Vector3(-0.95f, 0.33f, 0f), new Vector3(0.12f, 0.66f, 1.7f), wood, Quaternion.identity).Box(new Vector3(0.95f, 0.33f, 0f), new Vector3(0.12f, 0.66f, 1.7f), wood, Quaternion.identity).Box(new Vector3(0f, 0.42f, -0.84f), new Vector3(2f, 0.84f, 0.1f), wood);
             h.Quad(new Vector3(-0.9f, 0.62f, -0.8f), new Vector3(-0.9f, 0.06f, 0.82f), new Vector3(0.9f, 0.06f, 0.82f), new Vector3(0.9f, 0.62f, -0.8f), dark).Quad(new Vector3(0.9f, 0.62f, -0.8f), new Vector3(0.9f, 0.06f, 0.82f), new Vector3(-0.9f, 0.06f, 0.82f), new Vector3(-0.9f, 0.62f, -0.8f), dark);
         }
-        static void Doors(HandMesh h)
-        {
-            Color wood = HandMesh.Ink("#5a4532"), iron = HandMesh.Ink("#34322f"); foreach (int s in new[] { -1, 1 }) { var turn = Quaternion.Euler(0f, 0f, s * 38f); h.Box(new Vector3(s * 1.42f, 0.62f, 0f), new Vector3(0.95f, 0.06f, 1.7f), wood, turn).Box(new Vector3(s * 1.42f, 0.665f, 0.45f), new Vector3(0.9f, 0.02f, 0.08f), iron, turn).Box(new Vector3(s * 1.42f, 0.665f, -0.45f), new Vector3(0.9f, 0.02f, 0.08f), iron, turn); }
-        }
-
         void OnDisable()
         {
             All.Remove(this); if (people != null) people.Gone();

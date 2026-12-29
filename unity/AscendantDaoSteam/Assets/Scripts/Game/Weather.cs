@@ -77,6 +77,7 @@ namespace AscendantDao.Game
         const int Cells = 64, Rays = 96;
         const float Up = 70f, Box = 34f; // how high it looks for a roof; the box the fall stays in (Fall.shader)
 
+        static readonly bool noRings = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-norainrings") >= 0; // rain on water as it was
         static readonly int FallId = Shader.PropertyToID("_Fall"), WetId = Shader.PropertyToID("_Wet"), WindId = Shader.PropertyToID("_Wind"), BlownId = Shader.PropertyToID("_Blown"), CeilId = Shader.PropertyToID("_Ceil"),
             LookId = Shader.PropertyToID("_Look"), TintId = Shader.PropertyToID("_Tint"), RainId = Shader.PropertyToID("_RainOnWater"), SmoothId = Shader.PropertyToID("_Smoothness"), BaseId = Shader.PropertyToID("_BaseColor");
 
@@ -175,7 +176,7 @@ namespace AscendantDao.Game
             if (light != null) { light.cloud = SeenCloud; light.gloom = DayLight.Pale ? 0f : Mathf.Clamp01(darkens); light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
             if (Wet > 0.02f && Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))) < 0.01f && Underground.Now == null && Camera.main != null) Survey(Camera.main.transform.position, Rays / 2); // while things dry it is still asked what lies under a roof (WetCoat.cs)
-            Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f);
+            Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f); if (noRings) Shader.SetGlobalFloat("_NoRainRings", 1f);
             bool below = Underground.Now != null;
             float falls = Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))); // a wonder may hold the fall back for a moment (Wonders.cs)
             var eye = Camera.main; if (falls < 0.01f || below || eye == null || fall == null) { Drift(eye, below, dt, false); return; }

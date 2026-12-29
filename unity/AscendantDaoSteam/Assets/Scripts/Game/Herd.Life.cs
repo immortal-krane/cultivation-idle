@@ -75,7 +75,7 @@ namespace AscendantDao.Game
         }
 
         /// <summary>What a hunter would go for: a grazer at its ease, and no bigger than itself.</summary>
-        static bool Hunted(Quarry q, Quarry o) { return o.Alive && o.mode == Quarry.Mode.Roam && !o.breed.king && o.beast.way == Beast.Way.Grazes && o.beast.hover <= 0f && o.doing != Doing.Bolts && o.beast.Weight <= q.beast.Weight * 1.05f; }
+        internal static bool Hunted(Quarry q, Quarry o) { return o.Alive && o.mode == Quarry.Mode.Roam && !o.breed.king && o.beast.way == Beast.Way.Grazes && o.beast.hover <= 0f && o.doing != Doing.Bolts && o.beast.Weight <= q.beast.Weight * 1.05f; }
 
         /// <summary>A moment of what it is at. False: nothing, and it wanders and grazes as ever.</summary>
         bool Lives(Quarry q, float dt)

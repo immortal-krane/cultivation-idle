@@ -73,6 +73,21 @@ namespace AscendantDao.Game
                 See("lid", 0.9f, 32.8f, -1.8f, 1.9f, "Look at the lid", "The scratches are on the underside. It was pushed off from inside.") } },
         };
 
+        /// <summary>The same for two rooms whose words wait for the owner (docs/world-plan/finish/WORDS-lands-c-2.md): asked only with -waitingwords, until a yes makes AllCaves true.</summary>
+        static readonly Dictionary<string, Beat[]> CavesWaiting = new Dictionary<string, Beat[]>
+        {
+            { "cavernJaw", new[] {
+                See("tooth", -2.4f, 15.6f, -1.9f, 1.8f, "Look at the root", "The root of a tooth, thicker than you are. It goes through the roof and on down into the floor."),
+                See("shells", 1.2f, 15.8f, -1.9f, 1.5f, "Look at the shells", "Seven shells, laid in a line where the highest water stops."),
+                See("net", -1.5f, 18f, -1.9f, 1.4f, "Look at the net", "A net, pulled up out of the wet. The lamp beside the mat has gone out.") } },
+            { "cavernWreckHold", new[] {
+                See("chest", -1.85f, 3.4f, 0f, 1.7f, "Look at the chest", "A sea chest, close by the hole you came in by. Nobody has carried it off."),
+                See("mast", 0.9f, 4.8f, 0f, 1.4f, "Look up", "A square of sky, where a mast once stood."),
+                See("line", 0f, 12.4f, -0.24f, 1.8f, "Look at the walls", "A dark line runs round the hold, as high as your knee. The tide comes up to it.") } }
+        };
+        const bool AllCaves = false;
+        static bool HeldWords { get { return heldWords ?? (heldWords = AllCaves || Route.Flag("-waitingwords")).Value; } } static bool? heldWords;
+
         static bool Dumb { get { return dumb ?? (dumb = Route.Flag("-noreads")).Value; } } static bool? dumb; // to see the game, and the check, without them
         string below = ""; Beat[] things;
 
@@ -80,10 +95,10 @@ namespace AscendantDao.Game
         public string Asking_ { get { return asking != null ? asking.key : ""; } }
 
         /// <summary>What there is to look at in the cavern that came. A mine a land has of its own (mines.py: `cavern_<land>`) is the shared one in other clothes, and its three things lie where they always did.</summary>
-        internal static bool Sights(Underground u, out Beat[] things) { return Caves.TryGetValue(u.Room, out things) || clothed.Contains(u.Room) && Caves.TryGetValue("cavernMine", out things); }
+        internal static bool Sights(Underground u, out Beat[] things) { return Caves.TryGetValue(u.Room, out things) || HeldWords && CavesWaiting.TryGetValue(u.Room, out things) || clothed.Contains(u.Room) && Caves.TryGetValue("cavernMine", out things); }
         static readonly HashSet<string> clothed = new HashSet<string> { "cavern_emberWastes", "cavern_mirageSands", "cavern_frostpeak", "cavern_cloudpiercer", "cavern_leviathanCoast" }; // and no other: Soul Valley's, Kunlun's and the Battlefield's have a shape of their own
 
-        static void NameCaves() { foreach (var c in Caves) foreach (var b in c.Value) { b.story = c.Key; b.key = c.Key + "/" + b.name; } }
+        static void NameCaves() { foreach (var all in new[] { Caves, CavesWaiting }) foreach (var c in all) foreach (var b in c.Value) { b.story = c.Key; b.key = c.Key + "/" + b.name; } }
 
         /// <summary>Which of the cavern's things is asked where they stand; null above ground and wherever something else has the key.</summary>
         Beat Below(Rig rig, Vector3 you)

@@ -28,7 +28,7 @@ namespace AscendantDao.Game
         /// <summary>For the checks: so far before a mouth one can be set down, or no further than where one comes out, if there is nothing to stand on (a door in a ship's side).</summary>
         public static float Before(Underground u, float far)
         {
-            RaycastHit h; bool firm = Physics.Raycast(u.transform.TransformPoint(new Vector3(0f, 1.5f, far)), Vector3.down, out h, 2.7f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); return firm ? far : u.outside.z;
+            if (u.entry.max.z < -0.5f) return far; RaycastHit h; bool firm = Physics.Raycast(u.transform.TransformPoint(new Vector3(0f, 1.5f, far)), Vector3.down, out h, 2.7f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); return firm ? far : u.outside.z;
         }
 
         /// <summary>How high the land itself lies in the middle of the way in, in the mouth's own frame: no floor, no rock and no beast.</summary>

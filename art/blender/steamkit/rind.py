@@ -158,3 +158,16 @@ class Rind:
             if on:
                 axis = (mids[-1] - mids[-2]) if sign > 0 else (mids[0] - mids[1])
                 m.add(verts[h * step:(h + 1) * step], [tuple(c * wide + w for c in range(cells) for w in range(wide if shown[c] else 1))], self.cleft, smooth=False, hint=tuple(axis))
+
+
+class Smooth(Rind):
+    """Bark of one plain colour, laid smoothly along the trunk as before the plates and furrows: for trees that keep that look, and their sheet."""
+    def __init__(self, mat):
+        self.plate = self.moss = self.cleft = mat
+
+    @property
+    def mats(self):
+        return (self.plate,)
+
+    def tube(self, m, stations, n=6, lod=0, side_ref=UP, cap_start=False, cap_end=False, row=2.6, furrows=None):
+        m.tube(stations, self.plate, n=n, smooth=True, cap_start=cap_start, cap_end=cap_end, side_ref=side_ref)

@@ -7340,7 +7340,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6376
+    "LOD0": 8130
    },
    "sockets": {
     "boxes": [
@@ -7487,6 +7487,38 @@
       "x1": -2.6,
       "y1": 4.25,
       "z1": 4.535
+     },
+     {
+      "x0": 1.4,
+      "y0": 1.25,
+      "z0": 3.535,
+      "x1": 1.9,
+      "y1": 2.35,
+      "z1": 4.135
+     },
+     {
+      "x0": -2.88,
+      "y0": 5.43,
+      "z0": 3.535,
+      "x1": -1.78,
+      "y1": 5.77,
+      "z1": 5.435
+     },
+     {
+      "x0": -1.425,
+      "y0": 5.13,
+      "z0": 3.535,
+      "x1": -0.075,
+      "y1": 5.75,
+      "z1": 4.295
+     },
+     {
+      "x0": -0.92,
+      "y0": 4.65,
+      "z0": 3.535,
+      "x1": -0.58,
+      "y1": 4.99,
+      "z1": 4.035
      }
     ],
     "spots": [
@@ -7635,30 +7667,36 @@
       "y": 2.5,
       "z": 5.89,
       "reach": 4.5
+     },
+     {
+      "x": -1.15,
+      "y": 4.8,
+      "z": 5.89,
+      "reach": 4.5
      }
     ],
     "use": ""
    },
    "materials": {
-    "glow_efe2c0": 160,
+    "glow_efe2c0": 200,
     "mm_canopyFabric_3f5873": 66,
     "mm_canopyFabric_4f6470": 12,
     "mm_canopyFabric_5d6b4a": 54,
     "mm_canopyFabric_5d6b55": 25,
     "mm_canopyFabric_5f6e7a": 37,
-    "mm_canopyFabric_7a3b34": 54,
+    "mm_canopyFabric_7a3b34": 59,
     "mm_canopyFabric_7a4f5a": 78,
-    "mm_canopyFabric_a8864a": 78,
+    "mm_canopyFabric_a8864a": 83,
     "mm_canopyFabric_c2b28a": 30,
     "mm_canopyFabric_d8cdb2": 66,
-    "mm_darkTimber": 921,
-    "mm_darkTimber_96673a": 752,
+    "mm_darkTimber": 1045,
+    "mm_darkTimber_96673a": 773,
     "mm_plaster": 36,
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11,
     "mm_stoneFoundation_8e877a": 5
    },
-   "bytes": 413576
+   "bytes": 507712
   },
   {
    "name": "hmFrostShopTallRoom1",
@@ -7668,7 +7706,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 7164
+    "LOD0": 8530
    },
    "sockets": {
     "boxes": [
@@ -7815,6 +7853,38 @@
       "x1": -2.6,
       "y1": 4.25,
       "z1": 4.535
+     },
+     {
+      "x0": 1.4,
+      "y0": 1.25,
+      "z0": 3.535,
+      "x1": 1.9,
+      "y1": 2.35,
+      "z1": 4.135
+     },
+     {
+      "x0": -2.88,
+      "y0": 5.43,
+      "z0": 3.535,
+      "x1": -1.78,
+      "y1": 5.77,
+      "z1": 5.435
+     },
+     {
+      "x0": -1.425,
+      "y0": 5.13,
+      "z0": 3.535,
+      "x1": -0.075,
+      "y1": 5.75,
+      "z1": 4.295
+     },
+     {
+      "x0": -0.92,
+      "y0": 4.65,
+      "z0": 3.535,
+      "x1": -0.58,
+      "y1": 4.99,
+      "z1": 4.035
      }
     ],
     "spots": [
@@ -7963,30 +8033,36 @@
       "y": 2.5,
       "z": 5.89,
       "reach": 4.5
+     },
+     {
+      "x": -1.15,
+      "y": 4.8,
+      "z": 5.89,
+      "reach": 4.5
      }
     ],
     "use": ""
    },
    "materials": {
-    "glow_efe2c0": 160,
+    "glow_efe2c0": 200,
     "mm_canopyFabric_3f5873": 54,
     "mm_canopyFabric_4f6470": 6,
     "mm_canopyFabric_5d6b4a": 6,
     "mm_canopyFabric_5d6b55": 25,
     "mm_canopyFabric_5f6e7a": 37,
-    "mm_canopyFabric_7a3b34": 12,
+    "mm_canopyFabric_7a3b34": 17,
     "mm_canopyFabric_7a4f5a": 24,
-    "mm_canopyFabric_a8864a": 12,
+    "mm_canopyFabric_a8864a": 17,
     "mm_canopyFabric_c2b28a": 30,
     "mm_canopyFabric_d8cdb2": 18,
-    "mm_darkTimber": 963,
-    "mm_darkTimber_96673a": 752,
+    "mm_darkTimber": 1087,
+    "mm_darkTimber_96673a": 773,
     "mm_plaster": 36,
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11,
     "mm_stoneFoundation_8e877a": 5
    },
-   "bytes": 434744
+   "bytes": 508576
   }
  ],
  "mmMaterials": [

@@ -114,8 +114,9 @@ class Cavern(Room):
 
     # -- carving it ------------------------------------------------------------------------------------------
 
-    def carve(self, floor, walls):
-        """The shell: one point in each cell the rock's face passes through, a face between every four."""
+    def carve(self, floor, walls, low=None):
+        """The shell: one point in each cell the rock's face passes through, a face between every four. `low`: under this height a
+        steeper face is floor too."""
         pts = [q for t in self.tunnels for q in t[0]]
         r = max(t[1] for t in self.tunnels) + 2
         lo = np.array([min(q.x for q in pts) - r, min(q.y for q in pts) - r, min([q.z for q in pts] + [b[2] - b[4] for b in self.bowls]) - 1.5])
@@ -164,8 +165,8 @@ class Cavern(Room):
                     c[v] -= j
                     q.append(int(index[tuple(c)]))
                 # towards the open: the face looks back along the axis where the open is on its low side
-                low = bool(ia[tuple(e)])
-                faces.append((q[::-1] if low != (axis == 1) else q, axis, -1.0 if low else 1.0))
+                under = bool(ia[tuple(e)])
+                faces.append((q[::-1] if under != (axis == 1) else q, axis, -1.0 if under else 1.0))
         groups = {}
         for q, axis, side in faces:
             # Split along the diagonal that leaves both halves facing the open, as the whole does.
@@ -175,7 +176,7 @@ class Cavern(Room):
             for tri, n in zip(halves[best], ways[best]):
                 long = np.linalg.norm(n)
                 if long > 1e-7:
-                    groups.setdefault(floor if n[2] / long > 0.75 else walls, []).append((tri, n))
+                    groups.setdefault(floor if n[2] / long > (0.5 if low is not None and max(verts[i][2] for i in tri) < low else 0.75) else walls, []).append((tri, n))
         for m, tris in groups.items():
             own = sorted({i for t, _ in tris for i in t})
             to = {i: k for k, i in enumerate(own)}
@@ -227,6 +228,17 @@ class Cavern(Room):
         ring = [(x + (r + 0.9) * math.cos(a), y + (r + 0.9) * math.sin(a), z1 - 0.5) for a in (k * math.pi / 6 for k in range(12))]
         self.m.add(ring, [tuple(range(12))], P.flat('#cfdbe0', name=SKY), smooth=False, hint=(0, 0, -1))
         self.light(x, y, z0 + (z1 - z0) * 0.25, reach, day=True)
+
+    def crack(self, x, y, z, reach=7.0, r=0.42, up=5.0):
+        """A split in the roof over the first steps, and the daylight that comes down it. `z`: the floor there. To be cut before `carve`;
+        returns what hangs the light in it, for after."""
+        self.shaft(x, y, z + 1.9, z + up, r)
+        i = len(self.shafts) - 1
+
+        def lit():
+            self.daylight(i, reach)
+            self.lights[-1]['z'] = z + 2.15  # under the split, or the roof keeps it
+        return lit
 
     def water(self, i=0, down=0.22):
         """Still water in a hollow: a sheet that runs into the rock all round."""
@@ -506,6 +518,33 @@ def skull(m, x, y, z, bone, dark):
         m.tube([((x + s * 0.09, y + 0.04, z + 0.08), 0.035), ((x + s * 0.27, y + 0.08, z + 0.15), 0.028), ((x + s * 0.36, y + 0.02, z + 0.34), 0.01)], bone, n=5, cap_end=True)
 
 
+def nest(m, x, y, z, r, seed):
+    """Where a great wolf sleeps: old straw and brushwood trodden into a hollow with a thick, untidy rim."""
+    rnd, n = random.Random(seed), 17
+    straw, dry = mat('strawOld'), mat('straw')
+    out = [rnd.uniform(0.86, 1.13) for _ in range(n)]
+    v = []
+    for part, h, wild in ((1.0, -0.04, 0), (0.93, 0.2, 0.05), (0.8, 0.36, 0.09), (0.62, 0.22, 0.05), (0.36, 0.1, 0.03)):
+        v += [(x + r * part * out[k] * math.cos(2 * math.pi * k / n), y + r * part * out[k] * math.sin(2 * math.pi * k / n), z + h + rnd.uniform(-wild, wild)) for k in range(n)]
+    v.append((x, y, z + 0.08))
+    f = [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(4) for k in range(n)] + [(4 * n + k, 4 * n + (k + 1) % n, 5 * n) for k in range(n)]
+    m.add(v, f, straw, smooth=False, hint=(0, 0, 1))
+    for k in range(int(46 * r)):  # stalks and twigs, laid round and sticking out
+        a, d = rnd.uniform(0, 6.28), r * rnd.uniform(0.5, 1.05)
+        p = Vector((x + d * math.cos(a), y + d * math.sin(a), z + 0.3 - 0.22 * max(0.0, d / r - 0.82) / 0.23 + rnd.uniform(-0.03, 0.08)))
+        b, long_ = a + math.pi / 2 + rnd.uniform(-0.7, 0.7), rnd.uniform(0.18, 0.42)
+        q = Vector((math.cos(b), math.sin(b), rnd.uniform(-0.12, 0.3))) * long_
+        twig = k % 5 == 0
+        m.strut(tuple(p - q), tuple(p + q), 0.03 if twig else 0.016, 0.022 if twig else 0.012, P.timber(P.WOOD_DARK)['X'] if twig else dry if k % 2 else straw)
+    for k in range(int(75 * r)):  # chaff over all of it
+        a, d, b = rnd.uniform(0, 6.28), r * math.sqrt(rnd.uniform(0.0, 0.95)), rnd.uniform(0, 6.28)
+        u = d / r
+        top = 0.12 + 0.2 * max(0.0, u - 0.36) / 0.44 if u < 0.8 else 0.34 - 0.2 * (u - 0.8) / 0.2
+        p, q = Vector((x + d * math.cos(a), y + d * math.sin(a), z + top + 0.05)), Vector((math.cos(b), math.sin(b), rnd.uniform(-0.1, 0.2))) * rnd.uniform(0.14, 0.32)
+        side = Vector((-math.sin(b), math.cos(b), 0)) * 0.014
+        m.add([tuple(p - q - side), tuple(p - q + side), tuple(p + q)], [(0, 1, 2)], dry if k % 3 else straw, hint=(0, 0, 1))
+
+
 def den(c):
     """Behind the crag by Twin Falls: a low run the great wolves keep, two side hollows, and the den with its nest under
     a crack of moonlight."""
@@ -517,13 +556,15 @@ def den(c):
     c.chamber((-10.5, 31, 0.9), 2.8, 2.7)
     c.shaft(1.8, 29.6, 3.5, 13.0, 1.0)
     c.pillar(3.9, 23.8, 0.8)
+    lit = c.crack(-0.85, 5.6, 0.16)
     c.carve(mat('caveFloor'), C._rockmat())
     c.mouth(1.7, 2.6, 12.0, 2.2)
     c.foot(0.6, 10.0, 1.7)
     c.daylight(0, 15)
-    bone, straw = mat('flatd8cdb2'), mat('strawOld')
+    lit()
+    bone = mat('flatd8cdb2')
     for x, y, z, r in ((1.4, 30.6, 0.2, 2.1), (-10.6, 31.4, 0.9, 1.4), (9.6, 16.4, 0.9, 1.3)):
-        c.m.lathe([(r, 0.0), (r * 0.93, 0.28), (r * 0.6, 0.18), (0, 0.1)], straw, n=13, M=Matrix.Translation((x, y, z)))
+        nest(c.m, x, y, z, r, round(r * 100))
         c.light(x, y - 1.5, z + 2.1, 7)
     for _ in range(46):
         a, d = c.rnd.uniform(0, 6.28), 6.2 * math.sqrt(c.rnd.random())
@@ -550,10 +591,15 @@ def hermit(c):
     c.tunnel([(0, 21.5, 1.6), (-6.2, 23.2, 1.6)], 1.3, 2.4)
     c.shaft(0.4, 22.4, 4.5, 13.0, 1.5)
     c.bowl(3.1, 24.4, 1.6, 1.5, 0.6)
-    c.carve(mat('caveFloor'), C._rockmat())
+    lit = c.crack(0.6, 5.4, 0.36)
+    c.carve(mat('caveFloor'), C._rockmat(), 0.95)  # its wall comes in low over the floor by the mouth: a pale slab of it otherwise
     c.mouth(1.55, 2.6, 12.0, 2.2)
     c.foot(0.6, 9.0, 1.55)
     c.daylight(0, 13)
+    lit()
+    dice = random.Random(41)
+    for x, y, z, s in ((1.55, 1.3, 0.2, 0.3), (1.7, 1.95, 0.26, 0.38), (1.72, 2.6, 0.28, 0.27), (1.3, 1.7, 0.15, 0.13), (1.62, 4.3, 0.36, 0.26)):  # and fallen stones along it
+        C._rock(c.m, dice, (x, y, z), (s, s * 1.1, s * 0.75), C._rockmat())
     c.water(0, 0.16)
     stone = mat('stone8e877a_1.0_0.5_0')
     z = 1.6

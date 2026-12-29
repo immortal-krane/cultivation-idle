@@ -112,6 +112,7 @@ def cleft(c):
     lip = [(along(MID, y) + along(EDGE, y) - 0.3, y, along(PATH, y)) for y in (15.7, 18.1, 20.5, 22.9, 25.3, 27.7, 30.1, 32.5, 34.9, 37.3, 39.6)]
     rail(c, [(along(MID, 14.3) + 3.4, 14.2, 0), (along(MID, 14.6) + 1.5, 14.6, 0)] + lip)
     rail(c, [(5.15, 29.0, -0.55), (5.15, 30.4, -0.55), (5.15, 31.8, -0.55)])
+    c.hang(7.0, 30.9, -0.55, 6, low=2.02)  # in the opening on the cleft
     way_out(c, 0, 12.4, 0, 1.7)
     c.hang(0, 6.0, 0, 8, low=2.45)
 

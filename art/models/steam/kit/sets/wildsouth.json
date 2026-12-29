@@ -2249,8 +2249,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1496,
-    "LOD1": 654,
+    "LOD0": 1816,
+    "LOD1": 674,
     "LOD2": 137
    },
    "sockets": {
@@ -2312,7 +2312,7 @@
     "mm_darkTimber_4a4136": 62,
     "mm_darkTimber_6e5236": 142
    },
-   "bytes": 177296
+   "bytes": 197468
   },
   {
    "name": "dugoutB",
@@ -2322,8 +2322,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1734,
-    "LOD1": 778,
+    "LOD0": 2054,
+    "LOD1": 798,
     "LOD2": 101
    },
    "sockets": {
@@ -2387,7 +2387,7 @@
     "mm_darkTimber_4a4136": 62,
     "mm_darkTimber_6e5236": 152
    },
-   "bytes": 181140
+   "bytes": 201364
   },
   {
    "name": "dugoutC",
@@ -2397,8 +2397,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1736,
-    "LOD1": 738,
+    "LOD0": 2056,
+    "LOD1": 758,
     "LOD2": 137
    },
    "sockets": {
@@ -2460,7 +2460,7 @@
     "mm_darkTimber_4a4136": 62,
     "mm_darkTimber_6e5236": 142
    },
-   "bytes": 194532
+   "bytes": 214752
   },
   {
    "name": "tarpStreet",

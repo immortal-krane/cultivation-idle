@@ -43,6 +43,8 @@ namespace AscendantDao.Game
             }
         }
 
+        static bool BeastAt(Underground u) { foreach (var b in Object.FindObjectsByType<Beast>()) if (Vector3.Distance(b.transform.position, u.transform.position) < 5f) return true; return false; }
+
         public IEnumerator Run(SaveKeeper k, string file)
         {
             string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0, tried = 0;
@@ -61,8 +63,8 @@ namespace AscendantDao.Game
                 if (u.WaterAmiss) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): its water mirrors the day's sky"); }
                 w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, MouthGround.Before(u, 7f))), u.transform.eulerAngles.y + 180f); k.rig.follow.yaw = u.transform.eulerAngles.y + 180f; yield return new WaitForSeconds(1.5f);
                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-mouth.png")); yield return new WaitForSeconds(0.5f); }
-                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 20f);
-                for (int later = 0; later < 8 && Underground.Now != u; later++) { k.clock.hour += 0.8f; yield return Until(() => Underground.Now == u, 8f); if (Underground.Now == u) said.Add("LOOK " + p.title + ": lets one in at " + k.clock.hour.ToString("0.0") + ", and not at 10: something stood in the way"); } // a beast that lies before its door moves on by the clock
+                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f);
+                for (int later = 0; later < 8 && Underground.Now != u && (later > 0 || BeastAt(u)); later++) { k.clock.hour += 0.8f; yield return Until(() => Underground.Now == u, 8f); if (Underground.Now == u) said.Add("LOOK " + p.title + ": lets one in at " + k.clock.hour.ToString("0.0") + ", and not at 10: a beast lay before it"); } // only then: it moves on by the clock. Any other mouth that is shut at 10 is at fault
                 w.steerTo = null; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
                 if (Underground.Now != u) { bad++; said.Add("FAIL " + p.title + ": walked to " + u.transform.InverseTransformPoint(w.transform.position).ToString("0.0") + " of its mouth and was not taken in"); continue; }
                 var fault = ""; if (!k.rig.follow.indoors) fault += " the camera does not know it is underground;"; if (w.Fly()) { fault += " could fly;"; w.Teleport(w.transform.position, 0f); }

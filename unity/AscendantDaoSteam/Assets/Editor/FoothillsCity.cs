@@ -693,7 +693,7 @@ namespace AscendantDao.EditorTools
             var al = new Vector2(-outward.y, outward.x);
             var f = new Foot { c = U(edge + outward * (0.9f + D * 0.5f)), yaw = YawOf(al), w = W, d = D, height = h, roof = D * 0.4f, cat = cat, model = model, use = use };
             if (model != null && model.StartsWith(Drawn)) Named(f, model.Substring(Drawn.Length), -outward);
-            if (Fits(f, 3f, 0.25f)) { feet.Add(f); Tally(name); }
+            if (Fits(f, 3f, 0.25f)) { feet.Add(f); Tally(name); } else { int by = 0; foreach (var o in feet) if (Overlap(f, o, 0.25f)) by++; report.Add("    LEFT OUT, " + name + ": no room at " + (-f.c.x).ToString("0") + " E, " + (-f.c.y).ToString("0") + " N (" + by + " houses or stalls in its way; if none, a road, water, a wall or a slope)"); }
         }
 
         static void Specials(JsonValue city, System.Random rnd)

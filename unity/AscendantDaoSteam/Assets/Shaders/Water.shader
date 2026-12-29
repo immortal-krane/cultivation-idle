@@ -43,7 +43,7 @@ Shader "AscendantDao/Water"
                 float _Clear, _Ripple, _Flow;
             CBUFFER_END
             float _PaintFoam; // Paint.cs: 1 foam at a shore is thin and broken; 0 as before, a white line round everything that stands in water
-            float _RainOnWater; // Weather.cs
+            float _RainOnWater, _NoRainRings; // Weather.cs
             float _PaintCoral; // Paint.cs: 1 the sea is clear over the Isles' reefs
             static const float4 CoralSea = float4(-9790, 2770, 1050, 1300); // Thousand Isles: 9790 E, -2770 N as the world lies, and half its width each way, with every coral of thousandIsles.json in it
             // The reefs themselves: x, z, how wide. The clear water is kept to them: over plain sand it took the sea's own colour away, all through Pearlhaven's harbour.
@@ -143,6 +143,21 @@ Shader "AscendantDao/Water"
                 return 0;
             }
 
+            // Drops on still water: every cell has its own drop at its own time, a thin ring that widens and fades within a second. xy: how it leans, z: its crest.
+            float3 RainRings(float2 p, float rain)
+            {
+                float3 rings = 0;
+                [unroll] for (int k = 0; k < 2; k++)
+                {
+                    float2 q = k == 0 ? p / 0.95 : float2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) / 0.67 + 0.43, cell = floor(q), at = q - cell; // the second lies across the first, or one would see the squares
+                    float own = BreezeHash(cell + k * 31.7), beat = _Time.y * (0.85 + 0.4 * own) + own * 7, turn = floor(beat), age = beat - turn;
+                    float2 seed = cell + float2(turn * 1.37, turn * 2.11); if (BreezeHash(seed + 5.3) > 0.25 + 0.6 * rain) continue; // not every cell every time
+                    float2 off = at - (0.37 + 0.26 * float2(BreezeHash(seed + 11.9), BreezeHash(seed + 23.1))); float d = length(off), w = (d - 0.02 - age * 0.33) / 0.04, on = exp(-w * w) * (1 - age) * (1 - age);
+                    rings += float3(off / max(d, 0.01) * w, 1) * on;
+                }
+                return rings;
+            }
+
             half4 Frag(Varyings v) : SV_Target
             {
                 float3 view = GetWorldSpaceNormalizeViewDir(v.positionWS); float far = v.screen.w, t = _Time.y * _Flow; float2 p = v.positionWS.xz;
@@ -177,10 +192,12 @@ Shader "AscendantDao/Water"
                         boil = max(boil, (1 - smoothstep(f.w * 0.35, f.w, d)) * _WaterHow.y);
                     }
                 }
-                if (_RainOnWater > 0.01) // drops: a jitter of small rings close by
+                float crest = 0;
+                if (_RainOnWater > 0.01 && far < 45) // drops: rings close by, and a jitter further out, where a ring is thinner than a point of the picture
                 {
-                    float near = _RainOnWater * saturate(1 - far / 45); float2 q = p * 7; float s = floor(_Time.y * 12);
-                    n = normalize(n + float3(BreezeNoise(q + s * 3.7) - 0.5, 0, BreezeNoise(q - s * 5.1) - 0.5) * 0.5 * near);
+                    float near = _RainOnWater * saturate(1 - far / 45), close = saturate(1.4 - far / 18) * saturate(1 - steep * 5) * (_NoRainRings > 0.5 ? 0 : 1); float2 q = p * 7; float s = floor(_Time.y * 12);
+                    n = normalize(n + float3(BreezeNoise(q + s * 3.7) - 0.5, 0, BreezeNoise(q - s * 5.1) - 0.5) * 0.5 * near * (1 - 0.75 * close));
+                    if (close > 0) { float3 rings = RainRings(p, saturate(_RainOnWater)) * close; n = normalize(n + float3(rings.x, 0, rings.y) * 0.55); crest = rings.z; }
                 }
 
                 // How much water is under this point, along the look, then roughly straight down.
@@ -249,7 +266,7 @@ Shader "AscendantDao/Water"
                     foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500) * surfs)); // a few white tops
                 }
                 if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
-                colour = lerp(colour, pale, foam);
+                colour = lerp(colour, pale, max(foam, crest * 0.3));
                 float alpha = max(max(lerp(saturate(0.3 + depth / (_Clear * 0.6)), 0.2 + 0.8 * (1 - exp(-depth * 0.23)), reef), fresnel * 0.92), foam);
                 float haze = ComputeFogFactor(TransformWorldToHClip(v.positionWS).z); // here, not at the corners: the open sea is laid in pieces kilometres long, and one with all its corners past the haze was drawn as pale as the sky
                 return half4(MixFog(colour, haze), saturate(alpha * 0.95 + 0.05) * smoothstep(0, 0.035, depth + steep));

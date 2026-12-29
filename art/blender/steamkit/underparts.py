@@ -431,9 +431,11 @@ def scribble(c, x, y, z, face, w, rows, m='flat3a342c', line=0.16, off=0.012, si
 
 # -- people and beasts of stone or clay ---------------------------------------------------------------------------------
 
-def statue(c, x, y, z, face, m, pose='stand', arms='held', hat='knot', s=1.0, stops=True):
+def statue(c, x, y, z, face, m, pose='stand', arms='held', hat='knot', s=1.0, stops=True, look=0, smile=None):
     """Somebody made of stone or clay, plain and a little stiff. `arms`: held before the body, `out` one hand held out to the side it
-    looks past, `give` both hands open before it, `lap`, `tiller` one hand to the right and back. `pose`: stand, sit (0.44 high), kneel."""
+    looks past, `give` both hands open before it, `lap`, `tiller` one hand to the right and back,
+    `ahead` one hand pointing before it, `behind` one hand pointing past its own shoulder. `pose`: stand, sit (0.44 high), kneel.
+    `look`: how far the head is turned, as `face` is counted. `smile`: what its smile is cut in."""
     M = c.at(x, y, z, face) @ Matrix.Scale(s, 4)
     up = {'stand': 0.0, 'sit': -0.42, 'kneel': -0.62}[pose]
     if pose == 'stand':
@@ -445,9 +447,14 @@ def statue(c, x, y, z, face, m, pose='stand', arms='held', hat='knot', s=1.0, st
     else:
         prof = [(0, 0), (0.34, 0), (0.33, 0.14), (0.22, 0.34), (0.255, 0.68), (0.2, 0.81), (0.085, 0.88), (0.075, 0.94), (0, 0.94)]
     c.m.lathe(prof, m, n=12, M=M @ Matrix.Diagonal((1, 0.74, 1, 1)))
-    H = M @ Matrix.Translation((0, -0.02, up))
+    B = M @ Matrix.Translation((0, -0.02, up))
+    H = B @ kit.rot_z(look)
     P.ball(c.m, (0, 0, 1.68), 0.13, m, n=10, squash=(0.92, 1, 1.12), M=H, rings=6)
     c.m.box((-0.02, -0.155, 1.63), (0.02, -0.11, 1.69), m, M=H)
+    if smile:
+        for k in range(4):  # a line from cheek to cheek, up at both ends
+            a, b = (-0.056 + 0.028 * q for q in (k, k + 1))
+            c.m.strut(*(H @ Vector((q, -0.122 + 5.5 * q * q, 1.592 + 9 * q * q)) for q in (a, b)), 0.011, 0.011, smile)
     if hat == 'knot':
         P.ball(c.m, (0, 0.03, 1.85), 0.055, m, n=7, M=H, rings=4)
     elif hat == 'cap':
@@ -460,10 +467,12 @@ def statue(c, x, y, z, face, m, pose='stand', arms='held', hat='knot', s=1.0, st
             'lap': ([(0.23, 0, 1.36), (0.28, -0.1, 1.08), (0.1, -0.27, 1.0)],) * 2,
             'give': ([(0.23, 0, 1.36), (0.28, -0.14, 1.08), (0.17, -0.42, 1.12)],) * 2,
             'out': ([(0.23, 0, 1.36), (0.42, -0.1, 1.2), (0.72, -0.22, 1.24)], [(0.23, 0, 1.36), (0.29, -0.05, 1.08), (0.2, -0.2, 0.9)]),
+            'ahead': ([(0.23, 0, 1.36), (0.3, -0.32, 1.28), (0.22, -0.68, 1.33)], [(0.23, 0, 1.36), (0.29, -0.05, 1.08), (0.2, -0.2, 0.9)]),
+            'behind': ([(0.23, 0, 1.36), (0.29, -0.05, 1.08), (0.2, -0.2, 0.9)], [(0.23, 0, 1.36), (0.46, 0.06, 1.34), (0.44, 0.44, 1.5)]),
             'tiller': ([(0.23, 0, 1.36), (0.36, 0.05, 1.12), (0.42, 0.3, 1.02)], [(0.23, 0, 1.36), (0.28, -0.1, 1.08), (0.1, -0.27, 1.0)]),
             'brush': ([(0.23, 0, 1.36), (0.34, -0.14, 1.12), (0.2, -0.34, 1.26)], [(0.23, 0, 1.36), (0.28, -0.1, 1.08), (0.12, -0.36, 1.02)])}[arms]
     for q, line in zip((1, -1), ways):
-        pts = [H @ Vector((q * a, b, d)) for a, b, d in line]
+        pts = [B @ Vector((q * a, b, d)) for a, b, d in line]
         c.m.tube([(pts[0], 0.085 * s), (pts[1], 0.08 * s), (pts[2], 0.06 * s)], m, n=7, cap_start=True, cap_end=True, side_ref=(0.3, 0.2, 1))
         P.ball(c.m, tuple(pts[2]), 0.062 * s, m, n=7, rings=4)
     if stops:

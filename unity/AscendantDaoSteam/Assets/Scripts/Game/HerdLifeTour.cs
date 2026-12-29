@@ -135,8 +135,9 @@ namespace AscendantDao.Game
             if (hunted == null) said.Add("LOOK no ground here has both a hunter and a grazer: creeping up not tried");
             else
             {
-                for (int i = 0; i < 8; i++) { yield return By(hunted); if (h.Herd != null && h.Herd.all.Exists(Creeper) && h.Herd.all.Exists(Grazer)) break; yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); }
-                if (h.Herd == null || !h.Herd.all.Exists(Creeper) || !h.Herd.all.Exists(Grazer)) said.Add("LOOK eight times no hunter came together with a grazer: creeping up not tried");
+                bool both = false, fit = false; bool Pair() => h.Herd != null && h.Herd.all.Exists(q => Creeper(q) && h.Herd.all.Exists(o => o != q && Herd.Hunted(q, o)));
+                for (int i = 0; i < 8; i++) { yield return By(hunted); both |= h.Herd != null && h.Herd.all.Exists(Creeper) && h.Herd.all.Exists(Grazer); if (fit = Pair()) break; yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); }
+                if (!fit) said.Add("LOOK (new) eight times " + (both ? "every grazer that came with a hunter was bigger than it, and none goes for those" : "no hunter came together with a grazer") + ": creeping up NOT TRIED here, and not proven"); // Herd.Hunted: no bigger than itself
                 else
                 {
                     Herd.wish = Herd.Doing.Creeps; Watch(); yield return Until(() => Began(Herd.Doing.Creeps) > 0, 90f); var one = h.Herd.all.Find(q => q.doing == Herd.Doing.Creeps); if (one != null) { var d = one.At - w.transform.position; k.rig.follow.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; yield return new WaitForSeconds(1.5f); yield return Shot("1-creeps"); }

@@ -12,7 +12,7 @@ namespace AscendantDao.Game
         IEnumerator BystandersRun()
         {
             var a = Bystanders.Here; if (a == null) { Say(false, "bystanders: there are none"); yield break; } Weather.Here.Hold("clear");
-            foreach (var one in new[] { new[] { "show", "azureFoothills", "17", "20.5" }, new[] { "pills", "azureFoothills", "11", "17.5" }, new[] { "shrine", "willowmere", "7", "10" }, new[] { "road", "redDust", "10", "18" } })
+            foreach (var one in new[] { new[] { "show", "emberWastes", "17", "20.5" } /* Cinderforge City has a restaurant one can enter; Cloudrest has none yet */, new[] { "pills", "azureFoothills", "11", "17.5" }, new[] { "shrine", "willowmere", "7", "10" }, new[] { "road", "redDust", "10", "18" } })
             {
                 string kind = one[0], land = one[1]; var c = System.Globalization.CultureInfo.InvariantCulture; k.clock.hour = float.Parse(one[2], c); a.only = "nothing"; var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "bystanders: no place in " + land); continue; }
                 yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(land) != null && Sites.Here != null, 60f); if (Sites.Here == null) { Say(false, "bystanders: " + land + " did not come in"); continue; } Vector3 to = Vector3.zero; bool known = false;

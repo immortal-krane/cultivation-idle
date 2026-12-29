@@ -79,8 +79,20 @@ namespace AscendantDao.Game
             var all = new List<Rig.Footing>(); Stop s; bool moved = p.stops.TryGetValue(p.stop, out s);
             foreach (var w in p.ways) if (!moved) all.Add(new Rig.Footing { at = w.at + Vector3.up * 0.05f, facing = w.facing }); else Guess(all, To(p, s, w.at), w.facing + s.turn);
             if (all.Count > 0) { if (!moved) Guess(all, p.at, 0f); return all; } float far = Mathf.Clamp(p.reach * 0.7f, 6f, 40f);
+            if (!moved) Aboard(all, p);
             for (int ring = 0; ring < 2; ring++) for (int k = 0; k < 4; k++) { float a = (k * 90f + ring * 45f) * Mathf.Deg2Rad; Guess(all, p.at + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * far, a * Mathf.Rad2Deg + 180f); }
             Guess(all, p.at, 0f); return all;
+        }
+        static readonly bool noDecks = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nodecks") >= 0;
+        /// <summary>A place on open water with no way in of its own: one comes to its deck, by what is to be done there. Guess looks for a floor near the bed only, and a boat on deep water lies far above that.</summary>
+        static void Aboard(List<Rig.Footing> into, Place p)
+        {
+            if (noDecks) return; var world = Here.rig != null ? Here.rig.streamer : null; if (world == null) return; bool hot;
+            foreach (var t in p.things)
+            {
+                if (t.room.Length > 0 || t.inside.Length > 0) continue; float bed = world.CoarseHeight(t.at.x, t.at.z), top = Waters.Over(new Vector3(t.at.x, bed, t.at.z), out hot); if (hot || float.IsNaN(bed) || top < bed + 1.4f) continue;
+                into.Add(new Rig.Footing { at = new Vector3(t.at.x, top + 0.9f, t.at.z), facing = float.IsNaN(t.yaw) ? 0f : t.yaw }); // from 1.9 m over the water down to 0.3 under it: a deck, a raft or a boat's boards
+            }
         }
         static void Guess(List<Rig.Footing> into, Vector3 at, float facing)
         {

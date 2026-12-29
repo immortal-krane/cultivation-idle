@@ -14,7 +14,8 @@ namespace AscendantDao.Game
     public sealed class CleverBeast : MonoBehaviour
     {
         const string Land = "southernWilds", Kind = "shadowTiger"; const int Prints = 9; const float Comes = 95f, Lays = 38f, Reads = 5f, Shy = 13f, Leaves = 130f;
-        static readonly string[] Roads = { "shelter_southernWilds_12", "shelter_southernWilds_13", "shelter_southernWilds_1" };
+        static readonly string[] Roads = { "shelter_southernWilds_12", "shelter_southernWilds_19", "shelter_southernWilds_13", "shelter_southernWilds_1" }; static readonly int[] Shifts = { 0, -8, 8 };
+        readonly List<Vector3[]> roads = new List<Vector3[]>(); int which, shift; int Mid { get { return Mathf.Clamp(road.Length / 2 + Shifts[shift], 13, road.Length - 13); } }
         Vector3[] road; readonly Vector3[] at = new Vector3[3], way = new Vector3[3]; readonly int[][] marks = { new int[Prints], new int[Prints], new int[Prints] }; readonly bool[] read = new bool[3], laid = new bool[3]; Vector3 post, off; bool ready, failed, gone, watched; int tried; float next, yaw, speed, still; ResourceRequest coming; Beast beast; Walker walker;
 
         public static CleverBeast Here { get; private set; }
@@ -29,7 +30,9 @@ namespace AscendantDao.Game
         public Vector3 Post { get { return post; } }
         public Beast Body { get { return beast; } }
         public bool Gone { get { return gone; } }
-        internal bool Start_(out Vector3 p) { p = Vector3.zero; if (road == null) Take(); if (road == null) return false; p = road[road.Length / 2]; return true; }
+        internal bool Start_(out Vector3 p) { p = Vector3.zero; if (road == null) Take(); if (road == null) return false; p = road[Mid]; return true; }
+        /// <summary>For the checks: which stretch of which road it is trying.</summary>
+        internal int Stretch { get { return which * Shifts.Length + shift; } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -47,7 +50,7 @@ namespace AscendantDao.Game
             if (Time.time >= next)
             {
                 next = Time.time + 0.4f; Vector3 you; if (none || TileStreamer.HereId != Land || !Beings.You(out you)) { if (ready || beast != null) Afresh(); if (TileStreamer.HereId != Land) failed = false; return; } if (failed) return;
-                if (road == null) { Take(); if (road == null) { failed = true; return; } } if (!ready) { if (Beings.Flat(road[road.Length / 2], you) < Comes) Seek(); return; }
+                if (road == null) { Take(); if (road == null) { failed = true; return; } } if (!ready) { if (Beings.Flat(road[Mid], you) < Comes) Seek(); return; }
                 for (int i = 0; i < 3; i++) { float d = Beings.Flat(at[i], you); if (d < Lays) Print(i); if (!read[i] && d < Reads && (i == 0 || read[i - 1])) read[i] = true; }
                 if (read[2] && !gone && beast == null) Bring(you);
             }
@@ -57,30 +60,37 @@ namespace AscendantDao.Game
         /// <summary>The road by one of the shelters, a point every four metres.</summary>
         void Take()
         {
-            var text = Resources.Load<TextAsset>("ShelterRoads"); if (text == null) return; var c = CultureInfo.InvariantCulture; var lines = text.text.Split('\n');
+            var text = Resources.Load<TextAsset>("ShelterRoads"); if (text == null) return; var c = CultureInfo.InvariantCulture; var lines = text.text.Split('\n'); roads.Clear(); which = shift = 0;
             foreach (var id in Roads) foreach (var line in lines)
                 {
                     if (!line.StartsWith(id + "|", StringComparison.Ordinal)) continue; var part = line.Trim().Split('|'); if (part.Length < 3) continue; var p = new List<Vector3>();
                     foreach (var en in part[2].Split(' ')) { var x = en.Split(','); float e, n; if (x.Length == 2 && float.TryParse(x[0], NumberStyles.Float, c, out e) && float.TryParse(x[1], NumberStyles.Float, c, out n)) p.Add(new Vector3(-e, 0f, -n)); }
-                    if (p.Count > 40) { road = p.ToArray(); return; }
+                    if (p.Count > 40) roads.Add(p.ToArray());
                 }
+            if (roads.Count > 0) road = roads[0];
+        }
+
+        /// <summary>This stretch will not do: the next of this road, then the next road. After the last there is no such beast until one has been out of the land.</summary>
+        void Another(string why)
+        {
+            Debug.Log("[Clever beast] road " + (which + 1) + ", stretch " + (shift + 1) + ": " + why); tried = 0; if (++shift < Shifts.Length) return; shift = 0; if (++which < roads.Count) { road = roads[which]; return; } road = null; failed = true;
         }
 
         /// <summary>The three places on the road, the second some 50 m from the first and the third 90, and a spot off it from where the first is in plain sight. One spot a look.</summary>
         void Seek()
         {
-            var world = TileStreamer.World; int mid = road.Length / 2; if (world != null && !world.ReadyRound(Down(road[mid]), 90f)) return;
+            var world = TileStreamer.World; int mid = Mid; if (world != null && !world.ReadyRound(Down(road[mid]), 90f)) return;
             if (tried == 0)
             {
                 int[] where = { mid - 12, mid + 1, mid + 11 }; for (int i = 0; i < 3; i++)
                 {
-                    int k = where[i]; var along = road[k + 1] - road[k - 1]; along.y = 0f; along.Normalize(); var across = new Vector3(along.z, 0f, -along.x); if (!Beings.Ground(Down(road[k]), 1f, 1f, true, out at[i])) { failed = true; Debug.Log("[Clever beast] no open road at its " + (i + 1) + ". track"); return; }
+                    int k = where[i]; var along = road[k + 1] - road[k - 1]; along.y = 0f; along.Normalize(); var across = new Vector3(along.z, 0f, -along.x); if (!Beings.Ground(Down(road[k]), 1f, 1f, true, out at[i])) { Another("no open road at its " + (i + 1) + ". track"); return; }
                     way[i] = i == 0 ? (across + along * 0.7f).normalized : i == 1 ? (along * 0.5f - across).normalized : (across * 0.25f - along).normalized;
                 }
             }
             for (int n = 0; n < 3; n++)
             {
-                if (tried >= 60) { failed = true; Debug.Log("[Clever beast] no spot off the road from where it could watch"); return; } int i = tried++; var along = road[mid - 11] - road[mid - 13]; along.y = 0f; along.Normalize(); float side = i % 2 == 0 ? 1f : -1f;
+                if (tried >= 60) { Another("no spot off it from where it could watch"); return; } int i = tried++; var along = road[mid - 11] - road[mid - 13]; along.y = 0f; along.Normalize(); float side = i % 2 == 0 ? 1f : -1f;
                 var p = at[0] + new Vector3(along.z, 0f, -along.x) * (side * (20f + 2f * (i / 10))) + along * (4f * (i / 2 % 5) - 8f); Vector3 g; bool hot; if (!Beings.Ground(Down(p), 1f, 1f, true, out g) || Mathf.Abs(g.y - at[0].y) > 6f || Waters.Over(g, out hot) > g.y || !Beings.Room(g, 0.8f) || Wilds.Grown(g, g, 1f)) continue;
                 if (Physics.Linecast(g + Vector3.up * 1.1f, at[0] + Vector3.up * 1.5f, Beings.Solid, QueryTriggerInteraction.Ignore) || Wilds.Grown(g, at[0], 0.3f)) continue; post = g; off = g - at[0]; off.y = 0f; off.Normalize(); ready = true; return;
             }

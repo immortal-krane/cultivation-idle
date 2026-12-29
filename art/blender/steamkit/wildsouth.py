@@ -20,6 +20,7 @@ import landmarks as L
 import parts as P
 import twolands as TL
 import wildwood as W
+from rind import Smooth
 from twolands import (BLUE, CANE, CLAY, DARK, EARTH, IRON, LIVE, MID, OLD, PALE, ROPE, T, UP, bar, begin, boulder, bowl, cabin, cloth, cot, dot, drum,
                       iron, leafy, out, point, pot, robed, rock, rod, rope, shelf, slack, solid, stool, table, thatch, tiles, tilt, turned, two, water, wood)
 
@@ -294,13 +295,58 @@ def open_grave(spec, lod=0):
     return out(m, cols, 0.8, [point('edge', (0, 0, 0), (-1.0, 0, 0), 90), point('dig', (0, -0.3, z), (0, -0.3, z), 180)])
 
 
+def dry_roof():
+    """The earth over a dugout: red-brown and baked hard, cracked by the sun, with the chopped straw showing that was trodden into it."""
+    m = flat('dugTurf', '#8f5f45', scale=2.6, depth=0.26)
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    paint = bsdf.inputs['Base Color'].links[0].from_socket
+    where = nt.nodes.new('ShaderNodeTexCoord').outputs['Object']
+
+    def over(paint, hexcol, tex, socket, scale, lo, hi, much, stretch=(1, 1, 1), turn=0.0, patchy=False):
+        """Another colour over the paint where the pattern is under `lo`, gone at `hi`."""
+        at = nt.nodes.new('ShaderNodeMapping')
+        at.inputs['Scale'].default_value, at.inputs['Rotation'].default_value = stretch, (0, turn, 0)
+        nt.links.new(where, at.inputs['Vector'])
+        tex.inputs['Scale'].default_value = scale
+        nt.links.new(at.outputs[0], tex.inputs['Vector'])
+        rng = nt.nodes.new('ShaderNodeMapRange')
+        for k, x in (('From Min', lo), ('From Max', hi), ('To Min', much), ('To Max', 0)):
+            rng.inputs[k].default_value = x
+        nt.links.new(tex.outputs[socket], rng.inputs['Value'])
+        mix = nt.nodes.new('ShaderNodeMixRGB')
+        fac = rng.outputs[0]
+        if patchy:  # only here and there
+            some = nt.nodes.new('ShaderNodeTexNoise')
+            some.inputs['Scale'].default_value = 1.7
+            nt.links.new(where, some.inputs['Vector'])
+            step, both = nt.nodes.new('ShaderNodeMapRange'), nt.nodes.new('ShaderNodeMath')
+            step.inputs['From Min'].default_value, step.inputs['From Max'].default_value, both.operation = 0.44, 0.62, 'MULTIPLY'
+            nt.links.new(some.outputs[0], step.inputs['Value'])
+            nt.links.new(step.outputs[0], both.inputs[0])
+            nt.links.new(fac, both.inputs[1])
+            fac = both.outputs[0]
+        nt.links.new(fac, mix.inputs['Fac'])
+        nt.links.new(paint, mix.inputs['Color1'])
+        mix.inputs['Color2'].default_value = kit.srgb(hexcol)
+        return mix.outputs[0]
+
+    for k, turn in enumerate((0.5, -0.9)):  # straws, two ways across each other
+        paint = over(paint, '#b8955c', nt.nodes.new('ShaderNodeTexNoise'), 0, 5.0 + k, 0.33, 0.38, 0.7, (1.2, 1, 11), turn)
+    cracks = nt.nodes.new('ShaderNodeTexVoronoi')
+    cracks.feature = 'DISTANCE_TO_EDGE'
+    paint = over(paint, '#54362a', cracks, 'Distance', 2.6, 0.004, 0.028, 0.6, patchy=True)
+    nt.links.new(paint, bsdf.inputs['Base Color'])
+    return m
+
+
 def dugout(spec, lod=0):
     """A pickers' dugout: a room of old planks and shields with the earth heaped over it, so low that the roof can be walked on. The door is
     in front, two steps down in feeling only: the floor is the ground."""
     m, rnd, cols = begin(spec, lod)
     how, w, d, h = spec['how'], spec['w_'], 3.4, 2.05
     t, dk, plank = wood(OLD), wood(DARK), P.planked('#7a6a54', 0.22)
-    earth, turf = flat('dugEarth', '#7f6d52', bands=True), flat('dugTurf', '#7a7f50', bands=True)
+    earth, turf, straw = flat('dugEarth', '#80604a', bands=True), dry_roof(), flat('strawA', STRAW, bands=True)
     hw = w / 2
     # the heap: over the room and down both sides and the back, open at the front
     n, k_ = (16, 10, 7)[lod], (5, 4, 3)[lod]
@@ -320,10 +366,12 @@ def dugout(spec, lod=0):
     for j in range(k_):
         for i in range(n):
             f.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
-    m.add(v, f, turf if how != 'b' else earth, smooth=True, hint=lambda c: Vector((c.x, 0, c.z + 0.3)))
+    m.add(v, f, turf, smooth=True, hint=lambda c: Vector((c.x, 0, c.z + 0.3)))
     b = [v[idx[i, k_]] for i in range(n + 1)]
     foot = [(x * 0.97, y + 1.5 * (0.35 + 0.65 * (z + 0.4) / (high + 0.4)), -0.4) for x, y, z in b]
-    m.add(b + foot, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], turf if how != 'b' else earth, smooth=True, hint=(0, 1, 0.4))
+    rows = (3, 2, 1)[lod]  # in rows, or the cracks would be drawn long
+    back = [tuple(p + (q - p) * j / rows for p, q in zip(b[i], foot[i])) for j in range(rows + 1) for i in range(n + 1)]
+    m.add(back, [(k, k + 1, k + n + 2, k + n + 1) for j in range(rows) for k in range(j * (n + 1), j * (n + 1) + n)], turf, smooth=True, hint=(0, 1, 0.4))
     # the front: planks, and an earth face either side of them
     face = [(-hw - 0.12, 0.2, -0.3), (-hw - 0.12, 0.2, h + 0.1)] + [v[idx[i, 0]] for i in range(n, n // 2 - 1, -1)]
     face2 = [(hw + 0.12, 0.2, -0.3), (hw + 0.12, 0.2, h + 0.1)] + [v[idx[i, 0]] for i in range(0, n // 2 + 1)]
@@ -359,7 +407,29 @@ def dugout(spec, lod=0):
             P.ball(m, (x, 0.12, h + 0.36), 0.25, cloth(('#a08d6a', '#8f8060')[k % 2]), n=8, rings=4, squash=(1.05, 0.72, 0.5))
         for k in range(8):
             a = 0.35 + 0.35 * k
-            tuft(m, ((hw + 0.7) * math.cos(a), 1.2 + 0.3 * (k % 5), high * 0.96 * math.sin(a) ** 0.5), [flat('graveGrass0', '#7f8a4a')], n=5, h=0.3, seed=k)
+            tuft(m, ((hw + 0.7) * math.cos(a), 1.2 + 0.3 * (k % 5), high * 0.96 * math.sin(a) ** 0.5), [straw], n=5, h=0.3, seed=k)
+
+        def on(i, j):
+            """A place on the heap, and what is up there."""
+            a, b = int(i), int(j)
+            p, q, r = (Vector(v[idx[x, y]]) for x, y in ((a, b), (a + 1, b), (a, b + 1)))
+            up_ = (q - p).cross(r - p).normalized()
+            up_ = -up_ if up_.z < 0 else up_
+            s = Vector(v[idx[a + 1, b + 1]])
+            u_, w_ = i - a, j - b
+            return p * (1 - u_) * (1 - w_) + q * u_ * (1 - w_) + r * (1 - u_) * w_ + s * u_ * w_, up_, (q - p).normalized(), (r - p).normalized()
+        dice = random.Random(77 + ord(how))
+        for k in range(16):  # loose straw in wisps, and clods that have come away
+            o_, up_, e_, g_ = on(dice.uniform(1.6, n - 1.6), dice.uniform(0.3, k_ - 0.3))
+            for j in range(4):
+                a, long_ = dice.uniform(0, math.pi), dice.uniform(0.16, 0.34)
+                along = e_ * math.cos(a) + g_ * math.sin(a)
+                mid = o_ + e_ * dice.uniform(-0.15, 0.15) + g_ * dice.uniform(-0.15, 0.15) + up_ * 0.035
+                side = up_.cross(along).normalized() * 0.014
+                m.add([tuple(mid - along * long_ - side), tuple(mid - along * long_ + side), tuple(mid + along * long_ + up_ * 0.03)], [(0, 1, 2)], straw, hint=tuple(up_))
+            if k % 2:
+                o_, up_, _, _ = on(dice.uniform(1.6, n - 1.6), dice.uniform(0.3, k_ - 0.3))
+                P.ball(m, tuple(o_), dice.uniform(0.07, 0.13), turf, n=6, rings=3, squash=(1.2, 1, 0.6))
     # what each has of its own
     cot(m, cols, T(-hw + 0.55, d - 1.05), quilt=spec.get('quilt', '#6b5a4c'))
     table(m, cols, T(hw - 0.55, d - 0.5), 0.9, 0.6, 0.7, t)
@@ -745,9 +815,9 @@ def upper_tree(spec, lod=0):
     bend = rnd.uniform(-0.5, 0.5)
     spine = [(0, 0, -1.6), (0, 0, 2.0), (0, 0, Z0 + 1), (0, 0, Z1 + 1.5), (bend, 0.6, 26.0), (bend * 0.4, 0.9, 33.0), (0.3, 0.5, 38.0)]
     radii = [4.6, 3.1, 2.55, 2.1, 1.65, 1.0, 0.4]
-    W._bole(m, cols, spine, radii, bark, lod)
-    W._roots(m, cols, rnd, (0, 0), 3.6, (10, 9, 6)[lod], 11.0, 3.8, bark, lod, skip=((-math.pi / 2, 0.42),))
-    W._boughs(m, rnd, spine[3:], radii[3:], 9, 0.3, 11.5, 3.4, 5.0, bark, leaf, lod, vines=1, lesser=True)
+    W._bole(m, cols, spine, radii, Smooth(bark), lod)
+    W._roots(m, cols, rnd, (0, 0), 3.6, (10, 9, 6)[lod], 11.0, 3.8, Smooth(bark), lod, skip=((-math.pi / 2, 0.42),))
+    W._boughs(m, rnd, spine[3:], radii[3:], 9, 0.3, 11.5, 3.4, 5.0, Smooth(bark), leaf, lod, vines=1, lesser=True)
     # the way up: one turn to the first deck and one more to the second
     a0, turn1 = -100.0, 1.05
     ramp1, a1 = _round_stair(m, cols, 0.0, Z0, 3.35, 4.7, a0, turn1, lod, deck, dark)
@@ -967,7 +1037,7 @@ def walk_tree(spec, lod=0):
         for k in range(46):
             a, q = k * 2.399, 1.1 * math.sqrt((k + 0.5) / 46)
             G.leaf(m, (q * math.cos(a), q * math.sin(a), 0.2 - 0.1 * q * q * 0.8 + 0.02), (math.cos(a * 1.7), math.sin(a * 1.7), 0.001), 0.2, 0.09, bed[k % 3], droop=0.25, rise=0.15 + 0.3 * (k % 3 == 0), parts=2)
-    W._boughs(m, rnd, [Vector(p) for p in spine[1:]], radii[1:], spec.get('boughs', 8), 0.34, 0.42 * h, 0.17 * h, 0.2 * h, bark, leaf, lod, vines=0, lesser=True)
+    W._boughs(m, rnd, [Vector(p) for p in spine[1:]], radii[1:], spec.get('boughs', 8), 0.34, 0.42 * h, 0.17 * h, 0.2 * h, Smooth(bark), leaf, lod, vines=0, lesser=True)
     return out(m, cols, h * 1.3, [point('hollow', (0, 0, 0.25), (0, -2.4, 0), 180), point('ribbon', (0.12, -r * 1.12, z + 1.5), (0, -2.2, 0), 180), point('bed', (0, 0, 0.2), (0, 0, 0.2), 90)])
 
 
@@ -1050,7 +1120,7 @@ def bride_barrow(spec, lod=0):
     m.tube([((0, 0.5, H - 0.9), 1.5), ((0.05, 0.5, H + 0.6), 1.0), ((0.25, 0.4, H + 2.8), 0.82), ((0.1, 0.6, H + 4.6), 0.7)], root, n=(12, 8, 6)[lod], smooth=True, cap_end=True, side_ref=(0, 1, 0))
     cols.append(((-0.9, -0.4, H - 1), (1.1, 1.4, H + 4.5)))
     leaf = [flat('walkLeaf%d' % k, c) for k, c in enumerate(('#5b6f34', '#7b8a3f', '#a19a4a'))]
-    W._boughs(m, rnd, [Vector((0.05, 0.5, H + 0.6)), Vector((0.25, 0.4, H + 2.8)), Vector((0.1, 0.6, H + 4.6))], [1.0, 0.8, 0.7], 5, 0.5, 4.0, 1.9, 2.2, root, leaf, lod, vines=0, lesser=True)
+    W._boughs(m, rnd, [Vector((0.05, 0.5, H + 0.6)), Vector((0.25, 0.4, H + 2.8)), Vector((0.1, 0.6, H + 4.6))], [1.0, 0.8, 0.7], 5, 0.5, 4.0, 1.9, 2.2, Smooth(root), leaf, lod, vines=0, lesser=True)
     if lod == 0:
         for k in range(30):
             a, q = k * 2.399, 0.45 + 0.5 * ((k * 7) % 10) / 10
