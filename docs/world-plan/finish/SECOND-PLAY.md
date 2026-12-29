@@ -182,3 +182,9 @@ Hand in until Wednesday 14:00, the set closes at 16:00; as many lands as need it
 - **Soul Valley, 5 without a way home** (today 0): three or four on the paths by the mill at about -3710/1770, one farmer at -3452/552. The long look never ran: more than 60 were left at that point, most of them people who are taken out afterwards. Mend in `FoothillsWays.cs`: one more look at 1,100 m before giving up, however many are left.
 - **Red Dust, rooms with places nobody can walk to:** wtDustCottage at the Twin Ropes (3566/414), resCommonG (2327/-1487), resCommonI (2583/-1294). **Venom Jungle:** stiltHouseB (4453/-5090), one way from the door too short.
 - **Hours of four givers** (Saltash, Pinewatch, Dewfield, the Lamp of Names): longer in the drafts. The people of Frostpeak and Leviathan Coast get them with those lands' next build.
+- **Red Dust, 10 without a way home** (today 0): eight wait together at about 1850/690, one farmer at 3611/319, one old woman at 3824/-2276. The longest look (1,100 m) ran and found no door with room. **Fallen Battlefield, 9** (today 0): at least six at the stalls at about 400/-2795. Same mend as the Moth Market: somewhere to sleep close by.
+- **No room found:** Azure: two night stalls by Lantern Row (87/-64, 76/-59), road shrine and fish rack on the east bank (226/-126, 268/-52), wash hooks of the river homes (-570/-257). Red Dust: stallM of the night bazaar (2207/-1095), rubble under the Kunlun bridge (3791/-383), three goods at the Twin Ropes. Ember: a water vat at the Twin Basin Baths (5405/281).
+
+## The third pack: World-e3, 29 December
+
+Packed from bbf42b5f, begun 09:15. Built anew: Venom Jungle, Soul Valley, Ember Wastes, Azure Foothills, Fallen Battlefield, Red Dust. Every house of today stands in all six; 386 border edges, worst step 1.0 cm; 2,143 room and place tests pass. Nothing in it is seen in the game yet.
