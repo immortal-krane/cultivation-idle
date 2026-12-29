@@ -1,7 +1,8 @@
 # The overhaul's patches for the last pack (prep-code)
 
 Made on the tip of `steam-lore` (e7aea01e), 28 December 2026. They go on in the order of their numbers; `git apply` from the root of the project.
-**Proven:** each goes on after the one before it. **Not yet:** compiled on `steam-lore` (the owner is playing), run in the game, shaders compiled by Unity.
+**Proven:** each goes on after the one before it, and with all fourteen in, game, editor and pack compile outside Unity with 0 errors (28 December; a copy broken on purpose was caught). **Not yet:** run in the game, shaders compiled by Unity.
+**None of them needs a land, a room or the kit built again.**
 The first fourteen were made for main's G3. Twelve are unchanged. `over-01` keeps this branch's two sound bars ("Volume of everything", "Wind, water and birds"). `over-05` also covers the lines that this branch's map card has more (MapScreen.Marks.cs, MapScreen.Places.cs).
 What each one shows, its check and its pictures: main's `unity/out/handover/world-overhaul/prep/faults/F-ORDER.md`.
 
