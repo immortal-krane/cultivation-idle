@@ -1,4 +1,4 @@
-# The first set: 58 patches, one order (prep-code, 28 December 2026, 23:10)
+# The first set: 59 patches, one order (prep-code, 28 December 2026, 23:10)
 
 For the expansion. The order is in `set-1.txt`, one name to a line.
 **Proven:** all 55 go on in this order, on a copy of the tip (29201a0f) and on copies of the very files that lie in your checkout, uncommitted ones too. With all of them in, game, editor and pack compile outside Unity with 0 errors. `ship-spots.mjs` runs; the two engine files have no type fault; tests of the abode, the gate, the lands and the places: 1,891 passed. Every new piece that a land asks for is in the kit, once step 1 is done.
@@ -48,6 +48,7 @@ If time is short, build in this order: Frostpeak, Ember, Azure, Red Dust, Marsh,
 | 56 | `tour-plays-tasks` (came at 23:30; tried last, compiled with the 55) | PlacesTour.cs (a check only) | without `-play` it is as before | `-savecheck places -land <land> -play -pages -shots -hour 10`, with a new account each time: it plays the tasks, which the tour passed by until now |
 | 57 | `places-over-a-border` (compiled with all the others) | School.cs, School.Edge.cs (new) | `-noedges` | Dust Devils' Parliament, 3033/-2314, coming from the north: the pan still answers; walk on south, and the Battlefield's places come in |
 | 58 | `not-under-the-raft` (compiled with all the others) | Rig.cs | `-underboats` | set down at `blackwindMarsh:poisonEatersRaft` and `blackwindMarsh:eelLanternMarket`: on dry ground; and at one cavern under a lake: still inside it |
+| 59 | `mouths-let-one-in` (compiled with all the others). **Put it in before the lands are built:** LandStands.cs mends the shop doors on mirrored houses only in lands built after it | MouthGround.cs (new), Underground.cs, CavernTour.cs, RoomDress.cs, UpperDress.cs, LandStands.cs | `-deepmouths` (the mouths alone) | `under` once more: all five mouths let one in, and one walks out without being taken in again; no warning of a negative scale with `/Room/` in it |
 
 ## Two in one file
 No two change the same lines. **Any one patch can be left out and the rest still goes on** (tried for each of the 55), but for three pairs: without `over-06` leave out `over-24`; without `over-09`, `over-15`; without `over-10`, `over-18`. The compile was only done with all in.
