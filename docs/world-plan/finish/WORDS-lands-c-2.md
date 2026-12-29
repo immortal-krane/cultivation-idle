@@ -35,3 +35,16 @@ E308.1e. Not behind the gate: it is a row of the layout (`scripts/spots-layout/k
 Owner: [ ] yes  [ ] changes:
 
 - At the foot of the screen, by the sledge: **Sit on the stone sledge**
+
+## Two caves with nothing to look at
+
+The cave under the Great Jaw and the wreck’s hold. Every other cave with a way in has three to five things to look at; these two have none. In the game’s code, shown only with `-waitingwords`. A yes is `AllCaves = true` in `Stories.Below.cs`.
+
+Owner: [ ] yes  [ ] changes:
+
+- **Look at the root**: The root of a tooth, thicker than you are. It goes through the roof and on down into the floor.
+- **Look at the shells**: Seven shells, laid in a line where the highest water stops.
+- **Look at the net**: A net, pulled up out of the wet. The lamp beside the mat has gone out.
+- **Look at the chest**: A sea chest, close by the hole you came in by. Nobody has carried it off.
+- **Look up**: A square of sky, where a mast once stood.
+- **Look at the walls**: A dark line runs round the hold, as high as your knee. The tide comes up to it.

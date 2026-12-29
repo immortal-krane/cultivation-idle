@@ -1,0 +1,25 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 0aa724f..640a9dc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -45,2 +45,4 @@ namespace AscendantDao.Game
+ 
++        static bool BeastAt(Underground u) { foreach (var b in Object.FindObjectsByType<Beast>()) if (Vector3.Distance(b.transform.position, u.transform.position) < 5f) return true; return false; }
++
+         public IEnumerator Run(SaveKeeper k, string file)
+@@ -63,4 +65,4 @@ namespace AscendantDao.Game
+                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-mouth.png")); yield return new WaitForSeconds(0.5f); }
+-                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 20f);
+-                for (int later = 0; later < 8 && Underground.Now != u; later++) { k.clock.hour += 0.8f; yield return Until(() => Underground.Now == u, 8f); if (Underground.Now == u) said.Add("LOOK " + p.title + ": lets one in at " + k.clock.hour.ToString("0.0") + ", and not at 10: something stood in the way"); } // a beast that lies before its door moves on by the clock
++                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f);
++                for (int later = 0; later < 8 && Underground.Now != u && (later > 0 || BeastAt(u)); later++) { k.clock.hour += 0.8f; yield return Until(() => Underground.Now == u, 8f); if (Underground.Now == u) said.Add("LOOK " + p.title + ": lets one in at " + k.clock.hour.ToString("0.0") + ", and not at 10: a beast lay before it"); } // only then: it moves on by the clock. Any other mouth that is shut at 10 is at fault
+                 w.steerTo = null; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MouthGround.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MouthGround.cs
+index 5e86a8a..e389d03 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MouthGround.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MouthGround.cs
+@@ -30,3 +30,3 @@ namespace AscendantDao.Game
+         {
+-            RaycastHit h; bool firm = Physics.Raycast(u.transform.TransformPoint(new Vector3(0f, 1.5f, far)), Vector3.down, out h, 2.7f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); return firm ? far : u.outside.z;
++            if (u.entry.max.z < -0.5f) return far; RaycastHit h; bool firm = Physics.Raycast(u.transform.TransformPoint(new Vector3(0f, 1.5f, far)), Vector3.down, out h, 2.7f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); return firm ? far : u.outside.z;
+         }
