@@ -11,10 +11,11 @@ The owner, 28 December, about 22:00: "id like to finish by thursday", and to the
 | When | What |
 | --- | --- |
 | Tonight | Writing. When the owner is done playing: the expansion's first pack, five costs of G2, first play |
-| Tue 29 Dec, 18:00 | **Last call for patches.** Whatever is not handed in by then waits until after Thursday, and its row says so |
-| Tue night | All patches in, kit built, the lands built once more |
+| Tue 29 Dec, 14:00 | **Last call for layouts.** They go straight to the expansion, which tries them in the afternoon (two or three trials a land are usual) |
+| Tue 29 Dec, 18:00 | **Last call for patches.** Code, kit, words. Whatever is not handed in by then waits until after Thursday, and its row says so |
+| Tue night | The set in, kit built, the lands that have a patch built once more (about 15 minutes each), joined; checks until the morning |
 | Wed 30 Dec | One pack, one full round on both PCs |
-| Thu 31 Dec | Mends, last pack, last checks |
+| Thu 31 Dec | Mends in code and in at most four lands, until noon; last pack, last checks. What is found later stays open and its row says so |
 
 ## Who writes what
 | Session | Work |
