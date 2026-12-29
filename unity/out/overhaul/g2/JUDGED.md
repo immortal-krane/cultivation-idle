@@ -34,7 +34,7 @@ The expansion's Unity worked beside it for at least part of the time. 0 exceptio
 | last lands in one piece, 96 minutes | 251 PASS, 17 FAIL, none of them the game's by what is known (below) |
 | hunts | 29 PASS; Spirit Rabbit keeps its distance: FAIL since pack D1 |
 | den | 11 PASS |
-| lairs, 16 lands | 15 lands without a FAIL; Foothills: 1 ring of 26 had the wrong length, being played again (`ring.log`) |
+| lairs, 16 lands | 15 lands without a FAIL; Foothills: 1 ring of 26 took 0.88 s where 0.55 is meant; played twice more, 37 rings, all right (`ring.log`). Most likely a hitch beside other work; cause not proven |
 
 Not tried by the lairs' check: Cloudpiercer's terror was not at its lair in the second half (so no perch), Frostpeak's ground is too steep for the block.
 
