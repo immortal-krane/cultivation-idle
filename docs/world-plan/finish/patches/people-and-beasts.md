@@ -1,7 +1,7 @@
 # People and beasts with something to do (living-world, 28 December 2026)
 
-Five patches against the tip of `steam-lore`, best first. Each stands alone and they also go on together, before or after the fourteen `over-*`; no other patch here touches the same files.
-**Proven:** `git apply` on `3d36bd38`, all five and then all fourteen. **Not yet:** compiled, run, or seen by anybody; written while the owner plays.
+Six patches against the tip of `steam-lore`, best first. Each stands alone and they also go on together, before or after the fourteen `over-*`; no other patch here touches the same files.
+**Proven:** `git apply` on `3d36bd38`, the first five and then all fourteen; and on `905d2ef5`, all six and then `over-25`, the one that changes the fireflies. **Not yet:** compiled, run, or seen by anybody; written while the owner plays.
 No change to saves, pay, prices or fights; no new words, people, models, pictures or sound files. All of it is pack only: no land build.
 
 | Patch | Rows | Files | Switch off | Check | Look at |
@@ -11,6 +11,7 @@ No change to saves, pay, prices or fights; no new words, people, models, picture
 | `people-3-lead-bird` | L3376 | LeadBird.cs, LastLandsTour.LeadBird.cs (both new) | `-noleadbird` | `-only leadbird` | Does one understand that it wants to be followed? Is the odd thing in the nest seen? |
 | `people-4-wolf-prints` | L1554 | WolfPrints.cs, LastLandsTour.WolfPrints.cs (both new) | `-nowolfprints` | `-only wolfprints`, on High | Do the prints lie beside the path, on the ground, and point to the den? |
 | `people-5-idol-eyes` | L2841 (without its line) | IdolEyes.cs, LastLandsTour.IdolEyes.cs (both new) | `-noidoleyes` | `-only idoleyes` | Do the lights sit in the eyes? Their place is worked out from the model's numbers and has not been measured |
+| `people-6-pond-life` | L2385, L2386, L3377 | PondLife.cs, PondLife.shader, LastLandsTour.PondLife.cs (all new) | `-nopondlife`; one kind: `-nodragonflies`, `-nomoths`, `-nofrogs` | `-only pondlife`, on High (it sets that itself) | Marsh and Fens, at a fishing place: by day the dragonflies over the water, at dusk the frogs on the bank. Is a frog known for a frog from two metres, and does it leap into the water and not along the bank? In a town at nine at night: do the moths keep out of the wall and the paper? In the Foothills in rain: the old frog on its stone. Does the stone lie at the edge, neither sunk nor floating? |
 
 ## What each does
 
@@ -19,10 +20,10 @@ No change to saves, pay, prices or fights; no new words, people, models, picture
 3. **A bird goes ahead** on some days, on foot, out of town: six short flights to a nest on the ground with a button, a bead or a blue scrap in it. It never leads to one of the land's secrets or to a hunting ground.
 4. **A wolf's prints** beside the last 70 m of the path to Greymane's den, while Greymane lives.
 5. **The idol's eyes** take light for whoever comes with a beast.
+6. **By still water and by a lamp** (the owner's yes of 28 December: these three, no other creature). At most six dragonflies by day, which stand in the air and dart; at most nine moths round lit lanterns; at most six frogs on the bank, more at dusk and in rain, which leap in with a ring and a plop when one comes within 2.7 m. In the Azure Foothills one old frog sits on the same stone in every rain. Dragonflies and frogs: the Marsh, the Fens, Willowmere, the Venom Jungle, the Foothills, the Southern Wilds. Moths: every land that has butterflies. None on the lighter setting. The frog's call is a clip the game already has (`bc-frog`, CC0, in SOUNDS.md).
 
 ## Left out, and why
 
 - **Pirates by the hulk** (L2454, L2452): pirates are hunted there, so harmless ones beside them would be wrong. The camp itself needs a land build: after Thursday.
 - **The bandits' tents and palisade** (the rest of L1826): a land build, after Thursday.
 - **The idol's line of words** (L2841): goes through the gate for new words.
-- **Frogs, dragonflies and moths by code** (L2385, L2386, L3377): the owner has allowed small birds only.
