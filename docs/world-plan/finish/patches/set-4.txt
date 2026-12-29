@@ -38,3 +38,4 @@ kunlun-hung-walk
 bare-stones
 dry-mine-stones
 wings-with-bodies
+glow-caps
