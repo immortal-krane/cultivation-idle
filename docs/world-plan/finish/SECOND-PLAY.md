@@ -201,6 +201,8 @@ Packed from bbf42b5f, begun 09:15. Built anew: Venom Jungle, Soul Valley, Ember 
 | round-venomJungle-1 | 247 PASS, 1 FAIL, 61 LOOK, 0 exceptions; 105 tasks. The FAIL, `envoysTomb`, sets one down in the Fallen Battlefield: a place with ways in of its own never came to the sorting by side. Mend: `patches/set-down-near-side-ways`, one word, compiled, not run. |
 | round-emberWastes-1 | 203 PASS, 0 FAIL, 42 LOOK, 0 exceptions; 76 tasks. |
 | round-azureFoothills-1 | 195 PASS, 0 FAIL, 80 LOOK, 0 exceptions; 66 tasks. |
+| set-down | Late Boat: mended, one stands on its deck (picture looked at). Shrine of the Whisker and Rope Basket Library FAIL only because each is the first asked in its land: the map screen carries them off, as at the Lantern Vixen's wood (the third picture says "Your road ends in Willowmere Plains"). Mend in `tour-uses-pages`; run them again after it. |
+| last-clever | FAIL, the game's: "no room" on all twelve stretches. The room test touched the ground itself, so no spot could pass. My mistake; mend `patches/clever-beast-has-room`, one number, compiled, not run. |
 | room-punishment (Red Dust 2533/-1064) | in and out, three at home at 10, two at 18 and at 22:30, shut at night, kept out. The camera is too near for 0.3 s (0.5 m). The run says nothing about its things: a fault of the check, or no things found; run again. |
 | room-cells (Ember 6180/-466) | in and out, three at home at 10, two at 18 and at 22:30, shut at night. Rules, bench and cell 'open no page': the check did not take keys behind other windows (RoomTour.cs, mended for the next pack); to be run again in front. |
 | round-soulValley-1 | 343 PASS, 1 FAIL (Lantern-Vixen Wood); 128 of 171 tasks by the save, 30 minutes |
