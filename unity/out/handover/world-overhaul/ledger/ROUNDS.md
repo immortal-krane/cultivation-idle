@@ -82,6 +82,17 @@ On a test save, never the owner's. If the owner plays the pack themself, their w
 
 The five single costs of G2 first (`cost.sh` waits by itself). Then the expansion's pack against G2 at the same settings: `prep/F-LOOK.md` D1 to D3. Closes L3715, L3735, L3739, L3740, L3741, L3745, L3747, L3748, L3760, L3835, L4006, W24.
 
+# World-e3: who plays what (29 December, 07:00, by lands-13-16)
+
+World-e3 comes about noon, with `tour-goes-round`: the tour stays in a land until nothing new opens. So each land is played **twice on one account**, at least 25 minutes apart, and the 21:00 runs of e2 fall away. The owner carries this pack's folder, not e2's. If e2's was carried all the same, the second PC plays only `first` and `patches` of it.
+
+| PC | Lands | Tasks |
+| --- | --- | ---: |
+| Main | Venom Jungle, Red Dust, Fallen Battlefield, Soul Valley, Azure Foothills, Ember Wastes (the six built anew), Kunlun, Leviathan Coast | 913 |
+| Second | Mirage Sands, Willowmere, Frostpeak, Blackwind Marsh, Cloudpiercer, Southern Wilds, Thousand Isles, Ghostlight Fens | 919 |
+
+Proposed to the expansion; it stands unless they say otherwise. The second PC then plays `patches` (with `strange` and `junglevoices`), `lands`, `houses`, `mouse` and `long` as in the table for e2 below. What is done is read from the save by `unity/out/second-pc-e3/tasks.py`; its lists come into the notes as `Reference/E3-tasks.md`.
+
 # World-e2: who plays what (29 December, by lands-13-16)
 
 World-e2 (`steam-lore` ee8d74ca) holds set 1, the thirteen land patches, and `over-01` to `over-25` with `people-1` to `people-6`: most of what the table below calls the second round. The main PC's order is the expansion's: views, `under`, the mended places, then every task of every land at 10:00, then at 21:00. The second PC takes what that order reaches last or not at all. Its folder is `F:/AscendantDao-second-pc`, results under "E2" in `Reference/Second-PC-checks.md`. It finishes G2 first.
