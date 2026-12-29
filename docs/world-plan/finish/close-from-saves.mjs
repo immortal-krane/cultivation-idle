@@ -6,6 +6,8 @@
 //   "save and open again"  only when a report of an earlier run on that account says the task was played to its end and the save of a later run still has it
 //   "look at it"           only when a run of the pack took a picture of the place (all of them are looked at by eye; SECOND-PLAY.md)
 //   pages and works named  only when a report says that the page of that person or thing was opened; a row that hangs on pages alone is listed and never closed
+// Two kinds of proof, kept apart in the evidence. Plain: ended by a cultivator to whom nothing was given. Readied: ended only after test-account.mjs gave goods, rank
+// or days (the save says "edited"; plain.json beside it has what was done before). That proves the task, not that a player gets there, and the row says so.
 // --near also lists the rows that lack one task, with its name.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -21,8 +23,9 @@ const saves = [], reports = []
 const walk = (dir, deep = 0) => { for (const e of fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) { const p = path.join(dir, e.name).replace(/\\/g, '/'); if (e.isDirectory() && deep < 4) walk(p, deep + 1); else if (e.name === 'slot0.json') saves.push(p); else if (e.name === 'places-tour.txt') reports.push(p) } }
 for (const r of roots.length ? roots : ['unity/out/e2', 'unity/out/e3']) walk(r)
 
-const done = new Map(), told = new Map(), opened = new Map(), shot = new Map()
-for (const f of saves) { let d; try { d = JSON.parse(fs.readFileSync(f, 'utf8')).data } catch { console.log('cannot be read:', f); continue } if (!/\(test\)$/.test(d?.player?.name ?? '')) continue; for (const t of TASKS) if (isDone(d.known.steps, t)) (done.get(t.id) ?? done.set(t.id, []).get(t.id)).push(f) }
+const plain = new Set(), done = new Map(), told = new Map(), opened = new Map(), shot = new Map()
+for (const f of saves) { let d; try { d = JSON.parse(fs.readFileSync(f, 'utf8')).data } catch { console.log('cannot be read:', f); continue } if (!/\(test\)$/.test(d?.player?.name ?? '')) continue; const before = path.join(path.dirname(f), 'plain.json'); if (d.edited && fs.existsSync(before)) for (const t of JSON.parse(fs.readFileSync(before, 'utf8')).done) plain.add(t)
+  for (const t of TASKS) if (isDone(d.known.steps, t)) { if (!d.edited) plain.add(t.id); (done.get(t.id) ?? done.set(t.id, []).get(t.id)).push(f) } }
 for (const f of reports) {
   for (const l of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
     let m = /^PASS (\S+) > .*\[(\S+:\S+\.\S+)\]: played to its end/.exec(l); if (m) { (told.get(m[2]) ?? told.set(m[2], []).get(m[2])).push(f); opened.set(m[1], f); continue }
@@ -49,7 +52,8 @@ for (const f of fs.readdirSync(path.join(here, 'rows'))) for (const r of JSON.pa
 }
 const one = (s) => s.replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ')
 console.log(`${saves.length} saves, ${reports.length} reports: ${done.size} of ${TASKS.length} tasks done. ${asked} open rows hang on tasks alone.`)
-console.log(`\nWould close ${close.length}:`); for (const [r, w] of close) console.log(`  ${r.id}  ${r.ask.slice(0, 80)}  <- ${w.tasks.map((t) => t.split(':')[1]).join(', ')}`)
+const readied = (w) => w.tasks.filter((t) => !plain.has(t))
+console.log(`\nWould close ${close.length}, ${close.filter(([, w]) => !readied(w).length).length} of them by plain play, the others only with a readied cultivator:`); for (const [r, w] of close) console.log(`  ${readied(w).length ? 'readied' : 'plain  '} ${r.id}  ${r.ask.slice(0, 80)}  <- ${w.tasks.map((t) => t.split(':')[1]).join(', ')}`)
 console.log(`\n${pages.length} rows hang on a page that was opened; read them by eye, they are not closed here.`); if (near) for (const [id, ask, p] of pages) console.log(`  ${id}  ${ask.slice(0, 80)}  <- ${p.join(', ')}`)
 const lack = {}; for (const [, no, shut, more] of almost) { const k = no.length ? 'tasks not done' : shut.length ? 'a page not opened' : more[0].split(':')[0]; lack[k] = (lack[k] ?? 0) + 1 } console.log('\nNot closed:', lack)
 if (near) for (const [r, no, shut, more] of almost) if (no.length + shut.length + more.length === 1) console.log(`  ${r.id}  lacks ${[...no, ...shut, ...more][0]}`)
@@ -57,6 +61,6 @@ if (write && close.length) {
   const file = path.join(here, 'close.tmp'), bad = close.filter(([, w]) => w.tasks.some((t) => !byId.has(t))); if (bad.length) throw new Error('a task that is not in the game: ' + bad[0][0].id)
   fs.writeFileSync(file, close.map(([r, w]) => { const seen = [...new Set(w.tasks.map((t) => (told.get(t) ?? done.get(t))[0]))]
     const packs = seen.map((x) => /\/(e\d+)\//.exec(x)?.[1]); if (packs.includes(undefined)) throw new Error('which pack? ' + seen)
-    return `${r.id} state=done | build=${[...new Set(packs)].sort().map((x) => 'World-' + x).join(', ')} | evidence=${one(r.evidence ?? '')}; in the packed game: ${w.tasks.length > 1 ? 'all ' + w.tasks.length + ' tasks' : 'its task'} played to the end, and the save has ${w.tasks.length > 1 ? 'them' : 'it'} as done | seen=${seen.join(', ')} | next=` }).join('\n') + '\n')
+    return `${r.id} state=done | build=${[...new Set(packs)].sort().map((x) => 'World-' + x).join(', ')} | evidence=${one(r.evidence ?? '')}; in the packed game: ${w.tasks.length > 1 ? 'all ' + w.tasks.length + ' tasks' : 'its task'} played to the end, and the save has ${w.tasks.length > 1 ? 'them' : 'it'} as done${readied(w).length ? `. READIED: ${readied(w).join(', ')} ended only after the test cultivator was given goods, rank or days; it proves the task, not that a player gets there` : ' (plain play)'} | seen=${seen.join(', ')} | next=` }).join('\n') + '\n')
   const go = spawnSync(process.execPath, [path.join(here, 'ledger.mjs'), 'batch', file], { encoding: 'utf8' }); fs.unlinkSync(file); console.log('\n' + go.stdout + go.stderr); process.exit(go.status)
 }

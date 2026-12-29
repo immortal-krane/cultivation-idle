@@ -88,6 +88,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (!/\(test\)$/.test(s?.player?.name ?? '')) throw new Error('This is not the test cultivator. Nothing was changed.')
   if (!TASKS.some((t) => t.id.startsWith(land + ':'))) throw new Error(`No land is called ${land}.`)
   fs.writeFileSync(path.join(dir, 'slot0.before.json'), JSON.stringify(row))
+  // What was finished before anything was given: only that shows that a player gets there (close-from-saves.mjs keeps the two apart).
+  if (!s.edited && how !== 'festivals') fs.writeFileSync(path.join(dir, 'plain.json'), JSON.stringify({ done: TASKS.filter((t) => isDone(s.known.steps, t)).map((t) => t.id) }))
   const i = process.argv.indexOf('--engine')
   if (how === 'ready') console.log(ready(s, land))
   else if (how === 'next') {

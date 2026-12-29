@@ -43,7 +43,7 @@ No fight among them. How to use the tool: `patches/tour-goes-round.md`. All of i
 
 ## Closing rows
 
-`node docs/world-plan/finish/close-from-saves.mjs` shows what the saves prove; `--near` adds what lacks one thing; `--write` writes. By the rehearsal two plain sittings finish the tasks of 382 of the 684 rows; the rows that also ask for a picture of their place or for a save opened again are held back until that is there too.
+`node docs/world-plan/finish/close-from-saves.mjs` shows what the saves prove; `--near` adds what lacks one thing; `--write` writes. It marks each row as closed by plain play or as READIED: the latter proves the task, not that a player gets there. By the rehearsal two plain sittings finish the tasks of 382 of the 684 rows; the rows that also ask for a picture of their place or for a save opened again are held back until that is there too.
 
 ## Pictures
 

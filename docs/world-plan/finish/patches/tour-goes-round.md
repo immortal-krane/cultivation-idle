@@ -46,4 +46,6 @@ Two plain sittings leave 536 of 1,832 tasks in rehearsal (it was 485 the time be
 2. `... next <land>` before each further sitting: it looks 30 days ahead and has the save wake on the day on which most is offered. No waiting of 25 minutes.
 3. `... festivals <land>` last: the dates for `-wallday` (tour-on-a-festival), one sitting for each.
 
+The first call writes `plain.json` beside the save: what was finished before anything was given. Leave it there, and in the copies: by it `close-from-saves.mjs` keeps the rows proven by plain play apart from those proven only with a readied cultivator.
+
 It refuses anybody whose name does not end in "(test)", keeps `slot0.before.json`, and marks the save as edited, openly.
