@@ -298,7 +298,7 @@ index 0000000..f4b6ef9
 +        {
 +            for (int k = 0; k < 4; k++) { float q = w * (1f - 0.16f * k), z0 = z - 0.52f * k, s = 0.09f * Mathf.Sin(x * 3.1f + k * 2.4f); h.Quad(new Vector3(x - q + s, 0.01f, z0), new Vector3(x + q + s, 0.01f, z0), new Vector3(x + q * 0.9f + s, 0.01f, z0 - 0.34f), new Vector3(x - q * 0.9f + s, 0.01f, z0 - 0.34f), k == 0 ? lit : dim); }
 +        }
-+        static void OnlyFromTheShore(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void OnlyFromTheShore(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            foreach (var t in p.things) if (t.id == "shore") { o.a = Mathf.MoveTowards(o.a, Flat(t.at, you) < 20f ? 1f : 0f, 0.5f * dt); break; } if (o.skin.enabled != o.a > 0.02f) o.skin.enabled = o.a > 0.02f; if (!o.skin.enabled) return;
 +            float way = Mathf.Sin(Time.time * 0.7f); o.go.localScale = new Vector3(1f + 0.004f * way, 1f, Mathf.Max(0.05f, o.a) * (1f + 0.012f * Mathf.Sin(Time.time * 1.1f))); Shines(o.skin, Warm * (1.5f * o.a * (0.94f + 0.06f * Mathf.Sin(Time.time * 2.3f))));
@@ -314,7 +314,7 @@ index 0000000..f4b6ef9
 +                for (int i = 0; i < 7; i++) { float y = -1.2f - 0.34f * i, x = 0.16f * Mathf.Sin(i * 1.3f); h.Quad(new Vector3(x - 0.08f, y, 0f), new Vector3(x + 0.08f, y + 0.09f, 0f), new Vector3(x + 0.08f, y - 0.09f, 0f), new Vector3(x - 0.08f, y, 0f), i % 2 == 0 ? a : b); }
 +            }, moves = Flies };
 +        }
-+        static void Flies(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Flies(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (o.parts == null) o.parts = new[] { Part(o, "kite string", h => h.Rod(Vector3.zero, Vector3.up, 0.008f, 0.008f, HandMesh.Ink("#d8d0b8"), HandMesh.Ink("#d8d0b8"), 4), Color.clear) };
 +            float t = Time.time; var foot = o.at + Vector3.up; var at = foot + new Vector3(2.4f * Mathf.Sin(t * 0.37f) + 0.8f * Mathf.Sin(t * 1.3f), 17f + 1.6f * Mathf.Sin(t * 0.53f), -13f + Mathf.Sin(t * 0.41f)); // to the north, as the reeds are combed
@@ -323,7 +323,7 @@ index 0000000..f4b6ef9
 +
 +        const float GustEvery = 26f, GustLasts = 8f, GustReach = 46f;
 +        /// <summary>The wind that everybody else has not had today: it comes over the reeds out of the south, and one sees it come. They bow before it as before somebody walking (Breeze.cs).</summary>
-+        static void Gust(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Gust(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (o.parts == null)
 +            {
@@ -333,13 +333,13 @@ index 0000000..f4b6ef9
 +            o.a = Mathf.Repeat(Time.time, GustEvery); bool on = o.a < GustLasts; int step = on ? 1 : 0; if (step != o.step) { o.step = step; for (int i = 0; i < 4; i++) o.parts[i].gameObject.SetActive(on); if (on) HandSound.Play(HandSound.Of.Blow, 0.5f, 0.45f); } if (!on) return;
 +            float z = Mathf.Lerp(GustReach, -GustReach, o.a / GustLasts); for (int i = 0; i < 3; i++) o.parts[i].position = OnLand(o, (i - 1) * 7f, z + 1.5f * Mathf.Abs(i - 1)); o.parts[3].position = OnLand(o, 0f, z); o.parts[3].localScale = Vector3.one * Mathf.Clamp01(Mathf.Min(o.a, GustLasts - o.a));
 +        }
-+        static Vector3 OnLand(Shape o, float x, float z) { var q = o.at + new Vector3(x, 0f, z); if (Here.rig.streamer != null) q.y += Here.rig.streamer.CoarseHeight(q.x, q.z) - Here.rig.streamer.CoarseHeight(o.at.x, o.at.z); return q; }
-+        static void GustGone(Shape o) { if (o.parts != null) for (int i = 0; i < 3; i++) if (o.parts[i] != null) Breeze.Leaves(o.parts[i]); }
++        static Vector3 OnLand(Shaped o, float x, float z) { var q = o.at + new Vector3(x, 0f, z); if (Here.rig.streamer != null) q.y += Here.rig.streamer.CoarseHeight(q.x, q.z) - Here.rig.streamer.CoarseHeight(o.at.x, o.at.z); return q; }
++        static void GustGone(Shaped o) { if (o.parts != null) for (int i = 0; i < 3; i++) if (o.parts[i] != null) Breeze.Leaves(o.parts[i]); }
 +
 +        // ------------------------------------------------------------ one's own lamp, at the market of the snuffed lamp
 +
 +        /// <summary>It burns in the hand on the way there; it hangs dark on the hook while one is there; and it is in the hand again on the way home, and does not burn in the colour that it had.</summary>
-+        static void OwnLamp(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void OwnLamp(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            bool asked = InHand == p.name + ".dark", hung = p.did.Contains("did:hook"); if (hung) o.a = 1f; int want = o.a > 0f ? (hung || asked) && Flat(o.at, you) < 26f || o.step == 2 && Flat(o.at, you) < 26f ? 2 : 3 : asked ? 1 : 0; if (asked && !hung && o.a > 0f) { o.a = 0f; want = 1; } // blown out too soon: from the beginning
 +            if (want != o.step)
@@ -354,12 +354,12 @@ index 0000000..f4b6ef9
 +        // ------------------------------------------------------------ the wall without a light
 +
 +        /// <summary>Where the next hold is can be heard: a tap, louder and higher the nearer one is. And each hold that is found is felt in the pad.</summary>
-+        static void ByEar(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void ByEar(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (InHand != p.name + ".wall") { o.step = 0; return; } var e = Errand.Here; if (e.Did != o.step) { if (e.Did > o.step) Tremble(s, 0.35f, 0.22f); o.step = e.Did; }
 +            if (Time.time < o.a || e.Open.Count == 0) return; Mark m; if (!p.marks.TryGetValue(e.Open[0], out m)) { o.a = Time.time + 1f; return; } float near = 1f - Mathf.Clamp01(Flat(m.at, you) / 45f); o.a = Time.time + Mathf.Lerp(2.6f, 0.9f, near); HandSound.Play(HandSound.Of.Tap, 0.12f + 0.4f * near, 0.7f + 0.6f * near);
 +        }
-+        static void Quiet(Shape o) { if (Gamepad.current != null) Gamepad.current.ResetHaptics(); }
++        static void Quiet(Shaped o) { if (Gamepad.current != null) Gamepad.current.ResetHaptics(); }
 +        /// <summary>A short tremble of the pad. None with the calm setting, and none where there is no pad.</summary>
 +        static void Tremble(School s, float strong, float seconds) { if (Settings.CalmCamera || Gamepad.current == null || !s.isActiveAndEnabled) return; s.StartCoroutine(Trembles(Gamepad.current, strong, seconds)); }
 +        static IEnumerator Trembles(Gamepad pad, float strong, float seconds) { pad.SetMotorSpeeds(strong * 0.6f, strong); yield return new WaitForSecondsRealtime(seconds); pad.ResetHaptics(); }
@@ -367,14 +367,14 @@ index 0000000..f4b6ef9
 +        // ------------------------------------------------------------ hands that speak, and lights that do not wait
 +
 +        /// <summary>At the foot of the falls nobody can hear anybody: they talk with their hands.</summary>
-+        static void Signs(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Signs(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (Time.time < o.a) return; o.a = Time.time + 2.6f; int n = p.people.Count; if (n == 0) return; o.step++; var one = p.people[o.step % n]; if (one.body == null || one.body.go == null || one.body.figure == null || one.body.figure.Busy || one.body.leaving || Flat(one.body.at, you) > 30f) return;
 +            string clip = (o.step / n) % 2 == 0 ? "Talk" : "Use"; if (one.body.figure.Has(clip)) one.body.figure.Once(clip, 0.3f);
 +        }
 +
 +        /// <summary>One comes within four metres of a light that is none, and it is out. After a minute it is there again.</summary>
-+        static void FalseLights(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void FalseLights(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            for (int i = 0; i < p.stirs.Count; i++) { var q = p.stirs[i]; if (q.piece == null || q.veiled || !q.id.StartsWith(Always + "false", StringComparison.Ordinal) || Flat(q.piece.transform.position, you) > 4f) continue; q.away = Time.time + 60f; q.next = 0f; HandSound.Play(HandSound.Of.Blow, 0.12f, 1.6f); }
 +        }
@@ -386,7 +386,7 @@ index 0000000..f4b6ef9
 +        static void Bead(HandMesh h) { h.Lump(Vector3.zero, new Vector3(0.05f, 0.11f, 0.05f), HandMesh.Ink("#bfe0d2", 0.3f), 3); }
 +        const float DripEvery = 3f, DripFalls = 0.7f, RingLasts = 1.7f;
 +        /// <summary>A drop, and the ring that opens where it fell: every three seconds, which is the time of the drill. It is the plain beat; which of the day's drops is out of step is still for the ear.</summary>
-+        static void Drips(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Drips(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (o.parts == null) o.parts = new[] { Part(o, "drip bead", Bead, Color.clear), Part(o, "drip ring", Ring, Color.clear) }; float t = Mathf.Repeat(Time.time, DripEvery); bool falls = t < DripFalls, open = !falls && t < DripFalls + RingLasts;
 +            if (o.parts[0].gameObject.activeSelf != falls) { o.parts[0].gameObject.SetActive(falls); if (!falls && Flat(o.at, you) < 14f) HandSound.Play(HandSound.Of.Plop, 0.22f, 1.3f); } if (o.parts[1].gameObject.activeSelf != open) o.parts[1].gameObject.SetActive(open);
@@ -395,7 +395,7 @@ index 0000000..f4b6ef9
 +
 +        const float BeatEvery = 7f;
 +        /// <summary>In the caves behind the drum holes: six times in seven a drop falls and the sand on the floor jumps with it; the seventh is only a breath.</summary>
-+        static void Beat(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Beat(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (o.parts == null)
 +            {
@@ -429,7 +429,7 @@ index 0000000..f4b6ef9
 +        bool Pushed { get { return !Settings.CalmCamera && !walker.Flying && !walker.Swimming && walker.riding == null && !rig.Holding && !keeper.Hud.MenuOpen; } }
 +
 +        /// <summary>The dune runs down as fast as one runs up, half as quick again when it blows, and only while one is trying.</summary>
-+        static void Slides(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Slides(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            string id = InHand; bool dust = id == p.name + ".dust"; if (!dust && id != p.name + ".bell" || !s.Pushed) return; RaycastHit on; if (!Physics.Raycast(you + Vector3.up * 0.4f, Vector3.down, out on, 0.9f, Solid, QueryTriggerInteraction.Ignore) || !(on.collider is TerrainCollider)) return;
 +            var down = Vector3.ProjectOnPlane(Vector3.down, on.normal); if (down.magnitude < 0.12f) return; if (o.more == null) o.more = s.walker.GetComponent<CharacterController>(); float pace = (dust ? 1.35f : 0.9f) * Mathf.Clamp01(down.magnitude / 0.35f);
@@ -437,7 +437,7 @@ index 0000000..f4b6ef9
 +        }
 +
 +        /// <summary>It leans on whoever is in the air between two posts, for four seconds in seven. One hears it a moment before.</summary>
-+        static void Leans(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Leans(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (InHand != p.name + ".blow") return; float t = Mathf.Repeat(Time.time, 7f); int step = t < 0.8f ? 1 : t < 4.8f ? 2 : 0; if (step != o.step) { o.step = step; if (step == 1) HandSound.Play(HandSound.Of.Blow, 0.55f, 0.6f); } if (step != 2 || !s.Pushed) return;
 +            if (Physics.Raycast(you + Vector3.up * 0.3f, Vector3.down, 0.75f, Solid, QueryTriggerInteraction.Ignore)) return; if (o.more == null) o.more = s.walker.GetComponent<CharacterController>(); // whoever stands is let stand
@@ -447,7 +447,7 @@ index 0000000..f4b6ef9
 +        // ------------------------------------------------------------ the whisker, and the salt water that comes up somewhere else
 +
 +        /// <summary>After the still night a pale gleam in the whisker comes along to where they stand, and trembles when they are close.</summary>
-+        static void Gleam(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Gleam(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (o.parts == null) o.parts = new[] { Part(o, "whisker gleam", h => { Color c = HandMesh.Ink("#e6d9ae", 1f); h.Rod(new Vector3(-0.3f, 0f, 0f), Vector3.zero, 0.005f, 0.05f, c, c); h.Rod(Vector3.zero, new Vector3(0.3f, 0f, 0f), 0.05f, 0.005f, c, c); }, Color.clear) };
 +            float d = Flat(o.at, you), near = 1f - Mathf.InverseLerp(4f, 11f, d), want = near > 0f ? Mathf.Clamp(o.go.InverseTransformPoint(you).x, -3.9f, 3.9f) : 0f; o.a = Mathf.Lerp(o.a, want, 1f - Mathf.Exp(-0.9f * dt)); o.b = Mathf.Lerp(o.b, near, 1f - Mathf.Exp(-1.2f * dt));
@@ -460,7 +460,7 @@ index 0000000..f4b6ef9
 +        // ------------------------------------------------------------ the needle, and the play behind the sheet
 +
 +        /// <summary>It goes round after nothing, stops, thinks better of it; and beside the stones it trembles.</summary>
-+        static void Needle(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Needle(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (o.parts == null) o.parts = new[] { Part(o, "needle", h => { Color a = HandMesh.Ink("#8f3b2c"), b = HandMesh.Ink("#c9c2ae"); h.Tri(new Vector3(-0.06f, 0f, 0f), new Vector3(0f, 0f, 0.62f), new Vector3(0.06f, 0f, 0f), a).Tri(new Vector3(-0.06f, 0f, 0f), new Vector3(0.06f, 0f, 0f), new Vector3(0f, 0f, -0.62f), b); }, Color.clear) };
 +            float t = Time.time, want = 150f * Mathf.Sin(t * 0.17f) + 60f * Mathf.Sin(t * 0.43f + 1f); Mark m; bool stone = p.marks.TryGetValue("hare", out m) && Flat(m.at, you) < 4f; if (stone) want = o.b + 7f * Mathf.Sin(t * 31f); else o.b = o.a; o.a = Mathf.LerpAngle(o.a, want, 1f - Mathf.Exp(-(stone ? 14f : 1.6f) * dt)); o.parts[0].localPosition = new Vector3(0f, 0.36f, 0f); o.parts[0].localRotation = Quaternion.Euler(0f, o.a, 0f);
@@ -477,7 +477,7 @@ index 0000000..f4b6ef9
 +        static void WellShade(HandMesh h) { Cutout(h, -0.18f, 0f, 0.18f, 0f, 0.2f, 0.2f, -0.2f, 0.2f); Cutout(h, -0.17f, 0.2f, -0.13f, 0.2f, -0.13f, 0.52f, -0.17f, 0.52f); Cutout(h, 0.13f, 0.2f, 0.17f, 0.2f, 0.17f, 0.52f, 0.13f, 0.52f); Cutout(h, -0.28f, 0.5f, 0.28f, 0.5f, 0f, 0.66f); }
 +        static void WalkerShade(HandMesh h) { Cutout(h, -0.09f, 0.2f, 0.1f, 0.2f, 0.06f, 0.5f, -0.05f, 0.5f); Cutout(h, -0.05f, 0.5f, 0.05f, 0.5f, 0.06f, 0.6f, 0f, 0.64f, -0.06f, 0.6f); Cutout(h, -0.15f, 0.59f, 0.15f, 0.59f, 0f, 0.71f); Cutout(h, -0.09f, 0f, -0.03f, 0f, 0.02f, 0.22f, -0.07f, 0.22f); Cutout(h, 0.06f, 0f, 0.12f, 0f, 0.07f, 0.22f, 0f, 0.22f); Cutout(h, 0.17f, 0f, 0.19f, 0f, 0.13f, 0.5f, 0.11f, 0.5f); }
 +        /// <summary>The fox goes from well to well, and somebody with a stick goes after it. Each turns round at the edge of the cloth.</summary>
-+        static void ShadowPlay(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void ShadowPlay(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            if (o.parts == null) { o.parts = new[] { Part(o, "well shade", WellShade, Color.clear), Part(o, "fox shade", FoxShade, Color.clear), Part(o, "walker shade", WalkerShade, Color.clear) }; o.parts[0].localPosition = new Vector3(0.95f, 0.86f, 0.03f); }
 +            float t = Time.time; bool back; float x = Watch.ToAndFro(t * 0.32f, 2.2f, out back) - 1.15f; Slip(o.parts[1], x, 0.025f * Mathf.Abs(Mathf.Sin(t * 5f)), back); x = Watch.ToAndFro(t * 0.21f + 0.7f, 2.3f, out back) - 1.2f; Slip(o.parts[2], x, 0.012f * Mathf.Abs(Mathf.Sin(t * 3.4f)), back); Shines(o.skin, Warm * (0.55f + 0.05f * Mathf.Sin(t * 6.1f) * Mathf.Sin(t * 2.3f)));
@@ -489,7 +489,7 @@ index 0000000..f4b6ef9
 +        const int ManyBirds = 260, CornersEach = 12;
 +        sealed class Flock { public Vector3[] seat = new Vector3[ManyBirds], v = new Vector3[ManyBirds * CornersEach]; public float[] own = new float[ManyBirds], face = new float[ManyBirds], up = new float[ManyBirds]; public int set; public Mesh mesh; public float calm; public bool still; }
 +        /// <summary>They sit on the ledges. If one goes up they all go up: for whoever stands and runs there, or comes through the air. When it has been quiet for a while they come down again, each to its own place.</summary>
-+        static void Wings(School s, Place p, Shape o, Vector3 you, float hour, float dt)
++        static void Wings(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
 +        {
 +            var f = o.more as Flock; if (f == null) o.more = f = new Flock();
 +            if (f.set < ManyBirds) // the ledges are looked over a few at a time
@@ -513,7 +513,7 @@ index 0000000..f4b6ef9
 +                f.v[n + 6] = mid + fwd * 0.12f; f.v[n + 7] = mid - fwd * 0.12f; f.v[n + 8] = mid + side * span - fwd * 0.06f + lift; f.v[n + 9] = mid - fwd * 0.12f; f.v[n + 10] = mid + fwd * 0.12f; f.v[n + 11] = mid - side * span - fwd * 0.06f + lift;
 +            }
 +        }
-+        static void WingsGone(Shape o) { var f = o.more as Flock; if (f != null && f.mesh != null) Destroy(f.mesh); }
++        static void WingsGone(Shaped o) { var f = o.more as Flock; if (f != null && f.mesh != null) Destroy(f.mesh); }
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs.meta
@@ -557,23 +557,23 @@ index 0000000..3892243
 +            public bool under;
 +            /// <summary>Its shape: the same everywhere, or laid over the ground as it is just there. Neither: nothing but what `moves` does.</summary>
 +            public Action<HandMesh> mesh; public Func<Vector3, float, Mesh> laid; public Color glow = Color.clear; public Vector3 solid;
-+            public Action<School, Place, Shape, Vector3, float, float> moves; public Action<Shape> gone;
++            public Action<School, Place, Shaped, Vector3, float, float> moves; public Action<Shaped> gone;
 +        }
 +
 +        /// <summary>One of them as it stands there now. `a`, `b` and `step` are for whatever moves it.</summary>
-+        sealed class Shape
++        sealed class Shaped
 +        {
 +            public Show how; public Transform go; public Vector3 at; public float yaw, tried, a, b; public int step; public Mesh own; public Renderer skin; public Transform[] parts; public object more;
 +        }
 +
-+        static readonly Dictionary<string, Shape[]> shapes = new Dictionary<string, Shape[]>(); static readonly bool shows = !Route.Flag("-noshown");
++        static readonly Dictionary<string, Shaped[]> shapes = new Dictionary<string, Shaped[]>(); static readonly bool shows = !Route.Flag("-noshown");
 +
 +        /// <summary>Several ways for it to be there: each is a `while` of the layout.</summary>
 +        static string[][] If(params string[] any) { return Array.ConvertAll(any, one => one.Split('+')); }
 +
 +        void Present(Place p, Vector3 you, float h, bool far)
 +        {
-+            if (!shows) return; Shape[] all; if (!shapes.TryGetValue(p.name, out all)) { Show[] of; if (!Shown.TryGetValue(p.name, out of)) return; shapes[p.name] = all = Array.ConvertAll(of, w => new Shape { how = w }); }
++            if (!shows) return; Shaped[] all; if (!shapes.TryGetValue(p.name, out all)) { Show[] of; if (!Shown.TryGetValue(p.name, out of)) return; shapes[p.name] = all = Array.ConvertAll(of, w => new Shaped { how = w }); }
 +            float dt = Mathf.Min(Time.deltaTime, 0.1f);
 +            for (int i = 0; i < all.Length; i++)
 +            {
@@ -588,8 +588,8 @@ index 0000000..3892243
 +        static bool Any(Place p, string[][] any) { if (any == null) return true; for (int i = 0; i < any.Length; i++) if (So(p, any[i])) return true; return false; }
 +
 +        /// <summary>All of it is let go.</summary>
-+        static void Unshow(Place p) { Shape[] all; if (shapes.TryGetValue(p.name, out all)) foreach (var o in all) Take(o); }
-+        static void Take(Shape o)
++        static void Unshow(Place p) { Shaped[] all; if (shapes.TryGetValue(p.name, out all)) foreach (var o in all) Take(o); }
++        static void Take(Shaped o)
 +        {
 +            if (o.go == null) return; if (o.how.gone != null) o.how.gone(o); Destroy(o.go.gameObject); if (o.own != null) Destroy(o.own);
 +            o.go = null; o.own = null; o.skin = null; o.parts = null; o.more = null; o.a = o.b = 0f; o.step = 0;
@@ -604,7 +604,7 @@ index 0000000..3892243
 +        }
 +
 +        /// <summary>Puts it there. False while the ground or the water is not in yet; it is asked again twice in a second.</summary>
-+        static bool Put(Place p, Shape o)
++        static bool Put(Place p, Shaped o)
 +        {
 +            if (Time.time < o.tried) return false; o.tried = Time.time + 0.5f; var w = o.how; Vector3 at; float yaw;
 +            if (w.under)
@@ -634,7 +634,7 @@ index 0000000..3892243
 +        static void Shines(Renderer r, Color glow) { if (r == null) return; if (shining == null) shining = new MaterialPropertyBlock(); shining.SetColor(HandMesh.Glow, glow); r.SetPropertyBlock(shining); }
 +
 +        /// <summary>A part of it that moves on its own.</summary>
-+        static Transform Part(Shape o, string name, Action<HandMesh> how, Color glow)
++        static Transform Part(Shaped o, string name, Action<HandMesh> how, Color glow)
 +        {
 +            var go = new GameObject(name); go.transform.SetParent(o.go, false); Skin(go, HandMesh.Get("shown " + name, how), glow); return go.transform;
 +        }

@@ -1,7 +1,7 @@
 # shown-things-at-places.patch
 
 Small things that the words tell of and that nobody saw. They are made in the client at places and marks that stand already, so **no land has to be built for it**.
-**Applies** to the tip of `steam-lore` (`git apply --check`, 28 December). **Not compiled, not seen.** Switch off: start with `-noshown`.
+**Applies** to the tip of `steam-lore` (`git apply --check`, 28 December). **Compiles** outside Unity together with the overhaul set (prep-code, 28 December). **Not seen.** Switch off: start with `-noshown`.
 
 Files: new `School.Shown.cs` (how) and `School.Shown.Things.cs` (the table: which place, which thing, when); hooks of one or two lines in `School.cs` (Update, Rest), `School.Moves.cs` (Stir), `School.Adrift.cs` (SkyHere), `Weather.cs` (Ask), `Breeze.cs` (Send).
 The Fens patch also touches `School.Adrift.cs` and over-07 touches `Weather.cs`, both in other functions.
