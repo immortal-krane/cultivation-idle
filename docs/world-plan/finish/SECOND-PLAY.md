@@ -238,3 +238,7 @@ All fourteen pictures looked at; no exception in either log. None of these is th
 **Pictures that prove nothing**, for want of a clear view: the bout in Willowmere and in Tidewatch (a roof before it), the broom and the flute (behind the cultivator), the camp (nobody in the picture). They are taken from elsewhere now.
 
 `strange` and `junglevoices` have not been played in World-e3. `strange` would have failed at the hurt porter through its own fault; play it with the patch.
+
+**The fourth pack's patches, tried together (29 December, 12:05):** all 32 handed in so far apply on one another (kit-quiet, the four for the way home, tour-uses-pages, set-down-near-side-ways, clever-beast-has-room, seven of living-world, land2-code and all sixteen land2) and compile outside Unity with 0 errors. The second land hand-in (15143284) replaces 2c4a96a3. Order in Unity: `take.py --write` and `kit-quiet`, import, the code, then the lands.
+**Trial:** Willowmere and Cloudpiercer are built first, when the first pass of the long play is over; the other fourteen after they have been seen at eye height and measured.
+**Left out until the owner has read its words:** the pirates' rock and village in the Isles (8410/-2838); an empty village is not shown. Its two entries come out of "stand" in `thousandIsles.json` before the build.
