@@ -27,4 +27,14 @@ for (const f of readdirSync(D).filter(f => f.endsWith('.json')).sort()) { const 
   if (mine.length) o.push(`# == ${land}`, ...mine); }
 const bag = [708.39, 594.11];
 o.push('# L1555: the courier\'s bag, on its post since steam-lore f897f419 (it hung under the grass before)', ...[0, 70].map(d => from(`courierBag-e3-${d}`, bag, 253 + d, 4, 2, 6, 11)), '# L1534: the ferry with its ferryman, from two sides; its bed lies 5 m under the river, so they count from the water', ...[45, 225].map(d => from(`ferry-e3-${d}`, [-558, 255], d, 14, 3 + HEAD, 8, 11) + ' floor=14'));
+// The third list (kit-d2/eleventh/third/LIST.md): looks at a point; floor= is the height of the deck or the ground there, so these ask for the height that is meant.
+const look = (name, [e, no], [te, tn], up, pitch, hour, floor) => line(name, e, no, up + HEAD, Math.atan2(te - e, tn - no) * 180 / Math.PI, pitch, hour) + ` floor=${floor}`;
+const round = ([e, no], dir, far) => [e + Math.sin(dir * Math.PI / 180) * far, no + Math.cos(dir * Math.PI / 180) * far];
+const bow = [8232.2, -4653.6], pane = [1696.6, 2418.1], house = [5991.9, -2260.3], cottage = [7996, -2801.7];
+o.push('# F258.1 L2833: the bow on the post by the stool (patch watchers-bow): from the outer edge of the deck, and past the post',
+  look('bow-e3-deck', [8234.1, -4656.1], bow, 1.6, 14, 10, 56.6), look('bow-e3-side', [8230.6, -4656.7], bow, 1.6, 14, 10, 56.6),
+  '# L1969: frost on a front window of a frostDressA, close by, by day and with light behind', look('frost-e3-day', [1696, 2421], pane, 1.9, 2, 11, 159.7), look('frost-e3-night', [1696, 2421], pane, 1.9, 2, 20, 159.7),
+  '# L1446: the two bleached houses near and far, door and roof in the picture. A door or roof in the wrong stuff: leave those two models out',
+  look('bleached-e3-house-near', round(house, 356, 13), house, 2, 0, 11, 11.9), look('bleached-e3-house-side', round(house, 40, 14), house, 2, 0, 11, 11.9), look('bleached-e3-house-far', round(house, 356, 90), house, 14, 7, 11, 11.9),
+  look('bleached-e3-cottage-near', round(cottage, 201, 8.5), cottage, 2, 0, 11, 13.8), look('bleached-e3-cottage-side', round(cottage, 271, 13), cottage, 2, 0, 11, 13.8), look('bleached-e3-cottage-far', round(cottage, 225, 90), cottage, 28, 16, 11, 13.8));
 writeFileSync(join(here, 'plan-front.txt'), o.join('\n') + '\n'); console.log(`${n} views, ${seen.size} rows; without a spot in any plan: ${[...want].filter(i => !seen.has(i)).join(' ') || 'none'}`);

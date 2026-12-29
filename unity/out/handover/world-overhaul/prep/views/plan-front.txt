@@ -25,3 +25,16 @@ courierBag-e3-70 eye 706.0 597.3 -2.8 143 6 0 hour=11
 # L1534: the ferry with its ferryman, from two sides; its bed lies 5 m under the river, so they count from the water
 ferry-e3-45 eye -548.1 264.9 3.0 225 8 0 hour=11 floor=14
 ferry-e3-225 eye -567.9 245.1 3.0 45 8 0 hour=11 floor=14
+# F258.1 L2833: the bow on the post by the stool (patch watchers-bow): from the outer edge of the deck, and past the post
+bow-e3-deck eye 8234.1 -4656.1 1.6 323 14 0 hour=10 floor=56.6
+bow-e3-side eye 8230.6 -4656.7 1.6 27 14 0 hour=10 floor=56.6
+# L1969: frost on a front window of a frostDressA, close by, by day and with light behind
+frost-e3-day eye 1696.0 2421.0 1.9 168 2 0 hour=11 floor=159.7
+frost-e3-night eye 1696.0 2421.0 1.9 168 2 0 hour=20 floor=159.7
+# L1446: the two bleached houses near and far, door and roof in the picture. A door or roof in the wrong stuff: leave those two models out
+bleached-e3-house-near eye 5991.0 -2247.3 2.0 176 0 0 hour=11 floor=11.9
+bleached-e3-house-side eye 6000.9 -2249.6 2.0 220 0 0 hour=11 floor=11.9
+bleached-e3-house-far eye 5985.6 -2170.5 14.0 176 7 0 hour=11 floor=11.9
+bleached-e3-cottage-near eye 7993.0 -2809.6 2.0 21 0 0 hour=11 floor=13.8
+bleached-e3-cottage-side eye 7983.0 -2801.5 2.0 91 0 0 hour=11 floor=13.8
+bleached-e3-cottage-far eye 7932.4 -2865.3 28.0 45 16 0 hour=11 floor=13.8
