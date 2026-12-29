@@ -1,0 +1,6 @@
+# The second repeat, for the next pack. For -savecheck views -views <this file>
+# name how east north up yaw pitch far [hour]
+# F258.1 L2833: under the roof on the watcher's deck: the bow with its string against the post, stool and book beside it
+deck-a eye 8226.5 -4654.5 10.6 329 20 0 hour=10
+deck-b eye 8222.5 -4653.0 10.4 68 20 0 hour=10
+# L2465: a diver from the side is by hand; L1385: a wet rock is by hand
