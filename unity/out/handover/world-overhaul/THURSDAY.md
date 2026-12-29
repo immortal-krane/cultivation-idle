@@ -7,7 +7,19 @@ The owner, 28 December, about 22:00: "id like to finish by thursday", and to the
 2. **Write first, then build and test in two large rounds.** Nobody asks for a pack of their own.
 3. **Small helpers do the small work.** Sonnet 5.6: medium for code, low for sorting, lists and pictures. Each session has at most three at a time, each with its own files. The session (Opus) reads every change before it is handed on.
 
-## Days
+## Where it stands, 29 December, 5:15 (this holds; the two parts below are how it was planned)
+Both sets are in and all sixteen lands are built with them. **World-e2** was packed at 5:14 from `steam-lore` ee8d74ca, a day early, and is being played.
+
+| When | What |
+| --- | --- |
+| Tue 29 Dec, until 18:00 | **Mends only.** The results of World-e2 are read as they come in on `steam-lore`; prep-code gathers the mends. No new work after e2, but words the owner has said yes to may come in |
+| Tue evening | **World-e3** is packed, if the PC is free |
+| Wed 30 Dec | One full round of World-e3 on both PCs |
+| Thu 31 Dec | The last mends until noon, then the last pack and the last checks. What is found later stays open and its row says so |
+
+What is still not in the game, and why: `docs/world-plan/finish/NOT-IN-YET.md` on `steam-lore`. The rules further down hold unchanged.
+
+## Days (as first planned)
 | When | What |
 | --- | --- |
 | Tonight | Writing. When the owner is done playing: the expansion's first pack, five costs of G2, first play |
@@ -17,7 +29,7 @@ The owner, 28 December, about 22:00: "id like to finish by thursday", and to the
 | Wed 30 Dec | One pack, one full round on both PCs |
 | Thu 31 Dec | Mends in code and in at most four lands, until noon; last pack, last checks. What is found later stays open and its row says so |
 
-## Pulled forward, 28 December, 23:05
+## Pulled forward, 28 December, 23:05 (done, but for the dates)
 Everything was handed in by 23:00, some fifteen hours early. So:
 - **Tonight:** prep-code gathers the first set at once, not on Tuesday at 12:03. The expansion finishes its first play, then puts the set in and builds the lands that have a patch, as soon as it can.
 - **Tuesday:** the second pack, as early as the lands allow, and its round on both PCs.
