@@ -4,6 +4,7 @@ sail and wreck, and small things five other lands still want. A set of its own (
 Fronts look to -Y, metres, zero at the ground's middle, unless a piece says otherwise:
   cliffTemple     zero is its lower deck, where the path comes in from -X. The rock is behind it, at +Y; its legs go 7 m down into it.
   cliffWalk       zero is the deck; the walk runs along X with the rock at +Y. Lengths join end to end.
+  cliffWalkOpen   the same walk where the land behind it is level ground and no wall: without the pins and the chain on that side.
   gateStairBroken zero is the lower ground; the upper ground lies at +Y, 2.4 m up, level with its top.
   ribSands        stands exactly where leviathanRibs stands, same place, same turn: sand and weather for the feet of those ribs.
   salvageRaft     zero is the water's face.
@@ -328,9 +329,9 @@ def name_stone(m, rnd):
     P.ball(m, (-0.12, 0.17, 1.42), 0.16, paint('Moss', MOSS), n=6, rings=3, squash=(1.3, 0.9, 0.4))
 
 
-def cliff_walk(spec, lod):
+def cliff_walk(spec, lod, wall=True):
     """A plank walk pinned to the rock over the drop: beams let into the face, struts under them, a chain to hold on the rock side and a
-    rope on the other. Two planks are gone and one hangs."""
+    rope on the other. Two planks are gone and one hangs. Without a `wall` there is nothing to pin the chain to, so it is left out."""
     _, m, rnd = K._begin(spec, lod)
     wood, old = P.timber('#75614a'), P.timber('#5b4a3a')
     n, cols = 26, [((-6.0, -0.85, -0.12), (6.0, 0.85, 0))]
@@ -360,7 +361,7 @@ def cliff_walk(spec, lod):
         for s in (-1, 1):
             rope(m, sag((s * 4.8, -0.9, 0.94), (s * 6.0, -0.9, 0.94), 0.02, 2), 0.022, 4)
             rope(m, sag((s * 4.8, -0.9, 0.5), (s * 6.0, -0.9, 0.5), 0.02, 2), 0.022, 4)
-        for k in range(5):  # pins in the rock and the chain between them
+        for k in range(5 if wall else 0):  # pins in the rock and the chain between them
             x = -6 + 3.0 * k
             m.box((x - 0.03 if k else x, 0.95, 1.0), (x + 0.03 if k < 4 else x, 1.3, 1.06), iron())
             if k < 4:
@@ -737,7 +738,7 @@ _SMALL = [
     ('orchidSpider', lambda m, rnd: orchid(m, rnd, 'spider'), 0.5, 0.5, _OPEN),
 ]
 _LAND = [('cliffTemple', cliff_temple, 17.6, 11.4), ('lesserHallB', lesser_hall_b, 16.6, 17.6), ('gateStairBroken', gate_stair, 13.4, 10.6), ('cragCut', crag_cut, 11.8, 7.8),
-         ('cliffWalk', cliff_walk, 12.2, 3.0), ('ribSands', rib_sands, 66.0, 32.0), ('yardWalk', yard_walk, 7.0, 3.0)]
+         ('cliffWalk', cliff_walk, 12.2, 3.0), ('cliffWalkOpen', lambda spec, lod: cliff_walk(spec, lod, wall=False), 12.2, 3.0), ('ribSands', rib_sands, 66.0, 32.0), ('yardWalk', yard_walk, 7.0, 3.0)]
 MAKE = {row[0]: row[1] for row in _SMALL}
 STAND = {row[0]: row[1] for row in _LAND}
 
