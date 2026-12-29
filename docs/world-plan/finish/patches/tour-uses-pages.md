@@ -8,4 +8,5 @@ For World-e4. **NOT compiled yet and not run:** the compile waits until the coor
 - **What it leaves alone:** it presses only the words on its list. Nothing is sold, dug up, given up or handed back. A bout fought by hand is asked for and not fought.
 - **What it writes:** `places-uses.txt`, one line for each page with its rows and one for each press with the answer. In `places-tour.txt` only what is wrong, each ride, and the count.
 - **How to run it:** on a readied account (`test-account.mjs ready <land>`), best as the last sitting of a land: `-places -account <dir> -out <dir> -land <land> -use`. Orders, beds and sittings need time: `test-account.mjs next <land>` and once more, and the second run fetches them.
+- **A mend with it:** `soulValley:lanternVixenWood` failed in every run because the tour was too quick. The map screen notices half a second later that the journey is over, and carries whoever already stands elsewhere to the land's arrival town (Lantern Rest, 2.1 km off). The tour now waits for it once in each land.
 - **Off switch:** without `-use` nothing changes.

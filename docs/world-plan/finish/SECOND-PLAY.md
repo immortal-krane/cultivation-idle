@@ -195,5 +195,6 @@ Packed from bbf42b5f, begun 09:15. Built anew: Venom Jungle, Soul Valley, Ember 
 | Run | What it showed |
 |---|---|
 | round-mirageSands-1 | 112 PASS, 0 FAIL, 20 LOOK, 0 exceptions; 46 of 84 tasks done by the save after one sitting. tour-goes-round does its work. |
+| round-soulValley-1 | 343 PASS, 1 FAIL, 52 LOOK, 0 exceptions; 128 tasks played to their end. The FAIL, `lanternVixenWood`, is the tour's and not the wood's: it is the first place in the land, and the map screen still carries them to Lantern Rest (`MapScreen.Watch`) after the tour has set them down. Found by reading, from where they stood and the curtain; mended in `patches/tour-uses-pages`, not run yet. |
 | room-punishment (Red Dust 2533/-1064) | in and out, three at home at 10, two at 18 and at 22:30, shut at night, kept out. The camera is too near for 0.3 s (0.5 m). The run says nothing about its things: a fault of the check, or no things found; run again. |
 | room-cells (Ember 6180/-466) | in and out, three at home at 10, two at 18 and at 22:30, shut at night. Rules, bench and cell 'open no page': the check did not take keys behind other windows (RoomTour.cs, mended for the next pack); to be run again in front. |

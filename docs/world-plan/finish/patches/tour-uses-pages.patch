@@ -118,7 +118,7 @@ index 0000000..34a78c9
 +guid: aab7c3e4d2306231c38af82773c50923
 \ No newline at end of file
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
-index 4745c2b..74d414b 100644
+index 4745c2b..93b89b9 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
 @@ -1,7 +1,8 @@
@@ -140,8 +140,12 @@ index 4745c2b..74d414b 100644
      {
          SaveKeeper k; Walker w; string dir; bool shots, pages, play, quiet; float hour = 10f; int rounds; readonly HashSet<string> over = new HashSet<string>(), pressed = new HashSet<string>(); readonly Dictionary<string, string> why = new Dictionary<string, string>(); readonly Dictionary<string, int> stuckAt = new Dictionary<string, int>(); int ended; readonly List<string> said = new List<string>(); string file_;
  
-@@ -66,6 +67,7 @@ namespace AscendantDao.Game
+@@ -64,8 +65,11 @@ namespace AscendantDao.Game
+                 yield return Until(() => School.Here != null && School.Here.Land_ == id, 30f); var land = Land.Of(id); if (land == null || School.Here == null || School.Here.Land_ != id) { Say(false, id + " did not come in"); continue; }
+                 // Set down is not travelled: the game itself has to know that they made the journey, or everybody only greets them. By array, because the road takes hours.
                  k.Engine.TakeTravelled(); k.Engine.Travel(id, false); string why = null; yield return Until(() => (why = k.Engine.TakeTravelled()) != null, 15f); if (!string.IsNullOrEmpty(why)) Look(id + ": the journey there by array: " + Short(why));
++                // The map screen sees that the journey is over a moment later, and carries them to the land's own town if they already stand elsewhere (MapScreen.Watch). Let it see that first.
++                yield return new WaitForSeconds(1.5f); yield return Until(() => !MapScreen.Carried && !k.rig.Holding, 90f); w.enabled = true;
                  foreach (var s in land.spots) if (asked == null || asked.Contains(s.id)) { yield return Home(id, gate); yield return Visit(s.id); }
                  if (play && rounds > 0) yield return Rounds(id, gate, land.spots.Where(s => asked == null || asked.Contains(s.id)).Select(s => s.id).ToList());
 +                if (Array.IndexOf(args, "-use") >= 0) yield return Uses(id, gate, land.spots.Where(s => asked == null || asked.Contains(s.id)).Select(s => s.id).ToList());
