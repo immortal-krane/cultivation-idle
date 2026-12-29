@@ -1,0 +1,2590 @@
+[
+ {
+  "key": "big",
+  "kind": "ask",
+  "title": "May we write the small stories that are only ideas so far?",
+  "points": 84,
+  "rows": [
+   "WRITE",
+   "F073.1",
+   "F090.2",
+   "F120.2",
+   "F158.2",
+   "F190.1",
+   "F222.3",
+   "F244.2",
+   "F248.2",
+   "F249.2",
+   "F249.3",
+   "F263.3",
+   "L1546",
+   "L1563",
+   "L1564",
+   "L1565",
+   "L1566",
+   "L1567",
+   "L1651",
+   "L1652",
+   "L1653",
+   "L1735",
+   "L1736",
+   "L1813.1",
+   "L1821",
+   "L1912",
+   "L1914",
+   "L1915",
+   "L1916",
+   "L1917",
+   "L1994",
+   "L2000",
+   "L2002",
+   "L2003",
+   "L2004",
+   "L2005",
+   "L2057",
+   "L2077",
+   "L2078",
+   "L2080",
+   "L2162",
+   "L2165",
+   "L2246",
+   "L2247",
+   "L2248",
+   "L2249",
+   "L2322",
+   "L2329",
+   "L2330",
+   "L2331",
+   "L2333",
+   "L2414",
+   "L2415",
+   "L2416",
+   "L2509",
+   "L2591",
+   "L2596",
+   "L2744.4",
+   "L2744.5",
+   "L2766",
+   "L2767",
+   "L2768",
+   "L2769",
+   "L2847",
+   "L2850",
+   "L2851",
+   "L2852",
+   "L2853",
+   "L3141",
+   "L3322",
+   "L3328",
+   "L3340",
+   "L3350",
+   "L3354",
+   "L3375",
+   "L3381",
+   "L3384",
+   "L3385",
+   "L3838",
+   "L4061",
+   "L4310",
+   "L4312",
+   "L4313",
+   "L4314",
+   "L4641"
+  ],
+  "state": "adopted: draft only",
+  "who": "ex-lands-1, ex-lands-2",
+  "pack": "drafts first",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Drafts in short batches for the owner to read; nothing in the game before their yes. HELD, not to be drafted: the fallen god's sealed chamber, the failed immortal's diary. No rewards, no main story."
+ },
+ {
+  "key": "c68",
+  "kind": "ask",
+  "title": "Clips for people’s movements",
+  "points": 4,
+  "rows": [
+   "L2510",
+   "L3269",
+   "L3270",
+   "L3271"
+  ],
+  "state": "adopted",
+  "who": "living-world",
+  "pack": "after clips",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Order: bow, pouring tea, eating, playing an instrument. Hooks and a shot list now; only supplied or approved clips; no credits."
+ },
+ {
+  "key": "c69",
+  "kind": "ask",
+  "title": "Do you like the three new mines?",
+  "points": 3,
+  "rows": [
+   "Q3",
+   "L2983",
+   "L2837",
+   "L1908"
+  ],
+  "state": "adopted",
+  "who": "lands-6-8",
+  "pack": "proof",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Keep all three. Prove routes, landmarks, ore, safe exits, return visits before copying the approach. The owner's own verdict is pending."
+ },
+ {
+  "key": "c70",
+  "kind": "ask",
+  "title": "Three things that would need a new line in the save",
+  "points": 3,
+  "rows": [
+   "L3371",
+   "L3383",
+   "L3505"
+  ],
+  "state": "queued",
+  "who": "ex-lands-1",
+  "pack": "no save change",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "The three save additions are deferred; the cliff sword stays. Discoveries without reward on existing state where they fit."
+ },
+ {
+  "key": "c71",
+  "kind": "ask",
+  "title": "Tougher common beasts in the last two lands",
+  "points": 1,
+  "rows": [
+   "L3907"
+  ],
+  "state": "adopted",
+  "who": "ex-shared",
+  "pack": "e5 if measured",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Measure median kill times with equal builds against the two lands before; correct the outlier step by step; no blanket tripling; check danger, cost, income an hour, the website."
+ },
+ {
+  "key": "c72",
+  "kind": "ask",
+  "title": "Music",
+  "points": 1,
+  "rows": [
+   "L3695"
+  ],
+  "state": "queued",
+  "who": "prep-code",
+  "pack": "check",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "No music until the owner supplies it; the slider stays hidden."
+ },
+ {
+  "key": "c73",
+  "kind": "ask",
+  "title": "The plans for the 22 lands above and below",
+  "points": 1,
+  "rows": [
+   "L3781"
+  ],
+  "state": "queued",
+  "who": "nobody",
+  "pack": "later",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "22 lands and nine choices deferred; plans kept apart."
+ },
+ {
+  "key": "c74",
+  "kind": "ask",
+  "title": "Three small new rooms",
+  "points": 0,
+  "rows": [
+   "Q13"
+  ],
+  "state": "adopted",
+  "who": "structures",
+  "pack": "next land build",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Hollow tree hall, war tunnel practice room, guardhouse cells. The array floor is for later."
+ },
+ {
+  "key": "qi-signs",
+  "kind": "ask",
+  "title": "The look of the signs of qi",
+  "points": 0,
+  "rows": [
+   "e4-qi-signs",
+   "L3421"
+  ],
+  "state": "adopted",
+  "who": "living-world",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Embers by fire, flakes in snow, wisps near spirits, rings by water; motes elsewhere. Check against snow and for motion comfort."
+ },
+ {
+  "key": "cloud-pine",
+  "kind": "ask",
+  "title": "A Cloud Pine that we build ourselves",
+  "points": 0,
+  "rows": [
+   "L3908"
+  ],
+  "state": "adopted",
+  "who": "structures",
+  "pack": "after the current pack",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Built by code; keep harvest identity, reach, scale, collision, silhouette, distance cost. No credits."
+ },
+ {
+  "key": "c75",
+  "kind": "ask",
+  "title": "A hidden round room under the Inward Circle",
+  "points": 0,
+  "rows": [
+   "Q11"
+  ],
+  "state": "adopted",
+  "who": "structures, prep-code",
+  "pack": "next land build",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Opens after all thirteen stones; counts stones found before; safe way back; no second reward."
+ },
+ {
+  "key": "c76",
+  "kind": "ask",
+  "title": "Flying is learnt at Foundation",
+  "points": 0,
+  "rows": [
+   "Q1"
+  ],
+  "state": "adopted",
+  "who": "ex-shared",
+  "pack": "after the early routes are walked",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Test flight stays until every early route, other transport, old saves and stuck recovery are walked."
+ },
+ {
+  "key": "c77",
+  "kind": "ask",
+  "title": "One horse, made with Meshy",
+  "points": 0,
+  "rows": [
+   "Q2",
+   "FTO5"
+  ],
+  "state": "adopted: specification only",
+  "who": "structures",
+  "pack": "owner's yes to the cost",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "No generation. Quote the actual cost and wait for a separate yes."
+ },
+ {
+  "key": "c78",
+  "kind": "ask",
+  "title": "The 25 park recordings in the public GitHub",
+  "points": 0,
+  "rows": [
+   "Q5"
+  ],
+  "state": "held",
+  "who": "living-world",
+  "pack": "source list",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "No upload of the 25 park recordings. Rights and attribution for each source first."
+ },
+ {
+  "key": "c79",
+  "kind": "ask",
+  "title": "Five things that are in the game already",
+  "points": 0,
+  "rows": [
+   "Q10"
+  ],
+  "state": "adopted",
+  "who": "ex-shared",
+  "pack": "check",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Keep all five; prove that none steals another key press."
+ },
+ {
+  "key": "c80",
+  "kind": "ask",
+  "title": "Will you make winter clothes for Frostpeak’s people?",
+  "points": 0,
+  "rows": [
+   "Q8"
+  ],
+  "state": "adopted: specification only",
+  "who": "play-guide",
+  "pack": "after character models",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Garment and rig requirements for the owner. No date, no generation."
+ },
+ {
+  "key": "c81",
+  "kind": "ask",
+  "title": "A boatyard at Tidewatch Harbour",
+  "points": 0,
+  "rows": [
+   "FTO1"
+  ],
+  "state": "adopted",
+  "who": "structures, ex-lands-2",
+  "pack": "next land build",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "One existing building; the work seen; the counter gives real boat services; keep access and what the building did before."
+ },
+ {
+  "key": "c82",
+  "kind": "ask",
+  "title": "One cave as your own place to sit",
+  "points": 0,
+  "rows": [
+   "FTO4",
+   "E472.13"
+  ],
+  "state": "queued",
+  "who": "ex-shared",
+  "pack": "after this version",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "One seat, no second home economy. Normal save migration, both games tested."
+ },
+ {
+  "key": "c83",
+  "kind": "ask",
+  "title": "The mirror hall fought by hand",
+  "points": 0,
+  "rows": [
+   "FTO14",
+   "E117.r1"
+  ],
+  "state": "adopted",
+  "who": "ex-shared",
+  "pack": "after the friendly bouts are judged",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Eight rungs; the page stays until the new one is proven."
+ },
+ {
+  "key": "c84",
+  "kind": "ask",
+  "title": "Flour as a new good, with one dish",
+  "points": 0,
+  "rows": [
+   "FTO15",
+   "E471.1c",
+   "E471.3b"
+  ],
+  "state": "adopted",
+  "who": "ex-shared",
+  "pack": "next goods batch",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Grain, mill, flour, one local dish; no profitable loop."
+ },
+ {
+  "key": "followed",
+  "kind": "ask",
+  "title": "Where we followed our own advice",
+  "points": 0,
+  "rows": [
+   "SETTLED"
+  ],
+  "state": "adopted",
+  "who": "nobody",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Every choice in the list stays. Nothing early."
+ },
+ {
+  "key": "c1",
+  "kind": "words",
+  "title": "Eight lent things help somebody",
+  "points": 6,
+  "rows": [
+   "lentInTheHills",
+   "E031.2b",
+   "E034.2f",
+   "E047.1e",
+   "E031.2",
+   "E034.2",
+   "E047.1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c2",
+  "kind": "words",
+  "title": "Five people can be asked one thing more",
+  "points": 5,
+  "rows": [
+   "fiveThingsTold",
+   "E391.1b",
+   "E413.1d",
+   "E413.1e",
+   "E434.1e",
+   "E455.1f"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c3",
+  "kind": "words",
+  "title": "A night in the stable",
+  "points": 5,
+  "rows": [
+   "nightInTheStable",
+   "E068.1d",
+   "E079.1a",
+   "E079.o1",
+   "E068.1",
+   "E079.1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "With c28 and c62."
+ },
+ {
+  "key": "c4",
+  "kind": "words",
+  "title": "Willowmere: two small stories",
+  "points": 3,
+  "rows": [
+   "TO-READ",
+   "55",
+   "56",
+   "L1648",
+   "L4729",
+   "L1644"
+  ],
+  "state": "queued",
+  "who": "prep-code",
+  "pack": "after e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Later queue, as the owner said."
+ },
+ {
+  "key": "c5",
+  "kind": "words",
+  "title": "The Watcher's book",
+  "points": 3,
+  "rows": [
+   "TO-READ",
+   "48",
+   "F258.2",
+   "L2835.1",
+   "L2835.2"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c6",
+  "kind": "words",
+  "title": "The long rod and your own net",
+  "points": 3,
+  "rows": [
+   "rodAndNet",
+   "E005.2b",
+   "E005.2c",
+   "E005.2"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c7",
+  "kind": "words",
+  "title": "Blackwind Marsh: three small stories",
+  "points": 3,
+  "rows": [
+   "TO-READ",
+   "57",
+   "58",
+   "59",
+   "L1733",
+   "L1734",
+   "L4759"
+  ],
+  "state": "queued",
+  "who": "prep-code",
+  "pack": "after e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Later queue, as the owner said."
+ },
+ {
+  "key": "c8",
+  "kind": "words",
+  "title": "What the nine wells and the sundial’s stone say",
+  "points": 3,
+  "rows": [
+   "nineWells",
+   "sundial",
+   "F139.6",
+   "L2139",
+   "L2155"
+  ],
+  "state": "adopted",
+  "who": "ex-lands-2",
+  "pack": "check",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "In the game already; prove each text in its place."
+ },
+ {
+  "key": "c9",
+  "kind": "words",
+  "title": "One of these is a map",
+  "points": 3,
+  "rows": [
+   "stripInTheWindow",
+   "E066.1b",
+   "E066.o1",
+   "E073.2d"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c10",
+  "kind": "words",
+  "title": "An eel, from basket to plate",
+  "points": 3,
+  "rows": [
+   "eelSupper",
+   "E018.2a",
+   "E018.2b",
+   "E018.2"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c11",
+  "kind": "words",
+  "title": "One question through the door",
+  "points": 3,
+  "rows": [
+   "throughTheDoor",
+   "E226.1a",
+   "E226.1c",
+   "E226.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c12",
+  "kind": "words",
+  "title": "Trade with the travelling merchant at the inn",
+  "points": 2,
+  "rows": [
+   "merchantAtTable",
+   "E460.1g",
+   "E461.1g"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c13",
+  "kind": "words",
+  "title": "Red Dust: two small stories",
+  "points": 2,
+  "rows": [
+   "TO-READ",
+   "60",
+   "61",
+   "L1824",
+   "L1798"
+  ],
+  "state": "queued",
+  "who": "prep-code",
+  "pack": "after e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Later queue, as the owner said."
+ },
+ {
+  "key": "c14",
+  "kind": "words",
+  "title": "Azure: three small stories",
+  "points": 2,
+  "rows": [
+   "TO-READ",
+   "52",
+   "53",
+   "54",
+   "L1568",
+   "L4697"
+  ],
+  "state": "queued",
+  "who": "prep-code",
+  "pack": "after e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Later queue, as the owner said."
+ },
+ {
+  "key": "c15",
+  "kind": "words",
+  "title": "Fur into twine",
+  "points": 2,
+  "rows": [
+   "twineOnTheNail",
+   "E450.1b",
+   "E450.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c16",
+  "kind": "words",
+  "title": "Stay to supper",
+  "points": 2,
+  "rows": [
+   "supper",
+   "E469.1b",
+   "E470.1g"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c17",
+  "kind": "words",
+  "title": "Razor shells for supper",
+  "points": 2,
+  "rows": [
+   "supperOfRazors",
+   "E407.1b",
+   "E407.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c18",
+  "kind": "words",
+  "title": "Let the water out",
+  "points": 2,
+  "rows": [
+   "lettingOut",
+   "E167.1a",
+   "E167.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c19",
+  "kind": "words",
+  "title": "A box in the vault",
+  "points": 2,
+  "rows": [
+   "boxInTheVault",
+   "E058.2c",
+   "E058.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c20",
+  "kind": "words",
+  "title": "What grows in the salt",
+  "points": 2,
+  "rows": [
+   "atHerFeet",
+   "E231.1c",
+   "E231.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c21",
+  "kind": "words",
+  "title": "Three guests’ lamps",
+  "points": 2,
+  "rows": [
+   "lampsOfTheGuests",
+   "E122.1c",
+   "E122.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c22",
+  "kind": "words",
+  "title": "A shard for another potter",
+  "points": 2,
+  "rows": [
+   "shardThatSweats",
+   "E427.1d",
+   "E427.o2"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c23",
+  "kind": "words",
+  "title": "Three ways over the posts",
+  "points": 2,
+  "rows": [
+   "postsAsYouLike",
+   "E038.1b",
+   "E038.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c24",
+  "kind": "words",
+  "title": "A stone sledge to ride at Ramstone",
+  "points": 1,
+  "rows": [
+   "sledOnTheSeaRoad",
+   "E308.1e"
+  ],
+  "state": "queued",
+  "who": "prep-code",
+  "pack": "after e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Later queue, as the owner said."
+ },
+ {
+  "key": "c25",
+  "kind": "words",
+  "title": "Sit at the washing place",
+  "points": 1,
+  "rows": [
+   "lowestStep",
+   "E022.1e"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c26",
+  "kind": "words",
+  "title": "Work out where the beasts are",
+  "points": 1,
+  "rows": [
+   "denBeasts",
+   "E472.12"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c27",
+  "kind": "words",
+  "title": "Short lines for a friendly bout",
+  "points": 1,
+  "rows": [
+   "friendlyBout",
+   "E465.7"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "in the game already",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "The seven lines may stay; check each refusal and the real name."
+ },
+ {
+  "key": "c28",
+  "kind": "words",
+  "title": "The gate says that it is open",
+  "points": 1,
+  "rows": [
+   "gateIsOpen",
+   "E031.3"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "With c3 and c62."
+ },
+ {
+  "key": "c29",
+  "kind": "words",
+  "title": "A small shelf of ore",
+  "points": 1,
+  "rows": [
+   "offTheCart",
+   "E383.2c"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c30",
+  "kind": "words",
+  "title": "Your own beast in the healing pens",
+  "points": 1,
+  "rows": [
+   "ownBeastInThePens",
+   "E343.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c31",
+  "kind": "words",
+  "title": "Hire the furnace",
+  "points": 1,
+  "rows": [
+   "furnaceForHire",
+   "E456.14"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c32",
+  "kind": "words",
+  "title": "The Shy Lamplighter",
+  "points": 1,
+  "rows": [
+   "TO-READ",
+   "49",
+   "L2595"
+  ],
+  "state": "queued",
+  "who": "prep-code",
+  "pack": "after e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Later queue, as the owner said."
+ },
+ {
+  "key": "c33",
+  "kind": "words",
+  "title": "What lies under the dyke",
+  "points": 1,
+  "rows": [
+   "sluiceIsTold",
+   "E026.2a"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c34",
+  "kind": "words",
+  "title": "Pay the Quiet Loom House in silk",
+  "points": 1,
+  "rows": [
+   "priceInSilk",
+   "E252.1b"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c35",
+  "kind": "words",
+  "title": "The Sect's Last Day",
+  "points": 1,
+  "rows": [
+   "TO-READ",
+   "50",
+   "L2075"
+  ],
+  "state": "held",
+  "who": "nobody",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Beside the main story. The patch stays out."
+ },
+ {
+  "key": "c36",
+  "kind": "words",
+  "title": "What the mirror knows",
+  "points": 1,
+  "rows": [
+   "mirrorKnows",
+   "E117.1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c37",
+  "kind": "words",
+  "title": "The Map with One Lie",
+  "points": 1,
+  "rows": [
+   "TO-READ",
+   "47",
+   "L2505"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c38",
+  "kind": "words",
+  "title": "Walk round the sale",
+  "points": 1,
+  "rows": [
+   "viewingTheSale",
+   "E462.1c"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c39",
+  "kind": "words",
+  "title": "Second rooms in three kinds of cave",
+  "points": 1,
+  "rows": [
+   "sideChambers",
+   "E472.9"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c40",
+  "kind": "words",
+  "title": "Vinegar to order",
+  "points": 1,
+  "rows": [
+   "vinegarToOrder",
+   "E059.1c"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c41",
+  "kind": "words",
+  "title": "Ask the rock where the rare ore lies",
+  "points": 1,
+  "rows": [
+   "rareOre",
+   "E472.8"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c42",
+  "kind": "words",
+  "title": "Buy a copy of a book",
+  "points": 1,
+  "rows": [
+   "bookStall",
+   "S1256"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c43",
+  "kind": "words",
+  "title": "A lamp for your house",
+  "points": 1,
+  "rows": [
+   "lampOfBone",
+   "E405.o1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c44",
+  "kind": "words",
+  "title": "Leave a thing as a pledge",
+  "points": 1,
+  "rows": [
+   "pledges",
+   "S1254"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c45",
+  "kind": "words",
+  "title": "Carry water for the washhouse",
+  "points": 1,
+  "rows": [
+   "theGoodColumn",
+   "E258.1c"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c46",
+  "kind": "words",
+  "title": "A seat for each sort of cavern",
+  "points": 1,
+  "rows": [
+   "cavesApart",
+   "E472.1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c47",
+  "kind": "words",
+  "title": "Harder orders for people of the craft",
+  "points": 1,
+  "rows": [
+   "craftToCraft",
+   "E457.1d"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c48",
+  "kind": "words",
+  "title": "A dish for each season",
+  "points": 1,
+  "rows": [
+   "seasonDishes",
+   "E458.2b"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c49",
+  "kind": "words",
+  "title": "An hour with the elder",
+  "points": 1,
+  "rows": [
+   "elderHour",
+   "E468.15"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c50",
+  "kind": "words",
+  "title": "A question over tea",
+  "points": 1,
+  "rows": [
+   "teaQuestion",
+   "E461.1f"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c51",
+  "kind": "words",
+  "title": "Four lent things help somebody",
+  "points": 1,
+  "rows": [
+   "lentAndUseful",
+   "E102.1"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c52",
+  "kind": "words",
+  "title": "What the wind has let go",
+  "points": 1,
+  "rows": [
+   "redWindfall",
+   "E061.2"
+  ],
+  "state": "revised",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "The owner's own line for the orchard: \"No tree here is felled for timber.\""
+ },
+ {
+  "key": "c53",
+  "kind": "words",
+  "title": "Load the harvest cart",
+  "points": 1,
+  "rows": [
+   "loadTheCart",
+   "E019.1f"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c54",
+  "kind": "words",
+  "title": "Dress the millstone",
+  "points": 1,
+  "rows": [
+   "dressTheStone",
+   "E021.2d"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c55",
+  "kind": "words",
+  "title": "Lunch for the field",
+  "points": 1,
+  "rows": [
+   "fieldLunch",
+   "E019.1d"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c56",
+  "kind": "words",
+  "title": "Grey salt into white",
+  "points": 1,
+  "rows": [
+   "greyToWhite",
+   "E387.1c"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c57",
+  "kind": "words",
+  "title": "Where he was standing",
+  "points": 1,
+  "rows": [
+   "doorInLine",
+   "E216.1b"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c58",
+  "kind": "words",
+  "title": "A blessing at the shrine",
+  "points": 1,
+  "rows": [
+   "shrineBlessing",
+   "E466.1d"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c59",
+  "kind": "words",
+  "title": "Two new teachers",
+  "points": 1,
+  "rows": [
+   "craftLessons",
+   "E464.1g"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c60",
+  "kind": "words",
+  "title": "A permit for the closed shelf",
+  "points": 1,
+  "rows": [
+   "permit",
+   "E463.1c"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c61",
+  "kind": "words",
+  "title": "A play for each season",
+  "points": 1,
+  "rows": [
+   "plays",
+   "E461.1e"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c62",
+  "kind": "words",
+  "title": "For somebody without a beast to ride",
+  "points": 0,
+  "rows": [
+   "riders"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "With c3 and c28."
+ },
+ {
+  "key": "c63",
+  "kind": "words",
+  "title": "Red snow in winter",
+  "points": 0,
+  "rows": [
+   "redSnowInWinter"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c64",
+  "kind": "words",
+  "title": "Things to look at in two bare caves",
+  "points": 0,
+  "rows": [
+   "AllCaves"
+  ],
+  "state": "adopted",
+  "who": "prep-code",
+  "pack": "e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "c65",
+  "kind": "words",
+  "title": "Take an order back",
+  "points": 0,
+  "rows": [
+   "takeBack"
+  ],
+  "state": "revised",
+  "who": "prep-code",
+  "pack": "e5, once the owner has read the changed lines",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "One rule: stones only before work begins, within the first hour at most; materials in the stated plain grade before it is ready; losses shown first; once ready, collection instead. Test short orders and exact boundaries."
+ },
+ {
+  "key": "c66",
+  "kind": "words",
+  "title": "The village in the rock",
+  "points": 0,
+  "rows": [
+   "TO-READ",
+   "51"
+  ],
+  "state": "queued",
+  "who": "prep-code, structures",
+  "pack": "with the built village",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Lines only with the built village that one can reach."
+ },
+ {
+  "key": "c67",
+  "kind": "words",
+  "title": "Eighteen names on the map",
+  "points": 0,
+  "rows": [
+   "TO-READ",
+   "62-79"
+  ],
+  "state": "queued",
+  "who": "prep-code",
+  "pack": "after e5",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": "Later queue, as the owner said."
+ },
+ {
+  "key": "land-azureFoothills",
+  "kind": "sound",
+  "title": "Azure Foothills",
+  "points": 1,
+  "rows": [
+   "L3676"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-willowmere",
+  "kind": "sound",
+  "title": "Willowmere",
+  "points": 1,
+  "rows": [
+   "L3677"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-blackwindMarsh",
+  "kind": "sound",
+  "title": "Blackwind Marsh",
+  "points": 1,
+  "rows": [
+   "L3678"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-redDust",
+  "kind": "sound",
+  "title": "Red Dust",
+  "points": 1,
+  "rows": [
+   "L3679"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-emberWastes",
+  "kind": "sound",
+  "title": "Ember Wastes",
+  "points": 1,
+  "rows": [
+   "L3680"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-frostpeak",
+  "kind": "sound",
+  "title": "Frostpeak",
+  "points": 1,
+  "rows": [
+   "L3681"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-kunlun",
+  "kind": "sound",
+  "title": "Kunlun",
+  "points": 1,
+  "rows": [
+   "L3682"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-mirageSands",
+  "kind": "sound",
+  "title": "Mirage Sands",
+  "points": 1,
+  "rows": [
+   "L3683"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-leviathanCoast",
+  "kind": "sound",
+  "title": "Leviathan Coast",
+  "points": 1,
+  "rows": [
+   "L3684"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-soulValley",
+  "kind": "sound",
+  "title": "Valley of Wailing Souls",
+  "points": 1,
+  "rows": [
+   "L3685"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-venomJungle",
+  "kind": "sound",
+  "title": "Venom Jungle",
+  "points": 1,
+  "rows": [
+   "L3686"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-thousandIsles",
+  "kind": "sound",
+  "title": "Thousand Isles",
+  "points": 1,
+  "rows": [
+   "L3687"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-ghostlightFens",
+  "kind": "sound",
+  "title": "Ghostlight Fens",
+  "points": 1,
+  "rows": [
+   "L3688"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-fallenBattlefield",
+  "kind": "sound",
+  "title": "Fallen Battlefield",
+  "points": 1,
+  "rows": [
+   "L3689"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-cloudpiercer",
+  "kind": "sound",
+  "title": "Cloudpiercer",
+  "points": 1,
+  "rows": [
+   "L3690"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "land-southernWilds",
+  "kind": "sound",
+  "title": "Southern Wilds",
+  "points": 1,
+  "rows": [
+   "L3691"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "s-all",
+  "kind": "sound",
+  "title": "All the lands together",
+  "points": 6,
+  "rows": [
+   "L0096",
+   "L2918.7",
+   "L3670",
+   "L3890",
+   "L4640",
+   "L4652"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "s-bells",
+  "kind": "sound",
+  "title": "All the bells",
+  "points": 8,
+  "rows": [
+   "L1218",
+   "L1986.2",
+   "L3264",
+   "L3348",
+   "L3349",
+   "L3352",
+   "L4065",
+   "F136"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "s-well",
+  "kind": "sound",
+  "title": "The coin that never lands",
+  "points": 1,
+  "rows": [
+   "L1811"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "s-work",
+  "kind": "sound",
+  "title": "Work with your hands",
+  "points": 1,
+  "rows": [
+   "L3245"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "s-beasts",
+  "kind": "sound",
+  "title": "Beasts",
+  "points": 1,
+  "rows": [
+   "L3451"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "s-fly",
+  "kind": "sound",
+  "title": "Sword and flight",
+  "points": 1,
+  "rows": [
+   "L3577"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "s-storm",
+  "kind": "sound",
+  "title": "Rain, wind and thunder",
+  "points": 1,
+  "rows": [
+   "L4423"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "s-break",
+  "kind": "sound",
+  "title": "Breakthrough",
+  "points": 1,
+  "rows": [
+   "L4425"
+  ],
+  "state": "adopted: listening pending",
+  "who": "living-world",
+  "pack": "e5 as far as proven",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-A",
+  "kind": "walk",
+  "title": "Cloudrest City, on foot",
+  "points": 4,
+  "rows": [
+   "L3855",
+   "L3857",
+   "L3044",
+   "L3640"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-B",
+  "kind": "walk",
+  "title": "The road to the falls, without the map",
+  "points": 5,
+  "rows": [
+   "L3859",
+   "L3860",
+   "L3862",
+   "L2950",
+   "L1551"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-C",
+  "kind": "walk",
+  "title": "Sit down once",
+  "points": 1,
+  "rows": [
+   "L3864"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-D",
+  "kind": "walk",
+  "title": "The hermit’s cave",
+  "points": 3,
+  "rows": [
+   "L3861",
+   "L3017",
+   "L3693"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-T",
+  "kind": "walk",
+  "title": "Greymane, the terror of this land",
+  "points": 1,
+  "rows": [
+   "L1199"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-E",
+  "kind": "walk",
+  "title": "Fly to the sect",
+  "points": 2,
+  "rows": [
+   "L3865",
+   "L4416"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-F",
+  "kind": "walk",
+  "title": "Back to the city after dark",
+  "points": 2,
+  "rows": [
+   "L3867",
+   "L3856"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-G",
+  "kind": "walk",
+  "title": "Azure as a whole",
+  "points": 4,
+  "rows": [
+   "L0054",
+   "L1497",
+   "L4403",
+   "L0043"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-2",
+  "kind": "walk",
+  "title": "Willowmere",
+  "points": 2,
+  "rows": [
+   "L0056",
+   "L1379"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-3",
+  "kind": "walk",
+  "title": "Blackwind Marsh",
+  "points": 3,
+  "rows": [
+   "L0058",
+   "L1684",
+   "L1699"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-4",
+  "kind": "walk",
+  "title": "Red Dust",
+  "points": 1,
+  "rows": [
+   "L0060"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-5",
+  "kind": "walk",
+  "title": "Ember Wastes",
+  "points": 3,
+  "rows": [
+   "L0062",
+   "L1242",
+   "L3238"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-6",
+  "kind": "walk",
+  "title": "Frostpeak",
+  "points": 3,
+  "rows": [
+   "L0064",
+   "L1212",
+   "L1214.3"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-7",
+  "kind": "walk",
+  "title": "Kunlun",
+  "points": 2,
+  "rows": [
+   "L0066",
+   "L3449"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-8",
+  "kind": "walk",
+  "title": "Mirage Sands",
+  "points": 1,
+  "rows": [
+   "L0068"
+  ],
+  "state": "adopted: play pending",
+  "who": "prep-6-8",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-9",
+  "kind": "walk",
+  "title": "Leviathan Coast",
+  "points": 2,
+  "rows": [
+   "L0070",
+   "L2236"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-10",
+  "kind": "walk",
+  "title": "Valley of Wailing Souls",
+  "points": 2,
+  "rows": [
+   "L0072",
+   "L2294"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-11",
+  "kind": "walk",
+  "title": "Venom Jungle",
+  "points": 1,
+  "rows": [
+   "L0074"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-12",
+  "kind": "walk",
+  "title": "Thousand Isles",
+  "points": 1,
+  "rows": [
+   "L0076"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-13",
+  "kind": "walk",
+  "title": "Ghostlight Fens",
+  "points": 2,
+  "rows": [
+   "L0078",
+   "L2554"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-14",
+  "kind": "walk",
+  "title": "Fallen Battlefield",
+  "points": 1,
+  "rows": [
+   "L0080"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-15",
+  "kind": "walk",
+  "title": "Cloudpiercer",
+  "points": 3,
+  "rows": [
+   "L0082",
+   "L2722",
+   "L3389"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-16",
+  "kind": "walk",
+  "title": "Southern Wilds",
+  "points": 2,
+  "rows": [
+   "L0084",
+   "L3887"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-H",
+  "kind": "walk",
+  "title": "The last minutes with a controller",
+  "points": 1,
+  "rows": [
+   "L3639"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ },
+ {
+  "key": "w-I",
+  "kind": "walk",
+  "title": "The whole game",
+  "points": 3,
+  "rows": [
+   "L3914",
+   "L4063",
+   "L4119"
+  ],
+  "state": "adopted: play pending",
+  "who": "lands-13-16",
+  "pack": "",
+  "built": "",
+  "evidence": "",
+  "heard": "",
+  "played": "",
+  "note": ""
+ }
+]
