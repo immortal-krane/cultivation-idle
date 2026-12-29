@@ -216,7 +216,7 @@ Packed from bbf42b5f, begun 09:15. Built anew: Venom Jungle, Soul Valley, Ember 
 Five first sittings: 421 of 629 tasks, 0 exceptions in all logs.
 
 **Envoy's Tomb:** the tomb and its slab stand on Venom's own ground (tile by tile, all 410 places looked at), its three tasks were played to their end, lands-c found another cause in the code: a place with ways in of its own never had them sorted by side (`patches/set-down-near-side-ways`), so this one is a fault of the game, small. No further run needed: it is the second place of its sitting, so nobody carried them off.
-**One place does cross a border:** the pan and the rings of the Dust Devils' Parliament (3003/-2304.6) lie 0.6 m inside the Battlefield. For the fourth pack: the place 6 m further north.
+**One place does cross a border:** the pan and the rings of the Dust Devils' Parliament (3003/-2304.6) lie 0.6 m inside the Battlefield. Moved 6 m north for the fourth pack: no thing or person of any place lies over a border now, on paper.
 | set-down | the Late Boat is mended, seen on its deck; Shrine of the Whisker and Rope Basket Library fail only as first places of their land (the tour's fault) |
 | last-clever | 1 FAIL: its own room test touched the ground, so no spot could pass (`clever-beast-has-room`) |
 | bouts | 28 PASS, 8 FAIL: they fight in all six towns, in four the three onlookers are missing |

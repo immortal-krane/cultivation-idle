@@ -9123,7 +9123,7 @@
    "near": "townCaravanRest 579 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: pan (A pan of cracked clay), middle (The empty middle), hat (A hat, lying on the clay)",
+    "things with nothing at their spot to be seen: middle (The empty middle)",
     "marks with no thing to be at, set by the script: edge, half, near, rest, rim, round1, round2, round3, zhu",
     "its chief thing is a prop (hatOnClay) standing as a place of its own: no plan does that yet"
    ],
@@ -9151,7 +9151,7 @@
       "name": "The Dust Devils' Parliament",
       "model": "hatOnClay",
       "size": [0.8, 0.8, 2.0],
-      "near": [3005.0, -2301.0],
+      "near": [3005.0, -2295.0],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -9167,7 +9167,7 @@
     "people": [],
     "things": {
      "pan": {
-      "at": [3003.32, -2304.62],
+      "at": [3003.3, -2298.6],
       "reach": 2.2
      },
      "middle": {
@@ -9176,15 +9176,15 @@
       "facing": 121
      },
      "hat": {
-      "at": [3006.7, -2299.01],
+      "at": [3006.7, -2293.0],
       "reach": 2.2
      },
      "stone": {
-      "at": [3003.32, -2303.62],
+      "at": [3003.3, -2297.6],
       "reach": 2.2
      },
      "rings": {
-      "at": [3004.32, -2304.62],
+      "at": [3004.3, -2298.6],
       "reach": 2.2
      }
     },
@@ -9244,7 +9244,7 @@
       "reach": 1.8
      },
      "ring7": {
-      "at": [3004.47, -2295.09],
+      "at": [3005.54, -2295.79],
       "reach": 1.8
      },
      "ring8": {
@@ -9264,7 +9264,7 @@
       "reach": 1.8
      },
      "ring12": {
-      "at": [3007.2, -2297.0],
+      "at": [3002.0, -2294.0],
       "reach": 1.8
      },
      "rim": {
