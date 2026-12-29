@@ -113,12 +113,12 @@
   ],
   "state": "adopted",
   "who": "living-world",
-  "pack": "after clips",
+  "pack": "World-e5: hooks patch waits; then clips",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-clip-hooks.md, with the shot list; not compiled",
   "heard": "",
   "played": "",
-  "note": "Order: bow, pouring tea, eating, playing an instrument. Hooks and a shot list now; only supplied or approved clips; no credits."
+  "note": "Order: bow, pouring tea, eating, playing an instrument. Only supplied or approved clips."
  },
  {
   "key": "c69",
@@ -238,12 +238,12 @@
   ],
   "state": "adopted",
   "who": "living-world",
-  "pack": "e5",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-calm-qi.md; not compiled, not seen",
   "heard": "",
   "played": "",
-  "note": "Embers by fire, flakes in snow, wisps near spirits, rings by water; motes elsewhere. Check against snow and for motion comfort."
+  "note": "Calm setting stills them. Flakes on snow are faint by numbers (1.4 to 1): the picture decides."
  },
  {
   "key": "cloud-pine",
@@ -325,11 +325,11 @@
   "state": "held",
   "who": "living-world",
   "pack": "source list",
-  "built": "",
-  "evidence": "",
+  "built": "source list",
+  "evidence": "steam-lore cefafad3, docs/world-plan/finish/PARK-RECORDINGS.md; no upload",
   "heard": "",
   "played": "",
-  "note": "No upload of the 25 park recordings. Rights and attribution for each source first."
+  "note": "17 clear by the park's own page; 8 shared with the Acoustic Atlas: ask the MSU Library before any upload."
  },
  {
   "key": "c79",
@@ -1722,9 +1722,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1739,9 +1739,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1756,9 +1756,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1775,10 +1775,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Nothing added: no recording of bargaining. New downloads need the owner's own yes."
  },
  {
   "key": "land-emberWastes",
@@ -1790,9 +1790,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1809,10 +1809,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Nothing added, as asked. Bell measured from the code; footsteps to be judged by ear."
  },
  {
   "key": "land-kunlun",
@@ -1824,9 +1824,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1843,10 +1843,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Nothing added: no recording of a sand hiss. New downloads need the owner's own yes."
  },
  {
   "key": "land-leviathanCoast",
@@ -1858,9 +1858,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1875,9 +1875,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1892,9 +1892,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1909,9 +1909,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1926,12 +1926,12 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Cloth is in the patch. No chanting: one unheard candidate on the PC (Temple Background, pauliuw, CC0) needs the owner's ears."
  },
  {
   "key": "land-fallenBattlefield",
@@ -1943,9 +1943,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1960,9 +1960,9 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
   "note": ""
@@ -1979,10 +1979,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Nothing added: only park recordings would fit."
  },
  {
   "key": "s-all",
@@ -2001,10 +2001,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Read in the code; the mix as it leaves the speakers is not measured."
  },
  {
   "key": "s-bells",
@@ -2025,10 +2025,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Pitch and length read from the code: harbour and monastery bell are the closest, three half-tones apart."
  },
  {
   "key": "s-well",
@@ -2042,10 +2042,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Read in the code; the mix as it leaves the speakers is not measured."
  },
  {
   "key": "s-work",
@@ -2057,12 +2057,12 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Fault found: one blow played three (anvil) or four (axe). Cut into single blows."
  },
  {
   "key": "s-beasts",
@@ -2076,10 +2076,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Read in the code; the mix as it leaves the speakers is not measured."
  },
  {
   "key": "s-fly",
@@ -2093,10 +2093,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Read in the code; the mix as it leaves the speakers is not measured."
  },
  {
   "key": "s-storm",
@@ -2110,10 +2110,10 @@
   "who": "living-world",
   "pack": "e5 as far as proven",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Read in the code; the mix as it leaves the speakers is not measured."
  },
  {
   "key": "s-break",
@@ -2125,12 +2125,12 @@
   ],
   "state": "adopted: listening pending",
   "who": "living-world",
-  "pack": "e5 as far as proven",
+  "pack": "World-e5: patch waits",
   "built": "",
-  "evidence": "",
+  "evidence": "steam-lore cefafad3, patches/e5-near-sounds.md; not compiled, not run, not heard",
   "heard": "",
   "played": "",
-  "note": ""
+  "note": "Failure is always the short dull gong now, no more rubble by chance."
  },
  {
   "key": "w-A",
