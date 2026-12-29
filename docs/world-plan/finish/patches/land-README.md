@@ -8,6 +8,9 @@ The editor code compiles with Ember's two small C# changes in it (0 errors).
 
 No house, footpath or kept place of today is moved. Nearly all of it is things set down last. Azure and Red Dust have a few pieces with a floor of their own (`smithyFront`, `stallH`, `roadShrine`, `stallM`), which go down before the kept places are chosen: compare those two lands with today's places as usual.
 
+**Worth a build of their own, in this order:** Frostpeak, Ember, Azure, Red Dust, Marsh, Soul Valley, Willowmere (only once `riceRack` is in the kit).
+**Not worth one:** Kunlun, Mirage Sands, Coast, Venom, Isles, Fens. One to four small things each; put them on only if that land is built for something else.
+
 | File | Rows | What | Look at after the build |
 | --- | --- | --- | --- |
 | `land-frostpeak` | L1992, L1949.2, L1962 | Four worn kneeling stones before the Frozen Sage; seven drifts and seven lanterns, benches and vats that had no room | Sage from the front; "NO ROOM FOR" at 16 before, about 3 left |
