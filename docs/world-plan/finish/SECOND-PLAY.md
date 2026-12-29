@@ -246,3 +246,10 @@ All fourteen pictures looked at; no exception in either log. None of these is th
 ### The hunter in the Southern Wilds judged (living-world, 29 December, for World-e5)
 
 "A hunter crept up 0 times" is **the game's fault**, and the check had one of its own. A hunter goes for nothing heavier than itself, and by the models' sizes that leaves one ground in the whole game with a hunt, the Lower Terraces in the Azure Foothills; at the Hunters' Trails and the Cloud-Sea Ledges it could never happen. The check also looked at noon, when tiger and great spider sleep. Both mended in `patches/e5-hunters-dare` (compiled, not run). Since 01:42 today the unmended check says LOOK there instead of FAIL: that LOOK is this same fault.
+
+## The fifth pack: World-e5, Wednesday evening
+
+Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 asks for, and what comes after 29 December 15:00. The last pack is Thursday noon, code only.
+
+- **living-world**: `e5-hunters-dare` (8ea77ad0): hunters creep up on tuskers in the Wilds and on cranes in Cloudpiercer. Play `-savecheck herdlife -testcultivator -shots -land` southernWilds, cloudpiercer, azureFoothills; then southernWilds with `-nostandsto`, which must FAIL.
+- **The pirates' rock and village** (8410/-2838), if their words get a yes: take `isles-without-the-pirates` off and build the Isles.
