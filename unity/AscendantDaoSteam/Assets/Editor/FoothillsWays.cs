@@ -73,13 +73,14 @@ namespace AscendantDao.EditorTools
 
         sealed class Door { public Vector3 step; public Vector3[] inside; public Foot foot; public int living, room = 6; public bool shop; }
         static readonly List<Door> doors = new List<Door>();
+        static readonly List<Door> passedBy = new List<Door>(); // houses out in the land (the new places'), which the first look does not know: it walks only the city, the villages and the farms
         static Dictionary<int, Door> doorAt;
         static Dictionary<int, bool> open;
 
         /// <summary>The doors people live behind: a house on the street, rooms over a shop, or a compound's gate.</summary>
         static void Doors()
         {
-            high = 0; doors.Clear(); doorAt = new Dictionary<int, Door>(); open = new Dictionary<int, bool>();
+            high = 0; doors.Clear(); passedBy.Clear(); doorAt = new Dictionary<int, Door>(); open = new Dictionary<int, bool>();
             foreach (var k in kitPicks)
             {
                 if (k.v == null || k.v.kit != "res" && k.v.kit != "shop" && k.v.kit != "gate") continue;
@@ -87,6 +88,7 @@ namespace AscendantDao.EditorTools
                 var d = DoorOf(k);
                 if (TooHigh(d)) { high++; continue; }
                 int cell; Vector2 at = new Vector2(d.step.x, d.step.z);
+                if (!InCity(at) && !InSect(at) && !InCountry(at)) { if (k.f.use != "pupils") passedBy.Add(d); continue; } // MoreDoors has them from the second look on; a school's own houses are SchoolPeople's
                 if (!NearestOpen(at, 3f, out cell) || doorAt.ContainsKey(cell)) continue;
                 doorAt[cell] = d; doors.Add(d);
             }
@@ -160,7 +162,7 @@ namespace AscendantDao.EditorTools
             MakeSquares();
             foreach (var g in plantsBy.At(p))
             {
-                if (g.height <= 2f && g.model != "nature/rock3") continue;
+                if (g.height <= 2f && g.model != "nature/rock3" && g.model != DryRock) continue;
                 float x = g.at.x - p.x, z = g.at.z - p.y, room = r + (g.model == "trees/bamboo" ? 0.15f : g.model.StartsWith("trees/") ? 0.28f : 0.8f);
                 if (x * x + z * z < room * room) return true;
             }
@@ -305,6 +307,7 @@ namespace AscendantDao.EditorTools
             {
                 foreach (var d in doors) d.room += 8;
                 foreach (var k in kitPicks) if (k.v != null && k.v.kit == "res" && InLot(k.f.c, 0f)) { var d = DoorOf(k); if (!TooHigh(d)) doors.Add(d); }
+                doors.AddRange(passedBy); report.Add("  homes: " + passedBy.Count + " houses out in the land, away from the villages, are lived in too"); passedBy.Clear();
             }
             foreach (var d in doors) { int cell; if (NearestOpen(new Vector2(d.step.x, d.step.z), 2.5f, out cell) && !doorAt.ContainsKey(cell)) doorAt[cell] = d; }
         }
@@ -339,12 +342,14 @@ namespace AscendantDao.EditorTools
             // Three looks, each wider than the last. Then, while anybody is still left and the look before found somebody a door: the
             // same again with every house taking eight more. A peak with no dormitory of its own (the Supreme Peak) fills its
             // neighbours' before everybody up there has a bed, and whoever is left over would stand at their post all night.
-            for (int look_ = 0; look_ < 7; look_++)
+            // Nobody is given up before the long look (1,100 m) has run once, however many are left: it was kept for the last few, and a land with many far out never had it.
+            bool long_ = false; const int looks = 7;
+            for (int look_ = 0; look_ < looks; look_++)
             {
             if (look_ > 0)
             {
-                if (left.Count == 0 || look_ > 3 && n == housed) break;
-                all = left; left = new List<int>(); further = true; perMetre = look_ == 1 ? 2 : 1; furthest = look_ == 1 ? 120f : look_ > 2 && Few(all) ? 1100f : 480f; // the last few, at work far out on a road, walk to the nearest house however far it is
+                bool done = look_ > 3 && n == housed; if (left.Count == 0 || done && long_) break;
+                all = left; left = new List<int>(); further = true; perMetre = look_ == 1 ? 2 : 1; long_ |= look_ > 2 && (Few(all) || done || look_ == looks - 1); furthest = look_ == 1 ? 120f : long_ ? 1100f : 480f; // the last few, at work far out on a road, walk to the nearest house however far it is
                 if (look_ > 2) foreach (var d in doors) d.room += 8;
                 MoreDoors(look_ == 1);
             }

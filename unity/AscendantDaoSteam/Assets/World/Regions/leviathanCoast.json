@@ -1,4 +1,5 @@
 {
+  "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.4, "floor": 0.4, "stand": [{"what": "wreckBow", "at": [10548, 1120], "face": 239}, {"what": "waysideShrine", "at": [10149, 1394], "face": 330}, {"what": "smokeHouse", "at": [10405, 1521], "face": 204}, {"what": "watchTower", "at": [9433, 451], "face": 24}, {"what": "signalMastFlags", "at": [9730,-162], "face": 122}, {"what": "countryShed", "at": [10653, 1414], "face": 180}]},
   "land": "leviathanCoast",
   "spots": ["all"], "newFloors": "after",
   "stands": [

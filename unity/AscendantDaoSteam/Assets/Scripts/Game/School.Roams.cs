@@ -78,7 +78,7 @@ namespace AscendantDao.Game
             if (Here == null) return null; Place p = null; foreach (var q in Here.places) if (q.Spot && q.name == place) p = q; if (p == null) return null; Open(p); if (p.want != p.stop) Going(p);
             var all = new List<Rig.Footing>(); Stop s; bool moved = p.stops.TryGetValue(p.stop, out s);
             foreach (var w in p.ways) if (!moved) all.Add(new Rig.Footing { at = w.at + Vector3.up * 0.05f, facing = w.facing }); else Guess(all, To(p, s, w.at), w.facing + s.turn);
-            if (all.Count > 0) { if (!moved) Guess(all, p.at, 0f); return all; } float far = Mathf.Clamp(p.reach * 0.7f, 6f, 40f);
+            if (all.Count > 0) { if (!moved) Guess(all, p.at, 0f); return Ours(all); } float far = Mathf.Clamp(p.reach * 0.7f, 6f, 40f);
             if (!moved) Aboard(all, p);
             for (int ring = 0; ring < 2; ring++) for (int k = 0; k < 4; k++) { float a = (k * 90f + ring * 45f) * Mathf.Deg2Rad; Guess(all, p.at + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * far, a * Mathf.Rad2Deg + 180f); }
             Guess(all, p.at, 0f); return Ours(all);

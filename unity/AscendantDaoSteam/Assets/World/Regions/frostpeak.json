@@ -1,6 +1,8 @@
 {
+  "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.4, "floor": 0.5, "stand": [{"what": "watchTower", "at": [1705, 2399], "face": 181}, {"what": "waysideShrine", "at": [3720, 1450], "face": 289}], "rope": [{"road": "placebellTemple"}, {"road": "bell"}, {"road": "azure", "within": [3167, 2638, 320], "off": 1.4, "every": 7, "drop": 1.2}]},
   "land": "frostpeak",
   "spots": ["all"], "newFloors": "after", "newSites": "after",
+  "evened": [{"at": [3903, 2953], "half": [4, 4], "turn": 0, "passes": 6, "why": "L5488: a pit two metres deep and one wide in the slope"}],
   "stands": [
     { "set": "before Whitefang's den", "why": "L2005, L1973: whole cairns on the high road, then three broken ones, the nearer the lower", "things": [
       {"what":"secretCairn","at":[2756.5,2571.4],"face":317},

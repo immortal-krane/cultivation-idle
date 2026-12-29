@@ -225,6 +225,7 @@ namespace AscendantDao.Game
             var k = FindAnyObjectByType<SaveKeeper>();
             if (mode == "proof" && !ProofTour.Fresh()) { if (k != null) k.enabled = false; File.WriteAllText(file, "failed  it runs only on a new folder made by proof/proof-check.py\n"); Application.Quit(1); yield break; }
             if (mode == "home" && !HomeTour.Mine()) { if (k != null) k.enabled = false; File.WriteAllText(file, "FAIL it runs only on the save home-save.cjs makes, in a folder named with -account\n"); Application.Quit(1); yield break; }
+            if (mode == "noshared") { yield return gameObject.AddComponent<NoSharedTour>().Run(k, file); yield break; } // before the next line: there is no save on purpose
             if (k == null || k.Session == null) { File.WriteAllText(file, "no save keeper in this scene\n"); Application.Quit(1); yield break; }
             // A check steers the camera itself: a mouse moved in another window must not turn what the pictures show.
             if (k.rig.follow != null) k.rig.follow.handsOff = true;

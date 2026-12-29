@@ -36,7 +36,7 @@ namespace AscendantDao.EditorTools
 
         static void PlannedPlaces(System.Random rnd)
         {
-            foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); WalkSteps(); Waterside(rnd); var list = land.plan["places"]; if (list == null) { LanesNow(); return; } var newer = OfNew("places"); // NewLanes.cs
+            drawnOff.Clear(); foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); WalkSteps(); Waterside(rnd); var list = land.plan["places"]; if (list == null) { LanesNow(); return; } var newer = OfNew("places"); // NewLanes.cs
             foreach (var j in list.Items)
             {
                 if (j["id"] != null && newer.Contains(j["id"].AsString())) LanesNow();
@@ -53,7 +53,7 @@ namespace AscendantDao.EditorTools
                 System.Func<Vector2, Vector2> faces = null; if (on == "hill") faces = Down; else if (on == "shore") faces = p => ToWater(p, big);
                 if (j["facing"] != null) { float to = Num(j, "facing", 180) * Mathf.Deg2Rad; var look = (U(new Vector2(Mathf.Sin(to), Mathf.Cos(to))) - U(Vector2.zero)).normalized; faces = p => look; }
                 var f = Raise(j["model"] != null ? j["model"].AsString() : "pineSeat", "shrine", w, d, h, U(EN(j["near"])), Num(j, "from", 0), Num(j, "to", 120), Num(j, "rise", 2f), rnd, score, faces, false); if (f != null && j["use"] != null) f.use = j["use"].AsString();
-                var pl = Put(id, name, f, f == null ? Vector2.up : FrontOf(f)); if (pl == null) continue;
+                var pl = Put(id, name, f, f == null ? Vector2.up : FrontOf(f)); if (pl == null) continue; DrawnOff(j, f, pl); // LandLoose.cs
                 bool turned = j["wheelIn"] != null && IntoCanal(pl);
                 if (j["clear"] != null) Open(pl.c, big * 0.5f + Num(j, "clear", 6), 0.2f);
                 float out_ = d * 0.5f + 2.5f; if (on == "shore" && !turned) out_ = -out_; // one comes to the waterside from the land, where a turned mill has its door

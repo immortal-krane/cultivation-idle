@@ -20,7 +20,7 @@ namespace AscendantDao.Game
         sealed class Part { public string who; public Vector2 at; public float turn; public Does does; public Beings.Body body; public Vector3 spot; public float yaw, faces; public GameObject staff; /* the rest: Bystanders.More.cs */ public HandArms arms; public bool off, runs; public int stage, stroke; public float since, tilt; public Vector3 goes; }
         sealed class Prop { public string name; public Action<HandMesh> how; public Vector2 at; public float turn; public Matrix4x4 where; }
         /// <summary>One of them, as it is laid out: to the right and out, from its middle; `turn` from the way it faces.</summary>
-        sealed class Scene { public string kind, key; public Vector3 want, look, right, fore; public Sites.Site site; public float from, until, yaw; public Part[] parts; public Prop[] props; public int tried, tries; public bool found; public Vector3 middle, door; /* on the open land, with no height known */ public bool open; public Vector3[] line; public float met; }
+        sealed class Scene { public string kind, key; public Vector3 want, look, right, fore; public Sites.Site site; public float from, until, yaw; public Part[] parts; public Prop[] props; public int tried, tries; public bool found; public Vector3 middle, door; /* on the open land, with no height known */ public bool open; /* the tea is from a seller's stand, not a house */ public bool stall; public Vector3[] line; public float met; }
 
         /// <summary>The land's landmark one would go to for this: a statue, an idol, an old tree. The other lands have none of the kind.</summary>
         static readonly Dictionary<string, string> Shrines = new Dictionary<string, string>

@@ -1,4 +1,5 @@
 {
+  "loose": {"bushes": 0.9, "stone": "b98f5a", "alone": 0.5},
   "land": "mirageSands",
   "spots": ["all"], "newFloors": "after",
   "stands": [

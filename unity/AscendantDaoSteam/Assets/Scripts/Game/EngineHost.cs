@@ -207,7 +207,28 @@ namespace AscendantDao.Game
             return "(function(){var R=Date,on=new R(" + at.Year + "," + (at.Month - 1) + "," + at.Day + ",12).getTime()-R.now();globalThis.Date=class extends R{constructor(){if(arguments.length)super(...arguments);else super(R.now()+on);}static now(){return R.now()+on;}};})();";
         }
 
-        string Text(string call, params object[] args) { return api.InvokeMethod(call, args) as string ?? ""; }
+        string Text(string call, params object[] args) { if (fallNext && (call == "speak" || call == "answer")) return Fallen(call, args); return api.InvokeMethod(call, args) as string ?? ""; }
+
+        // ---- For checks only (LastLandsTour.PageFalls.cs): the next press on a page fails inside the engine.
+
+        volatile bool fallNext; volatile string fell;
+        internal void FallNext() { fell = null; fallNext = true; }
+        /// <summary>Null until that press has run; then "stones before, stones after, how far the fault got": 0 never went off, 1 went off, 2 went off with stones put in.</summary>
+        internal string Fell { get { return fell; } }
+        double Stones() { return JsonValue.Parse(api.InvokeMethod("stateJson") as string)["spiritStones"].Number; }
+        // Armed here, on the engine's own thread, round the one call: no tick or view can come between. It rides on JSON.stringify and not on Array.map, so that
+        // it goes off after the press has done everything: the engine writes the state down first (seen here, and kept), then what came of the press (the only
+        // thing with a toast, says and a page). There it puts stones into that state, takes itself away, and throws.
+        const string Arm = "globalThis.__fell = 0; (function () { var state = null, has = Object.prototype.hasOwnProperty; Object.defineProperty(Object.prototype, 'toJSON', { configurable: true, writable: true, value: function () {"
+            + " if (!state && has.call(this, 'spiritStones') && has.call(this, 'player')) state = this;"
+            + " else if (has.call(this, 'toast') && has.call(this, 'says') && has.call(this, 'page')) { delete Object.prototype.toJSON; globalThis.__fell = 1; if (state) { state.spiritStones += 7777; globalThis.__fell = 2; } throw new Error('a check made this press fail'); }"
+            + " return this; } }); })();";
+        string Fallen(string call, object[] args)
+        {
+            fallNext = false; double had = Stones(); int got = 0; v8.Execute(Arm);
+            try { return api.InvokeMethod(call, args) as string ?? ""; }
+            finally { got = Convert.ToInt32(v8.Evaluate("globalThis.__fell")); v8.Execute("delete Object.prototype.toJSON;"); fell = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1} {2}", had, Stones(), got); }
+        }
         static double Num(object o) { return Convert.ToDouble(o); }
 
         void Run(string script, string data, string birthKept)

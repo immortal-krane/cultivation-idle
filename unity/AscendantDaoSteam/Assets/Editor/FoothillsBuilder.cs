@@ -197,6 +197,7 @@ namespace AscendantDao.EditorTools
             float meadow = Mathf.Clamp01(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.4f, 0.8f, patch)) * 0.45f + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(60f, 140f, y)) * 0.6f) * Mathf.Max(0, 1 - rock - snow - earth);
             // Under the trees the grass is thin: needles, leaves and bare soil.
             if (woodAt != null && !green) { float shade = 0.34f * woodAt[gz * FW + gx] * Mathf.Max(0, 1 - rock - earth); earth += shade; meadow = Mathf.Max(0, meadow - shade); }
+            LooseOver(gz * FW + gx, ref meadow, ref rock, ref earth); // LandLoose.cs
             float grass = Mathf.Max(0, 1 - rock - snow - earth - meadow);
             return new[] { grass, meadow, rock, earth };
         }

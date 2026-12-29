@@ -24,7 +24,7 @@ namespace AscendantDao.EditorTools
             PlantModel m;
             if (plantModels.TryGetValue(name, out m)) return m;
             bool ofKit = name.StartsWith("kit/"); var mine = ofKit ? AnyVariant(name.Substring(4)) : null; // LandStands.cs
-            var asset = ofKit ? (mine == null ? null : mine.asset) : AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" || name == "nature/bushDry" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");
+            var asset = ofKit ? (mine == null ? null : mine.asset) : AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" || name == "nature/bushDry" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name == DryRock ? "nature/rock3" : name) + ".gltf");
             if (asset == null) { report.Add("    missing plant model " + name + " (run unity/tools/sync-models.mjs)"); plantModels[name] = null; return null; }
             m = new PlantModel(); bool first = true;
             System.IO.Directory.CreateDirectory(PlantMats);
@@ -35,6 +35,8 @@ namespace AscendantDao.EditorTools
                 m.meshes.Add(mf.sharedMesh); m.places.Add(mf.transform);
                 var own = r.sharedMaterials; var mats = new Material[own.Length];
                 for (int i = 0; i < own.Length; i++) mats[i] = ofKit ? (own[i] != null ? KitMaterial(own[i].name) : null) ?? kitMat : PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
+                OwnStones(name, mats, m.meshes.Count); // LandLoose.cs
+                if (name == DryRock) DryStones(mats); // LandStones.cs
                 m.mats.Add(mats);
             }
             float foot; if (Buried.TryGetValue(name, out foot) && m.box.min.y < foot) m.box.min = new Vector3(m.box.min.x, foot, m.box.min.z);
@@ -138,7 +140,7 @@ namespace AscendantDao.EditorTools
                     rs.Add(r);
                 }
                 var g = go.AddComponent<LODGroup>(); g.SetLODs(new[] { new LOD(tall ? 0.014f : 0.016f, rs.ToArray()) }); g.RecalculateBounds();
-                if (tall || p.model == "nature/rock3")
+                if (tall || p.model == "nature/rock3" || p.model == DryRock)
                 {
                     var col = go.AddComponent<CapsuleCollider>();
                     col.radius = (p.model == "trees/bamboo" ? 0.15f : tall && p.model.StartsWith("trees/") ? 0.28f : 0.8f) / s;

@@ -18,14 +18,14 @@ namespace AscendantDao.Game
         IEnumerator StrangeRun()
         {
             var a = Bystanders.Here; if (a == null) { Say(false, "strange: there are none"); yield break; } Weather.Here.Hold("clear"); k.Hud.CloseAll(); float wasHour = k.clock.hour;
-            foreach (var one in new[] { new[] { "hurt", "azureFoothills", "11" }, new[] { "stuck", "azureFoothills", "12" }, new[] { "angler", "willowmere", "17" } })
+            foreach (var one in new[] { new[] { "hurt", "redDust", "11" }, new[] { "stuck", "azureFoothills", "12" }, new[] { "angler", "willowmere", "17" } })
             {
                 string kind = one[0], land = one[1]; k.clock.hour = float.Parse(one[2], System.Globalization.CultureInfo.InvariantCulture); a.only = "nothing"; var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "strange: no place in " + land); continue; }
                 yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Sites.Here.region == land, 60f); if (Sites.Here == null) { Say(false, "strange: " + land + " did not come in"); continue; } Vector3 to = Vector3.zero, along; int which; bool known = false;
                 if (kind == "hurt") known = TownWalkers.Here != null && TownWalkers.Here.Road(land, gate.at, 1e6f, out to, out along, out which); else foreach (var s in Sites.Here.sites) if (kind == "stuck" ? s.id == "seatKnoll" : s.kind == "fish") { to = s.stand; known = true; break; }
                 if (!known) { Say(false, "strange: " + kind + ", no such place in " + land); continue; } if (to.y == 0f) foreach (var t in Terrain.activeTerrains) { var o = to - t.transform.position; if (o.x >= 0f && o.z >= 0f && o.x <= t.terrainData.size.x && o.z <= t.terrainData.size.z) to.y = t.SampleHeight(to) + t.transform.position.y; }
                 yield return Put(to, 0f); a.only = kind; yield return Until(() => a.Kind == kind && a.Found, 15f); if (!a.Found) { Say(false, "strange: " + kind + ", no free, level place for it (the log says why)"); continue; }
-                Vector3 stand; float far = kind == "angler" ? 31f : 8f; if (!DryBy(a.Middle, far, out stand)) { Say(false, "strange: " + kind + ", nowhere to look at it from"); continue; } yield return Put(stand, Beings.Yaw(stand - a.Middle)); yield return Until(() => a.Many == a.Most, 25f); Say(a.Many == a.Most, "strange: " + kind + ", " + a.Many + " of " + a.Most + " have come"); if (a.Many == 0) continue;
+                Vector3 stand; float far = kind == "angler" ? 31f : 8f; if (!DryBy(a.Middle, far, out stand)) { Say(false, "strange: " + kind + ", nowhere to look at it from"); continue; } yield return Put(stand, Beings.Yaw(stand - a.Middle)); yield return LookRound(() => a.Many == a.Most, 40f); Say(a.Many == a.Most, "strange: " + kind + ", " + a.Many + " of " + a.Most + " have come"); if (a.Many == 0) continue;
                 k.rig.follow.yaw = Beings.Yaw(a.Middle - w.transform.position); k.rig.follow.pitch = 9f; yield return new WaitForSeconds(2.5f); var by = w.transform.position - a.Middle; by.y = 0f; by = by.normalized; var body = a.Body(0); Vector3 g; bool hot;
                 if (kind == "hurt")
                 {

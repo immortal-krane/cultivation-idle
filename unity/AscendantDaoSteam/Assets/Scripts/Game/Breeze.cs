@@ -9,7 +9,7 @@ namespace AscendantDao.Game
     public sealed class Breeze : MonoBehaviour
     {
         const int Most = 8;
-        static readonly int WindId = Shader.PropertyToID("_Breeze"), FeetId = Shader.PropertyToID("_Feet"), CountId = Shader.PropertyToID("_FeetCount"), StillId = Shader.PropertyToID("_StillTrees");
+        static readonly int WindId = Shader.PropertyToID("_Breeze"), FeetId = Shader.PropertyToID("_Feet"), CountId = Shader.PropertyToID("_FeetCount"), StillId = Shader.PropertyToID("_StillTrees"), TightId = Shader.PropertyToID("_TightLeaves");
 
         struct Foot { public Transform at; public float wide; }
         static readonly List<Foot> feet = new List<Foot>();
@@ -30,7 +30,7 @@ namespace AscendantDao.Game
         internal static int Feet { get { return feet.Count; } }
         internal static Transform FootAt(int i, out float wide) { wide = feet[i].wide; return feet[i].at; }
 
-        void OnEnable() { Shader.SetGlobalFloat(StillId, Route.Flag("-stilltrees") ? 1f : 0f); strength = least; Send(); if (Application.isPlaying && GetComponent<NearGrass>() == null) gameObject.AddComponent<NearGrass>(); if (Application.isPlaying && GetComponent<Trail>() == null) gameObject.AddComponent<Trail>(); }
+        void OnEnable() { Shader.SetGlobalFloat(StillId, Route.Flag("-stilltrees") ? 1f : 0f); Shader.SetGlobalFloat(TightId, Route.Flag("-tightleaves") ? 1f : 0f); strength = least; Send(); if (Application.isPlaying && GetComponent<NearGrass>() == null) gameObject.AddComponent<NearGrass>(); if (Application.isPlaying && GetComponent<Trail>() == null) gameObject.AddComponent<Trail>(); }
         void OnDisable() { Shader.SetGlobalVector(WindId, Vector4.zero); Shader.SetGlobalFloat(CountId, 0f); }
 
         void LateUpdate() { Send(); }

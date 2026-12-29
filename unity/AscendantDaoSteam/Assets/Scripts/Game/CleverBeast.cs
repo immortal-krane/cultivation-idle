@@ -92,7 +92,7 @@ namespace AscendantDao.Game
             for (int n = 0; n < 3; n++)
             {
                 if (tried >= 120) { Another("no spot off it from where it could watch: " + no[0] + " no open ground, " + no[1] + " water or a slope, " + no[2] + " no room, " + no[3] + " ground or a wall between, " + no[4] + " trunks between"); return; } int i = tried++; var along = road[mid - 11] - road[mid - 13]; along.y = 0f; along.Normalize(); float side = i % 2 == 0 ? 1f : -1f;
-                var p = at[0] + new Vector3(along.z, 0f, -along.x) * (side * (i < 60 ? 20f + 2f * (i / 10) : 15f + 0.8f * ((i - 60) / 10))) + along * (4f * (i / 2 % 5) - 8f); Vector3 g; bool hot; if (!Beings.Ground(Down(p), 1f, 1f, true, out g)) { no[0]++; continue; } if (Mathf.Abs(g.y - at[0].y) > 6f || Waters.Over(g, out hot) > g.y) { no[1]++; continue; } if (!Beings.Room(g, 0.8f) || Wilds.Grown(g, g, 1f, 0.5f)) { no[2]++; continue; }
+                var p = at[0] + new Vector3(along.z, 0f, -along.x) * (side * (i < 60 ? 20f + 2f * (i / 10) : 15f + 0.8f * ((i - 60) / 10))) + along * (4f * (i / 2 % 5) - 8f); Vector3 g; bool hot; if (!Beings.Ground(Down(p), 1f, 1f, true, out g)) { no[0]++; continue; } if (Mathf.Abs(g.y - at[0].y) > 6f || Waters.Over(g, out hot) > g.y) { no[1]++; continue; } if (!Beings.Room(g, 0.5f) /* never wider than 0.6: it would touch the ground itself */ || Wilds.Grown(g, g, 1f, 0.5f)) { no[2]++; continue; }
                 if (Physics.Linecast(g + Vector3.up * 1.1f, at[0] + Vector3.up * 1.5f, Beings.Solid, QueryTriggerInteraction.Ignore)) { no[3]++; continue; } if (Wilds.Grown(g, at[0], 0.3f, 1.2f)) { no[4]++; continue; } post = g; off = g - at[0]; off.y = 0f; off.Normalize(); ready = true; return;
             }
         }

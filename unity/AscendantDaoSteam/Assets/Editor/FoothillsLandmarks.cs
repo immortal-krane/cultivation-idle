@@ -22,7 +22,7 @@ namespace AscendantDao.EditorTools
         static KitPick NamedPick(Foot f, KitStreet.Variant v)
         {
             bool fit = f.face != 0 && !f.round;
-            return new KitPick { f = f, v = v, at = new Vector3(f.c.x, f.y + f.lift, f.c.y), yaw = f.yaw + 90f * f.face, sx = fit ? f.w / v.w : 1f, sz = fit ? f.d / v.d : 1f };
+            return new KitPick { f = f, v = v, at = new Vector3(f.c.x, f.y + f.lift, f.c.y) + DrawnFrom(f), yaw = f.yaw + 90f * f.face, sx = fit ? f.w / v.w : 1f, sz = fit ? f.d / v.d : 1f };
         }
 
         /// <summary>The city wall's own pieces and towers (Walls, Bastions), drawn from the kit.</summary>

@@ -46,7 +46,7 @@ namespace AscendantDao.EditorTools
 
         static int WK(string model) { for (int i = 0; i < wildKinds.Length; i++) if (wildKinds[i].model.EndsWith("/" + model)) return i; throw new System.Exception("no wild kind " + model); }
 
-        static void ForgetWilds() { Mixes(); wilds.Clear(); spires.Clear(); wildViews.Clear(); wildBy = null; woodAt = null; }
+        static void ForgetWilds() { Mixes(); wilds.Clear(); spires.Clear(); wildViews.Clear(); wildBy = null; woodAt = null; ForgetLoose(); }
 
         /// <summary>A trunk, a stone or a needle of the wild land within `r` of here (up to about a metre).</summary>
         static bool ByWild(Vector2 p, float r)
@@ -257,6 +257,7 @@ namespace AscendantDao.EditorTools
             Trunks(rnd); // LandTrees.cs: only of the new places
             WoodFloor(road, water, built, city); // LandStands.cs: only where the plan asks
             ShowFaces(); OffLava(); // LandLava.cs
+            LooseGround(road, water, built, city); // LandLoose.cs: only where the plan asks
             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
         }
@@ -291,9 +292,10 @@ namespace AscendantDao.EditorTools
                 foreach (var r in roads) foreach (var p in r.pts) { float far = Vector2.Distance(p, pl.c); if (far > 12f && far < 55f) { looks.Add(new KeyValuePair<Vector2, Vector2>(p, pl.c)); wide.Add(half); } }
             }
             AddViews(looks, wide); // LandStands.cs
+            float low = BushFrom(); // LandLoose.cs
             int n = wilds.RemoveAll(w =>
             {
-                var kind = wildKinds[w.kind]; if (kind.small || kind.stone) return false; var p = new Vector2(w.at.x, w.at.z); if (BetweenClumps(p)) return true;
+                var kind = wildKinds[w.kind]; if (kind.stone || kind.small && (w.height < low || !kind.model.StartsWith("nature/bush"))) return false; var p = new Vector2(w.at.x, w.at.z); if (!kind.small && BetweenClumps(p)) return true;
                 for (int i = 0; i < faces.Count; i++) { var o = p - faces[i].Key; var f = faces[i].Value; float on = Vector2.Dot(o, f); if (on > 0f && on < room[i].y && Mathf.Abs(o.x * f.y - o.y * f.x) < room[i].x) return true; }
                 for (int i = 0; i < looks.Count; i++) // as wide as the gate where it stands, narrowing to the eye
                 { var l = looks[i]; var o = p - l.Key; var f = l.Value - l.Key; float far = f.magnitude, on = Vector2.Dot(o, f) / far; if (on > 0f && on < far && Mathf.Abs(o.x * f.y - o.y * f.x) / far < Mathf.Lerp(2f, wide[i], on / far)) return true; }

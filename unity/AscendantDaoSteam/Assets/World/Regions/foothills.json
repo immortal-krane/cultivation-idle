@@ -1,4 +1,5 @@
 {
+  "loose": {"bushes": 0.9, "scree": 0.7, "soil": 0.5, "floor": 0.5, "stand": [{"what": "smokeHouse", "at": [-529,-226], "face": 327}, {"what": "greatScales", "at": [615,-18], "face": 89}, {"what": "waysideShrine", "at": [0,-667], "face": 357}, {"what": "watchTower", "at": [-771, 622], "face": 97}, {"what": "summitPavilion", "at": [532, 521], "face": 218}, {"what": "kilnChimney", "at": [1068, 320], "face": 269}]},
   "land": "azureFoothills",
   "spots": ["all"],
   "stands": [

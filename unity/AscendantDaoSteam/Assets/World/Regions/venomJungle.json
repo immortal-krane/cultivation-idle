@@ -1,4 +1,5 @@
 {
+  "loose": {"bushes": 0.9, "soil": 0.3, "floor": 0.85, "stand": [{"what": "loosetopHoneyStore", "at": [4975,-5010], "face": 344}, {"what": "watchTower", "at": [6180,-5200], "face": 14}, {"what": "smokeHouse", "at": [4560,-6590], "face": 199}, {"what": "tamersFloor", "at": [4628,-5177], "face": 170, "exact":true}]},
   "land": "venomJungle",
   "spots": ["all"], "newFloors": "after",
   "stands": [

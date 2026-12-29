@@ -3324,6 +3324,32 @@
       "on": "level",
       "exact": true,
       "facing": 65
+     },
+     {
+      "id": "pickersRow15",
+      "name": "a house",
+      "of": "pickersRow",
+      "model": "hmFieldHouseA",
+      "size": [8.4, 5.6, 5.5],
+      "near": [374, -2797],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 50
+     },
+     {
+      "id": "pickersRow16",
+      "name": "a house",
+      "of": "pickersRow",
+      "model": "hmFieldHouseA",
+      "size": [8.4, 5.6, 5.5],
+      "near": [363, -2803],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 110
      }
     ],
     "roads": [

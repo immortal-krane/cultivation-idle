@@ -1,6 +1,7 @@
 // What cultivation looks like from outside (Shaders/Qi.shader): when the engine says qi is being gathered and they stand
 // still, a few motes come in to them; when a breakthrough is tried the air rushes in, and if it held, a ring runs out over
-// the ground. How the motes come is the ground's: up out of hot rock, down with the snow, low over the dead lands' earth. Signs only: the engine decides everything, and nothing here changes what is earned.
+// the ground. How the motes come is the ground's: up out of hot rock, down with the snow, low over the dead lands' earth; and what they are: embers over hot rock, flakes of frost on the snow, threads
+// that wave over the dead lands, rings that open among them by water (-samemotes: small round lights everywhere, as before). Signs only: the engine decides everything, and nothing here changes what is earned.
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -19,20 +20,23 @@ namespace AscendantDao.Game
         public float Showing { get { return many; } }
 
         /// <summary>One way of coming: its colour, how fast; how high over the body's middle (0.9 m up) they set out, over how much height, how far out, how much they turn.</summary>
-        struct Way { public string ground; public Vector4 tint, from; public float pace; public Way(string ground, float r, float g, float b, float pace, float low, float tall, float wide, float spin) { this.ground = ground; this.pace = pace; tint = new Vector4(r, g, b, 1f); from = new Vector4(low, tall, wide, spin); } }
+        struct Way { public string ground; public Vector4 tint, from, shape; public float pace; /* the colour where they have a shape, for then they cover what lies behind and need not outshine it; none: the same */ public Vector4 own; public Way(string ground, float r, float g, float b, float pace, float low, float tall, float wide, float spin) { this.ground = ground; this.pace = pace; own = shape = Vector4.zero; tint = new Vector4(r, g, b, 1f); from = new Vector4(low, tall, wide, spin); } }
         static readonly Way[] Ways =
         {
             new Way("", 0f, 0f, 0f, 1f, 0f, 0f, 1f, 1f) { tint = Vector4.zero },
-            new Way("fire", 1.9f, 0.8f, 0.3f, 1.15f, -0.85f, 0.15f, 0.8f, 0.45f),    // sparks, straight up out of the ground
-            new Way("snow", 1.2f, 1.45f, 1.75f, 0.8f, 1.2f, 1.4f, 1.1f, 0.7f),       // down, as flakes come
-            new Way("spirits", 0.85f, 0.95f, 1.3f, 0.6f, -0.8f, 0.25f, 1.9f, 0.25f), // slowly, from far, along the ground
-            new Way("water", 0.55f, 1.3f, 1.7f, 0.9f, -0.85f, 0.5f, 1.2f, 1.6f),     // low, in rings
+            new Way("fire", 1.9f, 0.8f, 0.3f, 1.15f, -0.85f, 0.15f, 0.8f, 0.45f) { shape = new Vector4(1f, 1.9f, 0.55f, 0f) },    // sparks, straight up out of the ground
+            new Way("snow", 1.2f, 1.45f, 1.75f, 0.8f, 1.2f, 1.4f, 1.1f, 0.7f) { shape = new Vector4(2f, 2.3f, 0.85f, 0f), own = new Vector4(0.26f, 0.5f, 0.92f, 1f) },       // down, as flakes come
+            new Way("spirits", 0.85f, 0.95f, 1.3f, 0.6f, -0.8f, 0.25f, 1.9f, 0.25f) { shape = new Vector4(3f, 1.7f, 0.5f, 0f), own = new Vector4(0.72f, 0.82f, 1.3f, 1f) }, // slowly, from far, along the ground
+            new Way("water", 0.55f, 1.3f, 1.7f, 0.9f, -0.85f, 0.5f, 1.2f, 1.6f) { shape = new Vector4(4f, 1.5f, 0.5f, 0f), own = new Vector4(0.3f, 0.85f, 1.15f, 1f) },     // low, in rings
             new Way("height", 1.15f, 1.5f, 1.4f, 1.35f, -0.2f, 1.2f, 2.2f, 2f),      // blown round them in wide turns
             new Way("stone", 1.3f, 1.2f, 0.85f, 0.65f, 1.4f, 0.8f, 0.6f, 0.3f),      // sinking out of the dark overhead
         };
-        static readonly int Tint = Shader.PropertyToID("_QiTint"), From = Shader.PropertyToID("_QiFrom");
+        static readonly int Tint = Shader.PropertyToID("_QiTint"), From = Shader.PropertyToID("_QiFrom"), Shape = Shader.PropertyToID("_QiShape");
         static readonly bool Plain = Route.Flag("-plainqi"); // as it was before, to compare
+        static readonly bool Same = Route.Flag("-samemotes");
         int way;
+        /// <summary>For the checks: what the motes are here: 0 round lights, 1 embers, 2 flakes, 3 wisps, 4 rings.</summary>
+        public int Shown { get { return Same ? 0 : (int)Ways[way].shape.x; } }
         /// <summary>For the pictures: as if qi were gathered wherever they stand still.</summary>
         [System.NonSerialized] public bool Always;
         static readonly bool Old = Route.Flag("-oldmotes"); // as many as before, to compare
@@ -79,7 +83,7 @@ namespace AscendantDao.Game
             many = Mathf.MoveTowards(many, want, dt * (tried >= 0f ? 1.5f : 0.25f));
             if (many <= 0.002f && ring < 0f) return;
             if (mesh == null) mesh = Build();
-            block.SetVector(Id, new Vector4(many, Ways[way].pace, ring, bright)); block.SetVector(Tint, Ways[way].tint); block.SetVector(From, Ways[way].from);
+            block.SetVector(Id, new Vector4(many, Ways[way].pace, ring, bright)); bool shaped = Shown > 0; block.SetVector(Shape, shaped ? Ways[way].shape : Vector4.zero); block.SetVector(Tint, shaped && Ways[way].own.w > 0f ? Ways[way].own : Ways[way].tint); block.SetVector(From, Ways[way].from);
             Graphics.DrawMesh(mesh, Matrix4x4.Translate(transform.position + Vector3.up * 0.9f), qi, gameObject.layer, null, 0, block, false, false);
         }
 

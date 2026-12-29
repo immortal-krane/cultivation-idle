@@ -1,0 +1,31 @@
+// The smith at each open smithy of the plan (OpenForge.cs; -only openforge): somebody comes, stands on its floor before the anvil, the hammer's head meets the iron, and in the evening they are
+// gone. A picture from the street of each and one close. With -noopenforge it must say FAIL.
+using System.Collections;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed partial class LastLandsTour
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void OpenForgePart() { More["openforge"] = t => t.OpenForgeRun(); }
+
+        IEnumerator OpenForgeRun()
+        {
+            var f = OpenForge.Here; if (f == null) { Say(false, "openforge: nobody forges in this world"); yield break; } Weather.Here.Hold("clear"); float wasHour = k.clock.hour;
+            foreach (var land in OpenForge.Sheds)
+            {
+                var gate = System.Array.Find(k.places, q => q.region == land.Key && !q.underground); if (gate != null) yield return Put(gate.at, gate.facing); int nth = 0;
+                foreach (var shed in land.Value)
+                {
+                    string at = "openforge: " + land.Key + " " + ++nth; k.clock.hour = 10f; var p = EN(shed.x, 0f, shed.y); p.y = w.world.CoarseHeight(p.x, p.z) + 1f; var out_ = p + Vector3.forward * 12f; out_.y = w.world.CoarseHeight(out_.x, out_.z) + 1f; yield return Put(out_, 0f); /* with their back to it */ k.rig.follow.yaw = 0f;
+                    yield return Until(() => f.Smith != null, 20f); if (f.Smith == null) { Say(false, at + ": nobody came: " + (f.Why ?? "they were not let in unseen")); continue; }
+                    int was = f.Blows; yield return Until(() => f.Blows >= was + 3, 20f); Say(f.Blows >= was + 3 && f.Missed < 0.08f, at + ": " + (f.Blows - was) + " blows, the last " + f.Missed.ToString("0.00") + " m from the iron");
+                    Vector3 g; var t = f.Smith; bool floor = t != null && Beings.Ground(t.position, 0.4f, 0.4f, false, out g) && Mathf.Abs(g.y - t.position.y) < 0.05f; Say(floor, at + ": they stand on its floor" + (floor ? "" : ": NOT")); if (t == null) continue;
+                    var open = Vector3.Cross(Vector3.up, t.forward); /* its open front lies to their right */ yield return From(f.Anvil + open * 6f + Vector3.up * 1.1f - t.forward * 1f, f.Anvil + Vector3.up * 0.2f, "openforge-" + land.Key + "-" + nth); if (nth == 1) yield return From(f.Anvil + open * 2.6f + Vector3.up * 0.7f, f.Anvil + Vector3.up * 0.25f, "openforge-" + land.Key + "-close");
+                }
+                k.clock.hour = 20f; k.rig.follow.yaw = 0f; yield return new WaitForSeconds(3f); Say(f.Smith == null, "openforge: " + land.Key + ", at eight in the evening the anvil is left" + (f.Smith == null ? "" : ": NOT"));
+            }
+            k.clock.hour = wasHour;
+        }
+    }
+}

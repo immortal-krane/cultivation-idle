@@ -311,6 +311,7 @@ namespace AscendantDao.EditorTools
                 var bc = mf.gameObject.AddComponent<BoxCollider>(); var bb = mf.sharedMesh.bounds;
                 bc.center = bb.center; bc.size = new Vector3(bb.size.x * 0.9f, bb.size.y, bb.size.z * 0.9f);
             }
+            RopesIn(ref root, a, b); // LandLoose.cs
             var red = PropVariant("hangLanternRed"); var cream = PropVariant("hangLanternCream");
             Material rope; mmMats.TryGetValue("mm_darkTimber", out rope);
             int n = 0;

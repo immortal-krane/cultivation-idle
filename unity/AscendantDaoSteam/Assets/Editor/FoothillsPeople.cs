@@ -311,6 +311,29 @@ namespace AscendantDao.EditorTools
             return mid + FwdOf(yaw) * 1.5f;
         }
 
+        /// <summary>
+        /// Whether a cloth roof stands at a new place where everybody with a name comes only by night (the Moth Market), and from when until when they are
+        /// there: its sellers and guests keep the same hours. They stood there from six in the morning, at a market nobody is to see by day.
+        /// </summary>
+        static bool NightMarket(DressPick d, out Vector2 night)
+        {
+            night = Vector2.zero; if (!HasSpots) return false;
+            foreach (var p in land.plan[Joined].Items)
+            {
+                var run = p["run"]; if (run == null || run["people"] == null || run["people"].Items.Count == 0 || p["at"] == null) continue;
+                if (Vector2.Distance(U(EN(p["at"])), new Vector2(d.at.x, d.at.z)) > Num(p, "reach", 30f) + 4f) continue;
+                float from = 24f, until = 0f; bool all = true;
+                foreach (var one in run["people"].Items) if (one["day"] != null) foreach (var part in one["day"].Items)
+                    {
+                        if (part["hours"] == null) { all = false; continue; }
+                        float a = (float)part["hours"].Items[0].Number, b = (float)part["hours"].Items[1].Number; if (a < 18f || b > 6f) { all = false; continue; }
+                        from = Mathf.Min(from, a); until = Mathf.Max(until, b);
+                    }
+                if (all && until > 0f) { night = new Vector2(from, until); return true; }
+            }
+            return false;
+        }
+
         /// <summary>The tea seller and whoever has stopped for a cup, and the gatherer among the drying trays.</summary>
         static void TeaCompany(System.Random rnd)
         {
@@ -319,9 +342,9 @@ namespace AscendantDao.EditorTools
                 var n = FwdOf(d.yaw);
                 if (d.v.name == "teaAwning")
                 {
-                    var p = PropPoint(d, -0.5f, 1.48f);
-                    AddPerson("teaMaster", Crowd.Act.Keep, rnd, YawOfDir(n), 6f, 21.5f, false, OnGround(p)); leaving[folk.Count - 1] = new[] { OnGround(PropPoint(d, -2.75f, 1.4f)), OnGround(PropPoint(d, -2.9f, -0.6f)) };
-                    p = PropPoint(d, -1.3f, -0.05f); AddPerson(Pick(rnd, Passers), Crowd.Act.Chat, rnd, YawOfDir(-n), 7.5f, 12.5f, false, OnGround(p)); leaving[folk.Count - 1] = new[] { OnGround(PropPoint(d, -1.3f, -1.9f)) }; Pair(); // out from under the awning to the street side first
+                    var p = PropPoint(d, -0.5f, 1.48f); Vector2 night; bool late = NightMarket(d, out night);
+                    AddPerson("teaMaster", Crowd.Act.Keep, rnd, YawOfDir(n), late ? night.x : 6f, late ? night.y : 21.5f, false, OnGround(p)); leaving[folk.Count - 1] = new[] { OnGround(PropPoint(d, -2.75f, 1.4f)), OnGround(PropPoint(d, -2.9f, -0.6f)) };
+                    p = PropPoint(d, -1.3f, -0.05f); AddPerson(Pick(rnd, Passers), Crowd.Act.Chat, rnd, YawOfDir(-n), late ? Mathf.Repeat(night.x + 1.5f, 24f) : 7.5f, late ? Mathf.Repeat(night.y - 1.5f, 24f) : 12.5f, false, OnGround(p)); leaving[folk.Count - 1] = new[] { OnGround(PropPoint(d, -1.3f, -1.9f)) }; Pair(); // out from under the awning to the street side first
                 }
                 else if (d.v.name == "herbTrays")
                 {

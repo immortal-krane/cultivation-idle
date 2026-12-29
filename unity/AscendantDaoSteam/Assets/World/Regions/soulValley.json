@@ -1,4 +1,5 @@
 {
+  "loose": {"bushes": 0.9, "scree": 0.5, "soil": 0.4, "floor": 0.7, "stand": [{"what": "summitPavilion", "at": [-2644, 1936], "face": 91}, {"what": "kilnChimney", "at": [-1650, 2196], "face": 113}, {"what": "waysideShrine", "at": [-2390, 800], "face": 119}, {"what": "soulPavilion", "at": [-1542, 1175], "face": 222}, {"what": "mealLeft", "at": [-2391, 1533], "face": 300}]},
   "land": "soulValley",
   "spots": ["all"], "newFloors": "after", "newSites": "after",
   "stands": [

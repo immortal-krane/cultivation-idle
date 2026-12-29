@@ -196,7 +196,11 @@ namespace AscendantDao.Game
             }
         }
 
-        static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
+        static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards"), LowId = Shader.PropertyToID("_AirLow");
+        static readonly bool NoLow = Route.Flag("-nolowmist");
+        /// <summary>For the checks: how much of the shallow mist lies on the water now, 0 to 1; and none of it, to compare.</summary>
+        internal static float Low { get; private set; }
+        internal static bool noLow;
 
         /// <summary>
         /// By night the light in the shade is a fortieth of white, and dark cloth or fur gives back a twelfth of that: people and
@@ -216,6 +220,7 @@ namespace AscendantDao.Game
             Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open));
             float add = 0.34f * Mathf.Min(1f, now.strength) * clear * open; Shader.SetGlobalVector(SunId, new Vector4(glow.r * add, glow.g * add, glow.b * add, 0f));
             Shader.SetGlobalVector(FarId, new Vector4(high.r, high.g, high.b, 0.34f * open));
+            Low = NoLow || noLow ? 0f : open * Mathf.Clamp01(mist + 0.75f * clear * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, now.mist))); Shader.SetGlobalVector(LowId, new Vector4(Low, 0f, 0f, 0f)); // on misty days, and round sunrise on clear ones
             Shader.SetGlobalVector(TowardsId, Quaternion.Euler(now.sunInSky) * Vector3.back);
         }
 
@@ -322,14 +327,16 @@ namespace AscendantDao.Game
         /// than the paper itself. Its light stands a metre out from the wall instead, and gives no more than the wall can take. A post is no wall:
         /// what is hit must be as broad as the lantern is.
         /// </summary>
-        static bool Wall(Vector3 at, float turned, float far, out RaycastHit hit)
+        internal static bool Wall(Vector3 at, float turned, float far, out RaycastHit hit)
         {
             var way = new Vector3(Mathf.Sin(turned), 0, Mathf.Cos(turned)); if (!Physics.Raycast(at, way, out hit, far, Walls, QueryTriggerInteraction.Ignore) || hit.collider is CharacterController) return false; // nor is whoever rides past
             var n = hit.normal; n.y = 0f; if (n.sqrMagnitude < 0.25f) return false; n.Normalize(); var side = new Vector3(n.z, 0, -n.x) * 0.35f; float deep = hit.distance + 0.3f; RaycastHit by;
             return Physics.Raycast(at + side, -n, out by, deep, Walls, QueryTriggerInteraction.Ignore) && Physics.Raycast(at - side, -n, out by, deep, Walls, QueryTriggerInteraction.Ignore);
         }
 
-        Vector3 OffTheWall(Vector3 at, float bunch, out float share)
+        Vector3 OffTheWall(Vector3 at, float bunch, out float share) { return OffTheWall(at, bunch, strength, out share); }
+        /// <summary>The same for a lamp of any strength: those inside the houses (RoomPlan.cs) are no part of the pool.</summary>
+        internal static Vector3 OffTheWall(Vector3 at, float bunch, float strength, out float share)
         {
             share = 1f; float least = 1.3f; var away = Vector3.zero; RaycastHit hit;
             for (int k = 0; k < 16; k++) if (Wall(at, k * Mathf.PI * 0.125f, least, out hit)) { least = hit.distance; away = hit.normal; away.y = 0f; away.Normalize(); }

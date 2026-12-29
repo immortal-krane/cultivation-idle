@@ -1,4 +1,5 @@
 {
+  "loose": {"bushes": 0.9, "stone": "4c4547", "scree": 0.7, "soil": 0.3, "crust": 0.75, "stand": [{"what": "wardWell", "at": [4642, 120], "face": 114}, {"what": "greatScales", "at": [6611,-1879], "face": 209}, {"what": "countryShed", "at": [6396,-1573], "face": 180}, {"what": "lampDryShed", "at": [6456,-1630], "face": 225}, {"what": "countryShed", "at": [6454,-1591], "face": 180}]},
   "land": "emberWastes",
   "spots": ["all"], "newFloors": "after", "newSites": "after",
   "town": {"name": "Cinderforge City", "at": [6075, -505], "reach": 170, "arrive": [6075, -635], "facing": 0},

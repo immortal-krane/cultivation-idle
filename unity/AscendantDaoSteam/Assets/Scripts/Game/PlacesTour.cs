@@ -1,7 +1,8 @@
 // The new places in the packaged game, one after another: each work's button is pressed once, and what came of it is written down.
 //
 //   AscendantDao.exe -places -account <dir> -out <dir> [-only azureFoothills:crookedPine,azureFoothills:quietCourt] [-land azureFoothills,willowmere] [-pages] [-shots]
-//                      [-play] [-hour 21] [-rounds 6]
+//                      [-play] [-hour 21] [-rounds 6] [-use]
+// -use: at the end of each land every work is used as well, not only opened (PlacesTour.Uses.cs).
 // -rounds: with -play, and after the first look round. It goes round the land again and again through the hours, for what opens only when something else is done, until a whole
 // round has brought nothing new, or that many rounds are over.
 //
@@ -27,7 +28,7 @@ using UnityEngine.InputSystem;
 
 namespace AscendantDao.Game
 {
-    public sealed class PlacesTour : MonoBehaviour
+    public sealed partial class PlacesTour : MonoBehaviour
     {
         SaveKeeper k; Walker w; string dir; bool shots, pages, play, quiet; float hour = 10f; int rounds; readonly HashSet<string> over = new HashSet<string>(), pressed = new HashSet<string>(); readonly Dictionary<string, string> why = new Dictionary<string, string>(); readonly Dictionary<string, int> stuckAt = new Dictionary<string, int>(); int ended; readonly List<string> said = new List<string>(); string file_;
 
@@ -64,8 +65,11 @@ namespace AscendantDao.Game
                 yield return Until(() => School.Here != null && School.Here.Land_ == id, 30f); var land = Land.Of(id); if (land == null || School.Here == null || School.Here.Land_ != id) { Say(false, id + " did not come in"); continue; }
                 // Set down is not travelled: the game itself has to know that they made the journey, or everybody only greets them. By array, because the road takes hours.
                 k.Engine.TakeTravelled(); k.Engine.Travel(id, false); string why = null; yield return Until(() => (why = k.Engine.TakeTravelled()) != null, 15f); if (!string.IsNullOrEmpty(why)) Look(id + ": the journey there by array: " + Short(why));
+                // The map screen sees that the journey is over a moment later, and carries them to the land's own town if they already stand elsewhere (MapScreen.Watch). Let it see that first.
+                yield return new WaitForSeconds(1.5f); yield return Until(() => !MapScreen.Carried && !k.rig.Holding, 90f); w.enabled = true;
                 foreach (var s in land.spots) if (asked == null || asked.Contains(s.id)) { yield return Home(id, gate); yield return Visit(s.id); }
                 if (play && rounds > 0) yield return Rounds(id, gate, land.spots.Where(s => asked == null || asked.Contains(s.id)).Select(s => s.id).ToList());
+                if (Array.IndexOf(args, "-use") >= 0) yield return Uses(id, gate, land.spots.Where(s => asked == null || asked.Contains(s.id)).Select(s => s.id).ToList());
                 if (asked != null) foreach (string a in asked) if (a.StartsWith(id + ":", StringComparison.Ordinal) && !land.spots.Any(s => s.id == a)) Say(false, a + " is not in this build of " + id);
             }
             Done();

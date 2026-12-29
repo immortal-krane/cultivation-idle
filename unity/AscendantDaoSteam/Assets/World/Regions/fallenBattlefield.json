@@ -1,4 +1,5 @@
 {
+  "loose": {"bushes": 0.9, "stone": "75695f", "scree": 0.4, "soil": 0.5, "stand": [{"what": "brokenBanner", "at": [2522,-3871], "face": 3}, {"what": "kilnChimney", "at": [819,-3440], "face": 214}, {"what": "wardWell", "at": [3860,-4005], "face": 8}]},
   "newFloors": "after", "newSites": "after",
   "land": "fallenBattlefield",
   "spots": ["all"],

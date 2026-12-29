@@ -1,6 +1,7 @@
 // More that goes on by the way (Bystanders.cs has the first four, and how a place is found for them and how they come and go):
 //   broom    before a shop's door, from six to eight in the morning: somebody sweeps the step, some strokes here, a pace on, some strokes there, and back;
-//   tea      by day, where guests sit at a tea table: whoever keeps the tea house brings the pot out to them, pours, and goes back for more;
+//   tea      by day, where guests sit at a tea table: whoever keeps the tea house brings the pot out to them, pours, and goes back for more. No tea house has its tables before its door, so it is
+//            above all by a tea seller's stand in a market that this is seen: somebody who helps there does the same (-noteastands: only from tea houses);
 //   flute    before a tea house, from five to nine in the evening: somebody sits on a mat and plays, rests, and plays again. It is heard near by and no further;
 //   well     by the Debtors' Well, at eleven at night: two who talk. When one comes near they part, each their own way, and that night they do not come back;
 //   camp     by the watchtower on the old salt road, while its master lives: four of his men round a fire. They want no part of a fight and run from one;
@@ -17,7 +18,7 @@ namespace AscendantDao.Game
 {
     public sealed partial class Bystanders
     {
-        const string Dust = "redDust"; static readonly bool Few = Route.Flag("-nomorebystanders");
+        const string Dust = "redDust"; static readonly bool Few = Route.Flag("-nomorebystanders"), NoStands = Route.Flag("-noteastands");
         MaterialPropertyBlock glow; float smoke; int note, notes; float noteAt; bool quiet;
 
         /// <summary>For the checks: strokes of the broom, cups poured, notes played, and how many of those here are on their way off.</summary>
@@ -42,6 +43,8 @@ namespace AscendantDao.Game
                     var table = Vector3.zero; if (tea && !Table(d.DoorAt, hour, out table)) continue;
                     near = off; var o = d.Outward; o.y = 0f; best = new Scene { kind = kind, key = key, want = d.DoorAt, door = d.DoorAt, fore = o.normalized, look = table, tries = 32 };
                 }
+            Vector3 stand, set; if (tea && !NoStands && Stand(you, hour, near, true, out stand, out set))
+            { near = Beings.Flat(stand, you); var o = set - stand; o.y = 0f; best = new Scene { kind = "tea", key = "tea" + Own(stand), want = stand, door = stand, fore = o.normalized, look = set, tries = 32, stall = true }; }
             if (here == Dust)
             {
                 var sites = Sites.Here;
@@ -58,6 +61,18 @@ namespace AscendantDao.Game
         }
         /// <summary>The middle of the leviathan's ribs (World/Regions/leviathanCoast.json: 10735 E, 850 N).</summary>
         internal static readonly Vector3 Ribs = new Vector3(-10735f, 0f, -850f);
+
+        /// <summary>The nearest tea seller at work within so far who has guests at a table, and that table. `may`: only where it is held today.</summary>
+        internal bool Stand(Vector3 you, float hour, float within, bool may, out Vector3 at, out Vector3 table)
+        {
+            at = table = Vector3.zero; bool found = false; var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd == null || crowd.people == null) return false; var all = crowd.people;
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i].act != Crowd.Act.Keep || all[i].path == null || all[i].path.Length != 1 || all[i].from > hour - 0.2f || all[i].until < hour + 1f || crowd.looks[all[i].look].name != "teaMaster") continue; var o = all[i].path[0]; float off = Beings.Flat(o, you); if (off >= within) continue;
+                if (may && (none_.Contains("tea" + Own(o)) || only == null && Chance(Own(o) + 3, day) > 0.8f)) continue; Vector3 t; if (!Table(o, hour, out t)) continue; within = off; at = o; table = t; found = true;
+            }
+            return found;
+        }
 
         /// <summary>The nearest table before that door at which somebody sits for a good while yet: its middle.</summary>
         static bool Table(Vector3 door, float hour, out Vector3 at)
@@ -79,7 +94,7 @@ namespace AscendantDao.Game
             switch (s.kind)
             {
                 case "broom": s.from = 6f; s.until = 8f; s.parts = new[] { P(Chance(Own(s.door), 3) < 0.5f ? "townswoman" : "oldMan", 0f, 0f, 0f, Does.Stands) }; s.props = Nothing; HandSound.Ready(HandSound.Of.Rustle); return true;
-                case "tea": s.from = 9.5f; s.until = 16f; s.parts = new[] { P("teaMaster", 0f, 0f, 0f, Does.Stands) }; s.props = Nothing; return true;
+                case "tea": s.from = 9.5f; s.until = 16f; s.parts = new[] { P(s.stall ? "townswoman" : "teaMaster", 0f, 0f, 0f, Does.Stands) }; s.props = Nothing; return true;
                 case "flute": s.from = 17f; s.until = 21f; s.parts = new[] { P(Chance(Own(s.door), 7) < 0.5f ? "scholar" : "oldMan", 0f, 0f, 0f, Does.Stands) }; s.props = new[] { O("player's mat", Rush, 0f, 0f) }; HandSound.Ready(HandSound.Of.Flute); return true;
                 case "well": s.from = 22.7f; s.until = 23.95f; s.parts = new[] { P("merchant", -0.5f, 0f, 80f, Does.Talks), P("scholar", 0.5f, 0f, -80f, Does.Talks) }; s.props = Nothing; return true;
                 case "camp":
