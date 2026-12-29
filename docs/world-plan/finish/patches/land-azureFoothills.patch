@@ -31,11 +31,6 @@ diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json b/unity
 -      {"what":"stoneBench","at":[11,-212],"face":270},
 +      {"what":"stoneBench","at":[10,-212],"face":270},
        {"what":"goodsCartMelons","at":[-19,-220],"face":90},
-@@ -79,3 +79,3 @@
-       {"what":"roadShrine","at":[260.4,-82],"face":270},
--      {"what":"roadShrine","at":[226,-125.7],"face":0},
-+      {"what":"roadShrine","at":[226.5,-126.7],"face":0},
-       {"what":"fishRack","at":[274.5,-51],"face":270},
 @@ -88,3 +88,3 @@
        {"what":"washHooks","at":[-547.5,-172],"face":330},
 -      {"what":"washHooks","at":[-567.9,-259.1],"face":225},

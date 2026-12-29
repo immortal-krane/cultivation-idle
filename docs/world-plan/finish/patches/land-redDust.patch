@@ -1,17 +1,13 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
-@@ -26,7 +26,7 @@
+@@ -26,4 +26,4 @@
      { "set": "money changers", "why": "L1788", "things": [
 -      {"what":"moneyFront","at":[2133.2,-1035.5],"face":210},
 -      {"what":"moneyFront","at":[2472.1,-1055.5],"face":150}
 +      {"what":"moneyFront","at":[2135.8,-1037],"face":210},
 +      {"what":"moneyFront","at":[2470.9,-1054.5],"face":150}
      ] },
-     { "set": "the night bazaar", "why": "L1796; they keep the latest hours", "things": [
--      {"what":"stallM","at":[2207.4,-1095.1],"face":30,"late":true},
-+      {"what":"stallM","at":[2208.4,-1093.4],"face":30,"late":true},
-       {"what":"stallN","at":[2221.3,-1086.9],"face":210,"late":true},
 @@ -140,3 +140,3 @@
        {"what":"rubbleHeap","at":[3786.9,-377.7],"face":140,"paved":true},
 -      {"what":"rubbleHeap","at":[3789.1,-382.1],"face":210,"paved":true}

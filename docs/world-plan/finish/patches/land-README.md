@@ -3,10 +3,11 @@
 Made on the tip of `steam-lore`, 28 December 2026. One file for one land, in any order, `git apply` from the root of the project. They also go on together with `over-01` to `over-14`.
 **Proven:** every file applies and every plan is still good JSON; each new spot was measured against the solid boxes, roads and heights of the lands as built on 28 December.
 The editor code compiles with Ember's two small C# changes in it (0 errors).
-**Not yet:** laid out, built or seen. The owner was playing.
+**Laid out** outside Unity on a copy, for the seven lands worth a build, with and without the patch: no house, footpath, place, bridge, gate or kept place moved. New among the houses: `smithyFront` and `stallH` in Azure.
+**Not yet:** built or seen. That trial ends before the props are set down, so whether each prop finds its room shows in the build report.
 **Switch off:** leave the land's file out. For one piece, take out its line.
 
-No house, footpath or kept place of today is moved. Nearly all of it is things set down last. Azure and Red Dust have a few pieces with a floor of their own (`smithyFront`, `stallH`, `roadShrine`, `stallM`), which go down before the kept places are chosen: compare those two lands with today's places as usual.
+No house, footpath or kept place of today is moved. Nearly all of it is things set down last. Azure has two pieces with a floor of their own (`smithyFront`, `stallH`), which go down before the kept places are chosen; the trial shows that nothing moves for them.
 
 **Worth a build of their own, in this order:** Frostpeak, Ember, Azure, Red Dust, Marsh, Soul Valley, Willowmere (only once `riceRack` is in the kit).
 **Not worth one:** Kunlun, Mirage Sands, Coast, Venom, Isles, Fens. One to four small things each; put them on only if that land is built for something else.
@@ -18,8 +19,8 @@ No house, footpath or kept place of today is moved. Nearly all of it is things s
 | `land-venomJungle` | | One fire basket finds room | the report's "NO ROOM FOR" |
 | `land-willowmere` | L1618 | Two rice racks at Millrace | needs `riceRack` from structures |
 | `land-blackwindMarsh` | L1702 | Two eel traps at Eelgrass; eleven things find room | needs `eelTrap` from structures |
-| `land-azureFoothills` | L1507, L1509, L1534 | The smithy, a night stall, the road shrine and five things find room | the smiths' lanes; two stalls (87.5, -64 and 76.5, -59) still have none |
-| `land-redDust` | L1788 | Two money changers' fronts, a bazaar stall and nine things find room | money changers at 2136 E, -1037 N and 2471 E, -1055 N |
+| `land-azureFoothills` | L1507, L1509, L1534 | The smithy, a night stall and five things find room | the smiths' lanes. Left out: the road shrine (226, -125.7) and two stalls (87.5, -64 and 76.5, -59); the only free spots near are closed yards |
+| `land-redDust` | L1788 | Two money changers' fronts and nine things find room. Left out: a bazaar stall (2207.4, -1095.1), only a closed yard is free | money changers at 2136 E, -1037 N and 2471 E, -1055 N |
 | `land-soulValley` | L2308 | Four bowls and the empty chair by the doors, four other things | Lantern Rest's doors |
 | `land-leviathanCoast`, `land-thousandIsles`, `land-kunlun`, `land-mirageSands`, `land-ghostlightFens` | | One to four things each that had no room | the report's "NO ROOM FOR" |
 
