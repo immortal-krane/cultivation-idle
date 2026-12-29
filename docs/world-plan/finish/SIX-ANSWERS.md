@@ -17,7 +17,7 @@ From the balance report in `docs/` (older than today's code, one build, one seed
 | **Cloudpiercer** | 24 to 33 s | **25 s** |
 | **Southern Wilds** | 21 to 35 s | **29 s** |
 
-So all eight are out of line, not one or two. Against the two lands just before, vitality of about twice would close the gap; it is to be tried in steps of a quarter, from 1.25 to 2.25.
+So all eight are out of line, not one or two. Against the two lands just before, vitality of about twice would close the gap; it is to be tried in steps of a quarter, from 1.25 to 2.5.
 
 **To be measured** by `scripts/last-lands-report.test.ts` (written, not run): three builds, three seeds, equal gear; the time to fall, by hand too, health lost, heals used, stones and goods an hour, and one who is new to Nascent Soul. It writes `LAST-LANDS.md`.
 
@@ -25,6 +25,7 @@ So all eight are out of line, not one or two. Against the two lands just before,
 
 **What the choice of figure touches**
 - *Pay.* In this list "bulk" raises vitality, experience and stones together. The stones of a land's common beasts also set what its requests, orders, caches and finds pay (`landKillWorth`), so raising bulk would raise all of those for no more work. The script therefore raises vitality alone. The other side of that: stones, experience and drops an hour fall as the fights grow longer. The table shows by how much, and that is the real choice.
+- *Both choices are measured* (the coordinator, 29 December): vitality alone, and vitality with the pay raised only so far that an hour brings what it does today, with what that does to a grudge, a hero's request, an order and a cache. The lean is the smallest step that is level with the two lands before, without paying more for the same work elsewhere. The table goes to the coordinator before anything goes in.
 - *The website.* Same beasts, same fights. Whoever leaves the idle fight running there earns less an hour, and may walk over to the Monastery, whose creatures stay as they are.
 - *One vault.* The Failed Ascendant also stands in the Sealed Reliquary (`src/data/roads.ts`), so that run grows longer too.
 - Kings and terrors have figures of their own and do not move.

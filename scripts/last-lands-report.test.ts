@@ -10,6 +10,10 @@ import { gearUp, newSimGame } from '../src/engine/balance/sim';
 import { strike } from '../src/engine/systems/hunt';
 import { STRIKE_SEC } from '../src/data/hunt';
 import { playerStats } from '../src/engine/stats';
+import { landKillWorth } from '../src/engine/systems/wilds';
+import { HERO_QTY, HERO_STONES_PER_KILL } from '../src/data/renown';
+import { ORDER_KILLS } from '../src/data/steamCrafts';
+import { CACHE_KILLS, GRUDGE_PAY_KILLS } from '../src/data/wilds';
 
 const RUN = import.meta.env.MODE === 'lastlands';
 /** The two last lands, then every land of the step before them; the first two of those are the ones just before in the order of the lands. */
@@ -18,7 +22,7 @@ const BEFORE = ['thousandIsles', 'ghostlightFens', 'leviathanCoast', 'fallenBatt
 /** The same builds in every land: the sword the reports use, and one each of another kind of fighter. */
 const BUILDS: PathId[] = ['jian', 'quan', 'spell'];
 /** Step by step, and never three times at once. */
-const STEPS = [1, 1.25, 1.5, 1.75, 2, 2.25];
+const STEPS = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5];
 const SEC = 900, SEEDS = [7, 11, 23];
 
 const commons = (land: string): string[] => REGIONS.find((r) => r.id === land)!.monsters.filter((id) => !MONSTERS[id].boss);
@@ -80,17 +84,31 @@ describe.skipIf(!RUN)('the common beasts of the last two lands', () => {
     md.push('', '## The lands before, each beast at its own rank', '', ...HEAD, ...before.map(line));
     const near = before.filter((r) => r.land === BEFORE[0] || r.land === BEFORE[1]);
     const sum: string[] = [`| Isles and Fens, the two just before | ${n0(over(near, 'kill'))} | ${n0(over(near, 'hurt'))}% | ${n0(over(near, 'stones'))} | ${n0(over(near, 'goods'))} |`, `| All four of the step before | ${n0(over(before, 'kill'))} | ${n0(over(before, 'hurt'))}% | ${n0(over(before, 'stones'))} | ${n0(over(before, 'goods'))} |`];
+    const paid: string[] = [];
+    let today: Row[] = [], level = '';
     for (const by of STEPS) {
       tougher(by);
       const rows = LAST.flatMap((l) => commons(l).map((id) => row(l, id)));
       md.push('', `## The last two lands, vitality x ${by}`, '', ...HEAD, ...rows.map(line));
       sum.push(`| Last two, x ${by} | ${n0(over(rows, 'kill'))} | ${n0(over(rows, 'hurt'))}% | ${n0(over(rows, 'stones'))} | ${n0(over(rows, 'goods'))} |`);
+      if (by === 1) today = rows;
+      if (!level && over(rows, 'kill') >= over(near, 'kill')) level = `The smallest step tried that is level with the two lands just before: **x ${by}**.`;
+      // The second choice: the stones of a kill raised just so far that an hour of it brings what it brings today. A kill's stones
+      // and the hour's go up in step, so this is reckoned from the fights above and not fought again. What else is paid by the kill:
+      for (const land of LAST) {
+        const of = (all: Row[]) => over(all.filter((r) => r.land === land), 'stones');
+        const up = of(today) / of(rows), kill = landKillWorth(land) * up;
+        paid.push(`| ${land} | x ${by} | ${n0(of(rows))} | x ${up.toFixed(2)} | ${n0(kill)} | ${n0(kill * GRUDGE_PAY_KILLS)} | ${n0(kill * HERO_QTY * HERO_STONES_PER_KILL)} | ${n0(kill * ORDER_KILLS)} | ${n0(kill * CACHE_KILLS)} |`);
+      }
       // Whoever has only just come: the first stage of Nascent Soul against every one of the eight.
       const fresh = LAST.flatMap((l) => commons(l).map((id) => row(l, id, { realm: 4, stage: 0 })));
       sum.push(`| the same, for one new to Nascent Soul | ${n0(over(fresh, 'kill'))} | ${n0(over(fresh, 'hurt'))}% | ${n0(over(fresh, 'stones'))} | ${n0(over(fresh, 'goods'))} |`);
     }
     tougher(1);
-    md.splice(3, 0, '', '## In short', '', '| | Falls in, s | Health lost a minute | Stones an hour | Goods an hour |', '|---|---|---|---|---|', ...sum);
+    md.push('', '## If the pay is raised with it, so that an hour brings what it does today', '',
+      'With vitality alone, "stones an hour" is what is left and nothing else changes. With the pay raised, an hour stays as it is and every sum to the right grows, for no more work: the grudge is against the king, who is not tougher, and an order and a cache ask for no beast at all. A request to deliver goods, a rough stone, a round in the arena and a throne\u2019s tribute are reckoned from the same kill. Drops cannot be raised this way: they fall with the kills in both choices.', '',
+      '| Land | Vitality | Stones an hour, vitality alone | Pay needed | Stones a kill | Grudge | Hero\u2019s request | Order, before its goods | Cache |', '|---|---|---|---|---|---|---|---|---|', ...paid);
+    md.splice(3, 0, '', '## In short', '', '| | Falls in, s | Health lost a minute | Stones an hour | Goods an hour |', '|---|---|---|---|---|', ...sum, '', level || 'No step tried is level with the two lands just before.');
     writeFileSync(new URL('../docs/world-plan/finish/LAST-LANDS.md', import.meta.url), md.join('\n') + '\n');
     expect(before.length).toBeGreaterThan(8);
     expect(before.every((r) => r.stones > 0)).toBe(true);
