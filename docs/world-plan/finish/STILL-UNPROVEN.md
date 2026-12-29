@@ -39,7 +39,7 @@ Two plain sittings leave 536 of 1,832 in rehearsal (guesses are chance; it was 4
 | a craft | 5 | `ready` |
 | an earlier answer shuts it | 1 (willowmere:roofsBelow.rhythm) | another account |
 
-**With all of that** (two plain sittings, up to five readied ones, the festivals) the rehearsal ends 1,767 of 1,832, and the tasks of 631 of the 684 rows. The 65 that stay wait mostly for something read or learned first, a friendship, a season or a second try; every one of them has somebody or something that offers it. This was rehearsed before `ready` gave the other lands' tasks and before the added hours, so it should become fewer.
+**With all of that** (two plain sittings, up to five readied ones, the festivals) the rehearsal ends 1,767 of 1,832, and the tasks of 631 of the 684 rows. The 65 that stay wait mostly for something read or learned first, a friendship, a season or a second try; every one of them has somebody or something that offers it. This was rehearsed before `ready` gave the other lands' tasks and before the added hours, and four lands were rehearsed again with both: Battlefield 83 to 85 of 87, Kunlun 72 to 73 of 76, Jungle 142 to 144 of 147, Frostpeak 145 to 144 of 150. What stays open is mostly another task each time, so it is chance and days, not a task that cannot be done.
 
 No fight among them. How to use the tool: `patches/tour-goes-round.md`. All of it is rehearsed with the engine of World-e2, none of it in the game.
 
