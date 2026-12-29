@@ -1,0 +1,49 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs
+index 9f6496b..149e820 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs
+@@ -24,12 +24,14 @@ namespace AscendantDao.Game
+             if (On || keeper == null || keeper.rig == null || keeper.rig.walker == null) return false;
+             var w = keeper.rig.walker; string no = w.handsFull ? "Put down what you are carrying first." : w.riding != null || w.Flying || w.Swimming ? "They wait until you stand on your own feet." : w.sword == null ? "You have no blade with you." : null;
+             // Only the sects' disciples have the movements for it (people/disciple*.gltf): the engine names one of those.
+-            var cast = Resources.Load<GameObject>("Cast/" + Hunts.S(bout, "look")); var fig = cast != null ? cast.GetComponentInChildren<Figure>() : null; Vector3 at = Vector3.zero;
+-            if (no == null && (fig == null || !System.Array.Exists(fig.clips, c => c != null && c.name == "SwordCut1"))) { Debug.LogError("[FriendlyBout] nobody can fight who looks like " + Hunts.S(bout, "look")); no = "They are not here just now."; }
++            // The look "self" is their own figure in their own clothes (the mirror hall); -noownrival puts a disciple there instead.
++            string look = Hunts.S(bout, "look"); bool own = look == "self" && !Route.Flag("-noownrival") && w.figure != null && w.figure.transform.parent != null; if (look == "self" && !own) look = "discipleMale";
++            var cast = own ? w.figure.transform.parent.gameObject : Resources.Load<GameObject>("Cast/" + look); var fig = cast != null ? cast.GetComponentInChildren<Figure>() : null; Vector3 at = Vector3.zero;
++            if (no == null && (fig == null || !System.Array.Exists(fig.clips, c => c != null && c.name == "SwordCut1"))) { Debug.LogError("[FriendlyBout] nobody can fight who looks like " + look); no = "They are not here just now."; }
+             if (no == null && !Room(w.transform, out at)) no = "There is not enough room here.";
+             if (no != null) { keeper.Hud.Toast(no); return false; }
+             var go = new GameObject("Friendly bout"); now = go.AddComponent<FriendlyBout>(); now.keeper = keeper; now.back = back;
+-            now.Set(w, cast, at, Hunts.S(bout, "name"), (int)Hunts.F(bout, "you"), (int)Hunts.F(bout, "them")); return true;
++            now.Set(w, cast, own, at, Hunts.S(bout, "name"), (int)Hunts.F(bout, "you"), (int)Hunts.F(bout, "them")); return true;
+         }
+ 
+         /// <summary>A level place a few steps off, ahead first, then to the sides: nothing between, and no drop.</summary>
+@@ -46,14 +48,23 @@ namespace AscendantDao.Game
+             at = Vector3.zero; return false;
+         }
+ 
+-        void Set(Walker w, GameObject cast, Vector3 at, string name, int you, int they)
++        /// <summary>The same part in a copy made of `from`, or null where it is no part of it.</summary>
++        static Transform Twin(Transform part, Transform from, Transform to)
++        {
++            if (part == null) return null; if (part == from) return to; var up = Twin(part.parent, from, to); return up != null ? up.GetChild(part.GetSiblingIndex()) : null;
++        }
++
++        void Set(Walker w, GameObject cast, bool own, Vector3 at, string name, int you, int they)
+         {
+             var enemy = new GameObject("Friendly rival"); enemy.transform.SetParent(transform, true); enemy.transform.position = at;
+             var body = enemy.AddComponent<CharacterController>(); body.height = 1.8f; body.radius = 0.35f; body.center = Vector3.up * 0.9f; body.skinWidth = 0.04f;
+             var visual = new GameObject("visual").transform; visual.SetParent(enemy.transform, false);
+-            var copy = Instantiate(cast, visual, false); copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity;
++            // Their own is the figure's holder, which Walker moves to the ground: it goes straight under the rival. The real one is only read.
++            var copy = Instantiate(cast, own ? enemy.transform : visual, false); copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity;
++            // Their own copy carries its blade and scabbard already.
++            var sword = own ? Twin(w.sword, cast.transform, copy.transform) : null; var sheath = own ? Twin(w.scabbard, cast.transform, copy.transform) : null;
+             foreach (var c in copy.GetComponentsInChildren<Collider>()) Destroy(c);
+-            rival = enemy.AddComponent<Walker>(); blade = Instantiate(w.sword.gameObject); rival.sword = blade.transform; rival.SetFigure(copy.GetComponentInChildren<Figure>());
++            rival = enemy.AddComponent<Walker>(); if (sword == null) { blade = Instantiate(w.sword.gameObject); sword = blade.transform; } rival.sword = sword; rival.scabbard = sheath; rival.SetFigure(copy.GetComponentInChildren<Figure>());
+             var d = w.transform.position - at; rival.Teleport(at, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+             spar = gameObject.AddComponent<Sparring>(); spar.quiet = true; spar.toWin = Mathf.Clamp(you, 1, 12); spar.toLose = Mathf.Clamp(they, 1, 12); spar.Begin(w, rival); rival.figure.BeginLoop("Stand", 0f);
+             keeper.Hud.Toast(w.Drawn ? name + " is ready." : name + " waits for you to draw.", 4f); StartCoroutine(Fought());

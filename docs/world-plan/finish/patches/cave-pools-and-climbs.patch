@@ -1,0 +1,105 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader b/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader
+index 1e774d2..565d200 100644
+--- a/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader
++++ b/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader
+@@ -12,9 +12,10 @@ Shader "AscendantDao/CaveWater"
+         CBUFFER_START(UnityPerMaterial)
+             float4 _BaseColor;
+         CBUFFER_END
++        float _CaveRun; // 1: the surface moves along (CaveWater.Run)
+         struct A { float4 v : POSITION; };
+-        struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; };
+-        V Vert(A i) { V o; o.ws = TransformObjectToWorld(i.v.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); return o; }
++        struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; float3 along : TEXCOORD2; };
++        V Vert(A i) { V o; o.ws = TransformObjectToWorld(i.v.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); o.along = TransformObjectToWorldDir(float3(0, 0, 1)); return o; }
+         ENDHLSL
+         Pass
+         {
+@@ -34,7 +35,9 @@ Shader "AscendantDao/CaveWater"
+             {
+                 float3 p = i.ws, view = GetWorldSpaceNormalizeViewDir(p); float away = distance(p, _WorldSpaceCameraPos);
+                 // Hardly a ripple, and none far off, where it would only flicker.
+-                float3 q = float3(p.x * 1.7 + _Time.y * 0.11, _Time.y * 0.16, p.z * 1.7); float e = 0.12, h = RockNoise(q), calm = 0.05 * saturate(1.3 - away / 24);
++                // And it is carried slowly along the cavern (the sheet's own +Z), about a hand a second.
++                float2 g = p.xz - i.along.xz * (_CaveRun * _Time.y * 0.12);
++                float3 q = float3(g.x * 1.7 + _Time.y * 0.11, _Time.y * 0.16, g.y * 1.7); float e = 0.12, h = RockNoise(q), calm = 0.05 * saturate(1.3 - away / 24);
+                 float3 n = normalize(float3((h - RockNoise(q + float3(e, 0, 0))) / e * calm, 1, (h - RockNoise(q + float3(0, 0, e))) / e * calm));
+                 float mirror = 0.02 + 0.98 * pow(1 - saturate(dot(n, view)), 5); // how much of what is over it shows in it, more the flatter one looks
+                 half3 light = SampleSH(n), about = light, shine = 0;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs
+index 60d6b13..08e243a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs
+@@ -9,6 +9,10 @@ namespace AscendantDao.Game
+     {
+         const string Pond = "own_pondWater"; // FoothillsPlants.cs, OwnMaterial
+         static Material still;
++        static readonly int Flows = Shader.PropertyToID("_CaveRun"); static bool? dead;
++
++        /// <summary>Whether the water down there is seen to move along (CaveWater.shader): not with the calm camera. `-deadwater` stops it too.</summary>
++        public static void Run() { if (dead == null) dead = Route.Flag("-deadwater"); Shader.SetGlobalFloat(Flows, dead.Value || Settings.CalmCamera ? 0f : 1f); }
+ 
+         /// <summary>Gives a cavern's water its own look. `-skywater` leaves it as it was, to see that the check can fail.</summary>
+         public static void Dress(RoomPlan plan)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Waters.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Waters.cs
+index 93b3c3f..bf1bb30 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Waters.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Waters.cs
+@@ -13,13 +13,13 @@ namespace AscendantDao.Game
+     public sealed partial class School
+     {
+         /// <summary>`low` and `up`: how far under or over the water or the ground of that spot it stands at its least and its most. Both nothing: only a place to swim in the water that is there.</summary>
+-        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, moves, known, still; /* in a cavern: whose, and the name of the spot it lies at */ public string inside = "", spot = ""; public Waters.Sheet sheet; public Transform go; }
++        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, moves, known, still; /* in a cavern: whose, and the name of the spot it lies at */ public string inside = "", spot = ""; /* "floor": laid on the lowest floor round the spot; `by`: a spot to go by where the cavern has none called `spot` */ public bool floor; public string by = ""; public Waters.Sheet sheet; public Transform go; }
+ 
+         static void Pools(Place p, JsonValue v)
+         {
+             if (!v.Has("waters")) return; foreach (var j in v["waters"].Items)
+             {
+-                var w = new Pool { when = WhenOf(j), at = j.Has("at") ? EN(j["at"]) : p.middle, inside = Whole(p, Hunts.S(j, "inside")), spot = Hunts.S(j, "spot"), still = Hunts.B(j, "still"), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim") }; w.moves = w.low != 0f || w.up != 0f; if (w.inside.Length > 0 && w.spot.Length == 0) { Debug.LogWarning("[School] " + p.name + ": water inside, and no spot for it"); continue; }
++                var w = new Pool { when = WhenOf(j), at = j.Has("at") ? EN(j["at"]) : p.middle, inside = Whole(p, Hunts.S(j, "inside")), spot = Hunts.S(j, "spot"), floor = Hunts.B(j, "floor"), by = Hunts.S(j, "by"), still = Hunts.B(j, "still"), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim") }; w.moves = w.low != 0f || w.up != 0f; if (w.inside.Length > 0 && w.spot.Length == 0) { Debug.LogWarning("[School] " + p.name + ": water inside, and no spot for it"); continue; }
+                 if (j.Has("high")) { var all = j["high"].Items; w.high = new float[all.Count]; for (int i = 0; i < all.Count; i++) w.high[i] = (float)all[i].Number; } p.pools.Add(w);
+             }
+         }
+@@ -33,11 +33,11 @@ namespace AscendantDao.Game
+ 
+         void Wet(Vector3 you, float h)
+         {
+-            pool = null; string under = Under; if (Underground.Now != null && under.Length == 0) return; float dt = Time.deltaTime;
++            CaveWater.Run(); pool = null; string under = Under; if (Underground.Now != null && under.Length == 0) return; float dt = Time.deltaTime;
+             for (int i = 0; i < places.Count; i++) for (int k = 0; k < places[i].pools.Count; k++)
+                 {
+                     var p = places[i]; var w = p.pools[k]; if (w.inside != under) { if (w.sheet != null) Dry(w); if (w.inside.Length > 0) w.known = false; continue; }
+-                    if (w.inside.Length > 0 && !w.known) { float face; string act; Vector3 on; if (!Spot(w.spot, out on, out face, out act)) continue; w.at = on; w.known = true; w.now = float.NaN; } // over that spot's floor
++                    if (w.inside.Length > 0 && !w.known) { Vector3 on; if (!PoolFloor(w, out on)) continue; w.at = on; w.known = true; w.now = float.NaN; } // over that spot's floor, or the lowest by it
+                     float d = Flat(w.at, you); if (!p.awake || d > w.r + 170f) { if (w.sheet != null) Dry(w); continue; }
+                     if (w.swim && d < w.r + 3f) pool = w; if (!w.moves) continue;
+                     if (!w.known) { if (Time.time < w.tried) continue; w.tried = Time.time + 0.7f; Vector3 on; bool hot; if (!Level(w.at, 0f, out on)) continue; float has = Waters.Over(on, out hot); if (hot) continue; w.at.y = Mathf.Max(has, on.y); w.known = true; w.now = float.NaN; }
+@@ -48,6 +48,27 @@ namespace AscendantDao.Game
+                 }
+         }
+ 
++        /// <summary>
++        /// Where a cavern's water is laid from: over its spot's floor. Where the row says "floor", or the cavern has no spot of that name (then
++        /// by the spot `by`), at the height of the lowest floor within 6 m that no wall stands before, down to 1.6 m under the spot's.
++        /// `-highpools` leaves every pool at its spot.
++        /// </summary>
++        static bool PoolFloor(Pool w, out Vector3 on)
++        {
++            on = w.at; var u = Underground.Now; if (u == null || u.Plan == null) return false;
++            bool named = u.Plan.Named(w.spot) >= 0, seek = !Route.Flag("-highpools"); float face; string act;
++            if (!Spot(seek && !named && w.by.Length > 0 && u.Plan.Named(w.by) >= 0 ? w.by : w.spot, out on, out face, out act)) return false;
++            if (!seek || named && !w.floor) return true;
++            var from = on + Vector3.up * 0.9f; float least = on.y; RaycastHit h;
++            for (int k = 1; k <= 8; k++) for (int i = 0; i < 12; i++)
++                {
++                    var way = Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward; float far = k * 0.75f;
++                    if (Physics.Raycast(from, way, far, Solid, QueryTriggerInteraction.Ignore)) continue; // a wall stands before it
++                    if (Physics.Raycast(from + way * far, Vector3.down, out h, 2.5f, Solid, QueryTriggerInteraction.Ignore) && h.normal.y > 0.7f) least = Mathf.Min(least, h.point.y);
++                }
++            on.y = least; return true;
++        }
++
+         static Mesh round; static Material wetness;
+         /// <summary>The sheet: a disc of one metre, level to near its edge and a metre lower there, drawn as all the land's water is.</summary>
+         static Transform Pooled()

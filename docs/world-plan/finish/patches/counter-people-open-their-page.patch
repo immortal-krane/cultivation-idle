@@ -1,0 +1,85 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
+index 07a98da..8d42956 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
+@@ -102,6 +102,19 @@ namespace AscendantDao.Game
+             return null;
+         }
+ 
++        /// <summary>Whoever stands at a counter's place in a sect's hall (Folk.cs): their body, and the engine's id of that hall's counter.</summary>
++        internal static bool HallKeeper(SaveKeeper keeper, Vector3 you, float within, out Transform who, out string id)
++        {
++            who = null; id = null;
++            foreach (var d in All)
++            {
++                if (d.family == null || d.plan == null || !d.plan.Shown || (d.transform.position - you).sqrMagnitude > 3600f) continue;
++                var body = d.family.Behind(you, within); if (body == null) continue;
++                id = RoomThings.HallCounter(keeper, d); if (id == null) continue; who = body; return true;
++            }
++            return false;
++        }
++
+         /// <summary>What somebody is who works in a house that has become something else: "The doctor", and their body; null for nobody near (Household.cs, Employ).</summary>
+         internal static string Work(Vector3 you, float within, Transform of, out Transform who)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index 9b1d1eb..db9d913 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -316,7 +316,16 @@ namespace AscendantDao.Game
+             if (i >= 0 && crowd.Acting(i) == Crowd.Act.Keep && RoomThings.Stall(keeper, you)) i = -1; // the stall answers for whoever keeps it
+             // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
+             if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.Acting(i) == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
+-            if (look == null) return Room(you);
++            if (look == null)
++            {
++                // A sect's hall trades nothing, so nobody there keeps a "town" counter: one they face who stands behind it answers as the counter does. -nohallkeepers leaves it out.
++                string hall; if (!Route.Flag("-nohallkeepers") && Doorway.HallKeeper(keeper, you, Counter, out body, out hall) && Ahead(body.position, you) > 0.5f)
++                {
++                    var to = body.position - you; var post = new Thing { kind = "room", id = hall, at = body.position, yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, body = body, title = Doorway.Work(you, 6f, body, out _) };
++                    if (!Quiet(post)) return post;
++                }
++                return Room(you);
++            }
+             var keep = new Thing { kind = "towns", id = land + "|" + look + "|" + number + "|keep", body = body, title = Doorway.Work(you, 6f, body, out _) }; return Quiet(keep) ? null : keep;
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
+index b19f86c..2034206 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
+@@ -277,6 +277,17 @@ namespace AscendantDao.Game
+             return null;
+         }
+ 
++        /// <summary>Whoever of the household stands at a place behind a counter, that near, whatever the house is: their body, or null (Doorway.HallKeeper).</summary>
++        public Transform Behind(Vector3 you, float within)
++        {
++            foreach (var p in people)
++            {
++                if (p.who != null || p.go == null || !p.go.activeSelf || p.at < 0 || p.going >= 0 || p.leaving || plan.places[p.at].act != "keep") continue;
++                var d = p.go.transform.position - you; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < within * within) return p.go.transform;
++            }
++            return null;
++        }
++
+         /// <summary>Whoever does the work of the house and is nearest, for the words over their talk: "The doctor", or null. `of`: only that one.</summary>
+         public string Work(Vector3 you, float within, Transform of, out Transform who)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomThings.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomThings.cs
+index 69a2325..4be306b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomThings.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomThings.cs
+@@ -41,6 +41,12 @@ namespace AscendantDao.Game
+             sure = true; return null;
+         }
+         internal static string Word(SaveKeeper keeper, Doorway d, out bool sure) { sure = true; return Elsewhere(d) ? null : First(keeper, Words(d), d.transform.position, d.seed, out sure); }
++        /// <summary>The id of the counter of a sect's hall, or null: another kind of house, or the engine has yet to say that it knows this one.</summary>
++        internal static string HallCounter(SaveKeeper keeper, Doorway d)
++        {
++            var land = Land.Now; if (land == null || land.spots.Length == 0 || Elsewhere(d)) return null; bool sure; string word = Word(keeper, d, out sure);
++            return word != null && HouseKinds.KindOf(word) == "sect" ? Id(keeper, d.transform.position, word, "counter", d.seed) : null;
++        }
+         /// <summary>The academy's own rooms have their things and their people from School.cs. Its kitchen and its pupils' room have more besides.</summary>
+         static bool Elsewhere(Doorway d) { return School.Keeps(d.use) && d.use != "schoolKitchen" && d.use != "pupils"; }
+ 

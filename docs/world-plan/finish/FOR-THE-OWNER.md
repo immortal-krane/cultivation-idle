@@ -21,3 +21,9 @@ Plain questions, each with what we would do. Nothing stops while they wait. The 
 12. Silk robes change how you look once your own character models are in, not before.
 
 **These wait for your own word:** 1 (the houses), 4 (the save), 5 (credits), 7 (words to read).
+
+**Added on 28 December, not yet asked:**
+
+14. **The mirror hall fought by hand.** Its eight rungs are fought on a page. Shall one fight them by hand, against a rival with one's own figure and clothes? *Yes, once the first friendly bouts have been seen in the game.*
+15. **Flour as a new good**, with one dish that is made of it. *Yes, together with the other new goods that wait.*
+16. **Two more short sheets of words to read:** `WORDS-houses-2.md` (four things to do in houses) and `WORDS-lands-c-2.md` (two in the Marsh, and a sledge to ride at Ramstone). *Yes, once read.*

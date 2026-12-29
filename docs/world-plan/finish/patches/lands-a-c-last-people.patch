@@ -26,3 +26,30 @@ index f4be682..45216dc 100644
 + },
   "spadeCamp": {"floors": [[-3408.82, 939.9, 10.95, 4, 5.5]], "why": "the tent by the way in stood with its sill under the ground before it"}
  }
+diff --git a/scripts/spots-layout/thousandIsles.json b/scripts/spots-layout/thousandIsles.json
+index ad55286..30c17db 100644
+--- a/scripts/spots-layout/thousandIsles.json
++++ b/scripts/spots-layout/thousandIsles.json
+@@ -5,7 +5,8 @@
+   "floors": [[8225.92, -1568.88, 0.7, 3, 4,1], [8228.9,-1538.76,0.7,4,6.3,1]]
+  },
+  "lung": {
+-  "items": {"caveSpring#1": [2, -4, 270]}
++  "items": {"caveSpring#1": [2, -4, 270]},
++  "waters": [{"inside": "lung", "spot": "ledge2", "floor": true, "r": 36, "low": -0.2, "up": 0.7, "high": [5, 17]}]
+  },
+  "tenThousandWings": {
+   "items": {"seaStackA#2": [-22, -20, 40]}
+diff --git a/scripts/spots-layout/willowmere.json b/scripts/spots-layout/willowmere.json
+index 89db326..502deef 100644
+--- a/scripts/spots-layout/willowmere.json
++++ b/scripts/spots-layout/willowmere.json
+@@ -9,6 +9,8 @@
+  "shrineOfTheJoiningWaters": {
+   "drifts": [{"kind": "lamp", "n": 5, "pace": 0.4, "hours": [19, 23], "line": [[-424, -1089], [-311, -976]]}, {"kind": "lamp", "n": 26, "pace": 0.4, "hours": [18, 24], "after": "waterLampTable", "line": [[-424, -1089], [-311, -976]]}]
+  },
++ "roofsBelow": {"why": "in the drowned street the water comes to the knee, and before light it goes down",
++  "waters": [{"inside": "roofsBelow", "spot": "street", "r": 45, "low": -0.2, "up": 0.5, "high": [8, 2]}]},
+  "ninePaddleLanding": {"courses": {"ninePaddleLandingLane": [[-2774,-1445],[-2782,-1454],[-2782,-1466],[-2786,-1470],[-2786,-1494],[-2810,-1542],[-2822,-1578],[-2834,-1626],[-2870,-1668],[-2906,-1690],[-2942,-1692],[-3014,-1750],[-3090,-1822],[-3098,-1830],[-3106,-1830],[-3294,-2018],[-3298,-2018],[-3306,-2026],[-3330,-2026],[-3374,-2070],[-3406,-2070],[-3434,-2098],[-3438,-2098],[-3442,-2102],[-3458,-2102],[-3470,-2114],[-3474,-2114],[-3478,-2118],[-3510,-2118],[-3518,-2126],[-3530,-2130]]}, 
+   "floors": [[-3627.63,-2175.71,3.4,3],[-3627.72,-2165.63,3.0,3.9],[-3637.88,-2170.17,2.5,5.3]],
+   "drifts": [{"kind": "boat", "n": 3, "pace": 3, "after": "raceFlagRed", "hours": [9, 18], "line": [[-3636.9, -2151.4], [-3647.7, -2155.1], [-3668.6, -2151], [-3689.8, -2126], [-3662.3, -2108], [-3629.6, -2109], [-3636.9, -2151.4]]}, {"kind": "boat", "n": 3, "pace": 1.1, "back": true, "hours": [6, 19], "line": [[-3780, -2193], [-3634, -2154]]}],
