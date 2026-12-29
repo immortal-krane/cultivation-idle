@@ -242,3 +242,7 @@ All fourteen pictures looked at; no exception in either log. None of these is th
 **The fourth pack's patches, tried together (29 December, 12:05):** all 32 handed in so far apply on one another (kit-quiet, the four for the way home, tour-uses-pages, set-down-near-side-ways, clever-beast-has-room, seven of living-world, land2-code and all sixteen land2) and compile outside Unity with 0 errors. The second land hand-in (15143284) replaces 2c4a96a3. Order in Unity: `take.py --write` and `kit-quiet`, import, the code, then the lands.
 **Trial:** Willowmere and Cloudpiercer are built first, when the first pass of the long play is over; the other fourteen after they have been seen at eye height and measured.
 **Left out until the owner has read its words:** the pirates' rock and village in the Isles (8410/-2838); an empty village is not shown. Its two entries come out of "stand" in `thousandIsles.json` before the build.
+
+### The hunter in the Southern Wilds judged (living-world, 29 December, for World-e5)
+
+"A hunter crept up 0 times" is **the game's fault**, and the check had one of its own. A hunter goes for nothing heavier than itself, and by the models' sizes that leaves one ground in the whole game with a hunt, the Lower Terraces in the Azure Foothills; at the Hunters' Trails and the Cloud-Sea Ledges it could never happen. The check also looked at noon, when tiger and great spider sleep. Both mended in `patches/e5-hunters-dare` (compiled, not run). Since 01:42 today the unmended check says LOOK there instead of FAIL: that LOOK is this same fault.
