@@ -13,12 +13,35 @@ Said by: X = the expansion, L3 = ex-lands-3 on the pictures. A fault leaves this
 | 4 | the winged tiger | the tip of its tail goes through the ground and comes up behind it, on snow and on planks | the mount's standing motion; is it so in main as well? |
 | 5 | Frostpeak | three lanes stop at a stair: The Nine Hundredth Step (-240.9/1951.9), The Elder's Larder (4208/2006), The Blue Throat (5754/2991, and falls on the way back) | layout |
 | 6 | Frostpeak | three townspeople's walks touch something (two at new places, one in Frostmarch Hold) | find out what |
+| 7 | places by a border: `willowmere:shrineOfTheWhisker`, `venomJungle:rustwater`, `redDust:dustDevilsParliament`, `kunlun:ropeBasketLibrary`, `azureFoothills:azureSeclusion`, `leviathanCoast:orderBrokenOar`; and where one is set down over the border: `keelrest`, `envoysTomb`, `fordkeepersRest`, `orderVermilionInk`, `orderSunkenDrum` | the game goes by the land of the tile under one's feet, so the place's people and pages are gone for a player who stands over the line; the places tour then lost all later places of the land as well (said by prep-6-8, the cause found by X) | School: within the reach of a place its own land stays in charge; PlacesTour asks for the place's land |
+
+**What the places tour does not prove:** it presses only works, not tasks, and only at 10 in the morning. So tonight's PASS lines mean: one is set down on dry ground and the pages open. No task is played by it. `patches/tour-plays-tasks.patch` does that from the second pack on.
 
 ## To look at again
 
-- Red Dust, `auctionHouse` at 2356/-1089: the rooms' round did not find it. A second try from its own street is in the night's list.
+- Red Dust, the auction house as a debating hall: not a missing door, I asked for the wrong name (great buildings say their use: `auctionHouse (auction) at 2356 E`). To be walked through in the next round.
 - Cloudrest, `resCommonE` at 54/-176: "The wall of bounties" is offered, a stove and a bed are seen, no board. The report said NO PLACE for the shelf.
 - Coldforge, the smithy's upper floor: the part in the picture is bare.
 - The boat of the five: only there once the step `harpoon` at the House Under the Pines is done, so rightly absent on a new account. To be proved by playing that step (E397.1e).
 - The six houses from the street at eye height, 8 m before the door, with the sign; one picture from the keeper's place; one of its page.
 - Lowthaw's pond (`3945 664 4 316 12`), Warm Snow Hermitage from lower down.
+
+## From the places tour, seen by L3 on about 130 pictures and looked at again by X
+
+No place stands in the air, in water or without its buildings.
+
+- **8. Fallen Battlefield, Pickers' Row:** the earth roof of the dugout by the way in is a flat bright green on red ground (`dugTurf` in wildsouth.py). Dry red-brown instead; structures, with the next kit.
+- **9. Ghostlight Fens, the Candle Cellar:** a plain brown open box by the burnt posts; it reads as a crate, not as a cellar's mouth.
+- **10. Soul Valley, Lantern-Vixen Wood:** a black picture and the only true FAIL ("set down there"): the first place of its tour. To be played once more by itself.
+- Ember, the Salamander's Ember Tomb: one picture towards 5681/-1268 (E364.1c).
+- Four order houses (Red Ladle, Vermilion Ink, Sunken Drum, Nightwater) stand in the land and the engine does not know them: known, they wait behind their gate.
+- **11. Blackwind Marsh, the Poison Eaters' Raft and the Eel-Lantern Market:** one is set down on the lake's bed under the rafts, or deep in the water. `patches/not-under-the-raft.patch` (Rig.cs), and a way in on the deck where the layout has room.
+- **12. Beasts that should sleep stand awake** (the three crocodiles at the Basking Banks, the serpent at the Shed Skins): bodies without legs have no lying pose. After Thursday, unless somebody has it.
+- Frostpeak, Thunder Iron, "three dark frames": no fault. They are lifting stones with a grip hole, in three sizes, by the Weight House.
+- Coast, the Woman Who Fishes Without a Line: set down in the sea, her marks are 12 m up on the stack (10709/1509); one is meant to fly there. One picture from the top.
+
+## Second checks of the lands (number 85), as they come
+
+- **Frostpeak:** 210 lone ways, 0 cut short; 4 roads cut short at 3 lanes, mended in the plans, not built.
+- **Ember Wastes:** 172 lone ways, 3 cut short; 198 roads, 6 cut short, all at the lane to Twin Basin Baths. It gets a course along the slope in place of one flight; in the plans, not built. 0 of 658 people without a way home. No room is newly wrong.
+- **Blackwind Marsh:** 322 lone ways, 208 roads, 1 cut short by 0.6 m (Rope Shrine). The Drowned Shrine's walk ends at its offering jar, which is meant to be there. 21 rooms wrong, 30 before; one new: `stiltHouseB` at -2712/-3279, turned with its house.
