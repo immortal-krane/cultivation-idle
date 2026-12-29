@@ -13,7 +13,7 @@ One Blender at a time, in a trial folder, only after World-e4 stands. What is no
 | Hollow tree hall | `cavernHollowTree` | one row in `Lairs.cs` | **no** | the way in's name |
 | Practice room | `cavern_fallenBattlefield` again | a small rule, so the posts answer | **no** | none new if the posts keep the arena's own page |
 | Cells | `cavernCells`, `cellStair` | two table rows, one word | Red Dust | the way in's name |
-| Round room | `cavernCircle`, `circleStair`, `circleStairShut` | table rows, the shut slab | Soul Valley | the way in's name |
+| Round room | `cavernCircle`, `circleStair`, `circleStairShut` | table rows, the shut slab | Soul Valley | the way in's name, two lines |
 | Boatyard | small things only | one new way to choose a house | Leviathan Coast | none new |
 | Cloud Pine | `cloudPine` | one name in `PlantOf` | every land that has it | none |
 
@@ -22,7 +22,7 @@ One Blender at a time, in a trial folder, only after World-e4 stands. What is no
 - **There today:** the bole is open in front and about 13 m across inside. In its back wall is a black doorway, 2.6 m wide and 3.4 m high, with a green lamp over it. It leads nowhere. This is the way in.
 - **The hall:** down a worn ramp of heartwood into a round hall in the root crown, about 22 m across and 9 m high. That is "large enough to hold a village". Two ledges run round the wall like galleries, a ramp of living root goes up to the first. Empty comb hangs from the roof in papery rings, the size of a cart. Light: resin lamps low down, and one long shaft from the dead head.
 - **Its own by its place:** wood, not rock. The hollow under the Mother Tree is one small round chamber with a tap root and water; this is a wide, dry, stepped hall that something lived in.
-- **Useful:** a cave already answers four things by the marks in its room: a mat to sit on, water to listen to, marks to read, and a lair to say whose it is. The lair belongs here. All four sit at different ends of the hall, so one walks it.
+- **Useful:** one `lair` mark at the far end of the hall and **no other mark**. It opens "The heap in the corner" (something has slept here; say whose house it is), which is right in a dry tree. The cave's other things speak of cold stone, a spring in the wall and a rock face, and a `stand`, `meditate`, `sit` or `pool` mark would bring them up: wrong in wood. So the hall has a real dry heap to look at, trodden round, with a dent in it, and the rest is the place itself. More to do here needs words of its own, which the owner reads first.
 - **Safe:** the Grandmother is met outside as before, and nobody is let in while she is on them (`Hunts.Pinned`). The way out is the way in, always open.
 - **Code:** a row in `Lairs.cs`: land `venomJungle`, site `terror_venomJungle`, model `hollowTree`, room `cavernHollowTree`, dark at -5.6, outside at -2.5. To be measured: `level` (from the land's mine), and whether `NoonTomb.Mouth`, which looks only 8 m round the site, finds the tree.
 - **No creature, no loot, no story.** Wasps in the comb would be a new creature: left out.
@@ -30,8 +30,8 @@ One Blender at a time, in a trial folder, only after World-e4 stands. What is no
 ## 2. The practice room in the war tunnels (Fallen Battlefield)
 
 - **There today:** `cavern_fallenBattlefield`, my own. A sap with a bunk room behind the fall of rock, where soldiers lived.
-- **The room:** off the bunk room's far side, about 7 x 5 m and 2.7 m high, squared and propped by people who had time. Three posts wound with straw rope at three heights, one leaning with a brick under it; a floor trodden hollow before each; a rack with wooden arms; a bench; one hung lamp. The soldiers practised here while they waited.
-- **Useful:** the striking posts are there already as a thing one works at (`house.arenaPosts`: three depths, for the body). They must answer here too. Its page is approved, but one of its opening lines has sparrows in it, which is wrong under the ground: that line must not be drawn here.
+- **The room:** off the bunk room's far side, about 8 x 5 m and 2.7 m high, squared and propped by people who had time. **Five** posts wound with straw rope, each at another height, as the approved line says; one leans with a brick under it, a coat hangs on one, and the rope is brown where it has been hit. A floor trodden hollow before each, a bench, one hung lamp. No rack with sleeves: nothing here lends them. The soldiers practised here while they waited.
+- **Useful:** one `posts` mark before the five. prep-code adds the posts to this land's mine only, without the line about sparrows, and with the first depth, "The straw", alone: the later depths speak of a ring and iron sleeves. The first depth gives no insight, so nothing is paid twice. No new words.
 - **Must not change:** the seams, the miners' places and what is looked at there go by number and by place. So the branch is dug last, with dice of its own. Checked by comparing every spot and box before and after.
 - **No land is built again:** only the kit piece is exchanged.
 
@@ -40,8 +40,8 @@ One Blender at a time, in a trial folder, only after World-e4 stands. What is no
 - **Where:** under the discipline house, 2533 E, 1064 S (`redDust:punishment`, in the game since 28 December). It has the rules on boards and a public bench, and is the city's court. Its cell is a clear bit of floor. One town only, as asked.
 - **To settle:** the card says guardhouse. No plan names a guardhouse in Red Dust City. The discipline house is the nearest in meaning. If a real guardhouse is wanted, the same cells fit under one in another town.
 - **The room:** down a stair of red brick into a barrel-vaulted passage 14 m long. Three cells a side, about 2.2 x 2.6 m, with iron bars: four stand open, two are shut and empty. A guard's table with a lamp and a hook of keys at the foot of the stair, a grate for daylight at the far end, a drain down the middle. In one cell somebody has kept a tally in fives.
-- **Useful:** the open cell is there already as a thing one does (`house.silentCell`: step over the line and sit; three depths, for the dao). It moves from the floor upstairs to a real cell. The page says that nobody is locked up here, so the cells are empty.
-- **Code:** `cellStair` in `Behind` and `RoomTitles` (`FoothillsPlaces.cs`), and in `HouseTrades.Cave`: a room that ends in `Cells` is `silentCells`. To look at: the house above then also has a cell. One of the two should answer, not both.
+- **Useful:** the open cell is there already as a thing one does (`house.silentCell`: step over the line and sit; three depths, for the dao). Its words say what must be seen, so the first cell on the left has: its door open, a floor of **boards**, a chalk line across it that is half rubbed away where the board is worn hollow, and a board with the rules on the wall. One `stand` mark behind the line. The board must have the size the game knows as `notices`, and the guard's bench that of `bench`; otherwise the game puts pieces of its own there. The page says that nobody is locked up here, so the cells are empty.
+- **Code, mine:** `cellStair` in `Behind` and `RoomTitles` (`FoothillsPlaces.cs`), and in `HouseTrades.Cave`: a room that ends in `Cells` is `silentCells`. The clear floor in the house above answers as the cell too. Both are kept under the town and the kind of house, so it is one practice with one progress, wherever one sits.
 - **Land:** `cellStair` at a side wall or the back of the house, never before its door. The exact place comes from the built plan.
 
 ## 4. The round room under the Inward Circle (Soul Valley, 2790 W, 2190 N)
@@ -49,10 +49,12 @@ One Blender at a time, in a trial folder, only after World-e4 stands. What is no
 - **There today:** a finished recipe, `circle_room` in `kit-d2/fifth/held.py`: a round chamber in jade rock with thirteen low stones about a still pool and the sky a long way up.
 - **What "all thirteen stones" is in the game:** one find, `soulStones`, "The thirteenth stone". Twelve stand in the ring, and whoever finds the thirteenth has them all. The save keeps that already. So the way in opens on that find and on nothing else, and for those who found it long ago it is open the first time they come by. **Nothing new is saved.**
 - **How it opens:** as the hollow under the Mother Tree does (`rootDoor`, `SecretFind.cs`), on `secret|soulStones`; prep-code agrees. **Before that, nothing is to be seen:** `circleStairShut` is a lid of plain turf, level with the grass round it, with no slab, seam, notch or prompt, because a marked slab would give the thirteenth stone away. When the find is known the turf is gone, and a stair of stone goes down with thirteen notches in its rim. It lies between the ring and the thirteenth stone (about 2792 W, 2174 N). `closed` keeps everybody out before that.
-- **A reason to go in:** above, twelve stones lean in and one faces away. Below, all thirteen are there, and all face in. The place for the thirteenth is the only one without a lamp until one sits by it, if the code can do that without a save; otherwise its lamp simply burns. One sits by the pool, and the wailing is not heard.
-- **No second reward:** no chest, no find, no pay, no stones to count again. Read in the code: what a cave's mat and pool give goes by the practice's own name and is given once ever, whichever cave one sits in (`world/ground.ts`, `understand`). So this room adds nothing to what the other caves give.
+- **A reason to go in:** above, twelve stones lean in and one faces away. Below, all thirteen are there, and all face in, about still water with the sky a long way up. One sees at once what the thirteenth was for.
+- **What one can do there:** none of the cave's own things fits. The spring "comes out of the wall", and the mat says that somebody lived here and changed the straw not long ago, in a room that was shut under turf. So **no `pool`, `stand`, `sit` or `meditate` mark**. Instead two lines of its own, for the owner to read (below). Until they are read, the room is there to be seen and says nothing.
+- **No second reward:** no chest, no find, no pay, no practice, no stones to count again.
 - **A safe way back:** the way out is open always. A save made below is made at the mouth. The slab can never come back over somebody who is below, because the find is never lost.
-- **Changes to the recipe:** a mouth of its own, `meditate` and `pool` marks, and the walk check again.
+- **Code:** prep-code, after World-e5. They need from me the place of the dark opening in the stair's own frame, its width and its height, measured on the built piece.
+- **Changes to the recipe:** a mouth of its own, the `meditate` mark out, and the walk check again.
 
 ## 5. The boatyard (Tidewatch Harbour)
 
@@ -77,10 +79,17 @@ One Blender at a time, in a trial folder, only after World-e4 stands. What is no
 
 ## Names for the owner's page, to be read first
 
-These stand over a way in. Nothing else new is written.
+These stand over a way in. Besides them only the two lines below are new.
 
 | Way in | Name |
 | --- | --- |
 | Hollow tree | the hall in the hollow tree |
 | Cells | the cells under the discipline house |
 | Round room | the round room under the Circle |
+
+Two lines for the round room, new, **not approved**:
+
+| When | Line |
+| --- | --- |
+| One looks at the stones | Thirteen, and every one of them faces in. |
+| One sits down among them | You sit where the circle has left room. Nobody turns away from you. |
