@@ -32,6 +32,20 @@ Packed 29 December 2026, 04:28 to 05:14, from `ee8d74ca`: 5,748 MB, 0 errors, 2,
 
 Checklist, country people: **not proven**, four lands, at most 19 people; left as it is (coordinator, 29 December).
 
+## The run `under`, judged by prep-6-8
+
+All eleven mine doors and ore carts look like their own land. 3 FAIL, 1 LOOK, no exception.
+
+| Seen | Cause | State |
+|---|---|---|
+| FAIL: the cave under the Great Jaw and the wreck's holds have fewer than three things to look at | their six lines wait for the owner's yes and are held back on purpose | the check stays as it is; it passes when the lines may be shown |
+| FAIL: the hollow root of the Mother Tree cannot be entered | the test cultivator has not made the journey to the Venom Jungle | not proven (L2406); needs a run with a cultivator who has |
+| a hung lamp at head height before the miner, Battlefield (mine 4) and Kunlun (mine 5) | it hangs in the cave's own model | with structures |
+| the Hermit's Empty Cave: a blotched pale patch and ragged floor corners inside the mouth | not looked for | open, small |
+| bright green moss beside the mines of Red Dust (both), Ember, the Battlefield, Kunlun and Frostpeak | the yard's boulders were the same in every land | patch `mine-yard-stones`; three of the lands with World-e3, Kunlun and Frostpeak with their next build |
+
+The run `words`: 11 PASS, every choice at Lowcloud Landing and the Dry Boot opens its page. It photographs no page, so the picture of a mended button is still to be taken.
+
 ## The third pack: World-e3
 
 Mends only, gathered until 29 December 18:00, packed on the coordinator's word.
@@ -44,5 +58,5 @@ Mends only, gathered until 29 December 18:00, packed on the coordinator's word.
   - **Look first in Unity:** does every part of `wtBleachedHouse` and `wtBleachedCottage` as they stand in the Sands wear its own material? If a door or roof is wrong, those two models and the sheet stay out until the Sands are built again.
   - **Then in World-e3:** the panes by day and with light behind, the pale timber, the bow on the deck.
 - **Before the pack:** the house and place tests, `npx vitest run src/steam/rooms src/steam/doorRoom src/steam/doorSpot src/steam/spots`.
-- **Goes in:** `house-pages`, `people-7-strangers` and `people-8-jungle-voices`. Only time kept them out. Both apply to the tip, and neither has words a player reads. Played with `-only strange`, `-only junglevoices` and `-only bytheway` again.
+- **Goes in:** `mine-yard-stones`, `house-pages`, `people-7-strangers` and `people-8-jungle-voices`. Only time kept them out. Both apply to the tip, and neither has words a player reads. Played with `-only strange`, `-only junglevoices` and `-only bytheway` again.
 - **Second PC:** the overhaul's 25 patches, `over-01` to `over-14` among them, by lands-13-16's split.
