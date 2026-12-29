@@ -59,7 +59,7 @@ index 00000000..06d32d6e
 +guid: 468af12b01dd5d83ba8c01653dd962e3
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.PondLife.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.PondLife.cs
 new file mode 100644
-index 00000000..722a3500
+index 00000000..d29d40fe
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.PondLife.cs
 @@ -0,0 +1,59 @@
@@ -111,10 +111,10 @@ index 00000000..722a3500
 +            if (by_ == null) Say(false, "pondlife: no fishing place in the Foothills");
 +            else
 +            {
-+                yield return Put(by_.stand, by_.yaw); yield return Until(() => p.Stone(out at), 25f); Vector3 stone; bool lies = p.Stone(out stone); Say(lies, "pondlife: the frog's stone lies by the water" + (lies ? " at " + stone : "")); if (lies)
++                yield return Put(by_.stand, by_.yaw); yield return Until(() => p.Stone(out at), 25f); Vector3 stone; bool lies = p.Stone(out stone); Say(lies, "pondlife: a stone of the land's for the old frog, by the water" + (lies ? " at " + stone : "")); if (lies)
 +                {
 +                    var away = by_.stand - stone; away.y = 0f; if (away.magnitude < 8.5f) yield return Put(stone + away.normalized * 10f, Beings.Yaw(-away)); bool dry = !p.OldFrog; Weather.Here.Hold("rain"); yield return Until(() => p.OldFrog, 12f); Say(dry && p.OldFrog, "pondlife: the old frog sits there in the rain, and not before"); yield return new WaitForSeconds(1f);
-+                    var eye = away.normalized; yield return From(stone + (eye + Vector3.Cross(eye, Vector3.up) * 0.7f) * 1.2f + Vector3.up * 0.7f, stone + Vector3.up * 0.12f, "pondlife-old-frog"); Weather.Here.Hold("clear"); yield return Until(() => !p.OldFrog, 8f); Say(!p.OldFrog, "pondlife: gone when the rain is over");
++                    var eye = away.normalized; yield return From(stone + (eye + Vector3.Cross(eye, Vector3.up) * 0.7f) * 1.2f + Vector3.up * 0.7f, stone + Vector3.up * 0.03f, "pondlife-old-frog"); Weather.Here.Hold("clear"); yield return Until(() => !p.OldFrog, 8f); Say(!p.OldFrog, "pondlife: gone when the rain is over");
 +                    yield return Put(home.at, home.facing); yield return new WaitForSeconds(26f); Weather.Here.Hold("rain"); yield return Put(stone + away.normalized * 10f, Beings.Yaw(-away)); yield return Until(() => p.OldFrog, 15f); Vector3 again; Say(p.OldFrog && p.Stone(out again) && Vector3.Distance(again, stone) < 0.05f, "pondlife: in the next rain on the same stone");
 +                }
 +            }
@@ -132,17 +132,18 @@ index 00000000..f1b3f2c1
 +guid: cb5c37921fbbb9852e42fe76e47109f0
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PondLife.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PondLife.cs
 new file mode 100644
-index 00000000..12cfcc7e
+index 00000000..194bc29b
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PondLife.cs
-@@ -0,0 +1,309 @@
+@@ -0,0 +1,316 @@
 +// The small life by still water and by a lamp: dragonflies by day, moths round lit lanterns after dusk, and frogs on the bank that leap in when one comes near. By code, as the
 +// owner allowed on 28 December 2026 ("yes, make the dragonflies, moths and frogs by code"): these three and no other creature. Butterflies, fireflies and midges are SmallLife.cs.
 +//
 +// Only round whoever walks there, never more than six dragonflies, nine moths and six frogs; none on the lighter setting, none below the ground, none by the lair of a terror that
-+// lives. They cannot be caught or hunted, nothing is asked, paid, told or saved. And in the Azure Foothills one old frog sits on the same stone by the water in every rain.
++// lives. They cannot be caught or hunted, nothing is asked, paid, told or saved. And in the Azure Foothills one old frog sits on the same stone by the water in every rain, one of the land's own (Wilds.cs).
 +// It starts itself. -nopondlife leaves all of it out; -nodragonflies, -nomoths and -nofrogs one kind.
 +using System;
++using System.Collections.Generic;
 +using UnityEngine;
 +
 +namespace AscendantDao.Game
@@ -163,7 +164,7 @@ index 00000000..12cfcc7e
 +
 +        readonly Fly[] flies = new Fly[Flies]; readonly Moth[] moths = new Moth[Moths]; readonly Frog[] frogs = new Frog[Frogs + 1]; /* the last is the old one on its stone */ readonly Vector4[] rings = new Vector4[Rings]; // w: when it began
 +        Kind flyKind, mothKind, ringKind; Material paint; Walker walker; bool noFlies, noMoths, noFrogs, rain, evening, wetLand; int wantFlies, wantMoths, wantFrogs, turn, ring; float look, next, mothRest, pace; Vector3 was; string land = "";
-+        bool stone, sought; int seeking; Vector3 stoneAt, stoneWet;
++        bool stone, sought; int seeking; List<Vector4> perches; Vector3 stoneAt, stoneWet;
 +
 +        public static PondLife Here { get; private set; }
 +        /// <summary>For the checks: none of them, and how many there are and where.</summary>
@@ -193,7 +194,7 @@ index 00000000..12cfcc7e
 +        void Judge(Vector3 you)
 +        {
 +            wantFlies = wantMoths = wantFrogs = 0; rain = evening = false; var clock = DayClock.Now; var sky = Weather.Here; string now = TileStreamer.HereId ?? "";
-+            if (now != land) { land = now; stone = sought = false; seeking = 0; } wetLand = Array.IndexOf(Wet, land) >= 0;
++            if (now != land) { land = now; stone = sought = false; perches = null; } wetLand = Array.IndexOf(Wet, land) >= 0;
 +            if (none || clock == null || Settings.Preset != 0 || walker == null || walker.Flying || LairKeeper.Quiet(you)) return;
 +            bool falls = sky != null && sky.Falling > 0.05f && sky.Now.falls != Weather.Falls.Motes, windy = sky != null && sky.Wind > 0.6f; rain = falls && sky.Now.falls == Weather.Falls.Rain; float dark = DayClock.Evening(clock.hour); evening = dark > 0.35f;
 +            if (!noFlies && wetLand && !falls && !windy && DayClock.Within(clock.hour, 8f, 17.5f)) wantFlies = Flies;
@@ -319,8 +320,8 @@ index 00000000..12cfcc7e
 +
 +        void LiveFrogs(Vector3 you, float dt)
 +        {
-+            float t = Time.time; if (stone && Beings.Flat(you, stoneAt) < 60f) Graphics.DrawMesh(HandMesh.Get("frog's stone", Slab), Matrix4x4.TRS(stoneAt, Quaternion.Euler(0f, 37f, 0f), new Vector3(1f, 1f, 0.8f)), HandMesh.Paint, 0);
-+            if (stone && rain && wantFrogs > 0 && frogs[Frogs].does == Does.Nothing && Beings.Flat(you, stoneAt) > 7f && Beings.Flat(you, stoneAt) < Gone) Seat(Frogs, stoneAt + Vector3.up * 0.128f, stoneWet);
++            float t = Time.time;
++            if (stone && rain && wantFrogs > 0 && frogs[Frogs].does == Does.Nothing && Beings.Flat(you, stoneAt) > 7f && Beings.Flat(you, stoneAt) < Gone) Seat(Frogs, stoneAt, stoneWet);
 +            for (int i = 0; i <= Frogs; i++)
 +            {
 +                if (frogs[i].does == Does.Nothing) continue; var f = frogs[i]; float far = Beings.Flat(f.at, you); bool stays = (i < wantFrogs || i == Frogs && rain && wantFrogs > 0) && far < Gone;
@@ -351,16 +352,23 @@ index 00000000..12cfcc7e
 +            if (UnityEngine.Random.value < 0.5f || !Beings.Ground(p, 0.4f, 0.4f, true, out g) || Mathf.Abs(g.y - f.at.y) > 0.15f || Waters.Over(g, out hot) > g.y - 0.02f) { f.yaw = turn; return; } Leap(ref f, g, Does.Hops);
 +        }
 +
-+        /// <summary>The stone by the first fishing place of the Foothills: the same way round is looked in the same order each time, so it lies where it lay.</summary>
++        /// <summary>Its stone is one of the land's own: of the small rocks round the first fishing place of the Foothills, the nearest with water a leap away. The land is the same each time, so the stone is.</summary>
 +        void SeekStone(Vector3 you)
 +        {
-+            var sites = Sites.Here; if (sites == null || sites.region != StoneLand) return; Sites.Site by = null; foreach (var s in sites.sites) if (s.kind == "fish") { by = s; break; }
-+            if (by == null) { sought = true; return; } if (Beings.Flat(by.stand, you) > 70f || walker == null || walker.world == null || !walker.world.ReadyRound(by.stand, 60f)) return;
-+            for (int k = 0; k < 4; k++)
++            if (perches == null)
 +            {
-+                if (seeking >= 160) { sought = true; return; } int spot = seeking / 8, way = seeking % 8; seeking++; float a = spot * 2.399f, off = 4f + spot * 0.9f; Vector3 bank, wet; var d = Quaternion.Euler(0f, way * 45f, 0f) * Vector3.forward;
-+                if (!Bank(by.stand + new Vector3(Mathf.Cos(a) * off, 0f, Mathf.Sin(a) * off), d, out bank, out wet) || Beings.Flat(bank, by.stand) < 4f) continue; // not in the way of whoever fishes
-+                var at = bank - d * 0.25f; at.y = wet.y; stoneAt = at; stoneWet = wet - d * 0.4f; float top; if (!Deep(stoneWet, out top)) stoneWet = wet; stone = sought = true; return;
++                var here = Land.Now; var sites = Sites.Here; if (here == null || here.wilds == null || sites == null || sites.region != StoneLand) return; Sites.Site by = null; foreach (var s in sites.sites) if (s.kind == "fish") { by = s; break; }
++                if (by == null) { sought = true; return; } if (Beings.Flat(by.stand, you) > 70f || walker == null || walker.world == null || !walker.world.ReadyRound(by.stand, 65f)) return;
++                perches = new List<Vector4>(); here.wilds.Perches(by.stand, 60f, perches); var mid = by.stand; perches.Sort((a, b) => Beings.Flat(a, mid).CompareTo(Beings.Flat(b, mid))); seeking = 0; while (seeking < perches.Count && Beings.Flat(perches[seeking], mid) < 4f) seeking++; // not at the feet of whoever fishes
++            }
++            for (int k = 0; k < 2; k++)
++            {
++                if (seeking >= perches.Count) { sought = true; return; } var rock = (Vector3)perches[seeking++];
++                for (int w = 0; w < 24; w++)
++                {
++                    float top; var to = rock + Quaternion.Euler(0f, w % 8 * 45f, 0f) * Vector3.forward * (1.1f + 0.5f * (w / 8)); if (!Deep(to, out top) || rock.y < top + 0.15f || rock.y > top + 1.3f) continue;
++                    to.y = top; if (Physics.Linecast(rock + Vector3.up * 0.3f, to + Vector3.up * 0.3f, Beings.Solid, QueryTriggerInteraction.Ignore)) continue; stoneAt = rock; stoneWet = to; stone = sought = true; return;
++                }
 +            }
 +        }
 +
@@ -390,7 +398,7 @@ index 00000000..12cfcc7e
 +
 +        sealed class Parts
 +        {
-+            public readonly System.Collections.Generic.List<Vector3> at = new System.Collections.Generic.List<Vector3>(), more = new System.Collections.Generic.List<Vector3>(); public readonly System.Collections.Generic.List<Vector2> which = new System.Collections.Generic.List<Vector2>(); public readonly System.Collections.Generic.List<int> tri = new System.Collections.Generic.List<int>(); public int one;
++            public readonly List<Vector3> at = new List<Vector3>(), more = new List<Vector3>(); public readonly List<Vector2> which = new List<Vector2>(); public readonly List<int> tri = new List<int>(); public int one;
 +            public int Point(float x, float y, float z, float shade, float side, float pair, float solid) { at.Add(new Vector3(x, y, z)); which.Add(new Vector2(one, shade)); more.Add(new Vector3(side, pair, solid)); return at.Count - 1; }
 +            /// <summary>A round body along z: pairs of where and how thick, dark at both ends of its own shade.</summary>
 +            public void Body(float shade, params float[] line)
@@ -442,7 +450,6 @@ index 00000000..12cfcc7e
 +                h.Rod(new Vector3(s * 0.025f, 0.034f, 0.026f), new Vector3(s * 0.035f, 0.005f, 0.044f), 0.007f, 0.005f, skin, skin, 5); h.Box(new Vector3(s * 0.036f, 0.002f, 0.05f), new Vector3(0.016f, 0.004f, 0.016f), skin);
 +            }
 +        }
-+        static readonly Action<HandMesh> Slab = h => h.Turned(new Vector3(0f, -0.35f, 0f), HandMesh.Ink("#77756c"), 9, new Vector2(0.4f, 0f), new Vector2(0.4f, 0.37f), new Vector2(0.33f, 0.45f), new Vector2(0.2f, 0.475f), new Vector2(0f, 0.478f));
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PondLife.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/PondLife.cs.meta
@@ -453,3 +460,30 @@ index 00000000..a68050d9
 @@ -0,0 +1,2 @@
 +fileFormatVersion: 2
 +guid: 67868ef6eb0c2134d3c5eb36f0ac05cf
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+index 6369b5ed..ef8401a3 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+@@ -201,6 +201,22 @@ namespace AscendantDao.Game
+             return false;
+         }
+ 
++        /// <summary>The small loose rocks round a place, 0.35 m high at least: the flat of each one's top, where something small can sit, and how high the rock is (w). The flats were measured on the two models.</summary>
++        public void Perches(Vector3 p, float within, List<Vector4> into)
++        {
++            into.Clear(); if (!items.IsCreated || !starts.IsCreated || apart == null) return;
++            for (int b = Mathf.FloorToInt((p.z - within - z0) / cell); b <= Mathf.FloorToInt((p.z + within - z0) / cell); b++)
++            {
++                int s, last; if (!Row(b, p.x, within, out s, out last)) continue;
++                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
++                {
++                    var it = items[i]; if (!kinds[it.kind].stone || it.height < 0.35f || it.height > 0.75f) continue; string name = kinds[it.kind].name; bool one = name == "nature/rock1"; if (!one && name != "nature/rock2") continue;
++                    float dx = it.at.x - p.x, dz = it.at.z - p.z; if (dx * dx + dz * dz > within * within) continue;
++                    var top = it.at + Quaternion.Euler(0f, it.yaw, 0f) * (one ? new Vector3(0f, 0.985f, 0.35f) : new Vector3(0.1f, 0.955f, -0.3f)) * it.height; into.Add(new Vector4(top.x, top.y, top.z, it.height));
++                }
++            }
++        }
++
+         /// <summary>The squares of one row that lie round a point, first and last.</summary>
+         bool Row(int b, float x, float r, out int from, out int to)
+         {
