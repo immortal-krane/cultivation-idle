@@ -20,4 +20,6 @@
 
 The account must be new each time, or what was done once stands as "Done.".
 
+- Before each place it goes back into the land, if the last one put it down over the border. In the first pack this ended the tours of Red Dust, Willowmere, the Isles and the Venom Jungle early ("there is no way into it").
+
 **State.** Applies to the tip of `steam-lore`. **Not compiled, not run.**

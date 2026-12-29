@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
-index e85fb05..938c17a 100644
+index e85fb05..6ebac63 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
 @@ -1,6 +1,10 @@
@@ -35,16 +35,38 @@ index e85fb05..938c17a 100644
              var only = Route.Arg("-only"); var asked = only != null ? only.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList() : null; var lands = asked != null ? asked.Select(s => s.Split(':')[0]).Distinct().ToList() : (Route.Arg("-land") ?? TileStreamer.HereId).Split(',').ToList();
              foreach (string id in lands)
              {
-@@ -69,7 +73,7 @@ namespace AscendantDao.Game
+@@ -58,20 +62,27 @@ namespace AscendantDao.Game
+                 yield return Until(() => School.Here != null && School.Here.Land_ == id, 30f); var land = Land.Of(id); if (land == null || School.Here == null || School.Here.Land_ != id) { Say(false, id + " did not come in"); continue; }
+                 // Set down is not travelled: the game itself has to know that they made the journey, or everybody only greets them. By array, because the road takes hours.
+                 k.Engine.TakeTravelled(); k.Engine.Travel(id, false); string why = null; yield return Until(() => (why = k.Engine.TakeTravelled()) != null, 15f); if (!string.IsNullOrEmpty(why)) Look(id + ": the journey there by array: " + Short(why));
+-                foreach (var s in land.spots) if (asked == null || asked.Contains(s.id)) yield return Visit(s.id);
++                foreach (var s in land.spots) if (asked == null || asked.Contains(s.id)) { yield return Home(id, gate); yield return Visit(s.id); }
+                 if (asked != null) foreach (string a in asked) if (a.StartsWith(id + ":", StringComparison.Ordinal) && !land.spots.Any(s => s.id == a)) Say(false, a + " is not in this build of " + id);
+             }
+             Done();
+         }
+ 
++        /// <summary>Back into the land, if the last place put them down on the neighbour's side of the border: a land's places are known only while one stands in it.</summary>
++        IEnumerator Home(string id, NamedPlace gate)
++        {
++            if (TileStreamer.HereId == id && School.Here != null && School.Here.Land_ == id) yield break;
++            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = gate.at, facing = gate.facing } }); yield return Until(() => !k.rig.Holding && TileStreamer.HereId == id && School.Here != null && School.Here.Land_ == id, 60f); w.enabled = true;
++        }
++
+         IEnumerator Visit(string id)
+         {
              var ways = School.WaysInto(id); if (ways == null) { Say(false, id + ": there is no way into it"); yield break; }
              k.rig.Return(ways); yield return null; yield return Until(() => !k.rig.Holding, 120f); w.enabled = true; w.frozen = false; yield return new WaitForSeconds(1f); bool hot;
              Say(!School.Off(id, w.transform.position), id + ": set down there: " + k.rig.Landed); Say(Waters.Over(w.transform.position, out hot) - w.transform.position.y < 0.3f, id + ": on dry ground"); yield return Shot(id);
 -            JsonValue now = null; bool got = false; k.Engine.Spots(TileStreamer.HereId, 10f, v => { now = v; got = true; }); yield return Until(() => got, 15f); if (now == null) { Say(false, id + ": the engine told nothing of this land"); yield break; }
-+            JsonValue now = null; bool got = false; k.Engine.Spots(TileStreamer.HereId, hour, v => { now = v; got = true; }); yield return Until(() => got, 15f); if (now == null) { Say(false, id + ": the engine told nothing of this land"); yield break; }
++            JsonValue now = null; bool got = false; k.Engine.Spots(id.Split(':')[0], hour, v => { now = v; got = true; }); yield return Until(() => got, 15f); if (now == null) { Say(false, id + ": the engine told nothing of this land"); yield break; }
              JsonValue here = null; foreach (var p in now["places"].Items) if (Hunts.S(p, "id") == id) here = p; if (here == null) { Look(id + ": the land knows it, the engine does not"); yield break; }
-             var all = new List<string>(); foreach (var p in here["people"].Items) all.Add(Hunts.S(p, "id")); foreach (var t in here["things"].Items) all.Add(t.AsString()); var place = School.Named(id);
+-            var all = new List<string>(); foreach (var p in here["people"].Items) all.Add(Hunts.S(p, "id")); foreach (var t in here["things"].Items) all.Add(t.AsString()); var place = School.Named(id);
++            var all = new List<string>(); foreach (var p in here["people"].Items) all.Add(Hunts.S(p, "id")); foreach (var t in here["things"].Items) all.Add(t.AsString()); var place = School.Named(id); if (place == null) { Say(false, id + ": they were set down in " + TileStreamer.HereId + ", where nobody knows of it"); yield break; }
              foreach (string who in all.Where(q => !string.IsNullOrEmpty(q)))
-@@ -88,7 +92,7 @@ namespace AscendantDao.Game
+             {
+                 Vector3 at; float yaw; bool thing, within; if (!School.Stood(place, who, w.transform.position.y, out at, out yaw, out thing, out within) && !within) Look(id + "." + who + ": the engine has it, and it has no spot to stand at that is in sight");
+@@ -88,7 +99,7 @@ namespace AscendantDao.Game
              int letters = 0; foreach (var l in page["text"].Items) letters += (l.AsString() ?? "").Length; if (page["buttons"].Items.Count > 9 || letters > 3600) Look(who + ": a full page, " + page["buttons"].Items.Count + " rows and " + letters + " letters: is it still easy to read?");
              foreach (var b in page["buttons"].Items)
              {
@@ -53,7 +75,7 @@ index e85fb05..938c17a 100644
                  if (!Hunts.B(b, "can")) { string under = Hunts.S(b, "under"); if (under.Length > 0) Look(who + " > " + label + ": not now: " + Short(under)); else Say(false, who + " > " + label + ": refused without a word"); continue; }
                  JsonValue came = null; bool got = false; var stood = w.transform.position; k.Engine.Reply("spot", who + "@" + School.Hour, id, v => { came = v; got = true; }); yield return Until(() => got, 15f); if (came == null) { Say(false, who + " > " + label + ": nothing came of it"); continue; }
                  var next = came["page"]; var goes = came["goes"]; string words = Short(Hunts.S(came, "toast") + Hunts.S(came, "says"));
-@@ -105,6 +109,47 @@ namespace AscendantDao.Game
+@@ -105,6 +116,47 @@ namespace AscendantDao.Game
              }
          }
  
