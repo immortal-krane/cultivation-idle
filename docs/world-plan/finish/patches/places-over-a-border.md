@@ -13,12 +13,12 @@ New `Scripts/Game/School.Edge.cs`, one word in `School.cs`. Off switch: `-noedge
 | Willowmere, the Shrine of the Whisker | 3 of 22 marks |
 | Coast, the Broken Oar | 1 of 3 marks, over open sea |
 
-In the first pack's tour four more were set down on the far side, and nothing was known of them there: the Ford-keepers' Rest, Keelrest, the Envoys' Tomb and again the Shrine of the Whisker.
+In the first pack's tour somebody was set down on the far side at four places, and nothing was known of them there: the Ford-keepers' Rest, Keelrest, the Envoys' Tomb and the Shrine of the Whisker.
 
 **What it does.** While one is inside a place (its `reach`), its own land's places stay. Outside it the neighbour's come, as before.
 
 **What stays.** Whoever comes from the neighbour's side finds the place only once they have crossed the border.
 
-**Look at.** Stand at Dust Devils' Parliament, 3033/-2314, coming from the west: the pan still answers. Walk on east out of the place: the Battlefield's places come in.
+**Look at.** Stand at Dust Devils' Parliament, 3033/-2314, coming from the north (the border runs at north -2304): the pan still answers. Walk on south out of the place: the Battlefield's places come in.
 
 **State.** Applies together with the shown things, the carts and the tour. **Not compiled, not run.**
