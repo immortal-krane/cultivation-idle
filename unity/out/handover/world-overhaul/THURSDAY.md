@@ -17,6 +17,13 @@ The owner, 28 December, about 22:00: "id like to finish by thursday", and to the
 | Wed 30 Dec | One pack, one full round on both PCs |
 | Thu 31 Dec | Mends in code and in at most four lands, until noon; last pack, last checks. What is found later stays open and its row says so |
 
+## Pulled forward, 28 December, 23:05
+Everything was handed in by 23:00, some fifteen hours early. So:
+- **Tonight:** prep-code gathers the first set at once, not on Tuesday at 12:03. The expansion finishes its first play, then puts the set in and builds the lands that have a patch, as soon as it can.
+- **Tuesday:** the second pack, as early as the lands allow, and its round on both PCs.
+- **Second wave**, last call still Tuesday 18:00: what stood under "after Thursday" and can be made without the owner. It goes into the Wednesday pack, only if it needs no land that is already built, or if that land is built again for a fault anyway.
+- **Wednesday:** third pack. **Thursday:** mends until noon, last pack, last checks, as below.
+
 ## Who writes what
 | Session | Work |
 | --- | --- |
