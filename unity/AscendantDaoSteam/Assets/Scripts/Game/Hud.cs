@@ -284,6 +284,17 @@ namespace AscendantDao.Game
         /// <summary>What a button above it does, or why not: fainter than the rest.</summary>
         public Text Aside(Transform panel, string text) { return Label(panel, text, 20, Paper.Faded); }
 
+        /// <summary>The same on the map's card, as large as the lines beside it: at 20 the thin letters came out at 3.9 to 1 on the paper. Whoever has set the text larger has large letters already, and the card its full height: there it stays at 20.</summary>
+        public Text CardAside(Transform panel, string text) { return Label(panel, text, Paper.Faint || scaler.referenceResolution.y < 985f ? 20 : 22, Paper.Faded); }
+
+        /// <summary>A sheet at the side that is taller than the screen is drawn smaller, as a page is, and keeps its corner. `fresh`: it was made in this very frame, and nothing has measured it yet.</summary>
+        public void FitSide(Transform sheet, bool fresh)
+        {
+            var r = (RectTransform)sheet; if (fresh) LayoutRebuilder.ForceRebuildLayoutImmediate(r);
+            float room = Size.y + 2f * r.anchoredPosition.y, tall = r.rect.height, s = tall > room && room > 0f ? room / tall : 1f;
+            if (Mathf.Abs(r.localScale.x - s) > 0.002f) r.localScale = new Vector3(s, s, 1f);
+        }
+
         public Button Button(Transform panel, string text, Action onClick)
         {
             var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(PaperButton), typeof(LayoutElement), typeof(VerticalLayoutGroup));

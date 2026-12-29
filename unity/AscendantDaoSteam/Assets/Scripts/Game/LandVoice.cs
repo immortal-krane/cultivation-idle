@@ -29,6 +29,8 @@ namespace AscendantDao.Game
                 case "hush": seed = 21; d = Hush(); break;
                 case "call": seed = 22; d = Call(); break;
                 case "insects-loop": seed = 23; d = Insects(); break;
+                case "slough-loop": seed = 25; d = Slough(); break;
+                case "spirit-loop": seed = 26; d = Spirit(); break;
                 default: seed = 24; d = Surf(); break;
             }
             return Level(d, name.EndsWith("-loop"));
@@ -171,6 +173,32 @@ namespace AscendantDao.Game
             {
                 double u = 1.0 * i / n, w = 2 * Math.PI * u; double one = 0.5 + 0.5 * Math.Sin(w * 126), two = 0.5 + 0.5 * Math.Sin(w * 171), slow = 0.75 + 0.25 * Math.Sin(w * 2);
                 d[i] = slow * (Math.Sin(w * 26400) * one * one * 0.5 + Math.Sin(w * 31800) * two * two * 0.35) + air[i] * 0.6 * one;
+            }
+            return d;
+        }
+
+        /// <summary>Marsh water, thick and slow: now and then a fat bubble coming up, and the water lapping lazily under it, going round without a seam.</summary>
+        double[] Slough()
+        {
+            int n = 12 * Rate; double[] lap = Round(12, 420); double[] d = new double[n];
+            for (int i = 0; i < n; i++) { double u = 1.0 * i / n, swell = Math.Max(0, Math.Sin(2 * Math.PI * 5 * u + 2 * Math.Sin(2 * Math.PI * 2 * u))); d[i] = lap[i] * (0.25 + 1.6 * swell * swell); }
+            for (int b = 0; b < 17; b++)
+            {
+                int at = (int)Math.Floor((b + 0.8 * Math.Abs(Noise())) * n / 17); double from = 80 + 70 * Math.Abs(Noise()), loud = 0.25 + 0.4 * Math.Abs(Noise()), seconds = 0.1 + 0.12 * Math.Abs(Noise()), ph = 0;
+                int len = (int)Math.Floor(seconds * Rate);
+                for (int i = 0; i < len; i++) { double u = 1.0 * i / len; ph += 2 * Math.PI * from * (1 + 1.4 * u * u) / Rate; d[(at + i) % n] += loud * Math.Sin(ph) * Math.Min(1, u * 6) * Math.Pow(1 - u, 1.5); }
+            }
+            return d;
+        }
+
+        /// <summary>Spirit water: a clear ring in it now and then, soft to come and long to go, going round without a seam.</summary>
+        double[] Spirit()
+        {
+            int n = 14 * Rate; double[] d = new double[n];
+            for (int b = 0; b < 7; b++)
+            {
+                double hz = b % 3 == 0 ? 1318.5 : b % 3 == 1 ? 1760 : 1975.5; int at = (int)Math.Floor((b + 0.6 * Math.Abs(Noise())) * n / 7), len = (int)Math.Floor(3.2 * Rate); double loud = 0.5 + 0.5 * Math.Abs(Noise());
+                for (int i = 0; i < len; i++) { double t = 1.0 * i / Rate, fade = Math.Min(1, t / 0.12) * Math.Exp(-t * 1.5) * (1 - 1.0 * i / len); d[(at + i) % n] += loud * fade * (Math.Sin(2 * Math.PI * hz * t) + 0.6 * Math.Sin(2 * Math.PI * (hz + 2.3) * t) + 0.15 * Math.Sin(2 * Math.PI * hz * 2.76 * t)); }
             }
             return d;
         }

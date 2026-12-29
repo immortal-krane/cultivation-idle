@@ -13,10 +13,10 @@ namespace AscendantDao.Game
 
         IEnumerator SecondActRun()
         {
-            Weather.Here.Hold("clear"); k.clock.hour = 10f; int tried = 0; var f = Folk.Here;
+            Weather.Here.Hold("clear"); k.clock.hour = 10f; int tried = 0, lands = 0, elsewhere = 0; var f = Folk.Here;
             foreach (var land in new[] { "azureFoothills", Land.Now != null ? Land.Now.id : "" }.Distinct())
             {
-                var gate = System.Array.Find(k.places, q => q.region == land); if (gate == null) continue; yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Land.Now != null && Land.Now.id == land, 60f); if (Sites.Here == null) continue;
+                var gate = System.Array.Find(k.places, q => q.region == land); if (gate == null) continue; if (!Counted(land, "secondact")) { elsewhere++; continue; } lands++; yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Land.Now != null && Land.Now.id == land, 60f); if (Sites.Here == null) continue;
                 foreach (var s in Sites.Here.sites.Where(q => q.kind == "secret" && q.id != "coastChest").ToArray())
                 {
                     string key = "secret|" + s.id, asks = SecondAct.Line(key); yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == key, 5f); if (!f.Says || f.Near_ != key) { said.Add("LOOK secondact: " + s.id + " is found already, or not theirs to search here"); continue; }
@@ -25,7 +25,7 @@ namespace AscendantDao.Game
                     yield return Until(() => !w.figure.Busy, 3f); yield return HuntsTour.Tap(Key.E, 1.5f); Say(f.Found == s.id, "secondact: the next press searches " + s.id); yield return Shot("secondact-" + s.id + "-found"); k.Hud.CloseAll();
                 }
             }
-            if (tried == 0) Say(false, "secondact: no secret here asked for anything first (a new cultivator in the Foothills has two that do)");
+            if (tried == 0 && (lands > 0 || elsewhere == 0)) Say(false, "secondact: no secret here asked for anything first (a new cultivator in the Foothills has two that do)");
         }
     }
 }

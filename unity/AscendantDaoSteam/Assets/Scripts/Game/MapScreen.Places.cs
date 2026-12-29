@@ -96,14 +96,14 @@ namespace AscendantDao.Game
 
         void PlaceLines()
         {
-            if (placePage == null) return; foreach (var l in placePage["text"].Items) if (l.AsString().Length > 0) hud.Line(card, l.AsString()); foreach (var l in placePage["notes"].Items) hud.Aside(card, l.AsString());
+            if (placePage == null) return; foreach (var l in placePage["text"].Items) if (l.AsString().Length > 0) hud.Line(card, l.AsString()); foreach (var l in placePage["notes"].Items) hud.CardAside(card, l.AsString());
         }
 
         /// <summary>One button, or the whole list of signs: with the mouse any of them, with the keys one after the other and then that one.</summary>
         void PlaceButtons()
         {
             if (placePage == null || placePage["buttons"] == null) return; var list = placePage["buttons"].Items; int n = list.Count; if (n == 0) return; placePick = Mathf.Clamp(placePick, 0, n - 1);
-            if (n > 1) hud.Aside(card, hud.controls.Label(second) + "  the next     " + hud.controls.Label(go) + "  take it");
+            if (n > 1) hud.CardAside(card, hud.controls.Label(second) + "  the next     " + hud.controls.Label(go) + "  take it");
             for (int i = 0; i < n; i++)
             {
                 string id = S(list[i], "id"), label = S(list[i], "label"); bool key = n == 1 && other == null; if (key) other = () => PressPlace(id);

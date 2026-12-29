@@ -9,6 +9,10 @@ namespace AscendantDao.Game
     {
         const string Pond = "own_pondWater"; // FoothillsPlants.cs, OwnMaterial
         static Material still;
+        static readonly int Flows = Shader.PropertyToID("_CaveRun"); static bool? dead;
+
+        /// <summary>Whether the water down there is seen to move along (CaveWater.shader): not with the calm camera. `-deadwater` stops it too.</summary>
+        public static void Run() { if (dead == null) dead = Route.Flag("-deadwater"); Shader.SetGlobalFloat(Flows, dead.Value || Settings.CalmCamera ? 0f : 1f); }
 
         /// <summary>Gives a cavern's water its own look. `-skywater` leaves it as it was, to see that the check can fail.</summary>
         public static void Dress(RoomPlan plan)

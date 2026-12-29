@@ -130,14 +130,44 @@ namespace AscendantDao.Game
             yield return new WaitForSecondsRealtime(0.1f); ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-" + what + ".png"));
         }
 
+        /// <summary>Where the beasts that were set for TwoAtOnce stood, and where they were going.</summary>
+        sealed class Stood { public Vector3 at, goal; }
+
+        /// <summary>The second set down so that one can stand between the two: seldom do two happen to. Level ground with nothing on it, or false.</summary>
+        bool Set(Quarry a, Quarry b, Dictionary<Quarry, Stood> moved)
+        {
+            float far = a.beast.half + b.beast.half + 4f, r = Mathf.Min(b.beast.half, 1.2f); int solid = FollowCamera.Solid & ~(1 << 2);
+            for (int i = 0; i < 8; i++)
+            {
+                var way = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward; var p = a.At + way * far; RaycastHit hit; bool hot;
+                if (!Physics.Raycast(p + Vector3.up * 4f, Vector3.down, out hit, 10f, solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.85f || Mathf.Abs(hit.point.y - a.At.y) > 1.2f) continue;
+                if (Waters.Over(hit.point, out hot) - hit.point.y > 0.2f || Physics.CheckSphere(hit.point + Vector3.up * (r + 0.6f), r, solid, QueryTriggerInteraction.Ignore)) continue;
+                foreach (var q in new[] { a, b }) if (!moved.ContainsKey(q)) moved[q] = new Stood { at = q.At, goal = q.goal };
+                // Side on to the line between them, so that their lengths lie out of the way; and both stand a while where they are.
+                var side = Quaternion.LookRotation(Vector3.Cross(way, Vector3.up));
+                b.beast.transform.SetPositionAndRotation(hit.point, side); a.beast.transform.rotation = side;
+                foreach (var q in new[] { a, b }) { q.goal = q.At; q.timer = 20f; q.feeds = false; q.doing = Herd.Doing.Nothing; }
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>Between two beasts: the blow goes to the one they look at, and after turning round to the other.</summary>
         IEnumerator TwoAtOnce()
         {
+            var moved = new Dictionary<Quarry, Stood>(); yield return Between(moved);
+            // Put back where they stood.
+            foreach (var m in moved) { var q = m.Key; if (!q.Alive) continue; q.beast.transform.position = m.Value.at; q.goal = m.Value.goal; q.timer = 0f; }
+        }
+
+        IEnumerator Between(Dictionary<Quarry, Stood> moved)
+        {
             for (int tried = 0; tried < 4; tried++)
             {
-                if (h.Herd == null) break; yield return Until(() => h.Herd == null || h.Herd.all.Count(q => q.Alive) >= 2, 45f); if (h.Herd == null) break; Quarry a = null, b = null; float near = 14f;
+                if (h.Herd == null) break; yield return Until(() => h.Herd == null || h.Herd.all.Count(q => q.Alive) >= 2, 45f); if (h.Herd == null) break; Quarry a = null, b = null; float near = float.MaxValue;
                 foreach (var p in h.Herd.all) foreach (var q in h.Herd.all) if (p != q && p.Alive && q.Alive && Flat(p.At - q.At).magnitude < near) { near = Flat(p.At - q.At).magnitude; a = p; b = q; }
                 if (a == null) { yield return new WaitForSeconds(5f); continue; } if (!w.Drawn) yield return Tap(Key.Q, 1.6f);
+                if (!a.Alive || !b.Alive || h.Herd == null) continue; if (!Set(a, b, moved)) { yield return new WaitForSeconds(5f); continue; } // no level room beside this one: they walk on
                 var way = Flat(b.At - a.At).normalized; float gap = Mathf.Max(0.8f, a.Edge(a.At + way * 3f) - 3f + 1.2f); w.Teleport(a.At + way * (3f - a.Edge(a.At + way * 3f) + 1f) + Vector3.up * 0.2f, Yaw(-way)); k.rig.follow.yaw = Yaw(-way); yield return new WaitForSeconds(0.15f);
                 if (!a.Alive || !b.Alive || a.Edge(w.transform.position) > 2.5f || b.Edge(w.transform.position) > 6f || b.Edge(w.transform.position) <= 0.5f) continue; /* nearer than that, the one behind may rightly be struck */ float edgeA = a.Edge(w.transform.position), edgeB = b.Edge(w.transform.position), hadA = a.part, hadB = b.part;
                 yield return Click(MouseButton.Left); yield return Until(() => !a.Alive || !b.Alive || a.part < hadA || b.part < hadB, 1.5f); bool one = !a.Alive || a.part < hadA, wrong = !b.Alive || b.part < hadB; if (!one && !wrong) continue;
@@ -150,7 +180,7 @@ namespace AscendantDao.Game
                 if (tight && one && !wrong) continue;
                 Say(one && !wrong && other, "between two beasts (" + a.breed.name + " " + edgeA.ToString("0.0") + " m ahead, " + b.breed.name + " " + edgeB.ToString("0.0") + " m behind) the blow goes to the one ahead" + (wrong ? ": no, the other was struck" : "") + ", and after turning round to the other" + (other ? "" : ": no")); yield break;
             }
-            said.Add("LOOK no two beasts stood so that one could be between them with neither at one's heels");
+            said.Add("LOOK two beasts could not be had, four times over, with one between them and neither at one's heels: the blow between two was not tried");
         }
 
         /// <summary>

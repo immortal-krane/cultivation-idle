@@ -84,7 +84,7 @@ namespace AscendantDao.Game
         /// <summary>Out of the land: whoever was drawn goes, and what is known of the places stays.</summary>
         void Rest()
         {
-            foreach (var p in places) { foreach (var q in p.people) { if (q.body != null) Folk.Away(q.body); q.body = null; q.now = null; } foreach (var w in p.wilds) Gone(w); Clear(p); foreach (var o in p.voices) Hush(o); p.awake = false; } seer = null; heed = 0f;
+            foreach (var p in places) { foreach (var q in p.people) { if (q.body != null) Folk.Away(q.body); q.body = null; q.now = null; } foreach (var w in p.wilds) Gone(w); Clear(p); Unshow(p); foreach (var o in p.voices) Hush(o); p.awake = false; } seer = null; heed = 0f;
             places = none;
         }
 
@@ -184,8 +184,9 @@ namespace AscendantDao.Game
         void Update()
         {
             if (rig == null) { rig = keeper.rig; walker = rig.walker; } Listen();
-            var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
+            var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? StillHere() ?? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
             if (id != land) { Rest(); skyNow = null; SkyClouds.Lift(); Dry(); land = id; if (id.Length > 0) places = Of(here); }
+            Carts();
             if (places.Count == 0 || Folk.Here == null) return;
             Ask(); var you = walker.transform.position; float h = keeper.clock.hour;
             for (int i = 0; i < places.Count; i++)
@@ -194,6 +195,7 @@ namespace AscendantDao.Game
                 if (near) Open(place);
                 bool any = false; foreach (var p in place.people) { Live(place, p, you, h, !near); any |= p.body != null; }
                 if (place.wilds.Count > 0) any |= Wilds(place, you, h, !near); if (place.posts.Count + place.drifts.Count > 0) Adrift(place, you, h, !near); if (place.stirs.Count > 0) Stir(place, you, h, !near); if (place.motes.Count > 0) Flit(place, you, h, !near); if (place.voices.Count > 0) Sound(place, you, h, !near);
+                Present(place, you, h, !near);
                 place.awake = near || any; if (!place.awake) place.did.Clear();
             }
             Skies(you, h); Wet(you, h); Eyes(you); Arrivals(you);

@@ -316,7 +316,16 @@ namespace AscendantDao.Game
             if (i >= 0 && crowd.Acting(i) == Crowd.Act.Keep && RoomThings.Stall(keeper, you)) i = -1; // the stall answers for whoever keeps it
             // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
             if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.Acting(i) == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
-            if (look == null) return Room(you);
+            if (look == null)
+            {
+                // A sect's hall trades nothing, so nobody there keeps a "town" counter: one they face who stands behind it answers as the counter does. -nohallkeepers leaves it out.
+                string hall; if (!Route.Flag("-nohallkeepers") && Doorway.HallKeeper(keeper, you, Counter, out body, out hall) && Ahead(body.position, you) > 0.5f)
+                {
+                    var to = body.position - you; var post = new Thing { kind = "room", id = hall, at = body.position, yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, body = body, title = Doorway.Work(you, 6f, body, out _) };
+                    if (!Quiet(post)) return post;
+                }
+                return Room(you);
+            }
             var keep = new Thing { kind = "towns", id = land + "|" + look + "|" + number + "|keep", body = body, title = Doorway.Work(you, 6f, body, out _) }; return Quiet(keep) ? null : keep;
         }
 

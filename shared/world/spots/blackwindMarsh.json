@@ -9577,6 +9577,20 @@
       "up": 1.4,
       "at": [-2510.43, -3269.0]
      }
+    ],
+    "gather": [
+     {
+      "at": [-2492.37, -3262.89],
+      "n": 6,
+      "around": 3,
+      "looks": [
+       "oldMan",
+       "oldWoman",
+       "scholar"
+      ],
+      "hours": [9, 11],
+      "does": "stands"
+     }
     ]
    },
    "reachBy": {

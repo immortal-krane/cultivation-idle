@@ -16,6 +16,7 @@ namespace AscendantDao.Game
     public sealed class AbodeHome : MonoBehaviour
     {
         const string Hall = "hall", Prefab = "Rooms/abodeHall";
+        const float Wide = 14f; /* the hall across, as shared/layout/abode.json has it */
         const float Down = -400f, Near = 2.4f, Ahead = 0.9f, Lift = 0.25f;
 
         static AbodeHome here;
@@ -98,7 +99,7 @@ namespace AscendantDao.Game
             if (Underground.Now == way && room == null)
             {
                 room = way.Plan.GetComponent<Abode>(); stale = -1f; ready = Time.unscaledTime + 0.5f;
-                if (room != null) room.Stand(told["pieces"], Feet);
+                if (room != null) { room.Stand(told["pieces"], Feet); room.Shelf(told["shelf"], Wide); }
             }
             if (Underground.Now != way) { LetGo(); room = null; if (!way.Moving) NoWay(null); return; }
             if (room == null) return;
@@ -179,7 +180,7 @@ namespace AscendantDao.Game
         void Again()
         {
             if (room == null) return; float mine = stale = Time.unscaledTime;
-            Engine.Home(Hall, v => { if (v == null || room == null || mine != stale) return; stale = -1f; told = v; if (held == null) room.Stand(told["pieces"], Feet); });
+            Engine.Home(Hall, v => { if (v == null || room == null || mine != stale) return; stale = -1f; told = v; if (held == null) room.Stand(told["pieces"], Feet); room.Shelf(told["shelf"], Wide); });
         }
 
         void Take(JsonValue what, string kind, string name, double half, int index)

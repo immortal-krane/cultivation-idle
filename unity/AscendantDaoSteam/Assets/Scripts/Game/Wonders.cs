@@ -114,6 +114,9 @@ namespace AscendantDao.Game
         /// <summary>For the checks: how many wet footprints lie at the Shrine in the Reeds, and whether a boat's furrow does; -1 while it sleeps.</summary>
         public int ReedPrints(out bool keel) { keel = false; foreach (var w in awake.Values) { var s = w as ReedShrine; if (s != null) return s.Wet(out keel); } return -1; }
 
+        /// <summary>For the checks: how far the glimpse in the glass crater has got (0 none; -1 while it sleeps), the mark to stand in, the stand before it, and whether it would answer now.</summary>
+        public int Glass(out Vector3 mark, out Vector3 before, out bool due) { mark = before = Vector3.zero; due = false; foreach (var w in awake.Values) { var g = w as GlassField; if (g != null) return g.Told(out mark, out before, out due); } return -1; }
+
         readonly Dictionary<string, Wonder> awake = new Dictionary<string, Wonder>();
         readonly List<string> gone = new List<string>(); readonly HashSet<string> seen = new HashSet<string>();
         public HandBits bits; float look;
@@ -468,10 +471,21 @@ namespace AscendantDao.Game
         /// <summary>There is a noon sky at the bottom, however late it is: by night the well lights the stones round it, and the air comes up out of it.</summary>
         sealed class SkyWell : Wonder
         {
-            AudioSource wind; Light noon; float mote;
+            AudioSource wind; Light noon; float mote; Material shaft;
+            /// <summary>The kit's sky lies level under the rim (art/blender/steamkit/cloudland.py, sky_well: 1.6 m round, at 0.92, its clouds to 0.941). This goes just over it and shows a shaft going down to that sky. -flatwell leaves it out.</summary>
+            const float Lies = 0.965f, Wide = 1.6f, Reaches = 1.63f; // the rim leans out: at that height it is 1.615 m round
             public override float Reach { get { return 200f; } }
 
-            public override void Begin() { wind = Voice(Tone.Draught("well-draught", 7f), 2f, 34f, true); noon = Lamp(at + Vector3.up * 1.6f, new Color(0.5f, 0.78f, 1f), 13f); }
+            public override void Begin() { wind = Voice(Tone.Draught("well-draught", 7f), 2f, 34f, true); noon = Lamp(at + Vector3.up * 1.6f, new Color(0.5f, 0.78f, 1f), 13f); Deepen(); }
+
+            void Deepen()
+            {
+                if (Route.Flag("-flatwell")) return; var shader = Resources.Load<Shader>("WellShaft"); if (shader == null || !shader.isSupported) { Debug.LogWarning("[Wonders] the well's shaft cannot be drawn here"); return; }
+                var disc = HandMesh.Get("wonder-well-shaft", h => { for (int i = 0; i < 24; i++) { float a = i * Mathf.PI / 12f, b = (i + 1) * Mathf.PI / 12f; h.Tri(Vector3.zero, new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * Reaches, new Vector3(Mathf.Sin(b), 0f, Mathf.Cos(b)) * Reaches, Color.white); } });
+                var middle = at + Vector3.up * Lies; var t = Thing("shaft", disc, middle, Color.black); shaft = new Material(shader) { name = "Well shaft" }; shaft.SetVector("_Middle", new Vector4(middle.x, middle.y, middle.z, Wide)); t.GetComponent<MeshRenderer>().sharedMaterial = shaft;
+            }
+
+            public override void End() { if (shaft != null) Destroy(shaft); }
 
             public override void Tick(float dt, float near, float hour)
             {
@@ -784,6 +798,7 @@ namespace AscendantDao.Game
         {
             AudioSource roar; Light fire, ember; Vector3 here, there, mark; float next, began = -100f; int stage;
             public override float Reach { get { return 220f; } }
+            public int Told(out Vector3 yours, out Vector3 before, out bool due) { yours = mark; before = here; due = Time.time >= next; return stage; }
 
             public override void Begin()
             {

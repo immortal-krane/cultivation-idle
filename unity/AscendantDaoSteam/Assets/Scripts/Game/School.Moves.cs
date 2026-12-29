@@ -16,7 +16,7 @@ namespace AscendantDao.Game
         /// <summary>One motion: when it goes on, whether it waits until nobody looks, and how far it is in it. `gone`: the seconds it has moved.</summary>
         internal sealed class Motion { public PieceMove m; public string[] ids; public bool unseen, tread; public float on, look; public double gone; public bool due, begun; public int step; public Moved at; public Light beam; }
         /// <summary>One piece with all its motions. `frame`: which way it faces as it was put down; `pivot`: how high over its foot it hangs or has its axle.</summary>
-        internal sealed class Stirred { public string id; public uint seed; public float pivot, next; public Changed piece; public Vector3 at; public Quaternion turned, frame; public Renderer[] skins; public bool near, seen, veiled; public readonly List<Motion> all = new List<Motion>(); }
+        internal sealed class Stirred { public string id; public uint seed; public float pivot, next, away; /* out until then, for somebody came too near (School.Shown.Things.cs) */ public Changed piece; public Vector3 at; public Quaternion turned, frame; public Renderer[] skins; public bool near, seen, veiled; public readonly List<Motion> all = new List<Motion>(); }
 
         const float StirSeen = 170f, StirBy = 14f; internal const string Always = "motion:";
 
@@ -57,7 +57,7 @@ namespace AscendantDao.Game
                 if (now >= s.next)
                 {
                     s.next = now + 0.5f; if (s.piece == null && !Bind(p, s, h)) continue; float d = (s.at - you).sqrMagnitude; s.near = !far && d < StirSeen * StirSeen; if (!s.near) continue;
-                    bool hidden = false, gate = false; Look(s); for (int k = 0; k < s.all.Count; k++)
+                    bool hidden = now < s.away, gate = false; Look(s); for (int k = 0; k < s.all.Count; k++)
                     {
                         var o = s.all[k]; o.due = o.m.Due(TownNews.Day, h) && So(p, o.ids); if (o.m.how == PieceMove.How.Show || o.m.how == PieceMove.How.Hide) { gate |= o.unseen; hidden |= o.due == (o.m.how == PieceMove.How.Hide); }
                         if (!o.begun) { o.begun = true; o.on = o.due ? 1f : 0f; o.gone = h * keeper.clock.HourSeconds; if (o.m.how == PieceMove.How.Shift && o.due) { o.step = o.m.Step(TownNews.Day, h); o.at = o.m.Place(o.step, s.seed); } }

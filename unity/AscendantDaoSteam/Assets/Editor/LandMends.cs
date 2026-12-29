@@ -224,7 +224,7 @@ namespace AscendantDao.EditorTools
 
         static Crowd.Act? WorkAt(string prop)
         {
-            switch (prop)
+            switch (CommonPiece(prop))
             {
                 case "vegBed": case "chopBlock": case "campFire": return Crowd.Act.Crouch;
                 case "woodPile": case "oreHeap": case "goodsCrates": case "goodsBarrels": case "goodsCartSacks": return Crowd.Act.Lift;

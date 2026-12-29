@@ -1,6 +1,7 @@
 // The cultivator on the flying sword: it leaves the hip, grows under their feet, banks with them, and leaves a tail of
 // light that lengthens with speed and realm. Only looks: where they go is Walker.cs. The pose is the standing one, turned
 // side on to the blade with its knees soft; a riding clip made for it can take its place.
+using AscendantDao.Crossplay;
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -14,6 +15,43 @@ namespace AscendantDao.Game
         public float length = 2.5f;
         /// <summary>The cultivator's realm, which the light shows.</summary>
         [System.NonSerialized] public int realm;
+        /// <summary>Their root's purest element, by the website's name, which the light is tinted by; null leaves it as it was. -notrailtint.</summary>
+        [System.NonSerialized] public string element;
+        static readonly bool oneTint = Route.Flag("-notrailtint");
+        static readonly int ColourId = Shader.PropertyToID("_Colour"); // SwordTrail.shader's
+        Material painted; string tinted;
+        /// <summary>For the checks: the colour the light is drawn in now, clear (no alpha) before there is one.</summary>
+        public Color Hue { get { return tail != null && tail.sharedMaterial != null ? tail.sharedMaterial.GetColor(ColourId) : Color.clear; } }
+
+        /// <summary>The website's colour of an element (src/data/palette.ts, ELEMENT_COLOR).</summary>
+        static string Of(string element)
+        {
+            switch (element)
+            {
+                case "metal": return "#cfd8d4"; case "wood": return "#8fd3b8"; case "water": return "#5aa9e6"; case "fire": return "#e77a75";
+                case "earth": return "#d8b44a"; case "lightning": return "#b58cff"; case "ice": return "#9fe3f5"; case "wind": return "#4fbf9f";
+                default: return null;
+            }
+        }
+
+        /// <summary>The element their root is purest in, as the save tells it.</summary>
+        public static string Purest(JsonValue player)
+        {
+            var root = player != null ? player["root"] : null; var all = root != null ? root["elements"] : null; if (all == null || all.Items == null) return null;
+            string best = null; double most = -1;
+            foreach (var e in all.Items) { var purity = e["purity"]; var name = e["element"]; if (name != null && purity != null && purity.Number > most) { most = purity.Number; best = name.AsString(); } }
+            return best;
+        }
+
+        /// <summary>The light takes that colour, paled, and as bright as it always was.</summary>
+        void Tint()
+        {
+            if (element == tinted || tail == null || light == null) return; tinted = element; var hex = oneTint ? null : Of(element); Color c;
+            if (hex == null || !ColorUtility.TryParseHtmlString(hex, out c)) { tail.sharedMaterial = light; return; }
+            if (painted == null) painted = new Material(light) { name = "Sword light, tinted" };
+            var was = light.GetColor(ColourId); c = Color.Lerp(c, Color.white, 0.35f); c *= was.maxColorComponent / Mathf.Max(0.01f, c.maxColorComponent); c.a = was.a;
+            painted.SetColor(ColourId, c); tail.sharedMaterial = painted;
+        }
 
         const float Stance = 62f; // how far side on they stand, degrees
         Walker walker;
@@ -97,6 +135,7 @@ namespace AscendantDao.Game
                 else blade.localPosition = Walker.Plain ? new Vector3(0, Mathf.Lerp(0.5f, 0.015f, ease), 0) : rest;
                 blade.localRotation = Quaternion.Euler(lean * 0.8f, (1f - ease) * 200f, bank) * sway;
                 blade.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, ease);
+                Tint();
                 tail.emitting = up && new Vector2(v.x, v.z).magnitude > 5f && light != null; float grown = Mathf.Clamp01(realm / 9f);
                 tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast); tail.minVertexDistance = sweeps ? 0.06f : 0.35f;
                 // The sweep has its own light, gone before they are off the ground.
@@ -134,7 +173,7 @@ namespace AscendantDao.Game
             if (puffs != null) puffs.Draw(gameObject.layer);
         }
 
-        void OnDestroy() { if (puffs != null) puffs.Forget(); }
+        void OnDestroy() { if (puffs != null) puffs.Forget(); if (painted != null) Destroy(painted); }
 
         void Turn(Transform bone, float by) { if (bone != null) bone.rotation = Quaternion.AngleAxis(by, pose.up) * bone.rotation; }
 

@@ -57,10 +57,23 @@ namespace AscendantDao.Game
             said.Add("TIME " + what + ": middle frame " + a.ToString("0.00") + " ms with, " + b.ToString("0.00") + " ms without, " + middle.ToString("0.00") + " ms with again"); QualitySettings.vSyncCount = sync; Application.targetFrameRate = cap; follow.enabled = true; yield return null;
         }
 
-        /// <summary>Between two parts: no page left open, and up out of a mine. The last part's end stays as it is, for a start after it (below-again).</summary>
-        IEnumerator Afresh()
+        /// <summary>Whether the save counts them in this land: who only stands there has not made the journey, and may search and hunt nothing.</summary>
+        bool Counted(string land, string what)
         {
-            k.Hud.CloseAll(); var u = Underground.Now; if (u == null) yield break;
+            var here = k.Engine.View?["map"]?["here"]?.AsString(); if (here == land) return true;
+            said.Add("LOOK " + what + ": the save counts them in " + (here ?? "no land") + ", not in " + land + ", so nothing was tried there"); return false;
+        }
+
+        /// <summary>Between two parts: the sword put away, no page left open, and up out of a mine. The last part's end stays as it is, for a start after it (below-again).</summary>
+        IEnumerator Afresh(string before)
+        {
+            k.Hud.CloseAll();
+            if (w.Drawn)
+            {
+                // With it in the hand no bell and no jar asks, and no qi comes.
+                yield return Until(() => !w.figure.Busy, 5f); if (w.Drawn) w.ToggleSword(); yield return Until(() => !w.Drawn && !w.figure.Busy, 5f); if (w.Drawn) Say(false, "the part before, " + before + ", left them with the sword drawn, and it could not be put away"); else said.Add("LOOK the part before, " + before + ", left them with the sword drawn; it was put away");
+            }
+            var u = Underground.Now; if (u == null) yield break;
             yield return Put(u.Mouth, u.MouthFacing); yield return Until(() => Underground.Now == null, 5f); if (Underground.Now != null) Say(false, "the part before left them down in a mine, and they did not come up");
         }
 
@@ -70,9 +83,11 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false;
             Clouds(); Summit(); Lamps(); Pool(); Wood(); Beasts(); Book(); Lantern(); Flocks(); Swords();
             foreach (var m in More) { var one = m.Value; Add(m.Key, () => one(this)); }
-            var only = Route.Arg("-only"); var wanted = only != null ? Route.Names("-only") : null; int ran = 0;
+            // Below makes a real journey by the map, after which the save counts them in another land; and it leaves a save for below-again. So these two go last.
+            foreach (string late in new[] { "below", "below-again" }) { var p = parts.Find(q => q.name == late); if (p != null) { parts.Remove(p); parts.Add(p); } }
+            var only = Route.Arg("-only"); var wanted = only != null ? Route.Names("-only") : null; int ran = 0; string before = "";
             if (wanted != null) foreach (var n in wanted) if (!parts.Exists(p => p.name == n)) Say(false, "no part is called " + n + "; there are " + string.Join(", ", parts.ConvertAll(p => p.name)));
-            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { if (ran > 0) yield return Afresh(); ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
+            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { if (ran > 0) yield return Afresh(before); ran++; before = p.name; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
             if (ran == 0) Say(false, "no part ran: " + (only ?? "there is none"));
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
         }

@@ -277,6 +277,17 @@ namespace AscendantDao.Game
             return null;
         }
 
+        /// <summary>Whoever of the household stands at a place behind a counter, that near, whatever the house is: their body, or null (Doorway.HallKeeper).</summary>
+        public Transform Behind(Vector3 you, float within)
+        {
+            foreach (var p in people)
+            {
+                if (p.who != null || p.go == null || !p.go.activeSelf || p.at < 0 || p.going >= 0 || p.leaving || plan.places[p.at].act != "keep") continue;
+                var d = p.go.transform.position - you; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < within * within) return p.go.transform;
+            }
+            return null;
+        }
+
         /// <summary>Whoever does the work of the house and is nearest, for the words over their talk: "The doctor", or null. `of`: only that one.</summary>
         public string Work(Vector3 you, float within, Transform of, out Transform who)
         {

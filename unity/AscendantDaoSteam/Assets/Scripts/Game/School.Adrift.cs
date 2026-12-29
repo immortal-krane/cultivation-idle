@@ -21,7 +21,8 @@ namespace AscendantDao.Game
         /// <summary>One post: `at` with its height once that is known, `high` how far its top is over the ground.</summary>
         internal sealed class Post { public Vector3 at; public float high, wide = 0.42f, tried; public bool known; public readonly Giving giving = new Giving(); public Transform go; public bool board; }
         /// <summary>`n` things of a kind on one line, one behind the other.</summary>
-        internal sealed class Drift { public When when; public string kind = "lamp"; public int n; public float pace, length, up; public bool round, water; public Vector3[] line; public Transform[] all; public float[] y, asked; }
+        /* `during`: only while this task is being done. */
+        internal sealed class Drift { public When when; public string kind = "lamp", during = ""; public int n; public float pace, length, up; public bool round, water; public Vector3[] line; public Transform[] all; public float[] y, asked; }
         internal sealed class Own { public When when; public string kind = "storm"; public float strength, below, wide; }
 
         const float AdriftSeen = 160f;
@@ -34,7 +35,7 @@ namespace AscendantDao.Game
                 }
             if (v.Has("drifts")) foreach (var j in v["drifts"].Items)
                 {
-                    var d = new Drift { when = WhenOf(j), kind = Hunts.S(j, "kind"), n = Mathf.Clamp((int)F(j, "n", 1f), 1, 40), pace = F(j, "pace", 0.4f), up = Hunts.F(j, "up"), round = Hunts.B(j, "back"), line = j["line"].Items.ConvertAll(EN).ToArray() }; if (d.line.Length < 2) continue; if (d.kind.Length == 0) d.kind = "lamp"; d.water = d.kind != "devil";
+                    var d = new Drift { when = WhenOf(j), kind = Hunts.S(j, "kind"), during = Hunts.S(j, "during"), n = Mathf.Clamp((int)F(j, "n", 1f), 1, 40), pace = F(j, "pace", 0.4f), up = Hunts.F(j, "up"), round = Hunts.B(j, "back"), line = j["line"].Items.ConvertAll(EN).ToArray() }; if (d.line.Length < 2) continue; if (d.kind.Length == 0) d.kind = "lamp"; d.water = d.kind != "devil" && d.kind != "paper";
                     for (int i = 1; i < d.line.Length; i++) d.length += Flat(d.line[i - 1], d.line[i]); if (d.length > 0.5f) p.drifts.Add(d);
                 }
             if (v.Has("sky")) foreach (var j in v["sky"].Items) p.skies.Add(new Own { when = WhenOf(j), kind = Hunts.S(j, "kind").Length > 0 ? Hunts.S(j, "kind") : "storm", strength = F(j, "strength", 1f), below = Hunts.F(j, "below"), wide = F(j, "wide", 260f) });
@@ -79,21 +80,21 @@ namespace AscendantDao.Game
 
         void Drifts(Place p, Drift d, Vector3 you, float h, float dt)
         {
-            bool there = Mathf.Min(Flat(d.line[0], you), Mathf.Min(Flat(d.line[d.line.Length - 1], you), Flat(p.middle, you))) < AdriftSeen && d.when.Now(p, h); if (!there) { Clear(d); return; }
+            bool there = Mathf.Min(Flat(d.line[0], you), Mathf.Min(Flat(d.line[d.line.Length - 1], you), Flat(p.middle, you))) < AdriftSeen && d.when.Now(p, h) && (d.during.Length == 0 || d.during == Errand.InHand); if (!there) { Clear(d); return; }
             if (d.all == null)
             {
                 d.all = new Transform[d.n]; d.y = new float[d.n]; d.asked = new float[d.n];
-                for (int i = 0; i < d.n; i++) { d.y[i] = float.NaN; d.all[i] = d.kind == "boat" ? Body("Boat", "drift boat", Rides.Hull, false) : d.kind == "devil" ? Body("Dust devil", "drift devil", Devil, false) : Body("Lamp on the water", "drift lamp", Lamp, true); d.all[i].gameObject.SetActive(false); }
+                for (int i = 0; i < d.n; i++) { d.y[i] = float.NaN; d.all[i] = d.kind == "boat" ? Body("Boat", "drift boat", Rides.Hull, false) : d.kind == "devil" ? Body("Dust devil", "drift devil", Devil, false) : d.kind == "paper" ? Paper() : Body("Lamp on the water", "drift lamp", Lamp, true); d.all[i].gameObject.SetActive(false); }
             }
-            float t = Time.time;
+            float t = Time.time; bool paper = d.kind == "paper"; // they keep their places in the row, and lean from foot to foot
             for (int i = 0; i < d.n; i++)
             {
-                float own = Mathf.Repeat(i * 0.618034f, 1f), s = t * d.pace * (0.92f + 0.16f * own) + (i + own * 0.6f) * d.length / d.n; bool back = false; s = d.round ? Watch.ToAndFro(s, d.length, out back) : Mathf.Repeat(s, d.length); Vector3 ahead; var at = OnWay(d.line, s, out ahead); if (back) ahead = -ahead;
-                float side = (d.kind == "lamp" ? 1.4f : d.kind == "devil" ? 3f : 0.4f) * Mathf.Sin(t * (0.13f + 0.1f * own) + i * 2.1f); var across = new Vector3(ahead.z, 0f, -ahead.x).normalized; at += across * side;
+                float own = Mathf.Repeat(i * 0.618034f, 1f), s = paper ? t * d.pace + i * d.length / d.n : t * d.pace * (0.92f + 0.16f * own) + (i + own * 0.6f) * d.length / d.n; bool back = false; s = d.round ? Watch.ToAndFro(s, d.length, out back) : Mathf.Repeat(s, d.length); Vector3 ahead; var at = OnWay(d.line, s, out ahead); if (back) ahead = -ahead;
+                float side = (d.kind == "lamp" ? 1.4f : d.kind == "devil" ? 3f : 0.4f) * Mathf.Sin(t * (0.13f + 0.1f * own) + i * 2.1f); if (paper) side = (i % 2 == 0 ? 0.45f : -0.45f) + 0.12f * side; var across = new Vector3(ahead.z, 0f, -ahead.x).normalized; at += across * side;
                 if (t >= d.asked[i]) { d.asked[i] = t + 0.8f + 0.6f * own; float y; if (Lies(d, at, out y)) d.y[i] = float.IsNaN(d.y[i]) || Mathf.Abs(y - d.y[i]) > 2f ? y : Mathf.Lerp(d.y[i], y, 0.6f); else d.y[i] = float.NaN; } // water first; where there is none it is not to be seen
                 var go = d.all[i]; bool seen = !float.IsNaN(d.y[i]); if (go.gameObject.activeSelf != seen) go.gameObject.SetActive(seen); if (!seen) continue;
-                float ends = d.round ? 1f : Mathf.Clamp01(Mathf.Min(s, d.length - s) / Mathf.Min(3f, d.length * 0.2f)); at.y = d.y[i] + (d.kind == "devil" ? 0f : 0.02f * Mathf.Sin(t * 1.7f + i)); go.localScale = Vector3.one * Mathf.Max(0.01f, ends * (d.kind == "devil" ? 0.8f + 0.5f * own : 1f));
-                go.SetPositionAndRotation(at, d.kind == "devil" ? Quaternion.Euler(0f, t * (260f + 90f * own), 0f) : d.kind == "boat" ? Quaternion.LookRotation(ahead) * Quaternion.Euler(1.2f * Mathf.Sin(t * 0.9f + i), 0f, 2f * Mathf.Sin(t * 1.1f + i)) : Quaternion.Euler(3f * Mathf.Sin(t * 1.3f + i), own * 360f + t * 6f, 3f * Mathf.Cos(t * 1.1f + i)));
+                float ends = d.round ? 1f : Mathf.Clamp01(Mathf.Min(s, d.length - s) / Mathf.Min(3f, d.length * 0.2f)); at.y = d.y[i] + (d.kind == "devil" ? 0f : paper ? 0.03f * Mathf.Abs(Mathf.Sin(t * 3.1f + i)) : 0.02f * Mathf.Sin(t * 1.7f + i)); go.localScale = Vector3.one * Mathf.Max(0.01f, ends * (d.kind == "devil" ? 0.8f + 0.5f * own : 1f));
+                go.SetPositionAndRotation(at, paper ? Quaternion.LookRotation(ahead) * Quaternion.Euler(0f, 7f * Mathf.Sin(t * 1.55f + i), 5f * Mathf.Sin(t * 3.1f + i)) : d.kind == "devil" ? Quaternion.Euler(0f, t * (260f + 90f * own), 0f) : d.kind == "boat" ? Quaternion.LookRotation(ahead) * Quaternion.Euler(1.2f * Mathf.Sin(t * 0.9f + i), 0f, 2f * Mathf.Sin(t * 1.1f + i)) : Quaternion.Euler(3f * Mathf.Sin(t * 1.3f + i), own * 360f + t * 6f, 3f * Mathf.Cos(t * 1.1f + i)));
             }
         }
         bool Lies(Drift d, Vector3 at, out float y)
@@ -107,6 +108,15 @@ namespace AscendantDao.Game
         {
             Color wood = HandMesh.Ink("#7b5a38"), paper = HandMesh.Ink("#f1dfae"), rib = HandMesh.Ink("#a3683a"); h.Box(new Vector3(0f, 0.02f, 0f), new Vector3(0.34f, 0.04f, 0.34f), wood); h.Box(new Vector3(0f, 0.16f, 0f), new Vector3(0.22f, 0.24f, 0.22f), paper, Quaternion.identity, 1.12f, 1.12f);
             foreach (int x in new[] { -1, 1 }) foreach (int z in new[] { -1, 1 }) h.Rod(new Vector3(x * 0.11f, 0.04f, z * 0.11f), new Vector3(x * 0.125f, 0.29f, z * 0.125f), 0.006f, 0.006f, rib, rib, 4);
+        }
+        static Transform Paper() { var one = Body("Paper walker", "drift paper", PaperOne, false); var light = Body("Paper lantern", "drift paper light", h => h.Box(Vector3.zero, new Vector3(0.17f, 0.24f, 0.17f), HandMesh.Ink("#f6cf7a")), true); light.SetParent(one, false); light.localPosition = new Vector3(0.1f, 0.94f, 0.62f); return one; }
+        /// <summary>One of the paper people: cut out flat, a painted face, a robe in one piece, and a lantern held out in front. They walk along +Z.</summary>
+        static void PaperOne(HandMesh h)
+        {
+            Color white = HandMesh.Ink("#ece6d6"), robe = HandMesh.Ink("#d9d3c6"), ink = HandMesh.Ink("#2c2a2b"), red = HandMesh.Ink("#a8382f"), reed = HandMesh.Ink("#a98a55"); const float Thin = 0.012f;
+            h.Box(new Vector3(0f, 0.62f, 0f), new Vector3(0.62f, 1.16f, Thin), robe, Quaternion.identity, 0.55f, 1f).Box(new Vector3(0f, 0.8f, 0f), new Vector3(0.46f, 0.07f, Thin * 1.6f), red).Box(new Vector3(0f, 1.38f, 0f), new Vector3(0.25f, 0.3f, Thin), white).Box(new Vector3(0f, 1.57f, 0f), new Vector3(0.29f, 0.1f, Thin * 1.4f), ink, Quaternion.identity, 0.6f, 1f);
+            foreach (int x in new[] { -1, 1 }) h.Box(new Vector3(x * 0.055f, 1.42f, Thin), new Vector3(0.05f, 0.014f, 0.006f), ink).Box(new Vector3(x * 0.07f, 1.34f, Thin), new Vector3(0.045f, 0.03f, 0.006f), red).Box(new Vector3(x * 0.09f, 0.03f, 0.03f), new Vector3(0.1f, 0.06f, 0.16f), ink).Box(new Vector3(x * 0.24f, 0.98f, 0.12f), new Vector3(0.09f, 0.34f, Thin), robe, Quaternion.Euler(-60f, 0f, 0f));
+            h.Rod(new Vector3(0.24f, 1f, 0.2f), new Vector3(0.1f, 1.12f, 0.62f), 0.009f, 0.007f, reed, reed, 4).Box(new Vector3(0.1f, 1.07f, 0.62f), new Vector3(0.19f, 0.02f, 0.19f), red).Box(new Vector3(0.1f, 0.81f, 0.62f), new Vector3(0.19f, 0.02f, 0.19f), red);
         }
         /// <summary>What a devil carries: sand and straw on a spiral that widens upward, loose, so that one can see through it.</summary>
         static void Devil(HandMesh h)
@@ -123,7 +133,7 @@ namespace AscendantDao.Game
 
         Own skyNow; Place skyOf;
         /// <summary>The weather a place has of its own while something is on there: its kind and how strong, or null. What only lies below it is not the weather one stands in.</summary>
-        internal static string SkyHere(out float strength) { strength = 0f; var h = Here; if (h == null || h.skyNow == null || h.skyNow.below > 0f) return null; strength = h.skyNow.strength; return h.skyNow.kind; }
+        internal static string SkyHere(out float strength) { strength = 0f; var h = Here; if (h == null) return null; if (h.skyNow != null && h.skyNow.below <= 0f) { strength = h.skyNow.strength; return h.skyNow.kind; } float mist = Mist(); if (mist < 0.12f || Weather.Here != null && Weather.Here.Falling > 0.05f) return null; strength = mist; return "mist"; }
         void Skies(Vector3 you, float h)
         {
             skyNow = null; if (Underground.Now == null) foreach (var p in places) { if (p.skies.Count == 0 || !p.awake || p.run != null) continue; foreach (var s in p.skies) if (s.when.Now(p, h) && Flat(p.middle, you) < s.wide) { skyNow = s; skyOf = p; break; } }

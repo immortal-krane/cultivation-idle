@@ -1,5 +1,13 @@
 {
  "eelward": {"why": "a net hangs in the water where one has set it in the evening, until it is drawn", "changed": [{"id": "did:set1+not:did:draw1", "model": "pearlFloats", "at": "set1 0 2.4", "facing": 40, "on": "water"}, {"id": "did:set2+not:did:draw2", "model": "pearlFloats", "at": "set2 0 2.4", "facing": 40, "on": "water"}, {"id": "did:set3+not:did:draw3", "model": "pearlFloats", "at": "set3 0 2.4", "facing": 40, "on": "water"}]},
+ "hallOfLevelWater": {
+  "why": "until the sluices are open the water stands a hand under the gallery; then one sees it go down by that much",
+  "waters": [{"at": [-3724, -4580], "r": 60, "low": -0.3, "up": 0.28, "before": "openBoards"}]
+ },
+ "paperProcession": {
+  "why": "forty paper people walk the shore while one walks with them, and up to the door on the night of the last forty paces",
+  "drifts": [{"kind": "paper", "n": 40, "pace": 1.0, "during": "ghostlightFens:paperProcession.walk", "line": [[-1580, -6345], [-1604, -6314], [-1567, -6327], [-1516, -6343]]}, {"kind": "paper", "n": 40, "pace": 0.5, "during": "ghostlightFens:paperProcession.arrive", "line": [[-1581, -6343], [-1558, -6325]]}]
+ },
  "townLastLight": {
   "drifts": [{"kind": "boat", "n": 2, "pace": 0.9, "back": true, "hours": [17, 22], "line": [[-757, -5890], [-721, -6031]]}]
  },

@@ -33,7 +33,7 @@ namespace AscendantDao.EditorTools
             new WildKind("trees/willow", 62, 9000, 0.06f), new WildKind("trees/plumBlossom", 62, 9000, 0.06f), new WildKind("trees/redTwisted", 60, 9000, 0.07f),
             new WildKind("trees/seaPalm", 62, 9000, 0.04f), new WildKind("trees/datePalm", 62, 9000, 0.045f), new WildKind("trees/fanPalm", 55, 9000, 0.035f), new WildKind("trees/jungleGiant", 90, 9000, 0.07f),
             new WildKind("kit/litterTwigs", 24, 60, 0, false, true), new WildKind("kit/litterLeaves", 24, 60, 0, false, true), new WildKind("kit/litterBark", 24, 60, 0, false, true), new WildKind("kit/stumpFresh", 34, 120, 0, false, true), new WildKind("kit/stumpOld", 34, 120, 0, false, true), new WildKind("kit/mushroomsFloor", 20, 50, 0, false, true),
-            new WildKind("nature/bushDry", 34, 140, 0, false, true), // last, so that every number before it stays
+            new WildKind("nature/bushDry", 34, 140, 0, false, true), new WildKind("trees/saxaul", 55, 9000, 0.05f), new WildKind("trees/desertPoplar", 62, 9000, 0.05f), // last, so that every number before them stays
         };
         static float Grove = 0.77f; // where bamboo takes over: higher is less of it
         const int WildRing = 896; // metres of wood past the square, so its edge is not a line
@@ -256,7 +256,7 @@ namespace AscendantDao.EditorTools
             BorderCountry(road, water, built, city); // LandBorder.cs: only where the plan asks; last, so nothing above moves
             Trunks(rnd); // LandTrees.cs: only of the new places
             WoodFloor(road, water, built, city); // LandStands.cs: only where the plan asks
-            ShowFaces();
+            ShowFaces(); OffLava(); // LandLava.cs
             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
         }

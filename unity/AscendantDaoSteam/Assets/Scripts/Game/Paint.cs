@@ -16,8 +16,10 @@ namespace AscendantDao.Game
     public static class Paint
     {
         /// <summary>ruts: wheel tracks on cart roads. stone: rock that is not drawn out. moss: on rock in the shade. banks: the wet edge of rivers, lakes and sea rocks.
-        /// mud: a dark belt round marsh water. foam: thinner, broken lines at a shore. coral: seen in its colours through the water. lawns: grass that is not one even green. drifts: ripples in snow.</summary>
-        static readonly string[] Names = { "ruts", "stone", "moss", "banks", "mud", "foam", "coral", "lawns", "drifts" };
+        /// mud: a dark belt round marsh water. foam: thinner, broken lines at a shore. coral: seen in its colours through the water. lawns: grass that is not one even green. drifts: ripples in snow.
+        /// edge: the sea's wet line without squares in it. cracks: dry ground split into plates, in Ember alone.
+        /// wetrock: the wet band on rock at the water, darker and a little glossy.</summary>
+        static readonly string[] Names = { "ruts", "stone", "moss", "banks", "mud", "foam", "coral", "lawns", "drifts", "edge", "cracks", "wetrock" };
         static readonly int[] Ids = Array.ConvertAll(Names, n => Shader.PropertyToID("_Paint" + char.ToUpperInvariant(n[0]) + n.Substring(1)));
         static readonly float[] now = new float[Names.Length];
         static string[] tested;
@@ -60,7 +62,7 @@ namespace AscendantDao.Game
             {
                 int i = Array.IndexOf(Names, name); if (i < 0) { said += "; FAIL no paint is called " + name; continue; }
                 float was = now[i], other, restless; GroundHow.Compare(lens, () => Shader.SetGlobalFloat(Ids[i], 0f), () => Shader.SetGlobalFloat(Ids[i], was), out other, out restless);
-                bool all = tested.Length == Names.Length; // of all nine a view shows only some: then it only tells
+                bool all = tested.Length == Names.Length; // of all of them a view shows only some: then it only tells
                 said += string.Format(CultureInfo.InvariantCulture, "; {0}{1} {2:0.0}% ({3:0.0}% by itself)", all ? "" : other >= 0.5f ? "PASS " : "FAIL ", name, other, restless);
             }
             return said;

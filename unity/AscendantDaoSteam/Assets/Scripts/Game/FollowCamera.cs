@@ -119,8 +119,9 @@ namespace AscendantDao.Game
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
             StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt); tilt -= Mathf.Min(Stoop(focus, dist, tilt), Mathf.Max(0f, tilt - Lowest)); // what is left of a stoop never adds to a view that has come down by itself
+            float round = Turned = Round(focus, dist, tilt);
             if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
-            var rot = Quaternion.Euler(tilt, yaw, 0);
+            var rot = Quaternion.Euler(tilt, yaw + round, 0);
             var back = rot * Vector3.back;
             float free = Clear(focus, back, dist, target);
             // In at once, so nothing is ever seen from inside; back out gently, so a row of stalls does not pump the view.
@@ -170,6 +171,40 @@ namespace AscendantDao.Game
             return low;
         }
 
+        float side, sideTo, sideAgain, sideLook; bool askedSide, straight;
+        /// <summary>How far the view looks past the jamb of a door, degrees to either side (for the checks).</summary>
+        public float Rounded { get { return side; } }
+        /// <summary>The same for the walker, who goes by the way the picture looks: it is taken off again there, so that their way is not bent.</summary>
+        public static float Turned { get; private set; }
+
+        /// <summary>
+        /// Where a door is so low, or a stair so steep, that no stoop gives room, the view looks past the jamb instead: a little to the side that
+        /// has more room, and back again behind them once there is some. It turns the picture alone: the hand's own turn stays as it is,
+        /// and the walker takes this off (Turned), so their way is not bent. Not in the calm setting. `-straight` leaves it out.
+        /// </summary>
+        float Round(Vector3 focus, float dist, float tilt)
+        {
+            if (!askedSide) { askedSide = true; straight = Route.Flag("-straight"); }
+            float dt = Time.deltaTime; if (straight || dt <= 0f) return side; if (calm) { sideTo = 0f; }
+            else if (Time.time >= sideLook)
+            {
+                sideLook = Time.time + 0.06f; float want = 0f;
+                if ((flier == null || !flier.Flying) && Doorway.By(target.position, !late) && Clear(focus, Quaternion.Euler(tilt, yaw, 0f) * Vector3.back, dist, target) < TooNear)
+                {
+                    float best = 0f, first = Clear(focus, Quaternion.Euler(tilt, yaw, 0f) * Vector3.back, dist, target);
+                    for (int i = 1; i <= 3 && best < TooNear; i++) for (int s = -1; s <= 1; s += 2)
+                    {
+                        float free = Clear(focus, Quaternion.Euler(tilt, yaw + s * i * 14f, 0f) * Vector3.back, dist, target) + (s * sideTo > 0f ? 0.15f : 0f); // it does not go from one side to the other for a finger's breadth
+                        if (free > best + 0.05f) { best = free; want = s * i * 14f; }
+                    }
+                    if (best < first + 0.3f) want = 0f; // no better there
+                }
+                if (want != 0f) { sideTo = want; sideAgain = Time.time + 0.35f; } else if (Time.time >= sideAgain) sideTo = 0f;
+            }
+            side = sideTo != 0f ? Mathf.MoveTowards(side, sideTo, 160f * dt) : Mathf.Lerp(side, 0f, 1f - Mathf.Exp(-3f * dt)); if (Mathf.Abs(side) < 0.02f && sideTo == 0f) side = 0f;
+            return side;
+        }
+
         float stoodY, climbed;
         /// <summary>How fast they climb, metres a second: only where this look and the last both went up, and then the lesser. A doorstep is taken in one look and is no stair: the view would bow at every door.</summary>
         float Climb(float since)
@@ -193,7 +228,7 @@ namespace AscendantDao.Game
         float opened, wideAt;
         static bool walled, askedWalled;
 
-        void OnDisable() { Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
+        void OnDisable() { Turned = 0f; Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
 
         /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
         void Window()

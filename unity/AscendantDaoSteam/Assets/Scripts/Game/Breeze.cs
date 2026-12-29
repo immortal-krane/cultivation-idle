@@ -38,7 +38,7 @@ namespace AscendantDao.Game
         void Send()
         {
             float dt = Application.isPlaying ? Time.deltaTime : 0f, wind = Held >= 0f ? Held : Weather.Here != null ? Weather.Here.FeltWind : 0f;
-            strength = Mathf.Lerp(strength, Mathf.Lerp(least, full, wind), 1f - Mathf.Exp(-0.5f * dt)); travelled = Mathf.Repeat(travelled + (2.2f + 9f * strength) * dt, 20000f);
+            bool held = Application.isPlaying && School.AirHeld; /* a door in Kunlun is held shut: nothing stirs */ strength = Mathf.Lerp(strength, held ? 0f : Mathf.Lerp(least, full, wind), 1f - Mathf.Exp((held ? -3f : -0.5f) * dt)); travelled = Mathf.Repeat(travelled + (held ? 0f : 2.2f + 9f * strength) * dt, 20000f);
             float a = toward * Mathf.Deg2Rad; Shader.SetGlobalVector(WindId, new Vector4(Mathf.Sin(a), Mathf.Cos(a), strength, travelled));
             int n = 0; for (int i = 0; i < feet.Count && n < Most; i++) { var t = feet[i].at; if (t == null || !t.gameObject.activeInHierarchy) continue; var p = t.position; sent[n++] = new Vector4(p.x, p.y, p.z, feet[i].wide); }
             Shader.SetGlobalVectorArray(FeetId, sent); Shader.SetGlobalFloat(CountId, n);

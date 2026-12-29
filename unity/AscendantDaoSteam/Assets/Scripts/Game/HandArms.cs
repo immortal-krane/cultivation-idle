@@ -24,9 +24,11 @@ namespace AscendantDao.Game
         Transform spine, body; Figure worn;
 
         /// <summary>The figure may be changed for another at any time.</summary>
-        public void Wear(Walker w)
+        public void Wear(Walker w) { Wear(w.figure, w.transform); }
+        /// <summary>The same for somebody who is not the cultivator: their figure, and what stands on the ground.</summary>
+        public void Wear(Figure figure, Transform stands)
         {
-            if (worn == w.figure) return; worn = w.figure; body = w.transform; spine = null; if (worn == null) return;
+            if (worn == figure) return; worn = figure; body = stands; spine = null; if (worn == null) return;
             var f = worn.transform; spine = Figure.Find(f, "Spine"); Bind(right, f, "Right", "SwordHand"); Bind(left, f, "Left", "LeftMiddle1"); // the palm, as the sword's socket is for the right
         }
 

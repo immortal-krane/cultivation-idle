@@ -172,17 +172,17 @@ namespace AscendantDao.Game
             var m = chosen; JsonValue pin; Doorway d;
             if (pinOf.TryGetValue(m, out pin))
             {
-                if (S(pin, "part") != "") { foreach (var x in pinOf) if (S(x.Value, "id") == S(pin, "part")) { hud.Aside(card, "At " + x.Key.title + "."); break; } }
+                if (S(pin, "part") != "") { foreach (var x in pinOf) if (S(x.Value, "id") == S(pin, "part")) { hud.CardAside(card, "At " + x.Key.title + "."); break; } }
                 // The land's own warning says it already where the whole land is shut.
                 if (S(pin, "shut") != "" && Lock(m.region) == null) hud.Line(card, S(pin, "shut"), Paper.Cinnabar);
                 string today = S(pin, "today"); bool said = false; var notes = placePage?["notes"]; if (notes != null) foreach (var x in notes.Items) if (today != "" && x.AsString().IndexOf("today", StringComparison.OrdinalIgnoreCase) >= 0) said = true;
-                if (today != "" && !said) hud.Line(card, "On there today: " + today + "."); int soon = (int)F(pin, "soon", -1f); if (soon > 0 && (notes == null || notes.Items.Count == 0)) hud.Aside(card, soon == 1 ? "Something is on there tomorrow." : "Something is on there in " + soon + " days.");
-                if (pin["notes"] != null) foreach (var x in pin["notes"].Items) hud.Aside(card, x.AsString());
+                if (today != "" && !said) hud.Line(card, "On there today: " + today + "."); int soon = (int)F(pin, "soon", -1f); if (soon > 0 && (notes == null || notes.Items.Count == 0)) hud.CardAside(card, soon == 1 ? "Something is on there tomorrow." : "Something is on there in " + soon + " days.");
+                if (pin["notes"] != null) foreach (var x in pin["notes"].Items) hud.CardAside(card, x.AsString());
             }
-            if (doors.TryGetValue(m, out d) && d != null) hud.Aside(card, "Open from " + Clock(d.from) + " to " + Clock(d.until) + ".");
+            if (doors.TryGetValue(m, out d) && d != null) hud.CardAside(card, "Open from " + Clock(d.from) + " to " + Clock(d.until) + ".");
             if (m.goal && goalTold != null) hud.Line(card, (small.Contains(m) ? "" : "In hand, " + S(goalTold, "title") + ": ") + S(goalTold, "says"));
             var high = HeightWords(m); if (high != "") hud.Line(card, high);
-            var also = Gathered(m); if (also != "") hud.Aside(card, also);
+            var also = Gathered(m); if (also != "") hud.CardAside(card, also);
         }
         string Gathered(MapMark m)
         {

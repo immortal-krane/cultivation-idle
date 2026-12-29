@@ -45,3 +45,13 @@ No place stands in the air, in water or without its buildings.
 - **Frostpeak:** 210 lone ways, 0 cut short; 4 roads cut short at 3 lanes, mended in the plans, not built.
 - **Ember Wastes:** 172 lone ways, 3 cut short; 198 roads, 6 cut short, all at the lane to Twin Basin Baths. It gets a course along the slope in place of one flight; in the plans, not built. 0 of 658 people without a way home. No room is newly wrong.
 - **Blackwind Marsh:** 322 lone ways, 208 roads, 1 cut short by 0.6 m (Rope Shrine). The Drowned Shrine's walk ends at its offering jar, which is meant to be there. 21 rooms wrong, 30 before; one new: `stiltHouseB` at -2712/-3279, turned with its house.
+- **Soul Valley:** 170 lone ways, 3 cut short, all at the Master's Tower's stairs: its landing now gets level ground under it; in the plans, not built. 276 roads, 2 cut short (Lip Where Names Come Back, Array Works). 0 of 345 open buildings wrong. 0 of 210 people without a way home.
+
+## Under the ground (tour `under`)
+
+- Five mouths walked to that did not take one in: the Leopard's Three Doors, the Grotto Door, the Throat, the wreck's holds, the Court of Small Foxes. With L3.
+- The cave under the Great Jaw has fewer than three things to look at. With L3.
+- The hollow root: not tried, that account had no Venom Jungle. Once more with it open.
+- `under-hermitCave`: a loose pale wedge on the floor. `under-den-1-lair`: the wolf's bed is a flat pale disc.
+- Ten mine mouths with the same grey door: `mine-mouths` mends it, in with the second pack.
+- `last-clever`: "its tracks lie on the road, with a spot off it to watch from" fails. `last-bystanders`: no such place near the arrival in Azure for the show. Both to be looked at.

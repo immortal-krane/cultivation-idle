@@ -37,6 +37,16 @@ namespace AscendantDao.Game
         public bool Before(float further, out Vector3 at, out Vector3 along) { at = along = Vector3.zero; foreach (var o in all) if (Out(o)) { at = Point(o, o.s + further, out along); return true; } return false; }
         public Transform Seen(int i) { foreach (var o in all) if (o.body.Here && i-- == 0) return o.body.t; return null; }
 
+        /// <summary>The terror of this land is dead, as far as the engine has said.</summary>
+        public bool Slain { get { return safe ?? slain; } }
+        /// <summary>The nearest of three places on each road from town to town here, within so far: where (its height is not known), which way the road goes, and its number (Bystanders.More.cs).</summary>
+        internal bool Road(string land, Vector3 you, float within, out Vector3 at, out Vector3 along, out int which)
+        {
+            at = along = Vector3.zero; which = -1;
+            for (int i = 0; i < ways.Count; i++) { var w = ways[i]; if (w.land != land) continue; for (int k = 1; k < 4; k++) { float s = w.length * (0.1f + 0.2f * k); var p = On(w, s); float off = Beings.Flat(p, you); if (off >= within) continue; within = off; at = p; along = (On(w, s + 4f) - On(w, s - 4f)).normalized; which = i * 4 + k; } }
+            return which >= 0;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {

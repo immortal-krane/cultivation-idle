@@ -438,7 +438,7 @@ namespace AscendantDao.Game
             if (Time.unscaledTime >= nextYou) { nextYou = Time.unscaledTime + 0.5f; float e = youE, n = youN, t = youTurn; You(); Rises(); if (e != youE || n != youN || t != youTurn) dirty = true; }
             if (land < 0) return;
             if (keeper.Living && Time.unscaledTime > nextAsk) { nextAsk = Time.unscaledTime + 3f; keeper.Engine.AskLand(sheet.names[land].id); } // stones come and go while one looks
-            Card();
+            var was = card; Card(); if (card != null) hud.FitSide(card, card != was);
         }
 
         // ------------------------------------------------------------ drawing
@@ -500,24 +500,24 @@ namespace AscendantDao.Game
             if (says == cardSays) return;
             cardSays = says; if (card != null) Destroy(card.gameObject); first = other = third = null;
             card = hud.Side(root, chosen != null ? chosen.title : l.name, 520);
-            if (chosen != null) hud.Aside(card, KindWords(chosen) + ", " + l.name + (PlaceTold(chosen) != null ? ". " + S(placePage, "sub") : chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
+            if (chosen != null) hud.CardAside(card, KindWords(chosen) + ", " + l.name + (PlaceTold(chosen) != null ? ". " + S(placePage, "sub") : chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
             if (chosen != null) { PlaceLines(); MarkLines(); }
             if (chosen != null && !small.Contains(chosen) && whole != null && l.built)
             {
                 if (S(place, "line") != "") hud.Line(card, S(place, "line"));
-                if (S(place, "closed") != "") hud.Aside(card, S(place, "closed"));
+                if (S(place, "closed") != "") hud.CardAside(card, S(place, "closed"));
                 hud.Line(card, S(whole, "danger") + ".");
             }
             else if (chosen == null && page != null)
             {
                 hud.Line(card, S(page, "terrain") + ". " + S(page, "weather") + ".");
                 hud.Line(card, S(page, "danger") + (S(page, "held") != "" ? ". Held by " + S(page, "held") : "") + ".");
-                hud.Aside(card, S(page, "about"));
-                if (S(whole, "line") != "") hud.Aside(card, S(whole, "line"));
+                hud.CardAside(card, S(page, "about"));
+                if (S(whole, "line") != "") hud.CardAside(card, S(whole, "line"));
             }
             if (warn != "") hud.Line(card, warn, Paper.Cinnabar);
             // What they have begun: on the land's own card, and at a place of it that has to do with it.
-            if (l.built && whole != null && whole["begun"] != null && (chosen == null || Tagged(place, "business"))) foreach (var b in whole["begun"].Items) hud.Aside(card, b.AsString());
+            if (l.built && whole != null && whole["begun"] != null && (chosen == null || Tagged(place, "business"))) foreach (var b in whole["begun"].Items) hud.CardAside(card, b.AsString());
             if (!Extra(chosen) && !Signing) Ways(l, page, a, r, aloft); if (chosen != null) PlaceButtons();
             if (chosen != null && l.built && Settings.Compass && !chosen.vague && !Vague(chosen) && (PlaceTold(chosen) == null || chosen.state == MarkState.Found))
             {
@@ -545,27 +545,27 @@ namespace AscendantDao.Game
             if ((l.id == here || l.id == counts) && !(walkedIn && (chosen == null || atIt)))
             {
                 if (atIt) { hud.Line(card, "You are here."); return; }
-                if (spot != null && (found || spot == town && l.id == counts)) { var to = spot; first = () => StartCoroutine(Carry(to, null)); Button(go, chosen != null ? "Go there" : "Go to " + town.title, first); if (journeyIs != null) hud.Aside(card, journeyIs); return; }
-                hud.Line(card, "Walk there once, and you can come back to it by the map."); if (journeyIs != null) hud.Aside(card, journeyIs); return;
+                if (spot != null && (found || spot == town && l.id == counts)) { var to = spot; first = () => StartCoroutine(Carry(to, null)); Button(go, chosen != null ? "Go there" : "Go to " + town.title, first); if (journeyIs != null) hud.CardAside(card, journeyIs); return; }
+                hud.Line(card, "Walk there once, and you can come back to it by the map."); if (journeyIs != null) hud.CardAside(card, journeyIs); return;
             }
             if (!keeper.Living || !keeper.Engine.Maps) { hud.Line(card, "Cultivation is not running, so no way leads to another land."); return; }
-            if (page == null) { hud.Aside(card, "Asking the way…"); return; }
-            if (walkedIn) { if (atIt) hud.Line(card, "You are here."); var c = Array.Find(sheet.names, q => q.id == counts); hud.Aside(card, "You walked here, and your cultivation still counts you in " + (c != null ? c.name : "the land you left") + ". Make the journey, and you can hunt and gather here."); }
+            if (page == null) { hud.CardAside(card, "Asking the way…"); return; }
+            if (walkedIn) { if (atIt) hud.Line(card, "You are here."); var c = Array.Find(sheet.names, q => q.id == counts); hud.CardAside(card, "You walked here, and your cultivation still counts you in " + (c != null ? c.name : "the land you left") + ". Make the journey, and you can hunt and gather here."); }
             var land = found ? spot : town; var id = l.id; var name = l.name;
             if (B(a, "can"))
             {
                 first = () => StartCoroutine(Array_(id, land));
                 Button(go, "By the array: " + S(a, "cost") + " spirit stones", first);
-                hud.Aside(card, "At once, to " + land.title + "." + (B(a, "first") ? " Dearer the first time, while the array has yet to find the way." : ""));
+                hud.CardAside(card, "At once, to " + land.title + "." + (B(a, "first") ? " Dearer the first time, while the array has yet to find the way." : ""));
             }
             else hud.Line(card, S(a, "why"));
             if (B(r, "can"))
             {
                 var told = "You set out for " + name + ": " + S(r, "time") + ", about " + S(r, "real") + ". Walk where you like until then; you circulate qi as on the road."; other = () => StartCoroutine(Road(id, told));
-                Button(second, "By road: " + S(r, "supplies") + " spirit stones", other); hud.Aside(card, S(r, "time") + ", about " + S(r, "real") + ", circulating qi as you go. It ends in " + town.title + ".");
+                Button(second, "By road: " + S(r, "supplies") + " spirit stones", other); hud.CardAside(card, S(r, "time") + ", about " + S(r, "real") + ", circulating qi as you go. It ends in " + town.title + ".");
             }
-            else if (S(r, "way") != "") hud.Aside(card, S(r, "way"));
-            else if (S(r, "why") != S(a, "why")) hud.Aside(card, "By road: " + S(r, "why"));
+            else if (S(r, "way") != "") hud.CardAside(card, S(r, "way"));
+            else if (S(r, "why") != S(a, "why")) hud.CardAside(card, "By road: " + S(r, "why"));
         }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
@@ -586,6 +586,9 @@ namespace AscendantDao.Game
         public float North { get { return plan.north; } }
         public MapMark Chosen { get { return chosen; } }
         public bool CardUp { get { return card != null; } }
+        /// <summary>For the checks: how far the card runs off the screen, in dots, and how large it is drawn.</summary>
+        public float CardOff { get { if (card == null) return 0f; var c = new Vector3[4]; ((RectTransform)card).GetWorldCorners(c); return Mathf.Max(Mathf.Max(-c[0].x, -c[0].y), Mathf.Max(c[2].x - Screen.width, c[2].y - Screen.height)); } }
+        public float CardDrawn { get { return card != null ? card.localScale.x : 1f; } }
         /// <summary>The card offers a way there.</summary>
         public bool Offers { get { return first != null; } }
         public bool Loaded { get { return sheet != null || coming != null; } }

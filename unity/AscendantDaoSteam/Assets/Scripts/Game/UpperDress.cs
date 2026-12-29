@@ -29,8 +29,8 @@ namespace AscendantDao.Game
                 foreach (var t in s.things)
                 {
                     var piece = Resources.Load<GameObject>("Pieces/" + t.model); var box = piece != null ? piece.GetComponent<BoxCollider>() : null; if (box == null) continue;
-                    var go = Instantiate(piece, transform, false); go.name = t.model; var turn = Quaternion.Euler(0f, t.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
-                    var mid = Vector3.Scale(box.center, flip); mid.y = 0f; go.transform.localScale = flip; go.transform.localRotation = turn; go.transform.localPosition = t.at - turn * mid; made.AddRange(go.GetComponentsInChildren<Renderer>(true));
+                    var turn = Quaternion.Euler(0f, t.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
+                    var mid = Vector3.Scale(box.center, flip); mid.y = 0f; var go = RoomDress.Put(piece, transform, t.model, t.at - turn * mid, turn, flip); made.AddRange(go.GetComponentsInChildren<Renderer>(true));
                 }
             }
             parts = made.ToArray(); if (parts.Length == 0) enabled = false; else Show();

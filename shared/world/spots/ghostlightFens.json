@@ -486,6 +486,22 @@
       "up": 7.53,
       "facing": 335,
       "at": [-3725.75, -4615.6]
+     },
+     {
+      "id": "openBoards",
+      "model": "paperStrip",
+      "up": 7.53,
+      "facing": 335,
+      "at": [-3726.0, -4617.07]
+     }
+    ],
+    "waters": [
+     {
+      "at": [-3724, -4580],
+      "r": 60,
+      "low": -0.3,
+      "up": 0.28,
+      "before": "openBoards"
      }
     ]
    },
@@ -6368,6 +6384,12 @@
       "facing": 68
      },
      {
+      "id": "peatCut",
+      "kind": "small",
+      "up": 1.4,
+      "at": [-176.0, -6526.41]
+     },
+     {
       "id": "swordOnWall",
       "model": "swordOnWall",
       "at": [-177.9, -6526.88],
@@ -6687,6 +6709,30 @@
       "model": "emptyChair",
       "at": [-1557.53, -6332.39],
       "facing": 90
+     }
+    ],
+    "drifts": [
+     {
+      "kind": "paper",
+      "n": 40,
+      "pace": 1.0,
+      "during": "ghostlightFens:paperProcession.walk",
+      "line": [
+       [-1580, -6345],
+       [-1604, -6314],
+       [-1567, -6327],
+       [-1516, -6343]
+      ]
+     },
+     {
+      "kind": "paper",
+      "n": 40,
+      "pace": 0.5,
+      "during": "ghostlightFens:paperProcession.arrive",
+      "line": [
+       [-1581, -6343],
+       [-1558, -6325]
+      ]
      }
     ]
    },

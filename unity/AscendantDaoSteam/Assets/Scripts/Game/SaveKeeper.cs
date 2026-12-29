@@ -212,7 +212,7 @@ namespace AscendantDao.Game
             Card();
             Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
             if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Errand.Says && !Rest.Says && !Peek.Says && !AbodeHome.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
-            if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
+            if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) { air.realm = (int)Session.Data["player"]["realm"].Number; air.element = SwordFlight.Purest(Session.Data["player"]); } }
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
         }
 

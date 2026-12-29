@@ -31,6 +31,7 @@ Shader "AscendantDao/Sky"
                 float4 _SunAt;
             CBUFFER_END
             float _Shower, _GreatMoon; // Scripts/Game/Heavens.cs; 0 on most nights
+            float _Storm, _Downpour; // Scripts/Game/SkyClouds.cs; 0 but in a storm, and in hard rain
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
             Varyings Vert(float4 p : POSITION)
@@ -100,7 +101,19 @@ Shader "AscendantDao/Sky"
                     float2 p = d.xz / (d.y + 0.12) * float2(1.1, 2.3) + _Time.y * float2(0.004, 0.0015);
                     float n = Fbm(p + Fbm(p * 1.7) * 0.6);
                     float m = smoothstep(1 - _CloudCover, 1.25 - _CloudCover * 0.6, n + 0.22) * smoothstep(0.02, 0.28, d.y);
-                    c = lerp(c, _Cloud.rgb + _Glow.rgb * pow(towards, 5) * 0.2, m * 0.75);
+                    float3 body = _Cloud.rgb;
+                    // A storm's cloud is not one grey: broad heavy and thin masses that move across it.
+                    if (_Storm > 0.01) body *= 1 + _Storm * 0.6 * (Noise(p * 0.55 + _Time.y * float2(0.02, 0.008)) + 0.5 * Noise(p * 1.3 - _Time.y * float2(0.012, 0.004)) - 0.75);
+                    c = lerp(c, body + _Glow.rgb * pow(towards, 5) * 0.2, m * 0.75);
+                }
+                if (_Downpour > 0.01 && d.y > 0 && d.y < 0.32)
+                {
+                    // Rain hanging far off: darker curtains low in the sky, streaked and slanting, slowly moving. None in the haze band.
+                    float2 round = d.xz / max(length(d.xz), 0.001);
+                    float2 q = round * 4.5 + _Time.y * float2(0.012, 0.005);
+                    float hangs = smoothstep(0.5, 0.72, Noise(q) * 0.7 + Noise(q * 3.1 + 5.3) * 0.3);
+                    float streak = 0.75 + 0.5 * Noise(round * 55 + d.y * float2(9, 4));
+                    c *= 1 - 0.24 * _Downpour * hangs * streak * smoothstep(0, 0.07, d.y) * (1 - smoothstep(0.1, 0.32, d.y));
                 }
                 return half4(c, 1);
             }

@@ -19,6 +19,8 @@ namespace AscendantDao.Game
         public int Rolled { get; private set; }
         public float Brightest { get; set; }
         [NonSerialized] public bool none;
+        /// <summary>How far the soft light is up now, 0 to 1: a cloud lights from inside with it (SkyClouds.cs). Stays 0 where nothing lightens.</summary>
+        public float Glow { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -49,7 +51,7 @@ namespace AscendantDao.Game
             if (lit >= 0f && day != null)
             {
                 float age = Time.time - lit, glow = age < Rises ? Mathf.SmoothStep(0f, 1f, age / Rises) : Mathf.Pow(Mathf.Clamp01(1f - (age - Rises) / Fades), 2f); if (age > Rises + Fades) { glow = 0f; lit = -1f; }
-                day.flash = glow * Bright * Mathf.Lerp(1f, 0.45f, far); Brightest = Mathf.Max(Brightest, day.flash);
+                Glow = glow; day.flash = glow * Bright * Mathf.Lerp(1f, 0.45f, far); Brightest = Mathf.Max(Brightest, day.flash);
             }
             if (heard >= 0f && Time.time >= heard && made != null && made.IsCompleted) { heard = -1f; Speak(); }
         }

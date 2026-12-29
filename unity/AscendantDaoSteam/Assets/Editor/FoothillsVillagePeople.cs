@@ -115,7 +115,7 @@ namespace AscendantDao.EditorTools
             {
                 var c = new Vector2(d.at.x, d.at.z); if (InCity(c) || SectBounds(c) || !InCountry(c)) continue;
                 float chance; Crowd.Act act = Crowd.Act.Keep; float off = d.v.d * 0.5f + 0.4f;
-                switch (d.v.name)
+                switch (CommonPiece(d.v.name))
                 {
                     case "vegBed": chance = 0.5f; act = Crowd.Act.Crouch; break;
                     case "woodPile": chance = 0.25f; act = Crowd.Act.Lift; break;

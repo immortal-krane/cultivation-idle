@@ -47,7 +47,7 @@ namespace AscendantDao.EditorTools
                 {
                     // A kit model the layout names (the drum tower's gateway): as it is, where the layout put it.
                     if (f.model == Drawn) { kitted.Add(f); continue; } // part of another landmark's model
-                    var kv = vars.Find(v => v.name == f.model.Substring(4));
+                    var kv = vars.Find(v => v.name == OwnMouth(f.model.Substring(4)));
                     if (kv != null)
                     {
                         kitPicks.Add(NamedPick(f, kv));

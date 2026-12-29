@@ -45,6 +45,10 @@ namespace AscendantDao.Game
         [Range(0, 1), NonSerialized] public float deep;
         /// <summary>How closed the sky is and how thick the air (Weather.cs).</summary>
         [Range(0, 1), NonSerialized] public float cloud, mist;
+        /// <summary>How dark a wood's anger makes the day (AngryWood.cs, by Weather.cs): a closed sky alone lights grass as evenly as ever. -palewood leaves it out.</summary>
+        [Range(0, 1), NonSerialized] public float gloom;
+        public static readonly bool Pale = Route.Flag("-palewood");
+        float shownGloom;
         /// <summary>What colour the thick air is at noon: blown sand, ash. Clear (no alpha) for mist, which takes the sky's.</summary>
         [NonSerialized] public Color air;
         /// <summary>The air of the region one is in, turning slowly into the next one's over a border.</summary>
@@ -110,7 +114,7 @@ namespace AscendantDao.Game
         void Update()
         {
             Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime));
-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || flash != shownFlash) Apply(evening);
+            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || flash != shownFlash) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
             under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
@@ -152,17 +156,19 @@ namespace AscendantDao.Game
         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
         public void Apply(float t)
         {
-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash;
+            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom;
             float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
+            float dim = gloom * (1f - Dark(now)); // the night is dark already, and one has to see what one fights
             if (sun != null)
             {
                 sun.transform.rotation = Quaternion.Euler(now.sunAngles);
                 sun.color = now.sun;
-                sun.intensity = now.strength * (1f - deep) * Mathf.Lerp(1f, 0.3f, cloud) * Mathf.Lerp(1f, 0.6f, mist); sun.enabled = deep < 1f;
+                sun.intensity = now.strength * (1f - deep) * Mathf.Lerp(1f, 0.3f, cloud) * Mathf.Lerp(1f, 0.6f, mist) * (1f - 0.5f * dim); sun.enabled = deep < 1f;
                 sun.shadowStrength = now.shadow * Mathf.Lerp(1f, 0.45f, cloud);
             }
             var own = land.haze * (Bright(now.haze) / Mathf.Max(0.05f, noon)); own.a = now.haze.a;
             var haze = Dull(Color.Lerp(now.haze, own, land.haze.a), Mathf.Max(cloud, mist)); haze = Color.Lerp(haze, new Color(air.r, air.g, air.b, haze.a) * Mathf.Clamp01(haze.g * 1.35f), air.a * Mathf.Sqrt(mist));
+            if (dim > 0f) haze = Color.Lerp(haze, new Color(haze.r * 0.62f, haze.g * 0.68f, haze.b * 0.64f, haze.a), dim);
             RenderSettings.ambientSkyColor = Color.Lerp(Dull(now.skyShade, cloud) * Mathf.Lerp(1f, 1.18f, cloud), /* the light comes from all over instead */ DeepShade, deep);
             RenderSettings.ambientEquatorColor = Color.Lerp(Dull(now.wallShade, cloud) * Mathf.Lerp(1f, 1.1f, cloud), DeepShade, deep);
             if (flash > 0f) { var light = new Color(0.62f, 0.68f, 0.82f) * (flash * (1f - deep)); RenderSettings.ambientSkyColor += light; RenderSettings.ambientEquatorColor += light * 0.7f; haze = Color.Lerp(haze, new Color(0.72f, 0.76f, 0.86f, haze.a), flash * 0.5f); }
@@ -186,7 +192,7 @@ namespace AscendantDao.Game
             if (grade != null)
             {
                 if (exposure == null) { var p = Application.isPlaying ? grade.profile : grade.sharedProfile; if (p != null) p.TryGet(out exposure); }
-                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(now.exposure, 0.35f, deep);
+                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(now.exposure - 0.8f * dim, 0.35f, deep);
             }
         }
 

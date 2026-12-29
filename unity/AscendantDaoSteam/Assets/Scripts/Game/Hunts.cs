@@ -271,7 +271,7 @@ namespace AscendantDao.Game
         Vector3 Facing()
         {
             // Where they mean to go, or else where they look.
-            var m = rig.controls.Move.ReadValue<Vector2>(); if (m.sqrMagnitude > 0.1f && walker.cam != null) return (Quaternion.Euler(0, walker.cam.eulerAngles.y, 0) * new Vector3(m.x, 0, m.y)).normalized;
+            var m = rig.controls.Move.ReadValue<Vector2>(); if (m.sqrMagnitude > 0.1f && walker.cam != null) return (Quaternion.Euler(0, walker.cam.eulerAngles.y - FollowCamera.Turned, 0) * new Vector3(m.x, 0, m.y)).normalized;
             return walker.transform.forward;
         }
 

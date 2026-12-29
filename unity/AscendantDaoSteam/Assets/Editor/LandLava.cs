@@ -24,6 +24,20 @@ namespace AscendantDao.EditorTools
             if (moltenCourses.Count > 0) moltenAt = new bool[FW * FH];
         }
 
+        /// <summary>What the woods set down on the very edge of the lava hangs over it once its bank is laid back: a red bush, a green one and a dead tree by Cinderforge's moat (L1881).
+        /// Taken out when all is planted, so nothing else that grows moves. Stones stay, and so does what the plan or a kept place set down.</summary>
+        static void OffLava()
+        {
+            if (moltenAt == null) return;
+            int n = wilds.RemoveAll(w =>
+            {
+                var kind = wildKinds[w.kind]; if (kind.stone) return false; int reach = kind.small ? 2 : 3; // metres; a tree leans further out
+                for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) if (x * x + z * z <= reach * reach && Molten(Cell(w.at.x + x, w.at.z + z))) return true;
+                return false;
+            });
+            report.Add("    trees and bushes taken from the lava's edge: " + n);
+        }
+
         static void LavaTile(int a, int b)
         {
             if (moltenAt == null) return;

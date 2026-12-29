@@ -17,6 +17,8 @@ namespace AscendantDao.Game
     public sealed partial class Errand : MonoBehaviour
     {
         public static Errand Here { get; private set; }
+        /// <summary>The whole id of the task that is being done now, or "".</summary>
+        internal static string InHand { get { return Here != null ? Here.id ?? "" : ""; } }
         public SaveKeeper keeper;
 
         // ---- what the engine says of it

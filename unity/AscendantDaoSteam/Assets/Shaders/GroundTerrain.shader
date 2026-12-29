@@ -116,6 +116,7 @@ Shader "AscendantDao/GroundTerrain"
             #include "Shade.hlsl"
             #include "Mud.hlsl"
             #include "Ruts.hlsl"
+            #include "Cracks.hlsl"
             float _Wet; // Weather.cs
             float4 _TurfHow; // Turf.cs: the grain's strength, the normal's, how far round the world's middle, and over how many metres it ends there; all 0: off
             TEXTURE2D(_Turf); TEXTURE2D(_TurfNormal);
@@ -192,6 +193,8 @@ Shader "AscendantDao/GroundTerrain"
                 input.normalWS = normalize(input.normalWS - half3(across.x, 0, across.y) * rut.z * 0.75);
                 half mud = Mud(IN.positionWS, facing) * (1 - splat.b);
                 [branch] if (mud > 0.004) { albedo = lerp(albedo, MudColour(IN.positionWS), mud); smoothness = lerp(smoothness, 0.52, mud); input.normalWS = normalize(lerp(input.normalWS, facing, mud * 0.7)); }
+                half2 split = Cracks(IN.positionWS, dx.xz, dy.xz, (1 - splat.b) * (1 - 0.8 * rut.w) * (1 - mud) * smoothstep(0.75, 0.92, facing.y));
+                albedo *= (1 - 0.78 * split.x) * (1 + 0.16 * split.y); occlusion *= 1 - 0.6 * split.x;
                 float steps = 0; // how far its light falls in steps: rock only, and near
                 if (splat.b > 0.02)
                 {
@@ -207,7 +210,9 @@ Shader "AscendantDao/GroundTerrain"
                 float3 leant = input.normalWS, driven = Drifts(IN.positionWS, leant, white, distance(IN.positionWS, _WorldSpaceCameraPos)); input.normalWS = leant;
                 albedo = lerp(albedo, SnowWhite * driven, white); occlusion = lerp(occlusion, 1, white * 0.7);
                 half shore = ShoreWet(IN.positionWS, splat.b) * saturate(splat.a + splat.b) * (1 - white) * (1 - mud);
-                albedo *= min(lerp(1, 0.72, _Wet * (1 - white)), lerp(1, 0.6, shore)); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), max(_Wet * saturate(input.normalWS.y), shore)); // wet earth and rock darken and shine, wet grass darkens
+                half wetStone = smoothstep(0.3, 0.7, splat.b) * _PaintWetrock;
+                albedo *= min(lerp(1, 0.72, _Wet * (1 - white)), lerp(1, lerp(0.6, 0.42, wetStone), shore)); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), max(_Wet * saturate(input.normalWS.y), shore)); // wet earth and rock darken and shine, wet grass darkens
+                smoothness = lerp(smoothness, max(smoothness, 0.55), shore * wetStone); // and rock at the water shines a little more
                 InitializeBakedGIData(IN, input);
                 if (steps > 0.001) input.normalWS = StepNormal(input.normalWS, _MainLightPosition.xyz, steps * (1 - white));
                 half4 color = UniversalFragmentPBR(input, albedo, 0, half3(0, 0, 0), smoothness, occlusion, half3(0, 0, 0), 1);

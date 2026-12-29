@@ -42,7 +42,7 @@ export const MORE: More[] = [
         { says: ['Twelve mats, by height. You have put them in the order in which they were left, and it is a different row altogether: the smallest first.'], when: [did(`${HALL}.order`)] },
       ] },
     ],
-    changed: [{ id: 'onionByTheStep', when: [{ used: `${DARK}.flower` }, chose(`${DARK}.flower`, 'spark')], model: 'vegBed', by: 'marks' }],
+    changed: [{ id: 'onionByTheStep', when: [{ used: `${DARK}.flower` }, chose(`${DARK}.flower`, 'spark')], model: 'vegBed', by: 'marks' }, { id: 'openBoards', when: [did(`${HALL}.sluices`)], model: 'paperStrip', by: 'marks' }],
     topics: [{ id: `${HALL}.going`, place: HALL, name: 'How a house is left', says: 'The garden first, then the kitchen, then the books, and the bell last of all, because somebody has to ring for the others.' }],
     tasks: [
       {

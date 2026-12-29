@@ -5,7 +5,7 @@
 // _ClearCoatMask 1 that this is a plant, whose leaves have two sides; 2 a bush, which the window through leaves takes whole or not at all. _ClearCoatSmoothness: how far they stir in the wind, metres;
 // over 0.1 for a tree of one piece, where only what is away from the trunk moves.
 // _DetailAlbedoMap's tiling and offset, for a tree that bends as a whole (Breeze.hlsl, Lean): its model's height, -, how far, where its foot is (FoothillsPlants.cs).
-// _DetailAlbedoMapScale 2 that its model's corners have colours of their own.
+// _DetailAlbedoMapScale 2 that its model's corners have colours of their own. _DetailNormalMapScale 2 that all of it is bark, which wears moss (Bark.hlsl).
 Shader "AscendantDao/Snowy"
 {
     Properties
@@ -164,6 +164,7 @@ Shader "AscendantDao/Snowy"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "LandTint.hlsl"
+            #include "Bark.hlsl"
             #include "Stir.hlsl"
             #include "Through.hlsl"
 
@@ -196,6 +197,7 @@ Shader "AscendantDao/Snowy"
                 if (!(dot(input.normalWS, input.normalWS) > 0.0001)) input.normalWS = float3(0, 1, 0); // a few leaf corners face nowhere: they would come out as not a number, and the glow would spread it over the screen
                 if (_ClearCoatMask > 0.5 && !front) input.normalWS = -input.normalWS; // a leaf has two sides
                 InputData data; InitializeInputData(input, surface.normalTS, data);
+                [branch] if (_DetailNormalMapScale > 1.5) surface.albedo = BarkMoss(surface.albedo, i.still, data.normalWS);
                 // Only where the picture's alpha says it may lie, if the material asks for that (_Parallax 1): the roofs of a house, not its tables.
                 half white = (_ClearCoatMask > 0.5 ? LandSnowPads(i.still, data.normalWS, 0.5, 1.5, 0.5) : LandSnowPads(input.positionWS, data.normalWS, 0.5, 0.35, lerp(0.52, 0.94, saturate((surface.alpha - 0.75) * 5) * _Parallax))) * lerp(1, saturate(surface.alpha * 2), _Parallax) * 0.96; // near 1: reed, which carries it whole
                 surface.albedo = lerp(surface.albedo, SnowWhite, white); surface.smoothness = lerp(surface.smoothness, 0.12, white); surface.metallic *= 1 - white; surface.occlusion = lerp(surface.occlusion, 1, white * 0.7);

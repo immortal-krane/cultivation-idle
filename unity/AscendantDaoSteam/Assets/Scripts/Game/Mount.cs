@@ -381,7 +381,35 @@ namespace AscendantDao.Game
         void Rest(bool still)
         {
             if (back == null) return; if ((transform.position - waitedAt).sqrMagnitude > 0.0004f) { waitedAt = transform.position; still = false; }
-            waited = still ? waited + Time.deltaTime : 0f; back.settled = Mathf.MoveTowards(back.settled, waited > 20f && !Walker.Plain ? 1f : 0f, Time.deltaTime * (waited > 20f ? 0.4f : 3f));
+            bool wary = still && !Plain && !Walker.Plain && Wary(), grazes = false; if (wary) waited = 0f; else waited = still ? waited + Time.deltaTime : 0f;
+            if (!still) grass = null; else if (!Plain && !wary && waited > 4f && waited < Down) { if (!grass.HasValue) grass = Grass(transform.position + transform.forward * 1.2f); grazes = grass.Value && (waited - 4f) % 13f < 9f; } // some mouthfuls, then a look about
+            back.noses = Mathf.MoveTowards(back.noses, grazes && !Walker.Plain ? 1f : 0f, Time.deltaTime * (wary ? 4f : 0.8f)); back.minds = Mathf.MoveTowards(back.minds, wary ? Time.time < startled ? 1f : 0.6f : 0f, Time.deltaTime * (wary ? 6f : 0.8f));
+            float after = grass == true ? Down : 20f; back.settled = Mathf.MoveTowards(back.settled, waited > after && !Walker.Plain ? 1f : 0f, Time.deltaTime * (waited > after ? 0.4f : 3f));
+        }
+
+        // ------------------------------------------------------------ what it does of itself while it waits (-nograzing: it only lets itself down, as before)
+
+        const float Down = 70f, Wind = 16f; bool? grass; float startled, sniffs; bool minding;
+        static readonly bool Plain = Route.Flag("-nograzing");
+        /// <summary>For the checks: how often it has started at a beast, and whether its nose is in the grass.</summary>
+        public int Starts { get; private set; }
+        public bool Grazes { get { return back != null && back.noses > 0.9f; } }
+
+        /// <summary>A beast that hunts is near, awake, and not hidden: its head comes up and its wings lift, and it keeps its eyes on it as long as it is there.</summary>
+        bool Wary()
+        {
+            if (Time.time < sniffs) return minding; sniffs = Time.time + 0.2f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null; Quarry worst = null; float near = Wind;
+            if (herd != null) foreach (var q in herd.all) { if (!q.Alive || q.Hushed || q.breed.shy) continue; float d = Vector3.Distance(q.At, transform.position); if (d < near) { near = d; worst = q; } }
+            if (worst != null) { var o = worst.At - transform.position; back.minded = Mathf.DeltaAngle(transform.eulerAngles.y, Mathf.Atan2(o.x, o.z) * Mathf.Rad2Deg); if (!minding) { Starts++; startled = Time.time + 2.5f; } }
+            return minding = worst != null;
+        }
+
+        /// <summary>Whether anything grows on the ground there. Asked once each time it is left standing.</summary>
+        static bool Grass(Vector3 p)
+        {
+            RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out hit, 2.6f, Fixed, QueryTriggerInteraction.Ignore)) return false; var ground = hit.collider as TerrainCollider; if (ground == null) return false; var d = ground.terrainData; var o = hit.point - ground.transform.position;
+            int wide = d.detailWidth, high = d.detailHeight, x = Mathf.Clamp((int)(o.x / d.size.x * wide), 1, wide - 2), y = Mathf.Clamp((int)(o.z / d.size.z * high), 1, high - 2); if (wide < 3 || high < 3) return false;
+            for (int k = 0; k < d.detailPrototypes.Length; k++) foreach (int n in d.GetDetailLayer(x - 1, y - 1, 3, 3, k)) if (n > 0) return true; return false;
         }
 
         /// <summary>Whether it can walk straight there: no wall, and not over the cultivator, unless it is in them already.</summary>

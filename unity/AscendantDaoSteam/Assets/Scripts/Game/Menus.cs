@@ -44,34 +44,49 @@ namespace AscendantDao.Game
         /// <summary>The settings. With `leave`, also the way out of the game.</summary>
         public static void SettingsMenu(Hud hud, Controls controls, FollowCamera cam, Action leave = null)
         {
-            var m = hud.OpenMenu("Settings", "The day, its people and your qi go on while a page is open. No beast strikes you then.");
-            hud.Slider(m, "Text size", 0.8f, 1.6f, Settings.TextScale, v => { Settings.TextScale = v; hud.ApplyTextScale(); });
-            hud.Slider(m, "Look sensitivity", 0.2f, 3f, Settings.LookSensitivity, v => { Settings.LookSensitivity = v; cam.sensitivity = v; });
-            hud.Button(m, "Invert look up and down: " + (Settings.InvertY ? "on" : "off"), () => { Settings.InvertY = !Settings.InvertY; cam.invertY = Settings.InvertY; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
-            hud.Button(m, "Calm camera: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
-            hud.Button(m, "Work at places: " + (Settings.WorkByItself ? "by itself" : "by hand"), () => { Settings.WorkByItself = !Settings.WorkByItself; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
-            hud.Button(m, "Compass in the corner: " + (Settings.Compass ? "on" : "off"), () => { Settings.Compass = !Settings.Compass; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            var m = hud.OpenMenu("Settings", "The day, its people and your qi go on while a page is open. No beast strikes you then.", Wide);
+            Air(m); Slide(hud, m, "Text size", 0.8f, 1.6f, Settings.TextScale, v => { Settings.TextScale = v; hud.ApplyTextScale(); });
+            Slide(hud, m, "Look sensitivity", 0.2f, 3f, Settings.LookSensitivity, v => { Settings.LookSensitivity = v; cam.sensitivity = v; });
+            var two = Two(hud, m); hud.Button(two, "Invert look up and down: " + (Settings.InvertY ? "on" : "off"), () => { Settings.InvertY = !Settings.InvertY; cam.invertY = Settings.InvertY; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(two, "Calm camera: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            two = Two(hud, m); hud.Button(two, "Work at places: " + (Settings.WorkByItself ? "by itself" : "by hand"), () => { Settings.WorkByItself = !Settings.WorkByItself; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(two, "Compass in the corner: " + (Settings.Compass ? "on" : "off"), () => { Settings.Compass = !Settings.Compass; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Keys at the foot of the screen: " + (KnownKeys.Choice == 0 ? "until you know them" : KnownKeys.Choice == 1 ? "always" : "never"), () => { KnownKeys.Choice = (KnownKeys.Choice + 1) % 3; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
-            hud.Slider(m, "Volume of everything", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
-            hud.Slider(m, "Wind, water and birds", 0, 1, Settings.Around, v => Settings.Around = v);
-            hud.Button(m, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
-            hud.Button(m, Settings.Preset == 0 ? "Drawing: fuller (switch to lighter)" : "Drawing: lighter (switch to fuller)", () => { Settings.Preset = 1 - Settings.Preset; Settings.ApplyPreset(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
-            if (Bare.Can) hud.Button(m, "Clear the screen (" + controls.Label(controls.Back) + " brings it back)", () => { hud.CloseAll(); Bare.Clear(); });
-            hud.Button(m, "Keys", () => { hud.Close(); Keys(hud, controls, cam, leave); });
+            Slide(hud, m, "Volume of everything", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
+            Slide(hud, m, "Wind, water and birds", 0, 1, Settings.Around, v => Settings.Around = v);
+            two = Two(hud, m); hud.Button(two, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(two, Settings.Preset == 0 ? "Drawing: fuller (switch to lighter)" : "Drawing: lighter (switch to fuller)", () => { Settings.Preset = 1 - Settings.Preset; Settings.ApplyPreset(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            two = Two(hud, m); if (Bare.Can) hud.Button(two, "Clear the screen (" + controls.Label(controls.Back) + " brings it back)", () => { hud.CloseAll(); Bare.Clear(); });
+            hud.Button(two, "Keys", () => { hud.Close(); Keys(hud, controls, cam, leave); });
             if (leave != null) hud.Button(m, "Save and leave the game", () => leave());
             hud.Button(m, "Close", () => hud.Close());
         }
 
+        // Two buttons side by side, and a slider beside its name: in one long list the page was taller than the screen and was drawn smaller for it (Hud.Fit), so that
+        // whoever asked for large letters got none here. `-onelist` is the old list.
+        static bool OneList { get { return Route.Flag("-onelist"); } }
+        static float Wide { get { return OneList ? 820f : 1160f; } }
+        static Transform Two(Hud hud, Transform m) { return OneList ? m : hud.Row(m); }
+        static void Slide(Hud hud, Transform m, string text, float min, float max, float value, Action<float> changed)
+        {
+            var row = Two(hud, m); var bar = hud.Slider(row, text, min, max, value, changed); if (row == m) return;
+            // The name as wide as those above and under it, whatever it says; the bar has all the rest (a row shares what is left over by this number, and a name counts as 1).
+            var name = row.GetChild(0); name.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 300f; name.GetComponent<UnityEngine.UI.Text>().alignment = TextAnchor.MiddleLeft;
+            bar.GetComponent<UnityEngine.UI.LayoutElement>().flexibleWidth = 1000f;
+        }
+        static void Air(Transform m) { if (OneList) return; var gap = new GameObject("Gap", typeof(RectTransform), typeof(UnityEngine.UI.LayoutElement)); gap.transform.SetParent(m, false); gap.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 10; }
+
         /// <summary>Change a key: choose what it does, then press the new key (Esc to keep the old one).</summary>
         static void Keys(Hud hud, Controls controls, FollowCamera cam, Action leave)
         {
-            var m = hud.OpenMenu("Keys", "Choose one, then press the key or mouse button you want for it. Esc keeps the old one. The controller's buttons stay as they are.");
+            var m = hud.OpenMenu("Keys", "Choose one, then press the key or mouse button you want for it. Esc keeps the old one. The controller's buttons stay as they are.", Wide); Transform two = null; int n = 0;
             foreach (var kv in controls.Changeable())
             {
                 var action = kv.Value;
                 var name = kv.Key;
                 var label = KeyName(action);
-                hud.Button(m, name + ":  " + label, () =>
+                if (n++ % 2 == 0) two = Two(hud, m);
+                hud.Button(two, name + ":  " + label, () =>
                 {
                     hud.Close();
                     hud.OpenMenu("Press a key for: " + name, "Esc keeps " + label + ".");

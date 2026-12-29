@@ -42,7 +42,9 @@
       {"what":"stage","at":[-1727.3,-982.8],"face":330},
       {"what":"netRack","at":[-1516.2,-867],"face":0},
       {"what":"fishRack","at":[-1577.6,-893.2],"face":330},
-      {"what":"netRack","at":[-1731.6,-985.4],"face":330}
+      {"what":"netRack","at":[-1731.6,-985.4],"face":330},
+      {"what":"riceRack","at":[-1571,-896],"face":330},
+      {"what":"riceRack","at":[-1566,-899],"face":330}
     ] },
     { "set": "stages on the lake", "why": "L1630", "things": [
       {"what":"stage","at":[-2811.2,-1434.8],"face":300},

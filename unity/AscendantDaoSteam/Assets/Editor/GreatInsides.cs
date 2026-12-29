@@ -79,7 +79,7 @@ namespace AscendantDao.EditorTools
         /// <summary>What leads to a cavern: the caves and mines, and the buried court once the kit has its chambers. Until then it is a face in the rock and no more.</summary>
         static bool Leads(string name, out KeyValuePair<string, Vector2> to)
         {
-            if (Behind.TryGetValue(name, out to)) return true;
+            if (Behind.TryGetValue(name.StartsWith("mineMouth_") ? "mineMouth" : name, out to)) return true; // a land's own way into its mine (mouths.py)
             to = new KeyValuePair<string, Vector2>("cavernCourt", new Vector2(-11f, -8f));
             return name == "buriedCourt" && kitVars != null && kitVars.Exists(v => v.name == "cavernCourt");
         }

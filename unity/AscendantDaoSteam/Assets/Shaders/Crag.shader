@@ -36,7 +36,8 @@ Shader "AscendantDao/Crag"
             #include "LandTint.hlsl"
             #include "Shade.hlsl"
             #include "Rock.hlsl"
-            float _PaintBanks; // Paint.cs
+            #define ASCENDANT_NO_BANK_EARTH
+            #include "Banks.hlsl" // ShoreWet, and with it _PaintBanks and _PaintWetrock
             float H(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
             float N(float3 p)
             {
@@ -55,10 +56,13 @@ Shader "AscendantDao/Crag"
                 if (_Cliff > 0.5) { float3 bumped; float open; c = LandStone(RockLook(p, n, distance(p, _WorldSpaceCameraPos), 0, bumped, open), p) * (0.6 + 0.4 * open); n = normalize(bumped); } // a piece set into a cliff wears what the cliff wears (GroundTerrain.shader)
                 else c = LandStone(c, p, 0.26);
                 c = lerp(c, SnowWhite, LandSnow(p, n, 0.5));
-                c *= lerp(1, float3(0.42, 0.45, 0.47), _PaintBanks * smoothstep(-1.2, -0.3, p.y) * (1 - smoothstep(0.55, 1.05, p.y + (broad - 0.5) * 0.8 + (grain - 0.5) * 0.3))); // rock that stands in the sea is wet as high as the waves splash
+                float splash = smoothstep(-1.2, -0.3, p.y) * (1 - smoothstep(0.55, 1.05, p.y + (broad - 0.5) * 0.8 + (grain - 0.5) * 0.3)); // rock that stands in the sea is wet as high as the waves splash
+                float wet = _PaintBanks * _PaintWetrock > 0 ? max(splash, ShoreWet(p, 1)) : splash; // and rock at a river or a lake too
+                c *= lerp(1, lerp(float3(0.42, 0.45, 0.47), float3(0.32, 0.35, 0.38), _PaintWetrock), _PaintBanks * wet);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
                 float far = distance(p, _WorldSpaceCameraPos), steps = _Shade.x * (1 - smoothstep(160, 250, far)); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
                 half3 lit = c * (day * StepLight(dot(n, sun.direction), steps) + sky) + c * 0.5 * SoftRim(n, GetWorldSpaceNormalizeViewDir(p), sun.direction, day, sky, far);
+                lit += day * (0.16 * _PaintBanks * _PaintWetrock * wet * pow(saturate(dot(n, normalize(sun.direction + GetWorldSpaceNormalizeViewDir(p)))), 32)); // wet stone catches the sun a little
                 return half4(MixFog(lit, i.fog), 1);
             }
             ENDHLSL

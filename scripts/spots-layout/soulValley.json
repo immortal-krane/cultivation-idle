@@ -1,6 +1,6 @@
 {
  "lampHead": {"changed": [{"id": "lampBrighter", "kind": "light", "at": [-3405.68, 2744.91], "up": 14}], "moved": [[-3420.5,2748.53,-3419.5,2748.03],[-3397.7,2759.53,-3398.95,2758.03],[-3431.16,2783.88,-3427.41,2782.38],[-3391.36,2730.51,-3392.61,2728.26]], "why": "somebody or something stood on a slope or in a wall"},
- "starMaster": {"stairs": [[[-2708, 2374], [-2709.5, 2384], [-2707, 2390], [-2700, 2391]]], "moved": [[-2682.76,2403.25,-2682.76,2402],[-2678.5,2413.44,-2679.25,2411.44]], "why": "somebody or something stood on a slope or in a wall"},
+ "starMaster": {"nudge": {"starMaster2": [1.5, 0]}, "turnHouse": {"starMaster2": 171}, "floors": [[-2708, 2374, 75, 4, 3]], "stairs": [[[-2708, 2374], [-2709.5, 2384], [-2707, 2390], [-2700, 2391]]], "moved": [[-2682.76,2403.25,-2682.76,2402],[-2678.5,2413.44,-2679.25,2411.44]], "why": "somebody or something stood on a slope or in a wall"},
  "starLibrary": {"moved": [[-1903.52,2912.31,-1903.02,2913.06]], "why": "somebody or something stood on a slope or in a wall"},
  "starWorks": {"moved": [[-1837.54,3175.97,-1838.79,3175.22]], "why": "somebody or something stood on a slope or in a wall"},
  "borrowersMarket": {"moved": [[-681.81,2020.07,-682.31,2021.32],[-679.04,2018.11,-679.29,2018.86],[-690.68,2020.41,-690.68,2021.41],[-682.01,2029.83,-680.26,2029.83],[-680.19,2014.87,-679.69,2014.12],[-687.73,2018.73,-688.48,2017.48],[-685.54,2016.33,-684.54,2015.58],[-680.44,2025.8,-681.19,2024.8],[-677.07,2015.43,-676.82,2014.43],[-680.44,2026.8,-679.94,2028.3]], "why": "somebody or something stood on a slope or in a wall"},
@@ -185,6 +185,10 @@
  },
  "lampOld": {
   "lore": {"people": {"lamp.oldwoman": {"by": "ruinHut#1", "look": "oldWoman", "hours": [6, 21]}}}
+ },
+ "homesteadThatStayed": {"why": "the two of the house have a day in the field, at the shed, at the table and with the goats",
+  "turns": {"qu": [{"hours": [5.5, 9], "at": "beans 1.2 0", "facing": 270, "does": "works"}, {"hours": [9, 12], "at": "shedDoor 1 0", "facing": 270, "does": "works"}, {"hours": [12, 13], "at": "table -1 0", "facing": 90, "does": "stands"}, {"hours": [13, 17], "at": [-3449.51, 569.05], "facing": 146, "does": "sits"}, {"hours": [17, 21.5], "at": [-3450.3, 568.39], "facing": 107, "does": "sits"}, {"hours": [21.5, 5.5], "room": "main", "does": "sleeps"}],
+   "shulan": [{"hours": [6, 8], "at": "goatPen 1 0", "facing": 270, "does": "works"}, {"hours": [8, 12], "walk": [[-3467.13, 575.11], [-3463.63, 576.11], [-3451.63, 565.11], [-3463.63, 576.11]], "does": "walks"}, {"hours": [12, 13], "at": "table 1 0", "facing": 270, "does": "stands"}, {"hours": [13, 17], "at": "beans -1.2 0", "facing": 90, "does": "works"}, {"hours": [17, 21.5], "walk": [[-3467.13, 575.11], [-3463.63, 576.11], [-3451.63, 565.11], [-3463.63, 576.11]], "does": "walks"}, {"hours": [21.5, 6], "room": "main", "does": "sleeps"}]}
  },
  "spadeCamp": {"floors": [[-3408.82, 939.9, 10.95, 4, 5.5]], "why": "the tent by the way in stood with its sill under the ground before it"}
 }

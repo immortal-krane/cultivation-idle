@@ -17,8 +17,8 @@ Shader "AscendantDao/SmallLife"
             #pragma fragment Frag
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            float4 _Seats[64];
-            float4 _Leans[64]; // how much the ground rises for each metre along x and z
+            float4 _Seats[96]; // as many as SmallLife.cs has room for
+            float4 _Leans[96]; // how much the ground rises for each metre along x and z
             float4 _You;    // whoever walks there, and the clock in seconds
             float4 _Sort;   // 0 a firefly, 1 a butterfly, 2 a midge; how large in metres; how far off it begins to fade, and is gone
             float4 _Tints[4];

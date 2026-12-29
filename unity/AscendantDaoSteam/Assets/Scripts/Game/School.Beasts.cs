@@ -22,6 +22,7 @@ namespace AscendantDao.Game
             public string id = "", body = ""; public bool eyes; public float tall, longs; public int nth, least = 1, most = 1; public uint seed; public readonly List<Turn> day = new List<Turn>(); public Turn now;
             public GameObject go; public Beast beast; public ResourceRequest coming; public CapsuleCollider solid; public Renderer[] skins; public bool none, rose, hidden;
             public Vector3 at, stood; public float yaw, bears, y, low, height, speed, tried, outBy = 1f; public int step = -1, door;
+            /* of a flock that is driven: it has been set going, the task it was for is over, how far along the line it is, and how far beside it */ public bool driven, over; public float along, off;
         }
 
         const float WildSeen = 150f, WildGone = 180f, Goes = 1.3f; static readonly string[] WildLists = { "eyes", "beasts" };
@@ -122,7 +123,7 @@ namespace AscendantDao.Game
             Vector3 on; bool ok = About(at, t.up, out on); y = on.y; return ok;
         }
 
-        static void Gone(Wild w) { if (w.go != null) Destroy(w.go); w.go = null; w.beast = null; w.solid = null; w.skins = null; w.coming = null; w.tried = 0f; w.hidden = w.rose = false; w.step = -1; }
+        static void Gone(Wild w) { if (w.go != null) Destroy(w.go); w.go = null; w.beast = null; w.solid = null; w.skins = null; w.coming = null; w.tried = 0f; w.hidden = w.rose = w.driven = w.over = false; w.step = -1; }
 
         /// <summary>Everybody of this kind at a place. True while any of them is still drawn.</summary>
         bool Wilds(Place p, Vector3 you, float h, bool far)
@@ -131,6 +132,7 @@ namespace AscendantDao.Game
             for (int i = 0; i < p.wilds.Count; i++)
             {
                 var w = p.wilds[i]; w.now = null; if (!far && !w.none && (Underground.Now == null || Under == w.day[0].inside) && (w.most == w.least || w.nth < Watch.Many(w.least, w.most, TownNews.Day, w.seed - (uint)w.nth))) for (int k = 0; k < w.day.Count; k++) { var t = w.day[k]; if (!DayClock.Within(h, t.from, t.until) || !Holds(p, t.after, t.before)) continue; w.now = t; break; }
+                if (!far && rams) Herded(p, w, you);
                 if (w.day[0].inside.Length > 0) Below(p, w, you); else Live(w, you, h, far); any |= w.go != null;
             }
             return any;
@@ -168,6 +170,7 @@ namespace AscendantDao.Game
             }
             float d = Flat(w.at, you); if (far || d > WildGone || Underground.Now != null || t == null && (d > 60f || folk.OutOfSight(w.at, you))) { Gone(w); return; }
             float dt = Mathf.Min(Time.deltaTime, 0.1f); if (dt <= 0f) return; bool doors = t != null && t.doors != null;
+            if (w.driven) { Drove(w, you, dt); return; }
             // To where it should be by its own feet, unless that is far or nobody is near enough to mind.
             var from = w.at; want.y = from.y; float gap = Flat(want, from); if (doors || d > 90f || gap > 25f) w.at = want; else w.at = Vector3.MoveTowards(from, want, Mathf.Max(Goes, t != null ? t.pace * 1.3f : 0f) * Mathf.Max(1f, keeper.clock.Rate) * dt);
             var step = w.at - from; step.y = 0f; float going = gap > 25f || doors && gap > 1f ? 0f : step.magnitude / dt; w.speed = Mathf.Lerp(w.speed, going, 1f - Mathf.Exp(-6f * dt));
@@ -185,6 +188,51 @@ namespace AscendantDao.Game
         static bool Lies(Turn t) { return t.does == "lies" || t.does == "sleeps"; }
         /// <summary>None of them can fold its legs: one that lies goes down into the ground by about their length. What crawls or lies flat already stays as it is.</summary>
         static float Sunk(Wild w) { return w.beast.plan == Beast.Plan.Legs && w.beast.way != Beast.Way.Swims ? w.height * 0.36f : 0f; }
+
+        // ------------------------------------------------------------ the flock that is driven (Hornfold, "Home before the mist")
+
+        // While that is in hand the rams of the top field are not where the clock has them: each walks off ahead of whoever comes up behind it, along
+        // the line of the task's own marks, and stands when nobody is near. Nothing of it is kept, and nobody is hurt. `-norams` leaves them as they were.
+        const string RamsTask = "kunlun:townHornfold.home", RamsPlace = "kunlun:townHornfold"; const float GiveWay = 8f;
+        static readonly bool rams = !Route.Flag("-norams"); static readonly string[] RamsLine = { "topField", "behindLast", "narrow", "gate" };
+        static readonly Vector3[] herdLine = new Vector3[4]; static float herdLength;
+        static bool Droving { get { return Errand.Here != null && Errand.Here.Id == RamsTask; } }
+        static readonly System.Predicate<Wild> IsDriven = o => o.driven;
+
+        /// <summary>Before one of them is moved: whether it is one of the flock just now. While it is, the field's rams stay out past their hour, and those in the fold are not there as well.</summary>
+        void Herded(Place p, Wild w, Vector3 you)
+        {
+            if (p.name != RamsPlace) return; bool drive = Droving;
+            if (w.id == "inTheFold") { if (drive || p.wilds.Exists(IsDriven)) w.now = null; return; }
+            if (w.id != "onTheField") return;
+            if (drive && w.over && Flat(w.at, you) > 25f) Gone(w); // taken up anew: they are on the field again
+            if (!drive && w.driven) w.over = true;
+            if (drive && !w.driven && w.go != null)
+            {
+                herdLength = 0f;
+                for (int i = 0; i < RamsLine.Length; i++) { Mark m; if (!p.marks.TryGetValue(RamsLine[i], out m)) return; herdLine[i] = new Vector3(m.at.x, 0f, m.at.z); if (i > 0) herdLength += Vector3.Distance(herdLine[i - 1], herdLine[i]); }
+                var first = herdLine[1] - herdLine[0]; var from = w.at - herdLine[0]; from.y = 0f; w.along = Mathf.Clamp(Vector3.Dot(from, first.normalized), 0f, first.magnitude);
+                w.off = (w.nth % 4 - 1.5f) * 1.2f; w.driven = true;
+            }
+            if (drive || w.driven) w.now = w.day[0];
+        }
+
+        void Drove(Wild w, Vector3 you, float dt)
+        {
+            bool drive = Droving; var to = you - w.at; to.y = 0f; float d = to.magnitude; if (!drive && d > 60f) { w.driven = false; return; } // by the clock again, once nobody is by
+            Vector3 way; var on = OnWay(herdLine, w.along, out way); way.y = 0f; way.Normalize(); var aim = on + new Vector3(way.z, 0f, -way.x) * w.off; aim.y = w.at.y;
+            float end = herdLength - w.nth / 4 * 1.8f, speed = 0f; // those of the second row stand a length short
+            if (drive && d < GiveWay && Vector3.Dot(to, way) < 1.5f && (w.along < end || Flat(aim, w.at) > 0.3f)) // nobody walks on towards whoever stands before it
+            {
+                speed = Mathf.Lerp(1.2f, 2.7f, Mathf.InverseLerp(GiveWay, 2f, d)); var from = w.at; w.at = Vector3.MoveTowards(from, aim, speed * dt);
+                if (Flat(w.at, aim) < 0.6f) w.along = Mathf.Min(end, w.along + speed * dt);
+                var step = w.at - from; step.y = 0f; if (step.sqrMagnitude > 1e-6f) w.bears = Mathf.Atan2(step.x, step.z) * Mathf.Rad2Deg; else speed = 0f;
+            }
+            if (Flat(w.at, w.stood) > 0.06f) { float y; if (Floor(w.day[0], w.at, out y)) w.y = y; w.stood = w.at; } w.at.y = Mathf.Abs(w.y - w.at.y) > 3f ? w.y : Mathf.MoveTowards(w.at.y, w.y, 3f * dt);
+            w.speed = speed; w.yaw = Mathf.MoveTowardsAngle(w.yaw, w.bears, 140f / w.beast.Weight * dt); w.low = Mathf.MoveTowards(w.low, 0f, 0.6f * w.height * dt);
+            w.go.transform.SetPositionAndRotation(w.at + Vector3.down * w.low, Quaternion.Euler(0, w.yaw, 0)); w.beast.Travel(speed, false); if (w.solid != null) w.solid.enabled = speed < 0.05f;
+            if (w.hidden) { w.hidden = false; foreach (var r in w.skins) if (r != null) r.enabled = true; }
+        }
 
         // ------------------------------------------------------------ keeping watch
 

@@ -1,0 +1,717 @@
+{
+ "atlas": "steamKit_mouths.png",
+ "atlasSlots": 56,
+ "materialMakerOverrides": [],
+ "materials": {
+  "flat958d7a": [
+   0,
+   0,
+   512
+  ],
+  "flatc79c5e": [
+   512,
+   0,
+   512
+  ],
+  "flat4f5652": [
+   1024,
+   0,
+   512
+  ],
+  "flat57504e": [
+   1536,
+   0,
+   512
+  ],
+  "mineDark": [
+   0,
+   512,
+   512
+  ],
+  "flat5c7567": [
+   512,
+   512,
+   512
+  ],
+  "flat8a4430": [
+   1024,
+   512,
+   512
+  ],
+  "flat8fa3b0": [
+   1536,
+   512,
+   256
+  ],
+  "flatc9c6bb": [
+   1792,
+   512,
+   256
+  ],
+  "flatb9ae96": [
+   1536,
+   768,
+   256
+  ],
+  "flat2d2826": [
+   1792,
+   768,
+   256
+  ],
+  "flat74808a": [
+   0,
+   1024,
+   256
+  ],
+  "caveDark3": [
+   256,
+   1024,
+   256
+  ],
+  "flat6a8375": [
+   512,
+   1024,
+   256
+  ],
+  "flat453d39": [
+   768,
+   1024,
+   256
+  ],
+  "flata8733f": [
+   1024,
+   1024,
+   256
+  ],
+  "flata9a69d": [
+   1280,
+   1024,
+   256
+  ],
+  "flatdfe8ec": [
+   1536,
+   1024,
+   256
+  ],
+  "flata65c3c": [
+   1792,
+   1024,
+   256
+  ],
+  "flatb58a55": [
+   0,
+   1280,
+   256
+  ],
+  "timber96673aX": [
+   256,
+   1280,
+   256
+  ],
+  "timber96673aY": [
+   512,
+   1280,
+   256
+  ],
+  "timber6f4827Y": [
+   768,
+   1280,
+   256
+  ],
+  "hoopIron": [
+   1024,
+   1280,
+   256
+  ],
+  "yoOreSeamJade": [
+   1280,
+   1280,
+   256
+  ],
+  "yoOreRockJade": [
+   1536,
+   1280,
+   256
+  ],
+  "yoOreRockBlack": [
+   1792,
+   1280,
+   256
+  ],
+  "yoOreRockGold": [
+   0,
+   1536,
+   256
+  ],
+  "yoOreSeamGold": [
+   256,
+   1536,
+   256
+  ],
+  "yoOreRockFrost": [
+   512,
+   1536,
+   256
+  ],
+  "yoOreSeamFrost": [
+   768,
+   1536,
+   256
+  ],
+  "yoOreSeamRust": [
+   1024,
+   1536,
+   256
+  ],
+  "yoOreRockRust": [
+   1280,
+   1536,
+   256
+  ],
+  "yoOreDustFrost": [
+   1536,
+   1536,
+   256
+  ],
+  "yoOreDustBlack": [
+   1792,
+   1536,
+   256
+  ],
+  "yoOreDustGold": [
+   0,
+   1792,
+   256
+  ],
+  "yoOreDustJade": [
+   256,
+   1792,
+   256
+  ],
+  "yoOreSeamBlack": [
+   512,
+   1792,
+   256
+  ],
+  "timber6f4827X": [
+   768,
+   1792,
+   128
+  ],
+  "timber77736cX": [
+   896,
+   1792,
+   128
+  ],
+  "timber77736cZ": [
+   1024,
+   1792,
+   128
+  ],
+  "timber96673aZ": [
+   1152,
+   1792,
+   128
+  ],
+  "timber352d29X": [
+   1280,
+   1792,
+   128
+  ],
+  "timber6f4827Z": [
+   1408,
+   1792,
+   128
+  ],
+  "timber352d29Y": [
+   1536,
+   1792,
+   128
+  ],
+  "timber77736cY": [
+   1664,
+   1792,
+   128
+  ],
+  "timber352d29Z": [
+   1792,
+   1792,
+   128
+  ],
+  "flat2f3238": [
+   1920,
+   1792,
+   128
+  ],
+  "flata9a6cf": [
+   768,
+   1920,
+   128
+  ],
+  "yoOreSeamRed": [
+   896,
+   1920,
+   128
+  ],
+  "yoOreRockRed": [
+   1024,
+   1920,
+   128
+  ],
+  "flat4c5a34": [
+   1152,
+   1920,
+   128
+  ],
+  "flatcfc7b4": [
+   1280,
+   1920,
+   128
+  ],
+  "lanternPapere8d9b4": [
+   1408,
+   1920,
+   128
+  ],
+  "lanternCap6f4827": [
+   1536,
+   1920,
+   128
+  ],
+  "flata9c6d4": [
+   1664,
+   1920,
+   128
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "mineMouth_redDust",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1996,
+    "LOD1": 545,
+    "LOD2": 134
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber_96673a": 148
+   },
+   "bytes": 199916
+  },
+  {
+   "name": "mineMouth_emberWastes",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1795,
+    "LOD1": 519,
+    "LOD2": 122
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "mm_darkTimber_352d29": 120
+   },
+   "bytes": 190664
+  },
+  {
+   "name": "mineMouth_frostpeak",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1671,
+    "LOD1": 607,
+    "LOD2": 158
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber_77736c": 114
+   },
+   "bytes": 190040
+  },
+  {
+   "name": "mineMouth_kunlun",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1398,
+    "LOD1": 514,
+    "LOD2": 146
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber_96673a": 84
+   },
+   "bytes": 147824
+  },
+  {
+   "name": "mineMouth_mirageSands",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2196,
+    "LOD1": 752,
+    "LOD2": 158
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber": 80
+   },
+   "bytes": 214404
+  },
+  {
+   "name": "mineMouth_leviathanCoast",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1960,
+    "LOD1": 578,
+    "LOD2": 182
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber": 16,
+    "mm_darkTimber_77736c": 142
+   },
+   "bytes": 212812
+  },
+  {
+   "name": "mineMouth_soulValley",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1654,
+    "LOD1": 589,
+    "LOD2": 164
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber": 76
+   },
+   "bytes": 185952
+  },
+  {
+   "name": "mineMouth_fallenBattlefield",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1604,
+    "LOD1": 605,
+    "LOD2": 146
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber": 146
+   },
+   "bytes": 180404
+  },
+  {
+   "name": "mineMouth_cloudpiercer",
+   "kit": "land",
+   "w": 13.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2147,
+    "LOD1": 709,
+    "LOD2": 170
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber_96673a": 216
+   },
+   "bytes": 219920
+  },
+  {
+   "name": "oreHeapFrost",
+   "kit": "prop",
+   "w": 2.6,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1282
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 102440
+  },
+  {
+   "name": "oreHeapBlack",
+   "kit": "prop",
+   "w": 2.6,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1282
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 102440
+  },
+  {
+   "name": "oreHeapGold",
+   "kit": "prop",
+   "w": 2.6,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1282
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 102436
+  },
+  {
+   "name": "oreHeapJade",
+   "kit": "prop",
+   "w": 2.6,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1282
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 102436
+  },
+  {
+   "name": "oreCartRust",
+   "kit": "prop",
+   "w": 1.7,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1260
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_96673a": 30
+   },
+   "bytes": 95280
+  },
+  {
+   "name": "oreCartFrost",
+   "kit": "prop",
+   "w": 1.7,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1260
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_96673a": 30
+   },
+   "bytes": 95280
+  },
+  {
+   "name": "oreCartBlack",
+   "kit": "prop",
+   "w": 1.7,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1260
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_96673a": 30
+   },
+   "bytes": 95280
+  },
+  {
+   "name": "oreCartGold",
+   "kit": "prop",
+   "w": 1.7,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1260
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_96673a": 30
+   },
+   "bytes": 95280
+  },
+  {
+   "name": "oreCartJade",
+   "kit": "prop",
+   "w": 1.7,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1260
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_96673a": 30
+   },
+   "bytes": 95280
+  }
+ ],
+ "mmMaterials": [
+  "glow_e8d9b4",
+  "mm_darkTimber",
+  "mm_darkTimber_352d29",
+  "mm_darkTimber_77736c",
+  "mm_darkTimber_96673a"
+ ],
+ "seconds": {
+  "build": 0.7,
+  "atlasBake": 2.7,
+  "export": 1.2
+ },
+ "sheet": "steamKit_mouths",
+ "size": 2048
+}

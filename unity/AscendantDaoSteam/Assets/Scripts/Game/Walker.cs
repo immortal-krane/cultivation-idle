@@ -268,7 +268,7 @@ namespace AscendantDao.Game
                 gather -= Time.deltaTime; if (figure != null) figure.Loop("Idle", 0.25f);
                 if (gather <= 0f && !Landing) flight = Vector3.up * Lift; return;
             }
-            float yaw = cam != null ? cam.eulerAngles.y : 0, most = fast ? flyFast : flySpeed;
+            float yaw = cam != null ? cam.eulerAngles.y - FollowCamera.Turned : 0, most = fast ? flyFast : flySpeed;
             var p = transform.position;
             float over = p.y - world.CoarseHeight(p.x, p.z), ahead = most;
             if (!Plain)
@@ -319,7 +319,7 @@ namespace AscendantDao.Game
                 d.y = 0;
                 if (d.magnitude > 0.4f)
                 {
-                    var local = cam != null ? Quaternion.Inverse(Quaternion.Euler(0, cam.eulerAngles.y, 0)) * d.normalized : d.normalized;
+                    var local = cam != null ? Quaternion.Inverse(Quaternion.Euler(0, cam.eulerAngles.y - FollowCamera.Turned, 0)) * d.normalized : d.normalized;
                     input = new Vector2(local.x, local.z);
                 }
                 run = steerRun;
@@ -334,7 +334,7 @@ namespace AscendantDao.Game
             }
             if (input.sqrMagnitude > 1) input.Normalize();
             if (Flying) { Fly(input, run, rise); return; }
-            float yaw = cam != null ? cam.eulerAngles.y : 0;
+            float yaw = cam != null ? cam.eulerAngles.y - FollowCamera.Turned : 0;
             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
             bool landed = body.isGrounded && falling, sinks = body.velocity.y < Falling * 0.5f; // one caught between two rocks is not grounded, and does not fall either
             falling = !body.isGrounded && sinks && (falling || fallSpeed < Falling && !Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 0.3f + Clear, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore));

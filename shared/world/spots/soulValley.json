@@ -1000,13 +1000,31 @@
       "look": "oldMan",
       "day": [
        {
-        "hours": [5.5, 17.0],
+        "hours": [5.5, 9],
+        "at": [-3448.95, 581.68],
+        "facing": 270,
+        "does": "works"
+       },
+       {
+        "hours": [9, 12],
+        "at": [-3442.7, 562.5],
+        "facing": 270,
+        "does": "works"
+       },
+       {
+        "hours": [12, 13],
+        "at": [-3449.0, 558.29],
+        "facing": 90,
+        "does": "stands"
+       },
+       {
+        "hours": [13, 17],
         "at": [-3449.51, 569.05],
         "facing": 146,
         "does": "sits"
        },
        {
-        "hours": [17.0, 21.5],
+        "hours": [17, 21.5],
         "at": [-3450.3, 568.39],
         "facing": 107,
         "does": "sits"
@@ -1024,7 +1042,13 @@
       "look": "youthFemale",
       "day": [
        {
-        "hours": [6.0, 21.5],
+        "hours": [6, 8],
+        "at": [-3458.11, 557.54],
+        "facing": 270,
+        "does": "works"
+       },
+       {
+        "hours": [8, 12],
         "walk": [
          [-3467.13, 575.11],
          [-3463.63, 576.11],
@@ -1034,7 +1058,29 @@
         "does": "walks"
        },
        {
-        "hours": [21.5, 6.0],
+        "hours": [12, 13],
+        "at": [-3447.0, 558.29],
+        "facing": 270,
+        "does": "stands"
+       },
+       {
+        "hours": [13, 17],
+        "at": [-3451.35, 581.68],
+        "facing": 90,
+        "does": "works"
+       },
+       {
+        "hours": [17, 21.5],
+        "walk": [
+         [-3467.13, 575.11],
+         [-3463.63, 576.11],
+         [-3451.63, 565.11],
+         [-3463.63, 576.11]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6],
         "room": "main",
         "does": "sleeps"
        }
@@ -1578,6 +1624,24 @@
       "model": "turnedEarth",
       "at": [-3424.05, 947.3],
       "facing": 265
+     },
+     {
+      "id": "trench1",
+      "kind": "small",
+      "up": 1.4,
+      "at": [-3426.82, 940.26]
+     },
+     {
+      "id": "trench2",
+      "kind": "small",
+      "up": 1.4,
+      "at": [-3426.82, 940.26]
+     },
+     {
+      "id": "trench3",
+      "kind": "small",
+      "up": 1.4,
+      "at": [-3426.82, 940.26]
      }
     ]
    },
@@ -10946,6 +11010,13 @@
       "level": 88.1,
       "ease": 16.0,
       "why": "a level floor at The Master’s Tower"
+     },
+     {
+      "at": [-2708, 2374],
+      "radius": 3,
+      "level": 75,
+      "ease": 4,
+      "why": "a level floor at The Master’s Tower"
      }
     ],
     "places": [
@@ -10981,12 +11052,12 @@
       "of": "starMaster",
       "model": "hmSoulTallHouse",
       "size": [6.5, 8.2, 10.4],
-      "near": [-2698.03, 2378.56],
+      "near": [-2696.53, 2378.56],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 351,
+      "facing": 171,
       "room": "house2"
      }
     ],
@@ -11318,7 +11389,7 @@
     "land": "soulValley",
     "rooms": {
      "main": [-2691.61, 2414.64],
-     "house2": [-2698.03, 2378.56]
+     "house2": [-2696.53, 2378.56]
     },
     "people": [
      {

@@ -193,7 +193,7 @@
       {"what":"boneBench","at":[10706.5,858],"face":270}
     ] },
     { "set": "a sail being mended at Tidewatch", "why": "L2216", "things": [
-      {"what":"sailFrame","at":[9926.9,291.6],"face":140}
+      {"what":"sailFrame","at":[9928,296.5],"face":140}
     ] },
     { "set": "a raft that lifts what the sea keeps", "why": "L2213: over the deep end of the Drowning Reach, seen from the hull", "things": [
       {"what":"salvageRaft","at":[10694,536],"face":300,"wet":0}
@@ -333,6 +333,7 @@
     {"at": [9560, 120], "groups": 6, "tall": 0.6, "from": 40, "to": 380},
     {"at": [9620, 700], "groups": 5, "tall": 0.6, "from": 40, "to": 300}
   ],
+  "floor": 0.5,
   "woods": {
     "thin": 0.02,
     "bamboo": 4,

@@ -116,6 +116,24 @@ namespace AscendantDao.Game
             }
         }
 
+        // ---- The marsh's water and the spirit water have a voice of their own over whatever runs: a still pool is heard from nowhere else.
+
+        /// <summary>The voice of the water of a land, or null where it is water like any other. -nomarshvoice: none has one.</summary>
+        public static string WaterVoiceOf(string land) { return NoWaterVoice ? null : land == "blackwindMarsh" || land == "ghostlightFens" ? "slough-loop" : land == "soulValley" ? "spirit-loop" : null; }
+        static readonly bool NoWaterVoice = Route.Flag("-nomarshvoice");
+
+        readonly bool[] pool = new bool[16]; int asked;
+        /// <summary>How much water lies close about, 0 to 1: two places are looked at each time, eight ways, near and a little farther.</summary>
+        public float Pools(Vector3 at)
+        {
+            for (int n = 0; n < 2; n++)
+            {
+                int k = asked = (asked + 1) % 16; float a = k % 8 * Mathf.PI / 4f, far = k < 8 ? 6f : 18f; bool hot; float level = Waters.Over(at + new Vector3(Mathf.Sin(a) * far, 0, Mathf.Cos(a) * far), out hot);
+                pool[k] = !hot && level > at.y - 4f && level < at.y + 2f;
+            }
+            float sum = 0f; for (int k = 0; k < 16; k++) if (pool[k]) sum += k < 8 ? 1.6f : 1f; return Mathf.Clamp01(sum / 6f);
+        }
+
         // ---- The sea, which lies level and so is heard by none of the rivers' places (WaterSound.cs).
 
         readonly bool[] wet = new bool[16]; int ask;

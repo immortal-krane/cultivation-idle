@@ -49,7 +49,7 @@ namespace AscendantDao.Game
         Household people;
         RoomPlan.Place arrive, leave;
         float next, sight;
-        bool moving;
+        bool moving, fitted;
         static Rig rig;
         Crowd crowd; // of its own land: two can be there at once at a border
 
@@ -108,7 +108,7 @@ namespace AscendantDao.Game
                 if (InFrame(plan.transform, you).z > leave.at.z) StartCoroutine(Go(false));
                 return;
             }
-            float far = Vector3.Distance(you, transform.position);
+            float far = Vector3.Distance(you, transform.position); if (!fitted && far < 14f) fitted = MouthGround.Fit(this);
             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
             if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && (open == null || open()) && !Hunts.Pinned() && (closed == null || !closed.activeSelf) && (when.Length == 0 || School.Shows(place, when) > 0)) StartCoroutine(Go(true));
@@ -141,7 +141,7 @@ namespace AscendantDao.Game
         /// <summary>A land's mine is `cavern_<land>` where one has been made (caves.py); until then, and in the Foothills, the one they share.</summary>
         string Wanted { get { return !common && Mine && LandId != "" && LandId != "azureFoothills" ? "Rooms/cavern_" + LandId : room; } }
         /// <summary>Which cavern came, for the checks.</summary>
-        public string Came { get { return came + (dressed ? " in the rock of " + rock : "") + (ores != "" ? ", with " + ores : ""); } }
+        public string Came { get { return came + (dressed ? " in the rock of " + rock + ", which breaks in " + CutOf(rock) : "") + (ores != "" ? ", with " + ores : ""); } }
         string came = "", rock = ""; bool dressed;
         bool common; // no cavern of its land's own was found: the one every land shares
         /// <summary>For the checks: the land whose rock it is in; nothing where it keeps the rock it was made in.</summary>
@@ -158,6 +158,17 @@ namespace AscendantDao.Game
             { "soulValley", new Rock("#5c7567", "#4a5246", "#ffd9a0", 0.8f, 0.8f) }, { "leviathanCoast", new Rock("#526469", "#5c5b50", "#ffd9a0", 1f, 0.9f) },
             { "fallenBattlefield", new Rock("#57504e", "#4a4139", "#ffbf80", 0.2f, 0f) }
         };
+
+        /// <summary>How a land's rock breaks (Cave.shader, _Cut): in beds, one over another; in tall columns; or in thin sharp slabs. The others, and the Foothills, keep the broken blocks they were made in. -onecut: all of them do.</summary>
+        static readonly Dictionary<string, Vector4> cuts = new Dictionary<string, Vector4>
+        {
+            { "redDust", new Vector4(0.36f, 1.1f, 0.36f, 0.42f) }, { "mirageSands", new Vector4(0.30f, 0.9f, 0.30f, 0.5f) }, { "kunlun", new Vector4(0.42f, 1.3f, 0.42f, 0.3f) },
+            { "emberWastes", new Vector4(1.05f, 0.15f, 1.05f, 0f) }, { "leviathanCoast", new Vector4(0.85f, 0.18f, 0.85f, 0f) },
+            { "cloudpiercer", new Vector4(1.25f, 0.42f, 0.4f, 0f) }, { "soulValley", new Vector4(0.45f, 1.7f, 0.45f, 0.22f) }
+        };
+        static readonly int CutId = Shader.PropertyToID("_Cut"); static readonly Vector4 Blocks = new Vector4(0.62f, 0.45f, 0.62f, 0f);
+        /// <summary>For the checks: how the rock of a land's mine breaks.</summary>
+        public static string CutOf(string land) { Vector4 c; return Route.Flag("-onecut") || !cuts.TryGetValue(land, out c) ? "blocks" : c.w > 0f ? "beds" : c.y < 0.3f ? "columns" : "slabs"; }
 
         string ores = "";
         /// <summary>For the checks: a mine whose seams should have become its land's own ore, and did not.</summary>
@@ -178,14 +189,14 @@ namespace AscendantDao.Game
 
         void Dress()
         {
-            rock = LandId; Rock look; if (!rocks.TryGetValue(rock, out look)) return; Color wall = Hex(look.wall), floor = Hex(look.floor), lamp = Hex(look.lamp); var block = new MaterialPropertyBlock();
+            rock = LandId; Rock look; if (!rocks.TryGetValue(rock, out look)) return; Vector4 cut; if (Route.Flag("-onecut") || !cuts.TryGetValue(rock, out cut)) cut = Blocks; Color wall = Hex(look.wall), floor = Hex(look.floor), lamp = Hex(look.lamp); var block = new MaterialPropertyBlock();
             foreach (var r in plan.GetComponentsInChildren<Renderer>(true))
             {
                 var own = r.sharedMaterials;
                 for (int i = 0; i < own.Length; i++)
                 {
                     if (own[i] == null || !own[i].HasProperty("_Damp") || !own[i].HasProperty("_Moss") || !own[i].HasProperty("_Floor")) continue; // only cave rock (Cave.shader)
-                    block.Clear(); block.SetColor("_BaseColor", own[i].GetFloat("_Floor") > 0.5f ? floor : wall); block.SetFloat("_Damp", look.damp); block.SetFloat("_Moss", look.moss); r.SetPropertyBlock(block, i); dressed = true;
+                    block.Clear(); block.SetColor("_BaseColor", own[i].GetFloat("_Floor") > 0.5f ? floor : wall); block.SetFloat("_Damp", look.damp); block.SetFloat("_Moss", look.moss); block.SetVector(CutId, cut); r.SetPropertyBlock(block, i); dressed = true;
                 }
             }
             foreach (var l in plan.lamps) l.color = lamp;

@@ -3178,7 +3178,17 @@
      "at": [-3464.83, -893.23],
      "facing": 95,
      "up": 9.0
-    }
+    },
+    "waters": [
+     {
+      "inside": "roofsBelow",
+      "spot": "street",
+      "r": 45,
+      "low": -0.2,
+      "up": 0.5,
+      "high": [8, 2]
+     }
+    ]
    },
    "reachBy": {
     "is": "boat",

@@ -12,7 +12,7 @@ namespace AscendantDao.Game
 {
     public sealed partial class LastLandsTour
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void DuskPart() { More["dusk"] = t => t.DuskRun(); More["dusk-again"] = t => t.DuskAgain(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void DuskPart() { More["dusk"] = t => t.DuskRun(); More["dusk-round"] = t => t.RoundRun(); More["dusk-far"] = t => t.FarRun(); More["dusk-again"] = t => t.DuskAgain(); }
 
         const float LongRoad = 150f; // more points than this is a journey, not a walk about town (Crowd.Settle)
         static bool duskLeft; // this start wrote the note itself: the second has to be a start of its own
@@ -47,6 +47,26 @@ namespace AscendantDao.Game
             yield return Homeward("azureFoothills", true); yield return Homeward("thousandIsles", true);
             foreach (var high in new[] { "blackwindMarsh", "venomJungle", "cloudpiercer" }) yield return Homeward(high, false);
             yield return Traveller("azureFoothills"); yield return Leave(gate);
+        }
+
+        /// <summary>One traveller all the way round and back to where they were met, some twenty minutes: half a round goes by one village only.</summary>
+        IEnumerator RoundRun() { Weather.Here.Hold("clear"); yield return Traveller("azureFoothills", 1f); }
+
+        /// <summary>Farther than the land is kept: at half past six to another land and back, and the land has to have been put away between. Everybody is at what the hour has them at.</summary>
+        IEnumerator FarRun()
+        {
+            Weather.Here.Hold("clear"); const string Home = "azureFoothills"; var gate = Array.Find(k.places, q => q.region == Home && q.id == SaveKeeper.Arrival);
+            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(Home) != null && Land.Of(Home).crowd != null, 60f); var land = Land.Of(Home); if (land == null || land.crowd == null) { Say(false, "dusk-far: nobody lives in the Foothills"); yield break; }
+            var crowd = land.crowd; k.clock.running = false; k.clock.hour = 18.5f; crowd.SettleAll(); yield return new WaitForSeconds(3f); int n = crowd.people.Length; var stage = new string[n]; for (int i = 0; i < n; i++) stage[i] = crowd.Doing(i);
+            NamedPlace off = null; foreach (var q in k.places) if (q.region != Home && q.id == SaveKeeper.Arrival && (off == null || Low(q.at - gate.at).sqrMagnitude > Low(off.at - gate.at).sqrMagnitude)) off = q;
+            if (off == null) { Say(false, "dusk-far: there is no other land in this build"); yield break; }
+            int put = w.world.Unloads; float began = Time.realtimeSinceStartup; yield return Put(off.at, off.facing); yield return Until(() => Land.Of(Home) == null, 120f); bool gone = Land.Of(Home) == null;
+            Say(gone, "dusk-far: " + Low(off.at - gate.at).magnitude.ToString("0") + " m off, in " + off.title + ", the Foothills " + (gone ? "were put away after " + (Time.realtimeSinceStartup - began).ToString("0") + " s" : "were still there after two minutes") + ", " + (w.world.Unloads - put) + " tiles let go"); if (!gone) yield break;
+            yield return new WaitForSeconds(20f); yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(Home) != null && Land.Of(Home).crowd != null, 90f); yield return new WaitForSeconds(3f);
+            var after = Land.Of(Home); if (after == null || after.crowd == null) { Say(false, "dusk-far: the Foothills did not come back"); yield break; }
+            Say(!ReferenceEquals(after.crowd, crowd), "dusk-far: they were made anew"); crowd = after.crowd; if (crowd.people.Length != n) { Say(false, "dusk-far: the town has " + crowd.people.Length + " people, and had " + n); yield break; }
+            int other = 0; string who = ""; for (int i = 0; i < n; i++) if (Abed(stage[i]) != Abed(crowd.Doing(i))) { other++; who = "person " + i + " " + stage[i] + ", then " + crowd.Doing(i); }
+            Say(other == 0, "dusk-far: back at half past six, all " + n + " are at what they were at" + (other > 0 ? ": " + other + " are not, the last " + who : "")); yield return Shot("dusk-far-back");
         }
 
         /// <summary>From five till eight by the game's own clock, looking slowly round: who was in plain view and is gone, and was not at their own door.</summary>
@@ -135,16 +155,16 @@ namespace AscendantDao.Game
             yield return Shot("dusk-" + region + (bridge ? "-bridge" : "-door"));
         }
 
-        /// <summary>Somebody on a long road, followed for as long as half their round takes, a quarter of an hour at most.</summary>
-        IEnumerator Traveller(string region)
+        /// <summary>Somebody on a long road, followed for as long as that part of their round takes: half of it, a quarter of an hour at most, or the whole.</summary>
+        IEnumerator Traveller(string region, float part = 0.5f)
         {
             var gate = k.Spot(region, SaveKeeper.Arrival); yield return Put(gate.at, gate.facing); var crowd = Land.Of(region).crowd; k.clock.hour = 9f; crowd.SettleAll(); int who = -1; float best = 0f;
             for (int i = 0; i < crowd.people.Length; i++) { var p = crowd.people[i]; if (p.path.Length <= LongRoad || p.act > Crowd.Act.Play || crowd.Doing(i) != "Work") continue; float m = 0f; foreach (var q in p.path) m = Mathf.Max(m, Low(q - p.path[0]).magnitude); if (m > best) { best = m; who = i; } }
             if (who < 0) { said.Add("LOOK dusk: nobody is on a long road in " + region); yield break; }
             Func<Vector3, string> by = at => { NamedPlace near = null; foreach (var p in k.places) if (p.region == region && !p.underground && (near == null || Low(p.centre - at).sqrMagnitude < Low(near.centre - at).sqrMagnitude)) near = p; return near.title + " (" + Low(near.centre - at).magnitude.ToString("0") + " m)"; };
             float round = 0f; { var path = crowd.people[who].path; for (int i = 0; i < path.Length; i++) round += Vector3.Distance(path[i], path[(i + 1) % path.Length]); }
-            var from = crowd.Where(who); var last = from; float gone = 0f, began = Time.time, end = Time.realtimeSinceStartup + Mathf.Min(900f, round * 0.5f / 1.06f + 60f), stood = 0f; int vanished = 0, jumps = 0; string places = by(from); var seen = new HashSet<string> { places.Substring(0, places.LastIndexOf(" (", StringComparison.Ordinal)) }; float ask = 0f;
-            while (Time.realtimeSinceStartup < end && gone < round * 0.5f)
+            var from = crowd.Where(who); var last = from; float gone = 0f, began = Time.time, end = Time.realtimeSinceStartup + Mathf.Min(part < 1f ? 900f : 2400f, round * part / 1.06f + (part < 1f ? 60f : 240f)), stood = 0f; int vanished = 0, jumps = 0; string places = by(from); var seen = new HashSet<string> { places.Substring(0, places.LastIndexOf(" (", StringComparison.Ordinal)) }; float ask = 0f;
+            while (Time.realtimeSinceStartup < end && gone < round * part)
             {
                 yield return null; var t = crowd.Shown(who); if (t == null) { if (Low(crowd.Where(who) - w.transform.position).magnitude < 35f && Time.time - began > 20f) vanished++; yield return Beside(crowd, who); last = crowd.Where(who); if (crowd.Shown(who) == null) break; continue; }
                 float step = Low(t.position - last).magnitude; if (step > 1.5f + 4f * Time.deltaTime) jumps++; gone += step; stood = step < 0.0005f ? stood + Time.deltaTime : 0f; last = t.position; float off = Low(last - w.transform.position).magnitude; w.steerTo = off > 7f ? last : (Vector3?)null; w.steerRun = off > 14f;
@@ -152,6 +172,7 @@ namespace AscendantDao.Game
                 if (stood > 90f) break;
             }
             w.steerTo = null; w.steerRun = false;
+            if (part >= 1f) Say(gone >= round * 0.98f, "dusk-round: they were followed all the way round, " + gone.ToString("0") + " of " + round.ToString("0") + " m, and end " + Low(last - from).magnitude.ToString("0") + " m from where they were met");
             Say(vanished == 0 && jumps == 0 && stood <= 90f && seen.Count > 1, "dusk: a traveller of " + region + " (person " + who + ") is followed " + gone.ToString("0") + " m of a round of " + round.ToString("0") + ": by " + places + "; " + vanished + " times gone, " + jumps + " jumps" + (stood > 90f ? ", stood still at " + SaveCheck.At(last) : ""));
         }
 

@@ -24,7 +24,7 @@ namespace AscendantDao.Game
         IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1.5f); }
         IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
 
-        static int Kind(Sway.Piece p) { return p.how.w < 0f ? 2 : p.drawn.name == "Lanterns and rope" ? 0 : 1; }
+        static int Kind(Sway.Piece p) { return p.kind; }
 
         IEnumerator Near(Sway.Piece p, string what)
         {
@@ -50,10 +50,10 @@ namespace AscendantDao.Game
             if (best == null) { Say(false, land + ": something hangs in its streets, " + sway.all.Count + " pieces found"); End(file); yield break; }
             yield return Put(best.at + Vector3.down * 2.5f, 0f); yield return new WaitForSeconds(6f);
 
-            var eye = Camera.main.transform.position; int near = 0, still = 0, far = 0, wrong = 0, unlit = 0; var each = new int[3]; var seen = new Sway.Piece[3];
+            var eye = Camera.main.transform.position; int near = 0, still = 0, far = 0, wrong = 0, unlit = 0; var each = new int[4]; var seen = new Sway.Piece[4];
             Action look = () =>
             {
-                near = still = far = wrong = unlit = 0; each[0] = each[1] = each[2] = 0; eye = Camera.main.transform.position;
+                near = still = far = wrong = unlit = 0; each[0] = each[1] = each[2] = each[3] = 0; eye = Camera.main.transform.position;
                 foreach (var p in sway.all)
                 {
                     if (p.drawn == null) continue; float d = Vector3.Distance(p.at, eye); var now = p.drawn.sharedMaterials;
@@ -65,11 +65,11 @@ namespace AscendantDao.Game
                     }
                 }
             };
-            look(); Say(near > 0 && (still == 0 || near >= 40) && far == 0, land + ": " + near + " pieces swing (" + each[0] + " strings, " + each[1] + " post lanterns, " + each[2] + " banners), " + still + " near ones hang still, " + far + " swing far off");
+            look(); Say(near > 0 && (still == 0 || near >= 40) && far == 0, land + ": " + near + " pieces swing (" + each[0] + " strings, " + each[1] + " post lanterns, " + each[2] + " banners, " + each[3] + " pennants), " + still + " near ones hang still, " + far + " swing far off");
             Say(wrong == 0, "only what hangs was changed: " + wrong + " parts wear the wrong thing");
             if (each[0] == 0 || each[1] == 0 || each[2] == 0) said.Add("LOOK not all three kinds hang near this place");
-            string[] names = { "string", "post", "banner" }; for (int i = 0; i < 3; i++) if (seen[i] != null) yield return Near(seen[i], "1-" + names[i] + "-calm");
-            if (Weather.Here != null) { Weather.Here.Hold("storm"); yield return new WaitForSeconds(12f); for (int i = 0; i < 3; i++) if (seen[i] != null) yield return Near(seen[i], "2-" + names[i] + "-storm"); Weather.Here.Hold("clear"); yield return new WaitForSeconds(6f); }
+            string[] names = { "string", "post", "banner", "pennant" }; for (int i = 0; i < 4; i++) if (seen[i] != null) yield return Near(seen[i], "1-" + names[i] + "-calm");
+            if (Weather.Here != null) { Weather.Here.Hold("storm"); yield return new WaitForSeconds(12f); for (int i = 0; i < 4; i++) if (seen[i] != null) yield return Near(seen[i], "2-" + names[i] + "-storm"); Weather.Here.Hold("clear"); yield return new WaitForSeconds(6f); }
             k.clock.hour = 20.5f; yield return new WaitForSeconds(4f); look(); Say(near > 0 && unlit == 0, "at half past eight the swinging paper glows as the rest does: " + unlit + " parts do not"); yield return Shot("3-evening"); k.clock.hour = 11f; yield return new WaitForSeconds(3f);
 
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Frames(); float with = middle; int copies = sway.Copies;

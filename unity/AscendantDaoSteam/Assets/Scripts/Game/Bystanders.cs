@@ -5,7 +5,7 @@
 //   pills   before a hall where pills are made, by day: an elder and a disciple. Now and then a puff of the wrong colour comes out over the door, and the disciple hears about it.
 //
 // They have the motions everybody has and no words, and none of them can be used. Nothing is asked of the engine but whether the terror is dead, which it is asked
-// already (LairKeeper.cs). Where they stand is looked for on the ground itself, one place a frame: level, dry, clear of doors, of kept places and of where the
+// already (LairKeeper.cs). More of them are in Bystanders.More.cs. Where they stand is looked for on the ground itself, one place a frame: level, dry, clear of doors, of kept places and of where the
 // townsfolk walk; where there is none, nobody comes. In a town the crowd draws as many fewer (Crowd.Lent). -nobystanders leaves them out.
 using System;
 using System.Collections.Generic;
@@ -13,14 +13,14 @@ using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public sealed class Bystanders : MonoBehaviour
+    public sealed partial class Bystanders : MonoBehaviour
     {
         const float Shows = 62f, Hides = 76f; const int MostOut = 9;
         enum Does { Watches, Talks, Fights, Stands }
-        sealed class Part { public string who; public Vector2 at; public float turn; public Does does; public Beings.Body body; public Vector3 spot; public float yaw, faces; public GameObject staff; }
+        sealed class Part { public string who; public Vector2 at; public float turn; public Does does; public Beings.Body body; public Vector3 spot; public float yaw, faces; public GameObject staff; /* the rest: Bystanders.More.cs */ public HandArms arms; public bool off, runs; public int stage, stroke; public float since, tilt; public Vector3 goes; }
         sealed class Prop { public string name; public Action<HandMesh> how; public Vector2 at; public float turn; public Matrix4x4 where; }
         /// <summary>One of them, as it is laid out: to the right and out, from its middle; `turn` from the way it faces.</summary>
-        sealed class Scene { public string kind, key; public Vector3 want, look, right, fore; public Sites.Site site; public float from, until, yaw; public Part[] parts; public Prop[] props; public int tried, tries; public bool found; public Vector3 middle, door; }
+        sealed class Scene { public string kind, key; public Vector3 want, look, right, fore; public Sites.Site site; public float from, until, yaw; public Part[] parts; public Prop[] props; public int tried, tries; public bool found; public Vector3 middle, door; /* on the open land, with no height known */ public bool open; public Vector3[] line; public float met; }
 
         /// <summary>The land's landmark one would go to for this: a statue, an idol, an old tree. The other lands have none of the kind.</summary>
         static readonly Dictionary<string, string> Shrines = new Dictionary<string, string>
@@ -62,7 +62,7 @@ namespace AscendantDao.Game
         {
             if (scene != null) foreach (var p in scene.parts) Leave(p); scene = null; Crowd.Lent = 0; ways.Clear();
         }
-        static void Leave(Part p) { if (p.staff != null) Destroy(p.staff); p.staff = null; p.body.Go(); }
+        static void Leave(Part p) { if (p.staff != null) Destroy(p.staff); p.staff = null; p.arms = null; p.body.Go(); }
 
         void Update()
         {
@@ -71,9 +71,9 @@ namespace AscendantDao.Game
             if (Time.time >= look) { look = Time.time + 0.5f; if (scene == null) Choose(you, hour); else Mind(you, hour); }
             if (scene == null) return; if (!scene.found) { Seek(); return; } if (Many == 0) return;
             foreach (var p in scene.props) Graphics.DrawMesh(HandMesh.Get(p.name, p.how), p.where, HandMesh.Paint, 0);
-            if (scene.kind == "show") Bout(you); else if (scene.kind == "pills") Pills(you); for (int i = 0; i < scene.parts.Length; i++) Live(scene.parts[i], i, you);
+            if (scene.kind == "show") Bout(you); else if (scene.kind == "pills") Pills(you); else DrawMore(you); for (int i = 0; i < scene.parts.Length; i++) Live(scene.parts[i], i, you);
         }
-        void LateUpdate() { if (bits != null) bits.Draw(0); }
+        void LateUpdate() { Hands(); if (bits != null) bits.Draw(0); }
 
         // ------------------------------------------------------------ which, and when
 
@@ -97,7 +97,7 @@ namespace AscendantDao.Game
                 if (May("road") && DayClock.Within(hour, 8f, 17f) && LairKeeper.Here != null && LairKeeper.Here.Dead && !none_.Contains("road"))
                 { var s = sites.Find("terror_" + here); if (s != null) { bool by = s.way == null || s.way.Length == 0; var at = by ? s.stand : s.way[0]; if (Beings.Flat(at, you) < near) { near = Beings.Flat(at, you); best = new Scene { kind = "road", key = "road", site = s, want = at, fore = Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward, tries = 48 }; } } }
             }
-            if (best == null) return; var world = TileStreamer.World; if (world != null && !world.ReadyRound(best.want, 24f)) return; scene = best; Lay(best); Walked(best.want);
+            More(you, hour, ref near, ref best); if (best == null) return; var world = TileStreamer.World; if (world != null && !world.ReadyRound(best.want, 24f)) return; scene = best; Lay(best); Walked(best.want);
         }
 
         /// <summary>Kept while you are near and its hours last. Whoever comes or goes does it unseen.</summary>
@@ -106,10 +106,10 @@ namespace AscendantDao.Game
             if (Beings.Flat(scene.want, you) > Hides) { Drop(); return; } if (!scene.found) return; bool on = !Wet && DayClock.Within(hour, scene.from, scene.until);
             foreach (var p in scene.parts)
             {
-                if (on && !p.body.Here) { if (Beings.Body.Out < MostOut && Beings.Unseen(p.spot) && (Many > 0 || Beings.Unseen(scene.middle)) && p.body.Come(transform, p.spot, p.yaw)) { p.faces = p.yaw; if (p.does == Does.Fights) Arm(p); if (puff <= 0f || scene.kind != "pills") puff = Time.time + 40f + 40f * UnityEngine.Random.value; } }
-                else if (!on && p.body.Here && Beings.Unseen(p.spot) && (Many > 1 || Beings.Unseen(scene.middle))) Leave(p); // what lies there comes with the first and goes with the last
+                if (on && !p.off && !p.body.Here) { if (Beings.Body.Out < MostOut && Beings.Unseen(p.spot) && (Many > 0 || Beings.Unseen(scene.middle)) && p.body.Come(transform, p.spot, p.yaw)) { p.faces = p.yaw; if (p.does == Does.Fights) Arm(p); Equip(p, Array.IndexOf(scene.parts, p)); if (puff <= 0f || scene.kind != "pills") puff = Time.time + 40f + 40f * UnityEngine.Random.value; } }
+                else if ((!on || p.off) && p.body.Here && Beings.Unseen(p.body.t.position) && (Many > 1 || Beings.Unseen(scene.middle))) Leave(p); // what lies there comes with the first and goes with the last
             }
-            Crowd.Lent = Many; if (!on && Many == 0) Drop();
+            Crowd.Lent = Many; if (Many == 0 && (!on || Leaving == scene.parts.Length)) Drop();
         }
 
         // ------------------------------------------------------------ what each is made of
@@ -120,7 +120,7 @@ namespace AscendantDao.Game
 
         void Lay(Scene s)
         {
-            s.right = new Vector3(s.fore.z, 0f, -s.fore.x); s.yaw = Beings.Yaw(s.fore); puff = 0f; beat = -1; blow = 0;
+            s.right = new Vector3(s.fore.z, 0f, -s.fore.x); s.yaw = Beings.Yaw(s.fore); puff = 0f; beat = -1; blow = 0; if (LayMore(s)) return;
             switch (s.kind)
             {
                 case "show":
@@ -155,7 +155,7 @@ namespace AscendantDao.Game
         /// <summary>The next place that might do; one a frame.</summary>
         Vector3 Next(Scene s)
         {
-            int i = s.tried++;
+            int i = s.tried++; Vector3 more; if (NextMore(s, i, out more)) return more;
             if (s.kind == "show") return s.want + s.fore * (6.5f + 2f * (i / 7)) + s.right * Sides[i % 7];
             if (s.kind == "pills") return s.want + s.fore * (2.8f + 0.8f * (i % 6)) + s.right * ((i / 6 % 2 == 0 ? 1f : -1f) * (2f + 0.9f * (i / 12)));
             if (s.kind == "shrine") return s.want - s.fore * (0.9f * (i / 12)) + s.right * ((i % 2 == 0 ? 1f : -1f) * (1.9f + 0.8f * (i % 12 / 2)));
@@ -165,10 +165,10 @@ namespace AscendantDao.Game
         void Seek()
         {
             var s = scene; if (s.tried >= s.tries) { none_.Add(s.key); Debug.Log("[Bystanders] no level, free place for " + s.key + " in " + here); Drop(); return; }
-            var p = Next(s); Vector3 mid; if (!Beings.Ground(p, 1.8f, 2.6f, false, out mid)) return; float yaw = s.yaw; if (s.kind == "road") yaw = Beings.Yaw(s.want - mid); else if (s.kind == "shrine") yaw = Beings.Yaw(s.look - mid);
+            var p = Next(s); Vector3 mid; if (!(s.open ? Below(p, out mid) : Beings.Ground(p, 1.8f, 2.6f, false, out mid))) return; float yaw = s.yaw; if (s.kind == "road") yaw = Beings.Yaw(s.want - mid); else if (s.kind == "shrine") yaw = Beings.Yaw(s.look - mid);
             var q = Quaternion.Euler(0f, yaw, 0f); foreach (var a in s.parts) if (!Fits(s, mid + q * new Vector3(a.at.x, 0f, a.at.y), mid.y, 0.34f, out a.spot)) return;
             foreach (var o in s.props) { Vector3 at; if (!Fits(s, mid + q * new Vector3(o.at.x, 0f, o.at.y), mid.y, 0.3f, out at)) return; o.where = Matrix4x4.TRS(at, Quaternion.Euler(0f, yaw + o.turn, 0f), Vector3.one); }
-            s.middle = mid; s.yaw = yaw; s.found = true; foreach (var a in s.parts) a.yaw = a.does == Does.Watches ? Beings.Yaw(mid - a.spot) : yaw + a.turn; // whoever watches looks at the middle
+            if (!FitsMore(s, mid, yaw)) return; s.middle = mid; s.yaw = yaw; s.found = true; foreach (var a in s.parts) a.yaw = a.does == Does.Watches ? Beings.Yaw(mid - a.spot) : yaw + a.turn; // whoever watches looks at the middle
         }
 
         bool Fits(Scene s, Vector3 p, float level, float wide, out Vector3 at)
@@ -188,7 +188,7 @@ namespace AscendantDao.Game
 
         void Live(Part p, int i, Vector3 you)
         {
-            if (!p.body.Here) return; float want = p.yaw; bool by = Beings.Flat(you, p.spot) < 2.3f, scolds = scene.kind == "pills" && Time.time > puff && Time.time < puff + 14f;
+            if (LiveMore(p, i, you) || !p.body.Here) return; float want = p.yaw; bool by = Beings.Flat(you, p.spot) < 2.3f, scolds = scene.kind == "pills" && Time.time > puff && Time.time < puff + 14f;
             if (p.does == Does.Fights && !Rests) p.body.Do("SwordReady", 0.25f);
             else if (scolds) { float t = Time.time - puff; if (t < 3.5f) want = Beings.Yaw(scene.door - p.spot); p.body.Do(i == 0 && t > 3.5f ? "Talk" : t < 3.5f ? "Stand" : "Wait", 0.3f, i == 0 && t > 3.5f ? 1.25f : 1f); }
             else if (by && p.does != Does.Fights) { want = Beings.Yaw(you - p.spot); p.body.Do("Wait"); }

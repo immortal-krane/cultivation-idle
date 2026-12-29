@@ -120,6 +120,13 @@ namespace AscendantDao.Game
                 Say(Controls.UsingGamepad && words.Contains("D-pad"), "(new) the " + at + " letters: the filter buttons name a gamepad's buttons: " + words);
                 Say(seen.Count == 5 && wrong == "", "(new) the " + at + " letters: " + seen.Count + " filter buttons, each on one line, on the screen and clear of the others" + wrong); yield return Shot("pad-" + at);
             }
+            // The card at its longest, whole on the screen: at the usual letters, at the largest, and at the largest on a very wide screen, which has less height.
+            yield return Choose("willowmere", SaveKeeper.Arrival); yield return Until(() => map.Offers, 5f);
+            foreach (var size in new[] { 1f, 1.6f, 1.86f })
+            {
+                page.referenceResolution = new Vector2(1920, 1080) / size; yield return new WaitForSecondsRealtime(0.6f); string at = size > 1.7f ? "wide" : size > 1f ? "largest" : "usual";
+                Say(map.CardUp && map.CardOff < 1f, "(new) the " + at + " letters: the card is whole on the screen, " + N(map.CardOff) + " dots over, drawn at " + N(map.CardDrawn * 100f, "0") + "%"); yield return Shot("card-" + at);
+            }
             page.referenceResolution = was; InputSystem.RemoveDevice(pad);
         }
 

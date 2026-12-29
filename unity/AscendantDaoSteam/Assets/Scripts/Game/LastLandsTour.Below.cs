@@ -41,8 +41,8 @@ namespace AscendantDao.Game
             }
 
             // The map below: they are on it at the mouth, and it takes them away into the light.
-            float far = Camera.main.farClipPlane; yield return Before(u); yield return WalkIn(u, 30f); if (Underground.Now != u) { Say(false, "below: they were not taken in on foot"); yield break; }
-            var map = k.GetComponent<MapScreen>(); yield return Press(Key.M, 0.3f); yield return Until(() => map.Showing, 15f); Say(map.Showing && Vector3.Distance(MapScreen.Standing(k.rig), u.Mouth) < 1f, "below: the map opens down there, and has them at the mouth"); yield return Shot("below-map");
+            yield return Before(u); yield return Until(() => Underground.Now == null, 5f); yield return null; float far = Camera.main.farClipPlane; /* how far one sees outside */ if (far < 100f) Say(false, "below: up in the open they still see only " + far.ToString("0") + " m far"); yield return WalkIn(u, 30f); if (Underground.Now != u) { Say(false, "below: they were not taken in on foot"); yield break; }
+            var map = k.GetComponent<MapScreen>(); yield return Press(Key.M, 0.3f); yield return Until(() => map.Showing || k.Hud.MenuOpen, 4f); if (!map.Showing && !k.Hud.MenuOpen) { said.Add("LOOK below: the first press of M did nothing, so it was pressed again"); yield return Press(Key.M, 0.3f); } yield return Until(() => map.Showing, 15f); Say(map.Showing && Vector3.Distance(MapScreen.Standing(k.rig), u.Mouth) < 1f, "below: the map opens down there, and has them at the mouth"); yield return Shot("below-map");
             if (map.Showing)
             {
                 yield return new WaitForSecondsRealtime(1f); var to = k.Spot("willowmere", SaveKeeper.Arrival) ?? k.Spot(mine.region, SaveKeeper.Arrival); var mark = map.Find(to.region, to.id); if (mark != null) map.To(mark); yield return Until(() => map.Offers, 6f); string told = map.Words;

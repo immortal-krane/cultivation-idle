@@ -12,9 +12,10 @@ Shader "AscendantDao/CaveWater"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor;
         CBUFFER_END
+        float _CaveRun; // 1: the surface moves along (CaveWater.Run)
         struct A { float4 v : POSITION; };
-        struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; };
-        V Vert(A i) { V o; o.ws = TransformObjectToWorld(i.v.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); return o; }
+        struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; float3 along : TEXCOORD2; };
+        V Vert(A i) { V o; o.ws = TransformObjectToWorld(i.v.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); o.along = TransformObjectToWorldDir(float3(0, 0, 1)); return o; }
         ENDHLSL
         Pass
         {
@@ -34,7 +35,9 @@ Shader "AscendantDao/CaveWater"
             {
                 float3 p = i.ws, view = GetWorldSpaceNormalizeViewDir(p); float away = distance(p, _WorldSpaceCameraPos);
                 // Hardly a ripple, and none far off, where it would only flicker.
-                float3 q = float3(p.x * 1.7 + _Time.y * 0.11, _Time.y * 0.16, p.z * 1.7); float e = 0.12, h = RockNoise(q), calm = 0.05 * saturate(1.3 - away / 24);
+                // And it is carried slowly along the cavern (the sheet's own +Z), about a hand a second.
+                float2 g = p.xz - i.along.xz * (_CaveRun * _Time.y * 0.12);
+                float3 q = float3(g.x * 1.7 + _Time.y * 0.11, _Time.y * 0.16, g.y * 1.7); float e = 0.12, h = RockNoise(q), calm = 0.05 * saturate(1.3 - away / 24);
                 float3 n = normalize(float3((h - RockNoise(q + float3(e, 0, 0))) / e * calm, 1, (h - RockNoise(q + float3(0, 0, e))) / e * calm));
                 float mirror = 0.02 + 0.98 * pow(1 - saturate(dot(n, view)), 5); // how much of what is over it shows in it, more the flatter one looks
                 half3 light = SampleSH(n), about = light, shine = 0;

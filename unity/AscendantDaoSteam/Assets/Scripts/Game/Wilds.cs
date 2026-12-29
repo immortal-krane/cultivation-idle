@@ -163,9 +163,12 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Whether a point lies in the crown of one of these trees (for the view tour: an eye there sees only leaves).</summary>
-        public bool InCrown(Vector3 p)
+        public bool InCrown(Vector3 p) { return Crown(p) != null; }
+
+        /// <summary>What tree it is whose crown is there, by its model's name; null where there is none.</summary>
+        public string Crown(Vector3 p)
         {
-            if (!items.IsCreated || !starts.IsCreated || apart == null) return false; const float R = 20f;
+            if (!items.IsCreated || !starts.IsCreated || apart == null) return null; const float R = 20f;
             for (int b = Mathf.FloorToInt((p.z - R - z0) / cell); b <= Mathf.FloorToInt((p.z + R - z0) / cell); b++)
             {
                 int s, last; if (!Row(b, p.x, R, out s, out last)) continue;
@@ -173,11 +176,31 @@ namespace AscendantDao.Game
                 {
                     var it = items[i]; var kd = kinds[it.kind]; if (kd.stone || it.height < 3f) continue;
                     float r = kd.reach * it.height, dx = p.x - it.at.x, dz = p.z - it.at.z;
-                    if (dx * dx + dz * dz < r * r && p.y > it.at.y + it.height * 0.25f && p.y < it.at.y + it.height * 1.05f) return true;
+                    if (dx * dx + dz * dz < r * r && p.y > it.at.y + it.height * 0.25f && p.y < it.at.y + it.height * 1.05f) return kd.name ?? "";
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Whether a bush or a fern in leaf reaches a body standing at `feet`, and where its top is (BrushPast.cs). A dry one has no leaves to give.</summary>
+        public bool Bush(Vector3 feet, out Vector3 top)
+        {
+            top = default; if (!items.IsCreated || !starts.IsCreated || apart == null) return false; const float R = 3f;
+            if (leafy == null || leafy.Length != kinds.Length) { leafy = new bool[kinds.Length]; for (int k = 0; k < kinds.Length; k++) { var n = kinds[k].name ?? ""; leafy[k] = n.EndsWith("/bushGreen", StringComparison.Ordinal) || n.EndsWith("/bushWild", StringComparison.Ordinal) || n.EndsWith("/fern", StringComparison.Ordinal); } }
+            for (int b = Mathf.FloorToInt((feet.z - R - z0) / cell); b <= Mathf.FloorToInt((feet.z + R - z0) / cell); b++)
+            {
+                int s, last; if (!Row(b, feet.x, R, out s, out last)) continue;
+                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
+                {
+                    var it = items[i]; if (!leafy[it.kind]) continue;
+                    float r = kinds[it.kind].reach * it.height * 0.55f + 0.25f, dx = feet.x - it.at.x, dz = feet.z - it.at.z; // the picture's reach is wider than the leaves; 0.25: a body's own width
+                    if (dx * dx + dz * dz >= r * r || Mathf.Abs(it.at.y - feet.y) > 1.2f) continue;
+                    top = it.at + Vector3.up * (it.height * 0.7f); return true;
                 }
             }
             return false;
         }
+        bool[] leafy;
 
         /// <summary>Whether a trunk or a stone of the wilds stands within `room` of a straight way over the ground. Asked of the lists themselves: to a ray they are there only within some metres of the cultivator (Trunks).</summary>
         public static bool Grown(Vector3 a, Vector3 b, float room)
@@ -199,6 +222,22 @@ namespace AscendantDao.Game
                 }
             }
             return false;
+        }
+
+        /// <summary>The small loose rocks round a place, 0.35 m high at least: the flat of each one's top, where something small can sit, and how high the rock is (w). The flats were measured on the two models.</summary>
+        public void Perches(Vector3 p, float within, List<Vector4> into)
+        {
+            into.Clear(); if (!items.IsCreated || !starts.IsCreated || apart == null) return;
+            for (int b = Mathf.FloorToInt((p.z - within - z0) / cell); b <= Mathf.FloorToInt((p.z + within - z0) / cell); b++)
+            {
+                int s, last; if (!Row(b, p.x, within, out s, out last)) continue;
+                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
+                {
+                    var it = items[i]; if (!kinds[it.kind].stone || it.height < 0.35f || it.height > 0.75f) continue; string name = kinds[it.kind].name; bool one = name == "nature/rock1"; if (!one && name != "nature/rock2") continue;
+                    float dx = it.at.x - p.x, dz = it.at.z - p.z; if (dx * dx + dz * dz > within * within) continue;
+                    var top = it.at + Quaternion.Euler(0f, it.yaw, 0f) * (one ? new Vector3(0f, 0.985f, 0.35f) : new Vector3(0.1f, 0.955f, -0.3f)) * it.height; into.Add(new Vector4(top.x, top.y, top.z, it.height));
+                }
+            }
         }
 
         /// <summary>The squares of one row that lie round a point, first and last.</summary>

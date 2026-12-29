@@ -1892,7 +1892,8 @@ class Laid(Place):
         deep = lambda q: self.g.level(*q) - self.g.h(*q) if self.g.wet(*q) else 0.
         for d in H.get('drifts', []):
             L = d['line']; P = [(a[0] + (b[0] - a[0]) * t / 20, a[1] + (b[1] - a[1]) * t / 20) for a, b in zip(L, L[1:]) for t in range(21)]; dry = sum(deep(q) < .03 for q in P)
-            if d['kind'] != 'devil' and dry > len(P) * .1: W.append('by hand: %d of %d steps of the %s are on dry ground' % (dry, len(P), d['kind']))
+            if d['kind'] == 'paper' and dry < len(P): W.append('by hand: %d of %d steps of the paper people are in the water' % (len(P) - dry, len(P)))
+            if d['kind'] not in ('devil', 'paper') and dry > len(P) * .1: W.append('by hand: %d of %d steps of the %s are on dry ground' % (dry, len(P), d['kind']))
         for r in H.get('rides', []):
             if r['kind'] == 'boat' and (any(deep(q) > .4 for q in (r['line'][0], r['line'][-1])) or any(deep(q) < .3 for q in r['line'][1:-1])): W.append('by hand: the boat %s wants a bank at both ends and water between: %s' % (r['id'], ', '.join('%.1f' % deep(q) for q in r['line'])))
     def stir(self, H, known, read):
@@ -2381,6 +2382,13 @@ def courses(L):
             for w in it:
                 w['near'] = [r2(w['near'][0] + de), r2(w['near'][1] + dn)]; rooms = (r.get('run') or {}).get('rooms') or {}
                 if w.get('room') in rooms: rooms[w['room']] = list(w['near'])
+        for i in q.spec.get('noFlight') or []:   # a flight by its id that no lane needs any more
+            had = r['entries'].get('climbs') or []; r['entries']['climbs'] = [c for c in had if c.get('id') != i]
+            if len(had) == len(r['entries']['climbs']): q.flag('no flight called %s to leave out' % i)
+        for i, deg in (q.spec.get('turnHouse') or {}).items():   # one house turned where it stands, by its id: its door was to a rock wall
+            it = [w for w in r['entries'].get('places') or [] if w.get('id') == i]
+            if not it: q.flag('no piece called %s to turn' % i)
+            for w in it: w['facing'] = deg
 
 def settle_(q, r, good):
     """The flag goes only when a way was found and walked; what it says of the way instead goes in its place."""

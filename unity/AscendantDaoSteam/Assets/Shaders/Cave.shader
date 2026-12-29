@@ -10,6 +10,7 @@ Shader "AscendantDao/Cave"
         _Floor ("A floor (1) or a wall (0)", Range(0, 1)) = 0
         _Damp ("Damp", Range(0, 1)) = 0.6
         _Moss ("Moss", Range(0, 1)) = 0.6
+        _Cut ("How it breaks: blocks a metre each way, and how much it lies in beds", Vector) = (0.62, 0.45, 0.62, 0)
     }
     SubShader
     {
@@ -17,7 +18,7 @@ Shader "AscendantDao/Cave"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseColor; float _Floor, _Damp, _Moss;
+            float4 _BaseColor, _Cut; float _Floor, _Damp, _Moss;
         CBUFFER_END
         struct A { float4 v : POSITION; float3 n : NORMAL; };
         struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float fog : TEXCOORD2; };
@@ -41,8 +42,10 @@ Shader "AscendantDao/Cave"
             // How far the face stands out. x: the height, y: the number of the block it is on.
             float2 Wall(float3 p, float3 bend)
             {
-                float3 b = RockBlocks((p + bend) * float3(0.62, 0.45, 0.62)), s = RockBlocks(p.zyx * float3(2.1, 1.5, 2.1) + 7.7);
-                return float2(smoothstep(0, 0.2, b.x) * 0.34 + b.z * 0.55 + b.y * 0.16 + smoothstep(0, 0.22, s.x) * 0.09 + s.z * 0.14, b.y);
+                float3 b = RockBlocks((p + bend) * _Cut.xyz), s = RockBlocks(p.zyx * _Cut.zyx * float3(3.387, 3.333, 3.387) + 7.7); // in the Foothills' rock 2.1, 1.5, 2.1
+                float h = smoothstep(0, 0.2, b.x) * 0.34 + b.z * 0.55 + b.y * 0.16 + smoothstep(0, 0.22, s.x) * 0.09 + s.z * 0.14;
+                [branch] if (_Cut.w > 0) { float y = (p.y + bend.y * 0.22) * 1.9, bed = frac(y); h += _Cut.w * (smoothstep(0, 0.16, bed) * (1 - 0.6 * bed) - 0.4 + 0.5 * (RockHash(float3(floor(y), 3.1, 7.7)) - 0.5)); } // each bed stands out over the one below by its own much
+                return float2(h, b.y);
             }
             float2 Ground(float3 p)
             {

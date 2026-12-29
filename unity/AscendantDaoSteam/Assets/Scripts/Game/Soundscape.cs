@@ -1,6 +1,6 @@
 // What is heard where one stands: birds and fields by day, crickets by night, a street's voices as full as the street is,
 // the river when one is near it, rain and wind from the weather, air rushing past in flight, and the cultivator's own feet
-// on grass, earth, stone, timber and snow. The recordings are the website's (src/assets/sfx, all CC0), brought in by
+// on grass, earth, stone, timber, snow, sand and mud (StepSounds.cs). The recordings are the website's (src/assets/sfx, all CC0), brought in by
 // unity/tools/sync-models.mjs. The Effects volume is the listener's own (Menus.cs).
 using System;
 using System.Collections.Generic;
@@ -36,6 +36,7 @@ namespace AscendantDao.Game
             Here = this; SoundLoop.All = Settings.Around; if (Application.isBatchMode) { enabled = false; return; }
             foreach (var c in clips) if (c != null) named[c.name] = c;
             once = gameObject.AddComponent<AudioSource>(); once.playOnAwake = false; once.spatialBlend = 0f;
+            if (!StepSounds.Off) StepSounds.Into(named); // sand and mud have no recording: made here once, so that no step waits
             lands = new LandSound(transform, n => { AudioClip c; return named.TryGetValue(n, out c) ? c : null; });
             for (int i = 0; i < rivers.Length; i++)
             {
@@ -99,6 +100,8 @@ namespace AscendantDao.Game
             Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall) * hush, Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : Time.unscaledTime < aired ? 0.8f : turn);
             Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
             Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
+            string voice = LandSound.WaterVoiceOf(land); float pools = voice != null && !below ? lands.Pools(at) * low * wall * hush : 0f;
+            Made("slough-loop", voice == "slough-loop" ? 0.34f * pools : 0f, cut); Made("spirit-loop", voice == "spirit-loop" ? 0.16f * pools : 0f, cut);
             bool cave = below && LandSound.Drips(land, Underground.Now.room);
             lands.Look(land, at, w.world, hour, street, rain, cave, below && !cave || roofed || over > 25f || hush < 0.7f || Hunts.Pressed);
 
@@ -113,8 +116,11 @@ namespace AscendantDao.Game
                     if (d < da) { if (((Vector3)a - (Vector3)s).sqrMagnitude > 400f || da == float.MaxValue) { b = a; db = da; } a = s; da = d; } else if (((Vector3)a - (Vector3)s).sqrMagnitude > 400f) { b = s; db = d; }
                 }
             }
-            ByWater = below ? 0f : 1f - Over(20f, 110f, da == float.MaxValue ? 999f : ((Vector3)a - at).magnitude); River(0, a, da, below, wall, cut); River(1, b, db, below, wall, cut);
+            ByWater = below ? 0f : 1f - Over(20f, 110f, da == float.MaxValue ? 999f : ((Vector3)a - at).magnitude); float runs = voice == "slough-loop" ? 0.55f : 1f; River(0, a, da, below, wall * runs, cut); River(1, b, db, below, wall * runs, cut); // a marsh's stream is under its bubbles
         }
+
+        /// <summary>For the checks: how loud one of the loops made by code is heard now.</summary>
+        public float Heard(string voice) { SoundLoop l; return loops.TryGetValue("land-" + voice, out l) && l != null ? l.Loud : 0f; }
 
         /// <summary>As Want, for a loop made by code: not asked for before it is wanted, nor before it is made.</summary>
         void Made(string voice, float loud, float cut)
@@ -159,17 +165,24 @@ namespace AscendantDao.Game
         {
             if (w.burden < 0.99f && w.riding == null) { loud *= 1f + 0.8f * (1f - w.burden); pitch *= 1f - 0.3f * (1f - w.burden); } bool hot; var p = w.transform.position; float deep = Waters.Over(p, out hot) - p.y;
             if (deep > 0.06f && !hot && SoundBook.Play("act.wade", loud * 2f * Mathf.Lerp(0.6f, 1f, deep / 0.6f), pitch)) return;
-            Play("step-" + Under(w), loud, pitch); if (w.riding != null) Play("body", loud * 0.5f, 0.6f);
+            Play("step-" + Under(w), loud, pitch); Trod = last; if (w.riding != null) Play("body", loud * 0.5f, 0.6f);
         }
 
-        /// <summary>What is underfoot: grass, concrete (earth and stone), wood or snow.</summary>
+        /// <summary>For the checks: one step as the feet would take it now, and the name of what was heard of it (null: nothing of the ground was).</summary>
+        public string Tread(Walker w) { Trod = null; last = null; Step(w, 0.3f, 1f); return Trod; }
+        public string Trod { get; private set; }
+        string last;
+
+        /// <summary>What is underfoot: grass, concrete (earth and stone), wood, snow, sand or mud.</summary>
         static string Under(Walker w)
         {
             RaycastHit hit; if (!Physics.Raycast(w.transform.position + Vector3.up * 0.4f, Vector3.down, out hit, 1.2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return "grass";
             var t = hit.collider as TerrainCollider; if (t == null) { for (var p = hit.collider.transform; p != null; p = p.parent) { var n = p.name; if (Has(n, "bridge") || Has(n, "stilt") || Has(n, "landing") || Has(n, "ferry") || Has(n, "Room") || Has(n, "pier")) return "wood"; } return "concrete"; }
             var data = t.terrainData; var local = hit.point - t.transform.position; int x = Mathf.Clamp((int)(local.x / data.size.x * data.alphamapWidth), 0, data.alphamapWidth - 1), z = Mathf.Clamp((int)(local.z / data.size.z * data.alphamapHeight), 0, data.alphamapHeight - 1);
             if (LandColours.Snowy(hit.point)) return "snow";
-            var mix = data.GetAlphamaps(x, z, 1, 1); int n_ = mix.GetLength(2); return n_ > 2 && mix[0, 0, 0] + mix[0, 0, 1] < 0.5f ? "concrete" : "grass";
+            var mix = data.GetAlphamaps(x, z, 1, 1); int n_ = mix.GetLength(2);
+            var soft = StepSounds.Off || n_ < 4 ? null : StepSounds.Soft(hit.point, mix[0, 0, 2], mix[0, 0, 3]); if (soft != null) return soft;
+            return n_ > 2 && mix[0, 0, 0] + mix[0, 0, 1] < 0.5f ? "concrete" : "grass";
         }
 
         static bool Has(string s, string part) { return s.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0; }
@@ -179,7 +192,7 @@ namespace AscendantDao.Game
         {
             if (once == null) return; AudioClip[] all;
             if (!takes.TryGetValue(name, out all)) { var list = new List<AudioClip>(); AudioClip c; for (int i = 0; named.TryGetValue(name + "-" + i, out c); i++) list.Add(c); takes[name] = all = list.ToArray(); }
-            if (all.Length == 0) return; int k = UnityEngine.Random.Range(0, all.Length); if (k == lastTake && all.Length > 1) k = (k + 1) % all.Length; lastTake = k;
+            if (all.Length == 0) return; int k = UnityEngine.Random.Range(0, all.Length); if (k == lastTake && all.Length > 1) k = (k + 1) % all.Length; lastTake = k; last = all[k].name;
             once.pitch = pitch * UnityEngine.Random.Range(0.93f, 1.07f); once.PlayOneShot(all[k], loud * UnityEngine.Random.Range(0.8f, 1f));
         }
     }

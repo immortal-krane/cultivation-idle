@@ -3750,7 +3750,18 @@
     "crowd": [],
     "out": {
      "wet": [9846.17, -1072.69]
-    }
+    },
+    "waters": [
+     {
+      "inside": "lung",
+      "spot": "ledge2",
+      "floor": true,
+      "r": 36,
+      "low": -0.2,
+      "up": 0.7,
+      "high": [5, 17]
+     }
+    ]
    },
    "reachBy": {
     "is": "boat",

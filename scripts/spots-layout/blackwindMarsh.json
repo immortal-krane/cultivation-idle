@@ -34,7 +34,8 @@
  },
  "moonIsland": {
   "why": "the second long hall stands on the same islet",
-  "items": {"bloodLongHall#2": [-57, -16, 90]}
+  "items": {"bloodLongHall#2": [-57, -16, 90]},
+  "gather": [{"at": "hall", "n": 6, "around": 3, "looks": ["oldMan", "oldWoman", "scholar"], "hours": [9, 11], "does": "stands"}]
  },
  "moonPool": {
   "why": "the pool house stands 4 m nearer, so that the court keeps within the 51 m of places.json",

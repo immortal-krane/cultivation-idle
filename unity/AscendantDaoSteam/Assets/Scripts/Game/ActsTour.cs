@@ -221,11 +221,18 @@ namespace AscendantDao.Game
             said.Add((bad == "" ? "PASS" : "FAIL") + " rest: a " + kind + " at " + SaveCheck.At(s.at) + (bad == "" ? ": sat, both feet on the floor, went on with what they did, and got up" : ":" + bad));
         }
 
-        bool working; float looked, hidden, stands, astray, knelt;
+        bool working; float looked, hidden, stands, astray, knelt; readonly float[] borne = new float[2]; int soles;
+        /// <summary>How much of a foot has the floor under it, 0 to 1: seven places from a little behind the ankle to the tip of the toes, each with floor within 6 cm of the sole's height.</summary>
+        static float Borne(Transform ankle, Transform toe, float size, Func<Vector3, Vector3, float, float> first)
+        {
+            if (ankle == null || toe == null) return 0f; int on = 0; float sole = ankle.position.y - 0.112f * size;
+            for (int i = 0; i < 7; i++) { var p = Vector3.LerpUnclamped(ankle.position, toe.position, -0.35f + i * 0.3f); float from = sole + 0.4f, floor = from - first(new Vector3(p.x, from, p.z), Vector3.down, 1.5f); if (Mathf.Abs(floor - sole) < 0.06f) on++; }
+            return on / 7f;
+        }
         /// <summary>While they work by hand: how long something solid stands between the eye and the working hand, and how long the feet are not on the floor they stand on.</summary>
         IEnumerator Watch(bool sits)
         {
-            var body = w.figure.transform; Transform hand = Figure.Find(body, "RightHand"); var feet = new[] { Figure.Find(body, "LeftFoot"), Figure.Find(body, "RightFoot") }; float size = body.lossyScale.y;
+            var body = w.figure.transform; Transform hand = Figure.Find(body, "RightHand"); var feet = new[] { Figure.Find(body, "LeftFoot"), Figure.Find(body, "RightFoot") }; float size = body.lossyScale.y; var toes = new[] { Figure.Find(body, "LeftToeBase"), Figure.Find(body, "RightToeBase") }; borne[0] = borne[1] = 0f; soles = 0;
             Func<Vector3, Vector3, float, float> first = (from, way, far) => { float near = far; foreach (var h in Physics.RaycastAll(from, way, far, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!(h.collider is CharacterController)) near = Mathf.Min(near, h.distance); return near; };
             while (working)
             {
@@ -233,6 +240,7 @@ namespace AscendantDao.Game
                 if (k.rig.follow.enabled) { var eye = Camera.main.transform.position; var to = hand.position - eye; float far = to.magnitude - 0.2f; looked += 0.1f; if (far > 0.3f && first(eye, to.normalized, far) < far - 0.01f) hidden += 0.1f; }
                 if (sits) continue; float low = 99f; bool inside = false;
                 foreach (var foot in feet) { float from = w.transform.position.y + 0.5f, down = first(new Vector3(foot.position.x, from, foot.position.z), Vector3.down, 2f), floor = from - down; low = Mathf.Min(low, foot.position.y - floor - 0.112f * size); if (floor > w.transform.position.y + 0.2f) inside = true; }
+                if (w.pose != "Kneel") { soles++; for (int i = 0; i < 2; i++) borne[i] += Borne(feet[i], toes[i], size, first); }
                 stands += 0.1f; if (w.pose == "Kneel") knelt += 0.1f; if (inside || low > 0.08f || low < -0.08f) astray += 0.1f; // the lower foot: the other may be lifted
             }
         }
@@ -280,6 +288,7 @@ namespace AscendantDao.Game
                     working = false; if (hands.Line != null && hands.Line.Pulls > pulled) pulls += hands.Line.Pulls - pulled; // the last pull and the landing fall in one frame
                     if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = rod ? ", " + pulls + " pulls at the rod (the first of a fish goes by itself), " + pressed + " presses while it pulled" : ", " + hands.Landed + " strokes by hand"; if (rod && pulls == 0) bad += " the rod was never pulled;";
                     if (looked > 1f) { how += ", something between eye and hands for " + (100f * hidden / looked).ToString("0") + "% of it"; if (hidden > 0.5f * looked) bad += " the hands are hidden more than half the time;"; } if (stands > 1f && astray > 0.2f * stands) { var feet = " the feet are off the floor or in something for " + (100f * astray / stands).ToString("0") + "% of it"; if (knelt > 0.5f * stands) said.Add("LOOK " + s.id + ": on their knees," + feet + ", by the height of an ankle that stands: for the eye"); else bad += feet + ";"; }
+                    if (soles > 0) how += ", of the left foot " + (100f * borne[0] / soles).ToString("0") + "% on the floor and of the right " + (100f * borne[1] / soles).ToString("0") + "%";
                     var bench = hands.Scene as BenchScene; if (bench != null && bench.Lacks.Length > 0) bad += " " + bench.Lacks + ";";
                     // Left alone: it goes on and comes to as much.
                     int gone = hands.LetGo, struck = hands.Landed; yield return Until(() => hands.LetGo > gone, 75f);

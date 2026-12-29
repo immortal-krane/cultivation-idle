@@ -20,7 +20,7 @@ Shader "AscendantDao/SkyCloud"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Assets/Shaders/LandTint.hlsl"
 
-            struct Puff { float4 at; float4 look; }; // where and how wide | how thick, how high in its cloud (0 to 1), a number of its own, 1 for a wisp close by
+            struct Puff { float4 at; float4 look; }; // where and how wide | how thick, how high in its cloud (0 to 1; 2 blown sand, which has sand's colour), a number of its own, 1 for a wisp close by
             StructuredBuffer<Puff> _Puffs;
             float _Stormy; // how dark they are below
             float4 _FromAbove, _FromBelow; // the light in the shade, from the sky and from the ground
@@ -52,6 +52,7 @@ Shader "AscendantDao/SkyCloud"
                 float rim = pow(saturate(dot(-to, sun.direction)), 4) * (1 - body) * 0.5; // thin edges shine, looking toward the sun
                 float3 c = lerp(lerp(half3(0.64, 0.68, 0.74), half3(0.42, 0.48, 0.58), _Stormy), half3(0.80, 0.82, 0.85), smoothstep(0.1, 0.8, high)) * lerp(1, lerp(0.5, 0.8, high), _Stormy);
                 wrap = lerp(lerp(0.6, 1, wrap), wrap, _Stormy); // a fair day's cloud lets the light through: its far side is never dark, only a storm's
+                if (i.look.y > 1.5) c *= half3(1.0, 0.80, 0.56);
                 c *= sun.color * (wrap * 0.8 + rim) + lerp(_FromBelow.rgb, _FromAbove.rgb, n.y * 0.5 + 0.5) * 0.8;
                 return half4(MixFog(c, i.fogWide.x) * a, a);
             }

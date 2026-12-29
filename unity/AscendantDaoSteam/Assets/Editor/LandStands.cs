@@ -185,23 +185,27 @@ namespace AscendantDao.EditorTools
         static List<OnThing> livedIn;
 
         /// <summary>
-        /// Only in a land whose plan's "layout" says "lived": true. No house changes: each gets a second model over it, made for that very house. The most worn of HouseLook.Wear get moss and slid tiles, but in no dry or cold land,
-        /// never two within 14 m; halls of the government and every other rich house their ridge beasts; every other plain shop an awning; and a house dealt a craft the things of that craft beside its door, where the street leaves room.
+        /// In every land but one whose plan's "layout" says "lived": false. No house changes: each gets a second model over it, made for that very house. The most worn of HouseLook.Wear get moss and slid tiles, in a dry or cold land dust and lost plaster instead (aged.py),
+        /// never two within 14 m; halls of the government and every other rich house their ridge beasts; every other plain shop an awning; and a house dealt a craft the things of that craft beside its door, where the street leaves room; a shop or workshop dealt a trade its sign on a pole.
         /// </summary>
         static void Lived()
         {
             var all = OnThings(); if (livedIn == all) return; livedIn = all;
-            var lay = land.plan["layout"]; if (lay == null || lay["lived"] == null || !lay["lived"].Bool) return;
-            var wet = HouseLook.Of(land.id); bool moist = wet != HouseLook.Climate.Dry && wet != HouseLook.Climate.Cold && !Unworn(); // no moss in the desert or under snow, nor where the plan keeps its houses as built
-            int worn = 0, crests = 0, cloths = 0, doors = 0, tight = 0; var old = new List<Vector2>(); var none = new HashSet<string>();
+            var lay = land.plan["layout"]; if (lay != null && lay["lived"] != null && !lay["lived"].Bool) return;
+            var wet = HouseLook.Of(land.id); bool moist = wet != HouseLook.Climate.Dry && wet != HouseLook.Climate.Cold ; string aged = moist ? "worn" : "dry"; // no moss in the desert or under snow; nothing where the plan keeps its houses as built
+            int worn = 0, crests = 0, cloths = 0, doors = 0, tight = 0, signs = 0, unsigned = 0; var old = new List<Vector2>(); var none = new HashSet<string>();
             foreach (var k in kitPicks)
             {
                 if (k.v == null || k.model != null) continue; string m = k.v.name.EndsWith("Open") ? k.v.name.Substring(0, k.v.name.Length - 4) : k.v.name, cap = char.ToUpperInvariant(m[0]) + m.Substring(1);
                 float share = HouseLook.Share(-k.f.c.x, -k.f.c.y, 41u);
                 var crest = AnyVariant("crest" + cap); if (crest != null && (k.v.kit != "res" && k.v.kit != "shop" || share < 0.5f)) { all.Add(new OnThing { v = crest, of = k }); crests++; }
                 var cloth = AnyVariant("cloth" + cap); if (cloth != null && share < 0.5f) { all.Add(new OnThing { v = cloth, of = k }); cloths++; }
-                var moss = AnyVariant("worn" + cap); if (moist && moss != null && HouseLook.Wear(k.v.wealth, -k.f.c.x, -k.f.c.y) == 2 && !old.Exists(o => (o - k.f.c).sqrMagnitude < 196f)) { all.Add(new OnThing { v = moss, of = k }); old.Add(k.f.c); worn++; }
-                if (k.v.kit != "res") continue; string deal = DealOf(k), thing = TradeDoor(deal.Split(' ')[0]); if (thing == null) continue;
+                var moss = AnyVariant(aged + cap); if (!Unworn() && moss != null && HouseLook.Wear(k.v.wealth, -k.f.c.x, -k.f.c.y) == 2 && !old.Exists(o => (o - k.f.c).sqrMagnitude < 196f)) { all.Add(new OnThing { v = moss, of = k }); old.Add(k.f.c); worn++; }
+                string deal = DealOf(k), sold = SignOf(deal.Split(' ')[0]); if (sold != null && (k.v.kit == "res" || k.v.kit == "shop"))
+                {
+                    var p = AnyVariant(sold); if (p == null) none.Add(sold); else if (Signed(all, k, p)) signs++; else unsigned++;
+                }
+                if (k.v.kit != "res") continue; string thing = TradeDoor(deal.Split(' ')[0]); if (thing == null) continue;
                 var t = AnyVariant(thing); if (t == null) { none.Add(thing); continue; }
                 bool stood = false; float first = k.v.doorX > 0f ? -1f : 1f; // the wider side of the door first
                 for (int i = 0; i < 2 && !stood; i++)
@@ -217,7 +221,38 @@ namespace AscendantDao.EditorTools
                 }
                 if (!stood) tight++;
             }
-            report.Add("  lived in: " + (moist ? worn + " houses with moss and slid tiles, " : "no moss in this land, ") + crests + " ridges with beasts, " + cloths + " shops with an awning, " + doors + " crafts with their things by the door (" + tight + " more had no room)" + (none.Count > 0 ? "; NOT IN THE KIT: " + string.Join(", ", new List<string>(none).ToArray()) : ""));
+            report.Add("  lived in: " + worn + (moist ? " houses with moss and slid tiles, " : " houses with dust and lost plaster, no moss in this land, ") + crests + " ridges with beasts, " + cloths + " shops with an awning, " + doors + " crafts with their things by the door (" + tight + " more had no room), " + signs + " signs on poles (" + unsigned + " more had no room)" + (none.Count > 0 ? "; NOT IN THE KIT: " + string.Join(", ", new List<string>(none).ToArray()) : ""));
+        }
+
+        /// <summary>The sign of a trade, a thing and no letter (aged.py), or null: a mixed shop has none.</summary>
+        static string SignOf(string word)
+        {
+            switch (word)
+            {
+                case "pharmacy": case "doctor": case "pillShop": return "signPostGourd";
+                case "cloth": case "tailorShop": case "dyer": case "workshop": return "signPostCloth";
+                case "forge": case "armourShop": case "weapons": case "swordShop": return "signPostSword";
+                case "wineShop": return "signPostCup";
+                case "pottery": case "potteryWorkshop": return "signPostPot";
+                case "moneychanger": case "pawnshop": return "signPostCoin";
+                case "fishmonger": case "netShop": return "signPostFish";
+                case "lanternMaker": case "paperMaker": case "paperMill": return "signPostLantern";
+                default: return null;
+            }
+        }
+
+        /// <summary>A shop's stands on its own step, before the awning's corner on the side away from the way in, so it takes nothing from the street. A workshop's stands before its eaves, where the ground is free.</summary>
+        static bool Signed(List<OnThing> all, KitPick k, KitStreet.Variant sign)
+        {
+            float side = k.v.doorX > 0f ? -1f : 1f;
+            if (k.v.kit == "shop") { all.Add(new OnThing { v = sign, of = k, off = new Vector3(-side * (k.v.w * 0.5f - 0.15f), 0f, k.v.d * 0.5f + 1.47f) }); return true; }
+            for (int i = 0; i < 2; i++, side = -side)
+            {
+                var off = new Vector3(-side * (k.v.w * 0.5f - 0.3f), 0f, k.v.d * 0.5f + 1.75f); var q = k.at + Quaternion.Euler(0, k.yaw, 0) * Vector3.Scale(off, new Vector3(k.mirror ? -k.sx : k.sx, 1f, k.sz)); var g = new Vector2(q.x, q.z);
+                if (roadAt[Cell(g.x, g.y)] > 0.3f || !float.IsNaN(waterAt[Cell(g.x, g.y)]) || Blocked(g, 0.15f, k.f) || Mathf.Abs(Gr(g, 0f).y - k.at.y) > 0.3f) continue;
+                all.Add(new OnThing { v = sign, of = k, off = off }); return true;
+            }
+            return false;
         }
 
         /// <summary>What stands by the door of a craft (HouseTrades.cs has the words). A healer's and a fisher's for a shop are set by the plan, a "stands" with "on" and "off": a shop's front is its counter.</summary>
@@ -244,6 +279,7 @@ namespace AscendantDao.EditorTools
                 var p = o.of; if (!InTile(p.f.c, a, b)) continue; if (root == null) { root = new GameObject("On the buildings"); root.isStatic = true; }
                 var size = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz); var at = p.at + Quaternion.Euler(0, p.yaw, 0) * Vector3.Scale(o.off, size);
                 var go = KitStreet.Place(root.transform, o.v, kitMat, at, p.yaw + (p.mirror ? -o.turn : o.turn), false); go.transform.localScale = size; var g = go.GetComponent<LODGroup>(); if (g != null) g.RecalculateBounds(); CameraShape(go.transform, o.v);
+                if (p.mirror) foreach (var c in go.GetComponentsInChildren<BoxCollider>(true)) if (c.transform != go.transform) { var s = c.transform.localScale; s.x = -s.x; c.transform.localScale = s; var m = c.center; m.x = -m.x; c.center = m; } // a box cannot be turned inside out
             }
         }
 
@@ -303,7 +339,16 @@ namespace AscendantDao.EditorTools
         static bool NoLotus() { return Num(land.plan, "lotus", 1) <= 0; }
         static bool CitySwaps(string model) { var w = land.plan["woods"]; if (w == null || w["city"] == null) return false; return w["city"].Items.Exists(k => "trees/" + k.AsString() == model); }
         static KitStreet.Variant Worn(string name) { var p = land == null || land.plan == null ? null : land.plan["wears"]; return p == null || p[name] == null || kitVars == null ? null : kitVars.Find(v => v.name == p[name].AsString()); }
-        static string OwnPiece(string name) { if (land == null || land.plan == null) return name; var p = land.plan["pieces"]; if (p == null || p[name] == null) return name; string own = p[name].AsString(); return kitVars != null && kitVars.Exists(v => v.name == own) ? own : name; }
+        /// <summary>The tone of the ore that lies about a land's mine (mouths.py, yonder.py), where the plan's "pieces" name none.</summary>
+        static readonly Dictionary<string, string> OreTone = new Dictionary<string, string>
+        {
+            { "redDust", "Red" }, { "emberWastes", "Rust" }, { "frostpeak", "Frost" }, { "cloudpiercer", "Frost" }, { "fallenBattlefield", "Black" }, { "mirageSands", "Gold" }, { "kunlun", "Gold" }, { "soulValley", "Jade" }, { "leviathanCoast", "Jade" }
+        };
+        /// <summary>The way into a land's mine in its own rock, where the kit has one (mouths.py).</summary>
+        static string OwnMouth(string name) { string own = name + "_" + (land == null ? "" : land.id); return name == "mineMouth" && kitVars != null && kitVars.Exists(v => v.name == own) ? own : name; }
+        /// <summary>What a piece of a land's own stands in for, so that people work at it all the same.</summary>
+        static string CommonPiece(string name) { return name.StartsWith("oreHeap") ? "oreHeap" : name.StartsWith("oreCart") ? "oreCart" : name; }
+        static string OwnPiece(string name) { if (land == null || land.plan == null) return name; var p = land.plan["pieces"]; string tone, own = p != null && p[name] != null ? p[name].AsString() : (name == "oreHeap" || name == "oreCart") && OreTone.TryGetValue(land.id, out tone) ? name + tone : null; if (own == null) return name; return kitVars != null && kitVars.Exists(v => v.name == own) ? own : name; }
 
         // ------------------------------------------------------------------ quarters
 

@@ -41,6 +41,12 @@ namespace AscendantDao.Game
             sure = true; return null;
         }
         internal static string Word(SaveKeeper keeper, Doorway d, out bool sure) { sure = true; return Elsewhere(d) ? null : First(keeper, Words(d), d.transform.position, d.seed, out sure); }
+        /// <summary>The id of the counter of a sect's hall, or null: another kind of house, or the engine has yet to say that it knows this one.</summary>
+        internal static string HallCounter(SaveKeeper keeper, Doorway d)
+        {
+            var land = Land.Now; if (land == null || land.spots.Length == 0 || Elsewhere(d)) return null; bool sure; string word = Word(keeper, d, out sure);
+            return word != null && HouseKinds.KindOf(word) == "sect" ? Id(keeper, d.transform.position, word, "counter", d.seed) : null;
+        }
         /// <summary>The academy's own rooms have their things and their people from School.cs. Its kitchen and its pupils' room have more besides.</summary>
         static bool Elsewhere(Doorway d) { return School.Keeps(d.use) && d.use != "schoolKitchen" && d.use != "pupils"; }
 

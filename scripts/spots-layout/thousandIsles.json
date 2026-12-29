@@ -5,7 +5,8 @@
   "floors": [[8225.92, -1568.88, 0.7, 3, 4,1], [8228.9,-1538.76,0.7,4,6.3,1]]
  },
  "lung": {
-  "items": {"caveSpring#1": [2, -4, 270]}
+  "items": {"caveSpring#1": [2, -4, 270]},
+  "waters": [{"inside": "lung", "spot": "ledge2", "floor": true, "r": 36, "low": -0.2, "up": 0.7, "high": [5, 17]}]
  },
  "tenThousandWings": {
   "items": {"seaStackA#2": [-22, -20, 40]}

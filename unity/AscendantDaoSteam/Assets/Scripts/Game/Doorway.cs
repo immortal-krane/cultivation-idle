@@ -102,6 +102,19 @@ namespace AscendantDao.Game
             return null;
         }
 
+        /// <summary>Whoever stands at a counter's place in a sect's hall (Folk.cs): their body, and the engine's id of that hall's counter.</summary>
+        internal static bool HallKeeper(SaveKeeper keeper, Vector3 you, float within, out Transform who, out string id)
+        {
+            who = null; id = null;
+            foreach (var d in All)
+            {
+                if (d.family == null || d.plan == null || !d.plan.Shown || (d.transform.position - you).sqrMagnitude > 3600f) continue;
+                var body = d.family.Behind(you, within); if (body == null) continue;
+                id = RoomThings.HallCounter(keeper, d); if (id == null) continue; who = body; return true;
+            }
+            return false;
+        }
+
         /// <summary>What somebody is who works in a house that has become something else: "The doctor", and their body; null for nobody near (Household.cs, Employ).</summary>
         internal static string Work(Vector3 you, float within, Transform of, out Transform who)
         {
@@ -266,7 +279,7 @@ namespace AscendantDao.Game
             if (prefab == null) { Debug.LogError("[Doorway] no room " + room); enabled = false; return; }
             var go = Instantiate(prefab, transform, false);
             go.name = "Room";
-            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); var here = Land.At(transform.position); RoomLife.Dress(plan, here != null ? here.id : "", kind == Kind.Home && !Great, this);
+            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); var here = Land.At(transform.position); RoomLife.Dress(plan, here != null ? here.id : "", kind == Kind.Home && !Great, this); ElderRoom.Dress(plan, this);
             plan.Show(false, false); var dress = go.AddComponent<RoomDress>(); dress.door = this; dress.plan = plan; // what its trade has besides
             if (crowd != null) family = new Household(new Household.House { frame = transform, kind = kind, use = use, from = from, until = until, door = door, seed = seed, inside = Inside, still = joined, great = Great, root = Great ? transform.parent.parent : null }, plan, crowd);
         }

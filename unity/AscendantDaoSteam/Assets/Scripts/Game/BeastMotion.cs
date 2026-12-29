@@ -28,6 +28,8 @@ namespace AscendantDao.Game
         internal bool HasStride => gait != null;
         /// <summary>How far it has let itself down to wait, 0 to 1 (Mount.cs): the body sinks between its legs and the head goes low. Its paws stay where they are. Only for one whose legs can bend.</summary>
         [System.NonSerialized] public float settled;
+        /// <summary>How far its nose is down to the grass, 0 to 1; how much it minds something near, 0 to 1, and which way that is from where it looks, degrees to the right (Mount.cs). The head and the wings do it, so only one whose parts are known.</summary>
+        [System.NonSerialized] public float noses, minds, minded;
         internal float Rise(float seat)
         {
             if (!ready) return 0;
@@ -118,7 +120,7 @@ namespace AscendantDao.Game
             float dt = Time.deltaTime, yaw = transform.eulerAngles.y, run = Mathf.SmoothStep(0f, 1f, speed / 7f);
             turn = Mathf.Lerp(turn, Mathf.Clamp(Mathf.DeltaAngle(facing, yaw) / dt / 120f, -1f, 1f), 1 - Mathf.Exp(-5f * dt)); facing = yaw;
             float want = speed > 0.3f ? 0f : (Mathf.PerlinNoise(t * 0.16f, height * 7f) - 0.5f) * 2.2f; glance = Mathf.Lerp(glance, want, 1 - Mathf.Exp(-2.2f * dt));
-            look = Mathf.Lerp(look, Mathf.Clamp(glance * 0.55f + turn * 0.5f, -0.6f, 0.6f), 1 - Mathf.Exp(-6f * dt));
+            look = Mathf.Lerp(look, Mathf.Clamp(Mathf.Lerp(glance * 0.55f * (1f - 0.7f * noses), Mathf.Clamp(minded, -45f, 45f) * Mathf.Deg2Rad, minds) + turn * 0.5f, -0.8f, 0.8f), 1 - Mathf.Exp(-6f * dt));
             for (int j = 0; j < loose.Length; j++)
             {
                 int i = loose[j]; var g = give[j]; var p = bend[i] > 0 ? bind[i] + paw[limb[i]] * bend[i] : bind[i]; // never from where it was put a frame ago: with the legs at rest it would creep
@@ -129,12 +131,13 @@ namespace AscendantDao.Game
                 if (g.x > 0 && settled > 0) p.y += settled * 0.13f * unit * Tail(bind[i]); // the body sinks to wait; what hangs low behind it does not go into the ground with it
                 if (g.y > 0)
                 {
-                    p.y += g.y * unit * (0.022f * Mathf.Sin(t * 1.5f) + run * (0.05f * Mathf.Sin(phase * 2f) - 0.03f)); p.z -= g.y * unit * 0.12f * run; p.x *= 1f - 0.16f * run * g.y;
+                    p.y += g.y * unit * (0.09f * minds + 0.022f * Mathf.Sin(t * 1.5f) + run * (0.05f * Mathf.Sin(phase * 2f) - 0.03f)); p.z -= g.y * unit * 0.12f * run; p.x *= 1f - 0.16f * run * g.y;
                 }
                 if (g.z > 0)
                 {
                     float a = look * g.z, c = Mathf.Cos(a), s = Mathf.Sin(a), neck = gait.bounds.center.z + 0.38f * unit, x = p.x, z = p.z - neck;
-                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * (0.012f * Mathf.Sin(t * 2.2f) - 0.07f * settled);
+                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * (0.012f * Mathf.Sin(t * 2.2f) - 0.07f * settled + 0.03f * minds);
+                    if (noses > 0f) { float b = 0.85f * noses * g.z, cb = Mathf.Cos(b), sb = Mathf.Sin(b), low = gait.bounds.min.y + 0.62f * unit, y = p.y - low, far = p.z - neck; p.y = low + y * cb - far * sb - noses * g.z * unit * (0.14f + 0.012f * Mathf.Sin(t * 5.3f)); p.z = neck + far * cb + y * sb; } // from the neck down, and a little tearing at it
                 }
                 moved[i] = p;
             }

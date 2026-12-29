@@ -7,6 +7,7 @@ import type { Game } from '../engine/game';
 import { moveBlocker, placeBlocker, roomCutOff, roomPieces } from '../engine/systems/furniture';
 import { itemCount } from '../engine/systems/inventory';
 import { isUnlocked } from '../engine/systems/tutorial';
+import { onShelf } from './doorKeeps';
 
 /** One thing asked of a room. `index` and `kind`: a piece that stands there. `item`: one of the Storage Ring. `turns`: quarter turns from how it stands. */
 export interface Arranging {
@@ -45,6 +46,8 @@ export function homeView(g: Game, room: string) {
     own: pieces.filter((p) => p.own).length,
     most: OWN_PER_ROOM,
     cut: roomCutOff(s, room),
+    // What they were told to put on their shelf, by name: the client stands a small thing for each (Abode.cs).
+    shelf: onShelf(s).map((x) => x.name),
     rooms: roomsOpen(s.abode.rooms).map((r) => ({ room: r, name: roomName(r) })),
   };
 }

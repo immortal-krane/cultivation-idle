@@ -48,7 +48,7 @@ namespace AscendantDao.EditorTools
             { "trees/greenPine", 0.03f }, { "trees/greenPineTall", 0.03f }, { "trees/greenPineDark", 0.03f }, { "trees/huangshanPine", 0.022f }, { "trees/tallPine", 0.022f }, { "trees/roundLeaf", 0.028f },
             { "trees/roundLeafTall", 0.028f }, { "trees/twisted", 0.022f }, { "trees/twistedTall", 0.022f }, { "trees/redTwisted", 0.022f }, { "trees/blossom", 0.022f }, { "trees/wisteriaBloom", 0.022f },
             { "trees/banyan", 0.012f }, { "trees/deadTree", 0.012f }, { "trees/bamboo", 0.07f }, { "trees/willow", 0.025f }, { "trees/plumBlossom", 0.022f }, { "trees/plumTree", 0.022f },
-            { "trees/seaPalm", 0.045f }, { "trees/datePalm", 0.04f }, { "trees/fanPalm", 0.045f }, { "trees/jungleGiant", 0.008f }, { "nature/reedClump", 0.1f },
+            { "trees/seaPalm", 0.045f }, { "trees/datePalm", 0.04f }, { "trees/fanPalm", 0.045f }, { "trees/jungleGiant", 0.008f }, { "nature/reedClump", 0.1f }, { "trees/saxaul", 0.03f }, { "trees/desertPoplar", 0.03f },
         };
 
         /// <summary>Models with roots that go on under the ground, and the height in the model that stands on it. Any other stands on its lowest point.</summary>
@@ -72,6 +72,7 @@ namespace AscendantDao.EditorTools
             if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
             Snowy(m, src.name.StartsWith("Bark")); if (model == "trees/willow") m.SetFloat("_ClearCoatSmoothness", 0.16f); // its streamers swing, its trunk does not (Snowy.shader)
             if (model.StartsWith("nature/bush")) m.SetFloat("_ClearCoatMask", 2f); // goes whole before the player, never cut open (Through.hlsl, Bush)
+            m.SetFloat("_DetailNormalMapScale", src.name.StartsWith("Bark") || model == "trees/deadTree" ? 2f : 1f); // bark, all of it: moss lies on its north side in green lands (Bark.hlsl)
             m.SetFloat("_DetailAlbedoMapScale", painted ? 2f : 1f); // a plant coloured corner by corner: the shader reads those colours
             EditorUtility.SetDirty(m);
             return m;

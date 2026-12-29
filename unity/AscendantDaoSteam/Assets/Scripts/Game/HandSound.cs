@@ -24,10 +24,10 @@ namespace AscendantDao.Game
         }
 
         /// <summary>A note of the flute, just at its pitch: a tune is not out of tune by chance.</summary>
-        public static void Note(float pitch)
+        public static void Note(float pitch, float loud = 0.55f)
         {
             if (Application.isBatchMode) return; if (piper == null) { piper = new GameObject("Flute sound").AddComponent<AudioSource>(); piper.playOnAwake = false; piper.spatialBlend = 0f; UnityEngine.Object.DontDestroyOnLoad(piper.gameObject); }
-            piper.Stop(); piper.pitch = pitch; piper.clip = Clip(Of.Flute); piper.volume = 0.55f; piper.Play();
+            piper.Stop(); piper.pitch = pitch; piper.clip = Clip(Of.Flute); piper.volume = loud; piper.Play();
         }
         static AudioSource piper;
 

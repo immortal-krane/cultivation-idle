@@ -89,6 +89,43 @@ namespace AscendantDao.Game
             Shut(who);
         }
 
+        GameObject shelf;
+
+        /// <summary>A board on the side wall with what they put there (the engine's "shelf", names only), oldest first: at most eight. It stops nobody. -noshelf leaves it out.</summary>
+        public void Shelf(JsonValue names, float wide)
+        {
+            if (shelf != null) Destroy(shelf); shelf = null;
+            if (names == null || !names.IsArray || names.Items.Count == 0 || Route.Flag("-noshelf")) return;
+            shelf = new GameObject("Shelf"); shelf.transform.SetParent(room, false);
+            // The web's wall at +x is -x here; the board lies along z, clear of the bed's wall and the lanterns.
+            shelf.transform.localPosition = new Vector3(0.18f - wide * 0.5f, 1.55f, 1.9f);
+            Hung("shelf board", Vector3.zero, h => h.Box(Vector3.zero, new Vector3(0.28f, 0.05f, 1.8f), HandMesh.Ink("#5a3b24")).Box(new Vector3(-0.1f, -0.11f, -0.7f), new Vector3(0.06f, 0.18f, 0.06f), HandMesh.Ink("#4a301d")).Box(new Vector3(-0.1f, -0.11f, 0.7f), new Vector3(0.06f, 0.18f, 0.06f), HandMesh.Ink("#4a301d")));
+            int i = 0;
+            foreach (var n in names.Items)
+            {
+                if (i >= 8) break; var on = new Vector3(0f, 0.025f, -0.735f + 0.21f * i); Small(n.AsString() ?? "", i, on); i++;
+            }
+        }
+
+        static bool Called(string name, params string[] words) { foreach (var w in words) if (name.IndexOf(w, System.StringComparison.OrdinalIgnoreCase) >= 0) return true; return false; }
+
+        /// <summary>A cup, a box, a roll or a jar, by what it is called, else by its turn; a stone for the rest.</summary>
+        void Small(string name, int turn, Vector3 on)
+        {
+            int kind = Called(name, "cup", "bowl") ? 0 : Called(name, "box", "case", "chest") ? 1 : Called(name, "ribbon", "letter", "drawing", "picture", "map", "scroll", "paper", "slip") ? 2 : 3 + turn % 2;
+            if (kind == 0) Hung("shelf cup", on, h => h.Rod(Vector3.zero, Vector3.up * 0.075f, 0.028f, 0.048f, HandMesh.Ink("#22242a"), HandMesh.Ink("#6b4a2c")));
+            else if (kind == 1) Hung("shelf box", on, h => h.Box(Vector3.up * 0.04f, new Vector3(0.13f, 0.08f, 0.15f), HandMesh.Ink("#7a3b2a")).Box(Vector3.up * 0.09f, new Vector3(0.14f, 0.02f, 0.16f), HandMesh.Ink("#b08a4a")));
+            else if (kind == 2) Hung("shelf roll", on, h => h.Rod(new Vector3(-0.09f, 0.03f, 0f), new Vector3(0.09f, 0.03f, 0f), 0.03f, 0.03f, HandMesh.Ink("#d8ccb0"), HandMesh.Ink("#8a7a5c")));
+            else if (kind == 3) Hung("shelf jar", on, h => h.Rod(Vector3.zero, Vector3.up * 0.09f, 0.04f, 0.055f, HandMesh.Ink("#4d7a6a")).Rod(Vector3.up * 0.09f, Vector3.up * 0.14f, 0.055f, 0.022f, HandMesh.Ink("#4d7a6a")));
+            else Hung("shelf stone", on, h => h.Box(Vector3.up * 0.035f, new Vector3(0.09f, 0.07f, 0.11f), HandMesh.Ink("#7f8288"), Quaternion.Euler(0, 25f, 0), 0.6f, 0.6f));
+        }
+
+        void Hung(string name, Vector3 at, System.Action<HandMesh> how)
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(shelf.transform, false); go.transform.localPosition = at;
+            go.GetComponent<MeshFilter>().sharedMesh = HandMesh.Get(name, how); go.GetComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
+        }
+
         /// <summary>Every piece nobody stands in stops them again.</summary>
         public void Shut(Vector3 who)
         {

@@ -22,10 +22,17 @@ namespace AscendantDao.Game
             foreach (var f in RoomThings.Things(door, plan, word, door.within))
             {
                 if (f.model == null) continue; var piece = Piece(f.model); if (piece == null) continue;
-                var box = piece.GetComponent<BoxCollider>(); var go = Instantiate(piece, plan.transform, false); go.name = f.thing; var turn = Quaternion.Euler(0f, f.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
-                var mid = Vector3.Scale(box.center, flip); mid.y = 0f; go.transform.localScale = flip; go.transform.localRotation = turn; go.transform.localPosition = new Vector3(f.x, f.y, f.z) - turn * mid; made.AddRange(go.GetComponentsInChildren<Renderer>(true));
+                var box = piece.GetComponent<BoxCollider>(); var turn = Quaternion.Euler(0f, f.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
+                var mid = Vector3.Scale(box.center, flip); mid.y = 0f; var go = Put(piece, plan.transform, f.thing, new Vector3(f.x, f.y, f.z) - turn * mid, turn, flip); made.AddRange(go.GetComponentsInChildren<Renderer>(true));
             }
             parts = made.ToArray(); if (parts.Length == 0) enabled = false;
+        }
+
+        /// <summary>Set down switched off and turned first: a box that wakes inside out in a mirrored house is measured wrong, and says so.</summary>
+        internal static GameObject Put(GameObject piece, Transform under, string name, Vector3 at, Quaternion turn, Vector3 flip)
+        {
+            var wait = new GameObject("Not yet"); wait.SetActive(false); var go = Instantiate(piece, wait.transform, false); go.name = name;
+            go.transform.localScale = flip; go.transform.localRotation = turn; go.transform.localPosition = at; go.transform.SetParent(under, false); Destroy(wait); return go;
         }
 
         // ------------------------------------------------------------------ the pieces

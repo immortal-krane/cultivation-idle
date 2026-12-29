@@ -18,7 +18,7 @@ namespace AscendantDao.Game
             public readonly Vector4[] seats = new Vector4[Room], leans = new Vector4[Room]; public readonly bool[] taken = new bool[Room]; public Mesh mesh; public MaterialPropertyBlock block; public int shown;
         }
 
-        const int Room = 64; public const float Round = 1.6f; /* how far each strays from its place, along x and along z */ const float Fast = 12f; // at a gallop or in the air nobody looks for them
+        const int Room = 96; /* and _Seats in SmallLife.shader */ public const float Round = 1.6f; /* how far each strays from its place, along x and along z */ const float Fast = 12f; // at a gallop or in the air nobody looks for them
         static readonly string[] Barren = { "emberWastes", "fallenBattlefield", "soulValley", "frostpeak", "mirageSands", "cloudpiercer" };
         static readonly string[] Wet = { "blackwindMarsh", "ghostlightFens", "willowmere", "venomJungle" };
         static readonly int SeatsId = Shader.PropertyToID("_Seats"), LeansId = Shader.PropertyToID("_Leans"), YouId = Shader.PropertyToID("_You"), SortId = Shader.PropertyToID("_Sort"), TintsId = Shader.PropertyToID("_Tints");
@@ -35,6 +35,8 @@ namespace AscendantDao.Game
         public int Swarms { get { return midges != null ? midges.shown : 0; } }
         public bool Swarm(int i, out Vector3 at) { at = midges != null ? (Vector3)midges.seats[i] : Vector3.zero; return midges != null && midges.seats[i].w > 0.5f; }
         public static bool Swarming(string land) { return !string.IsNullOrEmpty(land) && Array.IndexOf(Wet, land) >= 0; }
+        public int FirefliesAsked { get { return flies != null ? Wanted(flies) : 0; } }
+        public float FireflySize { get { return flies != null ? flies.size : 0f; } }
         public bool Drawn { get { return paint != null && paint.shader != null && paint.shader.isSupported && paint.shader.name == "AscendantDao/SmallLife"; } }
         public bool Place(bool butterfly, int i, out Vector3 at, out Vector2 lean) { var k = butterfly ? wings : flies; at = k != null ? (Vector3)k.seats[i] : Vector3.zero; lean = k != null ? (Vector2)k.leans[i] : Vector2.zero; return k != null && k.seats[i].w > 0.5f; }
         [NonSerialized] public bool none;
@@ -94,11 +96,14 @@ namespace AscendantDao.Game
             if (!still && Swarming(TileStreamer.HereId)) wet = Mathf.Clamp01(Mathf.Min(clock.hour - 6f, 21f - clock.hour)); // from the first light until it is dark
         }
 
-        bool still; void Awake() { still = Route.Flag("-nomidges"); }
+        bool still, plain; void Awake() { still = Route.Flag("-nomidges"); plain = Route.Flag("-nofenflies"); }
+
+        // Over the Ghostlight Fens they were easily missed: half as many more there, and each glows a little wider.
+        void Fen() { bool fen = !plain && TileStreamer.HereId == "ghostlightFens"; flies.most = fen ? 90 : 60; flies.size = fen ? 0.115f : 0.09f; }
 
         void Update()
         {
-            if (Time.time >= look) { look = Time.time + 0.5f; float dusk, day, wet; Judge(out dusk, out day, out wet); if (flies == null) { if (dusk <= 0f && day <= 0f && wet <= 0f) return; Make(); } flies.level = dusk; wings.level = day; midges.level = wet; }
+            if (Time.time >= look) { look = Time.time + 0.5f; float dusk, day, wet; Judge(out dusk, out day, out wet); if (flies == null) { if (dusk <= 0f && day <= 0f && wet <= 0f) return; Make(); } flies.level = dusk; wings.level = day; midges.level = wet; Fen(); }
             if (flies == null || flies.level <= 0f && flies.shown == 0 && wings.level <= 0f && wings.shown == 0 && midges.level <= 0f && midges.shown == 0) return;
             if (walker == null) { walker = FindAnyObjectByType<Walker>(); if (walker == null) return; }
             float dt = Time.deltaTime; if (dt <= 0f) dt = 0f; var you = walker.transform.position;

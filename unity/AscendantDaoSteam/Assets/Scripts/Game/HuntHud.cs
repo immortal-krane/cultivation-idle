@@ -12,6 +12,10 @@ namespace AscendantDao.Game
         Controls controls; Canvas canvas; CanvasScaler scaler; CanvasGroup foe, own; Text name_, kind, blow, word, hp, qi, keys; RectTransform life, vital, qiBar; Image vitalFill;
         float blowAt = -9f, wordAt = -9f, hurtAt = -9f, shown = 1f, mine = 1f, mineTo = 1f, qiTo = 1f, qiNow = 1f, nextKeys, nextKind; Quarry last; bool want;
         const float Wide = 460f, Own = 300f, Head = -150f;
+        static readonly bool Tight = Route.Flag("-tightplate"); // as it was: a second row ran up into the name and down into the bar
+        RectTransform trough; float more;
+        /// <summary>For the checks: letters of this size here, whatever the player's own are. 0: the player's own.</summary>
+        internal float letters;
         /// <summary>Whose words stand at the head of the screen.</summary>
         public Hud head;
 
@@ -21,7 +25,7 @@ namespace AscendantDao.Game
             scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.matchWidthOrHeight = 0.5f;
             foe = Plate(go.transform, new Vector2(0.5f, 1f), new Vector2(0, -150), new Vector2(620, 140));
             name_ = Label(foe.transform, 26, Paper.Pale, new Vector2(0, 34), 560, TextAnchor.MiddleCenter); kind = Label(foe.transform, 19, Paper.Dim, new Vector2(0, 6), 560, TextAnchor.MiddleCenter);
-            life = Bar(foe.transform, new Vector2(0, -20), Wide, 9f, Paper.Cinnabar * 1.25f, out _); blow = Label(foe.transform, 20, Paper.Pale, new Vector2(0, -42), 560, TextAnchor.MiddleCenter);
+            life = Bar(foe.transform, new Vector2(0, -20), Wide, 9f, Paper.Cinnabar * 1.25f, out _); blow = Label(foe.transform, 20, Paper.Pale, new Vector2(0, -42), 560, TextAnchor.MiddleCenter); trough = (RectTransform)life.parent;
             own = Plate(go.transform, new Vector2(0f, 0f), new Vector2(250, 150), new Vector2(470, 190));
             hp = Label(own.transform, 19, Paper.Pale, new Vector2(0, 52), 400, TextAnchor.MiddleLeft); vital = Bar(own.transform, new Vector2(-50, 34), Own, 8f, Paper.Cinnabar * 1.25f, out vitalFill);
             qi = Label(own.transform, 19, Paper.Pale, new Vector2(0, 12), 400, TextAnchor.MiddleLeft); qiBar = Bar(own.transform, new Vector2(-50, -6), Own, 8f, Paper.Jade * 1.5f, out _);
@@ -72,7 +76,7 @@ namespace AscendantDao.Game
         {
             if (number == null) return; float age = Time.unscaledTime - struckAt; var eye = age < Stands && struck != null && struck.beast != null ? Camera.main : null; var at = eye != null ? eye.WorldToScreenPoint(struck.At + Vector3.up * (struck.beast.tall + 0.25f + 0.35f * age)) : Vector3.back;
             bool on = at.z > 0f; if (number.enabled != on) number.enabled = on; if (!on) return; var all = ((RectTransform)foe.transform.parent).rect; float dots = all.height / Mathf.Max(1, Screen.height);
-            number.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(at.x * dots, 80f, all.width - 80f), Mathf.Clamp(at.y * dots, 120f, all.height - 250f)); // never under the plate at the head
+            number.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(at.x * dots, 80f, all.width - 80f), Mathf.Clamp(at.y * dots, 120f, all.height - 250f - more)); // never under the plate at the head
         }
 
         /// <summary>In words too, and only when they could not see it: a colour at the edge alone would tell some nothing.</summary>
@@ -96,6 +100,14 @@ namespace AscendantDao.Game
         }
         Image stain; float stained;
 
+        /// <summary>The line under the name in as many rows as it needs: the plate grows downward by those after the first, and what is under them goes down with it. One row: all as it always was.</summary>
+        void Room()
+        {
+            float tall = kind.preferredHeight; int rows = kind.cachedTextGeneratorForLayout.lineCount; float m = Tight || rows < 2 ? 0f : Mathf.Ceil(tall - tall / rows); if (m == more) return;
+            var plate = (RectTransform)foe.transform; plate.anchoredPosition -= new Vector2(0f, (m - more) * 0.5f); more = m; plate.sizeDelta = new Vector2(620f, 140f + m); // its upper edge stays where it is
+            name_.rectTransform.anchoredPosition = new Vector2(0f, 34f + m * 0.5f); trough.anchoredPosition = new Vector2(0f, -20f - m * 0.5f); blow.rectTransform.anchoredPosition = new Vector2(0f, -42f - m * 0.5f);
+        }
+
         static string Part(string t, float left) { return left > 0.5f ? t + " (" + Mathf.CeilToInt(left) + " s)" : t; }
 
         /// <summary>What a terror's habit does now and what answers it, under its name. Empty when it does nothing.</summary>
@@ -103,14 +115,14 @@ namespace AscendantDao.Game
 
         public void Show(JsonValue v, Quarry q, Herd herd, bool fight)
         {
-            if (foe == null) return; float dt = Time.unscaledDeltaTime, now = Time.unscaledTime; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale;
+            if (foe == null) return; float dt = Time.unscaledDeltaTime, now = Time.unscaledTime; scaler.referenceResolution = new Vector2(1920, 1080) / (letters > 0f ? letters : Settings.TextScale);
             want = fight && q != null && herd != null; foe.alpha = Mathf.MoveTowards(foe.alpha, want ? 1f : 0f, dt * 4f);
-            var plate = (RectTransform)foe.transform; float down = head != null && head.ToastFoot > 0f ? Mathf.Min(Head, -(head.ToastFoot + 62f)) : Head, stands = plate.anchoredPosition.y;
+            var plate = (RectTransform)foe.transform; float down = head != null && head.ToastFoot > 0f ? Mathf.Min(Head, -(head.ToastFoot + 62f)) : Head; down -= more * 0.5f; float stands = plate.anchoredPosition.y;
             if (stands != down) plate.anchoredPosition = new Vector2(0, foe.alpha <= 0f ? down : Mathf.MoveTowards(stands, down, dt * 700f)); // below what is told there
             if (want)
             {
                 if (last != q) { last = q; nextKind = 0f; shown = q.part; name_.text = "<b>" + q.breed.name + "</b>"; blow.text = ""; }
-                if (now >= nextKind) { nextKind = now + 0.5f; kind.text = q.breed.rank + ". " + Hunts.Capital(q.breed.strength) + "." + (habit.Length > 0 ? "\n" + habit : ""); } shown = Mathf.MoveTowards(shown, q.part, dt * Mathf.Max(0.4f, Mathf.Abs(shown - q.part) * 5f)); life.anchorMax = new Vector2(Mathf.Clamp01(shown), 1f);
+                if (now >= nextKind) { nextKind = now + 0.5f; kind.text = q.breed.rank + ". " + Hunts.Capital(q.breed.strength) + "." + (habit.Length > 0 ? "\n" + habit : ""); Room(); } shown = Mathf.MoveTowards(shown, q.part, dt * Mathf.Max(0.4f, Mathf.Abs(shown - q.part) * 5f)); life.anchorMax = new Vector2(Mathf.Clamp01(shown), 1f);
                 if (now > blowAt + 1.6f) blow.text = "";
             }
             if (now > wordAt + 1.6f && word.text.Length > 0) word.text = "";
