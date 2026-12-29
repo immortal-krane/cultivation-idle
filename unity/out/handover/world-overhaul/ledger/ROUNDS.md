@@ -84,7 +84,7 @@ The five single costs of G2 first (`cost.sh` waits by itself). Then the expansio
 
 # World-e4: who plays what (29 December, 14:30, by lands-13-16)
 
-World-e4 comes about 20:00. All first sittings were played in World-e3 on the main PC. The second PC's folder is `F:/AscendantDao-second-pc-e4` (scripts in `unity/out/second-pc-e4/`); it brings the main PC's test cultivators of its eight lands along. Asked of the expansion, no answer yet; until then this stands:
+World-e4 comes about 20:00. All first sittings were played in World-e3 on the main PC. The second PC's folder is `F:/AscendantDao-second-pc-e4` (scripts in `unity/out/second-pc-e4/`); it brings the main PC's test cultivators of its eight lands along. Agreed with the expansion (14:40):
 
 | PC | Sittings 2, 3 and later of |
 | --- | --- |
@@ -95,14 +95,14 @@ World-e4 comes about 20:00. All first sittings were played in World-e3 on the ma
 | --- | --- | --- |
 | `patches` | the overhaul's and the people's patches, never run | 1, 1b, 1c, 1d |
 | `tasks` | sittings 2 and 3 of its eight lands | |
-| `checks` | bouts, clever; e4's forge, gale, mist, qi signs, lamps, Sage's seat; the places over a border; e3's six new checks and `daywalked`; e4-checks and e4-lives-played; `e4-again` and the second PC's one-picture views; last the long ones | 1h, 1i |
+| `checks` | bouts (and once without `bout-farther`), e3's six new checks, the pages and ways of `e4-checks`, the second PC's one-picture views; last the long ones | 1h, 1i |
 | `more` | sitting 4 and the festivals | |
 | `lands`, `houses` | sites, folk, stories, herds, weather, rooms: all sixteen lands are built anew | 6, 9, 10, 11 |
-| `long`, `walks` | two hours; the roads, over four hours | 7, 1j |
+| `long`, `walks` | two hours; the roads between lands, the long stair, the lairs of its eight lands | 7, 1j |
 | `uses` | what the pages offer (`-use`), only after the main PC has tried one land | |
 | `mouse` | only on the owner's word | 4 |
 
-The main PC keeps the trial lands at eye height, the cost of the low mist, `keep-round.mjs` (it needs the website's own code), sound, frame times and the journey.
+The main PC keeps World-e4's new checks, because mends for World-e5 hang on them (clever, junglevoices, openforge, gale, lowmist, qishapes, sageseat, roomlamps, lives-played, daywalked, the border places, the shelters, two houses with `-pages`, one-main, e4-again, the stones before and after); of the walks sect, marsh, causeway and the lairs of its eight lands; the trial lands at eye height, `keep-round.mjs` (it needs the website's own code), sound, frame times and the journey.
 
 # World-e3: who plays what (29 December, 07:00, by lands-13-16)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks of the pack World-e4 (steam-lore) on the second PC. Usage: bash play.sh [patches|tasks|checks|more|lands|houses|walks|uses|mouse|long|list]
+# Checks of the pack World-e4 (steam-lore) on the second PC. Usage: bash play.sh [patches|tasks|checks|more|lands|houses|walks|uses|spare|mouse|long|list]
 # Finished runs are skipped when it is started again; a run that was cut off is played again whole.
 # To stop: make a file STOP beside this script (it ends after the run), or end python and AscendantDao.exe that this script started.
 HERE=$(cd "$(dirname "$0")" && pwd); export PACK=$(cygpath -m "$HERE/World-e4") FRONT=0
@@ -11,6 +11,7 @@ N=second-pc/e4; X=out/$N; H=out/handover; Q="$PY out/overhaul/c1/quiet.py"; V="$
 run() { local n=$1; shift
   [ "$PART" = list ] && { echo "$n: $*"; return; }
   [ -e "$X/$n.done" ] && return
+  if [ "$PART" = spare ]; then case " $ONLY " in *" $n "*) ;; *) return;; esac; fi # ONLY="last-gale storm-stands" bash play.sh spare
   # A patch check that passed its way through World-e3 on this PC is not played again, but for those that World-e4 changed.
   if [ "$PART" = patches ] && [ -e "out/second-pc/e3/$n.done" ]; then case $n in last-bytheway|last-strange|last-waters|last-pondlife|last-fenflies|last-order|order|sway*) ;; *) echo "== $n: played in World-e3, left out"; return;; esac; fi
   [ -e "$HERE/STOP" ] && { echo "STOP is there: ended before $n"; exit; }
@@ -32,7 +33,7 @@ have() { [ "$PART" != list ] || return 1; local k; for k in 2 3 4; do [ $k -ge $
 LANDS="mirageSands ghostlightFens blackwindMarsh southernWilds thousandIsles cloudpiercer frostpeak willowmere" # agreed with the expansion; the main PC plays the other eight
 if is patches; then # the overhaul's patches and the people's, never run before: out/second-pc/e4-notes/over-README.md and people-and-beasts.md
   for n in settings foeplate bow wood clouds plumes air skywell answer stormshape trailtint footing brush underroof glassmark waters elderroom wetrock fenflies; do last $n; done
-  for n in bytheway strange junglevoices grazing leadbird wolfprints idoleyes pondlife; do last $n; done
+  for n in bytheway strange grazing leadbird wolfprints idoleyes pondlife; do last $n; done
   last below
   tour order lastlands -only atnothing,harbourbell,jars,motes,below,secondact # bell, jars and motes must pass after atnothing now
   run map $Q run $H/map/map-check.py -pad -shots
@@ -57,23 +58,14 @@ if is tasks; then # the main PC's cultivators go on: their first sitting was pla
 fi
 if is checks; then # what nobody has played: World-e3's and World-e4's new checks
   E="$(cygpath -m "$PWD")/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js"; T="$(cygpath -m "$PWD")/out/second-pc-e4/lore/unity/tools"; M=$X/made
-  for n in bouts clever openforge gale lowmist qishapes roomlamps sageseat; do last $n; done
-  tour old-openforge lastlands -only openforge -noopenforge # these two MUST have a FAIL
-  tour old-qishapes lastlands -only qishapes -samemotes
-  tour again views -views "$V/e4-again.txt"
-  run set-down-ways $Q tour $N/set-down-ways -places -only venomJungle:envoysTomb,redDust:fordkeepersRest,thousandIsles:keelrest,thousandIsles:lateBoat,thousandIsles:tenThousandWings,willowmere:shrineOfTheWhisker,kunlun:ropeBasketLibrary,soulValley:lanternVixenWood -shots
-  for n in ferryride mountways bodyways swordways followed beastsheet daywalked; do last $n; done
+  last bouts
+  tour old-bouts lastlands -only bouts -noboutfarther # MUST say "no place for it" at Cinderforge
+  for n in ferryride mountways bodyways swordways followed beastsheet; do last $n; done
   made sect $T/own-sect-save.cjs $M/sect; made young $T/young-save.cjs "$E" $M/young
   for n in submitted tabcloses pagefalls; do one last-$n $M/sect lastlands -only $n -shots; done
   one last-mapyoung $M/young lastlands -only mapyoung -shots
   one noshared - noshared -shared "$(cygpath -m "$HERE")/there-is-no-such-folder"
   for n in stallseller promptlook lanes; do last $n; done
-  if [ "$PART" != list ] && [ ! -e $M/lives/hunter/slot0.json ]; then echo "== makes the accounts for the lives, about five minutes"; rm -rf $M/lives; node $T/test-lives.cjs "$E" $M/lives ../shared/fixtures/late-game-two-lives.json || echo "MISSING: the lives were not made"; fi
-  for n in huntplayed huntplaces huntnight mountstands; do one last-$n $M/lives/hunter lastlands -only $n -shots; done
-  one storm-stands $M/lives/storm-stands lastlands -only storm -shots
-  one storm-breaks $M/lives/storm-breaks lastlands -only storm -shots
-  one last-lifeend $M/lives/oldage lastlands -only lifeend -shots # this and the next fail, and rightly: words for the owner
-  one last-nextlife $M/lives/next lastlands -only nextlife -shots
   tour one-second views -views "$V/e3-one-picture-second.txt"
   for n in stairways viewways duskfar; do last $n; done
   tour last-uses lastlands -only uses -journey -shots # up to two hours
@@ -105,12 +97,25 @@ if is houses; then # one house of each kind and arrangement, group by group
   tour rooms-camps rooms -from 2350,-3790 -only campPavilion,campTent -shots
   tour rooms-divers rooms -from 8690,-2500,2.2 -only diversHouse -shots
 fi
+if is spare; then # the main PC's own, for the mends of World-e5: only what the notes hand over, one by one
+  E="$(cygpath -m "$PWD")/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js"; T="$(cygpath -m "$PWD")/out/second-pc-e4/lore/unity/tools"; M=$X/made
+  for n in clever junglevoices openforge gale lowmist qishapes roomlamps sageseat daywalked; do last $n; done
+  tour old-openforge lastlands -only openforge -noopenforge # these two MUST have a FAIL
+  tour old-qishapes lastlands -only qishapes -samemotes
+  tour again views -views "$V/e4-again.txt"
+  run set-down-ways $Q tour $N/set-down-ways -places -only venomJungle:envoysTomb,redDust:fordkeepersRest,thousandIsles:keelrest,thousandIsles:lateBoat,thousandIsles:tenThousandWings,willowmere:shrineOfTheWhisker,kunlun:ropeBasketLibrary,soulValley:lanternVixenWood -shots
+  if [ "$PART" != list ] && [ ! -e $M/lives/hunter/slot0.json ]; then echo "== makes the accounts for the lives, about five minutes"; rm -rf $M/lives; node $T/test-lives.cjs "$E" $M/lives ../shared/fixtures/late-game-two-lives.json || echo "MISSING: the lives were not made"; fi
+  for n in huntplayed huntplaces huntnight mountstands; do one last-$n $M/lives/hunter lastlands -only $n -shots; done
+  one storm-stands $M/lives/storm-stands lastlands -only storm -shots
+  one storm-breaks $M/lives/storm-breaks lastlands -only storm -shots
+  one last-lifeend $M/lives/oldage lastlands -only lifeend -shots # this and the next fail, and rightly: words for the owner
+  one last-nextlife $M/lives/next lastlands -only nextlife -shots
+fi
 if is walks; then # walked along the real roads: where does one get stuck, how long does it take
   O="$(cygpath -m "$PWD")/$H/world-overhaul/prep/routes/routes.txt"
-  tour road-sect road -route "$O" -only sect -every 40 -shots
-  tour road-sect-night road -route "$O" -only sect -every 40 -hour 20 -shots
-  for r in marsh causeway longStair; do tour road-$r road -route "$O" -only $r -every 40 -shots; done
-  for r in $(grep -o '^lair-[a-zA-Z]*' "$O"); do tour road-$r road -route "$O" -only $r; done
+  # the sect road, the marsh, the causeway and the lairs of its own eight lands are the main PC's
+  tour road-longStair road -route "$O" -only longStair -every 40 -shots
+  for l in $LANDS; do r=lair-$l; tour road-$r road -route "$O" -only $r; done
   for r in $(grep -o '^road-[a-zA-Z]*-[a-zA-Z]*' "$O"); do tour $r road -route "$O" -only $r -oneway; done # four hours in all
 fi
 if is mouse; then # these move the real mouse: only while nobody uses the PC
