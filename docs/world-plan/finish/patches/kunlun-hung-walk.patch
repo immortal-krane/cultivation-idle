@@ -1,0 +1,73 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs
+index d527c79..9dc2c84 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandLoose.cs
+@@ -14,6 +14,8 @@
+ //               "exact": true stands it on that very spot or not at all, beside things that belong to it (a seat before a statue, a village on its rock);
+ //               "sill": [a, b, c] sets it into a slope: level with the ground at its foot, and under it the hill is cut down to 0 as far as a metres behind its
+ //               front edge, then to b metres more for each metre, c at most; the piece's own rock covers that,
++//             hang [{ what, line [[east, north], ...], deck, open }]: a walk of planks pinned to a cliff, one piece (12 m) from point to point, all at that height over
++//               the sea; "open": the side with the fall under it as one walks the line, "left" or "right". Only its two ends touch the ground, which is brought to it there,
+ //             rope [{ road, within [east, north, metres], off, every, drop }]: posts with a guide rope along the outer side of a way, where the ground falls away,
+ //             deep { from [kinds], to [kinds], height [low, high], share }: in the deep wood that share of the first kinds of tree is one of the others }
+ //   a place's "drawn": [metres to its front, metres up]: its model stands that far off its own ground, which stays where it was
+@@ -39,7 +41,7 @@ namespace AscendantDao.EditorTools
+         static void LooseGround(float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
+         {
+             var j = Loose(); if (j == null) return;
+-            LateStands(j["stand"]); GuideWays(j["rope"]); DeepWood(j["deep"]); LoneStones(Num(j, "alone", 0f)); Scree(Num(j, "scree", 0f), road, water, built, city); LoosePaint(j, road, water, built, city);
++            LateStands(j["stand"]); HungWalks(j["hang"]); GuideWays(j["rope"]); DeepWood(j["deep"]); LoneStones(Num(j, "alone", 0f)); Scree(Num(j, "scree", 0f), road, water, built, city); LoosePaint(j, road, water, built, city);
+         }
+ 
+         static void LateStands(JsonValue j)
+@@ -70,6 +72,38 @@ namespace AscendantDao.EditorTools
+             }
+             ToldStands("set down last of all, where nothing moves for them", put, none); report.Add("    " + moved + " of them a few steps beside the planned spot; " + grown + " wild plants gone from under them");
+         }
++        static void HungWalks(JsonValue j)
++        {
++            if (j == null) return; int put = 0; var none = new List<string>();
++            foreach (var t in j.Items)
++            {
++                string what = t["what"].AsString(); var v = AnyVariant(what); var pts = new List<Vector2>(); foreach (var q in t["line"].Items) pts.Add(U(EN(q))); string told = what + " at " + t["line"].Items[0].Items[0].Number + " E, " + t["line"].Items[0].Items[1].Number + " N";
++                if (v == null) { none.Add(told + ": NOT IN THE KIT"); continue; } float deck = Num(t, "deck", 0f), open = t["open"].AsString() == "left" ? 1f : -1f; string no = null;
++                for (int i = 0; i + 1 < pts.Count && no == null; i++)
++                {
++                    var along = (pts[i + 1] - pts[i]).normalized; var front = new Vector2(-along.y, along.x) * open; var c = (pts[i] + pts[i + 1]) * 0.5f; int sunk = 0;
++                    if (Mathf.Abs(Vector2.Distance(pts[i], pts[i + 1]) - v.w) > 0.5f) no = "a piece is " + v.w + " m long"; else if (!SpotFor(c, front, along, v.w, v.d)) no = "something stands there";
++                    for (float s = 1.5f; s < v.w - 1.5f; s += 0.5f) for (float o = -0.8f; o <= 0.81f; o += 0.4f) { var q = pts[i] + along * s + front * o; if (Hat(q.x, q.y) > deck) sunk++; } if (no == null && sunk > 4) no = "the ground lies over its deck";
++                }
++                if (no != null) { none.Add(told + ": " + no); continue; }
++                for (int e = 0; e < 2; e++) // where one steps on: 2 m of ground at the height of the deck, easing out to the old over 2 m; the fall under it stays
++                {
++                    var end = e == 0 ? pts[0] : pts[pts.Count - 1]; var out_ = (end - (e == 0 ? pts[1] : pts[pts.Count - 2])).normalized; var over = new Vector2(-out_.y, out_.x);
++                    for (float x = Mathf.Floor(end.x - 6f); x <= end.x + 6f; x++) for (float z = Mathf.Floor(end.y - 6f); z <= end.y + 6f; z++)
++                    {
++                        var p = new Vector2(x, z); int k = Cell(x, z); float s = Vector2.Dot(p - end, out_), a = Mathf.Abs(Vector2.Dot(p - end, over)); if (s < 0f || !float.IsNaN(waterAt[k]) || roadAt[k] > 0.1f || used[k] != 0) continue;
++                        float away = Mathf.Max(s - 2f, a - 1.4f); if (away < 2f) field[k] = Mathf.Lerp(deck - 0.04f, field[k], Mathf.SmoothStep(0, 1, Mathf.Clamp01(away / 2f)));
++                    }
++                }
++                for (int i = 0; i + 1 < pts.Count; i++)
++                {
++                    var along = (pts[i + 1] - pts[i]).normalized; var front = new Vector2(-along.y, along.x) * open; var c = (pts[i] + pts[i + 1]) * 0.5f; Uproot(c, front, along, v.w * 0.5f + 1f, v.d * 0.5f + 2f); // no crown comes up through the planks
++                    var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 1.2f, roof = 0f, cat = "shrine", face = 1, fixedY = true, y = deck, model = Drawn + what };
++                    feet.Add(f); newFeet.Add(f); kitPicks.Add(NamedPick(f, v)); kitted.Add(f); put++;
++                }
++            }
++            ToldStands("hung on a cliff", put, none);
++        }
+         /// <summary>Whether a thing this big may stand here: dry, off roads, footpaths, yards, fields and doorways, with nothing planted or put there, and fairly level.</summary>
+         static bool FreeFor(Vector2 c, Vector2 front, Vector2 side, float w, float d, float rise)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
+index 80ff9eb..15b856d 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
+@@ -1,5 +1,6 @@
+ {
+-  "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.5, "floor": 0.5, "stand": [{"what": "watchTower", "at": [5867, 785], "face": 161}, {"what": "waysideShrine", "at": [5644, 1687], "face": 8}, {"what": "signalMastFlags", "at": [9052, 620], "face": 20}, {"what": "bookPavilion", "at": [7449, 1626], "face": 250, "exact":true}, {"what": "brokenCircle", "at": [6312, 1425], "face": 180}]},
++  "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.5, "floor": 0.5, "stand": [{"what": "watchTower", "at": [5867, 785], "face": 161}, {"what": "waysideShrine", "at": [5644, 1687], "face": 8}, {"what": "signalMastFlags", "at": [9052, 620], "face": 20}, {"what": "bookPavilion", "at": [7449, 1626], "face": 250, "exact":true}, {"what": "brokenCircle", "at": [6312, 1425], "face": 180}, {"what": "colonnade", "at": [9253, 891], "face": 200, "within": 5}, {"what": "stoneBench", "at": [9293.5, 885.5], "face": 160, "within": 4}],
++    "hang": [{"what": "cliffWalk", "line": [[9290, 882], [9278, 882], [9266.72, 886.1]], "deck": 203.3, "open": "left"}]},
+   "land": "kunlun",
+   "spots": ["all"], "newFloors": "after", "newSites": "after",
+   "stands": [
