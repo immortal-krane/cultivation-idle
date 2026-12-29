@@ -82,6 +82,22 @@ On a test save, never the owner's. If the owner plays the pack themself, their w
 
 The five single costs of G2 first (`cost.sh` waits by itself). Then the expansion's pack against G2 at the same settings: `prep/F-LOOK.md` D1 to D3. Closes L3715, L3735, L3739, L3740, L3741, L3745, L3747, L3748, L3760, L3835, L4006, W24.
 
+# World-e2: who plays what (29 December, by lands-13-16)
+
+World-e2 (`steam-lore` ee8d74ca) holds set 1, the thirteen land patches, and `over-01` to `over-25` with `people-1` to `people-6`: most of what the table below calls the second round. The main PC's order is the expansion's: views, `under`, the mended places, then every task of every land at 10:00, then at 21:00. The second PC takes what that order reaches last or not at all. Its folder is `F:/AscendantDao-second-pc`, results under "E2" in `Reference/Second-PC-checks.md`. It finishes G2 first.
+
+| Second PC, in this order | What | Steps here |
+| --- | --- | --- |
+| `first` | Mirage Sands' tasks at 10:00, on both PCs, to compare; the two shelters of Willowmere, twice | 1f |
+| `patches` | the overhaul's and the people's patches, each alone, and five old ways that must FAIL; map, doors, acts, sway, dusk | 1, 1b, 1c |
+| `tasks` | every task of every land at **21:00**, from Leviathan Coast back to Mirage Sands: the main PC's order turned round | 1, 3 |
+| `lands` | sites, folk, stories in all sixteen lands, keep, faults, stir, herds, birds, weather, moves, gaits | 9, 10, 11, 6 |
+| `houses` | one house of each kind and arrangement | 6 |
+| `mouse`, only when nobody uses the PC | hunts, den, every king, every terror's lair | 4 |
+| `long`, by night | two hours | 7 |
+
+The main PC keeps: 10:00 in all lands, the views, `under`, `fallspray`, `clever`, `bystanders`, `divers`, the last lands in one piece, frame times, sound, the journey. **When it comes to 21:00, look under "E2" first**: a land that stands there is played.
+
 # Second round: Wednesday's pack
 
 First what is new, then what changed ground, then the short list. **When the set is closed on Tuesday night, each patch's own line "what to look at" is added here; the lands built anew are played again in step 1.**
