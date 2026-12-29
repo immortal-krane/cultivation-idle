@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ascendant Dao: what's there and what's not</title>
+<style>
+:root{--bg:#14171a;--card:#1d2226;--line:#363e44;--ink:#eceae4;--soft:#b3b8b8;--ok:#5fbf83;--built:#6fb0e0;--unproven:#c9c3a8;--part:#efb84c;--none:#f0705f;--wait:#bf9bea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:20px 24px 12px}h1{font:600 26px/1.2 Georgia,serif;margin:0 0 4px}p{margin:0;color:var(--soft);max-width:75ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:0 24px 12px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--soft)}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:#e9e4d4;color:#16191b;border-color:#e9e4d4}
+.chip{display:inline-flex;gap:7px;align-items:center;padding:4px 10px;font-size:14px}.chip b{color:var(--c);font-size:16px}.chip[aria-pressed=true] b{color:#16191b}
+main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;padding:0 24px 24px;align-items:start}
+.map{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden}.map svg,.map canvas{display:block;width:100%;height:auto}.map canvas{position:absolute;inset:0;pointer-events:none}
+svg text{paint-order:stroke;stroke:#0d0f11;stroke-width:6px;stroke-linejoin:round;fill:#fff;text-anchor:middle;font-family:"Segoe UI",sans-serif;pointer-events:none}
+.dot{stroke:#0d0f11;stroke-width:2;cursor:pointer}.dot:hover,.dot.on{stroke:#fff;stroke-width:4}
+aside{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:16px}
+h2{font:600 21px/1.25 Georgia,serif;margin:0 0 8px}h3{font-size:15px;margin:16px 0 4px}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:1px;margin:8px 0}.stack i{background:var(--c)}
+ul{list-style:none;margin:0;padding:0}li{padding:7px 0 7px 26px;border-top:1px solid var(--line);position:relative;font-size:14.5px;overflow-wrap:anywhere}li>b{position:absolute;left:2px;color:var(--c);font-size:16px}
+details{color:var(--soft);font-size:13.5px}summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:right;padding:6px 8px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td button{padding:2px 8px}thead th{color:var(--soft);font-weight:600}
+.table{margin:0 24px 32px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;width:100%;margin-top:8px}
+@media(max-width:1050px){main{grid-template-columns:1fr}aside{position:static;max-height:none}}
+</style></head><body>
+<header><h1>What's there and what's not</h1><p id="lead"></p></header>
+<div class="bar" id="mode" role="group" aria-label="Which plan"></div>
+<div class="bar" id="chips" role="group" aria-label="Show only"></div>
+<main><div class="map"><svg id="svg" viewBox="0 0 2000 1334" role="group" aria-label="Map of the 16 lands"><image href="MAP_URI" width="2000" height="1334"/><foreignObject x="0" y="0" width="2000" height="1334" style="pointer-events:none"><canvas xmlns="http://www.w3.org/1999/xhtml" id="tint" width="1000" height="667" style="width:2000px;height:1334px"></canvas></foreignObject><g id="dots"></g><g id="names"></g></svg></div>
+<aside id="side" aria-live="polite"></aside></main>
+<div class="table"><table id="table"></table></div>
+<script>/*DATA*/
+const S={ok:['✓','Done and proven'],built:['●','Built, not yet seen in the game'],unproven:['?','Probably there, not proven'],part:['◐','Partly there'],none:['✕','Missing'],wait:['‖','On hold']};
+const M={exp:{name:'World expansion',order:['ok','built','unproven','part','none','wait'],there:['ok','built'],
+ lead:"Every colour is counted from the expansion's checklist. Nothing in the expansion has been proven in the game yet, so the best a place can be is built.",key:'Lands: blue from 75% built, yellow from 50%, red below. Each dot is one new place, coloured by its least finished part.'},
+ over:{name:'Overhaul',order:['ok','unproven','part','none','wait'],there:['ok'],
+ lead:"Every colour is counted from the overhaul's checklist. A line is only done when it was seen or tested in the game.",key:'Lands: green from 60% done, yellow from 25%, red below.'}};
+let mode='over',only=null,land=null,spot=null,find='';const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
+const count=r=>{const c={};r.forEach(x=>c[x.s]=(c[x.s]||0)+1);return c};
+const share=(r)=>r.length?Math.round(100*r.filter(x=>M[mode].there.includes(x.s)).length/r.length):0;
+const worst=r=>['none','part','unproven','wait','built','ok'].find(s=>r.some(x=>x.s===s));
+const stack=r=>{const c=count(r);return '<div class="stack" role="img" aria-label="'+M[mode].order.filter(s=>c[s]).map(s=>S[s][1]+': '+c[s]).join(', ')+'">'+M[mode].order.filter(s=>c[s]).map(s=>`<i style="--c:var(--${s});flex:${c[s]}"></i>`).join('')+'</div>'};
+let mask;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=1000;c.height=667;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);mask=g.getImageData(0,0,1000,667).data;draw()};im.src='MASK_URI';
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function tint(){if(!mask)return;const g=$('tint').getContext('2d'),o=g.createImageData(1000,667);
+ const col=D.lands.map(l=>{const r=D[mode].filter(x=>x.l===l.id);if(only)return[...hex(css(only)),Math.min(190,20+400*r.filter(x=>x.s===only).length/Math.max(1,r.length))];const p=share(r);return[...hex(css(mode==='over'?(p>=60?'ok':p>=25?'part':'none'):(p>=75?'built':p>=50?'part':'none'))),105]});
+ for(let i=0;i<667000;i++){const k=Math.round(mask[i*4]/14)-1;if(k<0)continue;const c=col[k],sel=land===D.lands[k].id;const e=(i%1000<999&&mask[i*4+4]!==mask[i*4])||(i<666000&&mask[i*4+4000]!==mask[i*4]);o.data.set(e?[13,15,17,255]:[c[0],c[1],c[2],sel?Math.min(255,c[3]+70):c[3]],i*4)}g.putImageData(o,0,0)}
+function draw(){const m=M[mode],rows=D[mode],c=count(rows);$('lead').textContent=m.lead+' '+m.key+' Counted '+D.made.replace(/\.$/,'')+'.';
+ $('mode').innerHTML=['over','exp'].map(k=>`<button data-mode="${k}" aria-pressed="${k===mode}">${M[k].name}</button>`).join('');
+ $('chips').innerHTML=m.order.map(s=>`<button class="chip" style="--c:var(--${s})" data-only="${s}" aria-pressed="${only===s}"><b aria-hidden="true">${S[s][0]}</b>${S[s][1]}: ${(c[s]||0).toLocaleString('en')}</button>`).join('');
+ $('names').innerHTML=D.lands.map(l=>{const r=rows.filter(x=>x.l===l.id),n=only?r.filter(x=>x.s===only).length+' '+S[only][1].toLowerCase():share(r)+'% '+(mode==='over'?'done':'built');return `<text x="${l.x}" y="${l.y}" font-size="30" font-weight="600">${l.name}</text><text x="${l.x}" y="${l.y+30}" font-size="24">${n}</text>`}).join('');
+ $('dots').innerHTML=mode==='over'?'':D.spots.map(p=>{const r=rows.filter(x=>x.e===p.id);const w=only&&r.some(x=>x.s===only)?only:worst(r);if(!w||(only&&w!==only))return'';return `<circle class="dot${spot===p.id?' on':''}" data-spot="${p.id}" cx="${p.x}" cy="${p.y}" r="8" fill="var(--${w})"><title>${esc(p.name)}: ${S[w][1]}</title></circle>`}).join('');
+ tint();side();
+ $('table').innerHTML='<thead><tr><th>Land</th>'+m.order.map(s=>`<th>${S[s][1]}</th>`).join('')+'</tr></thead>'+[...D.lands,{id:'all',name:'The whole world'}].map(l=>{const c=count(rows.filter(x=>x.l===l.id));return `<tr><td><button data-land="${l.id}">${l.name}</button></td>`+m.order.map(s=>`<td>${c[s]||0}</td>`).join('')+'</tr>'}).join('')}
+function side(){const base=D[mode].filter(x=>spot?x.e===spot:land?x.l===land:true),name=spot?D.spots.find(p=>p.id===spot).name:land==='all'?'The whole world':land?D.lands.find(l=>l.id===land).name:M[mode].name;
+ let h=`<h2>${esc(name)}</h2>`+stack(base)+`<p>${base.length.toLocaleString('en')} lines. ${share(base)}% ${mode==='over'?'done and proven':'built'}.</p>`;
+ if(!land&&!spot){h+=`<p style="margin-top:10px">Click a land${mode==='exp'?' or a dot':''} to see what is there and what is missing. The buttons above the map show one kind only.</p><p style="margin-top:10px"><button data-land="all">Things for the whole world</button></p>`;if(!only){$('side').innerHTML=h;return}}
+ else h+=`<p style="margin-top:8px"><button data-land="">Back to all lands</button></p>`;
+ h+=`<input id="find" type="search" placeholder="Search these lines" aria-label="Search these lines" value="${esc(find)}"><div id="list"></div>`;$('side').innerHTML=h;list(base)}
+function list(base){const f=find.toLowerCase(),ord=only?[only]:['none','part','unproven','wait','built','ok'];let h='';
+ for(const s of ord){const r=base.filter(x=>x.s===s&&(!f||(x.t+x.g).toLowerCase().includes(f)));if(!r.length)continue;
+  h+=`<h3>${S[s][1]}: ${r.length}</h3><ul>`+r.slice(0,150).map(x=>`<li style="--c:var(--${s})"><b aria-hidden="true">${S[s][0]}</b>${x.g&&!spot?`<span style="color:var(--soft)">${esc(x.g)}: </span>`:''}${esc(x.t)}${x.n?`<details><summary>What is left</summary>${esc(x.n)}</details>`:''}</li>`).join('')+'</ul>'+(r.length>150?`<p>And ${r.length-150} more. Search to narrow them down.</p>`:'')}
+ $('list').innerHTML=h||'<p style="margin-top:12px">Nothing of this kind here.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mode],[data-only],[data-land],[data-spot]');
+ if(b){const d=b.dataset;if(d.mode){mode=d.mode;only=null;spot=null}else if(d.only)only=only===d.only?null:d.only;else if(d.spot){spot=d.spot;land=null}else{land=d.land||null;spot=null}find='';draw();if(d.land&&b.closest('table'))$('side').scrollIntoView({block:'nearest'});$('side').scrollTop=0;return}
+ const v=e.target.closest('#svg');if(v&&mask){const r=v.getBoundingClientRect(),x=Math.min(999,(e.clientX-r.left)/r.width*1000|0),y=Math.min(666,(e.clientY-r.top)/r.height*667|0),k=Math.round(mask[(y*1000+x)*4]/14)-1;if(k>=0){land=D.lands[k].id;spot=null;find='';draw();$('side').scrollTop=0}}});
+document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;list(D[mode].filter(x=>spot?x.e===spot:land?x.l===land:true))}});
+draw();
+</script></body></html>
