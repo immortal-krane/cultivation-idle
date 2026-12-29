@@ -8,9 +8,9 @@ What each one shows, its check and its pictures: main's `unity/out/handover/worl
 | Patch | Rows | Files | As before | Look at |
 | --- | --- | --- | --- | --- |
 | `over-01-i-settings` | L3630 | LastLandsTour.Settings.cs, Menus.cs | `-onelist` | `lastlands -only settings -shots`: large letters are large, two buttons side by side |
-| `over-02-i-checks` | | checks only | LastLandsTour.Below.cs, LastLandsTour.Bow.cs, LastLandsTour.Divers.cs
+| `over-02-i-checks` | | LastLandsTour.Below.cs, LastLandsTour.Bow.cs, LastLandsTour.Divers.cs (checks only) | | |
 | `over-03-j-foe-plate` | L3645 | HuntHud.cs, LastLandsTour.FoePlate.cs | `-tightplate` | `-only foeplate -shots`; the plate steps down when the line under the name grows |
-| `over-04-j-order` | | checks only | LastLandsTour.SecondAct.cs, LastLandsTour.cs
+| `over-04-j-order` | | LastLandsTour.SecondAct.cs, LastLandsTour.cs (checks only) | | |
 | `over-05-map-card-line` | L3638 | Hud.cs, MapScreen.Marks.cs, MapScreen.Places.cs, MapScreen.cs, MapTour.cs | `-faint` | `map-check.py -pad -shots`: card-*; a place with many lines and a list of signs (new on this branch) |
 | `over-06-h-ground` | L2456, L1881 | CracksHow.cs, Paint.cs, Banks.hlsl, Cracks.hlsl, GroundTerrain.shader | `-nopaint edge`, `-nopaint cracks` | the Isles' wet beach edge without squares; Ember's ground split into plates |
 | `over-07-h-angry-wood` | L2855.1 | DayLight.cs, LastLandsTour.Wood.cs, Weather.cs | `-palewood` | `-only wood -shots`, also at 23:00: can the beast be made out? |
