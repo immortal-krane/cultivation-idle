@@ -17,6 +17,6 @@ for (const f of readdirSync(D).filter(f => f.endsWith('.json')).sort()) { const 
     const near = t => at.filter(u => Math.hypot(u.at[0] - t.at[0], u.at[1] - t.at[1]) < 25), best = at.map(near).sort((a, b) => b.length - a.length)[0];
     const e = best.reduce((a, t) => a + t.at[0], 0) / best.length, n = best.reduce((a, t) => a + t.at[1], 0) / best.length, r = Math.max(...best.map(t => Math.hypot(t.at[0] - e, t.at[1] - n)));
     const away = Math.min(38, Math.max(13, 10 + r * 1.5)), name = `${land}-${++k}`; mine.push(`# ${ids.join(' ')}: ${s.set}: ${[...new Set(best.map(t => t.what))].slice(0, 6).join(', ')}`);
-    for (const yaw of [30, 210]) { const a = yaw * Math.PI / 180; views++; mine.push(`${name}-${yaw} eye ${(e - Math.sin(a) * away).toFixed(1)} ${(n - Math.cos(a) * away).toFixed(1)} ${(3 + away / 12).toFixed(1)} ${yaw} 10 0 hour=11`); } }
+    for (const yaw of [30, 210]) { const a = yaw * Math.PI / 180; views++; mine.push(`${name}-${yaw} eye ${(e - Math.sin(a) * away).toFixed(1)} ${(n - Math.cos(a) * away).toFixed(1)} ${(3 + away / 12).toFixed(1)} ${yaw} 10 0 hour=${best.some(t => t.late) ? 20 : 11}`); } }
   if (mine.length) o.push(`# == ${land}`, ...mine); }
 writeFileSync(join(here, 'land-plan-rows.txt'), o.join('\n') + '\n'); console.log(`${views} views, ${seen.size} open rows: ${[...seen].join(' ')}`);

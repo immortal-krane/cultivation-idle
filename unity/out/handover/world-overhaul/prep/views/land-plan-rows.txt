@@ -74,8 +74,8 @@ foothills-2-210 eye 68.5 97.3 6.2 210 10 0 hour=11
 foothills-3-30 eye 141.8 -154.7 4.8 30 10 0 hour=11
 foothills-3-210 eye 163.2 -117.7 4.8 210 10 0 hour=11
 # L1530: night stalls by Lantern Row: stallN, stallO, stallB, stallA, stallM
-foothills-4-30 eye 48.9 -77.0 6.2 30 10 0 hour=11
-foothills-4-210 eye 86.9 -11.2 6.2 210 10 0 hour=11
+foothills-4-30 eye 48.9 -77.0 6.2 30 10 0 hour=20
+foothills-4-210 eye 86.9 -11.2 6.2 210 10 0 hour=20
 # L1551: the cave behind the fall: fallMouth
 foothills-5-30 eye 702.5 652.7 4.1 30 10 0 hour=11
 foothills-5-210 eye 715.5 675.3 4.1 210 10 0 hour=11
@@ -295,8 +295,8 @@ redDust-1-210 eye 2093.6 -995.8 4.7 210 10 0 hour=11
 redDust-2-30 eye 2126.7 -1046.8 4.1 30 10 0 hour=11
 redDust-2-210 eye 2139.7 -1024.2 4.1 210 10 0 hour=11
 # L1796: the night bazaar: stallM, stallN, stallH, stallB, stallJ
-redDust-3-30 eye 2189.8 -1122.3 6.2 30 10 0 hour=11
-redDust-3-210 eye 2227.8 -1056.5 6.2 210 10 0 hour=11
+redDust-3-30 eye 2189.8 -1122.3 6.2 30 10 0 hour=20
+redDust-3-210 eye 2227.8 -1056.5 6.2 210 10 0 hour=20
 # L1801: auction porch: lotsBoard, goodsCartSacks, goodsCrates, goodsCartPots
 redDust-4-30 eye 2362.8 -1095.0 4.5 30 10 0 hour=11
 redDust-4-210 eye 2380.7 -1064.0 4.5 210 10 0 hour=11
