@@ -48,4 +48,16 @@ The 17 fails of the long run:
 
 Pictures: about 390 seen small by a sub-agent; seen by me: its surest findings. One small fault, older than G2: over a beast its name and the line below lie on each other when that line has two rows (`huntscheck-den/hunts-noon.png`). Mend: `j-foe-plate.patch`, being read.
 
-Still open: the single costs of coral, ruts, lawns, drifts and jars (`cost.sh` waits by itself for a quiet PC), and the second PC's half.
+**The five single costs (28 Dec, 22:45 to 22:50, quiet PC: no Unity, no other game, the writing sessions still; `cost.log`, 0 exceptions):**
+
+| Thing | Cost | Whole frame there |
+| --- | --- | --- |
+| coral (coral-above) | 0.04 ms | 2.7 ms |
+| ruts (Willowmere, four views) | -0.01 to 0.03 ms: nothing to measure | 3.7 to 3.8 ms |
+| lawns (lawns-air) | 0.01 ms: nothing to measure | 4.3 ms |
+| drifts (drifts-stele, two views) | 0.19 and 0.21 ms | 3.2 and 3.3 ms |
+| jars (market-west, three times each way) | 6.1, 6.2, 6.0 with; 6.1, 5.7, 6.1 without: about 0.1 ms, less than the runs differ among themselves | 6.1 ms |
+
+None is a reason to take anything out. The drifts are the dearest.
+
+Still open: the second PC's half.

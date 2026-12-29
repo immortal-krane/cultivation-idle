@@ -1,0 +1,44 @@
+Unity is closed 22:42:03
+== coral 22:45:09
+exceptions in the log: 0
+coral-above: coral costs 0.04 ms: 2.67 with it, 2.63 without
+coral-above: median 2.7 ms, 99% under 2.8, worst 11.5; eye 9880.0 E -2310.0 N 8.3 m up
+== ruts 22:45:45
+exceptions in the log: 0
+ruts-willow: ruts costs 0.00 ms: 3.88 with it, 3.88 without
+ruts-willow: median 3.8 ms, 99% under 4.8, worst 5.5; eye -1332.5 E -521.6 N 14.7 m up
+ruts-willow-low: ruts costs 0.03 ms: 3.85 with it, 3.82 without
+ruts-willow-low: median 3.8 ms, 99% under 4.7, worst 6.1; eye -1468.6 E -620.7 N 7.6 m up
+ruts-willow-air: ruts costs -0.01 ms: 3.63 with it, 3.64 without
+ruts-willow-air: median 3.7 ms, 99% under 4.4, worst 21.3; eye -1621.1 E -705.1 N 24.7 m up
+ruts-willow-rain: ruts costs -0.01 ms: 3.85 with it, 3.86 without
+ruts-willow-rain: median 3.8 ms, 99% under 5.0, worst 5.7; eye -1332.5 E -521.6 N 14.7 m up
+== lawns 22:47:11
+exceptions in the log: 0
+lawns-air: lawns costs 0.01 ms: 4.33 with it, 4.32 without
+lawns-air: median 4.3 ms, 99% under 5.5, worst 28.2; eye -130.0 E -330.0 N 103.0 m up
+== drifts 22:47:39
+exceptions in the log: 0
+drifts-stele: drifts costs 0.19 ms: 3.22 with it, 3.03 without
+drifts-stele: median 3.2 ms, 99% under 3.7, worst 4.4; eye 3319.7 E 2683.5 N 205.8 m up
+drifts-stele-low: drifts costs 0.21 ms: 3.29 with it, 3.08 without
+drifts-stele-low: median 3.3 ms, 99% under 3.8, worst 5.6; eye 3319.7 E 2683.5 N 205.8 m up
+== jars1 22:48:28
+exceptions in the log: 0
+market-west: median 6.1 ms, 99% under 7.1, worst 7.4; eye 44.4 E 2.0 N 44.4 m up
+== nojars1 22:48:44
+exceptions in the log: 0
+market-west: median 6.1 ms, 99% under 7.3, worst 8.6; eye 44.4 E 2.0 N 44.4 m up
+== jars2 22:49:00
+exceptions in the log: 0
+market-west: median 6.2 ms, 99% under 7.2, worst 7.6; eye 44.4 E 2.0 N 44.4 m up
+== nojars2 22:49:16
+exceptions in the log: 0
+market-west: median 5.7 ms, 99% under 7.3, worst 8.4; eye 44.4 E 2.0 N 44.4 m up
+== jars3 22:49:32
+exceptions in the log: 0
+market-west: median 6.0 ms, 99% under 7.1, worst 7.8; eye 44.4 E 2.0 N 44.4 m up
+== nojars3 22:49:49
+exceptions in the log: 0
+market-west: median 6.1 ms, 99% under 7.1, worst 7.6; eye 44.4 E 2.0 N 44.4 m up
+== G2 COSTS DONE 22:50:04
