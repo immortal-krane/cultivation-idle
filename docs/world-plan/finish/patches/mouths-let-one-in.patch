@@ -1,0 +1,116 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+index fc8cb6a..a2ec062 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+@@ -281,2 +281,3 @@ namespace AscendantDao.EditorTools
+                 var go = KitStreet.Place(root.transform, o.v, kitMat, at, p.yaw + (p.mirror ? -o.turn : o.turn), false); go.transform.localScale = size; var g = go.GetComponent<LODGroup>(); if (g != null) g.RecalculateBounds(); CameraShape(go.transform, o.v);
++                if (p.mirror) foreach (var c in go.GetComponentsInChildren<BoxCollider>(true)) if (c.transform != go.transform) { var s = c.transform.localScale; s.x = -s.x; c.transform.localScale = s; var m = c.center; m.x = -m.x; c.center = m; } // a box cannot be turned inside out
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index fca8231..0aa724f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -61,5 +61,7 @@ namespace AscendantDao.Game
+                 if (u.WaterAmiss) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): its water mirrors the day's sky"); }
+-                w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, 7f)), u.transform.eulerAngles.y + 180f); k.rig.follow.yaw = u.transform.eulerAngles.y + 180f; yield return new WaitForSeconds(1.5f);
++                w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, MouthGround.Before(u, 7f))), u.transform.eulerAngles.y + 180f); k.rig.follow.yaw = u.transform.eulerAngles.y + 180f; yield return new WaitForSeconds(1.5f);
+                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-mouth.png")); yield return new WaitForSeconds(0.5f); }
+-                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
++                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 20f);
++                for (int later = 0; later < 8 && Underground.Now != u; later++) { k.clock.hour += 0.8f; yield return Until(() => Underground.Now == u, 8f); if (Underground.Now == u) said.Add("LOOK " + p.title + ": lets one in at " + k.clock.hour.ToString("0.0") + ", and not at 10: something stood in the way"); } // a beast that lies before its door moves on by the clock
++                w.steerTo = null; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
+                 if (Underground.Now != u) { bad++; said.Add("FAIL " + p.title + ": walked to " + u.transform.InverseTransformPoint(w.transform.position).ToString("0.0") + " of its mouth and was not taken in"); continue; }
+diff --git b/unity/AscendantDaoSteam/Assets/Scripts/Game/MouthGround.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MouthGround.cs
+new file mode 100644
+index 0000000..5e86a8a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MouthGround.cs
+@@ -0,0 +1,42 @@
++// The ground has no holes, so a mouth stands before its hill and the dark that takes one in lies a few metres behind it. Where the hill comes
++// down into the mouth, one stands against the earth before one is in that dark, and nothing happens. There the dark is moved forward to where the
++// ground begins to rise, and with it the spot where one comes out. -deepmouths: as before.
++using System;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public static class MouthGround
++    {
++        const float High = 0.45f, Room = 0.6f; // so high the ground may stand in the way; so far before it the dark begins
++        static readonly bool off = Array.IndexOf(Environment.GetCommandLineArgs(), "-deepmouths") >= 0;
++        static readonly RaycastHit[] hits = new RaycastHit[24];
++
++        /// <summary>Looks at the ground once and moves the way in if it has to. False while the ground is not there yet.</summary>
++        public static bool Fit(Underground u)
++        {
++            float front = u.entry.max.z, y; if (off || front > -0.5f) return true; // a door or a hatch: one stands on it, or before it
++            if (!Ground(u.transform, 1f, out y)) return false;
++            for (float z = 1f; z > front - 0.35f; z -= 0.25f)
++            {
++                if (!Ground(u.transform, z, out y) || y <= High) continue;
++                float by = z + Room - front; u.entry.center += Vector3.forward * by; u.outside.z += by; Debug.Log("[Underground] the hill stands in " + u.title + ": the way in is " + by.ToString("0.0") + " m further out"); break;
++            }
++            return true;
++        }
++
++        /// <summary>For the checks: so far before a mouth one can be set down, or no further than where one comes out, if there is nothing to stand on (a door in a ship's side).</summary>
++        public static float Before(Underground u, float far)
++        {
++            RaycastHit h; bool firm = Physics.Raycast(u.transform.TransformPoint(new Vector3(0f, 1.5f, far)), Vector3.down, out h, 2.7f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); return firm ? far : u.outside.z;
++        }
++
++        /// <summary>How high the land itself lies in the middle of the way in, in the mouth's own frame: no floor, no rock and no beast.</summary>
++        static bool Ground(Transform mouth, float z, out float y)
++        {
++            y = 0f; int n = Physics.RaycastNonAlloc(mouth.TransformPoint(new Vector3(0f, 15f, z)), Vector3.down, hits, 40f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
++            for (int i = 0; i < n; i++) if (hits[i].collider is TerrainCollider) { y = mouth.InverseTransformPoint(hits[i].point).y; return true; }
++            return false;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomDress.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomDress.cs
+index f1e3754..1379f95 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomDress.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomDress.cs
+@@ -24,4 +24,4 @@ namespace AscendantDao.Game
+                 if (f.model == null) continue; var piece = Piece(f.model); if (piece == null) continue;
+-                var box = piece.GetComponent<BoxCollider>(); var go = Instantiate(piece, plan.transform, false); go.name = f.thing; var turn = Quaternion.Euler(0f, f.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
+-                var mid = Vector3.Scale(box.center, flip); mid.y = 0f; go.transform.localScale = flip; go.transform.localRotation = turn; go.transform.localPosition = new Vector3(f.x, f.y, f.z) - turn * mid; made.AddRange(go.GetComponentsInChildren<Renderer>(true));
++                var box = piece.GetComponent<BoxCollider>(); var turn = Quaternion.Euler(0f, f.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
++                var mid = Vector3.Scale(box.center, flip); mid.y = 0f; var go = Put(piece, plan.transform, f.thing, new Vector3(f.x, f.y, f.z) - turn * mid, turn, flip); made.AddRange(go.GetComponentsInChildren<Renderer>(true));
+             }
+@@ -30,2 +30,9 @@ namespace AscendantDao.Game
+ 
++        /// <summary>Set down switched off and turned first: a box that wakes inside out in a mirrored house is measured wrong, and says so.</summary>
++        internal static GameObject Put(GameObject piece, Transform under, string name, Vector3 at, Quaternion turn, Vector3 flip)
++        {
++            var wait = new GameObject("Not yet"); wait.SetActive(false); var go = Instantiate(piece, wait.transform, false); go.name = name;
++            go.transform.localScale = flip; go.transform.localRotation = turn; go.transform.localPosition = at; go.transform.SetParent(under, false); Destroy(wait); return go;
++        }
++
+         // ------------------------------------------------------------------ the pieces
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index ea01ef8..e709cea 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -51,3 +51,3 @@ namespace AscendantDao.Game
+         float next, sight;
+-        bool moving;
++        bool moving, fitted;
+         static Rig rig;
+@@ -110,3 +110,3 @@ namespace AscendantDao.Game
+             }
+-            float far = Vector3.Distance(you, transform.position);
++            float far = Vector3.Distance(you, transform.position); if (!fitted && far < 14f) fitted = MouthGround.Fit(this);
+             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/UpperDress.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/UpperDress.cs
+index 1cd2568..44b77b4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/UpperDress.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/UpperDress.cs
+@@ -31,4 +31,4 @@ namespace AscendantDao.Game
+                     var piece = Resources.Load<GameObject>("Pieces/" + t.model); var box = piece != null ? piece.GetComponent<BoxCollider>() : null; if (box == null) continue;
+-                    var go = Instantiate(piece, transform, false); go.name = t.model; var turn = Quaternion.Euler(0f, t.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
+-                    var mid = Vector3.Scale(box.center, flip); mid.y = 0f; go.transform.localScale = flip; go.transform.localRotation = turn; go.transform.localPosition = t.at - turn * mid; made.AddRange(go.GetComponentsInChildren<Renderer>(true));
++                    var turn = Quaternion.Euler(0f, t.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
++                    var mid = Vector3.Scale(box.center, flip); mid.y = 0f; var go = RoomDress.Put(piece, transform, t.model, t.at - turn * mid, turn, flip); made.AddRange(go.GetComponentsInChildren<Renderer>(true));
+                 }
