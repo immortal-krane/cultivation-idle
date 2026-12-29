@@ -18,3 +18,14 @@ Routes in `../routes/routes.txt` (made by `make-routes.mjs` from the builder's o
 `sect`, `marsh`, `causeway`, `longStair`, 21 `road-<land>-<land>` (250 minutes one way at a run: spread them over spare time),
 16 `lair-<land>` (under 2 minutes each). The lairs of the Coast and the Isles end in water: there "stuck" is no fault.
 The times are reckoned, not measured.
+
+# Checks for the owner's walk, for World-e5 (29 December 2026)
+
+`walk-checks.patch`: two new parts of `LastLandsTour`, in two new files. Check code only. Compiled outside Unity against the game's own files (0 errors); never played.
+
+| Run | About | What it proves |
+| --- | --- | --- |
+| `-savecheck lastlands -only threeshops -shots`, on the save of `doors-check.py --save` | 4 min | one thing bought in each of three different shops of Cloudrest: another sort each time, the purse falls by the price, one more is held |
+| `-savecheck lastlands -only sidecaves -shots`, on a save that has been in Willowmere and Ember | 5 min | the cave behind the great fall, the cellar of the silent mill and the cold furnace are walked into and out of; floor, echo, frame times. `-savecheck under` leaves these three out |
+
+The routes `walk-…` (`../routes/walk-e4.txt`) come from the same `make-routes.mjs`: `WALK=1 node make-routes.mjs <folder>` writes only them. What each is for: `../../ledger/STOPS-A-8.md`.

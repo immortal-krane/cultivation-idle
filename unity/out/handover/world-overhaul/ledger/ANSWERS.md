@@ -53,7 +53,7 @@ Written by `answers.mjs` from `answers.json`; change those, not this page. The a
 | **c5** The Watcher's book | 3 | adopted | prep-code | e5 |  |  | TO-READ, 48, F258.2 present, L2835.1 partial, L2835.2 missing |  |
 | **c6** The long rod and your own net | 3 | adopted | prep-code | e5 |  |  | rodAndNet, E005.2b, E005.2c, E005.2 |  |
 | **c7** Blackwind Marsh: three small stories | 3 | queued | prep-code | after e5 |  |  | TO-READ, 57, 58, 59, L1733 missing, L1734 missing, L4759 missing | Later queue, as the owner said. |
-| **c8** What the nine wells and the sundial’s stone say | 3 | adopted | ex-lands-2 | check |  |  | nineWells, sundial, F139.6 partial, L2139 partial, L2155 partial | In the game already; prove each text in its place. |
+| **c8** What the nine wells and the sundial’s stone say | 3 | adopted | ex-lands-2 | check |  |  | nineWells, sundial, F139.6 partial, L2139 partial, L2155 done | In the game already; prove each text in its place. |
 | **c9** One of these is a map | 3 | adopted | prep-code | e5 |  |  | stripInTheWindow, E066.1b, E066.o1, E073.2d |  |
 | **c10** An eel, from basket to plate | 3 | adopted | prep-code | e5 |  |  | eelSupper, E018.2a, E018.2b, E018.2 |  |
 | **c11** One question through the door | 3 | adopted | prep-code | e5 |  |  | throughTheDoor, E226.1a, E226.1c, E226.o1 |  |

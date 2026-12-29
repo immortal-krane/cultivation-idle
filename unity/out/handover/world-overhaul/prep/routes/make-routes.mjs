@@ -22,6 +22,7 @@ function way(a, b) { // Dijkstra with a plain heap
   if (!best.has(b)) return null; const out = [b]; while (out[out.length - 1] !== a) out.push(from.get(out[out.length - 1])); return out.reverse();
 }
 function put(name, a, b, tail) {
+  if (process.env.WALK && !name.startsWith('walk-')) return;
   const w = a == null || b == null ? null : way(a, b); if (!w) { console.error('NO WAY', name, a == null ? '(no start)' : '', b == null ? '(no end)' : ''); return; }
   const xy = w.map(i => pts[i].slice(0, 2)); if (tail) xy.push(tail); const thin = [xy[0]]; let long = 0, jump = 0;
   for (let i = 1; i < xy.length; i++) { const d = Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]); long += d; if (!(tail && i === xy.length - 1)) jump = Math.max(jump, d); const t = thin[thin.length - 1]; if (i === xy.length - 1 || Math.hypot(xy[i][0] - t[0], xy[i][1] - t[1]) >= 4) thin.push(xy[i]); }
@@ -42,3 +43,14 @@ for (const [a, b] of [['azureFoothills', 'willowmere'], ['azureFoothills', 'redD
 for (const l of LANDS) { const f = dirs.map(d => d + '/' + l + '-report.txt').find(x => fs.existsSync(x)), m = f && fs.readFileSync(f, 'utf8').match(/^ {2}lair: .*? at (-?[\d.]+) E, (-?[\d.]+) N/m); if (!m) { console.error('no lair in', l); continue; } const at = [+m[1], +m[2]], by = near(at[0], at[1], 600)[0]; if (!by) { console.error('NO ROAD within 600 m of the lair in', l); continue; }
   // from 150 m back along the roads, so that one comes to it as a traveller does
   put('lair-' + l, back(by[0], 150), by[0], at); }
+// The stops of the owner's walk that no route above goes to (ledger/WALK.md). WALK=1 writes only these.
+const by = (e, n, r = 90) => near(e, n, r)[0]?.[0] ?? null;
+put('walk-falls', hub('azureFoothills'), by(703, 662));
+put('walk-hermit', hub('azureFoothills'), by(247, 697), [251, 691]);
+put('walk-den', by(690, 655), by(785, 668));
+put('walk-mill', by(-1846, -1176), end('willowmere:placesilentWheel'));
+put('walk-well', by(2320, -1330), end('redDust:placedebtorsWell'));
+put('walk-hundred', start('emberWastes:placehpHall'), end('emberWastes:placehpHall'));
+put('walk-bell', by(4070, 2825), by(4222, 2905), [4254, 2930]);
+put('walk-halls', by(7990, 930), by(8012, 995));
+put('walk-oasis', by(6518, -3766), by(6420, -3750));

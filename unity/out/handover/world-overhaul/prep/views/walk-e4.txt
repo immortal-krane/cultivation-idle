@@ -1,0 +1,53 @@
+# WALK-E4: pictures for the owner's walk, stops w-A to w-G and w-2 to w-8 (ledger/WALK.md). By prep-6-8, 29 December.
+# -savecheck views -views <this file>. Places read from World-e4's own land reports; none tried. Bursts show what moves.
+# == w-A: the market aisle, an avenue, both sides of a lane in the ward of the great houses, that ward from above
+azureFoothills-wA-market walk 14 -4 0 0 8 5 hour=10 burst=12 every=0.5
+azureFoothills-wA-avenue walk 0 -150 0 0 8 5 hour=10 burst=12 every=0.5
+azureFoothills-wA-estate-w stand 100.7 150 0 270 4 4 hour=10
+azureFoothills-wA-estate-e stand 100.7 150 0 90 4 4 hour=10
+azureFoothills-wA-estate-air eye 100 112 24 0 34 0 hour=10
+# == w-B: is a fall seen from the sect's road, before one stands under it; the mouth from the path
+azureFoothills-wB-road-1 stand 459 519 0 33 2 5 hour=10
+azureFoothills-wB-road-2 stand 530 607 0 69 2 5 hour=10
+azureFoothills-wB-road-3 stand 615 639 0 72 2 5 hour=10
+azureFoothills-wB-mouth stand 702 655 0 38 2 4 hour=10
+# == w-C: what one sees from the seat by the falls and from the pine on the knoll
+azureFoothills-wC-falls eye 687 603 1.2 23 -4 0 hour=10 burst=4 every=0.5
+azureFoothills-wC-knoll eye 534 -455 1.2 320 2 0 hour=10
+# == w-D: does the clue hold early in the morning, and the mouth from the end of the path
+azureFoothills-wD-clue eye 200 640 14 50 6 0 hour=6
+azureFoothills-wD-mouth stand 247 697 0 155 4 4 hour=10
+# == w-T: the den from its path
+azureFoothills-wT-den stand 796 648 0 318 3 5 hour=10
+# == w-F: the sect road and a street after dark
+azureFoothills-wF-road-1 stand 398 513 0 85 6 5 hour=21
+azureFoothills-wF-road-2 stand 530 607 0 209 6 5 hour=21
+azureFoothills-wF-street walk 0 -150 0 0 8 5 hour=21 burst=8 every=0.5
+# == w-2: the canal in the town, the narrow water by both water mills and by the silent wheel
+willowmere-w2-canal eye -1846 -1192 2.4 150 24 0 hour=10 burst=12 every=0.5
+willowmere-w2-canal-along eye -1760 -1201 3 270 12 0 hour=10 burst=12 every=0.5
+willowmere-w2-mill eye -2048 -1093 3 25 14 0 hour=10 burst=12 every=0.5
+willowmere-w2-silent eye -1604 -1004 3 300 14 0 hour=10 burst=12 every=0.5
+# == w-3: posts near by, the way to the palace, its gate and its yard
+blackwindMarsh-w3-posts eye -2365 -3298 1.7 20 10 0 hour=10
+blackwindMarsh-w3-boards walk -1402 -3397 0 90 8 5 hour=10 burst=3 every=1
+blackwindMarsh-w3-far eye -2440 -3060 5 215 2 0 hour=10
+blackwindMarsh-w3-gate eye -2475 -3112 2 236 -2 0 hour=10
+blackwindMarsh-w3-yard eye -2500 -3325 7 0 8 0 hour=10
+# == w-4: the market at noon, the way out, the well
+redDust-w4-market walk 2320 -1330 0 0 8 5 hour=11 burst=10 every=0.5
+redDust-w4-air eye 2320 -1380 16 0 22 0 hour=11
+redDust-w4-well eye 1976 -1390 2 135 6 0 hour=11
+redDust-w4-well-dusk eye 1976 -1390 2 135 6 0 hour=19
+# == w-6: seat, monks and bell in one picture, from the road and from the seat
+frostpeak-w6-from-road stand 4222 2903 0 50 -6 6 hour=10
+frostpeak-w6-from-seat eye 4257 2932 1.2 230 0 0 hour=10
+frostpeak-w6-all eye 4225 2890 22 40 18 0 hour=10
+# == w-7: the gate and the halls behind it
+kunlun-w7-gate eye 7990 925 2 0 -3 0 hour=10
+kunlun-w7-halls eye 7990 985 5 60 6 0 hour=10
+# == w-8: empty sand far and wide, the oasis from the sand, two of the nine wells side by side
+mirageSands-w8-empty eye 5740 -2790 60 0 8 0 hour=11
+mirageSands-w8-oasis eye 6340 -3220 4 163 5 0 hour=11
+mirageSands-w8-well-1 eye 6413 -3737 2 133 10 0 hour=11
+mirageSands-w8-well-2 eye 6627 -3746 2 210 10 0 hour=11
