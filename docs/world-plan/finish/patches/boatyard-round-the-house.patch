@@ -1,0 +1,16 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+index aaf5ce6..c3c2b7a 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+@@ -81,6 +81,11 @@
+       {"what":"potClay","at":[9483.9,1477.7],"face":0}, {"what":"potClay","at":[9458.8,1481.6],"face":180}, {"what":"potClay","at":[9471.7,1481.7],"face":180}, {"what":"stoneBench","at":[9467,1477.3],"face":0},
+       {"what":"stoneBench","at":[9469.1,1478.3],"face":0}
+     ] },
++    { "set": "the boatyard at Tidewatch", "why": "c81: a boat half planked beside the shipwright's house, bow to the quay, his bench and rope by it, his timber behind", "things": [
++      {"what":"boatBuild3","at":[9928.7,285.6],"face":125}, {"what":"boatBench","at":[9924.2,287.4],"face":35}, {"what":"ropeDrum","at":[9932.4,282.4],"face":35},
++      {"what":"litterBark","at":[9928.2,288.7],"face":125}, {"what":"litterBark","at":[9931.2,286.7],"face":215}, {"what":"woodPile","at":[9921.4,285.6],"face":305},
++      {"what":"woodPile","at":[9919.9,283.4],"face":305}, {"what":"chopBlock","at":[9919.4,285.5],"face":305}, {"what":"goodsBarrels","at":[9918.5,281.7],"face":305}
++    ] },
+     { "set": "The Weighing House", "why": "goods without papers: bales and casks set down for a look, a cart, a rail for the beasts, one lamp at each door that matters", "things": [
+       {"what":"goodsCrates","at":[9648.9,146.1],"face":33}, {"what":"goodsCrates","at":[9640.1,138.2],"face":33}, {"what":"goodsCrates","at":[9655.3,134],"face":213}, {"what":"goodsBarrels","at":[9644.7,136.1],"face":213},
+       {"what":"goodsBarrels","at":[9632.3,133.3],"face":213}, {"what":"goodsCartSacks","at":[9643.5,124.1],"face":84}, {"what":"hitchRail","at":[9655,160],"face":175}, {"what":"hitchRail","at":[9632.1,146.5],"face":116},
