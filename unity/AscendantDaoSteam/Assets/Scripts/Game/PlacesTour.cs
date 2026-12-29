@@ -79,6 +79,8 @@ namespace AscendantDao.Game
         }
 
         static readonly float[] Hours = { 6.5f, 9.5f, 12.5f, 15.5f, 18.5f, 21.5f, 0.5f, 3.5f };
+        /// <summary>And these on every other round: some are only there, or open, for an hour or two between the others.</summary>
+        static readonly float[] Between = { 4.5f, 7.5f, 17.5f, 20.5f, 22.5f };
         /// <summary>Round the land through the hours, for the tasks that open only when others are done. Nobody is set down and nothing is told twice; what never came to its end is told once, with why.</summary>
         IEnumerator Rounds(string land, NamedPlace gate, List<string> places)
         {
@@ -86,7 +88,7 @@ namespace AscendantDao.Game
             for (; turn < rounds; turn++)
             {
                 int before = ended;
-                foreach (float h in Hours)
+                foreach (float h in turn % 2 == 0 ? Hours.Concat(Between) : Hours)
                 {
                     hour = k.clock.hour = h; yield return null; JsonValue now = null; bool got = false; k.Engine.Spots(land, hour, v => { now = v; got = true; }); yield return Until(() => got, 15f); if (now == null) continue;
                     foreach (var p in now["places"].Items)
