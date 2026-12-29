@@ -3,11 +3,11 @@
 4 (F158.2) in the first half is the same as 43.
 
 ## 42. Is It Dead? (L2246)
-**Where:** Leviathan Coast: Ribstead, Tidewatch Harbour, Stoneshelf, the Great Jaw. Three people, in any order, then the jaw.
+**Where:** Leviathan Coast: Ribstead, Tidewatch Harbour, Stoneshelf, the leviathan's ribs by the black sand. Three people, in any order, then the ribs. (Not the Great Jaw: the game says that it belongs to something the leviathan ate.)
 - Somebody in Ribstead: "My mother dried her washing on the third rib. If it is alive, it has been very patient about the washing."
 - Shang Yinniang, in Tidewatch: "Teeth, sold. Oil, forty barrels, sold. I have the page. Nobody ever entered a heart."
 - Somebody in Stoneshelf: "My father put his ear to the tail once. He never told us what he heard. He moved us up the hill."
-- **Put a hand on the bone** (at the Great Jaw): "Cold, dry, and rough as a doorstep. You leave your hand there longer than you meant to. Dead, you decide. You say it quietly."
+- **Put a hand on the bone** (at the ribs): "Cold, dry, and rough as a doorstep. You leave your hand there longer than you meant to. Dead, you decide. You say it quietly."
 
 **New to the world's story:** its teeth and oil were once sold, and no heart was ever written down. Whether it died stays open.
 **The build needs:** the words only.

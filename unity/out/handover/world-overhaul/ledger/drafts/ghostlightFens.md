@@ -10,13 +10,13 @@
 
 
 ## 55. Nearly Ready (L2591)
-**Where:** Lampwick, the lamp makers' hall, the lantern tree.
-- Told, in Lampwick: "He finishes eleven every night, and stops half way through the twelfth. It has been thirty years. If you ask him, he says that he got tired."
+**Where:** Lampwick, the lamp makers' hall, the lantern tree. The lamp-maker is the one whom Lampwick has in the game already.
+- Told, in Lampwick: "She finishes eleven every night, and stops half way through the twelfth. It has been thirty years. If you ask her, she says that she got tired."
 - **Look at the lantern on the bench** (in the hall, at night): "Three sides have their paper. The fourth is open. The brush that lies across it is still wet."
 - By the lantern tree, at night, after that: "Every branch is full. On the lowest one there is a gap, just wide enough for one more. No moss has grown there. Somebody wipes it."
-- Told, in Lampwick, after that: "A lamp on the tree is for somebody the fen has kept. His wife went out for reeds. He says that hers is nearly ready."
+- Told, in Lampwick, after that: "A lamp on the tree is for somebody the fen has kept. Her husband went out for reeds. She says that his is nearly ready."
 
-**New to the world's story:** a lamp maker in Lampwick whose wife did not come back from the reeds thirty years ago. That the tree carries a lamp for each one lost is in the game already.
+**New to the world's story:** Lampwick's one lamp-maker had a husband, who did not come back from the reeds thirty years ago. Where she gets her oil stays with the story that tells it. That the tree carries a lamp for each one lost is in the game already.
 **The build needs:** one lantern with an open side on a bench in the hall. It should be read together with 6, "One More Lamp", which is about the same tree.
 
 ## 56. He Left Early (L2596)
