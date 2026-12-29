@@ -27,7 +27,7 @@ for (const name of readdirSync(out).filter(f => f.endsWith('-report.txt')).sort(
     let best = { off: Infinity }
     for (const road of roads) road.forEach((p, i) => { const off = Math.hypot(p[0] - e, p[1] - n); if (off < best.off) best = { off, road, i } })
     // By a lane that is no road of the land: the build says so itself. It is a roof like any other, only nobody walks the road by it.
-    if (best.off > 16 && Number(told) > 16) { lone.push(shelter + ' (' + told + ' m)'); continue }
+    if (best.off > 16 && Number(told) >= 16) { lone.push(shelter + ' (' + told + ' m)'); continue }
     if (best.off > 16) { wrong.push(shelter + ': the nearest road is ' + best.off.toFixed(0) + ' m off'); continue }
     const from = Math.max(0, best.i - Each) + (Math.min(best.i, Each) % 2), points = []; let at = 0
     for (let i = from; i <= Math.min(best.road.length - 1, best.i + Each); i += 2) { if (i === best.i) at = points.length; points.push(best.road[i].map(v => v.toFixed(1)).join(',')) }
