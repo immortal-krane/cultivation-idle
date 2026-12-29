@@ -1,0 +1,115 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+index f9ee8bb..a842a4e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+@@ -196,7 +196,11 @@ namespace AscendantDao.Game
+             }
+         }
+ 
+-        static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
++        static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards"), LowId = Shader.PropertyToID("_AirLow");
++        static readonly bool NoLow = Route.Flag("-nolowmist");
++        /// <summary>For the checks: how much of the shallow mist lies on the water now, 0 to 1; and none of it, to compare.</summary>
++        internal static float Low { get; private set; }
++        internal static bool noLow;
+ 
+         /// <summary>
+         /// By night the light in the shade is a fortieth of white, and dark cloth or fur gives back a twelfth of that: people and
+@@ -216,6 +220,7 @@ namespace AscendantDao.Game
+             Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open));
+             float add = 0.34f * Mathf.Min(1f, now.strength) * clear * open; Shader.SetGlobalVector(SunId, new Vector4(glow.r * add, glow.g * add, glow.b * add, 0f));
+             Shader.SetGlobalVector(FarId, new Vector4(high.r, high.g, high.b, 0.34f * open));
++            Low = NoLow || noLow ? 0f : open * Mathf.Clamp01(mist + 0.75f * clear * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, now.mist))); Shader.SetGlobalVector(LowId, new Vector4(Low, 0f, 0f, 0f)); // on misty days, and round sunrise on clear ones
+             Shader.SetGlobalVector(TowardsId, Quaternion.Euler(now.sunInSky) * Vector3.back);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
+new file mode 100644
+index 0000000..0ae2a7c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
+@@ -0,0 +1,30 @@
++// The shallow mist on the water (Shaders/Air.shader; -only lowmist): on a misty morning in the marsh and at a clear sunrise over a river it lies there, by noon it is gone. The same picture with
++// and without it, a second later to see it drift, and what it costs. With -nolowmist it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LowMistPart() { More["lowmist"] = t => t.LowMistRun(); }
++
++        IEnumerator LowMistRun()
++        {
++            float wasHour = k.clock.hour;
++            foreach (var one in new[] { ("marsh", "blackwindMarsh", "mist", 6f, EN(-1562f, 0f, -3760f), 180f), ("river", "azureFoothills", "clear", 5.6f, Vector3.zero, 0f) })
++            {
++                string at = "lowmist: " + one.Item1; Weather.Here.Hold(one.Item3); k.clock.hour = one.Item4; var gate = System.Array.Find(k.places, q => q.region == one.Item2 && !q.underground); if (gate == null) { Say(false, at + ": no place in " + one.Item2); continue; } yield return Put(gate.at, gate.facing); var p = one.Item5; float yaw = one.Item6;
++                if (p == Vector3.zero) { yield return Until(() => Land.Of(one.Item2) != null && Land.Of(one.Item2).sites != null, 30f); var s = Land.Of(one.Item2)?.sites?.Find("seatRiver"); if (s == null) { Say(false, at + ": no seat by the river"); continue; } p = s.stand; yaw = s.yaw; }
++                else p.y = w.world.CoarseHeight(p.x, p.z) + 1f;
++                yield return Put(p, yaw); p = w.transform.position; yield return new WaitForSeconds(14f); // the weather comes slowly
++                var near = WatersNear.Here; bool water = near != null && near.Any; float low = DayLight.Low; Say(water && low > 0.3f, at + ": " + low.ToString("0.00") + " of it lies at " + k.clock.hour.ToString("0.0") + (water ? "" : ", and no water is known round the eye"));
++                var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var eye = p + Vector3.up * 2.4f; var to = eye + fwd * 30f + Vector3.down * 2f; yield return From(eye, to, "lowmist-" + one.Item1 + "-0"); yield return From(eye, to, "lowmist-" + one.Item1 + "-1");
++                DayLight.noLow = true; k.clock.hour += 0.02f; yield return new WaitForSeconds(0.5f); yield return From(eye, to, "lowmist-" + one.Item1 + "-without"); DayLight.noLow = false; k.clock.hour -= 0.02f; yield return new WaitForSeconds(0.5f);
++                if (one.Item1 == "marsh") yield return Cost("lowmist", off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
++                Weather.Here.Hold("clear"); k.clock.hour = 12f; yield return new WaitForSeconds(14f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
++            }
++            k.clock.hour = wasHour;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs.meta
+new file mode 100644
+index 0000000..cb88f66
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 8132c84bdc03ab21f00fd7ebf5fe2315
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
+index 7520805..7c7e093 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
+@@ -24,10 +24,33 @@ Shader "AscendantDao/Air"
+             float4 _AirSun;         // what the sun adds to it, looking that way
+             float4 _AirFar;         // the far hills' colour; alpha: how far they turn to it
+             float4 _AirTowards;     // towards the sun
++            float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); 0 with -nolowmist
++            TEXTURE2D(_NearWater); float4 _NearWaterAt; // how high the water stands round the eye (WatersNear.cs); x the height times y, y how much of it is known
+ 
+             static const int Steps = 10;
+             static const float Nearest = 35, Farthest = 2600, Deep = 13; // metres; Deep: how quickly it thins with height
+ 
++            // The shallow mist on rivers, ponds and lakes within a hundred metres: thick at the water's face, gone two metres over it, in drifting patches with clear
++            // water between them. It goes by the water's own height, so it lies as flat on a tarn as on the marsh, and a little way over the bank.
++            float LowMist(float3 eye, float3 dir, float end)
++            {
++                const int Near = 9; const float Thin = 0.75, Reach = 104; float thick = 0, was = 2, wasUp = 0, wasMuch = 0; end = min(end, Reach); if (end <= was) return 0;
++                for (int k = 0; k <= Near; k++)
++                {
++                    float s = (float)k / Near, at = lerp(2, end, s * s); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
++                    float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); float patch = SnowNoise(drift) * 0.65 + SnowNoise(drift * 3.1 + 4.7) * 0.35;
++                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(3, 16, at) * smoothstep(Reach, 60, at);
++                    if (k > 0 && max(wasUp, up) > 0)
++                    {
++                        // Under the water's face there is none: only the part of the step over it counts.
++                        float a = max(0, wasUp), b = max(0, up), d = b - a, over = max(a, b) / max(max(a, b) - min(0, min(wasUp, up)), 0.0001);
++                        thick += (at - was) * over * (wasMuch + much) * 0.5 * (abs(d) < 0.02 ? exp(-a) : (exp(-a) - exp(-b)) / d);
++                    }
++                    was = at; wasUp = up; wasMuch = much;
++                }
++                return thick;
++            }
++
+             half4 Frag(Varyings i) : SV_Target
+             {
+                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+@@ -69,6 +92,7 @@ Shader "AscendantDao/Air"
+                     }
+                 }
+                 float lies = 0.82 * (1 - exp(-thick * _AirMist.a * 0.011));
++                [branch] if (_AirLow.x > 0.004 && _NearWaterAt.z > 0) lies = 1 - (1 - lies) * (1 - 0.66 * (1 - exp(-LowMist(eye, dir, far) * _AirLow.x * 0.13)));
+                 float sunward = pow(saturate(dot(dir, _AirTowards.xyz) * 0.5 + 0.5), 6);
+                 float3 mist = _AirMist.rgb + _AirSun.rgb * sunward;
+                 // Premultiplied: the mist over the far tint.

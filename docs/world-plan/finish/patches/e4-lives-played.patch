@@ -1,0 +1,380 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HuntPlayed.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HuntPlayed.cs
+new file mode 100644
+index 0000000..7a104e0
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HuntPlayed.cs
+@@ -0,0 +1,178 @@
++// A hunt played through by key presses on a throwaway cultivator (-only huntplayed -shots, the account `hunter` of test-lives.cjs): a blow taken in the
++// middle of a step aside, the great blow while a beast draws back, a kill and what it gives the eye and the words, driven off by a king and hunting again
++// after it; then a fight on a bridge or a stair and one in the thickest wood of a ground (-only huntplaces); and the crab, a great one and a pale one close by
++// night (-only huntnight). It proves what can be counted. Whether it is a good fight is for whoever judges the pictures.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.IO;
++using UnityEngine;
++using UnityEngine.InputSystem;
++using UnityEngine.InputSystem.LowLevel;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void HuntPlayedPart() { More["huntplayed"] = t => t.HuntPlayedRun(); More["huntplaces"] = t => t.HuntPlacesRun(); More["huntnight"] = t => t.HuntNightRun(); }
++
++        /// <summary>Whether this is a cultivator made to be thrown away. Asked for by name it is a fault if not; in a run of everything the part is only passed over.</summary>
++        bool Throwaway(string part)
++        {
++            var folder = Route.Arg("-account"); if (folder != null && File.Exists(Path.Combine(folder, "THROWAWAY.txt"))) return true; string why = part + ": not tried, for this is not a cultivator made by test-lives.cjs (no THROWAWAY.txt in the folder of -account)";
++            if (Route.Arg("-only") != null) Say(false, why); else said.Add("LOOK " + why); return false;
++        }
++
++        static void Hands_() { InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>(); if (Mouse.current == null) InputSystem.AddDevice<Mouse>(); }
++        static IEnumerator Hit(MouseButton b) { InputSystem.QueueStateEvent(Mouse.current, new MouseState().WithButton(b)); yield return new WaitForSeconds(0.06f); InputSystem.QueueStateEvent(Mouse.current, new MouseState()); yield return new WaitForSeconds(0.06f); }
++        static Vector3 Level_(Vector3 v) { v.y = 0f; return v; }
++        static float Turn_(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
++        void Snap(string what) { if (shots) ScreenCapture.CaptureScreenshot(Path.Combine(dir, "lastlands-" + what + ".png")); }
++        static float Life_(SaveKeeper k) { var v = k.Engine.View?["hunt"]?["hp"]; return v != null ? Hunts.F(v, "part") : -1f; }
++
++        IEnumerator UpTo(Quarry q, float gap, float seconds)
++        {
++            float end = Time.realtimeSinceStartup + seconds; while (q.Alive && q.Edge(w.transform.position) > gap && Time.realtimeSinceStartup < end) { w.steerTo = q.At; w.steerRun = q.Edge(w.transform.position) > 6f; yield return null; }
++            w.steerTo = null; w.steerRun = false; if (q.beast != null) k.rig.follow.yaw = Turn_(Level_(q.At - w.transform.position));
++        }
++        IEnumerator BladeOut() { if (!w.Drawn) { yield return HuntsTour.Tap(Key.Q, 1.6f); } }
++        /// <summary>One of a ground's own that fights, once there is one; null when none came.</summary>
++        IEnumerator Fighter(Hunts h, float seconds, Action<Quarry> tell) { Quarry got = null; yield return Until(() => { got = h.Herd == null ? null : h.Herd.all.Find(q => q.Alive && !q.breed.shy && !q.breed.king); return got != null; }, seconds); tell(got); }
++        /// <summary>Strikes until it lies still, they are driven off or the time is over.</summary>
++        IEnumerator ToTheEnd(Hunts h, Quarry q, float seconds)
++        {
++            float end = Time.realtimeSinceStartup + seconds; int off = h.DrivenOff;
++            while (q.Alive && h.Herd != null && h.DrivenOff == off && Time.realtimeSinceStartup < end) { if (q.Edge(w.transform.position) > 1.6f) yield return UpTo(q, 1.2f, 4f); if (!q.Alive) break; k.rig.follow.yaw = Turn_(Level_(q.At - w.transform.position)); yield return Hit(MouseButton.Left); yield return new WaitForSeconds(0.35f); }
++        }
++
++        IEnumerator HuntPlayedRun()
++        {
++            if (!Throwaway("huntplayed")) yield break; Hands_(); var h = Hunts.Here; if (h == null || !k.Engine.Hunts) { Say(false, "huntplayed: no hunts in this build"); yield break; }
++            Weather.Here.Hold("clear"); k.clock.hour = 10f; const string Home = "azureFoothills"; var gate = Array.Find(k.places, q => q.region == Home && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "huntplayed: no arrival in the Foothills"); yield break; }
++            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(Home) != null && Land.Of(Home).sites != null, 60f); var sites = Land.Of(Home) != null ? Land.Of(Home).sites : null; var near = sites != null ? sites.Find("lowerTerraces") : null; if (near == null) { Say(false, "huntplayed: the Lower Terraces are not in this build"); yield break; }
++            yield return Put(near.stand, near.yaw); Quarry foe = null; yield return Fighter(h, 60f, q => foe = q); if (foe == null) { Say(false, "huntplayed: nothing that fights came to the Lower Terraces in a minute"); yield break; }
++            yield return UpTo(foe, 7f, 20f); yield return BladeOut(); Say(w.Drawn, "huntplayed: the sword is drawn beside a " + foe.breed.name);
++
++            // A wound that comes in the middle of a step: the key is pressed in the frame the blow falls, so the engine's answer finds them already stepping.
++            int tried = 0; float least = 99f; bool flinched = false, slid = false;
++            for (float end = Time.realtimeSinceStartup + 70f; tried < 3 && Time.realtimeSinceStartup < end;)
++            {
++                if (!foe.Alive || h.Herd == null) { yield return Fighter(h, 40f, q => foe = q); if (foe == null) break; }
++                if (foe.Edge(w.transform.position) > 1.4f) yield return UpTo(foe, 1.1f, 4f); int blows = foe.blows; float had = Life_(k); yield return Until(() => !foe.Alive || foe.blows > blows, 6f); if (!foe.Alive || foe.blows == blows) continue;
++                var from = w.transform.position; StartCoroutine(HuntsTour.Tap(Key.Space, 0f)); yield return Until(() => h.Dodging, 0.4f); if (!h.Dodging) continue; if (tried == 0) Snap("huntplayed-wound-in-step"); bool hurt = false, flinch = false;
++                while (h.Dodging) { flinch |= w.figure.TargetClip == "Flinch" && w.figure.Busy; hurt |= had >= 0f && Life_(k) < had - 0.0001f; yield return null; }
++                // The view is told four times a second: a wound of that blow may be read a moment after the step.
++                float till = Time.time + 0.6f; while (Time.time < till) { hurt |= had >= 0f && Life_(k) < had - 0.0001f; yield return null; } if (!hurt) continue;
++                tried++; float went = Level_(w.transform.position - from).magnitude; least = Mathf.Min(least, went); flinched |= flinch; slid |= w.frozen; yield return new WaitForSeconds(0.6f);
++            }
++            if (tried == 0) said.Add("LOOK huntplayed: no blow told in the middle of a step aside in 70 s, so that was not tried"); else Say(!flinched && !slid && least > 1.5f, "huntplayed: struck in the middle of a step aside, " + tried + " times: the step goes on for " + least.ToString("0.0") + " m at the least" + (flinched ? ", but they flinch in it" : ", no flinch breaks it") + (slid ? ", and they stand frozen after it" : ""));
++
++            // The great blow while it draws back for its own.
++            yield return Until(() => Life_(k) > 0.6f || h.Herd == null, 1f); if (!foe.Alive) yield return Fighter(h, 60f, q => foe = q);
++            if (foe != null)
++            {
++                if (foe.Edge(w.transform.position) > 1.4f) yield return UpTo(foe, 1.1f, 10f); yield return Until(() => !foe.Alive || foe.mode == Quarry.Mode.Wind, 12f); float part = foe.part; bool wound = foe.Alive && foe.mode == Quarry.Mode.Wind; k.rig.follow.yaw = foe.beast != null ? Turn_(Level_(foe.At - w.transform.position)) : k.rig.follow.yaw;
++                yield return Hit(MouseButton.Right); yield return new WaitForSeconds(0.25f); Snap("huntplayed-great-blow"); yield return Until(() => !foe.Alive || foe.part < part, 2.5f); bool told = !foe.Alive || foe.part < part; if (wound) Say(told, "huntplayed: the great blow, thrown as it draws back, " + (told ? "takes it from " + part.ToString("0.00") + " to " + (foe.Alive ? foe.part.ToString("0.00") : "nothing") : "tells nothing in 2.5 s")); else said.Add("LOOK huntplayed: it did not draw back in 12 s, so the great blow was thrown at one that stood: " + (told ? "it told" : "it told nothing"));
++            }
++
++            // A kill: what lies there, and what is said.
++            if (foe == null || !foe.Alive) yield return Fighter(h, 60f, q => foe = q); if (foe == null) { Say(false, "huntplayed: nothing came that could be brought down"); yield break; }
++            if (Life_(k) < 0.6f) { yield return Put(near.stand, near.yaw); yield return Until(() => Life_(k) > 0.6f, 240f); yield return Fighter(h, 60f, q => foe = q); if (foe == null) yield break; yield return UpTo(foe, 6f, 20f); yield return BladeOut(); }
++            int felled = h.Felled; float tall = Tall_(foe); StartCoroutine(Falling(foe)); yield return ToTheEnd(h, foe, 150f); string word = k.Hud.Toasted; yield return new WaitForSeconds(1.6f); float lies = foe.beast != null ? Tall_(foe) : 0f;
++            Say(h.Felled > felled, "huntplayed: a " + foe.breed.name + " falls" + (h.Felled > felled ? "" : ": NOT in 150 s")); if (h.Felled > felled) { Say(word.Contains("falls"), "huntplayed: and it is said: \"" + word + "\""); Say(lies < tall * 0.75f, "huntplayed: and seen: its body is " + lies.ToString("0.0") + " m high where it stood " + tall.ToString("0.0") + " m"); }
++
++            // Driven off, which is all the death there is in the world: carried back, whole again in time, and the hunt goes on.
++            var far = sites.Find("moonshadowRidge"); var lair = sites.Find("moonshadowRidgeKing"); if (far == null || lair == null) { Say(false, "huntplayed: the ridge and its king's lair are not in this build"); yield break; }
++            yield return Put(far.stand, far.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Exists(q => q.breed.king), 30f); yield return Put(lair.stand, lair.yaw); Quarry king = null; yield return Until(() => { king = h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.Alive); return king != null; }, 40f);
++            if (king == null) { Say(false, "huntplayed: no king came to the lair on the ridge"); yield break; }
++            int off = h.DrivenOff; yield return BladeOut(); for (float end = Time.realtimeSinceStartup + 180f; h.DrivenOff == off && Time.realtimeSinceStartup < end;) { if (king.Alive && king.Edge(w.transform.position) > 1.4f && !k.rig.Holding) yield return UpTo(king, 1f, 3f); yield return null; }
++            Say(h.DrivenOff > off, "huntplayed: " + king.breed.name + " brings them down"); if (h.DrivenOff == off) yield break; yield return new WaitForSeconds(0.5f); Snap("huntplayed-down-1"); yield return new WaitForSeconds(0.6f); Snap("huntplayed-down-2"); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(2.5f); Snap("huntplayed-down-3");
++            string line = k.Hud.Toasted; float back = Level_(w.transform.position - gate.at).magnitude, low = Life_(k); Say(back < 12f && w.enabled && !w.frozen && !w.Drawn, "huntplayed: they stand " + back.ToString("0") + " m from where one comes into the land, on their own feet, the sword away; said: \"" + line + "\"");
++            yield return Put(near.stand, near.yaw); float began = Time.realtimeSinceStartup; yield return Until(() => Life_(k) > 0.6f, 300f); said.Add("LOOK huntplayed: vitality " + low.ToString("0.00") + " after it, " + Life_(k).ToString("0.00") + " after " + (Time.realtimeSinceStartup - began).ToString("0") + " s more");
++            Quarry again = null; yield return Fighter(h, 60f, q => again = q); felled = h.Felled; if (again != null) { yield return UpTo(again, 6f, 20f); yield return BladeOut(); yield return ToTheEnd(h, again, 150f); } Say(h.Felled > felled, "huntplayed: and after it they hunt as before" + (h.Felled > felled ? "" : ": NOT, nothing fell in 150 s"));
++        }
++
++        static float Tall_(Quarry q) { float top = float.MinValue; if (q.beast == null) return 0f; foreach (var r in q.beast.GetComponentsInChildren<Renderer>()) if (r.enabled && (r is SkinnedMeshRenderer || r is MeshRenderer)) top = Mathf.Max(top, r.bounds.max.y); return top - q.At.y; }
++        /// <summary>Four pictures from the player's own eyes as it goes down.</summary>
++        IEnumerator Falling(Quarry q) { float end = Time.realtimeSinceStartup + 160f; while (q.Alive && Time.realtimeSinceStartup < end) yield return null; if (q.beast == null) yield break; for (int i = 0; i < 4; i++) { Snap("huntplayed-falls-" + i); yield return new WaitForSeconds(0.4f); } }
++
++        // ------------------------------------------------------------ where a fight is seldom had
++
++        /// <summary>Something built that one walks on, over the land's own ground, wide enough for two: a deck or a stair. `stair` when it climbs.</summary>
++        static bool Built_(Vector3 p, out Vector3 top, out bool stair)
++        {
++            int mask = FollowCamera.Solid & ~(1 << 2); RaycastHit hit; top = p; stair = false; if (!Physics.Raycast(p + Vector3.up * 14f, Vector3.down, out hit, 40f, mask, QueryTriggerInteraction.Ignore) || hit.collider is TerrainCollider || hit.normal.y < 0.7f) return false; top = hit.point;
++            if (Physics.CheckSphere(top + Vector3.up * 1.1f, 0.5f, mask, QueryTriggerInteraction.Ignore)) return false; float low = top.y, high = top.y;
++            for (int i = 0; i < 8; i++) { RaycastHit side; var o = top + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * 1.3f; if (!Physics.Raycast(o + Vector3.up * 2f, Vector3.down, out side, 4f, mask, QueryTriggerInteraction.Ignore) || side.collider is TerrainCollider) return false; low = Mathf.Min(low, side.point.y); high = Mathf.Max(high, side.point.y); }
++            // A roof has nothing under it to come up by: what is walked on lies near the land about it, or over water.
++            bool hot; RaycastHit under; stair = high - low > 0.7f; var ground = top; foreach (var a in Physics.RaycastAll(top + Vector3.up, Vector3.down, 30f, mask, QueryTriggerInteraction.Ignore)) if (a.collider is TerrainCollider) ground = a.point; if (high - low > 1.9f) return false;
++            return Waters.Over(ground, out hot) > ground.y + 0.1f || stair && Physics.Raycast(top + Vector3.up, Vector3.down, out under, 4f, mask, QueryTriggerInteraction.Ignore) && top.y - ground.y < 3f;
++        }
++
++        IEnumerator HuntPlacesRun()
++        {
++            if (!Throwaway("huntplaces")) yield break; Hands_(); var h = Hunts.Here; if (h == null || !k.Engine.Hunts) { Say(false, "huntplaces: no hunts in this build"); yield break; } Weather.Here.Hold("clear"); k.clock.hour = 10f; var had = new HashSet<string>();
++            foreach (var land in new[] { "azureFoothills", "willowmere" })
++            {
++                var gate = Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) continue; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(land) != null && Land.Of(land).sites != null, 60f); var sites = Land.Of(land) != null ? Land.Of(land).sites : null; if (sites == null) continue;
++                foreach (var s in sites.sites)
++                {
++                    if (s.kind != "hunt" || had.Contains("bridge") && had.Contains("stair") && had.Contains("wood")) continue; yield return Put(s.stand, s.yaw); yield return Until(() => h.Herd != null && h.Herd.ground.id == s.id, 15f); if (h.Herd == null || h.Refused.Length > 0) { said.Add("LOOK huntplaces: " + s.id + (h.Herd == null ? " does not wake" : " is not for them: " + h.Refused)); continue; }
++                    var spots = new Dictionary<string, Vector3>(); float thick = 5f; float far = h.Herd.rules.radius + 20f; int looks = 0;
++                    for (float x = -far; x <= far; x += 3f) for (float z = -far; z <= far; z += 3f)
++                    {
++                        if (x * x + z * z > far * far) continue; if (++looks % 60 == 0) yield return null; var p = s.at + new Vector3(x, 0f, z); Vector3 top; bool stair; if (Built_(p, out top, out stair)) { var what = stair ? "stair" : "bridge"; if (!had.Contains(what) && !spots.ContainsKey(what)) spots[what] = top; continue; }
++                        if (had.Contains("wood") || x * x + z * z > h.Herd.rules.radius * h.Herd.rules.radius) continue; RaycastHit hit; bool hot; if (!Physics.Raycast(p + Vector3.up * 40f, Vector3.down, out hit, 90f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.85f || Waters.Over(hit.point, out hot) > hit.point.y || Wilds.Grown(hit.point, hit.point, 0.9f, 1f)) continue;
++                        int trunks = 0; for (int i = 0; i < 12; i++) { var o = hit.point + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * (i % 2 == 0 ? 3f : 5.5f); if (Wilds.Grown(o, o, 0.8f, 1f)) trunks++; } if (trunks > thick) { thick = trunks; spots["wood"] = hit.point; }
++                    }
++                    foreach (var one in spots) { yield return FightAt(h, one.Key, s.id, one.Value); had.Add(one.Key); if (h.Herd == null) break; }
++                }
++            }
++            foreach (var what in new[] { "bridge", "stair", "wood" }) if (!had.Contains(what)) said.Add("LOOK huntplaces: no " + what + " lies in or beside a hunting ground of these two lands, so no fight was had on one");
++        }
++
++        /// <summary>One of the ground's own is set down there, five metres from them, and fought for up to a minute.</summary>
++        IEnumerator FightAt(Hunts h, string what, string ground, Vector3 at)
++        {
++            string head = "huntplaces: a fight, " + what + " by " + ground; if (Life_(k) < 0.7f) yield return Until(() => Life_(k) > 0.7f, 240f); Quarry q = null; yield return Fighter(h, 60f, o => q = o); if (q == null) { said.Add("LOOK " + head + ": nothing that fights was there"); yield break; }
++            yield return Put(at + Vector3.up * 0.2f, k.rig.follow.yaw); if (h.Herd == null || !q.Alive) { said.Add("LOOK " + head + ": the ground let go of it"); yield break; } int mask = FollowCamera.Solid & ~(1 << 2); RaycastHit hit; var spot = Vector3.zero; bool found = false; float lies = at.y;
++            for (int i = 0; i < 24 && !found; i++) { var p = w.transform.position + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * (3.5f + q.beast.half); found = Physics.Raycast(p + Vector3.up * 2.5f, Vector3.down, out hit, 5f, mask, QueryTriggerInteraction.Ignore) && (what == "wood" || !(hit.collider is TerrainCollider)) && !Physics.CheckSphere(hit.point + Vector3.up * 1.2f, 0.6f, mask, QueryTriggerInteraction.Ignore); if (found) spot = hit.point; }
++            if (!found) { said.Add("LOOK " + head + ": no room there for a " + q.breed.name); yield break; }
++            var home = q.home; q.home = spot; q.goal = spot; q.beast.transform.SetPositionAndRotation(spot, Quaternion.LookRotation(Level_(w.transform.position - spot))); yield return BladeOut(); int blows = q.blows, felled = h.Felled, off = h.DrivenOff; float part = q.part, stood = 0f, hid = 0f, all = 0f, sank = 0f, yours = 0f, theirs = 0f; int seen = 0; bool shot = false; Vector3 was = q.At; float next = 0f;
++            StartCoroutine(ToTheEnd(h, q, 60f)); for (float end = Time.realtimeSinceStartup + 60f; q.Alive && h.Herd != null && h.DrivenOff == off && Time.realtimeSinceStartup < end;)
++            {
++                yield return null; if (q.beast == null) break; float dt = Time.deltaTime; all += dt; var you = w.transform.position; if (q.mode == Quarry.Mode.Chase && q.Edge(you) > h.Herd.rules.foeReach && (q.At - was).magnitude < 0.2f * dt) stood += dt; was = q.At; var eye = Camera.main.transform.position; var chest = you + Vector3.up * 1.2f; if (Physics.Linecast(eye, chest, mask, QueryTriggerInteraction.Ignore)) hid += dt;
++                RaycastHit foot; if (what != "wood" && Physics.Raycast(q.At + Vector3.up * 2.5f, Vector3.down, out foot, 5f, mask, QueryTriggerInteraction.Ignore)) sank = Mathf.Max(sank, foot.point.y - q.At.y);
++                if (all > next && Seen.Can) { next = all + 2f; yield return Seen.Of(w.figure.transform, v => yours += v); yield return Seen.Of(q.beast != null ? q.beast.transform : null, v => theirs += v); seen++; } if (!shot && all > 2.5f && q.Fights) { shot = true; Snap("huntplaces-" + what); }
++            }
++            Snap("huntplaces-" + what + "-end"); bool both = q.blows > blows && (!q.Alive || q.part < part);
++            Say(both, head + " (" + q.breed.name + ", " + all.ToString("0") + " s): it struck " + (q.blows - blows) + " times and " + (q.Alive ? "was brought to " + q.part.ToString("0.00") : "fell") + (h.DrivenOff > off ? "; they were driven off" : "")); Say(sank < 0.35f, head + ": its feet stay on what it stands on, at the most " + sank.ToString("0.00") + " m under it"); Say(stood < 4f, head + ": it stood " + stood.ToString("0.0") + " s without a way to them");
++            Say(hid < all * 0.15f, head + ": something solid stood between the eye and them for " + (all > 0f ? hid / all * 100f : 0f).ToString("0") + "% of it"); if (seen > 0) Say(yours / seen > 0.35f, head + ": on the average " + (yours / seen * 100f).ToString("0") + "% of them and " + (theirs / seen * 100f).ToString("0") + "% of it was to be seen, trunks, leaves and bushes counted");
++            q.home = home; if (q.Alive && h.Herd != null) h.Herd.Calm(); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f);
++        }
++
++        // ------------------------------------------------------------ close, by night
++
++        IEnumerator HuntNightRun()
++        {
++            if (!Throwaway("huntnight")) yield break; Hands_(); var h = Hunts.Here; if (h == null || !k.Engine.Hunts) { Say(false, "huntnight: no hunts in this build"); yield break; } Weather.Here.Hold("clear");
++            foreach (var a in new[] { ("willowmere", "paddyCrab"), ("southernWilds", "ancientTusker"), ("ghostlightFens", "paleBride") })
++            {
++                k.clock.hour = 10f; var gate = Array.Find(k.places, q => q.region == a.Item1 && q.id == SaveKeeper.Arrival); if (gate == null) { said.Add("LOOK huntnight: no arrival in " + a.Item1); continue; } yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(a.Item1) != null && Land.Of(a.Item1).sites != null, 60f); var sites = Land.Of(a.Item1) != null ? Land.Of(a.Item1).sites : null; bool met = false;
++                if (sites != null) foreach (var s in sites.sites)
++                {
++                    if (met || s.kind != "hunt" || Array.IndexOf((s.look ?? "").Split(','), a.Item2) < 0) continue; yield return Put(s.stand, s.yaw); Quarry q = null; yield return Until(() => { q = h.Herd == null ? null : h.Herd.all.Find(o => o.Alive && o.breed.id == a.Item2); return q != null; }, 90f); if (q == null) continue; met = true;
++                    foreach (float hour in new[] { 10f, 23f })
++                    {
++                        // Held still for its picture: from in front and from the side, as near as one stands to strike it.
++                        k.clock.hour = hour; yield return new WaitForSeconds(2f); if (!q.Alive) break; h.enabled = false; var on = q.beast.transform; float back = Mathf.Max(2.4f, Mathf.Max(q.beast.deep, q.beast.tall) * 1.2f); var mid = on.position + Vector3.up * (q.beast.hover + q.beast.tall * 0.5f); string name = "huntnight-" + a.Item2 + "-" + hour;
++                        float share = 0f; if (Seen.Can) { var follow = k.rig.follow; follow.enabled = false; follow.transform.position = Clear(mid + on.forward * back + on.right * back * 0.5f + Vector3.up * 0.4f, mid, name); follow.transform.rotation = Quaternion.LookRotation(mid - follow.transform.position); yield return new WaitForSeconds(1f); yield return Seen.Of(on, v => share = v); yield return Shot(name); follow.enabled = true; }
++                        yield return From(mid + on.right * back + Vector3.up * 0.3f, mid, name + "-side"); h.enabled = true; if (Seen.Can) Say(share > 0.3f, "huntnight: a " + q.breed.name + " at " + hour + " o'clock, " + back.ToString("0.0") + " m off: " + (share * 100f).ToString("0") + "% of it stands clear in the picture; how it looks is for whoever judges it");
++                    }
++                }
++                if (!met) said.Add("LOOK huntnight: no " + a.Item2 + " was met in " + a.Item1 + " in a minute and a half at each ground it lives in");
++            }
++            k.clock.hour = 10f;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HuntPlayed.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HuntPlayed.cs.meta
+new file mode 100644
+index 0000000..56bc1e7
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HuntPlayed.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: ead96b066ea5af9fdeeb708d953d28f7
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs
+new file mode 100644
+index 0000000..138884b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs
+@@ -0,0 +1,61 @@
++// The storm, the end of a life and the next one, each on a throwaway cultivator made by test-lives.cjs (one start of the game for each):
++//   -only storm -account <..>/storm-stands      heaven's lightning at the door of Core Formation, stood through
++//   -only storm -account <..>/storm-breaks      the same, and struck down
++//   -only lifeend -account <..>/oldage          their years are spent: what is said, and what they can still do after it
++//   -only nextlife -account <..>/next           the same cultivator after the website's wheel: born again here
++// It proves what is said and what can be pressed; the pictures (-shots) tell what the eye is given.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.UI;
++using AscendantDao.Crossplay;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LifeWheelPart() { More["storm"] = t => t.StormRun(); More["lifeend"] = t => t.LifeEndRun(); More["nextlife"] = t => t.NextLifeRun(); }
++
++        /// <summary>A button to be pressed now, by its name or by how its words begin.</summary>
++        static Button Pressable(string name) { foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None)) { if (!b.isActiveAndEnabled || !b.interactable) continue; var t = b.GetComponentInChildren<Text>(); if (b.name == name || t != null && t.text.StartsWith(name, StringComparison.Ordinal)) return b; } return null; }
++        /// <summary>All the words on the screen's open pages.</summary>
++        static string Written() { var s = new List<string>(); foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.None)) if (t.isActiveAndEnabled && t.text.Length > 0) s.Add(t.text); return string.Join(" | ", s); }
++
++        IEnumerator StormRun()
++        {
++            if (!Throwaway("storm")) yield break; var way = k.Engine.View["breakthrough"]; if (way == null || !way.IsObject || !Hunts.B(way, "ready")) { said.Add("LOOK storm: this cultivator has no breakthrough ready, so there was no storm (accounts storm-stands and storm-breaks have)"); yield break; }
++            Weather.Here.Hold("clear"); k.clock.hour = 16f; k.Hud.CloseAll(); string was = k.Engine.View["stage"].AsString(); var gate = Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); if (gate != null) yield return Put(gate.at, gate.facing);
++            k.Cultivation.OpenPage("breakthrough"); yield return Until(() => Pressable("go") != null, 10f); string page = Written(); Say(page.Contains("heavenly lightning"), "storm: the page says what is coming before anybody stakes anything on it"); yield return Shot("storm-1-page"); var go = Pressable("go"); if (go == null) { Say(false, "storm: the try cannot be pressed"); yield break; }
++            go.onClick.Invoke(); yield return Until(() => Pressable("Attempt it anyway") != null || k.Cultivation.Showing == "through" || k.Cultivation.Showing == "failed", 4f); var anyway = Pressable("Attempt it anyway"); if (anyway != null) { yield return Shot("storm-2-warned"); anyway.onClick.Invoke(); }
++            yield return Until(() => k.Cultivation.Showing == "through" || k.Cultivation.Showing == "failed", 15f); string showing = k.Cultivation.Showing; page = Written(); yield return Shot("storm-3-came"); bool through = showing == "through"; if (showing != "through" && showing != "failed") { Say(false, "storm: nothing came of the try in 15 s (" + showing + ")"); yield break; }
++            Say(page.Contains("Lightning Tribulation"), "storm: the storm is told, " + (through ? "stood through" : "and that it struck them down") + (page.Contains("Lightning Tribulation") ? "" : ": NOT, the page says: " + page)); string now = k.Engine.View["stage"].AsString(); Say(through ? now != was : now == was || now.Length > 0, "storm: they were at " + was + " and are at " + now);
++            // What the world shows of it: the page is shut and the eye left where a player's is.
++            k.Hud.CloseAll(); for (int i = 0; i < 4; i++) { yield return Shot("storm-4-world-" + i); yield return new WaitForSeconds(0.6f); } said.Add("LOOK storm: look at storm-4-world-0 to -3: whether anything of the lightning is there for the eye, or only for the reader"); Say(w.enabled && !w.frozen && !k.Hud.MenuOpen, "storm: and they can walk on");
++            k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
++        }
++
++        IEnumerator LifeEndRun()
++        {
++            if (!Throwaway("lifeend")) yield break; float began = Time.realtimeSinceStartup; bool said_ = false; string words = ""; Func<bool> ended = () => { var e = k.Engine.View?["ended"]; return e != null && e.Kind == JsonKind.Bool && e.Bool; };
++            for (float end = Time.realtimeSinceStartup + 60f; !ended() && Time.realtimeSinceStartup < end;) { if (k.Hud.Toasted.Contains("passes away")) { said_ = true; words = k.Hud.Toasted; } yield return null; }
++            if (!ended()) { said.Add("LOOK lifeend: this cultivator did not come to the end of their years in a minute (the account oldage does)"); yield break; }
++            for (float end = Time.realtimeSinceStartup + 8f; !said_ && Time.realtimeSinceStartup < end;) { if (k.Hud.Toasted.Contains("passes away")) { said_ = true; words = k.Hud.Toasted; } yield return null; } yield return Shot("lifeend-1-said");
++            string log = ""; foreach (var l in k.Engine.View["log"].Items) { var t = l["text"].AsString(); if (t.Contains("passes away")) log = t; }
++            // It may come while the land is still being laid out, under the dark: then nobody reads it.
++            Say(said_, "lifeend: the end of their life is said where they can read it" + (said_ ? ": \"" + words + "\"" : ": NOT, it stands in the Chronicle alone: \"" + log + "\""));
++            yield return new WaitForSeconds(9f); yield return Shot("lifeend-2-after"); k.Hud.CloseAll(); k.Cultivation.Open(null); yield return new WaitForSeconds(1f); string menu = Written(); yield return Shot("lifeend-3-menu"); bool told = menu.Contains("website") || menu.Contains("next life") || menu.Contains("reincarnat");
++            Say(told, "lifeend: nine seconds later their own page says that this life is over and where the next begins" + (told ? "" : ": NOT, it says: " + menu.Replace("\n", " ")));
++            var sit = Pressable("Cultivate"); if (sit != null) { sit.onClick.Invoke(); yield return new WaitForSeconds(1.5f); var on = k.Engine.View["cultivating"]; bool sits = on != null && on.Kind == JsonKind.Bool && on.Bool; Say(!sits, "lifeend: one whose life is over does not go on cultivating" + (sits ? ": they DO, by one press" : "")); } else Say(true, "lifeend: one whose life is over is not offered to go on cultivating"); k.Hud.CloseAll();
++        }
++
++        IEnumerator NextLifeRun()
++        {
++            if (!Throwaway("nextlife")) yield break; int broke = 0; string first = ""; Application.LogCallback heard = (what, where, type) => { if (type == LogType.Exception) { broke++; if (first.Length == 0) first = what; } }; Application.logMessageReceived += heard; yield return new WaitForSeconds(5f); Application.logMessageReceived -= heard;
++            var made = k.Engine.View?["created"]; bool unborn = k.Engine.State == EngineState.Birth || made != null && made.Kind == JsonKind.Bool && !made.Bool; if (!unborn) { said.Add("LOOK nextlife: this cultivator is born already (the account next is not)"); yield break; }
++            yield return Shot("nextlife-1"); string page = k.Cultivation != null ? k.Cultivation.Showing : "nothing"; bool birth = page.StartsWith("creation", StringComparison.Ordinal);
++            Say(birth, "nextlife: one who comes from the wheel is born here, page by page" + (birth ? "" : ": NOT, the screen shows " + page + " and the engine is " + k.Engine.State)); Say(broke == 0, "nextlife: and nothing breaks while they wait to be born" + (broke == 0 ? "" : ": " + broke + " errors in 5 s, the first: " + first));
++            if (!birth) yield break; k.Cultivation.ChooseForTest("Check", "female"); k.Cultivation.BeginForTest(); yield return Until(() => k.Living && k.Engine.View?["name"] != null, 30f); Say(k.Living, "nextlife: they are born and stand in the world"); yield return Shot("nextlife-2"); k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs.meta
+new file mode 100644
+index 0000000..56847c8
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: c60ad5b6ae8577b1ef1431653bcc6f02
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountStands.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountStands.cs
+new file mode 100644
+index 0000000..f1c901a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountStands.cs
+@@ -0,0 +1,57 @@
++// The cultivator's beast beside a fight and left waiting, as somebody standing there would see it (-only mountstands -shots): how it stands while they fight a
++// few steps from it, that nothing is fought through it, that it does not come when called, and that it lets itself down in a place where nobody's way goes by, so
++// that nobody stands before it in the picture. The first half wants a cultivator who can fight at the Lower Terraces (the account `hunter` of test-lives.cjs).
++using System;
++using System.Collections;
++using UnityEngine;
++using UnityEngine.InputSystem;
++using UnityEngine.InputSystem.LowLevel;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void MountStandsPart() { More["mountstands"] = t => t.MountStandsRun(); }
++
++        IEnumerator MountStandsRun()
++        {
++            var m = Mount.Here; if (m == null) { said.Add("LOOK mountstands: no mount on this save"); yield break; } if (m.Ridden) { m.Leave(); yield return new WaitForSeconds(1f); } var body = m.GetComponentInChildren<BeastMotion>(); Weather.Here.Hold("clear"); k.clock.hour = 10f; const string Home = "azureFoothills";
++            var gate = Array.Find(k.places, q => q.region == Home && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "mountstands: no arrival in the Foothills"); yield break; } yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(Home) != null && Land.Of(Home).crowd != null, 60f); var land = Land.Of(Home); if (land == null) { Say(false, "mountstands: the Foothills did not come in"); yield break; }
++
++            // Left waiting, where nobody's way or place is within 9 m.
++            var crowd = land.crowd; bool alone = false; var at = Vector3.zero; int solid = FollowCamera.Solid & ~(1 << 2);
++            for (float r = 30f; r <= 140f && !alone; r += 6f) for (int a = 0; a < 24 && !alone; a++)
++            {
++                var p = gate.at + Quaternion.Euler(0f, a * 15f, 0f) * Vector3.forward * r; RaycastHit hit; bool hot; if (!Physics.Raycast(p + Vector3.up * 50f, Vector3.down, out hit, 100f, solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.985f || Mathf.Abs(hit.point.y - gate.at.y) > 20f || Waters.Over(hit.point, out hot) > hit.point.y - 0.2f) continue;
++                if (Physics.CheckSphere(hit.point + Vector3.up * 2.6f, 2.2f, solid, QueryTriggerInteraction.Ignore) || Wilds.Grown(hit.point, hit.point, 5f) || crowd != null && Passed(crowd, hit.point, 9f)) continue; alone = true; at = hit.point;
++            }
++            if (!alone) said.Add("LOOK mountstands: no level place within 140 m of the gate that nobody passes, so it was not left waiting"); else
++            {
++                yield return Put(at + Vector3.up * 0.1f, 0f); yield return PutMount(m, at + Vector3.right * 2.2f, 90f); var stood = m.transform.position; float high = body != null ? body.transform.localPosition.y : 0f; yield return Put(at + Vector3.back * 13f, 0f); m.transform.SetPositionAndRotation(stood, Quaternion.Euler(0f, 90f, 0f)); int near = 0; bool down = false;
++                for (float end = Time.realtimeSinceStartup + 100f; Time.realtimeSinceStartup < end && !down;) { if (crowd != null && crowd.Anyone(m.transform.position, 5f)) near++; down = body != null && body.settled > 0.95f; yield return new WaitForSeconds(0.5f); }
++                float moved = Level_(m.transform.position - stood).magnitude; Say(down && moved < 0.5f, "mountstands: left alone it lets itself down" + (down ? " by " + (high - body.transform.localPosition.y).ToString("0.00") + " m" : ": NOT in 100 s") + ", " + moved.ToString("0.0") + " m from where it was left"); Say(near == 0, "mountstands: nobody comes within five metres of it all the while" + (near == 0 ? "" : ": somebody did, for " + (near * 0.5f).ToString("0") + " s"));
++                var mid = m.transform.position + Vector3.up * 0.9f; yield return From(mid + m.transform.right * 5f + Vector3.up * 0.5f, mid, "mountstands-waits-side"); yield return From(mid + m.transform.forward * 5f + m.transform.right * 1.5f + Vector3.up * 0.5f, mid, "mountstands-waits-front");
++                if (Seen.Can) { float share = 0f; var f = k.rig.follow; f.enabled = false; f.transform.position = Clear(mid + m.transform.right * 5f + Vector3.up * 0.5f, mid, "mountstands"); f.transform.rotation = Quaternion.LookRotation(mid - f.transform.position); yield return new WaitForSeconds(1f); yield return Seen.Of(m.transform, v => share = v); f.enabled = true; Say(share > 0.6f, "mountstands: " + (share * 100f).ToString("0") + "% of it stands clear in its picture"); }
++            }
++
++            // Beside a fight.
++            if (!Throwaway("mountstands")) yield break; Hands_(); var h = Hunts.Here; var site = land.sites != null ? land.sites.Find("lowerTerraces") : null; if (h == null || site == null || !k.Engine.Hunts) { said.Add("LOOK mountstands: no hunt to be had here, so it stood beside none"); yield break; }
++            yield return Put(site.stand, site.yaw); Quarry foe = null; yield return Fighter(h, 60f, q => foe = q); if (foe == null) { said.Add("LOOK mountstands: nothing that fights came in a minute, so it stood beside no fight"); yield break; }
++            yield return UpTo(foe, 11f, 20f); if (!foe.Alive || h.Herd == null) yield break; var way = Level_(foe.At - w.transform.position).normalized; yield return PutMount(m, w.transform.position + Vector3.Cross(Vector3.up, way) * 3f, Turn_(way)); int starts = m.Starts; var was = m.transform.position; yield return BladeOut(); yield return Until(() => foe.Fights || !foe.Alive, 12f);
++            m.Call(); yield return new WaitForSeconds(0.4f); string word = k.Hud.Toasted; Say(!m.Coming && word.Contains("keeps away from the fight"), "mountstands: called in the middle of it, it does not come, and it is said: \"" + word + "\"");
++            float through = 99f, minds = 0f, all = 0f; bool shot = false; int off = h.DrivenOff; StartCoroutine(ToTheEnd(h, foe, 45f));
++            for (float end = Time.realtimeSinceStartup + 45f; foe.Alive && h.Herd != null && h.DrivenOff == off && Time.realtimeSinceStartup < end;) { all += Time.deltaTime; if (foe.beast != null) through = Mathf.Min(through, foe.Edge(m.transform.position)); if (body != null) minds = Mathf.Max(minds, body.minds); if (!shot && all > 2f && foe.beast != null) { shot = true; var mid = (w.transform.position + m.transform.position) * 0.5f + Vector3.up; yield return From(mid - way * 6f + Vector3.up * 1.2f, mid, "mountstands-fight"); } yield return null; }
++            Say(through > 0.3f, "mountstands: in " + all.ToString("0") + " s of a fight beside it the beast they fight comes no nearer to its middle than " + through.ToString("0.0") + " m" + (through > 0.3f ? "" : ": it stood in it")); Say(m.Starts > starts || minds > 0.3f, "mountstands: it minds the fight: its head up " + (minds * 100f).ToString("0") + "%, " + (m.Starts - starts) + " starts"); said.Add("LOOK mountstands: it stands " + Level_(m.transform.position - was).magnitude.ToString("0.0") + " m from where it was as the fight began; whether so near a beast ought to back away is for whoever judges mountstands-fight");
++        }
++
++        /// <summary>Whether anybody's round, place or way home comes that near.</summary>
++        static bool Passed(Crowd c, Vector3 p, float within)
++        {
++            if (c.people == null) return false; float r = within * within; foreach (var one in c.people) { if (one.path != null) foreach (var o in one.path) if (Level_(o - p).sqrMagnitude < r) return true; if (one.home != null) foreach (var o in one.home) if (Level_(o - p).sqrMagnitude < r) return true; }
++            return false;
++        }
++
++        /// <summary>The beast set down on the ground there, with a moment to find its feet.</summary>
++        static IEnumerator PutMount(Mount m, Vector3 at, float yaw) { RaycastHit hit; if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at = hit.point; m.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f)); yield return new WaitForSeconds(0.5f); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountStands.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountStands.cs.meta
+new file mode 100644
+index 0000000..6312291
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountStands.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 0e5aae94bfe2626f2589088c9aba278d
+diff --git a/unity/tools/test-lives.cjs b/unity/tools/test-lives.cjs
+new file mode 100644
+index 0000000..81fcc89
+--- /dev/null
++++ b/unity/tools/test-lives.cjs
+@@ -0,0 +1,36 @@
++// Throwaway cultivators for the checks huntlife, storm, lifeend and nextlife, made by the packed engine itself:
++//   node unity/tools/test-lives.cjs <engine.js> <an empty folder> [stamp from shared/fixtures/late-game-two-lives.json]
++// It makes one account folder each: hunter, storm-stands, storm-breaks, oldage, next. In each lies slot0.json and THROWAWAY.txt; without that file the checks
++// refuse to begin, so that none of them can ever run on somebody's real cultivator. It writes nowhere else, and refuses a folder that holds anything.
++const fs = require('fs'), path = require('path'), vm = require('vm');
++const [, , engine, out, fixture] = process.argv; if (!engine || !out) { console.log('node unity/tools/test-lives.cjs <engine.js> <an empty folder> [fixture]'); process.exit(2); }
++if (fs.existsSync(out) && fs.readdirSync(out).length) { console.log('not empty, so nothing was made: ' + out); process.exit(2); }
++let code = fs.readFileSync(engine, 'utf8'); const long = code.length; code = code.replace(/(\w+)\.birthView = birthView;/, '$&$1.rebirthState = rebirthState;'); if (code.length === long) throw new Error('the wheel was not found in this engine');
++let clock = Date.now(); class When extends Date { constructor(...a) { a.length ? super(...a) : super(clock); } static now() { return clock; } }
++const load = () => { const c = vm.createContext({ console, Date: When }); vm.runInContext(code + ';globalThis.E=AscendantEngine', c); return c.E; };
++const bare = (e) => { const d = JSON.parse(e.row('')); for (const k of ['csum', 'sum', 'steam']) delete d[k]; return d; }, copy = (d) => JSON.parse(JSON.stringify(d));
++let e = load(); e.beginBirth(''); const b = JSON.parse(e.birthView()); const no = e.createCultivator(JSON.stringify({ name: 'Check', gender: 'female', manual: b.manuals[0].id, path: 'jian', race: 'human' })); if (no) throw new Error(no);
++const born = bare(e); born.stats.cycles = 50; born.action = null;
++const live = (d, sec, step = 500, gone = 0) => { const g = load(); clock += gone * 3600e3; g.open(JSON.stringify(d)); while (g.catchUp(1000) < 1); for (let t = 0; t < sec * 1000; t += step) { clock += step; g.tick(); } return g; };
++const most = (t) => Number(t.split(' / ')[1].replace(/[^0-9.]/g, ''));
++const whole = (d) => { const g = load(); g.open(JSON.stringify(d)); g.ground('lowerTerraces'); const h = JSON.parse(g.view()).hunt; Object.assign(d.player, { hp: most(h.hp.text), qi: most(h.qi.text) }); return d; };
++const made = {};
++// Young enough that a wolf is a fight, and its king far too much.
++made.hunter = copy(born); Object.assign(made.hunter.player, { stage: 5, hp: 9999, qi: 9999 }); made.hunter.action = { type: 'meditate' };
++// At the peak of Foundation, everything ready, five tries behind them, one root and a calm heart. The one who is struck down has no pill to mend
++// with, no gear and less of the Dao. Which seed goes which way is found by trying.
++const peak = (resist) => { const d = copy(born), p = d.player; Object.assign(p, { realm: 2, stage: 9, daoHeart: 100 }); p.root.elements = p.root.elements.slice(0, 1); Object.assign(d.circulation, { phase: 'stabilize', stability: 100 }); for (const k in d.daos) d.daos[k].level = resist ? 3 : 1; p.breakthroughLog = Array.from({ length: 5 }, () => ({ realm: 3, outcome: 'failed', at: clock })); whole(d); if (!resist) { d.bank = {}; if (p.equipment) p.equipment = {}; if (d.equipment) d.equipment = {}; } return d; };
++const storm = (want) => {
++  for (let seed = 0; seed < 200; seed++) {
++    const d = peak(want); d.rng.seed = (d.rng.seed + seed * 7919) >>> 0; const at = clock;
++    // The same answer however long the check takes to come to the button, and played hours after it was made; or another seed.
++    let same = true; for (const [sec, gone] of [[3, 0], [40, 0], [15, 4], [15, 14]]) { clock = at; const g = live(d, sec, 500, gone), o = JSON.parse(g.breakThrough() || 'null'); if (!o || !o.storm || !!o.success !== want) { same = false; break; } } clock = at; if (same) return [d, seed];
++  }
++  return null;
++};
++for (const [name, want] of [['storm-stands', true], ['storm-breaks', false]]) { const s = storm(want); if (s) made[name] = s[0]; else console.log('LOOK no save was found whose storm ' + (want ? 'they stand through' : 'breaks them') + ' however long one waits'); }
++// Their years are spent a few seconds after it is opened; and the same cultivator after the website's wheel, before the next birth.
++made.oldage = copy(born); made.oldage.player.bornWorldSec = -1e9; made.oldage.action = { type: 'meditate' };
++{ const g = live(made.oldage, 30); if (!JSON.parse(g.view()).ended) throw new Error('they did not grow old'); made.next = JSON.parse(JSON.stringify(g.rebirthState(bare(g)))); }
++let stamp = { schema: 1 }; if (fixture) stamp = JSON.parse(fs.readFileSync(fixture, 'utf8')).stamp;
++for (const n in made) { const d = path.join(out, n); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'slot0.json'), JSON.stringify({ stamp, slot: 0, data: made[n] })); fs.writeFileSync(path.join(d, 'THROWAWAY.txt'), 'A test cultivator, made by test-lives.cjs. The checks may end its life.\n'); console.log('made ' + n); }

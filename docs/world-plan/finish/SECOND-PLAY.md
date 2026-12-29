@@ -66,6 +66,17 @@ Mends only, gathered until 29 December 18:00, packed on the coordinator's word.
 - **Goes in:** `mine-yard-stones`, `house-pages`, `people-7-strangers` and `people-8-jungle-voices`. Only time kept them out. Both apply to the tip, and neither has words a player reads. Played with `-only strange`, `-only junglevoices` and `-only bytheway` again.
 - **Second PC:** the overhaul's 25 patches, `over-01` to `over-14` among them, by lands-13-16's split.
 
+## The fourth pack: World-e4
+
+Packed Wednesday evening, 30 December. From living-world, each with its own note in `patches/`; each fits on the tip alone and all six together, in any order; compiled outside Unity over the patches of World-e3, not run. None needs a land build, saves anything or says a new word.
+
+- **`e4-open-forge`** (L1872): somebody forges in the ten open smithies. Off: `-noopenforge`. Play `-only openforge`; look at the arms and the hammer.
+- **`e4-leaves-in-a-gale`** (L4163): leaves swing about twice as far in a gale, as before in light air. Off: `-tightleaves`. Play `-only gale`.
+- **`e4-low-mist`** (L1710): mist lies low over water round sunrise. Off: `-nolowmist`. Play `-only lowmist`; its cost is not known yet.
+- **`e4-qi-signs`** (L3421): embers, flakes, wisps and rings where they cultivate by fire, snow, spirits and water. Off: `-samemotes`. Play `-only qishapes`; the look is a proposal for the owner.
+- **`e4-lives-played`** (checks: L3411 L3413 L3446 L3447 L3452 L3453 L3457 to L3460 L3545 L3593 L3595): a hunt, a storm, one death and the next life, and the mount beside a fight. Only ever on the throwaway cultivators its tool makes. `lifeend` and `nextlife` will fail, and rightly.
+- **`e4-day-walked`** (a check): one person's day followed on foot, where `followed` only sets the hours. Play `-only daywalked`.
+
 ## Judged against the expansion's rows (lands-c, 29 December, 06:50)
 
 Runs `deck`, `words` and `border` (14 pictures, all looked at), and `under`, `start`, `herdlife-azure` and `last-fallspray` on sheets: every cave mouth, the 22 first views, five caverns inside. Pictures are in `unity/out/e2/<run>/`.

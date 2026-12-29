@@ -1,0 +1,153 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs
+new file mode 100644
+index 0000000..ac2e7ef
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs
+@@ -0,0 +1,30 @@
++// What qi looks like on four grounds (QiSigns.cs, Shaders/Qi.shader; -only qishapes -shots): embers by hot rock, flakes on the snow, threads over the Battlefield, rings by the river; by day and
++// at dusk, near enough to judge. It says that each ground was known and has a shape of its own. With -samemotes it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void QiShapesPart() { More["qishapes"] = t => t.QiShapesRun(); }
++
++        IEnumerator QiShapesRun()
++        {
++            var qi = w.GetComponent<QiSigns>(); if (qi == null) { Say(false, "qishapes: no signs in this world"); yield break; } Weather.Here.Hold("clear"); var seen = new System.Collections.Generic.HashSet<int>();
++            foreach (var one in new[] { ("emberWastes", "fire", 1), ("frostpeak", "snow", 2), ("fallenBattlefield", "spirits", 3), ("azureFoothills", "water", 4) })
++            {
++                k.clock.hour = 10f; var gate = System.Array.Find(k.places, q => q.region == one.Item1 && !q.underground); if (gate == null) continue; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(one.Item1) != null && Land.Of(one.Item1).sites != null, 30f); var sites = Land.Of(one.Item1)?.sites; bool found = false; if (sites == null) { Say(false, "qishapes: no places in " + one.Item1); continue; }
++                foreach (var s in sites.sites)
++                {
++                    if (!s.id.StartsWith("seat")) continue; yield return Put(s.stand, s.yaw); if (QiSigns.Ground(w.transform.position) != one.Item2) continue; found = true; qi.Always = true; yield return Until(() => qi.Showing > 0.28f, 12f);
++                    Say(qi.Shown == one.Item3, "qishapes: at " + one.Item1 + "/" + s.id + ", ground \"" + one.Item2 + "\", they are shape " + qi.Shown); seen.Add(qi.Shown); var p = w.transform.position; var fwd = Quaternion.Euler(0f, s.yaw + 25f, 0f) * Vector3.forward;
++                    foreach (float h in new[] { 10f, 19.5f }) { k.clock.hour = h; yield return From(p + fwd * 3.4f + Vector3.up * 1.5f, p + Vector3.up * 0.8f, "qishapes-" + one.Item2 + "-" + h.ToString("0")); }
++                    k.rig.follow.yaw = s.yaw; yield return new WaitForSeconds(1f); yield return Shot("qishapes-" + one.Item2 + "-played"); qi.Always = false; yield return Until(() => qi.Showing <= 0f, 6f); break;
++                }
++                if (!found) Say(false, "qishapes: no seat in " + one.Item1 + " stands on \"" + one.Item2 + "\"");
++            }
++            qi.Always = false; Say(seen.Count >= 4 && !seen.Contains(0), "qishapes: " + seen.Count + " grounds, each with a sign of its own");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs.meta
+new file mode 100644
+index 0000000..d1087e0
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: df7c995f3156c6acc94a1a3a0af760a5
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
+index ba70215..b1f45e4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
+@@ -1,6 +1,7 @@
+ // What cultivation looks like from outside (Shaders/Qi.shader): when the engine says qi is being gathered and they stand
+ // still, a few motes come in to them; when a breakthrough is tried the air rushes in, and if it held, a ring runs out over
+-// the ground. How the motes come is the ground's: up out of hot rock, down with the snow, low over the dead lands' earth. Signs only: the engine decides everything, and nothing here changes what is earned.
++// the ground. How the motes come is the ground's: up out of hot rock, down with the snow, low over the dead lands' earth; and what they are: embers over hot rock, flakes of frost on the snow, threads
++// that wave over the dead lands, rings that open among them by water (-samemotes: small round lights everywhere, as before). Signs only: the engine decides everything, and nothing here changes what is earned.
+ using UnityEngine;
+ 
+ namespace AscendantDao.Game
+@@ -19,20 +20,23 @@ namespace AscendantDao.Game
+         public float Showing { get { return many; } }
+ 
+         /// <summary>One way of coming: its colour, how fast; how high over the body's middle (0.9 m up) they set out, over how much height, how far out, how much they turn.</summary>
+-        struct Way { public string ground; public Vector4 tint, from; public float pace; public Way(string ground, float r, float g, float b, float pace, float low, float tall, float wide, float spin) { this.ground = ground; this.pace = pace; tint = new Vector4(r, g, b, 1f); from = new Vector4(low, tall, wide, spin); } }
++        struct Way { public string ground; public Vector4 tint, from, shape; public float pace; /* the colour where they have a shape, for then they cover what lies behind and need not outshine it; none: the same */ public Vector4 own; public Way(string ground, float r, float g, float b, float pace, float low, float tall, float wide, float spin) { this.ground = ground; this.pace = pace; own = shape = Vector4.zero; tint = new Vector4(r, g, b, 1f); from = new Vector4(low, tall, wide, spin); } }
+         static readonly Way[] Ways =
+         {
+             new Way("", 0f, 0f, 0f, 1f, 0f, 0f, 1f, 1f) { tint = Vector4.zero },
+-            new Way("fire", 1.9f, 0.8f, 0.3f, 1.15f, -0.85f, 0.15f, 0.8f, 0.45f),    // sparks, straight up out of the ground
+-            new Way("snow", 1.2f, 1.45f, 1.75f, 0.8f, 1.2f, 1.4f, 1.1f, 0.7f),       // down, as flakes come
+-            new Way("spirits", 0.85f, 0.95f, 1.3f, 0.6f, -0.8f, 0.25f, 1.9f, 0.25f), // slowly, from far, along the ground
+-            new Way("water", 0.55f, 1.3f, 1.7f, 0.9f, -0.85f, 0.5f, 1.2f, 1.6f),     // low, in rings
++            new Way("fire", 1.9f, 0.8f, 0.3f, 1.15f, -0.85f, 0.15f, 0.8f, 0.45f) { shape = new Vector4(1f, 1.9f, 0.55f, 0f) },    // sparks, straight up out of the ground
++            new Way("snow", 1.2f, 1.45f, 1.75f, 0.8f, 1.2f, 1.4f, 1.1f, 0.7f) { shape = new Vector4(2f, 2.3f, 0.85f, 0f), own = new Vector4(0.26f, 0.5f, 0.92f, 1f) },       // down, as flakes come
++            new Way("spirits", 0.85f, 0.95f, 1.3f, 0.6f, -0.8f, 0.25f, 1.9f, 0.25f) { shape = new Vector4(3f, 1.7f, 0.5f, 0f), own = new Vector4(0.72f, 0.82f, 1.3f, 1f) }, // slowly, from far, along the ground
++            new Way("water", 0.55f, 1.3f, 1.7f, 0.9f, -0.85f, 0.5f, 1.2f, 1.6f) { shape = new Vector4(4f, 1.5f, 0.5f, 0f), own = new Vector4(0.3f, 0.85f, 1.15f, 1f) },     // low, in rings
+             new Way("height", 1.15f, 1.5f, 1.4f, 1.35f, -0.2f, 1.2f, 2.2f, 2f),      // blown round them in wide turns
+             new Way("stone", 1.3f, 1.2f, 0.85f, 0.65f, 1.4f, 0.8f, 0.6f, 0.3f),      // sinking out of the dark overhead
+         };
+-        static readonly int Tint = Shader.PropertyToID("_QiTint"), From = Shader.PropertyToID("_QiFrom");
++        static readonly int Tint = Shader.PropertyToID("_QiTint"), From = Shader.PropertyToID("_QiFrom"), Shape = Shader.PropertyToID("_QiShape");
+         static readonly bool Plain = Route.Flag("-plainqi"); // as it was before, to compare
++        static readonly bool Same = Route.Flag("-samemotes");
+         int way;
++        /// <summary>For the checks: what the motes are here: 0 round lights, 1 embers, 2 flakes, 3 wisps, 4 rings.</summary>
++        public int Shown { get { return Same ? 0 : (int)Ways[way].shape.x; } }
+         /// <summary>For the pictures: as if qi were gathered wherever they stand still.</summary>
+         [System.NonSerialized] public bool Always;
+         static readonly bool Old = Route.Flag("-oldmotes"); // as many as before, to compare
+@@ -79,7 +83,7 @@ namespace AscendantDao.Game
+             many = Mathf.MoveTowards(many, want, dt * (tried >= 0f ? 1.5f : 0.25f));
+             if (many <= 0.002f && ring < 0f) return;
+             if (mesh == null) mesh = Build();
+-            block.SetVector(Id, new Vector4(many, Ways[way].pace, ring, bright)); block.SetVector(Tint, Ways[way].tint); block.SetVector(From, Ways[way].from);
++            block.SetVector(Id, new Vector4(many, Ways[way].pace, ring, bright)); bool shaped = Shown > 0; block.SetVector(Shape, shaped ? Ways[way].shape : Vector4.zero); block.SetVector(Tint, shaped && Ways[way].own.w > 0f ? Ways[way].own : Ways[way].tint); block.SetVector(From, Ways[way].from);
+             Graphics.DrawMesh(mesh, Matrix4x4.Translate(transform.position + Vector3.up * 0.9f), qi, gameObject.layer, null, 0, block, false, false);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Qi.shader b/unity/AscendantDaoSteam/Assets/Shaders/Qi.shader
+index 4d88037..40256d6 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Qi.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Qi.shader
+@@ -21,6 +21,7 @@ Shader "AscendantDao/Qi"
+             float4 _Qi;     // how many of the motes (0 to 1), how fast the draught, the ring's age (0 to 1, less than 0 none), how bright
+             float4 _QiTint; // the colour of the ground they sit on, and how much of all this is meant (0: the plain look)
+             float4 _QiFrom; // where the motes set out there: how high over the body's middle, over how much height, how far out, how much they turn
++            float4 _QiShape; // what they are there: x 0 motes, 1 embers, 2 flakes of frost, 3 wisps, 4 rings as on water among the motes; y how large; z how much of what lies behind they cover
+             struct Attributes { float3 seed : POSITION; float3 corner : TEXCOORD0; };
+             struct Varyings { float4 cs : SV_POSITION; float3 uv : TEXCOORD0; half a : TEXCOORD1; };
+ 
+@@ -39,13 +40,43 @@ Shader "AscendantDao/Qi"
+                 float3 p = mid + float3(cos(turn) * far, high, sin(turn) * far), to = normalize(_WorldSpaceCameraPos - p), side = normalize(cross(float3(0, 1, 0), to)), up = cross(to, side);
+                 // Drawn out a little along its way as it hurries in.
+                 float3 way = float3(-sin(turn), 0, cos(turn)); float size = 0.016 + 0.016 * v.seed.y; float2 run = float2(dot(way, side), dot(way, up));
+-                float2 q = c * size; q += run * dot(c, normalize(run + 1e-4)) * size * 1.4 * in_;
++                float2 q = c * size; q += run * dot(c, normalize(run + 1e-4)) * size * 1.4 * in_; float flicker = 1;
++                [branch] if (_QiShape.x > 0.5)
++                {
++                    float what = _QiShape.x; size *= _QiShape.y; float2 along = normalize(run + float2(0.001, 0));
++                    if (what < 1.5) { q = c * size * float2(0.75, 1.7 - 0.5 * in_); flicker = 0.7 + 0.3 * sin(_Time.y * 17 + own * 50); }
++                    else if (what < 2.5) { float s, k; sincos(_Time.y * (own - 0.5) * 1.6 + own * 40, s, k); q = float2(c.x * k - c.y * s, c.x * s + c.y * k) * size * (1 - 0.5 * in_); }
++                    else if (what < 3.5) q = (along * c.x * 5.5 + float2(-along.y, along.x) * c.y * 1.2) * size;
++                    else if (frac(own * 57.3) < 0.2)
++                    {
++                        // One in five opens as a ring where it set out, flat and low, and does not travel.
++                        float r = 0.06 + 0.42 * life, turn0 = v.seed.z * 6.283; float3 lies = mid + float3(cos(turn0) * (0.6 + 1.1 * v.seed.x), -0.74, sin(turn0) * (0.6 + 1.1 * v.seed.x));
++                        o.cs = TransformWorldToHClip(lies + float3(c.x * r, 0, c.y * r)); o.uv = float3(c, 5); o.a = smoothstep(0, 0.1, life) * (1 - life) * (1 - life); return o;
++                    }
++                    else { what = 0; q = c * size * 0.6; }
++                    o.cs = TransformWorldToHClip(p + side * q.x + up * q.y); o.uv = float3(c, what > 0 ? what + 1 : 6); o.a = flicker * smoothstep(0, 0.18, life) * smoothstep(0.92, 0.62, life) * saturate(distance(p, _WorldSpaceCameraPos) - 0.8); return o;
++                }
+                 o.cs = TransformWorldToHClip(p + side * q.x + up * q.y); o.uv = float3(c, 0); o.a = smoothstep(0, 0.18, life) * smoothstep(0.92, 0.62, life) * saturate(distance(p, _WorldSpaceCameraPos) - 0.8);
+                 return o;
+             }
+             half4 Frag(Varyings i) : SV_Target
+             {
+                 float r = length(i.uv.xy); half a;
++                [branch] if (i.uv.z > 1.5)
++                {
++                    float2 c = i.uv.xy;
++                    if (i.uv.z < 2.5) { float e = length(float2(c.x * (1.7 + 0.9 * c.y), c.y)); a = saturate(1 - e); a = a * a * 0.6 + smoothstep(0.55, 0.15, e); } // an ember: round below, drawn to a point above
++                    else if (i.uv.z < 3.5)
++                    {
++                        // Six arms, each with a pair of barbs.
++                        float t = abs(frac(atan2(c.y, c.x) / 1.0472 + 0.5) - 0.5) * 1.0472; float2 arm = float2(cos(t), sin(t)) * r;
++                        a = smoothstep(0.13, 0.04, arm.y) * smoothstep(1, 0.85, r); a = max(a, smoothstep(0.12, 0.04, abs(arm.y - (arm.x - 0.42) * 0.8)) * step(0.42, arm.x) * smoothstep(0.8, 0.7, arm.x)); a = max(a, saturate(1 - r) * 0.25);
++                    }
++                    else if (i.uv.z < 4.5) { float y = c.y + 0.35 * sin(c.x * 3.2 + _Time.y * 1.3); a = exp(-y * y * 14) * saturate(1 - c.x * c.x) * 0.8; } // a wisp: a thread that waves
++                    else if (i.uv.z < 5.5) a = smoothstep(0.74, 0.9, r) * smoothstep(1, 0.92, r) + smoothstep(0.4, 0.52, r) * smoothstep(0.62, 0.55, r) * 0.45, a *= 0.65; // a ring, and a fainter one in it
++                    else a = saturate(1 - r) * 0.6 + smoothstep(0.4, 0.15, r) * 0.6;
++                    a = saturate(a * i.a); return half4(_QiTint.rgb * a * _Qi.w, a * _QiShape.z * saturate(_Qi.w));
++                }
+                 if (i.uv.z > 0.5) a = (smoothstep(0.8, 0.97, r) * smoothstep(1, 0.985, r) + smoothstep(0.55, 1, r) * step(r, 1) * 0.16) * i.a * 0.8;
+                 else { half soft = saturate(1 - r); a = (soft * soft * 0.7 + smoothstep(0.35, 0.1, r)) * i.a * 0.85; }
+                 return half4(lerp(_Colour.rgb, _QiTint.rgb, _QiTint.w) * a * _Qi.w, a * 0.3);
