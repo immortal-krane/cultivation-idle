@@ -1,0 +1,97 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index 2e97073..a3dddc2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -235,6 +235,14 @@ namespace AscendantDao.Game
+ 
+         const float Lift = 8f;
+ 
++        /// <summary>Flight is learnt at Foundation (the owner, 29 December 2026). Off until every early way has been walked: -learnflight turns it on. Only the key asks; the checks call Fly() as ever.</summary>
++        public static readonly bool MustLearn = Route.Flag("-learnflight");
++        public const int FlightRealm = 2;
++        const string NotYet = "You cannot stand on a sword yet. That is learnt at Foundation Establishment.";
++        /// <summary>Their realm as it is now (SaveKeeper), or below nought where nobody knows it: then nothing is refused.</summary>
++        public System.Func<int> realmNow;
++        public bool KnowsFlight { get { if (!MustLearn || realmNow == null) return true; int r = realmNow(); return r < 0 || r >= FlightRealm; } }
++
+         /// <summary>A cliff takes only the speed that went into it: the sword goes on along its face, and does not lean there.</summary>
+         void OnControllerColliderHit(ControllerColliderHit hit)
+         {
+@@ -329,7 +337,7 @@ namespace AscendantDao.Game
+                 input = controls.Move.ReadValue<Vector2>();
+                 run = controls.Run.IsPressed();
+                 rise = controls.Rise.ReadValue<float>();
+-                if (controls.Fly.WasPressedThisFrame() && (Flying || !Hunts.Pinned())) Fly();
++                if (controls.Fly.WasPressedThisFrame()) { if (!Flying && !KnowsFlight) { var folk = Folk.Here; if (folk != null && folk.keeper != null) folk.keeper.Hud.Toast(NotYet, 4f); } else if (Flying || !Hunts.Pinned()) Fly(); }
+                 if (controls.Draw.WasPressedThisFrame() && !handsFull) ToggleSword();
+             }
+             if (input.sqrMagnitude > 1) input.Normalize();
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index dedade4..ad90532 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -63,7 +63,7 @@ namespace AscendantDao.Game
+         void Awake()
+         {
+             if (Bench.Active || FindAnyObjectByType<CharacterCheck>() != null) { enabled = false; return; }
+-            body = rig.walker.GetComponent<CharacterController>(); rig.tell = words => { if (Hud != null) Hud.Toast(words, 3f); }; // without a save there is no screen to say it on
++            body = rig.walker.GetComponent<CharacterController>(); rig.walker.realmNow = Realm; rig.tell = words => { if (Hud != null) Hud.Toast(words, 3f); }; // without a save there is no screen to say it on
+             Open();
+         }
+ 
+@@ -210,12 +210,19 @@ namespace AscendantDao.Game
+             var note = Session.TakeNote();
+             if (note != null) { Bare.Show(); Hud.Toast(note, 10f); }
+             Card();
+-            Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
++            Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays, rig.walker.KnowsFlight);
+             if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Errand.Says && !Rest.Says && !Peek.Says && !AbodeHome.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) { air.realm = (int)Session.Data["player"]["realm"].Number; air.element = SwordFlight.Purest(Session.Data["player"]); } }
+             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
+         }
+ 
++        /// <summary>Their realm now: by the engine while it runs, for they may have broken through since the save was opened. -1 when nobody knows.</summary>
++        int Realm()
++        {
++            var v = Living ? Engine.View : null; var m = v != null ? v["map"] : null; if (m != null && m.IsObject) return (int)m["realm"].Number;
++            return Session != null && Session.Hero != null ? (int)Session.Hero.Realm : -1;
++        }
++
+         /// <summary>What a place is called among those found: by its land too, since two lands may use one id.</summary>
+         public static string Known(NamedPlace p) { return Crossplay.Found.Name(p.region, p.id); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+index 1b842b5..20f59fd 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+@@ -91,17 +91,17 @@ namespace AscendantDao.Game
+         }
+ 
+         /// <summary>The same line for the streamed world: its one menu, once there is a cultivator to open it for.</summary>
+-        public void HelpWorld(bool menu, bool flying, string use)
++        public void HelpWorld(bool menu, bool flying, string use, bool flies = true)
+         {
+             if (help == null || controls == null) return;
+-            inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; if (Asking) use = ""; // the prompt says what the key does
++            inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; helpFlies = flies; if (Asking) use = ""; // the prompt says what the key does
+             var c = controls;
+             if (KnownKeys.Never || !KnownKeys.Wanted && !flying) { Keys(use == "ride" && !flying ? c.Label(c.Interact) + " ride" : ""); return; } // nothing else says that the beast can be mounted here
+             if (flying) { Keys("Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"); return; }
+-            Keys((menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly"));
++            Keys((menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad || !flies ? "" : "   " + c.Label(c.Fly) + " fly"));
+         }
+ 
+-        bool inWorld, helpMenu, helpFlying, asked; string helpUse;
++        bool inWorld, helpMenu, helpFlying, helpFlies = true, asked; string helpUse;
+         /// <summary>The prompt offers something the use key does.</summary>
+         bool Asking { get { return prompt != null && prompt.gameObject.activeSelf && !string.IsNullOrEmpty(saidKey); } }
+         /// <summary>The line of keys and the lines of the card, as they are written now (the check asks).</summary>
+@@ -141,7 +141,7 @@ namespace AscendantDao.Game
+         }
+ 
+         /// <summary>The line of keys is written again as a prompt comes or goes, and not only at the next look round.</summary>
+-        void Reask() { if (Asking == asked) return; asked = !asked; if (inWorld) HelpWorld(helpMenu, helpFlying, helpUse); }
++        void Reask() { if (Asking == asked) return; asked = !asked; if (inWorld) HelpWorld(helpMenu, helpFlying, helpUse, helpFlies); }
+ 
+         string written, saidLine, saidUnder, saidKey;
+         void Write(string line, string under)
