@@ -1,0 +1,6 @@
+# Two things of Frostpeak that no other list has (rows L1209, L1214.1, L1994). For -savecheck views -views <this file>
+# name how east north up yaw pitch far [hour]
+bell-level stand 4172 2945 0 308 4 6 hour=10
+bell-level-eye eye 4172 2945 2 308 -8 0 hour=10
+stele-south eye 3289 2700 2.5 0 4 0 hour=11
+stele-north eye 3289 2728 2.5 180 4 0 hour=11
