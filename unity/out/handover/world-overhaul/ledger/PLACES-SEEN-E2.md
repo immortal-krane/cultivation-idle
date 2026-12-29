@@ -130,7 +130,7 @@ ABSENT 37, NEEDS-PLAY 46, PART 16, BLOCKED 18, SEEN 2.
 
 ## Faults seen by the way
 
-Only looked at in one picture each. Keelrest, the boulder at Unlit Steps, the Sappers' Town, the walls at the Stair That Goes Down and the birds of Ten Thousand Wings were seen by prep-6-8 too.
+Only looked at in one picture each. Keelrest, the cave mouth at Unlit Steps, the Sappers' Town, the walls at the Stair That Goes Down and the birds of Ten Thousand Wings were seen by prep-6-8 too.
 
 - cloudpiercer-fieldOfEmptyRobes: flat grey-green slabs hang loose in the air among the branches and on a trunk.
 - soulValley-tombOfElevenSwords: black shards float detached from the big dead tree; the tree fills the view and passes in front of the character.
@@ -150,7 +150,7 @@ Only looked at in one picture each. Keelrest, the boulder at Unlit Steps, the Sa
 - venomJungle-templeOfTheKindSerpent: no temple or serpent is recognisable, only thatched huts by the sea.
 - soulValley-lanternVixenWood: the whole picture is black.
 - thousandIsles-keelrest: shows a bare green field headed "Ember Wastes", not Keelrest.
-- thousandIsles-unlitSteps: a huge grey boulder is sunk into the house.
+- thousandIsles-unlitSteps: the boat cave's mouth stands close to the house and shows its bare back to whoever lands; it is no boulder.
 - thousandIsles-ninePosts: blocky green bush shapes stick out from the rock faces, some seeming to hang in the air.
 - thousandIsles-tenThousandWings: the birds are flat triangles scattered on the sand.
 - soulValley-mothfall: a grey angular shard hangs in mid air.
