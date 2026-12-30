@@ -30,3 +30,5 @@ after-e5-lent-play
 after-e5-upper-gallery
 after-e5-lone-traders
 after-e5-shore-below
+after-e5-bank-names
+after-e5-head-look
