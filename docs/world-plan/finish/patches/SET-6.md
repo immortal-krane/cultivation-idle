@@ -66,3 +66,5 @@ One let out looks at the open door and can walk straight out. To look at in the 
 **`camera-post-in-room`** (main, `prep/faults`, 3aac0afd, by prep-6-8) stands after `look-cost`: in a room a post no longer pulls the view nearer than 1.3 m. It changes `FollowCamera.cs`, so the game itself. It compiles over World-e5's code with `look-cost` (0 errors, by me) and is played today in the copy of World-e5: the same list of Red Dust as with the old mend on and off. At most one house may fail, 2302 E, -853 N. **If the play is worse than before, it comes out again before 19:00.**
 
 **`after-e5-rest-first`** (living-world, 0793e151) is last in the list, after `after-e5-four-checks`: two checks only. It compiles over World-e5's code with the camera mends (0 errors, by me). `camera-post-in-room` stays: one house of nineteen fails, as foretold (SECOND-PLAY.md).
+
+**`burst`** (main, `prep/checks`, 75ad5e75, by prep-6-8) stands after `camera-post-in-room`: a switch of the room tour that takes pictures through each turn on the way in. A check only. It compiles over World-e5's code with the others (0 errors, by me). The set is 24 patches.
