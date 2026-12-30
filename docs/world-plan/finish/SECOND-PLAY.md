@@ -276,6 +276,7 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **living-world**: `e5-embers-and-flakes` (after `e5-calm-qi`): embers everywhere in the Ember Wastes but by water, and deeper blue flakes. As before: `-lavaonly`. Play `-only qishapes -shots`.
 - **living-world**: `e5-daywalked-door`: a check only; it measured the work place in place of the door. Play `-only daywalked`.
 - **living-world**: `e5-hunt-checks`: a check only; a missed great blow, a fallen serpent and their own body no longer count as faults. Play `-only huntplayed` and `-only huntplaces`, account `hunter`.
+- **living-world**: `e5-between-two-lives`: somebody between two lives no longer breaks the game, and their save is never written over. Play `-only nextlife` on a fresh copy of `unity/out/e4/lives/next`, then `unity/tools/same-save.cjs`. `e5-between-lives-words` only after the owner's yes.
 - **The pirates' rock and village** (8410/-2838), if their words get a yes: take `isles-without-the-pirates` off and build the Isles.
 
 ### World-e3, the first pass on the main PC, second part (29 December)

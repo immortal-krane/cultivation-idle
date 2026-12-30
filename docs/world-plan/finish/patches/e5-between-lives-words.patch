@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index cb2d393..d6bc29d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -300,7 +300,7 @@ namespace AscendantDao.Game
+         }
+ 
+         /// <summary>What a save between two lives says of itself. Empty until the owner has read the line (e5-between-lives-words): then the page says only what the Chronicle says already.</summary>
+-        const string NextLife = "";
++        const string NextLife = "This cultivator is between two lives. Choose the next life on the website, then come back here.";
+         Transform between; bool betweenSaid;
+         /// <summary>The page of one who is between two lives is open (the check asks).</summary>
+         public bool BetweenOpen { get { return between != null && Hud.MenuOpen; } }

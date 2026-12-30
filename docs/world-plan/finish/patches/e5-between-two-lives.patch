@@ -1,0 +1,205 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/Account.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/Account.cs
+index e8addc8..a1410d3 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/Account.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/Account.cs
+@@ -190,6 +190,9 @@ namespace AscendantDao.Game
+             return true;
+         }
+ 
++        /// <summary>Opened between two lives: the website's wheel has turned and nobody is born of it yet. Only the website goes on from there, so nothing is ever written over such a save here, whoever asks.</summary>
++        public bool Unborn { get { var made = Data != null ? Data["created"] : null; return made != null && made.Kind == JsonKind.Bool && !made.Bool; } }
++
+         public ReturnSpot ReturnSpot(IDictionary<string, double> realmReq) { return Places.Return(Data, realmReq); }
+ 
+         // One write at a time, off the main thread: copying and signing a late-game save takes long
+@@ -220,7 +223,7 @@ namespace AscendantDao.Game
+         {
+             lock (gate)
+             {
+-                if (Data == null && !fresh || State == SyncState.UpdateRequired || State == SyncState.Conflict || State == SyncState.Unreadable) return false;
++                if (Data == null && !fresh || Unborn || State == SyncState.UpdateRequired || State == SyncState.Conflict || State == SyncState.Unreadable) return false;
+                 waiting = true;
+                 waitingPlace = place;
+                 waitingFound = found == null ? null : new List<string>(found);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+index 8b65af7..d4b9d79 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+@@ -16,7 +16,8 @@ using UnityEngine;
+ 
+ namespace AscendantDao.Game
+ {
+-    public enum EngineState { Starting, CatchingUp, Birth, Ready, Failed }
++    /// <summary>Unborn: a save between two lives was opened. Nobody lives in it, so there is no view, nothing goes on and nothing is asked.</summary>
++    public enum EngineState { Starting, CatchingUp, Birth, Ready, Failed, Unborn }
+ 
+     public sealed class EngineHost : IDisposable
+     {
+@@ -253,8 +254,8 @@ namespace AscendantDao.Game
+                     while ((part = Num(api.InvokeMethod("catchUp", SliceMs))) < 1 && !stop) Volatile.Write(ref caughtUp, (float)part);
+                     if (stop) return;
+                     Volatile.Write(ref caughtUp, 1f);
+-                    view = JsonValue.Parse(Text("view"));
+-                    state = EngineState.Ready;
++                    var first = JsonValue.Parse(Text("view")); var made = first["created"];
++                    if (made != null && made.Kind == JsonKind.Bool && !made.Bool) state = EngineState.Unborn; else { view = first; state = EngineState.Ready; }
+                 }
+                 else
+                 {
+@@ -268,7 +269,7 @@ namespace AscendantDao.Game
+                 {
+                     Action a;
+                     bool acted = false;
+-                    while (asked.TryDequeue(out a)) { a(); acted = true; }
++                    while (asked.TryDequeue(out a)) { if (state == EngineState.Unborn) continue; a(); acted = true; }
+                     if (state == EngineState.Ready)
+                     {
+                         if (!still) api.InvokeMethod("tick");
+@@ -299,7 +300,7 @@ namespace AscendantDao.Game
+             if (said.Length > 0) Debug.LogWarning("[Engine] " + said);
+         }
+ 
+-        void Ask(Action a) { if (state == EngineState.Failed) return; asked.Enqueue(a); wake.Set(); }
++        void Ask(Action a) { if (state == EngineState.Failed || state == EngineState.Unborn) return; asked.Enqueue(a); wake.Set(); }
+ 
+         // ---- What the player presses.
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs
+index 138884b..b7bbc37 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs
+@@ -2,12 +2,15 @@
+ //   -only storm -account <..>/storm-stands      heaven's lightning at the door of Core Formation, stood through
+ //   -only storm -account <..>/storm-breaks      the same, and struck down
+ //   -only lifeend -account <..>/oldage          their years are spent: what is said, and what they can still do after it
+-//   -only nextlife -account <..>/next           the same cultivator after the website's wheel: born again here
++//   -only nextlife -account <..>/next           the same cultivator after the website's wheel, not born yet: nothing breaks, and nothing is written
+ // It proves what is said and what can be pressed; the pictures (-shots) tell what the eye is given.
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
++using System.IO;
+ using UnityEngine;
++using UnityEngine.InputSystem;
++using UnityEngine.InputSystem.LowLevel;
+ using UnityEngine.UI;
+ using AscendantDao.Crossplay;
+ 
+@@ -15,7 +18,7 @@ namespace AscendantDao.Game
+ {
+     public sealed partial class LastLandsTour
+     {
+-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LifeWheelPart() { More["storm"] = t => t.StormRun(); More["lifeend"] = t => t.LifeEndRun(); More["nextlife"] = t => t.NextLifeRun(); }
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LifeWheelPart() { More["storm"] = t => t.StormRun(); More["lifeend"] = t => t.LifeEndRun(); More["nextlife"] = t => t.NextLifeRun(); NextLifeBefore(); }
+ 
+         /// <summary>A button to be pressed now, by its name or by how its words begin.</summary>
+         static Button Pressable(string name) { foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None)) { if (!b.isActiveAndEnabled || !b.interactable) continue; var t = b.GetComponentInChildren<Text>(); if (b.name == name || t != null && t.text.StartsWith(name, StringComparison.Ordinal)) return b; } return null; }
+@@ -49,13 +52,33 @@ namespace AscendantDao.Game
+             var sit = Pressable("Cultivate"); if (sit != null) { sit.onClick.Invoke(); yield return new WaitForSeconds(1.5f); var on = k.Engine.View["cultivating"]; bool sits = on != null && on.Kind == JsonKind.Bool && on.Bool; Say(!sits, "lifeend: one whose life is over does not go on cultivating" + (sits ? ": they DO, by one press" : "")); } else Say(true, "lifeend: one whose life is over is not offered to go on cultivating"); k.Hud.CloseAll();
+         }
+ 
++        // Taken before anything of the game is awake: what the save was, byte for byte, and what breaks from the first frame on.
++        static byte[] nextWas; static int nextBroke; static string nextFirst = "";
++        static string NextFile { get { var folder = Route.Arg("-account"); return folder == null ? null : Path.Combine(folder, "slot0.json"); } }
++        static void NextLifeBefore()
++        {
++            var only = Route.Arg("-only"); if (only == null || !only.Contains("nextlife") || NextFile == null || !File.Exists(NextFile)) return; nextWas = File.ReadAllBytes(NextFile);
++            Application.logMessageReceived += (what, where, type) => { if (type == LogType.Exception) { nextBroke++; if (nextFirst.Length == 0) nextFirst = what; } };
++        }
++        /// <summary>The save is the one it was, and no copy of it was put aside, which every write does.</summary>
++        static string NextSame()
++        {
++            if (nextWas == null) return "what it was before is not known: start with -only nextlife"; if (!File.Exists(NextFile)) return "it is gone"; foreach (var end in new[] { ".bak", ".tmp", ".damaged" }) if (File.Exists(NextFile + end)) return "slot0.json" + end + " lies beside it";
++            var now = File.ReadAllBytes(NextFile); if (now.Length != nextWas.Length) return nextWas.Length + " bytes before, " + now.Length + " now"; for (int i = 0; i < now.Length; i++) if (now[i] != nextWas[i]) return "byte " + i + " is another"; return "";
++        }
++
+         IEnumerator NextLifeRun()
+         {
+-            if (!Throwaway("nextlife")) yield break; int broke = 0; string first = ""; Application.LogCallback heard = (what, where, type) => { if (type == LogType.Exception) { broke++; if (first.Length == 0) first = what; } }; Application.logMessageReceived += heard; yield return new WaitForSeconds(5f); Application.logMessageReceived -= heard;
+-            var made = k.Engine.View?["created"]; bool unborn = k.Engine.State == EngineState.Birth || made != null && made.Kind == JsonKind.Bool && !made.Bool; if (!unborn) { said.Add("LOOK nextlife: this cultivator is born already (the account next is not)"); yield break; }
+-            yield return Shot("nextlife-1"); string page = k.Cultivation != null ? k.Cultivation.Showing : "nothing"; bool birth = page.StartsWith("creation", StringComparison.Ordinal);
+-            Say(birth, "nextlife: one who comes from the wheel is born here, page by page" + (birth ? "" : ": NOT, the screen shows " + page + " and the engine is " + k.Engine.State)); Say(broke == 0, "nextlife: and nothing breaks while they wait to be born" + (broke == 0 ? "" : ": " + broke + " errors in 5 s, the first: " + first));
+-            if (!birth) yield break; k.Cultivation.ChooseForTest("Check", "female"); k.Cultivation.BeginForTest(); yield return Until(() => k.Living && k.Engine.View?["name"] != null, 30f); Say(k.Living, "nextlife: they are born and stand in the world"); yield return Shot("nextlife-2"); k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
++            if (!Throwaway("nextlife")) yield break; if (!k.Session.Unborn) { said.Add("LOOK nextlife: this cultivator is born already (the account next is not)"); yield break; }
++            Hands_(); Say(k.Engine.State == EngineState.Unborn && !k.Living && k.Engine.View == null, "nextlife: one who is not born yet is not taken for living: the engine is " + k.Engine.State);
++            // The tour shuts every page as it begins: the key of their cultivation brings theirs again, and shuts it.
++            yield return HuntsTour.Tap(Key.Tab, 0.8f); bool open = k.BetweenOpen, leave = Pressable("Save and leave the game") != null; yield return Shot("nextlife-1"); Say(open && leave, "nextlife: a page says what they are, with a way out of the game" + (open ? leave ? "" : ": NOT, it has no way out" : ": NOT, no page")); yield return HuntsTour.Tap(Key.Tab, 0.5f); Say(!k.Hud.MenuOpen, "nextlife: and it can be shut");
++            var from = w.transform.position; w.steerTo = from + w.transform.forward * 12f; yield return new WaitForSeconds(4f); w.steerTo = null; float went = Level_(w.transform.position - from).magnitude; Say(went > 1f, "nextlife: they can walk: " + went.ToString("0.0") + " m"); yield return Shot("nextlife-2");
++            foreach (var key in new[] { Key.M, Key.F10, Key.E, Key.Q, Key.Q, Key.Space, Key.Digit1, Key.F, Key.F, Key.Escape, Key.Enter }) { yield return HuntsTour.Tap(key, 0.7f); if (key == Key.F10) yield return Shot("nextlife-3-settings"); k.Hud.CloseAll(); } yield return Hit(MouseButton.Left); yield return Hit(MouseButton.Right);
++            // Every way a save is written: asked for, the eye leaving the window, the place alone, the minute's own, and the closing.
++            bool wrote = k.Save(); k.SendMessage("OnApplicationFocus", false); wrote |= k.Session.LeaveAt(null); wrote |= k.Session.LeaveAt(new SteamPlace { RegionId = "azureFoothills", Spot = SaveKeeper.Arrival }); Say(!wrote, "nextlife: asked to save, the game does not"); float end = Time.realtimeSinceStartup + k.every + 10f; while (Time.realtimeSinceStartup < end) yield return null;
++            k.SendMessage("OnApplicationQuit"); yield return new WaitForSecondsRealtime(1f); string off = NextSame(); Say(off.Length == 0, "nextlife: their save is what it was, byte for byte, after " + (k.every + 10f).ToString("0") + " s, every key and the closing" + (off.Length == 0 ? "" : ": NOT, " + off));
++            Say(nextBroke == 0, "nextlife: nothing breaks from the first frame on" + (nextBroke == 0 ? "" : ": " + nextBroke + " errors, the first: " + nextFirst)); said.Add("LOOK nextlife: the real closing comes after this line: node unity/tools/same-save.cjs <the account as made> <the account as played>. To be born here is not in the game; that is the owner's to decide");
+         }
+     }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index dedade4..cb2d393 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -189,7 +189,7 @@ namespace AscendantDao.Game
+             menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
+             if (Engine != null && !engineStopped)
+             {
+-                Cultivation.Tick();
++                Cultivation.Tick(); if (Engine.State == EngineState.Unborn) Between();
+                 if (Living && Session.Engine == null) Session.Engine = steam => Engine.Row(steam);
+                 if (Engine.State == EngineState.Failed) EngineStopped();
+             }
+@@ -203,7 +203,7 @@ namespace AscendantDao.Game
+                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
+                 bool anew = false;
+                 foreach (var p in places)
+-                    if (Reaches(p, firm) && found.Add(Known(p))) { anew = true; if (Session.Data != null || Living) Hud.Toast(p.title + " found."); }
++                    if (Reaches(p, firm) && found.Add(Known(p))) { anew = true; if (Session.Data != null && !Session.Unborn || Living) Hud.Toast(p.title + " found."); }
+                 if (anew || Time.unscaledTime >= nextSave && (Living || (firm - saved).sqrMagnitude > 4f || Session.State == SyncState.Offline)) Save();
+             }
+             if (Living && Engine.TakeWantsSave()) Save();
+@@ -260,7 +260,7 @@ namespace AscendantDao.Game
+         /// <summary>Write where they last stood firmly. False when nothing may be written.</summary>
+         public bool Save()
+         {
+-            if (Session == null) return false;
++            if (Session == null || Session.Unborn) return false; // between two lives: the save is the website's to go on with
+             // The time away is still being caught up, or a cultivator still being made: the save is as it was
+             // until then, and the engine counts the same time again from it.
+             if (Engine != null && !engineStopped && !Living) return false;
+@@ -296,7 +296,22 @@ namespace AscendantDao.Game
+             var where = place != null ? place.title : regionName;
+             if (v != null) Hud.SetCard(v["name"].AsString(), v["stage"].AsString() + "\n" + where + "\n" + Cultivation.CardLine(), Line());
+             else if (Engine != null && Engine.State == EngineState.CatchingUp) Hud.SetCard(h.Name, where + "\n" + Cultivation.CardLine(), Line(), true);
+-            else if (h == null) Hud.SetCard(where, "", Line()); else Hud.SetCard(h.Name, content.Realm(h) + "\n" + where, Line());
++            else if (h == null || Session.Unborn) Hud.SetCard(where, "", Line()); else Hud.SetCard(h.Name, content.Realm(h) + "\n" + where, Line());
++        }
++
++        /// <summary>What a save between two lives says of itself. Empty until the owner has read the line (e5-between-lives-words): then the page says only what the Chronicle says already.</summary>
++        const string NextLife = "";
++        Transform between; bool betweenSaid;
++        /// <summary>The page of one who is between two lives is open (the check asks).</summary>
++        public bool BetweenOpen { get { return between != null && Hud.MenuOpen; } }
++
++        /// <summary>Nobody is born yet: said once as the world comes in, and again by the key that would lead to their cultivation. They can walk, and leave.</summary>
++        void Between()
++        {
++            bool asks = rig.controls.IdleMenu.WasPressedThisFrame(); if (rig.Holding) return;
++            if (Hud.MenuOpen) { if (asks && between != null) Hud.CloseAll(); return; } if (betweenSaid && !asks) return; betweenSaid = true;
++            between = Hud.OpenMenu("Reincarnation", NextLife.Length > 0 ? NextLife : "The soul drifts toward the wheel of reincarnation.", 900);
++            Hud.Button(between, "Save and leave the game", () => { Hud.CloseAll(); Application.Quit(); }); Hud.Button(between, "Close", () => Hud.Close());
+         }
+ 
+         public string Line()
+diff --git a/unity/tools/same-save.cjs b/unity/tools/same-save.cjs
+new file mode 100644
+index 0000000..ffe13ef
+--- /dev/null
++++ b/unity/tools/same-save.cjs
+@@ -0,0 +1,9 @@
++// After the check nextlife, once the game has closed: is the save the one it was, byte for byte?
++//   node unity/tools/same-save.cjs <the account folder as made> <the account folder as played>
++// It only reads. 0: the same. 1: not. 2: asked wrongly.
++const fs = require('fs'), path = require('path'); const [, , made, played] = process.argv;
++if (!made || !played || path.resolve(made) === path.resolve(played)) { console.log('two folders: the account as made, and the copy the game played on'); process.exit(2); }
++const slots = (d) => fs.readdirSync(d).filter((f) => f.startsWith('slot')).sort(); const a = slots(made), b = slots(played); let bad = 0; if (!a.length) { console.log('no save in ' + made); process.exit(2); }
++for (const f of b) if (!a.includes(f)) { bad++; console.log('FAIL ' + f + ' was not there before: something was written'); }
++for (const f of a) { const same = b.includes(f) && fs.readFileSync(path.join(made, f)).equals(fs.readFileSync(path.join(played, f))); if (!same) bad++; console.log((same ? 'PASS ' : 'FAIL ') + f + (same ? ' is the same, byte for byte' : ' is another, or gone')); }
++process.exit(bad ? 1 : 0);
