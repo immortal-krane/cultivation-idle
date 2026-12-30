@@ -443,3 +443,5 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
 | Two traders of the two lands without a market, with their mend (`trade3-soul`, `trade3-field`, each with `-reopen`) | both sell; 53 and 110 leave the purse once; kept after a second opening. `trade-*` and `trade2-*` do not show the purse: too rich, then paid for days away |
 | Asking tours again with that mend (`asks-soul-2`, `asks-field-2`) | no fail, no `serve:trade` shut; 12 of 12 and 5 of 6 benches (the sixth had nothing to sow) |
 | The lake at Green Eye (`holelook`) | there is a lake: nearest water 14 m from the ledge and 5.4 m below it, 8.7 m deep in the middle, a landing and steps beside it. Only the ledge's reach is too short |
+
+**The traders and Green Eye's lake, judged:** six of the seven trader rows closed for World-e6: every counter that was asked in the Soul Valley opens and sold one thing, and Bao's sale is right in the save. The stationer of E128.2b comes on one day only and was not asked: back to ready. The lake is there (E205.1 closed); its steps are still to be walked (E205.r1).
