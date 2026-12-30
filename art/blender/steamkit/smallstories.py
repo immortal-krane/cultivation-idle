@@ -139,7 +139,8 @@ def tea_jar(m, rnd):
     clay, tea = paint('#6e4a34', True), paint('#3c4a2b')
     m.lathe([(0, 0), (0.15, 0), (0.23, 0.16), (0.24, 0.3), (0.17, 0.46), (0.13, 0.5), (0.145, 0.55), (0.12, 0.55), (0.11, 0.48)], clay, n=14)
     m.lathe([(0.12, 0.485), (0, 0.51)], tea, n=10, smooth=False, hint=(0, 0, 1))
-    M = T(0.3, -0.1, 0.15) @ turn(20) @ turn(-68, 'Y')  # the lid leans on it, its inside to the front
+    M = T(0.18, -0.25, 0.145) @ turn(20) @ turn(-112, 'X')  # the lid leans on it, its inside to the front, with a line on it
+    write(m, rnd, -0.09, 0.1, -0.055, 0.065, 3, paint('#e2d6b6'), M @ turn(90, 'X') @ T(0, -0.015), 0.026)
     m.lathe([(0, 0.03), (0.13, 0.02), (0.155, 0), (0.13, -0.012), (0, -0.004)], clay, n=12, M=M)
 
 
@@ -233,8 +234,10 @@ def straws(m, rnd, x, y, z, r, n, stuff):
 
 
 def straw_step(m, rnd):
-    m.taper((0, 0), -0.15, 0.16, (1.24, 0.54), (1.18, 0.48), P.stone(0.6, 0.3, hexcol=STONE))
-    straws(m, rnd, 0.1, -0.02, 0.162, 0.24, 46, (paint('#c9ab5f'), paint('#b0914a')))
+    """A handful of straw to lie on a doorstep that stands."""
+    looks = (paint('#c9ab5f'), paint('#b0914a'))
+    straws(m, rnd, 0, 0, 0.004, 0.26, 40, looks)
+    straws(m, rnd, 0.03, 0.01, 0.022, 0.13, 26, looks)
 
 
 def dry_traps(m, rnd):
@@ -450,7 +453,7 @@ def height_post(m, rnd):
 
 def robe_fallen(m, rnd):
     """An empty robe on its back: arms out, the left sleeve (on the +x side as one stands at its feet) darned at the elbow."""
-    cloth, inside, trim, darn = paint('#5a6b7c', True), paint('#39434e'), paint('#c9c2ae'), paint('#a9b4be')
+    cloth, inside, trim, threads = paint('#5a6b7c', True), paint('#39434e'), paint('#c9c2ae'), (paint('#a9b4be'), paint('#c08a5a'))
     out = [(-0.16, 0.74), (0.16, 0.74), (0.3, 0.68), (0.78, 0.5), (0.8, 0.22), (0.3, 0.36), (0.27, 0.05), (0.4, -0.45), (0.46, -0.82), (0.15, -0.78), (-0.12, -0.84), (-0.42, -0.76), (-0.38, -0.4), (-0.26, 0.05), (-0.29, 0.36), (-0.76, 0.16), (-0.8, 0.46), (-0.3, 0.68)]
     n = len(out)
     low = [(x, y, 0.004) for x, y in out]
@@ -461,7 +464,7 @@ def robe_fallen(m, rnd):
         quad(m, [(s * 0.1, 0.74, 0.075), (s * 0.15, 0.72, 0.075), (-s * 0.03, 0.16, 0.092), (-s * 0.09, 0.2, 0.092)], trim, (0, 0, 1))
     quad(m, [(-0.08, 0.73, 0.074), (0.08, 0.73, 0.074), (0.01, 0.5, 0.082)], inside, (0, 0, 1))
     m.box((-0.24, 0.08, 0.06), (0.25, 0.15, 0.1), inside)
-    for k, (x, y) in enumerate(((0.52, 0.47), (0.55, 0.39))):  # darned twice
+    for darn, (x, y) in zip(threads, ((0.52, 0.47), (0.55, 0.39))):  # darned twice, in two different threads
         for q in range(4):
             u = x + 0.02 * q - 0.03
             quad(m, [(u, y - 0.03, 0.085), (u + 0.008, y - 0.03, 0.085), (u + 0.008, y + 0.03, 0.085), (u, y + 0.03, 0.085)], darn, (0, 0, 1))
@@ -529,8 +532,10 @@ def venom_seep(m, rnd):
     disc(m, 1.65, 0.014, green, 18, 0, 0.6, 0.08, rnd)
     for x, y, r in ((-0.5, 0.9, 0.5), (0.55, 0.3, 0.34), (0.1, 1.4, 0.24)):
         disc(m, r, 0.02, bright, 12, x, y, 0.1, rnd)
-    for x, y in ((0.0, -1.05), (0.12, -1.7), (-0.02, -2.25)):  # it seeps on, to the front
-        quad(m, [(x - 0.22, y + 0.42, 0.012), (x + 0.24, y + 0.42, 0.012), (x + 0.12, y - 0.36, 0.012), (x - 0.1, y - 0.36, 0.012)], green, (0, 0, 1))
+    run = [Vector((0.14 * math.sin(k * 0.8), -0.95 - 0.13 * k, 0.018)) for k in range(12)]  # its new way out, no wider than a finger
+    m.add([tuple(p + Vector((s * 0.014, 0, 0))) for s in (-1, 1) for p in run], [(k, k + 1, 13 + k, 12 + k) for k in range(11)], bright, smooth=False, hint=(0, 0, 1))
+    for x, y in ((-0.45, -1.35), (-0.6, -1.15), (0.5, -1.3), (0.42, -1.5)):  # stones enough to stop it
+        rock(m, rnd, x, y, -0.01, 0.11, paint('#6f6c5c', True))
     for k in range(13):
         a = math.tau * k / 13 + rnd.uniform(-0.15, 0.15)
         if not 4.2 < a % math.tau < 5.2:
@@ -571,19 +576,22 @@ def open_lantern(m, rnd):
     m.box((-0.7, -0.25, 0.36), (0.7, 0.25, 0.41), wood['X'])
     for x in (-0.58, 0.58):
         m.box((x - 0.03, -0.2, 0), (x + 0.03, 0.2, 0.36), wood['Z'])
-    c, n, prof = Vector((-0.25, 0.02, 0.41)), 10, [(0.09, 0.02), (0.17, 0.1), (0.19, 0.2), (0.17, 0.3), (0.09, 0.38)]
-    at = lambda q, k: (c.x + q[0] * math.cos(math.tau * k / n - math.pi / 2 - 0.3), c.y + q[0] * math.sin(math.tau * k / n - math.pi / 2 - 0.3), c.z + q[1])
-    for k in range(n):
-        tube(m, [at(q, k) for q in prof], 0.005, rib, 3)
-        if k not in (0,):  # one side is still open
-            v = [at((q[0] * 0.99, q[1]), j) for q in prof for j in (k, k + 1)]
-            both(m, v, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(4)], paper)
-    for z, r in ((0.0, 0.1), (0.38, 0.1)):
-        m.lathe([(0, 0), (r, 0), (r, 0.02), (0, 0.02)], wood['X'], n=10, M=T(c.x, c.y, c.z + z), smooth=False)
+    M, h = T(-0.25, 0.0, 0.41) @ turn(-18), 0.14  # four sides: three have their paper, the front is open
+    for x in (-h, h):
+        for y in (-h, h):
+            m.box((x - 0.01, y - 0.01, 0), (x + 0.01, y + 0.01, 0.36), wood['Z'], M=M)
+    for z in (0.0, 0.175, 0.34):
+        for s in (-h, h):
+            if z != 0.175 or s > 0:
+                m.box((-h, s - 0.008, z), (h, s + 0.008, z + 0.018), wood['X'], M=M)
+            m.box((s - 0.008, -h, z), (s + 0.008, h, z + 0.018), wood['Y'], M=M)
+    m.box((-h, -h, 0), (h, h, 0.01), wood['X'], M=M)
+    for p, q in (((-h, h), (h, h)), ((-h, -h), (-h, h)), ((h, h), (h, -h))):
+        both(m, [M @ Vector((*p, 0.01)), M @ Vector((*q, 0.01)), M @ Vector((*q, 0.35)), M @ Vector((*p, 0.35))], [(0, 1, 2, 3)], paper)
+    tube(m, [M @ Vector((-0.24, -0.06, 0.366)), M @ Vector((0.13, 0.05, 0.366))], 0.008, rib, 5)  # the brush lies across it, still wet
+    tube(m, [M @ Vector((0.13, 0.05, 0.366)), M @ Vector((0.18, 0.065, 0.364))], 0.014, paint('#3b332b'), 5)
     m.lathe([(0, 0), (0.05, 0), (0.07, 0.07), (0.058, 0.07), (0.045, 0.045), (0, 0.045)], paint('#8f5a3c'), n=10, M=T(0.22, 0.03, 0.41))
     m.lathe([(0.046, 0.05), (0, 0.052)], paper, n=8, M=T(0.22, 0.03, 0.41), hint=(0, 0, 1), smooth=False)
-    tube(m, [(0.32, -0.12, 0.42), (0.5, 0.03, 0.42)], 0.008, rib, 5)
-    tube(m, [(0.5, 0.03, 0.42), (0.54, 0.065, 0.42)], 0.014, paint('#3b332b'), 5)
     quad(m, [(0.02, -0.2, 0.413), (0.17, -0.22, 0.413), (0.19, -0.08, 0.413), (0.04, -0.07, 0.413)], paper, (0, 0, 1))
 
 
@@ -595,6 +603,9 @@ def chair_on_boards(m, rnd):
     for x in (-0.75, 0.75):
         m.box((x - 0.06, -1, -0.1), (x + 0.06, 1, 0.06), P.timber(OLD)['Y'])
     M = T(0, 0.1, 0.1) @ turn(4)
+    for x in (-0.13, 0.13):  # worn in two places, where the feet go
+        for g, z, stuff in ((1.25, 0.1015, paint('#a3967e')), (0.9, 0.103, paint('#b8ab90'))):
+            quad(m, [(x + 0.065 * g * math.cos(math.tau * k / 12), -0.36 + 0.15 * g * math.sin(math.tau * k / 12), z) for k in range(12)], stuff, (0, 0, 1))
     for x in (-0.2, 0.2):
         m.box((x - 0.02, -0.2, 0), (x + 0.02, -0.16, 0.44), wood['Z'], M=M)
         m.box((x - 0.02, 0.17, 0), (x + 0.02, 0.21, 0.98), wood['Z'], M=M)
@@ -650,10 +661,14 @@ def folded_bag(m, rnd):
 
 
 def stick_and_page(m, rnd):
-    tube(m, [(-0.16, -0.05, 0.014), (-0.03, 0.02, 0.014)], 0.012, paint('#1e1c1b'), 5)
+    black = paint('#1e1c1b')  # sharpened at both ends
+    m.tube([(Vector(p), q) for p, q in (((-0.18, -0.06, 0.012), 0.002), ((-0.155, -0.047, 0.012), 0.011), ((-0.045, 0.012, 0.012), 0.011), ((-0.02, 0.025, 0.012), 0.002))], black, n=6)
     pts = [(0.0, -0.12, 0.008), (0.2, -0.1, 0.02), (0.19, 0.12, 0.008), (0.12, 0.09, 0.012), (0.07, 0.13, 0.012), (0.01, 0.09, 0.02)]
     quad(m, pts, paint('#e2d6b6'), (0, 0, 1))
-    tube(m, [(0.05, -0.05, 0.022), (0.09, 0.01, 0.026), (0.15, -0.02, 0.022)], 0.003, paint('#1e1c1b'), 3)
+    # antlers: one side whole, the other only begun
+    for line in (((0.1, -0.075), (0.085, -0.04), (0.055, -0.01), (0.035, 0.035), (0.045, 0.07)), ((0.085, -0.04), (0.06, -0.05)), ((0.055, -0.01), (0.075, 0.025)), ((0.035, 0.035), (0.018, 0.055)),
+                 ((0.1, -0.075), (0.12, -0.04), (0.148, -0.012))):
+        tube(m, [(x, y, 0.021) for x, y in line], 0.0022, black, 3)
 
 
 def reed_nest(m, rnd):
@@ -734,9 +749,9 @@ def fence(m, rnd, opened):
     for x in (-2.95, -1.05):
         for z in (0.34, 0.82):
             tube(m, ring(0.065, z, 8, x=x), 0.012, cord, 4)
-    if opened:  # taken down and laid beside it, one on the other
-        for k in range(2):
-            length(T(1.0 + 0.1 * k, -1.25 + 0.06 * k, 0.05 + 0.07 * k) @ turn(6 - 9 * k) @ turn(90, 'X') @ T(0, 0, -0.5))
+    if opened:  # two taken down: one lies on this side, one on that, and the way is free
+        for y, a in ((-1.15, 6), (1.15, -7)):
+            length(T(1.0, y, 0.05) @ turn(a) @ turn(90, 'X') @ T(0, 0, -0.5))
     else:
         length(T(0, -0.05, -0.02) @ turn(7) @ turn(4, 'Y'))
         length(T(2, -0.06, -0.03) @ turn(-9) @ turn(-5, 'Y') @ turn(6, 'X'))
@@ -761,7 +776,7 @@ def grave(m, rnd, weeds=False, swept=False):
         m.lathe([(0, 0), (0.035, 0), (0.07, 0.045), (0.06, 0.045), (0, 0.02)], paint('#cfc5ab'), n=10, M=T(0.0, 0.2, 0.0) @ T(0.18, 0, 0))
     if weeds:
         greens = (paint('#6f7d3f'), paint('#8a8f4e'), paint('#a3935a'))
-        for q in range(130):
+        for q in range(60):
             a, r = rnd.uniform(0, math.tau), rnd.uniform(0.45, 1.0)
             p, h, b = Vector((r * 0.75 * math.cos(a), -0.2 + r * 0.95 * math.sin(a), -0.02)), rnd.uniform(0.16, 0.5), rnd.uniform(0, math.tau)
             s, d = Vector((math.cos(b), math.sin(b), 0)) * 0.014, Vector((-math.sin(b), math.cos(b), 0)) * h * 0.35
@@ -830,7 +845,7 @@ _SMALL = [
     ('teaJarOpen', tea_jar, 0.75, 0.55, W((-0.24, -0.24, 0), (0.42, 0.24, 0.55))), ('bowlTurned', bowl_turned, 0.16, 0.16, []), ('strokesWall', strokes_wall, 1.06, 0.1, []),
     ('chalkWall', chalk_wall, 2.3, 0.85, W((-1.03, -0.03, 0), (1.03, 0.29, 2.0))), ('ferryPost', ferry_post, 1.0, 1.1, W((-0.16, -0.16, 0), (0.16, 0.16, 1.8))),
     ('flourSack', flour_sack, 0.5, 0.55, W((-0.24, -0.17, 0), (0.24, 0.17, 0.5))), ('scarecrowHat', scarecrow_hat, 3.1, 1.3, W((-0.35, -0.3, 0), (0.35, 0.3, 3.4))),
-    ('strawStep', straw_step, 1.25, 0.55, W((-0.6, -0.26, -0.1), (0.6, 0.26, 0.16))), ('dryTraps', dry_traps, 3.2, 0.8, W((-1.45, -0.35, 0), (1.6, 0.12, 1.55))),
+    ('strawStep', straw_step, 0.8, 0.6, []), ('dryTraps', dry_traps, 3.2, 0.8, W((-1.45, -0.35, 0), (1.6, 0.12, 1.55))),
     ('thinLedger', thin_ledger, 0.5, 0.4, []), ('hatOnPeg', hat_on_peg, 0.62, 0.3, []), ('beltFolded', belt_folded, 0.75, 0.6, W((-0.36, -0.29, 0), (0.36, 0.29, 0.5))),
     ('wornGrass', worn_grass, 1.4, 6.0, []), ('furnaceShard', furnace_shard, 1.4, 0.9, W((-0.55, -0.3, 0), (0.55, 0.15, 0.7))),
     ('ventHole', vent_hole, 1.1, 1.1, W((-0.52, -0.52, 0), (0.52, 0.52, 0.25))), ('ventLid', vent_lid, 1.1, 1.1, W((-0.5, -0.5, 0), (0.5, 0.5, 0.2))),
@@ -845,7 +860,7 @@ _SMALL = [
     ('cutNames', lambda m, r: names_slab(m, r, 'many'), 2.7, 0.7, W((-1.25, -0.2, 0), (1.25, 0.3, 1.55))), ('cutNamesFew', lambda m, r: names_slab(m, r, 'few'), 2.7, 0.7, W((-1.25, -0.2, 0), (1.25, 0.3, 1.55))),
     ('cutNamesTwo', lambda m, r: names_slab(m, r, 'two'), 2.7, 0.7, W((-1.25, -0.2, 0), (1.25, 0.3, 1.55))), ('chiselOnLedge', chisel_on_ledge, 1.05, 0.6, W((-0.5, -0.28, 0), (0.5, 0.28, 0.4))),
     ('foldedBag', folded_bag, 0.3, 0.15, []), ('stickAndPage', stick_and_page, 0.4, 0.3, []), ('reedNest', reed_nest, 2.1, 2.1, W((-0.8, -0.8, 0), (0.8, 0.8, 0.25))), ('thornStump', thorn_stump, 1.8, 1.8, W((-0.4, -0.4, 0), (0.4, 0.4, 0.5))),
-    ('boarPit', boar_pit, 2.8, 2.3, W((-1.2, -0.95, 0), (1.2, 0.95, 0.3))), ('looseFence', lambda m, r: fence(m, r, False), 6.1, 0.6, W((-3.05, -0.2, 0), (3.05, 0.1, 1.05))), ('openFence', lambda m, r: fence(m, r, True), 6.1, 2.0, W((-3.05, -0.08, 0), (-0.95, 0.08, 1.05))),
+    ('boarPit', boar_pit, 2.8, 2.3, W((-1.2, -0.95, 0), (1.2, 0.95, 0.3))), ('looseFence', lambda m, r: fence(m, r, False), 6.1, 0.6, W((-3.05, -0.2, 0), (3.05, 0.1, 1.05))), ('openFence', lambda m, r: fence(m, r, True), 6.1, 3.5, W((-3.05, -0.08, 0), (-0.95, 0.08, 1.05))),
     ('teaCup', tea_cup, 0.08, 0.08, []), ('blankGrave', lambda m, r: grave(m, r, swept=True), 1.1, 1.7, W((-0.3, 0.2, 0), (0.3, 0.5, 1.0))), ('weedyGrave', lambda m, r: grave(m, r, weeds=True), 1.6, 2.1, W((-0.3, 0.2, 0), (0.3, 0.5, 1.0))),
     ('bookOnStand', book_on_stand, 0.62, 0.45, W((-0.26, -0.2, 0), (0.26, 0.2, 0.85))), ('incenseBurner', lambda m, r: burner(m, r, False), 0.46, 0.4, W((-0.18, -0.18, 0), (0.18, 0.18, 0.45))),
     ('incenseBurnerLit', lambda m, r: burner(m, r, True), 0.46, 0.4, W((-0.18, -0.18, 0), (0.18, 0.18, 0.45))), ('chessLeft', lambda m, r: chess(m, r, False), 0.6, 0.62, W((-0.28, -0.3, 0), (0.28, 0.3, 0.3))),
