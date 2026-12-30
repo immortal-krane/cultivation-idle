@@ -1,7 +1,7 @@
 # The small stories 40 to 84, for the pack after World-e5
 
-`after-e5-stories-40-84.patch` holds one book file, `Stories.SmallB.cs`, and its checks. **It does not compile alone**: the hook (`Prop`, `Body`,
-`bar`, `nights`, `Story.things`), `Stories.Things.cs`, the tour and the first half are ex-lands-1's patch, which goes on first. This replaces the
+`after-e5-stories-40-84.patch` holds one book file, `Stories.SmallB.cs`, and its checks. **It does not compile alone**: the hook (`Stories.cs`,
+`Stories.Things.cs`, the tour) is ex-lands-1's patch, which goes on first. The two halves do not need each other. This replaces the
 first form of this patch (8b7cd64e), which had a hook of its own.
 
 The owner said yes to every line on 29 December 2026. 42 pieces, 154 lines (57 and 80 have no words; 84 is the way 67 is played).
@@ -9,13 +9,15 @@ The owner said yes to every line on 29 December 2026. 42 pieces, 154 lines (57 a
 
 | File | What |
 | --- | --- |
-| `Stories.SmallB.cs` | the stories, and 36 small things with their places. A story that crosses lands is several here, each after the one before |
+| `Stories.SmallB.cs` | the stories, 40 small things and 5 people with their places. A story that crosses lands is several here, each after the one before |
 | `unity/tools/stories.mjs` | checks names, places, seats and people without Unity; `--words <file>` holds each line against the owner's answers |
 | `story-check.py` | reads the two new files too, and sets up what 69, 71 and 73 need |
 
 - **Open without anything built (19):** 40, 41, 42, 46, 48, 49, 50, 51, 56 (but for its chair), 59, 61, 62, 63, 66, 68, 71, 81, 82, 83.
 - **Open by themselves when their models are in the build:** 45, 47, 53, 54, 55, 58, 64, 65, 67, 69, 75, 76, 78, and the chair of 56.
-- **Shut until something larger or a sound is there:** 43, 44, 52, 60, 70, 72, 73, 74, 77, 79. `BodiesB` is empty, so 70 and 74 stay shut.
+- **With figures of today:** 74 (a singer in Red Dust City), and 70 in four of its six lands. Pedlar Fan is gone the morning after they have spoken; on
+  one and the same day they can be met in two lands. The lines in Red Dust and Willowmere wait: "met three times" cannot be asked of the hook yet.
+- **Shut until something larger or a sound is there:** 43, 44, 52, 60, 72, 73, 77, 79.
 
 What to build is in `docs/world-plan/finish/SMALL-STORIES-PROPS.md`, second half.
 
