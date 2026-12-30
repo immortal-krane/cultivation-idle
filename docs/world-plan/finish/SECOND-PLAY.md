@@ -317,5 +317,5 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 
 ## The pack after World-e5
 
-- `after-e5-last-lands` (7d80defd, ex-shared): more vitality for the eight common beasts of Cloudpiercer and the Southern Wilds, pay as it is. Not in World-e5. Not tested yet; the engine is built again for it.
+- `after-e5-last-lands` (436efc2f, ex-shared): more vitality for the eight common beasts of Cloudpiercer and the Southern Wilds, pay as it is. Not in World-e5. Tested on a patched copy (hunts and fights 73 of 73, pay 53 of 53). With it: build the engine again, and hunt one Ancient Tusker by hand.
 - Three small rooms, the round room under the Inward Circle, the Cloud Pine; words that no check has played; each mist that stays under 0.1 ms in World-e5.
