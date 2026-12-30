@@ -48,7 +48,7 @@ One Blender at a time, in a trial folder, only after World-e4 stands. What is no
 
 - **There today:** a finished recipe, `circle_room` in `kit-d2/fifth/held.py`: a round chamber in jade rock with thirteen low stones about a still pool and the sky a long way up.
 - **What "all thirteen stones" is in the game:** one find, `soulStones`, "The thirteenth stone". Twelve stand in the ring, and whoever finds the thirteenth has them all. The save keeps that already. So the way in opens on that find and on nothing else, and for those who found it long ago it is open the first time they come by. **Nothing new is saved.**
-- **How it opens:** as the hollow under the Mother Tree does (`rootDoor`, `SecretFind.cs`), on `secret|soulStones`; prep-code agrees. **Before that, nothing is to be seen:** `circleStairShut` is a lid of plain turf, level with the grass round it, with no slab, seam, notch or prompt, because a marked slab would give the thirteenth stone away. When the find is known the turf is gone. In its place is a low kerb of stone with thirteen notches, 2.8 m across, and steps that go down in it into the dark: the ground can have no holes, so the depth is drawn. The dark is 1.9 m across, one comes from the kerb's -y side, and stands 2 m out on that side when coming back. It lies between the ring and the thirteenth stone (about 2792 W, 2174 N). `closed` keeps everybody out before that.
+- **How it opens:** as the hollow under the Mother Tree does (`rootDoor`, `SecretFind.cs`), on `secret|soulStones`; prep-code agrees. **Before that, nothing is to be seen:** `circleStairShut` is a lid of plain turf, level with the grass round it, with no slab, seam, notch or prompt, because a marked slab would give the thirteenth stone away. When the find is known the turf is gone. In its place is a low kerb of stone with thirteen notches, 2.8 m across, and steps that go down in it into the dark: the ground can have no holes, so the depth is drawn. The dark is 1.9 m across, one comes from the kerb's -y side, and stands 2 m out on that side when coming back. It lies between the ring and the thirteenth stone (about 2791 W, 2166 N). `closed` keeps everybody out before that.
 - **A reason to go in:** above, twelve stones lean in and one faces away. Below, all thirteen are there, and all face in, about still water with the sky a long way up. One sees at once what the thirteenth was for.
 - **What one can do there:** none of the cave's own things fits. The spring "comes out of the wall", and the mat says that somebody lived here and changed the straw not long ago, in a room that was shut under turf. So **no `pool`, `stand`, `sit` or `meditate` mark**. Instead two lines of its own, for the owner to read (below). Until they are read, the room is there to be seen and says nothing.
 - **No second reward:** no chest, no find, no pay, no practice, no stones to count again.
@@ -92,8 +92,9 @@ Two lines for the round room, new, **not approved**:
 | One looks at the stones | Thirteen, and every one of them faces in. |
 | One sits down among them | You sit where the circle has left room. Nobody turns away from you. |
 
-## Where it stands (29 December, 23:10)
+## Where it stands (29 December, 23:25)
 
-- **On paper, walked and looked at, not built in Blender:** hollow tree hall, cells, round room (`cellars.py`), practice room (`practice-room.patch` beside this file; it goes in when World-e5 has its caves), Cloud Pine (`cloudpine.py`, 1,383 triangles, the old box).
-- **Code written, not compiled:** `after-e5-tree-hall`, `after-e5-cells`, `after-e5-cloud-pine` in the patches of steam-lore. The practice posts and the round room are with prep-code.
+- **Built in Blender and walked on paper, not in the game:** hollow tree hall, cells and their stair, round room and its kerb (`cellars.py`), practice room (`practice-room.patch` beside this file; it goes in once World-e5 has its caves), Cloud Pine (`cloudpine.py`, 1,383 triangles, the old box).
+- **Round stair moved** to 2791.4 W, 2165.8 N, facing 190: the Circle stands on a round stone floor 15.2 m in radius, so the first place lay on paving.
+- **Code written, compiled by prep-code before the stair moved, not tried:** `after-e5-tree-hall`, `-cells`, `-round-room`, `-practice-posts`, `-cloud-pine` in the patches of steam-lore.
 - **Waits for the owner:** the three names and the two lines above.

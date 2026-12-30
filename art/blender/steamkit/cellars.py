@@ -397,19 +397,20 @@ def circle_stair(m, rnd):
     stone, worn, moss = paint('Ring', '#87938a', True), paint('RingWorn', '#6f7a72', True), paint('Moss', '#66743f')
     R0, R1, h, n = 0.98, 1.42, 0.34, 39
     at = lambda r, k, z: (r * math.cos(math.tau * k / n - math.pi / 2), r * math.sin(math.tau * k / n - math.pi / 2), z)
-    for k in range(n):  # every third stone is cut down: a notch
-        z = h - (0.13 if k % 3 == 1 else 0)
-        mid = Vector(at(1.0, k + 0.5, 0))
+    low = lambda k: min(k % n, n - 1 - k % n) < 4  # worn low on the side one comes in by
+    tall = lambda k: (0.13 if low(k) else h) - ((0.05 if low(k) else 0.13) if k % 3 == 1 else 0)  # every third stone is cut down: a notch
+    for k in range(n):
+        z, mid = tall(k), Vector(at(1.0, k + 0.5, 0))
         quad(m, [at(R0, k, z), at(R1, k, z), at(R1, k + 1, z), at(R0, k + 1, z)], worn if k % 3 == 1 else stone, (0, 0, 1))
         quad(m, [at(R1, k, -0.25), at(R1, k + 1, -0.25), at(R1, k + 1, z), at(R1, k, z)], stone, tuple(mid))
         quad(m, [at(R0, k, 0), at(R0, k + 1, 0), at(R0, k + 1, z), at(R0, k, z)], worn, tuple(-mid))
-        if k % 3 != 0:
-            j = k if k % 3 == 1 else k
-            quad(m, [at(R0, j, h - 0.13), at(R1, j, h - 0.13), at(R1, j, h), at(R0, j, h)], worn, tuple(Vector(at(1, k + (0.5 if k % 3 == 1 else -0.5), 0)) - Vector(at(1, k, 0))))
+        was = tall((k - 1) % n)
+        if abs(was - z) > 0.001:  # the side of the higher of the two
+            quad(m, [at(R0, k, min(z, was)), at(R1, k, min(z, was)), at(R1, k, max(z, was)), at(R0, k, max(z, was))], worn, tuple(Vector(at(1, k + (0.5 if was > z else -0.5), 0)) - Vector(at(1, k, 0))))
     # the steps: three one can see, each darker, then nothing
     tones = [paint('Down', x) for x in ('#5b655e', '#3f4742', '#272c29', '#121413')]
     for k, (y0, y1) in enumerate(((-0.98, -0.55), (-0.55, -0.15), (-0.15, 0.2), (0.2, 0.98))):
-        z = (0.2, 0.13, 0.07, 0.015)[k]
+        z = (0.07, 0.05, 0.03, 0.012)[k]
         w0, w1 = (math.sqrt(max(0.0, 0.97 ** 2 - y * y)) for y in (y0, y1))
         ring = [(-w0, y0, z), (w0, y0, z)] + [(math.sqrt(max(0.0, 0.97 ** 2 - y * y)), y, z) for y in (y0 + (y1 - y0) * q / 4 for q in range(1, 4))] + [(w1, y1, z), (-w1, y1, z)]
         ring += [(-math.sqrt(max(0.0, 0.97 ** 2 - y * y)), y, z) for y in (y1 + (y0 - y1) * q / 4 for q in range(1, 4))]
@@ -423,7 +424,7 @@ def circle_stair(m, rnd):
 
 def circle_shut(m, rnd):
     """What is there before: turf, as everywhere round it. A little grass and nothing else, for the thirteenth stone is not to be given away."""
-    n, turf = 22, mat('grassBlade')
+    n, turf = 22, kit.painted('grassBlade', '#66843f', scale=3, depth=0.1)
     for k in range(150):
         a, r = rnd.uniform(0, 6.28), 1.5 * math.sqrt(rnd.random())
         x, y, h, b, w = r * math.cos(a), r * math.sin(a), rnd.uniform(0.09, 0.2), rnd.uniform(0, 6.28), 0.014
