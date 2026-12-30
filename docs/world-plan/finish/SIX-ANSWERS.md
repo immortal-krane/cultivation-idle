@@ -19,9 +19,16 @@ From the balance report in `docs/` (older than today's code, one build, one seed
 
 So all eight are out of line, not one or two. Against the two lands just before, vitality of about twice would close the gap; it is to be tried in steps of a quarter, from 1.25 to 2.5.
 
-**To be measured** by `scripts/last-lands-report.test.ts` (written, not run): three builds, three seeds, equal gear; the time to fall, by hand too, health lost, heals used, stones and goods an hour, and one who is new to Nascent Soul. It writes `LAST-LANDS.md`.
+**To be measured** by `scripts/last-lands-report.test.ts` (written, not run), in short parts of one worker each:
 
-    npx vitest run scripts/last-lands-report.test.ts --mode lastlands --maxWorkers=2
+    npx vitest run scripts/last-lands-report.test.ts --mode lastlands --maxWorkers=1 -t "part before"
+
+then "part monastery", "part x1.00" to "part x2.50", "part proposed" and "the tables", which writes `LAST-LANDS.md`. Three builds, two seeds.
+
+- **Arriving:** the first stage of the land's realm, still in the gear and arts of the realm before. **Leaving:** its last stage, in its own gear. The same two for the lands before, one realm lower.
+- **For each beast:** the time to fall, by hand too, health lost, heals used, falls; stones, path experience and goods an hour.
+- **For the website:** the other places where a Nascent Soul cultivator can hunt (the Monastery and the Battlefield), to see whether anybody would still choose these two lands.
+- **What comes to the coordinator:** each beast now, proposed, why, both cultivators, and the website.
 
 **What the choice of figure touches**
 - *Pay.* In this list "bulk" raises vitality, experience and stones together. The stones of a land's common beasts also set what its requests, orders, caches and finds pay (`landKillWorth`), so raising bulk would raise all of those for no more work. The script therefore raises vitality alone. The other side of that: stones, experience and drops an hour fall as the fights grow longer. The table shows by how much, and that is the real choice.
