@@ -34,7 +34,7 @@ new file mode 100644
 index 0000000..1111111
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TurnsPlay.cs
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,114 @@
 +// People at the new places who walk by turns (School.Along), played (-only turnsplay -who land:place:person,...): how they start, stop and turn, whether their way
 +// is clear, spoken to on the way and standing, where they are after a hurried hour and after a night, and (last of them) left in the middle of a walk: the next start
 +// with -again finds them there. -cost alone: what a frame takes beside them with the turns on and off, in one sitting.
@@ -68,9 +68,9 @@ index 0000000..1111111
 +
 +        IEnumerator TurnsFind(string name)
 +        {
-+            turnsOne = null; var part = name.Split(':'); School.Place place = null; yield return Until(() => School.Here != null && (place = School.Named(part[0] + ":" + part[1])) != null, 90f); if (place == null) { Say(false, "turnsplay " + name + ": no such place here"); yield break; }
-+            var near = place.at != Vector3.zero ? place.at : place.middle; if (!Route.Flag("-again")) { near.y = w.world != null ? w.world.CoarseHeight(near.x, near.z) + 0.5f : w.transform.position.y; yield return Put(near, 0f); }
-+            School.One one = null; yield return Until(() => { foreach (var p in place.people) if (p.id == part[2]) one = p; return one != null && one.now != null; }, 25f); if (one == null || one.now == null || one.now.walk == null) { Say(false, "turnsplay " + name + ": no walk at this hour, or not here today"); yield break; }
++            Debug.Log("[turnsplay] looks for " + name); turnsOne = null; var part = name.Split(':'); School.Place place = null; yield return Until(() => School.Here != null && (place = School.Named(part[0] + ":" + part[1])) != null, 90f); if (place == null) { Say(false, "turnsplay " + name + ": no such place here"); yield break; }
++            Debug.Log("[turnsplay] place known"); var near = place.at != Vector3.zero ? place.at : place.middle; if (!Route.Flag("-again")) { near.y = w.world != null ? w.world.CoarseHeight(near.x, near.z) + 0.5f : w.transform.position.y; yield return Put(near, 0f); }
++            Debug.Log("[turnsplay] put near the place"); School.One one = null; yield return Until(() => { foreach (var p in place.people) if (p.id == part[2]) one = p; return one != null && one.now != null; }, 25f); if (one == null || one.now == null || one.now.walk == null) { Say(false, "turnsplay " + name + ": no walk at this hour, or not here today"); yield break; }
 +            if (!Route.Flag("-again")) { yield return Put(TurnsAt(one.now, TurnsDue(one.now, k.clock.hour)) + new Vector3(5f, 1f, 5f), 0f); } yield return Until(() => one.body != null && one.body.go != null, 25f); if (one.body == null || one.body.go == null) { Say(false, "turnsplay " + name + ": not drawn"); yield break; }
 +            turnsOne = one;
 +        }
@@ -97,10 +97,12 @@ index 0000000..1111111
 +                if (again) { yield return new WaitForSeconds(1f); float o = TurnsOff(one); Say(o < 0.4f, head + "opened again at " + k.clock.hour.ToString("0.00") + " h: they are " + o.ToString("0.00") + " m from where the hour has them, at " + TurnsPlace(one)); continue; }
 +                if (Route.Flag("-cost")) { yield return TurnsCost(one, head); continue; }
 +
++                Debug.Log("[turnsplay] " + name + " found, " + t.length + " m, pace " + pace);
 +                // Their way: is anything solid across it, at the height of a chest?
-+                var hit = new List<string>(); for (int i = 1; i < t.walk.Length; i++) { Vector3 a, b; if (!School.Level(t.walk[i - 1], 0f, out a) || !School.Level(t.walk[i], 0f, out b)) continue; var d = b - a; foreach (var q in Physics.SphereCastAll(a + Vector3.up * 1.1f, 0.2f, d.normalized, d.magnitude, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (q.collider.GetComponentInParent<Walker>() == null && q.collider.GetComponentInParent<Figure>() == null && !(q.collider is TerrainCollider) && !hit.Contains(q.collider.name)) hit.Add(q.collider.name); }
++                var hit = new List<string>(); for (int i = 1; i < t.walk.Length; i++) { Vector3 a, b; if (!School.Level(t.walk[i - 1], 0f, out a) || !School.Level(t.walk[i], 0f, out b)) continue; var d = b - a; foreach (var q in Physics.SphereCastAll(a + Vector3.up * 1.1f, 0.2f, d.normalized, d.magnitude, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (q.collider.GetComponentInParent<Walker>() == null && q.collider.GetComponentInParent<Figure>() == null && !(q.collider is TerrainCollider) && hit.Count < 6) hit.Add(q.collider.name + " of " + (q.collider.transform.parent != null ? q.collider.transform.parent.name : "nothing") + " at " + (-q.point.x).ToString("0.0", CultureInfo.InvariantCulture) + "/" + (-q.point.z).ToString("0.0", CultureInfo.InvariantCulture)); }
 +                Say(hit.Count == 0, head + "their way of " + t.length.ToString("0") + " m in " + t.walk.Length + " points is clear" + (hit.Count == 0 ? "" : ": NOT, through " + string.Join(", ", hit) + " (the way itself is as it was before the turns)"));
 +
++                Debug.Log("[turnsplay] way looked at");
 +                // Setting off and stopping: from two seconds before the one to two after the other.
 +                float go = TurnsHour(t, 0.45f, true); if (go < 0f) { Say(false, head + "never sets off after the middle of the day"); continue; } one.slip = 0f; k.clock.hour = Mathf.Repeat(go - 2f / k.clock.HourSeconds, 24f); k.clock.running = true; yield return null; TurnsStand(one, 0f, 7f); yield return new WaitForSeconds(1f);
 +                var body = one.body.go.transform; Vector3 was = body.position; float yaw = body.eulerAngles.y, fast = 0f, spin = 0f, went = 0f, moved = 0f, still = 0f; bool walked = false; var end = new WaitForEndOfFrame(); yield return end; was = body.position; yaw = body.eulerAngles.y;

@@ -34,3 +34,6 @@ after-e5-bank-names
 after-e5-head-look
 after-e5-level-ground
 after-e5-crowded-hall
+after-e6-feet-film
+after-e6-walk-by-turns
+after-e6-turns-play
