@@ -81,3 +81,5 @@ One let out looks at the open door and can walk straight out. To look at in the 
 **`after-e5-lent-play` needs `after-e5-lent-work`**: if that one comes out, this one comes out with it.
 
 **`after-e5-upper-gallery`** (ex-lands-1) is the thirtieth. The gallery at Cinnabar Cut is asked for before the village's own mine, 1476.1 E, -1589.1 N. All 30 go on one after another without a clash (tried on an index of its own). It wants Red Dust built and the engine built. Not run yet: types and `mapMarks.test.ts`; they belong to the last compile. After the build `redDust-report.txt` must say "the mine: 1472 E, -1586 N", else the gallery moves with it. Then `lentplay` for `redDust:townCinnabarCut.gallery`, and a walk into the mine and out.
+
+**`after-e5-lone-traders`** (prep-code) is the thirty-first. Played on 30 December in the copy of World-e5 with its own engine, one trader in each land: Innkeeper Bao sold a floor lantern (53, purse 5,000 to 4,947), Ke Fugui an iron hoe (110, purse 5,000 to 4,890). Thing and purse were the same in the save and after a second opening. The asking tours of both lands: no counter shut, no fail. It wants the engine built.
