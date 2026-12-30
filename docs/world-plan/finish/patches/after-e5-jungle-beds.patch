@@ -1,28 +1,8 @@
 diff --git a/shared/world/spots/venomJungle.json b/shared/world/spots/venomJungle.json
-index 4b33e70..ae82085 100644
+index 4b33e70..86fe13f 100644
 --- a/shared/world/spots/venomJungle.json
 +++ b/shared/world/spots/venomJungle.json
-@@ -4434,6 +4434,19 @@
-         "turn": 0.0
-        }
-       ]
-+     },
-+     {
-+      "id": "oldHundredPoisonsHut1",
-+      "name": "a cottage",
-+      "of": "oldHundredPoisonsHut",
-+      "model": "hmJungleCottage",
-+      "size": [9.4, 5.8, 7.0],
-+      "near": [6740, -6832],
-+      "to": 0,
-+      "rise": 0,
-+      "on": "level",
-+      "exact": true,
-+      "facing": 45
-      }
-     ],
-     "walks": [
-@@ -10907,7 +10920,7 @@
+@@ -10907,7 +10907,7 @@
        "why": "a level floor at The Moth Market"
       },
       {
@@ -31,7 +11,7 @@ index 4b33e70..ae82085 100644
        "radius": 4.8,
        "level": 65.5,
        "ease": 3.0,
-@@ -11064,7 +11077,7 @@
+@@ -11064,7 +11064,7 @@
         },
         {
          "what": "teaAwning",
@@ -40,7 +20,7 @@ index 4b33e70..ae82085 100644
          "turn": 0.0
         },
         {
-@@ -11152,6 +11165,32 @@
+@@ -11152,6 +11152,32 @@
          "turn": 0.0
         }
        ]
