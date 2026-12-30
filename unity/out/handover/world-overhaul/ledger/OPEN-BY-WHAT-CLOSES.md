@@ -92,7 +92,7 @@ Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, 
 | L1904 L3597 L2899 | middling: two more glimpses, a mount that grazes, recipes tried at the furnace. Only if somebody is free |
 | L4462 | the line when a life ends: new words, so the owner first |
 
-**Blender, three models made better under their own names** (L2645 L1874 L2639): `prep/kit-d2/twelfth/LIST.md`. Import only, no land is built. What is not handed in by Thursday noon goes past Friday.
+**Blender, three models made better under their own names** (L2645 L1874 L2639): `prep/kit-d2/twelfth/LIST.md`. **Built and handed to the expansion on 30 December** (`prep/faults/twelfth-list.md`), seen in Blender only. Import, no land is built; then `prep/views/e7-models.txt`.
 **L3369**, the two skeletons at a board: the piece is in the kit and held. It wants the coordinator's word and one line in a land's plan.
 **Taken off this list:** the sunken ferry, Frostpeak's ropes and bell, the bridge's end and the Pool of Lights. They were built for World-e4 and only want their picture. So no land has to be built again for this list, except for L3369.
 
