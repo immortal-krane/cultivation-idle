@@ -143,7 +143,7 @@ function judge(out) {
     const id = p.split(':')[1], q = all[p], yes = [], no = [], a = `${out}/${id}-in`, b = `${out}/${id}-again`
     if (!did.steps[id + '-in'] || !did.steps[id + '-again']) { console.log('OPEN', p, 'not played yet'); continue }
     const before = read(a + '/before.json').data, left = read(a + '/after.json').data, after = read(b + '/after.json').data, at = stands(left), was = stands(before), road = text(a + '/savecheck-road.txt'), look = text(b + '/savecheck-look.txt')
-    if (!q.route) yes.push('set down, not walked'); else if (/^PASS there: /m.test(road)) yes.push(`walked in, ${q.metres} m ${q.over ? 'over open ground' : 'of road'}`); else no.push('the walk: ' + (/^FAIL.*/m.exec(road)?.[0] ?? 'no report'))
+    if (!q.route) yes.push('set down, not walked'); else if (/^PASS there: [\d.]+ m in/m.test(road)) yes.push(`walked in, ${q.metres} m ${q.over ? 'over open ground' : 'of road'}`); else no.push('the walk: ' + (/^FAIL.*/m.exec(road)?.[0] ?? 'no report'))
     if (at && at.land === p.split(':')[0] && far(at.at, q.at) <= q.reach + 15) yes.push('stands in the place'); else no.push('stands elsewhere: ' + JSON.stringify(at))
     const knew = Object.keys(before.known.steps).some((k) => k === 'map.' + p || k.startsWith(p + '.')); if (knew && was && far(was.at, q.at) > q.reach + 80) yes.push('had been there, was away, came back'); else no.push(knew ? 'they were there already, so nobody came back' : 'never there before this run')
     const open = undone(left, p); if (open.length) no.push('not done yet: ' + open.join(', ')); else yes.push('every task there is done')
