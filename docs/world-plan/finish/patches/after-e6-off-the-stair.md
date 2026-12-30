@@ -23,8 +23,14 @@
 - Things in other houses with a stair may stand a metre or two from where they stood.
 - `HouseDeal.Fits` (the builder's report) is not told of stairs, so its "NO PLACE" can miss these two.
 
+**Which houses have it now**, by the trade they really have: the Mourners' Inn, the needle houses, `ghostlightFens:lanternMaker` (-2268/-5116) and `thousandIsles:daoPavilion` (9576/-2998, there beneath a high flight). The bell tower `wardBellTower`, `peakPagoda`, `lakePagoda` and `cinderGate` get it only where a sect's hall (trade cultivation) is in them. That is by calculation; only the first two were walked. The fault is in the program, so no land has to be built, and no stair is moved.
+
 **To see it:** walk the two houses again, up and down: -3209/2154 and -3130/2843.
 
 ## The third room, `resCommonI` at -2676/1991: not mended
 
-No post stands there. The walk goes to the seat between the table and the front wall (`resCommonIRoom3`), and that gap is 0.63 m: the stool begins 0.63 m from the wall (`COL_4`), and a body is about 0.74 m wide. Somebody sits on the stool. The picture `room-resCommonI-34-stopped.png` shows it, with the table's own line on the screen, so a player lacks nothing. It is the room model: table and stools 0.15 m further into the room, in Blender, when that room is next built. The neighbours that are walked without a stop probably have another of the four rooms; the log does not name it.
+The room is at fault, not the walker. No post stands there. The walk goes to the seat between the table and the front wall (`resCommonIRoom3`). The stool begins 0.63 m from the wall (`COL_4`), and the body is 0.70 m wide with its skin 0.78 m. Somebody sits on the stool.
+
+The three neighbours prove nothing against it: their pictures (`room-resCommonI-30`, `-32` and `-43-in.png`) show that the walk went to the stove there, not to a seat. The walk takes the place with the longest way, and in the other three rooms of this house that is the stove.
+
+A player lacks nothing: the table's own line is on the screen in `room-resCommonI-34-stopped.png`. The mend is in the room model: table and stools 0.15 m further into the room, in Blender, when that room is next built.
