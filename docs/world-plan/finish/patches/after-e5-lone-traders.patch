@@ -1,0 +1,166 @@
+--- a/src/data/settlements.ts
++++ b/src/data/settlements.ts
+@@ -339,7 +339,7 @@
+  * road up and never the summit: the best robe in the game is forged, looted or won at auction, and
+  * no amount of spirit stones buys it over a counter.
+  */
+-export function marketStock(settlement: SettlementDef): StallEntry[] {
++export function marketStock(settlement: Pick<SettlementDef, 'tier' | 'specialty'>): StallEntry[] {
+   const rule = TIERS[settlement.tier];
+   const local = new Set(settlement.specialty);
+   const out: StallEntry[] = [];
+--- a/src/engine/systems/settlement.ts
++++ b/src/engine/systems/settlement.ts
+@@ -115,6 +115,28 @@
+   return { buys, cost: buys.reduce((n, b) => n + b.cost, 0) };
+ }
+ 
++/**
++ * What one trader keeps in a land that has no town, and so no market (the Steam world: Soul Valley and
++ * the Fallen Battlefield). The goods are the trader's own, at a town's prices. Empty where a town is.
++ */
++export function loneCounter(state: GameState, goods: readonly string[]) {
++  return here(state) ? [] : marketStock({ tier: 'town', specialty: [...goods] }).filter((e) => e.local);
++}
++
++/** Buying from such a trader. The page that shows the counter says what is on it. */
++export function buyFromLoneCounter(g: GameContext, goods: readonly string[], itemId: string, qty = 1): boolean {
++  const s = g.state;
++  if (!Number.isFinite(qty) || qty < 1) return false;
++  const n = Math.floor(qty);
++  const entry = loneCounter(s, goods).find((e) => e.itemId === itemId);
++  if (!entry || s.spiritStones < entry.price * n) return false;
++  spendStones(s, entry.price * n, 'Markets');
++  addItem(s, itemId, n);
++  g.log(`You buy ${n}× ${ITEMS[itemId].name} for ${amount(entry.price * n)} spirit stones.`, 'info');
++  g.invalidate();
++  return true;
++}
++
+ export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean {
+   const s = g.state;
+   if (!canTrade(g, 'market')) return false;
+--- a/src/engine/game.ts
++++ b/src/engine/game.ts
+@@ -253,7 +253,7 @@
+ import { declareWar, endAlliance, makePeace, proposeAlliance, sendGift, strikeAt } from './systems/diplomacy';
+ import type { ErrandKind } from '../data/sectLife';
+ import type { TournamentTier } from '../data/sects';
+-import { buyFromMarket, dine, drinkTea, sellJunk, sellJunkToPedlar, sellToMarket, toggleJunk, toggleLock } from './systems/settlement';
++import { buyFromLoneCounter, buyFromMarket, dine, drinkTea, sellJunk, sellJunkToPedlar, sellToMarket, toggleJunk, toggleLock } from './systems/settlement';
+ import { assaultVein, sectMight, tickVeins, type AssaultResult } from './systems/veins';
+ import type { StakeKind } from '../data/stele';
+ import type { Duty } from '../data/ownSect';
+@@ -4059,6 +4059,13 @@
+   }
+ 
+   // ── Cities and towns (src/data/settlements.ts) ───────────────
++  /** From one trader in a land without a town (the Steam world). */
++  buyFromTrader(goods: readonly string[], itemId: string, qty = 1): boolean {
++    const ok = buyFromLoneCounter(this, goods, itemId, qty);
++    this.commit();
++    return ok;
++  }
++
+   buyGoods(itemId: string, qty = 1): boolean {
+     const ok = buyFromMarket(this, itemId, qty);
+     this.commit();
+--- a/src/steam/doorSpot.ts
++++ b/src/steam/doorSpot.ts
+@@ -18,7 +18,7 @@
+ import { itemCount } from '../engine/systems/inventory';
+ import { bedWhy } from '../engine/systems/steamHome';
+ import { hasRead, stepOf, timesMet } from '../engine/systems/known';
+-import { stallsHere } from '../engine/systems/settlement';
++import { loneCounter, stallsHere } from '../engine/systems/settlement';
+ import { fmtInt } from '../ui/format';
+ import { breakthroughShort } from './breakthrough';
+ import { purse, stones, tells } from './doorAuction';
+@@ -205,8 +205,8 @@
+   if (isTown(k)) { const door = townDoor(a.land, k); return door ? doorClosed(g, door) : (NONE[k] ?? 'This land has no town that would do that for you.'); }
+   if (k === 'doctor' || k === 'trade') {
+     const door = townDoor(a.land, 'market');
+-    // A doctor kept at a place needs no town. Where there is one, he goes home when its market does.
+-    return door ? doorClosed(g, door) : k === 'doctor' ? '' : (NONE.market ?? '');
++    // Neither a doctor nor a trader kept at a place needs a town. Where there is one, they go home when its market does.
++    return door ? doorClosed(g, door) : k === 'doctor' || !SETTLEMENT_BY_REGION[a.land] ? '' : (NONE.market ?? '');
+   }
+   if (k === 'vein' && !g.state.ownSect.founded) return 'A vein answers to a sect, and you have none of your own.';
+   return '';
+@@ -274,7 +274,8 @@
+ function counter(g: Game, a: At, inner: string | null): Came {
+   const s = g.state;
+   const goods = a.p?.goods ?? [];
+-  const price = new Map(stallsHere(s).map((e) => [e.itemId, e.price]));
++  const lone = !SETTLEMENT_BY_REGION[a.land];
++  const price = new Map((lone ? loneCounter(s, goods) : stallsHere(s)).map((e) => [e.itemId, e.price]));
+   const [verb = '', x = '', ...more] = (inner ?? '').split(':');
+   const list = (toast = ''): Came => came({
+     toast,
+@@ -296,7 +297,7 @@
+   const good = verb === 'good' ? [x, ...more].join(':') : more.join(':');
+   if (!goods.includes(good) || !price.has(good) || !ITEMS[good]) return list();
+   if (verb === 'good') return one(good);
+-  if (verb === 'take' && AMOUNTS.includes(Number(x))) return one(good, chronicled(g, () => g.buyGoods(good, Number(x))));
++  if (verb === 'take' && AMOUNTS.includes(Number(x))) return one(good, chronicled(g, () => (lone ? g.buyFromTrader(goods, good, Number(x)) : g.buyGoods(good, Number(x)))));
+   return list();
+ }
+ 
+--- a/src/steam/doorSpot.test.ts
++++ b/src/steam/doorSpot.test.ts
+@@ -1,6 +1,8 @@
+ // The pages of a new place, by an invented one (spots/invented.ts), through the engine's way in as the Steam client uses it.
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ import { doctorFee } from '../data/aroundFights';
++import { ITEMS } from '../data/items';
++import { SETTLEMENT_BY_REGION } from '../data/settlements';
+ import { itemCount } from '../engine/systems/inventory';
+ import type { GameState } from '../engine/state';
+ import { BOATS } from './mapWords';
+@@ -202,7 +204,7 @@
+     }
+   });
+ 
+-  it('says so in a land that has none, where only a doctor sees to them all the same', () => {
++  it('says so in a land that has none, where only a doctor and a trader see to them all the same', () => {
+     SPOT_BY_ID.delete(YARD_ID);
+     const far = { ...structuredClone(YARD), id: 'soulValley:inventedYard' };
+     far.things[0].serves = ['market', 'board', 'doctor', 'trade'];
+@@ -210,7 +212,7 @@
+     open('soulValley');
+     const page = (JSON.parse(steam.speak('spot', `${far.id}.stone@12`)) as Came).page!;
+     expect(page.buttons.map((b) => [b.can, b.under])).toEqual([
+-      [false, 'Nobody in this land keeps a market.'], [false, 'This land has no town that would do that for you.'], [true, 'You have no wound that wants a doctor'], [false, 'Nobody in this land keeps a market.'],
++      [false, 'Nobody in this land keeps a market.'], [false, 'This land has no town that would do that for you.'], [true, 'You have no wound that wants a doctor'], [true, ''],
+     ]);
+     expect((JSON.parse(steam.answer('spot', `${far.id}.stone@12`, 'serve:market')) as Came).toast).toBe('Nobody in this land keeps a market.');
+     // Hurt, they are healed for the fee every doctor takes.
+@@ -246,6 +248,28 @@
+     expect(answer('stone', 'serve:trade>take:1:' + item).page!.title).toBe('The marked stone'); // it keeps no counter
+   });
+ 
++  it('lets every trader sell all of his goods in a land that has no town, for more than they sell again', () => {
++    const lone = [...SPOT_BY_ID.values()].filter((x) => !SETTLEMENT_BY_REGION[x.id.split(':')[0]])
++      .flatMap((x) => x.people.filter((p) => p.serves?.includes('trade')).map((p) => ({ at: `${x.id}.${p.id}@${p.hours?.[0] ?? 12}`, land: x.id.split(':')[0], goods: p.goods ?? [] })));
++    expect(lone.length).toBeGreaterThan(8);
++    const away: string[] = [];
++    for (const t of lone) {
++      open(t.land, [], 4, (s) => { s.spiritStones = 1e6; });
++      const press = (b: string) => (JSON.parse(steam.answer('spot', t.at, b)) as Came).page!;
++      const list = press('serve:trade');
++      if (!list) { away.push(t.at); continue; } // there on some days only
++      expect(list.buttons.slice(0, -1).map((b) => [b.id, b.can]), t.at).toEqual(t.goods.map((x) => [`serve:trade>good:${x}`, true]));
++      const was = state(), item = t.goods[0];
++      press(`serve:trade>take:1:${item}`);
++      expect(itemCount(state(), item), t.at).toBe(itemCount(was, item) + 1);
++      expect(was.spiritStones - state().spiritStones, t.at).toBeGreaterThan(ITEMS[item].sellPrice);
++      const before = state();
++      press('serve:trade>take:1:phoenix_parasol');
++      expect(state().spiritStones, t.at).toBe(before.spiritStones);
++    }
++    expect(away).toEqual(['soulValley:palewater.papersman@7']); // he comes on the day of the big sheets
++  });
++
+   it('lets them sleep for the price of a bed, tells the client which hour it is, and never for nothing', () => {
+     open('redDust', [], 2, (s) => { s.spiritStones = 20; });
+     const b = answer('jars', 'serve:bed').page!.buttons[0];
