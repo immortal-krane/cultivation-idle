@@ -72,7 +72,7 @@ const runs = Object.entries(g.run ?? {}).map(([n, v]) => ({ n, v })), pics = {};
 for (const l in pics) runs.push({ n: 'pictures-' + l, v: pics[l] })
 for (const r of runs) Object.assign(r, plan(r.n, r.v), { each: 0 }), (r.each = r.v.length / r.min)
 runs.sort((a, b) => b.each - a.each)
-const KIND = { exists: 'Saves and results that exist already', run: 'One run that closes many', picture: 'One picture', build: 'A build first', owner: 'The owner', unclear: 'Unclear' }, ids = (v) => v.map((o) => o.r.id).join(', ')
+const KIND = { exists: 'Results that are only on the second PC, or here and not read yet (named below)', run: 'One run that closes many', picture: 'One picture', build: 'A build first', owner: 'The owner', unclear: 'Unclear' }, ids = (v) => v.map((o) => o.r.id).join(', ')
 if (args.includes('--write')) fs.writeFileSync(at('TO-FRIDAY.md'), `# What closes each open row, until Friday 1 January, 2:00
 
 Made by \`node docs/world-plan/finish/to-friday.mjs --write\`; do not edit. Sorted by script from each row's \`next\`; what that did not say was sorted by reading (\`to-friday-hand.json\`). It says what a row waits for, not that the run will prove it: a run can fail, a guess can go wrong, and every row is still judged one by one.
