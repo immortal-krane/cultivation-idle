@@ -48,6 +48,7 @@ if (fs.existsSync(said)) { let now = null; for (const l of fs.readFileSync(said,
 const land = (t) => t.split(':')[0], pack = (f) => +(/\/e(\d+)\//.exec(f)?.[1] ?? 0), turn = (f, l) => { const m = new RegExp(`round-${l}-(\\d+)/`).exec(f); return m ? pack(f) * 1000 + +m[1] : 0 }
 const reopened = (t) => { const l = land(t), first = Math.min(...(told.get(t) ?? []).map((f) => turn(f, l)).filter(Boolean)); const at = Math.min(first, ...sat.filter((s) => s.done.has(t)).map((s) => s.turn)); return sat.some((s) => s.done.has(t) && s.turn > at) || reports.some((r) => turn(r, l) > first && done.get(t)?.some((s) => pack(s) === pack(r) && s.includes(`/${l}/`))) }
 
+if (args.includes('--done')) { console.log(JSON.stringify({ done: [...done.keys()], opened: [...opened.keys()] })); process.exit() } // for to-friday.mjs
 const close = [], almost = [], pages = []; let asked = 0
 for (const f of fs.readdirSync(path.join(here, 'rows'))) for (const r of JSON.parse(fs.readFileSync(path.join(here, 'rows', f), 'utf8'))) {
   if (r.later || !['ready', 'unverified', 'partial'].includes(r.state)) continue // put off until after the finish: closed by nobody here
