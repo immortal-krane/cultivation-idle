@@ -74,3 +74,5 @@ One let out looks at the open door and can walk straight out. To look at in the 
 **`after-e5-mine-way` has a second line** (30 December, 08:40): the walk to the Soul Valley's mine starts at -1519 E, 2276 N, straight before the mouth. Walked in the copy of World-e5: there at once, no drop, the steepest ground 18 degrees, round nothing. A check only.
 
 **`after-e5-drum-feet`** (living-world, 2e125b65) is last in the list: the drum is measured with the walker's own feet off. A check only; compiles over World-e5's code with the others (0 errors, by me). The set is 26 patches.
+
+**`after-e5-new-words-lent`** (prep-code) is in the list, 27 patches. Played in the copy of World-e5 (`newwords-2`): 50 pass, all fourteen that ask about a borrowed thing and the counter among them. One fail, by the account and not the game: "Hire the furnace for a day" is only for a stranger to the town, and this account is made known there; with the stranger of `newwords` it passed. The account is given three tasks, so this shows that the words come, not that a player gets there.

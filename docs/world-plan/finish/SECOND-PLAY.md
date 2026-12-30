@@ -424,3 +424,11 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
 | --- | --- |
 | Asking tour, six lands (`asks-<land>-1`) | Red Dust 111 pass, Battlefield 71, Soul Valley 206, Ember 124, Kunlun 75, Coast 92; one fail, the known one at the Woman Who Fishes Without a Line. No exceptions. Five benches here give no page: the mend is `after-e5-lent-work` |
 | The drum (`watchdrum-4`, the new check in a copy of World-e5) | 5 of 5, **3.0 s before the tree at every speed**. The 4.3 s came from the check's walker, pushed out of trunks by up to 1.14 m in one frame. `must-nodrumlead-4` fails 4, as it must |
+
+### The six asking tours, judged (30 December)
+
+- **99 rows closed**, all with a readied cultivator: Red Dust 11, Battlefield 2, Soul Valley 21, Ember 43, Coast 22, Kunlun none. Ten page pictures looked at: none is cut off. They show the page, not the place: the tour asks from the town, so every row that wants a look stays open.
+- **Found: ten traders who can never sell**, in the two lands without a town. Seven rows back to partial; mend in `patches/after-e5-lone-traders` (engine only).
+- **25 rows say exactly what is still missing**: a day (examination, contest, auction), a teacher asked first (tea, lamp, bone, stone), or a task not yet done.
+- The rows of the five dead benches stay open. The seven small orders "known to the land, not to the engine" are as before. The Coast's fail is the old one: on the rock of the Woman Who Fishes Without a Line one is set down at 10284/620, 64 m up. Her pages work (E395.1).
+| New words again (`newwords-2`, the mended check) | 50 pass, 1 fail by its account (a furnace is hired out to strangers alone; it passed in `newwords`). The sixteen fails were the check's. Not yet open to this account: elderHour, gateIsOpen, merchantAtTable, mirrorKnows, ownBeastInThePens, redSnowInWinter, shardThatSweats, takeBack, throughTheDoor, three season dishes |
