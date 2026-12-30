@@ -110,8 +110,6 @@ if is lands; then # what the sixteen newly built lands may have broken
   run keep $Q run $H/keep/keep-check.py
   run faults $Q run $H/hunts/faults-check.py -shots
   run stir $Q run $H/hunts/stir-check.py -shots
-  tour herd-wilds herdlife -land southernWilds -shots
-  tour herd-dust herdlife -land redDust -shots
   tour birds birds -shots
   for n in weather wonders moves gaits life shelter; do tour $n $n -shots; done
 fi
@@ -125,6 +123,8 @@ if is spare; then # the main PC's own, for the mends of World-e5: only what the 
   for n in newwords mines watchdrum clever junglevoices openforge gale lowmist qishapes roomlamps sageseat daywalked; do last $n; done
   tour old-openforge lastlands -only openforge -noopenforge # these two MUST have a FAIL
   tour old-qishapes lastlands -only qishapes -samemotes
+  tour herd-wilds herdlife -land southernWilds -shots
+  tour herd-dust herdlife -land redDust -shots
   tour again views -views "$V/e4-again.txt"
   run set-down-ways $Q tour $N/set-down-ways -places -only venomJungle:envoysTomb,redDust:fordkeepersRest,thousandIsles:keelrest,thousandIsles:lateBoat,thousandIsles:tenThousandWings,willowmere:shrineOfTheWhisker,kunlun:ropeBasketLibrary,soulValley:lanternVixenWood -shots
   if [ "$PART" != list ] && [ ! -e $M/lives/hunter/slot0.json ]; then echo "== makes the accounts for the lives, about five minutes"; rm -rf $M/lives; node $T/test-lives.cjs "$E" $M/lives ../shared/fixtures/late-game-two-lives.json || echo "MISSING: the lives were not made"; fi
