@@ -1,20 +1,29 @@
 diff --git a/src/steam/doorSpot.test.ts b/src/steam/doorSpot.test.ts
-index 5b179c6a..fc391df5 100644
+index 5b179c6a..11096372 100644
 --- a/src/steam/doorSpot.test.ts
 +++ b/src/steam/doorSpot.test.ts
-@@ -1,7 +1,11 @@
+@@ -1,8 +1,20 @@
  // The pages of a new place, by an invented one (spots/invented.ts), through the engine's way in as the Steam client uses it.
  import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  import { doctorFee } from '../data/aroundFights';
++import { consignmentValue } from '../data/auction';
++import { REFINING_STONE } from '../data/crafting';
 +import { ITEMS } from '../data/items';
-+import { SETTLEMENT_BY_REGION } from '../data/settlements';
++import { marketStock, SETTLEMENT_BY_REGION, SETTLEMENTS } from '../data/settlements';
++import { SKILLS } from '../data/skills';
++import { MAX_DAO_LEVEL } from '../data/daos';
++import type { SkillId } from '../data/types';
++import { abilityValue, atUnity } from '../engine/systems/daoAbilities';
  import { itemCount } from '../engine/systems/inventory';
++import { sellValue } from '../engine/systems/unions';
 +import { Game } from '../engine/game';
 +import { opBlocker } from '../engine/rankedAscent';
  import type { GameState } from '../engine/state';
++import { loneStock, mostBack } from './loneTrader';
  import { BOATS } from './mapWords';
  import type { PlaceNow } from './doorSpot';
-@@ -202,7 +206,7 @@ describe('what they keep', () => {
+ import * as steam from './engine';
+@@ -202,7 +214,7 @@ describe('what they keep', () => {
      }
    });
  
@@ -23,7 +32,7 @@ index 5b179c6a..fc391df5 100644
      SPOT_BY_ID.delete(YARD_ID);
      const far = { ...structuredClone(YARD), id: 'soulValley:inventedYard' };
      far.things[0].serves = ['market', 'board', 'doctor', 'trade'];
-@@ -210,7 +214,7 @@ describe('what they keep', () => {
+@@ -210,7 +222,7 @@ describe('what they keep', () => {
      open('soulValley');
      const page = (JSON.parse(steam.speak('spot', `${far.id}.stone@12`)) as Came).page!;
      expect(page.buttons.map((b) => [b.can, b.under])).toEqual([
@@ -32,13 +41,18 @@ index 5b179c6a..fc391df5 100644
      ]);
      expect((JSON.parse(steam.answer('spot', `${far.id}.stone@12`, 'serve:market')) as Came).toast).toBe('Nobody in this land keeps a market.');
      // Hurt, they are healed for the fee every doctor takes.
-@@ -246,6 +250,44 @@ describe('what they keep', () => {
+@@ -246,6 +258,84 @@ describe('what they keep', () => {
      expect(answer('stone', 'serve:trade>take:1:' + item).page!.title).toBe('The marked stone'); // it keeps no counter
    });
  
-+  it('lets every trader sell all of his goods in a land that has no town, for more than they sell again', () => {
-+    const lone = [...SPOT_BY_ID.values()].filter((x) => !SETTLEMENT_BY_REGION[x.id.split(':')[0]])
-+      .flatMap((x) => x.people.filter((p) => p.serves?.includes('trade')).map((p) => ({ at: `${x.id}.${p.id}@${p.hours?.[0] ?? 12}`, land: x.id.split(':')[0], goods: p.goods ?? [] })));
++  /** Everybody who sells in a land that has no town. */
++  const lonely = () => [...SPOT_BY_ID.values()].filter((x) => !SETTLEMENT_BY_REGION[x.id.split(':')[0]])
++    .flatMap((x) => x.people.filter((p) => p.serves?.includes('trade')).map((p) => ({ p, at: `${x.id}.${p.id}@${p.hours?.[0] ?? 12}`, land: x.id.split(':')[0], goods: p.goods ?? [] })));
++  /** On their lists, and not sold: no plain town has the first three, and the robe would pay for itself at the Unity of Destruction. */
++  const KEPT_BACK = ['soul_calming_incense', 'talisman_paper', 'ironwood', 'hemp_robe'];
++
++  it('lets every trader sell what a plain town sells in a land that has no town, for more than it sells again', () => {
++    const lone = lonely();
 +    expect(lone.length).toBeGreaterThan(8);
 +    const away: string[] = [];
 +    for (const t of lone) {
@@ -46,8 +60,8 @@ index 5b179c6a..fc391df5 100644
 +      const press = (b: string) => (JSON.parse(steam.answer('spot', t.at, b)) as Came).page!;
 +      const list = press('serve:trade');
 +      if (!list) { away.push(t.at); continue; } // there on some days only
-+      expect(list.buttons.slice(0, -1).map((b) => [b.id, b.can]), t.at).toEqual(t.goods.map((x) => [`serve:trade>good:${x}`, true]));
-+      const was = state(), item = t.goods[0];
++      expect(list.buttons.slice(0, -1).map((b) => [b.id, b.can]), t.at).toEqual(t.goods.map((x) => [`serve:trade>good:${x}`, !KEPT_BACK.includes(x)]));
++      const was = state(), item = t.goods.find((x) => !KEPT_BACK.includes(x))!;
 +      press(`serve:trade>take:1:${item}`);
 +      expect(itemCount(state(), item), t.at).toBe(itemCount(was, item) + 1);
 +      expect(was.spiritStones - state().spiritStones, t.at).toBeGreaterThan(ITEMS[item].sellPrice);
@@ -56,6 +70,41 @@ index 5b179c6a..fc391df5 100644
 +      expect(state().spiritStones, t.at).toBe(before.spiritStones);
 +    }
 +    expect(away).toEqual(['soulValley:palewater.papersman@7']); // he comes on the day of the big sheets
++  });
++
++  it('lets nobody gain by selling again what such a trader sold them, whatever they are, and is no cheaper than a town of that rank', () => {
++    const towns = SETTLEMENTS.filter((x) => x.tier === 'town').map((x) => new Map(marketStock(x).map((e) => [e.itemId, e.price])));
++    expect(towns.length).toBeGreaterThan(3);
++    const sold = new Set<string>(), back = new Set<string>();
++    /** For one of a lot, however large the lot is that rounds best. */
++    const house = (x: string): number => Math.max(...Array.from({ length: 100 }, (_, i) => consignmentValue(ITEMS[x].sellPrice, i + 1) / (i + 1)));
++    for (const t of lonely()) {
++      // The lowest price and the highest sale there are: famed in that land and far above it, every craft's hallmark, the Dao of Destruction at Unity.
++      open(t.land, [], 17, (s) => {
++        s.spiritStones = 1e9;
++        s.renown = { ...s.renown, lands: { ...s.renown?.lands, [t.land]: { fame: 100, infamy: 0 } } } as GameState['renown'];
++        s.unions = Object.fromEntries(Object.keys(SKILLS).map((k) => [k as SkillId, { joined: true, hallmark: true, passedYear: 1 }]));
++        s.daos.destruction = { ...s.daos.destruction, level: MAX_DAO_LEVEL };
++        s.beyond = { ...s.beyond, throne: ['destruction'] } as GameState['beyond'];
++      });
++      const s = state();
++      expect([abilityValue(s, 'destruction'), atUnity(s, 'destruction'), s.unions?.forging?.hallmark]).toEqual([60, true, true]);
++      const stock = new Map(loneStock(s, t.p).map((e) => [e.itemId, e.price]));
++      for (const x of t.goods) {
++        const price = stock.get(x);
++        if (price === undefined) { back.add(x); continue; }
++        sold.add(x);
++        const stone = ITEMS[x].equip ? 0.2 * Math.max(sellValue(s, REFINING_STONE), house(REFINING_STONE)) : 0;
++        const most = Math.max(sellValue(s, x) + stone, house(x));
++        expect(most, `${t.at}: ${x} for ${price}`).toBeLessThan(price);
++        expect(mostBack(x), x).toBeGreaterThanOrEqual(most - 1e-9);
++        // Every town of that rank has it, for no more: so no craft makes more of it than it could before.
++        for (const town of towns) expect(town.get(x), x).toBeLessThanOrEqual(price);
++      }
++      expect(stock.size, t.at).toBeGreaterThan(1);
++    }
++    expect(sold.size).toBeGreaterThan(30);
++    expect([...back].sort()).toEqual([...KEPT_BACK].sort());
 +  });
 +
 +  it('takes the goods of such a trader from the place, and gives the website’s engine no new way to buy', () => {
@@ -121,15 +170,19 @@ index 62a601fc..f8a502c9 100644
  
 diff --git a/src/steam/loneTrader.ts b/src/steam/loneTrader.ts
 new file mode 100644
-index 00000000..2349a8cd
+index 00000000..29791344
 --- /dev/null
 +++ b/src/steam/loneTrader.ts
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,56 @@
 +// A trader kept at a new place of a land that has no town, and so no market (Soul Valley, the Fallen Battlefield). What is sold is the
-+// trader's own list, as the place has it written down (spots/), at a town's ordinary prices, which are over twice what a thing sells for.
++// trader's own list, as the place has it written down (spots/), as far as every plain town sells it too, and at a town's ordinary
++// price, which is over twice what a thing sells for. No fame, courtesy or feast makes it cheaper.
 +//
 +// Who is asked, and never what: the goods are read here from the place itself, so nobody can name a list of their own. It is done through
 +// Game.world, as a day's hire is (doorRoom.ts), so the website's engine and what a ranked player may send stay as they are.
++import { CONSIGNMENT_FEE_PCT, CONSIGNMENT_MULT } from '../data/auction';
++import { REFINING_STONE } from '../data/crafting';
++import { DAO_ABILITY_BY_DAO } from '../data/daoAbilities';
 +import { ITEMS } from '../data/items';
 +import { marketStock, SETTLEMENT_BY_REGION, SETTLEMENTS } from '../data/settlements';
 +import type { Game } from '../engine/game';
@@ -137,15 +190,31 @@ index 00000000..2349a8cd
 +import { spendStones, type GameState } from '../engine/state';
 +import { addItem } from '../engine/systems/inventory';
 +import { currentRegionId, isTravelling } from '../engine/systems/place';
++import { HALLMARK_SELL_MULT } from '../engine/systems/unions';
 +import type { SpotPerson } from './spots/types';
 +
 +type Keeper = SpotPerson | undefined;
++
++/** The auction house after its cut, and To Unmake on gear at its highest. */
++const HOUSE = CONSIGNMENT_MULT * (1 - CONSIGNMENT_FEE_PCT / 100);
++const UNMADE = 1 + Math.max(0, ...(DAO_ABILITY_BY_DAO.destruction?.values ?? [])) / 100;
++/** One piece of gear in five sold at the Unity of Destruction leaves a refining stone as well (systems/settlement.ts). */
++const ASHES = 0.2;
++/** The most anybody can ever have back for a thing, by selling it. The auction house rounds a whole lot, by half a stone at the most. */
++export function mostBack(id: string): number {
++  const { sellPrice, equip } = ITEMS[id];
++  return Math.max(sellPrice * HOUSE + 0.5, Math.round(sellPrice * HALLMARK_SELL_MULT * (equip ? UNMADE : 1))) + (equip ? ASHES * mostBack(REFINING_STONE) : 0);
++}
++
++/** What every town sells, whatever its own trade, less the few things that could be bought and sold again for more. */
++let shelf: { itemId: string; price: number }[] | undefined;
++const townShelf = () => (shelf ??= marketStock({ ...SETTLEMENTS[0], tier: 'town', specialty: [] }).filter((e) => mostBack(e.itemId) < e.price));
 +
 +/** What such a trader has, and for how much. Nothing on the road, or where the land they are counted in has a town. */
 +export function loneStock(s: GameState, who: Keeper): { itemId: string; price: number }[] {
 +  const goods = who?.serves?.includes('trade') ? (who.goods ?? []) : [];
 +  if (!goods.length || isTravelling(s) || SETTLEMENT_BY_REGION[currentRegionId(s)]) return [];
-+  return marketStock({ ...SETTLEMENTS[0], tier: 'town', specialty: [...goods] }).filter((e) => goods.includes(e.itemId));
++  return townShelf().filter((e) => goods.includes(e.itemId));
 +}
 +
 +/** Buying from them. Whether it was sold. */
