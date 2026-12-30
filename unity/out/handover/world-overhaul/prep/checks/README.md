@@ -55,3 +55,7 @@ rules, the bench and the cell of both houses among them.
 
 Now the tour makes the journey by array first, waits for the line of the thing itself before it presses, says when somebody of the house has the key there (LOOK), and
 a FAIL gives the words that came in place of a page. The array costs spirit stones: a poor account gets a LOOK with the reason.
+
+`pages-despite-camera.patch` (29 December, goes on after `rooms-journey` or without it): `-savecheck rooms -pages` left out the things of every house in which anything
+else was wrong. So in World-e4 no thing was tried in nine houses of Red Dust, the house of punishment (2533 E, -1064 N) among them: the camera had failed there.
+Now a fault of the view no longer leaves them out. A house where they were stopped on the way in still does. `RoomTour.cs` only; compiled, not played.
