@@ -412,4 +412,4 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
 | Bursts at the turns | `resRichC` and one `wtDustTallHouse` pass, nobody is ever gone; the post by the door fills a side of the picture for some tenths of a second |
 | Asking tour, Venom Jungle (`asks-venom-1`) | 146 pass, 0 fail, 2 to look at; 72 works with 272 presses, 45 questions, 156 pictures of pages, in 6 minutes |
 | New words (`newwords`) | 35 pass, **16 fail**: things lent in the Azure Foothills are not asked about though they were lent (8), four of the Soul Valley's and others nobody lent |
-| Mirage Sands by foot (`places-mirage-4`) | the first trial works: three places walked to by road, one over open ground, left, come back to, saved and opened on the same spot. Red Awning People: three "met" entries gone at the second opening |
+| Mirage Sands by foot (`places-mirage-4`) | the first trial works: three places walked to by road, one over open ground, left, come back to, saved and opened on the same spot. Red Awning People: the three entries gone at the second opening are names of one day ("paid today"), which the save lets go by design; the judge knows that now |

@@ -130,7 +130,8 @@ function lost(a, b) {
   const no = []
   for (const [k, n] of Object.entries(a.known.steps)) if (!((b.known.steps[k] ?? 0) >= n)) no.push('step ' + k)
   for (const k of a.known.read) if (!b.known.read.includes(k)) no.push('read ' + k)
-  for (const k of Object.keys(a.known.people)) if (!b.known.people[k]) no.push('met ' + k)
+  const dayOnly = /^raw\.|\.(paid|blessed)$|\.tries\d+\.\d+$/ // had today only: the save lets yesterday's go (known.ts, DAY_ONLY)
+  for (const k of Object.keys(a.known.people)) if (!b.known.people[k] && !dayOnly.test(k)) no.push('met ' + k)
   for (const [k, n] of Object.entries(a.bank)) if ((b.bank[k] ?? 0) < n) no.push('goods ' + k)
   for (const [k, v] of Object.entries(a.kept.world)) if (JSON.stringify(v) !== JSON.stringify(b.kept.world[k])) no.push('kept ' + k)
   return no
