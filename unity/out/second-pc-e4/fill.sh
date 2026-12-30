@@ -11,6 +11,7 @@ accounts() { local to=$1 l n; rm -rf "$to"; for l in $LANDS; do n=0; while [ -e 
   mkdir -p "$to/$l-$n"; cp $s/slot0.json "$to/$l-$n/"; node $N/read.mjs $W/src/steam/spots/shipped.ts $l "$to/$l-$n" | head -1 | sed "s/^/sitting $n, /" || return 1; done; }
 sums() { (cd "$A" && find . -type f ! -name data.unity3d ! -path '*DontShip*' -print0 | sort -z | xargs -0 sha256sum | sed 's# [ *]\./#  World-e4/#') > $D/small.sha256; (cd $D && find files -type f -print0 | sort -z | xargs -0 sha256sum | sed 's# \*#  #') >> $D/small.sha256; }
 if [ "$2" = accounts ]; then accounts $D/files/unity/out/second-pc/e4/accounts; sums; echo "the cultivators are renewed"; exit; fi
+[ ! -e "$A/NOT-WHOLE.txt" ] || { echo "NOT WHOLE YET: $A"; exit 1; }
 accounts F:/e4-accounts-tried; rm -rf F:/e4-accounts-tried; mkdir -p "$D" # before anything big is copied
 cd $R; git cat-file -e "$C^{commit}"; [ -f "$A/AscendantDao.exe" ]; [ ! -e "$B" ] || { echo "$B is there already"; exit 1; }
 F=$D/files-e4; [ ! -e "$F" ] || { echo "$F is there already"; exit 1; }
