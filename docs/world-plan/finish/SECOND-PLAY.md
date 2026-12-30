@@ -320,3 +320,5 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 
 - `after-e5-last-lands` (436efc2f, ex-shared): more vitality for the eight common beasts of Cloudpiercer and the Southern Wilds, pay as it is. Not in World-e5. Tested on a patched copy (hunts and fights 73 of 73, pay 53 of 53). With it: build the engine again, and hunt one Ancient Tusker by hand.
 - Three small rooms, the round room under the Inward Circle, the Cloud Pine; words that no check has played; each mist that stays under 0.1 ms in World-e5.
+- The coordinator, 29 December, late: every line of the reading page is approved by the owner. **World-e5** takes the order given back with vinegar only if prep-code has it tested by Wednesday 14:00. **The pack after** also takes the small stories (two patches, ex-lands-1 and ex-lands-2), four rooms and the Cloud Pine (Red Dust and Soul Valley built again), flour and one dish. Only what is tested; its day is named later.
+- So Soul Valley is not built for World-e5: the Stone of the Last Word is seen with the pack after.
