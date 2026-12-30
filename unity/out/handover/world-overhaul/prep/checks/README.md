@@ -29,3 +29,16 @@ The times are reckoned, not measured.
 | `-savecheck lastlands -only sidecaves -shots`, on a save that has been in Willowmere and Ember | 5 min | the cave behind the great fall, the cellar of the silent mill and the cold furnace are walked into and out of; floor, echo, frame times. `-savecheck under` leaves these three out |
 
 The routes `walk-…` (`../routes/walk-e4.txt`) come from the same `make-routes.mjs`: `WALK=1 node make-routes.mjs <folder>` writes only them. What each is for: `../../ledger/STOPS-A-8.md`.
+
+# The room lamps and the Sage's seat, mended, for World-e5 (29 December 2026)
+
+`new-lights.patch`: changes `LastLandsTour.NewLights.cs` only. Check code: both failures in World-e4 were the check's, not the game's. Compiled
+outside Unity against the game's own files (player settings, 0 errors); not played yet.
+
+| Run | What was wrong | Now |
+| --- | --- | --- |
+| `-only sageseat -shots` | S was tapped for a tenth of a second; one is free after walking 1.1 m away. The use key does nothing at a seat, on purpose | S is held until they are free, 5 s at most, and the distance is said |
+| `-only roomlamps -shots` | a door's place was read in its building's own frame, so they stood at the middle of the world, where no such room could come in; the Coast and the Jungle had no door "near" for the same reason | the door's place in the world; houses and halls by turns, up to four kinds a land; a land where none could be looked at FAILS by name |
+
+The towers on a city wall cannot be entered: their deck is over the wall and nothing climbs to it (the builder says so of each, `cutOff`). They are left out and counted.
+With `-lampsbywalls` the lamps must FAIL, with `-nosageseat` there is no seat, as before.
