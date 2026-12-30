@@ -48,7 +48,7 @@ const reopened = (t) => { const l = land(t), first = Math.min(...(told.get(t) ??
 
 const close = [], almost = [], pages = []; let asked = 0
 for (const f of fs.readdirSync(path.join(here, 'rows'))) for (const r of JSON.parse(fs.readFileSync(path.join(here, 'rows', f), 'utf8'))) {
-  if (!['ready', 'unverified', 'partial'].includes(r.state)) continue
+  if (r.later || !['ready', 'unverified', 'partial'].includes(r.state)) continue // put off until after the finish: closed by nobody here
   const w = proves[r.id]; if (!w) continue
   if (w.how === 'press') { const p = [...(w.pages ?? [])]; if (p.length && !w.unknown && p.every((x) => opened.has(x))) pages.push([r.id, r.ask, p]); continue }
   if (w.how !== 'task' || !w.tasks?.length || w.unknown) continue

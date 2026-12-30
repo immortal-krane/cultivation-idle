@@ -17,6 +17,8 @@ The owner's assignment of 28 December 2026: finish every approved outstanding th
 
 **States.** `open` nobody has judged it. `context` it asks for nothing (say why in `note`). `same` another row covers it (`ref`). `missing`, `partial`, `unverified`, with the next step in `next`. `ready` built and proven as far as is possible without the packed game (`evidence`), with what still proves it in `next`. `held` the owner said no or not yet, or must decide (`decision` names where). `done` only with `build` (which pack), `evidence` and `seen` (played by a check, picture at full size, heard by the owner).
 
+**Later.** A row with `later` keeps its state and its evidence, but it is put off until after the finish: `count` shows it apart, and `later` lists them. Since 29 December: "sounds, after the expansion", by the owner's word that all sounds are made after the overhaul and the expansion. It stands only on rows where nothing but a new sound or somebody's ear is left. Where something else is open too, the row is not put off, and its `next` says which half does not wait.
+
 ## Rules
 
 1. Look before you judge: the task data, the engine, the C#, and the newest report. A line in the code proves nothing seen; a passed neighbour proves nothing about this one.

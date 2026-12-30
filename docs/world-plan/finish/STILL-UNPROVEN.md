@@ -21,6 +21,8 @@
 | After Thursday | 35 |
 | the owner's yes | 14 |
 
+"An ear" is put off since the evening of 29 December (`ledger.mjs later`): 45 rows, read again one by one. Six rows that ask only whether a sound of the pack plays are not among them, and need no ear.
+
 The sorting was done by reading, not by playing; a row may sit one line off.
 
 ## The tasks
