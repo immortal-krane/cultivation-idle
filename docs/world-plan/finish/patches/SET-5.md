@@ -1,10 +1,10 @@
 # The set for World-e5
 
-Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 22 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
+Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 25 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
 
-**Three things kept apart.** *Compiled*: all 22 together, outside Unity: game, editor and pack, 0 errors. *Tested*: nothing yet, the tests wait until the game is quiet. *Seen in the game*: nothing.
+**Three things kept apart.** *Compiled*: all 25 together, outside Unity: game, editor and pack, 0 errors. *Tested*: nothing yet, the tests wait until the game is quiet. *Seen in the game*: nothing.
 
-Shaders (`Qi.shader`, `Plaster.shader`) are compiled by Unity only, so nothing is known of them. `e5-hunters-dare` has Windows line ends in this checkout; it goes on here as it is, and elsewhere after `tr -d '\r'`.
+Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only, so nothing is known of them. `e5-hunters-dare` has Windows line ends in this checkout; it goes on here as it is, and elsewhere after `tr -d '\r'`.
 
 ## What each needs
 
@@ -13,12 +13,14 @@ Shaders (`Qi.shader`, `Plaster.shader`) are compiled by Unity only, so nothing i
 | `e5-take-back-one-rule` | prep-code | the engine built; **shut** (c65, and c40 with it) | the tests |
 | `e5-words-with-a-yes` | prep-code | `node scripts/ship-spots.mjs`, then the engine built | below |
 | `e5-typecheck-tests` | prep-code | tests only | the tests |
+| `e5-season-of-a-task` | prep-code | the engine built | the harvest cart is offered in autumn only |
 | `e5-new-words-check` | prep-code | check only | `-only newwords` |
 | `e5-false-map`, `e5-watchers-book` | prep-code | pack | `-savecheck stories -stories -only mapOneLie`, and `watchersBook` |
 | `e5-boatyard`, `boatyard-round-the-house` | ex-shared, structures | the engine built, Leviathan Coast built | the build's two lines, `doorRoom.test.ts -t "at the shipwright"` |
 | `e5-near-sounds` | living-world | `node scripts/far-sounds.mjs` before Unity opens | `-only nearsounds` |
 | `e5-calm-qi` | living-world | shader import | `-only qishapes -shots`, also with `-calm` |
 | `e5-clip-hooks` | living-world | pack | `-only bow` as before |
+| `e5-cheaper-mist`, `e5-night-mist` | living-world | shader import; **both off** without `-lowmist`, `-nightmist` | `-only lowmist -shots`, first thing and in quiet |
 | `e5-watch-drum` | living-world | pack | `-only watchdrum` |
 | `e5-worked-seams`, `e5-mines-walked` | lands-6-8 | pack | `-only mines` |
 | `e5-hunters-dare` | living-world | pack | `-savecheck herdlife` in three lands |
@@ -32,7 +34,7 @@ Shaders (`Qi.shader`, `Plaster.shader`) are compiled by Unity only, so nothing i
 
 `CanalLeaves.cs` and the scripts of `walk-checks` come without a `.meta`; Unity writes them at the import, commit them then.
 
-**Left out:** `e5-night-mist` (0.14 to 0.18 ms, over the limit). No beasts.
+**Left out:** the beasts. The first `e5-night-mist` too (over the limit); the one in the list is the new one, which is off unless it is asked for. Whoever would rather leave both mists out takes the two lines away: nothing rests on them.
 
 ## Which check plays which words
 

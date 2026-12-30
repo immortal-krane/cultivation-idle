@@ -1,6 +1,7 @@
 e5-take-back-one-rule
 e5-words-with-a-yes
 e5-typecheck-tests
+e5-season-of-a-task
 e5-new-words-check
 e5-false-map
 e5-watchers-book
@@ -9,6 +10,8 @@ boatyard-round-the-house
 e5-near-sounds
 e5-calm-qi
 e5-clip-hooks
+e5-cheaper-mist
+e5-night-mist
 e5-watch-drum
 e5-worked-seams
 e5-mines-walked

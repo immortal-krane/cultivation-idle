@@ -1,0 +1,121 @@
+diff --git a/src/steam/tasks/playing.ts b/src/steam/tasks/playing.ts
+index de53fecf..cff48a82 100644
+--- a/src/steam/tasks/playing.ts
++++ b/src/steam/tasks/playing.ts
+@@ -15,7 +15,7 @@ import { weatherAt } from '../../world3d/sky';
+ import * as steam from '../engine';
+ import type { Came, Near, Page } from '../page';
+ import { TASK_BY_ID } from './list';
+-import { endOf, gainOf, inHours, isDone, keepOf, orderOf, rightToday, type Hand } from './run';
++import { daysToSeason, endOf, gainOf, inHours, isDone, keepOf, orderOf, rightToday, type Hand } from './run';
+ import type { Mark, Part, Task } from './types';
+ 
+ export interface Seen { pages: Page[]; words: string[] }
+@@ -55,8 +55,10 @@ export function open(land: string, done: string[] = [], realm = 0, change?: (s:
+ }
+ export function nextDay(days = 1) { const s = state(); s.time.worldSec += WALK_DAY_SEC * days; reopen(s); }
+ 
+-/** Go on to a day on which the sky is right for it at some hour, if it asks for one. */
++/** Go on to its season, and to a day on which the sky is right for it at some hour, if it asks for them. */
+ function findSky(t: Task): void {
++  const wait = t.when?.season ? daysToSeason(state(), t.when.season) : 0;
++  if (wait) nextDay(wait);
+   const { sky, hours } = t.when ?? {};
+   if (!sky) return;
+   const s = state();
+diff --git a/src/steam/tasks/run.ts b/src/steam/tasks/run.ts
+index 124af757..911917b1 100644
+--- a/src/steam/tasks/run.ts
++++ b/src/steam/tasks/run.ts
+@@ -16,12 +16,12 @@ import { fairOrder, orderWhy, type Order } from '../../engine/systems/orders';
+ import { craftRank } from '../../engine/systems/steamCraft';
+ import type { CourseHand } from '../../data/steamWorks';
+ import { courseOf, ranCourse } from '../../engine/systems/world/course';
+-import { calendar } from '../../engine/systems/time';
++import { calendar, calendarAt } from '../../engine/systems/time';
+ import { weatherAt } from '../../world3d/sky';
+ import { LAND } from '../../world3d/regions';
+ import { hasMount } from '../mounts';
+ import { refused } from '../page';
+-import type { Guess, Hours, Mark, Marks, Part, Task } from './types';
++import type { Guess, Hours, Mark, Marks, Part, Task, When } from './types';
+ 
+ /** What came of it. `ended`: the last part is done. `fresh`: a part was finished, and another waits. */
+ export interface Told { words: string; ended?: true; fresh?: true }
+@@ -52,6 +52,15 @@ const triesOf = (t: Task): string => `${t.id}.tries`;
+ /** One wrong guess of today's, written down so that putting it down gives no new tries. */
+ const tryOf = (t: Task, part: number, i: number): string => `${triesOf(t)}${part}.${i}`;
+ 
++/** How many of the walk's days until the calendar has this season: 0 while it has. */
++export function daysToSeason(s: GameState, season: NonNullable<When['season']>): number {
++  if (calendar(s).season === season) return 0;
++  let d = 1;
++  while (calendarAt((walkDay(s) + d) * WALK_DAY_SEC).season !== season) d++;
++  return d;
++}
++const notFor = (days: number): string => (days === 1 ? 'Not today. Come tomorrow.' : `Not today. Come in ${days} days.`);
++
+ /** Why it cannot be begun, or gone on with, at this hour of the walk's day. Empty when it can. */
+ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) => Task | undefined): string {
+   if (isDone(s, t) && !t.again) return 'You have done this.';
+@@ -73,9 +82,10 @@ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) =
+   if ((isDone(s, t) || p.nextDay) && metToday(s, t.id) && !t.course) return 'That is enough for today. Come back tomorrow.';
+   if (p.is === 'guess' && metToday(s, triesOf(t))) return 'You have had your tries today. Come back tomorrow.';
+   if (w?.every && walkDay(s) % w.every.days !== w.every.on) {
+-    const days = (w.every.on - (walkDay(s) % w.every.days) + w.every.days) % w.every.days;
+-    return days === 1 ? 'Not today. Come tomorrow.' : `Not today. Come in ${days} days.`;
++    return notFor((w.every.on - (walkDay(s) % w.every.days) + w.every.days) % w.every.days);
+   }
++  const season = w?.season ? daysToSeason(s, w.season) : 0;
++  if (season) return notFor(season);
+   if (w?.hours && !inHours(hour, w.hours)) return only(w.hours);
+   // Asked before they set out: what they carry, and whether the board still has work this week.
+   if (t.order) { const no = orderWhy(s, orderOf(t)); if (no) return no; }
+diff --git a/src/steam/tasks/season.test.ts b/src/steam/tasks/season.test.ts
+new file mode 100644
+index 00000000..27f06cd2
+--- /dev/null
++++ b/src/steam/tasks/season.test.ts
+@@ -0,0 +1,29 @@
++// What can only be done in one season: it says in how many days, and opens on that day and not before.
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { WALK_DAY_SEC } from '../../data/time';
++import { calendar } from '../../engine/systems/time';
++import { nextDay, open, setClock, state } from './playing';
++import { whyNot } from './run';
++import type { Task } from './types';
++
++const HARVEST: Task = { id: 'willowmere:test.harvest', title: 'The top row', land: 'willowmere', asks: ['The cart is half full.'], when: { season: 'autumn' }, parts: [{ is: 'choose', says: 'Up?', options: [{ id: 'up', label: 'Up', says: 'Up it goes.' }] }] };
++const why = () => whyNot(state(), HARVEST, 12, () => undefined);
++
++beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); setClock(); });
++afterEach(() => { vi.useRealTimers(); });
++
++describe('an activity of one season', () => {
++  it('waits for it, says how long, and is shut again when the season is over', () => {
++    open('willowmere', [], undefined, (s) => { s.time.worldSec = WALK_DAY_SEC / 2; });
++    expect(calendar(state()).season).toBe('spring');
++    const days = Number(/^Not today\. Come in (\d+) days\.$/.exec(why())?.[1]);
++    expect(days).toBeGreaterThan(1);
++    nextDay(days - 1);
++    expect(calendar(state()).season).toBe('summer');
++    expect(why()).toBe('Not today. Come tomorrow.');
++    nextDay();
++    expect([calendar(state()).season, why()]).toEqual(['autumn', '']);
++    while (calendar(state()).season === 'autumn') { expect(why()).toBe(''); nextDay(); }
++    expect([calendar(state()).season, why()]).toEqual(['winter', expect.stringMatching(/^Not today\. Come in \d+ days\.$/)]);
++  });
++});
+diff --git a/src/steam/tasks/types.ts b/src/steam/tasks/types.ts
+index 1e53881f..57872962 100644
+--- a/src/steam/tasks/types.ts
++++ b/src/steam/tasks/types.ts
+@@ -62,6 +62,8 @@ export interface When {
+   sky?: string[];
+   /** Every so many days of the calendar, on this one of them. */
+   every?: { days: number; on: number };
++  /** Only in this season of the calendar. */
++  season?: 'spring' | 'summer' | 'autumn' | 'winter';
+   realm?: number;
+   /** Tasks that must have been finished before. */
+   done?: string[];
