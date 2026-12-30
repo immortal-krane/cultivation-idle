@@ -16,6 +16,20 @@ FAULTS.md names Dun Yishi and the child. Both do come on to steep ground, but **
 - They stand in the yard before the smelter, 8 to 10 m from where they were, and look towards the head of the log steps by which the player comes up (4145/-4661).
 - Dun Yishi and the porter who walks the same way go round the bank between the two yards by one more point (4121.3/-4652.8). The steepest on the way is 20 degrees; it was 45.
 
+## The whole day of the two whom FAULTS.md names
+
+| Who | Hours | Where | Steep |
+| --- | --- | --- | --- |
+| Dun Yishi | 5.5 to 21.5, one slow round | 4116.5/-4644.45 (at 5.5 h), 4119.5/-4647.95 (about 8 and 21.5), 4121.3/-4652.8 (about 11 and 18.7), 4128.1/-4654.8 (about 14.8) | 8, 0, 19, 1 |
+| Dun Yishi | the night | asleep in the first house | indoors |
+| Dun Xiaolü | 6.5 to 17.3 | 4106.02/-4638.67, as before | 7 |
+| Dun Xiaolü | 17.3 to 21.5 | 4107.4/-4637.2 | 0 |
+| Dun Xiaolü | the night | asleep in the third house | indoors |
+
+- **Dun Yishi can be reached and spoken to on the whole of the round.** All 120 points measured along it can be walked to from the log steps, over ground of at most 38 degrees; none is in a house, and the nearest ore heap is 1.8 m away. By the code (`School.cs`, `Beside` and `Along`) one speaks to a person from less than 2.7 m and at most 1.6 m higher or lower, and they stop and turn when somebody stands still within 2.4 m. Read, not played.
+- **The round goes once in the day**, 29 m in 16 hours, so Dun Yishi is on the bank between the yards for hours: at most 20 degrees. The old end was reached at about 14.7 h, on the 45 degrees.
+- **Why the picture shows others:** the game itself moves a named person who is put on more than about 45 degrees to a level spot within 4 m, if there is one (`School.Beside`). For the nameless it does not. So the child, on 57, was probably moved already; the new spot no longer depends on that.
+
 ## The same fault elsewhere in the land
 
 All 652 spots of the land's new places were measured. Three more who **stand** on over 45 degrees had level ground within 5 m, and are mended too. They keep the way they looked, but for the townswoman, who is turned to her jar.
