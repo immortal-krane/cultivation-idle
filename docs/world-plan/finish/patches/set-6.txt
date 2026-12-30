@@ -33,3 +33,4 @@ after-e5-shore-below
 after-e5-bank-names
 after-e5-head-look
 after-e5-level-ground
+after-e5-crowded-hall
