@@ -1,0 +1,48 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
+index 62759a6..59d8e8b 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
+@@ -214,6 +214,7 @@
+     {"road": "cloudpiercer", "at": [5808, 2774], "model": "frostGate", "why": "at the border with Cloudpiercer"}
+   ],
+   "spires": [],
++  "floor": 0.25,
+   "woods": {"thin": 0.02, "bamboo": 2, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 14]}, {"kind": "greenPineDark", "share": 3, "height": [9, 15]}, {"kind": "greenPineTall", "share": 2, "height": [10, 16]}, {"kind": "huangshanPine", "share": 0.8, "height": [6, 10]}, {"kind": "deadTree", "share": 0.8, "height": [4, 8]}], "shore": [{"kind": "greenPine", "share": 3, "height": [8, 14]}, {"kind": "greenPineDark", "share": 3, "height": [9, 15]}, {"kind": "huangshanPine", "share": 0.8, "height": [6, 10]}, {"kind": "deadTree", "share": 0.8, "height": [4, 8]}], "blossom": 0, "swap": [["blossom", "greenPine"], ["plumBlossom", "deadTree"], ["bamboo", ""], ["banyan", "huangshanPine"], ["roundLeaf", "greenPine"], ["roundLeafTall", "greenPineTall"], ["willow", "greenPine"], ["twisted", "deadTree"], ["redTwisted", "huangshanPine"]], "grove": {"kind": "greenPine", "height": [6, 10]}, "lone": {"kind": "greenPine", "height": [8, 12]}, "bare": 0.05, "bushes": 0},
+   "caravans": ["redDust"],
+   "climb": 320,
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
+index cebfcb1..832cb49 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
+@@ -200,6 +200,7 @@
+     {"at": [8500, 1480], "groups": 5, "tall": 0.8, "from": 40, "to": 380},
+     {"at": [6900, 1640], "groups": 4, "tall": 0.7, "from": 40, "to": 360}
+   ],
++  "floor": 0.3,
+   "woods": {"bare": 0.1, "thin": 0.1, "bamboo": 2, "mix": [{"kind": "huangshanPine", "share": 3, "height": [6, 10]}, {"kind": "greenPine", "share": 1.4, "height": [7, 11]}, {"kind": "twisted", "share": 0.8, "height": [4, 7]}, {"kind": "deadTree", "share": 0.6, "height": [4, 7]}], "shore": [{"kind": "greenPine", "share": 2, "height": [7, 11]}, {"kind": "huangshanPine", "share": 2, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1, "height": [6, 9]}], "blossom": 0, "swap": [["blossom", "huangshanPine"], ["plumBlossom", "twisted"], ["bamboo", ""], ["banyan", "huangshanPine"], ["roundLeafTall", "greenPine"], ["willow", "greenPine"], ["redTwisted", "huangshanPine"]], "grove": {"kind": "huangshanPine", "height": [5, 8]}, "lone": {"kind": "huangshanPine", "height": [6, 10]}},
+   "caravans": ["redDust", "leviathan"],
+   "climb": 320,
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+index 3283705..4b27f04 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+@@ -333,6 +333,7 @@
+     {"at": [9560, 120], "groups": 6, "tall": 0.6, "from": 40, "to": 380},
+     {"at": [9620, 700], "groups": 5, "tall": 0.6, "from": 40, "to": 300}
+   ],
++  "floor": 0.5,
+   "woods": {
+     "thin": 0.02,
+     "bamboo": 4,
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+index fa6a8c9..f3a38b2 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+@@ -197,6 +197,7 @@
+     ],
+     "countryside": 14, "farmsteads": "homesIsles"
+   },
++  "floor": 0.6,
+   "woods": {
+     "thin": -0.05,
+     "bamboo": 4,

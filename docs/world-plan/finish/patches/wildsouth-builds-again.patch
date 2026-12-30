@@ -1,0 +1,64 @@
+diff --git a/art/blender/steamkit/rind.py b/art/blender/steamkit/rind.py
+index 279309b..42a3af3 100644
+--- a/art/blender/steamkit/rind.py
++++ b/art/blender/steamkit/rind.py
+@@ -158,3 +158,16 @@ class Rind:
+             if on:
+                 axis = (mids[-1] - mids[-2]) if sign > 0 else (mids[0] - mids[1])
+                 m.add(verts[h * step:(h + 1) * step], [tuple(c * wide + w for c in range(cells) for w in range(wide if shown[c] else 1))], self.cleft, smooth=False, hint=tuple(axis))
++
++
++class Smooth(Rind):
++    """Bark of one plain colour, laid smoothly along the trunk as before the plates and furrows: for trees that keep that look, and their sheet."""
++    def __init__(self, mat):
++        self.plate = self.moss = self.cleft = mat
++
++    @property
++    def mats(self):
++        return (self.plate,)
++
++    def tube(self, m, stations, n=6, lod=0, side_ref=UP, cap_start=False, cap_end=False, row=2.6, furrows=None):
++        m.tube(stations, self.plate, n=n, smooth=True, cap_start=cap_start, cap_end=cap_end, side_ref=side_ref)
+diff --git a/art/blender/steamkit/wildsouth.py b/art/blender/steamkit/wildsouth.py
+index 25c3882..8682573 100644
+--- a/art/blender/steamkit/wildsouth.py
++++ b/art/blender/steamkit/wildsouth.py
+@@ -20,6 +20,7 @@ import landmarks as L
+ import parts as P
+ import twolands as TL
+ import wildwood as W
++from rind import Smooth
+ from twolands import (BLUE, CANE, CLAY, DARK, EARTH, IRON, LIVE, MID, OLD, PALE, ROPE, T, UP, bar, begin, boulder, bowl, cabin, cloth, cot, dot, drum,
+                       iron, leafy, out, point, pot, robed, rock, rod, rope, shelf, slack, solid, stool, table, thatch, tiles, tilt, turned, two, water, wood)
+ 
+@@ -745,9 +746,9 @@ def upper_tree(spec, lod=0):
+     bend = rnd.uniform(-0.5, 0.5)
+     spine = [(0, 0, -1.6), (0, 0, 2.0), (0, 0, Z0 + 1), (0, 0, Z1 + 1.5), (bend, 0.6, 26.0), (bend * 0.4, 0.9, 33.0), (0.3, 0.5, 38.0)]
+     radii = [4.6, 3.1, 2.55, 2.1, 1.65, 1.0, 0.4]
+-    W._bole(m, cols, spine, radii, bark, lod)
+-    W._roots(m, cols, rnd, (0, 0), 3.6, (10, 9, 6)[lod], 11.0, 3.8, bark, lod, skip=((-math.pi / 2, 0.42),))
+-    W._boughs(m, rnd, spine[3:], radii[3:], 9, 0.3, 11.5, 3.4, 5.0, bark, leaf, lod, vines=1, lesser=True)
++    W._bole(m, cols, spine, radii, Smooth(bark), lod)
++    W._roots(m, cols, rnd, (0, 0), 3.6, (10, 9, 6)[lod], 11.0, 3.8, Smooth(bark), lod, skip=((-math.pi / 2, 0.42),))
++    W._boughs(m, rnd, spine[3:], radii[3:], 9, 0.3, 11.5, 3.4, 5.0, Smooth(bark), leaf, lod, vines=1, lesser=True)
+     # the way up: one turn to the first deck and one more to the second
+     a0, turn1 = -100.0, 1.05
+     ramp1, a1 = _round_stair(m, cols, 0.0, Z0, 3.35, 4.7, a0, turn1, lod, deck, dark)
+@@ -967,7 +968,7 @@ def walk_tree(spec, lod=0):
+         for k in range(46):
+             a, q = k * 2.399, 1.1 * math.sqrt((k + 0.5) / 46)
+             G.leaf(m, (q * math.cos(a), q * math.sin(a), 0.2 - 0.1 * q * q * 0.8 + 0.02), (math.cos(a * 1.7), math.sin(a * 1.7), 0.001), 0.2, 0.09, bed[k % 3], droop=0.25, rise=0.15 + 0.3 * (k % 3 == 0), parts=2)
+-    W._boughs(m, rnd, [Vector(p) for p in spine[1:]], radii[1:], spec.get('boughs', 8), 0.34, 0.42 * h, 0.17 * h, 0.2 * h, bark, leaf, lod, vines=0, lesser=True)
++    W._boughs(m, rnd, [Vector(p) for p in spine[1:]], radii[1:], spec.get('boughs', 8), 0.34, 0.42 * h, 0.17 * h, 0.2 * h, Smooth(bark), leaf, lod, vines=0, lesser=True)
+     return out(m, cols, h * 1.3, [point('hollow', (0, 0, 0.25), (0, -2.4, 0), 180), point('ribbon', (0.12, -r * 1.12, z + 1.5), (0, -2.2, 0), 180), point('bed', (0, 0, 0.2), (0, 0, 0.2), 90)])
+ 
+ 
+@@ -1050,7 +1051,7 @@ def bride_barrow(spec, lod=0):
+     m.tube([((0, 0.5, H - 0.9), 1.5), ((0.05, 0.5, H + 0.6), 1.0), ((0.25, 0.4, H + 2.8), 0.82), ((0.1, 0.6, H + 4.6), 0.7)], root, n=(12, 8, 6)[lod], smooth=True, cap_end=True, side_ref=(0, 1, 0))
+     cols.append(((-0.9, -0.4, H - 1), (1.1, 1.4, H + 4.5)))
+     leaf = [flat('walkLeaf%d' % k, c) for k, c in enumerate(('#5b6f34', '#7b8a3f', '#a19a4a'))]
+-    W._boughs(m, rnd, [Vector((0.05, 0.5, H + 0.6)), Vector((0.25, 0.4, H + 2.8)), Vector((0.1, 0.6, H + 4.6))], [1.0, 0.8, 0.7], 5, 0.5, 4.0, 1.9, 2.2, root, leaf, lod, vines=0, lesser=True)
++    W._boughs(m, rnd, [Vector((0.05, 0.5, H + 0.6)), Vector((0.25, 0.4, H + 2.8)), Vector((0.1, 0.6, H + 4.6))], [1.0, 0.8, 0.7], 5, 0.5, 4.0, 1.9, 2.2, Smooth(root), leaf, lod, vines=0, lesser=True)
+     if lod == 0:
+         for k in range(30):
+             a, q = k * 2.399, 0.45 + 0.5 * ((k * 7) % 10) / 10

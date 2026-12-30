@@ -1,0 +1,74 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+index 24f17d8..ae54683 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -47,7 +47,7 @@ namespace AscendantDao.EditorTools
+                 {
+                     // A kit model the layout names (the drum tower's gateway): as it is, where the layout put it.
+                     if (f.model == Drawn) { kitted.Add(f); continue; } // part of another landmark's model
+-                    var kv = vars.Find(v => v.name == f.model.Substring(4));
++                    var kv = vars.Find(v => v.name == OwnMouth(f.model.Substring(4)));
+                     if (kv != null)
+                     {
+                         kitPicks.Add(NamedPick(f, kv));
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillagePeople.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillagePeople.cs
+index 1c54837..bf1556c 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillagePeople.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillagePeople.cs
+@@ -115,7 +115,7 @@ namespace AscendantDao.EditorTools
+             {
+                 var c = new Vector2(d.at.x, d.at.z); if (InCity(c) || SectBounds(c) || !InCountry(c)) continue;
+                 float chance; Crowd.Act act = Crowd.Act.Keep; float off = d.v.d * 0.5f + 0.4f;
+-                switch (d.v.name)
++                switch (CommonPiece(d.v.name))
+                 {
+                     case "vegBed": chance = 0.5f; act = Crowd.Act.Crouch; break;
+                     case "woodPile": chance = 0.25f; act = Crowd.Act.Lift; break;
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
+index 7b998a3..cd95a40 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
+@@ -79,7 +79,7 @@ namespace AscendantDao.EditorTools
+         /// <summary>What leads to a cavern: the caves and mines, and the buried court once the kit has its chambers. Until then it is a face in the rock and no more.</summary>
+         static bool Leads(string name, out KeyValuePair<string, Vector2> to)
+         {
+-            if (Behind.TryGetValue(name, out to)) return true;
++            if (Behind.TryGetValue(name.StartsWith("mineMouth_") ? "mineMouth" : name, out to)) return true; // a land's own way into its mine (mouths.py)
+             to = new KeyValuePair<string, Vector2>("cavernCourt", new Vector2(-11f, -8f));
+             return name == "buriedCourt" && kitVars != null && kitVars.Exists(v => v.name == "cavernCourt");
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandMends.cs b/unity/AscendantDaoSteam/Assets/Editor/LandMends.cs
+index cf76de1..f57a4f0 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandMends.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandMends.cs
+@@ -224,7 +224,7 @@ namespace AscendantDao.EditorTools
+ 
+         static Crowd.Act? WorkAt(string prop)
+         {
+-            switch (prop)
++            switch (CommonPiece(prop))
+             {
+                 case "vegBed": case "chopBlock": case "campFire": return Crowd.Act.Crouch;
+                 case "woodPile": case "oreHeap": case "goodsCrates": case "goodsBarrels": case "goodsCartSacks": return Crowd.Act.Lift;
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+index 34b28b4..019c1e7 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+@@ -303,7 +303,16 @@ namespace AscendantDao.EditorTools
+         static bool NoLotus() { return Num(land.plan, "lotus", 1) <= 0; }
+         static bool CitySwaps(string model) { var w = land.plan["woods"]; if (w == null || w["city"] == null) return false; return w["city"].Items.Exists(k => "trees/" + k.AsString() == model); }
+         static KitStreet.Variant Worn(string name) { var p = land == null || land.plan == null ? null : land.plan["wears"]; return p == null || p[name] == null || kitVars == null ? null : kitVars.Find(v => v.name == p[name].AsString()); }
+-        static string OwnPiece(string name) { if (land == null || land.plan == null) return name; var p = land.plan["pieces"]; if (p == null || p[name] == null) return name; string own = p[name].AsString(); return kitVars != null && kitVars.Exists(v => v.name == own) ? own : name; }
++        /// <summary>The tone of the ore that lies about a land's mine (mouths.py, yonder.py), where the plan's "pieces" name none.</summary>
++        static readonly Dictionary<string, string> OreTone = new Dictionary<string, string>
++        {
++            { "redDust", "Red" }, { "emberWastes", "Rust" }, { "frostpeak", "Frost" }, { "cloudpiercer", "Frost" }, { "fallenBattlefield", "Black" }, { "mirageSands", "Gold" }, { "kunlun", "Gold" }, { "soulValley", "Jade" }, { "leviathanCoast", "Jade" }
++        };
++        /// <summary>The way into a land's mine in its own rock, where the kit has one (mouths.py).</summary>
++        static string OwnMouth(string name) { string own = name + "_" + (land == null ? "" : land.id); return name == "mineMouth" && kitVars != null && kitVars.Exists(v => v.name == own) ? own : name; }
++        /// <summary>What a piece of a land's own stands in for, so that people work at it all the same.</summary>
++        static string CommonPiece(string name) { return name.StartsWith("oreHeap") ? "oreHeap" : name.StartsWith("oreCart") ? "oreCart" : name; }
++        static string OwnPiece(string name) { if (land == null || land.plan == null) return name; var p = land.plan["pieces"]; string tone, own = p != null && p[name] != null ? p[name].AsString() : (name == "oreHeap" || name == "oreCart") && OreTone.TryGetValue(land.id, out tone) ? name + tone : null; if (own == null) return name; return kitVars != null && kitVars.Exists(v => v.name == own) ? own : name; }
+ 
+         // ------------------------------------------------------------------ quarters
+ 

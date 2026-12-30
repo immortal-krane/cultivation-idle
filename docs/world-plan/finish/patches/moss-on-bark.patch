@@ -1,0 +1,80 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+index bdcf5fb..8a133ad 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+@@ -72,6 +72,7 @@ namespace AscendantDao.EditorTools
+             if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
+             Snowy(m, src.name.StartsWith("Bark")); if (model == "trees/willow") m.SetFloat("_ClearCoatSmoothness", 0.16f); // its streamers swing, its trunk does not (Snowy.shader)
+             if (model.StartsWith("nature/bush")) m.SetFloat("_ClearCoatMask", 2f); // goes whole before the player, never cut open (Through.hlsl, Bush)
++            m.SetFloat("_DetailNormalMapScale", src.name.StartsWith("Bark") || model == "trees/deadTree" ? 2f : 1f); // bark, all of it: moss lies on its north side in green lands (Bark.hlsl)
+             m.SetFloat("_DetailAlbedoMapScale", painted ? 2f : 1f); // a plant coloured corner by corner: the shader reads those colours
+             EditorUtility.SetDirty(m);
+             return m;
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Bark.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Bark.hlsl
+new file mode 100644
+index 0000000..0175d9c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Bark.hlsl
+@@ -0,0 +1,20 @@
++// Moss on the bark that looks north, and bark that is not one even brown: in green lands only, by the same measure as the moss on
++// their rock (Moss.hlsl). Included by Snowy.shader after LandTint.hlsl; a material says that it is bark by _DetailNormalMapScale 2.
++#ifndef ASCENDANT_BARK
++#define ASCENDANT_BARK
++
++float _PaintMoss; // Paint.cs
++
++float3 BarkMoss(float3 bark, float3 p, float3 n)
++{
++    float near = _PaintMoss * (1 - smoothstep(55, 90, distance(p, _WorldSpaceCameraPos))); [branch] if (near <= 0.004) return bark;
++    float lie = SnowNoise3(p * 1.3 + 3.3) * 0.6 + SnowNoise3(p.zyx * 4.7) * 0.4;
++    bark *= lerp(1, 0.8 + 0.4 * lie, near); // weathered lighter here and darker there, in every land
++    float4 g = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), p); float3 grass = lerp(float3(0.133, 0.231, 0.050), g.rgb, g.a);
++    float damp = near * smoothstep(1.12, 1.45, grass.g / max(grass.r, 0.01)); [branch] if (damp < 0.01) return bark; // straw, sand and red country are too dry
++    // North is towards less z. A root or a bough that lies flat holds it as well.
++    float shade = smoothstep(-0.1, 0.8, -n.z) * 0.62 + smoothstep(0.4, 0.85, n.y) * 0.36;
++    float much = damp * smoothstep(0.80, 1.02, shade + lie * 0.7);
++    return lerp(bark, grass * float3(0.66, 0.70, 0.52) * (0.65 + 0.7 * lie), much * 0.8);
++}
++#endif
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Bark.hlsl.meta b/unity/AscendantDaoSteam/Assets/Shaders/Bark.hlsl.meta
+new file mode 100644
+index 0000000..be5345d
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Bark.hlsl.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: fa7d5ad677139d6f94eae283a49232d8
++ShaderIncludeImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader b/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
+index 8371fc5..2ce10bc 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
+@@ -5,7 +5,7 @@
+ // _ClearCoatMask 1 that this is a plant, whose leaves have two sides; 2 a bush, which the window through leaves takes whole or not at all. _ClearCoatSmoothness: how far they stir in the wind, metres;
+ // over 0.1 for a tree of one piece, where only what is away from the trunk moves.
+ // _DetailAlbedoMap's tiling and offset, for a tree that bends as a whole (Breeze.hlsl, Lean): its model's height, -, how far, where its foot is (FoothillsPlants.cs).
+-// _DetailAlbedoMapScale 2 that its model's corners have colours of their own.
++// _DetailAlbedoMapScale 2 that its model's corners have colours of their own. _DetailNormalMapScale 2 that all of it is bark, which wears moss (Bark.hlsl).
+ Shader "AscendantDao/Snowy"
+ {
+     Properties
+@@ -164,6 +164,7 @@ Shader "AscendantDao/Snowy"
+             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+             #include "LandTint.hlsl"
++            #include "Bark.hlsl"
+             #include "Stir.hlsl"
+             #include "Through.hlsl"
+ 
+@@ -196,6 +197,7 @@ Shader "AscendantDao/Snowy"
+                 if (!(dot(input.normalWS, input.normalWS) > 0.0001)) input.normalWS = float3(0, 1, 0); // a few leaf corners face nowhere: they would come out as not a number, and the glow would spread it over the screen
+                 if (_ClearCoatMask > 0.5 && !front) input.normalWS = -input.normalWS; // a leaf has two sides
+                 InputData data; InitializeInputData(input, surface.normalTS, data);
++                [branch] if (_DetailNormalMapScale > 1.5) surface.albedo = BarkMoss(surface.albedo, i.still, data.normalWS);
+                 // Only where the picture's alpha says it may lie, if the material asks for that (_Parallax 1): the roofs of a house, not its tables.
+                 half white = (_ClearCoatMask > 0.5 ? LandSnowPads(i.still, data.normalWS, 0.5, 1.5, 0.5) : LandSnowPads(input.positionWS, data.normalWS, 0.5, 0.35, lerp(0.52, 0.94, saturate((surface.alpha - 0.75) * 5) * _Parallax))) * lerp(1, saturate(surface.alpha * 2), _Parallax) * 0.96; // near 1: reed, which carries it whole
+                 surface.albedo = lerp(surface.albedo, SnowWhite, white); surface.smoothness = lerp(surface.smoothness, 0.12, white); surface.metallic *= 1 - white; surface.occlusion = lerp(surface.occlusion, 1, white * 0.7);

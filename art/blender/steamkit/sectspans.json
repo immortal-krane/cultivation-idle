@@ -9,7 +9,6 @@
  {"name": "cloudpiercerSpan_east_0", "kind": "chain", "span": 83.024, "width": 3, "ya": 254, "yb": 260, "rise": -2.0756, "steps": 0, "land": 0, "region": "cloudpiercer"},
  {"name": "cloudpiercerSpan_farEast_0", "kind": "chain", "span": 80.777, "width": 3, "ya": 254, "yb": 266, "rise": -2.0194, "steps": 0, "land": 0, "region": "cloudpiercer"},
  {"name": "cloudpiercerSpan_well_0", "kind": "chain", "span": 92.195, "width": 3, "ya": 258, "yb": 266, "rise": -2.3049, "steps": 0, "land": 0, "region": "cloudpiercer"},
- {"name": "kunlunStair_sectStair_0", "kind": "grand", "span": 62.84, "width": 11, "ya": 178, "yb": 203, "rise": 0, "steps": 157, "land": 1.8, "region": "kunlun"},
  {"name": "sectStair_0", "kind": "grand", "span": 35.36, "width": 8, "ya": 50, "yb": 64, "rise": 0, "steps": 88, "land": 1.8, "region": "azureFoothills"},
  {"name": "sectStair_1", "kind": "grand", "span": 29.4, "width": 8, "ya": 64, "yb": 76, "rise": 0, "steps": 75, "land": 1.8, "region": "azureFoothills"},
  {"name": "sectStair_2", "kind": "grand", "span": 29.4, "width": 8, "ya": 76, "yb": 88, "rise": 0, "steps": 75, "land": 1.8, "region": "azureFoothills"},
@@ -37,5 +36,6 @@
  {"name": "placeStair_cliff_0", "kind": "cliff", "span": 37.947, "width": 3, "ya": 40.703, "yb": 56.7, "rise": 0, "steps": 100, "land": 1.8, "region": "azureFoothills"},
  {"name": "placeStair_cliff_1", "kind": "cliff", "span": 45.826, "width": 3, "ya": 56.7, "yb": 76.056, "rise": 0, "steps": 121, "land": 1.8, "region": "azureFoothills"},
  {"name": "thousandIslesStair_palaceStair_0", "kind": "grand", "span": 57.4, "width": 9, "ya": 3.6, "yb": 26, "rise": 0, "steps": 140, "land": 1.8, "region": "thousandIsles"},
- {"name": "thousandIslesStair_cliffStair_0", "kind": "grand", "span": 36, "width": 4, "ya": 9.6, "yb": 24, "rise": 0, "steps": 90, "land": 1.8, "region": "thousandIsles"}
+ {"name": "thousandIslesStair_cliffStair_0", "kind": "grand", "span": 36, "width": 4, "ya": 9.6, "yb": 24, "rise": 0, "steps": 90, "land": 1.8, "region": "thousandIsles"},
+ {"name": "kunlunStair_sectStair_0", "kind": "grand", "span": 62.84, "width": 11, "ya": 178, "yb": 203, "rise": 0, "steps": 157, "land": 1.8, "region": "kunlun"}
 ]}
