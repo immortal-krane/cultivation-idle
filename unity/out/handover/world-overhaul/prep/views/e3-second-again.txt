@@ -1,0 +1,73 @@
+# E3-SECOND-AGAIN: made by e3-second-again.mjs, do not edit. -savecheck views -views <this file>. About 8 seconds a view; good on World-e5 and later.
+# Above each view: its rows, and what must be plain to see. "Yes" if one of the angles shows it plainly.
+# == cloudpiercer
+# L2756: an abandoned monastery below the clouds: broken wall, gate stumps, dead tree, fallen bell (the hall itself is whole and gilded: a mend)
+cloudpiercer-e3b-dead-monastery-far eye 7376.7 3074.7 6 10 26 0 hour=11 floor=69.6
+cloudpiercer-e3b-dead-monastery-side eye 7349.9 3107.1 5 70 3 0 hour=11 floor=47.6
+cloudpiercer-e3b-dead-monastery-air eye 7350.6 3072.9 32 35 44 0 hour=11 floor=76.1
+# L2715: a pagoda on a pillar of rock nobody could walk to, the pillar seen from below or beside
+cloudpiercer-e3b-pillar-far-a eye 7713.3 2252.1 8 226 26 0 hour=11 floor=257.7
+cloudpiercer-e3b-pillar-far-b eye 7468.7 2015.9 8 46 -15 0 hour=11 floor=130.2
+cloudpiercer-e3b-pillar-far-c eye 9471.3 2607.9 8 111 -27 0 hour=11 floor=55.2
+# L2714: broken rock at the feet of the needles, not a wall straight out of the meadow
+cloudpiercer-e3b-needle-feet-a eye 7526.3 2071.5 3 46 -44 0 hour=11 floor=54.7
+cloudpiercer-e3b-needle-feet-b eye 7594.0 3077.0 3 0 -9 0 hour=11 floor=95.4
+cloudpiercer-e3b-needle-feet-c eye 9705.0 2547.0 3 270 -38 0 hour=11 floor=47.8
+# L2744.1: a landing of the Long Stair with a bench to sit on
+cloudpiercer-e3b-stair-bench-a eye 8483.4 3036.0 2 270 18 0 hour=11 floor=110.0
+cloudpiercer-e3b-stair-bench-b eye 8484.4 3121.0 2 270 18 0 hour=11 floor=170.0
+cloudpiercer-e3b-stair-bench-c eye 8491.0 3204.4 2 0 15 0 hour=11 floor=230.0
+# == willowmere
+# L1623: a fishing skiff on the water
+willowmere-e3b-boat-a eye -1498.6 -857.0 2.4 270 11 0 hour=11 floor=3.4
+willowmere-e3b-boat-b eye -1567.3 -877.0 2.4 240 11 0 hour=11 floor=3.4
+willowmere-e3b-boat-c eye -2812.5 -1419.3 2.4 210 15 0 hour=11 floor=-1.4
+willowmere-e3b-boat-d eye -2478.9 -1054.1 2.4 150 20 0 hour=11 floor=2.0
+# == ghostlightFens
+# L2540 L2552: long stretches of pale reeds, growth by day
+ghostlightFens-e3b-reeds-a eye -1435.0 -4789.0 3 0 4 0 hour=11 floor=0.1
+ghostlightFens-e3b-reeds-b eye -2100.0 -6106.0 4 180 5 0 hour=11 floor=0.1
+ghostlightFens-e3b-reeds-air eye -1433.9 -4840.8 22 20 18 0 hour=11 floor=0.5
+# L2598.1 L2562: the bride's shrine, cloth and lights; a small white shrine (the first picture showed a dark red chair before a hall)
+ghostlightFens-e3b-bride-front eye -905.0 -6439.0 3 180 3 0 hour=11 floor=3.2
+ghostlightFens-e3b-bride-side eye -891.1 -6451.0 3 240 4 0 hour=11 floor=3.2
+# == blackwindMarsh
+# L1702: an eel trap
+blackwindMarsh-e3b-eel-trap-a eye -1487.5 -3862.0 1.6 270 26 0 hour=11 floor=1.7
+blackwindMarsh-e3b-eel-trap-b eye -1492.6 -3897.7 1.6 220 23 0 hour=11 floor=1.6
+blackwindMarsh-e3b-eel-trap-c eye -1496.4 -3902.3 1.6 40 24 0 hour=11 floor=1.7
+# L1705: a shrine grown over with moss
+blackwindMarsh-e3b-moss-shrine-a eye -2290.0 -3622.0 3 180 3 0 hour=11 floor=0.1
+blackwindMarsh-e3b-moss-shrine-b eye -2279.3 -3649.0 3 310 4 0 hour=11 floor=0.1
+blackwindMarsh-e3b-moss-shrine-c eye -2300.7 -3649.0 3 50 4 0 hour=11 floor=0.1
+# == southernWilds
+# L2814: a fallen giant over a gorge or stream
+southernWilds-e3b-giant-a eye 9304.4 -4700.6 5 225 20 0 hour=11 floor=45.1
+southernWilds-e3b-giant-b eye 9267.6 -4737.4 5 45 23 0 hour=11 floor=47.0
+southernWilds-e3b-giant-c eye 8584.0 -4977.0 8 180 18 0 hour=11 floor=94.7
+southernWilds-e3b-giant-d eye 8584.0 -5037.0 8 0 13 0 hour=11 floor=92.1
+# L2812: a hollow trunk
+southernWilds-e3b-hollow-a eye 9521.3 -4633.7 3 242 -35 0 hour=11 floor=74.9
+southernWilds-e3b-hollow-b eye 9504.8 -4624.2 3 200 -24 0 hour=11 floor=83.7
+southernWilds-e3b-hollow-c eye 9519.2 -4655.0 3 290 -10 0 hour=11 floor=90.0
+# L2818: a waterfall
+southernWilds-e3b-fall-a eye 9467.0 -4792.9 6 50 4 0 hour=11 floor=53.5
+southernWilds-e3b-fall-b eye 9467.0 -4749.1 6 130 -8 0 hour=11 floor=46.8
+southernWilds-e3b-fall-c eye 8938.0 -4429.0 4 0 -9 0 hour=11 floor=21.1
+southernWilds-e3b-fall-d eye 8962.0 -4405.0 4 270 4 0 hour=11 floor=26.8
+# L2839: the quiet grove: bent old trees in a ring, flowers inside, a seat
+southernWilds-e3b-grove-a eye 9339.0 -5432.0 2.2 270 7 0 hour=11 floor=60.3
+southernWilds-e3b-grove-b eye 9314.7 -5425.5 2.2 120 10 0 hour=11 floor=60.9
+southernWilds-e3b-grove-air eye 9326.0 -5448.0 14 0 42 0 hour=11 floor=60.6
+# L1361 L2811: roots standing out of the ground in thick layers
+southernWilds-e3b-roots-a eye 8080.0 -4993.0 1.9 180 11 0 hour=11 floor=44.2
+southernWilds-e3b-roots-b eye 9270.6 -5019.3 1.9 0 6 0 hour=11 floor=58.5
+southernWilds-e3b-roots-c eye 9060.6 -5709.2 1.9 270 22 0 hour=11 floor=57.7
+# L2796 L1282: the ring of stones seen from the ground, no trunk before it
+southernWilds-e3b-ring-a eye 9636.0 -5938.0 2.4 90 1 0 hour=11 floor=4.0
+southernWilds-e3b-ring-b eye 9670.0 -5972.0 2.4 0 1 0 hour=11 floor=4.0
+southernWilds-e3b-idol-foot eye 8075.0 -5563.6 2.4 91 7 0 hour=11 floor=20.5
+# == mirageSands
+# L2141: water with a belt of green in the sand
+mirageSands-e3b-oasis-a eye 4914.0 -2221.0 18 0 12 0 hour=11 floor=12.1
+mirageSands-e3b-oasis-air eye 4914.0 -2271.0 60 0 24 0 hour=11 floor=13.0
