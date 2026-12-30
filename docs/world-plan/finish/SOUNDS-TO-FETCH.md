@@ -1,6 +1,6 @@
 # Free recordings waiting for the owner's yes
 
-29 December. Nothing here has been downloaded or heard. All from Wikimedia Commons, no account, no payment; the licences are as each file's page states them. CC BY-SA asks for the maker's name, a link to the licence, and that our cut version of that recording stays under the same licence; it does not touch the game's code.
+29 December. Nothing here had been downloaded or heard when this was written (see the end). All from Wikimedia Commons, no account, no payment; the licences are as each file's page states them. CC BY-SA asks for the maker's name, a link to the licence, and that our cut version of that recording stays under the same licence; it does not touch the game's code.
 
 | For | File | Maker | Licence | Length, size |
 | --- | --- | --- | --- | --- |
@@ -13,3 +13,5 @@
 - **Sand hiss: nothing found** that is free, needs no account and is a recording of sand. Freesound has some, but asks for an account.
 - Left out: Leicester Market (its page warns of swearing), Idumota Market (put up by somebody other than its maker).
 - "Temple Background" (pauliuw, CC0) is on the PC already and also waits for ears.
+
+**29 December, at night:** the owner said yes to the first and the third; the coordinator fetched them. Neither is in the game: the owner has not listened yet. Levels, places and the credit line stand in `TWO-RECORDINGS.md`.
