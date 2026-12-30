@@ -30,8 +30,14 @@ const BUILDS: PathId[] = ['jian', 'quan', 'spell'];
 const SEEDS = [7, 11], SEC = 900;
 /** Step by step, and never three times. */
 const STEPS = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5];
-/** What each beast would be given, once the steps have been read. Empty until then. */
-const PROPOSED: Record<string, number> = {};
+/**
+ * What each beast would be given, chosen after the steps were read. The first four already beat every newcomer (they bite hard), so
+ * they get the smallest step; the other four hurt no more than the Monastery's and take the longer fight.
+ */
+const PROPOSED: Record<string, number> = {
+  cloudCrane: 1.25, snowLeopard: 1.25, failedAscendant: 1.25, shadowTiger: 1.25,
+  canopyWeaver: 1.75, walkingElder: 1.75, cliffApe: 2, ancientTusker: 2,
+};
 
 type When = 'arriving' | 'leaving';
 const commons = (land: string): string[] => REGIONS.find((r) => r.id === land)!.monsters.filter((id) => !MONSTERS[id].boss);

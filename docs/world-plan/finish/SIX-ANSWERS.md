@@ -1,6 +1,6 @@
 # Six answers about the shared engine: what was found, and the plan
 
-29 December 2026, by ex-shared. Read and written while the lands were building: **nothing here is compiled, tested or seen yet.**
+29 December 2026, by ex-shared. Read and written while the lands were building: **nothing here is compiled, tested or seen yet, except the beasts, which are measured.**
 
 ## 1. c71: the common beasts of Cloudpiercer and the Southern Wilds
 
@@ -19,7 +19,7 @@ From the balance report in `docs/` (older than today's code, one build, one seed
 
 So all eight are out of line, not one or two. Against the two lands just before, vitality of about twice would close the gap; it is to be tried in steps of a quarter, from 1.25 to 2.5.
 
-**To be measured** by `scripts/last-lands-report.test.ts` (written, not run), in short parts of one worker each:
+**Measured on 30 December: see `LAST-LANDS-PROPOSAL.md`.** By `scripts/last-lands-report.test.ts`, in short parts of one worker each:
 
     npx vitest run scripts/last-lands-report.test.ts --mode lastlands --maxWorkers=1 -t "part before"
 
