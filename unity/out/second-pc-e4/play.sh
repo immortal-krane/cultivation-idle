@@ -104,6 +104,8 @@ if is houses; then # one house of each kind and arrangement, group by group
 fi
 if is spare; then # the main PC's own, for the mends of World-e5: only what the notes hand over, one by one
   E="$(cygpath -m "$PWD")/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js"; T="$(cygpath -m "$PWD")/out/second-pc-e4/lore/unity/tools"; M=$X/made
+  tour walk-views views -views "$V/walk-e4.txt" # these ten: the owner's walk, stops w-A to w-8, ledger/STOPS-A-8.md
+  for r in falls hermit den mill well hundred bell halls oasis; do tour walk-$r road -route "$(cygpath -m "$PWD")/$H/world-overhaul/prep/routes/walk-e4.txt" -only walk-$r -every 25; done
   for n in clever junglevoices openforge gale lowmist qishapes roomlamps sageseat daywalked; do last $n; done
   tour old-openforge lastlands -only openforge -noopenforge # these two MUST have a FAIL
   tour old-qishapes lastlands -only qishapes -samemotes
