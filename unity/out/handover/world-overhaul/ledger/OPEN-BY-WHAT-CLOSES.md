@@ -27,8 +27,8 @@ That a row stands under "yes" is no promise: a run must pass and a picture must 
 The folder `one-second` (82 views of `prep/views/e3-one-picture-second.txt`, World-e4) was only looked over for faults. The line `# L…` above each view names its rows; the row's text says what must be plain in the picture. The same for the rooms (`rooms-*`) and the street pictures of `stops`.
 Asked of its Claude: a table `row | yes, part or no | what is seen, in one line`, in `Reference/Second-PC-checks.md`. A tenth of the "yes" pictures come here to be checked. Thought of as two hours of looking.
 
-- By a view: L2734 L2756 L2713 L1274 L2732 L2733 L2735 L2744.1 L2742 L2744.3 L2744.2 L2715 L2758 L2714 L1471 L1613 L1333 L1614 L1615 F046.2 L1599 L1642 L1601 L1623 L1618 L1625 L2540 L2552 L2560 L2557 L2561 L2598.1 L2556 L2562 L1700 L1702 L1696 L1698 L1705 L1720 L1328 L2796 L2819 L1282 L2812 L2814 L2802.1 L2839 L2820 L1361 L2811 L2818 L1356 L2824 L2122 L2123 L2141 L3908 L2472 L2471 L2454 L2470 L2456 L1335 L5631
-- By rooms and streets: L5442 L5615 L1307 L1441 L3057 L3062 L3069 L3071 L5436 L5441 L5595 L5610 L5611 L5612 L5613 L5614 L5617 L5440 F017 L1430 L1431 L1433 L1438 L1442 L1445 L1448
+- By a view: L2734 L2756 L2713 L1274 L2732 L2733 L2735 L2744.1 L2742 L2744.3 L2744.2 L2715 L2758 L2714 L1471 L1613 L1333 L1614 L1615 F046.2 L1599 L1642 L1601 L1623 L1618 L1625 L2540 L2552 L2560 L2557 L2561 L2598.1 L2556 L2562 L1700 L1702 L1696 L1698 L1705 L1720 L1328 L2796 L2819 L1282 L2812 L2814 L2802.1 L2839 L2820 L1361 L2811 L2818 L1356 L2824 L2122 L2123 L2141 L3908 L2472 L2471 L2454 L2470 L2456 L1335 L5442 L5615
+- By rooms and streets: L5631 L1307 L1441 L3057 L3062 L3069 L3071 L5436 L5441 L5595 L5610 L5611 L5612 L5613 L5614 L5617 L5440 F017 L1430 L1431 L1433 L1438 L1442 L1445 L1448
 
 ## 2. The runs of World-e6, best first
 
@@ -60,7 +60,7 @@ Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, 
 
 - **Only the visit is left, so nearest:** Mirage F140.5 F140.6 F147.1 L2136 L2161 L2164 L2944 L2994; Isles F198.1 F199.1 F208 L2448 L2468; Ember F098.3 F100.1 L1890; Fens F216.2 L2583; Venom F181.4 L2995; Battlefield L2671; Cloudpiercer F248.1.
 - **28 rows wait for no play, only for the expansion's S and W rows to be judged at a desk:** F200.2 F200.3 L2485.2 L2916 L3117 L3123 L3124 L3126 L3129 L3134 L3187 L3188 L3300 L3301 L3303 L3304 L3307 L3308 L3309 L3311 L3312 L3405 L3407 L3415 L3423 L3611 L3614 L3618. The rows to judge: S1197 S1213 S1214 S1215 S1227 S1229 S1231 S1235 S1237 S1300 S1301 S1305 S1308 S1326 S1331 S1343 S1344 S1346 S1347 S1357 S1360 S1361 S1409 S1475 S1477 S1483 S1485 S1486 S1488 S1490 S1511 S1531 W02 W19 W22 W26. **The most rows for no time on the game.**
-- **The 131 with an aimed look besides:** I looked at 50 of today's place pictures of five lands for 22 such rows. Two rows closed. The four pictures a place show that it stands and is lived in, not the one thing a row asks for. Each needs a view aimed at that thing.
+- **The 131 with an aimed look besides:** I looked at 50 of today's place pictures of five lands for some twenty such rows. Two rows closed. The four pictures a place show that it stands and is lived in, not the one thing a row asks for. Each needs a view aimed at that thing.
 
 ## 4. World-e7, the last pack: 48 rows
 
@@ -104,7 +104,7 @@ If only two lands are built: **Willowmere and Frostpeak** (9 rows).
 
 Of the 212 open rows that stood with the owner:
 
-- **Settled by the answers of 29 December, nothing to ask: 148.** 103 are words the owner has read and approved: they wait for a run, a patch or a thing. All sounds come after the overhaul and the expansion, so 49 open rows about sound, music and things for the save are set aside. They stay open in the count; whether they count as held is the coordinator's to say.
+- **Settled by the answers of 29 December, nothing to ask: 148.** About a hundred are words, nearly all read and approved: they wait for a run, a patch or a thing. A few (section 5) are not written yet. All sounds come after the overhaul and the expansion, so 49 open rows about sound, music and things for the save are set aside. They stay open in the count; whether they count as held is the coordinator's to say.
 - **Truly the owner's: 65 rows, in five looks:**
 
 | | What | Rows |
