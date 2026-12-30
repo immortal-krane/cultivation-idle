@@ -1,6 +1,6 @@
 # The camera in the narrow houses, second mend (30 December 2026)
 
-`camera-post-in-room.patch`: `FollowCamera.cs` only (`Clear`, one line of `LateUpdate`). For World-e6, after `look-cost` or without it. Not compiled, not played.
+`camera-post-in-room.patch`: `FollowCamera.cs` only (`Clear`, one line of `LateUpdate`). For World-e6, after `look-cost` or without it. Compiled and played on 30 December in a copy of World-e5: see the end.
 
 **What World-e5 showed** (`unity/out/e5/rooms-punishment`): with `camera-every-picture` 9 of 19 houses `resRichC` still fail, 0.2 to 0.3 s; without it 10, 0.2 to 0.4 s.
 
@@ -21,3 +21,6 @@ that loses a little is `shopPoorB` (0.3 s more on the way out, 0.2 s less on the
 the neighbour's wall outside its door: it will fail again.
 
 **To see it:** `-savecheck rooms -from 2533,-1064 -only resRichC`: at most that one house may fail. With `-lateview` about ten must.
+
+**Played** (`unity/out/e5/rooms-same-off`, `-on`, `-post`; the same 19 doors): way in 10 fail, 9 fail, **1 fails**, and that one is 2302 E, -853 N. Way out 14.3 s, 11.3 s, 11.3 s
+in all. No pictures were taken: how the post looks in the view is still to be seen in World-e6.
