@@ -42,3 +42,16 @@ outside Unity against the game's own files (player settings, 0 errors); not play
 
 The towers on a city wall cannot be entered: their deck is over the wall and nothing climbs to it (the builder says so of each, `cutOff`). They are left out and counted.
 With `-lampsbywalls` the lamps must FAIL, with `-nosageseat` there is no seat, as before.
+
+# The pages of things in houses, mended, for World-e5 (29 December 2026)
+
+`rooms-journey.patch`: changes `RoomTour.cs` only (`-savecheck rooms -pages`). Check code. Compiled outside Unity against the game's own files (player settings,
+0 errors); not played yet.
+
+"E opens no page" in every house of World-e4 was the check's fault. The tour set them down in Red Dust and in the Ember Wastes, but in the save they were still in the
+Azure Foothills. In a land they have not travelled to a thing answers only "You have not made the journey to ...", on purpose. Asked of World-e4's own engine with the
+two saves of those runs (`rooms-cells`, `rooms-punishment`): before the journey 16 of 16 things gave those words and no page, after it 16 of 16 gave a page, the
+rules, the bench and the cell of both houses among them.
+
+Now the tour makes the journey by array first, waits for the line of the thing itself before it presses, says when somebody of the house has the key there (LOOK), and
+a FAIL gives the words that came in place of a page. The array costs spirit stones: a poor account gets a LOOK with the reason.
