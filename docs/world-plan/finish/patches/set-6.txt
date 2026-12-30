@@ -14,3 +14,4 @@ after-e5-one-full-stop
 after-e5-label-waits
 main:unity/out/handover/world-overhaul/prep/checks/look-cost
 after-e5-mist-for-less
+after-e5-no-lone-walk

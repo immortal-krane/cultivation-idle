@@ -37,3 +37,18 @@ Worked out from the recipe's solid boxes and the row in `Lairs.cs`, for a body 0
 One let out looks at the open door and can walk straight out. To look at in the game: `-savecheck lairs`, both rounds of "the hall in the hollow tree", and the walk `lair-venomJungle`.
 
 **The models are built** (structures, 30 December): the hollow tree, the general's seat and the two new fences lie in the shared notes folder's `kit-after-e5`; its README says how they go in. Tree and seat: two glbs and their two rows of `kit.json`, no sheet changes. Fences: all 63 `smallstories` files, their sheet and `sets/smallstories.json` together. The recipe is `lair-tree-and-throne-2.patch` as on main at 22c60488; the copy at its first commit left one side's roots uncut. Then the Venom Jungle and the Fallen Battlefield are built again. Not seen in the game.
+
+## The lands this pack builds again: six, not sixteen (30 December)
+
+| Land | Why |
+| --- | --- |
+| Red Dust | `after-e5-cells`: the way down to the cells |
+| Soul Valley | `after-e5-round-room`: the stair under the Inward Circle; the Stone of the Last Word is seen with it (`lastWordCuts`) |
+| Venom Jungle | the hollow tree one can walk into; `after-e5-jungle-beds`: two houses, the awning |
+| Fallen Battlefield | the general's seat one can climb |
+| Southern Wilds | **the same model `hollowTree` is the Root Sage's Tree**, 9497 E, 4647 S, facing 62. A land keeps the solid parts of the model it was built with, so without a build it would show the new tree and stop one as the old did. Whatever is done inside that tree is looked at first |
+| Blackwind Marsh | `after-e5-no-lone-walk` only. `moonGateWalk1` is named nowhere else, and no thing, person or mark of the land lies within 7 m of it |
+
+**The 84 small stories build nothing.** Their things and people are made as the player comes near, from the kit's pieces, and the pieces go into the pack with any land's build (`HouseDeal.cs`). The Cloud Pine shows in each land the next time that land is built for another reason; until then the old tree stands. Practice posts, tree hall, storm, mist, checks and words need no land.
+
+**Time**, reckoned from World-e5 (five lands in 71 minutes, 10 to 20 each; the whole 02:55 to 05:02): six lands about 1 h 30, the join and the borders 12 minutes, starts and checks 15, the pack 31: **about 2 h 30**. With the kit copied in, patches and tests before it, three hours. Without the Marsh a quarter of an hour less. Then 25 minutes of quiet to measure.

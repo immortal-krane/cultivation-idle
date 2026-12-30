@@ -1,0 +1,23 @@
+diff --git a/shared/world/spots/blackwindMarsh.json b/shared/world/spots/blackwindMarsh.json
+index 757d3ef9..f8e5601e 100644
+--- a/shared/world/spots/blackwindMarsh.json
++++ b/shared/world/spots/blackwindMarsh.json
+@@ -9144,18 +9144,6 @@
+      }
+     ],
+     "walks": [
+-     {
+-      "id": "moonGateWalk1",
+-      "name": "the boardwalk",
+-      "points": [
+-       [-2526.9, -3108.8],
+-       [-2540.4, -3100.1],
+-       [-2552.1, -3089.0]
+-      ],
+-      "deck": 1.0,
+-      "of": "moonGate",
+-      "red": true
+-     },
+      {
+       "id": "moonGateWay1",
+       "name": "the boardwalk",
