@@ -15,13 +15,13 @@ The list for a script is `set-6.txt`; World-e5's set is in the code since 53dd46
 | after-e5-jungle-beds | the Venom Jungle built again |
 | after-e5-last-lands, after-e5-one-full-stop | the engine built again |
 
-## Held back until the owner has read six small wordings
+## The six small wordings: all in since 30 December, with the owner's yes
 
 | Wording | How it is kept out |
 | --- | --- |
 | Small story 24, the belt and the line after it; story 27, the steps | **In since 30 December**, with the owner's words: `after-e5-small-stories` has no `waits = true` any more |
-| The texts on Flour and on the Millrace Cake, and "A Millrace cake" at the bench | **`after-e5-flour` stays out as a whole**: goods need a text and a piece at the bench needs a name. With the yes, put its line back in `set-6.txt` after `after-e5-cloud-pine`, then run `node scripts/ship-spots.mjs` |
-| "Look at the stones" in the round room | `after-e5-label-waits` (last in the list): the stones cannot be looked at, so their approved line is not heard either. Sitting in the gap and its line work. With the yes, leave this patch out |
+| The texts on Flour and on the Millrace Cake, and "A Millrace cake" at the bench | **In since 30 December**: `after-e5-flour` is in `set-6.txt`, after `after-e5-cloud-pine`. Run `node scripts/ship-spots.mjs`, or no mill grinds flour |
+| "Look at the stones" in the round room | **In since 30 December**: `after-e5-label-waits`, which held it back, is off the list. Do not put it on again |
 
 ## The way in and out of the tree hall, by the numbers (30 December)
 
