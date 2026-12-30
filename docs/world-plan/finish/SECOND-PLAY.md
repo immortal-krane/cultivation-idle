@@ -275,6 +275,7 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **living-world**: `e5-hammer-on-iron` (mends `e4-open-forge`): the smith bends low enough and the hammer meets the iron; Frostpeak's forge tries three places and says what stands in the way. As before: `-oldsmith`. Play `-only openforge -shots`.
 - **living-world**: `e5-embers-and-flakes` (after `e5-calm-qi`): embers everywhere in the Ember Wastes but by water, and deeper blue flakes. As before: `-lavaonly`. Play `-only qishapes -shots`.
 - **living-world**: `e5-daywalked-door`: a check only; it measured the work place in place of the door. Play `-only daywalked`.
+- **living-world**: `e5-hunt-checks`: a check only; a missed great blow, a fallen serpent and their own body no longer count as faults. Play `-only huntplayed` and `-only huntplaces`, account `hunter`.
 - **The pirates' rock and village** (8410/-2838), if their words get a yes: take `isles-without-the-pirates` off and build the Isles.
 
 ### World-e3, the first pass on the main PC, second part (29 December)
