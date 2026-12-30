@@ -417,3 +417,10 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
   - **The walks work in the real game:** in, out, saved and opened on the same spot at all four, nothing lost, day and night looked at. No `.play` row closes yet: Yongsha lacks `roofs`, `window`, its streets below and a person who finds it; the Second Oasis `real`; the Red Awning People `dress` and `supper`; the Water Under the Sand only the going down. Its picture shows dunes and no way in: the eye stands too far off.
   - **Measured: a place takes about one minute** (43 s for the two starts, 16 s for its pictures; 1.35 was reckoned), and the three sittings took three minutes together. So nearer three and a half hours on each PC than four and a half.
   - **The Soul Valley's mine is reached on foot** from (-1519, 2276): no drop, never without a floor, 18 degrees at the steepest (`mineroad-north-a`). That way is closed.
+
+## World-e5, the asking tours and the drum (30 December, 08:36 to 09:09)
+
+| Play | Result |
+| --- | --- |
+| Asking tour, six lands (`asks-<land>-1`) | Red Dust 111 pass, Battlefield 71, Soul Valley 206, Ember 124, Kunlun 75, Coast 92; one fail, the known one at the Woman Who Fishes Without a Line. No exceptions. Five benches here give no page: the mend is `after-e5-lent-work` |
+| The drum (`watchdrum-4`, the new check in a copy of World-e5) | 5 of 5, **3.0 s before the tree at every speed**. The 4.3 s came from the check's walker, pushed out of trunks by up to 1.14 m in one frame. `must-nodrumlead-4` fails 4, as it must |
