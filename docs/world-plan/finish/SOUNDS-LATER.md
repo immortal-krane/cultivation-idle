@@ -31,6 +31,7 @@ The wishes are the owner's answers on the 24 sound cards. "Written" means code t
 | Work by hand | every take in turn, in time with what is seen, one blow heard once | **a fault stands**, below |
 | Beasts | the warning distinct and early; an attack that is stopped falls silent | a growl already begun is not cut off: to be listened for |
 | Sword and flight | draw, swing, launch, speed and landing apart; less of the ground from high up | by the code it is so |
+| Heaven's storm (no card) | thunder with the bolts of a breakthrough | seen from the pack after World-e5 on, and silent |
 | Music (c72) | later; the quiet stays | nothing, and the slider stays hidden |
 | A zither | needs no place now | clip and instrument are both missing |
 

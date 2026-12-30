@@ -289,6 +289,7 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **living-world**: `e5-hunt-checks`: a check only; a missed great blow, a fallen serpent and their own body no longer count as faults. Play `-only huntplayed` and `-only huntplaces`, account `hunter`.
 - **living-world**: `e5-between-two-lives`: somebody between two lives no longer breaks the game, and their save is never written over. Play `-only nextlife` on a fresh copy of `unity/out/e4/lives/next`, then `unity/tools/same-save.cjs`. `e5-between-lives-words` goes straight after it: the owner has said yes to the line.
 - **living-world, what goes out for the sounds**: all of `e5-near-sounds`, and nothing else of mine. `e5-watch-drum` stays: the same recording at the same tree, only beaten earlier for one who comes fast, and carrying as far as they are off. My other World-e5 patches apply in order without `e5-near-sounds` (tried in the index).
+- **living-world, for the pack after World-e5**: `after-e5-heaven-storm` (L3411): the sky closes and the bolts fall before the page tells the end. The world never showed it: nothing started it. Play `-only storm -shots` on a fresh copy of `storm-stands`; with `-noheavenstorm` it must FAIL. Its TIME line in quiet.
 - **The pirates' rock and village** (8410/-2838), if their words get a yes: take `isles-without-the-pirates` off and build the Isles.
 
 ### World-e3, the first pass on the main PC, second part (29 December)
