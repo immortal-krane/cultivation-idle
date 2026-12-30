@@ -22,7 +22,9 @@ answers by a script (118 of 118). Nothing is paid, asked for or kept in the save
 - **For the owner:** 24's line at the belt says that the city road goes left at the old arch. The road runs straight through. That line and the last
   one after it are switched off the same way until the owner has chosen the words.
 
-What to build is in `docs/world-plan/finish/SMALL-STORIES-PROPS.md`, first half.
+What to build is in `docs/world-plan/finish/SMALL-STORIES-PROPS.md`, first half. **All of it is built** (30 December, set
+`smallstories`, in the notes folder `kit-after-e5`): with that kit in, every piece above opens but the lines that wait for the owner.
+Changed after the compile: one height and one facing, of the strokes on the wall in 12.
 
 Runs: `story-check.py <name> <land>`, one land at a time (its reading of the two new files is in the other half's patch). 18, 22, 29 and 39 have
 lines before and after the land's terror: play `willowmere`, `blackwindMarsh`, `emberWastes` and `kunlun` once plain and once with `slain`. 19 is a
@@ -30,5 +32,5 @@ choice: `willowmere -- -other` plays the other way. The check says itself that a
 
 A story that goes on in other lands is played in one run with `-- -only <names, with commas> -chain`.
 
-Look at: 20's straw, which must lie on the farmhouse's doorstep; 24's worn grass, clear of the arch's foot; 2's nest in the arch, 7's boards on the stair, 23's ledger and 24's hat (heights from paper); 32 and 34's people on snow; 17's student beside the stone.
+Look at: 12's strokes, which must lie flat on the cave's wall; 20's straw, which must lie on the farmhouse's doorstep; 24's worn grass, clear of the arch's foot; 2's nest in the arch, 7's boards on the stair, 23's ledger and 24's hat (heights from paper); 32 and 34's people on snow; 17's student beside the stone.
 Not there: the light shake of 28. The game has no shake of the camera, and none was added.

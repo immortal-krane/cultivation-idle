@@ -48,7 +48,7 @@ index deba91b..b35e403 100644
              new Story { id = "cupStillWarm", land = "azureFoothills", title = "The Cup Still Warm", beats = new[]
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs
 new file mode 100644
-index 0000000..0de9c73
+index 0000000..4f5ac34
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs
 @@ -0,0 +1,367 @@
@@ -78,7 +78,7 @@ index 0000000..0de9c73
 +                new Beat { name = "mat", after = "bowl, wall", seat = "seat_cavernHermit", sat = 10f, line = "From here you see what he saw: the way in. He was not hiding. He was waiting for somebody." },
 +            } });
 +            things.Add(new Prop { id = "cupGuest/bowl", land = "azureFoothills", model = "bowlTurned", room = "cavernHermit", cave = InCave(-0.25f, 19.8f, 1.6f) });
-+            things.Add(new Prop { id = "cupGuest/strokes", land = "azureFoothills", model = "strokesWall", room = "cavernHermit", cave = InCave(4.3f, 19.4f, 1.6f), face = -65f });
++            things.Add(new Prop { id = "cupGuest/strokes", land = "azureFoothills", model = "strokesWall", room = "cavernHermit", cave = InCave(4.3f, 19.4f, 1.6f), up = 1.05f, face = 116f });
 +
 +            // 13. Tent, boots and sticks stand there since World-e2; either end can come first.
 +            stories.Add(new Story { id = "smallBoots", land = "azureFoothills", title = "Small Boots", beats = new[]
