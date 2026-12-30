@@ -4,12 +4,12 @@ Made by `node docs/world-plan/finish/to-friday.mjs --write`; do not edit. Sorted
 
 | Closed by | Rows |
 | --- | --- |
-| Saves and results that exist already | 219 |
+| Saves and results that exist already | 147 |
 | One run that closes many | 1750 |
 | One picture | 297 |
 | A build first | 44 |
 | The owner | 42 |
-| **Open together** | **2352** |
+| **Open together** | **2280** |
 
 ## Runs, the most rows for a minute first
 
@@ -464,11 +464,10 @@ How each is played:
 ## No game needed
 
 - **the second PC's uses in World-e4: its answers must be sent** (61): E001.2b, E001.2c, E001.3, E001.4a, E001.4c, E005.1, E005.2a, E005.4, E008.2e, E009.1a, E009.1b, E014.1a, E015.3, E017.1, E017.2d, E018.2c, E020.1d, E021.2b, E022.1d, E130.2d, E135.1a, E136.1d, E137.1a, E137.1c, E140.2b, E141.1a, E143.2, E147.2b, E147.2d, E148.1c, E148.2, E151.3, E156.1e, E159.2b, E160.1b, E163.1d, E165.1a, E165.1b, E165.1c, E167.1b, E167.1c, E167.2, E169.1c, E172.2, E173.1c, E193.2a, E193.2b, E194.1a, E414.2b, E415.2d, E416.1a, E417.1g, E418.1c, E419.2c, E426.1e, E427.1c, E429.1b, E431.1, E441.2a, E450.1c, E452.1
-- **pages opened on this PC, to be read** (68): E003.2d, E003.2e, E008.2a, E010.2a, E012.3, E016.2d, E019.1e, E021.2c, E022.1a, E023.1a, E028.1c, E030.2d, E034.2a, E036.1, E054.2, E060.1a, E060.1b, E068.1c, E073.2b, E076.2a, E076.2b, E083.1, E083.2, E085.2c, E087.2a, E089.1, E090.2d, E092.1c, E094.2c, E096.2a, E097.1b, E101.1b, E101.1d, E103.1a, E110.r1, E115.1a, E125.1b, E125.1d, E132.1b, E132.2, E135.1c, E157.1c, E158.1e, E162.2e, E164.1c, E164.1d, E171.1c, E173.1d, E186.1b, E187.1d, E189.1b, E218.2d, E222.1b, E227.2d, E373.1a, E373.1c, E376.1a, E377.1d, E382.1e, E405.1a, E408.1c, E416.2, E418.1a, E425.2d, E432.1d, E436.1c, E436.1e, E442.1e
-- **tasks and pages done in our saves, to be read** (10): E143.3, E156.1c, E175.1, E176.o1, E188.1b, E196.o1, E214.o1, E400.1c, E415.1, E429.1a
-- **the asking tours of World-e5 on this PC, to be read against the row** (74): E198.2b, E199.1c, E200.1b, E201.2b, E202.1e, E203.1a, E203.1d, E204.1c, E204.2, E206.1a, E206.1d, E207.1c, E208.1a, E208.1c, E208.1e, E209.2c, E210.2d, E211.1b, E211.1c, E211.1d, E211.1e, E213.2b, E214.2a, E214.2c, E217.1c, E218.2c, E219.2a, E219.2d, E221.2b, E222.1g, E223.1c, E224.1b, E224.1d, E225.1c, E226.1d, E227.2b, E227.2c, E228.1a, E228.1b, E228.1c, E229.1a, E229.1d, E230.1c, E230.1d, E230.1e, E231.1d, E232.2a, E362.2b, E368.1c, E370.1, E371.1a, E373.1e, E376.1d, E377.1f, E377.o1, E381.1e, E382.1c, E386.1b, E387.1d, E388.1, E389.2d, E390.2a, E391.1a, E393.1e, E399.1d, E401.1, E403.2e, E404.1e, E406.2b, E408.1d, E409.2b, E412.1b, E413.1a, E413.1f
-- **checks life and shelter, passed: to be read against the row** (3): S1486, S1487, S1495
-- **bookkeeping: closes with the pack, nothing to play** (3): S1547, S1557, W27
+- **pages opened on this PC, to be read** (49): E003.2d, E008.2a, E019.1e, E022.1a, E023.1a, E028.1c, E034.2a, E036.1, E054.2, E060.1a, E060.1b, E068.1c, E073.2b, E076.2a, E076.2b, E083.1, E083.2, E085.2c, E089.1, E090.2d, E094.2c, E096.2a, E097.1b, E101.1b, E103.1a, E110.r1, E115.1a, E132.1b, E132.2, E157.1c, E158.1e, E162.2e, E164.1c, E173.1d, E186.1b, E189.1b, E218.2d, E227.2d, E373.1a, E373.1c, E376.1a, E382.1e, E405.1a, E408.1c, E416.2, E418.1a, E425.2d, E432.1d, E436.1c
+- **tasks and pages done in our saves, to be read** (5): E143.3, E175.1, E196.o1, E400.1c, E415.1
+- **the asking tours of World-e5 on this PC, to be read against the row** (30): E208.1c, E211.1b, E217.1c, E218.2c, E219.2d, E222.1g, E224.1b, E224.1d, E228.1b, E232.2a, E362.2b, E368.1c, E370.1, E371.1a, E373.1e, E377.1f, E377.o1, E381.1e, E382.1c, E387.1d, E388.1, E389.2d, E390.2a, E393.1e, E399.1d, E403.2e, E404.1e, E408.1d, E412.1b, E413.1a
+- **checks life and shelter, passed: to be read against the row** (2): S1486, S1487
 
 ## Builds
 
