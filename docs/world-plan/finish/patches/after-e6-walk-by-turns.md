@@ -1,6 +1,6 @@
 # after-e6-walk-by-turns: people at the new places walk at a walk, then stand and look about
 
-For the pack **after World-e6**. Needs `after-e6-feet-film` first. Files: `Core/Watch.cs` (`ByTurns`, `About`), `School.cs` (`Along` only), `unity/Core.Tests/WatchTests.cs`, and a second part of the check. No patch of tonight’s set changes these. Switch: `-noturns` gives back what was.
+For World-e6, **switched off** until it is proven (coordinator, 30 December). Needs `after-e6-feet-film` first. Files: `Core/Watch.cs` (`ByTurns`, `About`), `School.cs` (`Along` only), `unity/Core.Tests/WatchTests.cs`, and a second part of the check. No patch of tonight’s set changes these. **Switch: off by itself. `-turns` puts it on. One word turns it on for everybody: `TurnsByItself = true` in `School.cs`, and then `-noturns` gives back what was.**
 
 **The fault, by reading.** `Along` spreads a way over its whole part of the day: Ah Duan has 5.6 m in 15.5 hours. The walking motion never plays below 0.6 of its own pace, which is 0.75 m a second. So the feet walk and the body creeps. Nothing makes them stand, except you standing within 2.4 m. **201 people have a walk; 200 are slower than their feet**, 114 of the 202 walks below 5 cm a second. All are named; nobody without a name at these places has a walk. Not touched and not at fault by reading: the crowd in the towns, those who walk from town to town, the named of the towns, those indoors and those walking home. They go at 1.15 m a second or more (the old at 0.75), or their feet follow their pace.
 
@@ -34,4 +34,8 @@ For the pack **after World-e6**. Needs `after-e6-feet-film` first. Files: `Core/
 
 **Tests.** `Core.Tests`, `Turns`: seven ways, whole days a thirtieth of a second at a time: at a walk or standing, never between; where the hour has them; both ends kept. I ran the same sums in another language over all 202 walks: none fails. The C# is not compiled and not run by me.
 
-**To play:** `-only feetwalk -shots`, then again with `-noturns`, which must say FAIL. Look at `lastlands-feetwalk-duan-goes-01` to `-10`: a person walking, one foot planted, then standing. Then one of the long rounds: `-who venomJungle:verdigrisCut:dun`.
+**To play:** `-only feetwalk -shots -turns`, about four minutes, then again with `-noturns`, which must say FAIL. Look at `lastlands-feetwalk-duan-goes-01` to `-10`: a person walking, one foot planted, then standing. Then one of the long rounds: `-who venomJungle:verdigrisCut:dun`.
+
+The check also asks, of the same person: whether they are in their place when five hours of the day are set one after another (as after sleep); whether they stand where they stood when they are put away and drawn anew in the middle of a walk (as after a save is opened: nothing of a walk is saved, the hour alone says where they are); and whether they stop and look at you when you stand 1.7 m off. Not asked by it: a real sleep, a real save, a talk begun with the key, the frame time of a busy street.
+
+**The limit for the sliding foot (0.45) is a guess until the first run.** The LOOK line "on their way" tells at which pace the foot would not slide at all; the limit, and if need be the pace, are set from that.
