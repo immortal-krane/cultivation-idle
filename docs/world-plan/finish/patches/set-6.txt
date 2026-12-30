@@ -25,3 +25,5 @@ after-e5-rest-first
 after-e5-stair-shots
 after-e5-drum-feet
 after-e5-new-words-lent
+after-e5-lent-work
+after-e5-lent-play
