@@ -1,0 +1,43 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+index 7dec48b..c747cf7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+@@ -71,16 +71,18 @@ namespace AscendantDao.Game
+             free = Mathf.Max(0.05f, free - 0.03f);
+             // A post far from the camera is a line in the picture; one right in front of it is half the picture. Step past it.
+             // And never with the lens against a hanging cloth, a sign or the end of an eave.
+-            float past = 0f;
++            // In a room the stub of wall by a doorway is such a post, and stepping past it put the view into their hair: where that would come nearer than TooNear, the post stays.
++            float past = 0f; bool posts = true;
+             for (float d = free; d > 0.6f; d -= 0.15f)
+             {
+-                if (d > 1.1f && PostAhead(focus + back * d, back, target)) continue;
++                if (posts && d > 1.1f && PostAhead(focus + back * d, back, target)) { if (roomy && d - 0.15f < TooNear) { posts = false; d = free + 0.15f; } continue; }
+                 if (past == 0f && d > 1.1f) past = d;
+                 if (!Physics.CheckSphere(focus + back * d, Lens, 1 << OutlineLayer, QueryTriggerInteraction.Ignore)) return d;
+             }
+             return past > 0f ? past : free;
+         }
+ 
++        static bool roomy; // in a room, and not `-lateview`: a post stays in the picture sooner than it takes the cultivator out of it
+         static readonly Collider[] close = new Collider[16];
+         static bool PostAhead(Vector3 cam, Vector3 back, Transform target)
+         {
+@@ -116,7 +118,7 @@ namespace AscendantDao.Game
+                 distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - (Flute.Out ? 0f : controls.ZoomHold.ReadValue<float>()) * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
+             }
+             yaw += autoTurn * Time.deltaTime;
+-            StepAside();
++            roomy = indoors && !late; StepAside();
+             inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
+             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
+             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
+@@ -230,7 +232,7 @@ namespace AscendantDao.Game
+         float opened, wideAt;
+         static bool walled, askedWalled;
+ 
+-        void OnDisable() { Turned = 0f; Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
++        void OnDisable() { Turned = 0f; roomy = false; Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
+ 
+         /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
+         void Window()
