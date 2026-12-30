@@ -8,6 +8,8 @@ PY=; for p in python "py -3" py; do [ "$($p -c 'print(42)' 2>/dev/null | tr -d '
 [ -n "$PY" ] || { echo "MISSING: a working Python"; exit 1; }
 N=second-pc/e5; X=out/$N; H=out/handover; Q="$PY out/overhaul/c1/quiet.py"; V="$(cygpath -m "$PWD")/$H/world-overhaul/prep/views"; PART=${1:-stops}
 [ "$PART" = list ] || mkdir -p $X
+tell() { $PY out/second-pc-e5/report.py e5 $1 | grep -v ^written; } # into the notes after every run; sent at most every 30 minutes, and at the end of every part
+trap '[ "$PART" = list ] || tell send' EXIT # also when it is stopped or a game broke off
 run() { local n=$1; shift
   [ "$PART" = list ] && { echo "$n: $*"; return; }
   [ -e "$X/$n.done" ] && return
@@ -23,7 +25,7 @@ run() { local n=$1; shift
   # Many checks close with exit 1 because they have a FAIL: that is a whole answer. quiet.py prints an answer only when the check wrote it to its end;
   # the places tour writes as it goes, so there its last line counts. Anything else is played again at the next start.
   whole=1; grep -q '^PASS\|^FAIL\|^LOOK\|median ' $X/$n.log || whole=0; [ -f $X/$n/places-tour.txt ] && { tail -1 $X/$n/places-tour.txt | grep -q '^ALL PASS\|FAILED,' || whole=0; }
-  if [ -n "$bad" ] || grep -q "Traceback\|NO RESULT" $X/$n.log || [ $whole = 0 ]; then echo "NOT FINISHED: $n ${bad:-gave no whole answer}, see $X/$n.log"; mv $X/$n.log $X/$n.broken-$(date +%H%M).log; [ -d $X/$n ] && mv $X/$n $X/$n.broken-$(date +%H%M); else touch $X/$n.done; fi; }
+  if [ -n "$bad" ] || grep -q "Traceback\|NO RESULT" $X/$n.log || [ $whole = 0 ]; then echo "NOT FINISHED: $n ${bad:-gave no whole answer}, see $X/$n.log"; mv $X/$n.log $X/$n.broken-$(date +%H%M).log; [ -d $X/$n ] && mv $X/$n $X/$n.broken-$(date +%H%M); else touch $X/$n.done; fi; tell send-if-old; }
 tour() { local n=$1; shift; run $n $Q tour $N/$n -savecheck "$@"; }
 last() { local n=$1; shift; tour last-$n lastlands -only $n -shots "$@"; }
 is() { [ "$PART" = "$1" ] || [ "$PART" = list ]; }
@@ -90,8 +92,9 @@ places() { local l=$1 n=places-$1 a t="$(cygpath -m "$PWD")/out/second-pc-e5/lor
   [ $c = 0 ] || { echo "NOT FINISHED: $n, see $X/$n.log; start the part again and it goes on"; grep -qi 'fortnite' <(tail -3 $X/$n.log) && exit 1; return; }
   tail -1 $X/$n.log | grep -q '^played' || { echo "NOT FINISHED: $n was stopped"; exit; }
   node "$t" judge "$o" > $X/$n-judged.txt 2>&1 || { echo "NOT JUDGED: $n, see $X/$n-judged.txt"; return; }
-  echo "LOOK $(grep -c '^LOOK' $X/$n-judged.txt), OPEN $(grep -c '^OPEN' $X/$n-judged.txt)"; touch $X/$n.done; }
-if is places; then # only once the main PC has written in the notes that the run is good
+  echo "LOOK $(grep -c '^LOOK' $X/$n-judged.txt), OPEN $(grep -c '^OPEN' $X/$n-judged.txt)"; touch $X/$n.done; tell send-if-old; }
+if is places && [ "$PART" != list ] && ! grep -q "^PLACES: yes" ../Reference/Second-PC-checks.md; then echo "places is not open yet: the main PC tries it first and then writes the line \"PLACES: yes\" into Reference/Second-PC-checks.md"; exit; fi
+if is places; then
   for l in $LANDS; do places $l; done
 fi
 if is uses; then # -use is good, says the main PC (29 Dec): two visits to each land, at least 21 days apart, both accounts kept
