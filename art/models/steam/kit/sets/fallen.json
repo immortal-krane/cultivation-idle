@@ -390,8 +390,8 @@
   {
    "name": "generalsSeat",
    "kit": "land",
-   "w": 14.0,
-   "d": 14.0,
+   "w": 14,
+   "d": 14,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -416,13 +416,14 @@
     "mm_canopyFabric_c79a45": 32,
     "mm_darkTimber_5f4835": 77
    },
-   "bytes": 151868
+   "bytes": 154000,
+   "sheet": "steamKit_fallen"
   },
   {
    "name": "fallenGod",
    "kit": "land",
-   "w": 148.0,
-   "d": 76.0,
+   "w": 148,
+   "d": 76,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -450,8 +451,8 @@
   {
    "name": "swordGrave",
    "kit": "land",
-   "w": 26.0,
-   "d": 26.0,
+   "w": 26,
+   "d": 26,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -476,8 +477,8 @@
   {
    "name": "lastBanner",
    "kit": "land",
-   "w": 8.0,
-   "d": 8.0,
+   "w": 8,
+   "d": 8,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -505,8 +506,8 @@
   {
    "name": "brokenBanner",
    "kit": "land",
-   "w": 5.0,
-   "d": 5.0,
+   "w": 5,
+   "d": 5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -535,8 +536,8 @@
   {
    "name": "warArch",
    "kit": "land",
-   "w": 17.0,
-   "d": 8.0,
+   "w": 17,
+   "d": 8,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -566,8 +567,8 @@
   {
    "name": "warArches",
    "kit": "land",
-   "w": 27.0,
-   "d": 8.0,
+   "w": 27,
+   "d": 8,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -597,8 +598,8 @@
   {
    "name": "warWall",
    "kit": "land",
-   "w": 16.0,
-   "d": 6.0,
+   "w": 16,
+   "d": 6,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -627,8 +628,8 @@
   {
    "name": "warKeep",
    "kit": "land",
-   "w": 21.0,
-   "d": 18.0,
+   "w": 21,
+   "d": 18,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -659,8 +660,8 @@
   {
    "name": "godCourt",
    "kit": "land",
-   "w": 38.0,
-   "d": 38.0,
+   "w": 38,
+   "d": 38,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -693,8 +694,8 @@
   {
    "name": "generalsMound",
    "kit": "land",
-   "w": 26.0,
-   "d": 28.0,
+   "w": 26,
+   "d": 28,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -755,8 +756,8 @@
   {
    "name": "campTentPlain",
    "kit": "land",
-   "w": 6.0,
-   "d": 6.0,
+   "w": 6,
+   "d": 6,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -784,8 +785,8 @@
   {
    "name": "campPavilion",
    "kit": "land",
-   "w": 19.0,
-   "d": 13.0,
+   "w": 19,
+   "d": 13,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -819,8 +820,8 @@
   {
    "name": "siegeBow",
    "kit": "land",
-   "w": 7.0,
-   "d": 9.0,
+   "w": 7,
+   "d": 9,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -848,8 +849,8 @@
   {
    "name": "spearLine",
    "kit": "land",
-   "w": 10.0,
-   "d": 3.0,
+   "w": 10,
+   "d": 3,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1021,8 +1022,8 @@
   {
    "name": "campPavilionOpen",
    "kit": "land",
-   "w": 19.0,
-   "d": 13.0,
+   "w": 19,
+   "d": 13,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1033,9 +1034,9 @@
    "sockets": {
     "doors": [
      {
-      "x": 0.0,
+      "x": 0,
       "y": -3.3,
-      "z": 0.0,
+      "z": 0,
       "w": 1.5,
       "h": 2.1
      }
@@ -1168,9 +1169,9 @@
       ],
       "doors": [
        {
-        "x": 0.0,
+        "x": 0,
         "y": -3.3,
-        "z": 0.0,
+        "z": 0,
         "w": 1.5,
         "h": 2.1,
         "face": 0,
@@ -1197,8 +1198,8 @@
   {
    "name": "campTentPlainOpen",
    "kit": "land",
-   "w": 6.0,
-   "d": 6.0,
+   "w": 6,
+   "d": 6,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1209,11 +1210,11 @@
    "sockets": {
     "doors": [
      {
-      "x": 0.0,
+      "x": 0,
       "y": -2.187,
-      "z": 0.0,
+      "z": 0,
       "w": 1.2,
-      "h": 2.0
+      "h": 2
      }
     ],
     "storeys": [
@@ -1235,7 +1236,7 @@
         "z0": 0.05,
         "x1": 1.526,
         "y1": 1.526,
-        "z1": 2.0
+        "z1": 2
        },
        {
         "x0": -2.049,
@@ -1243,7 +1244,7 @@
         "z0": 0.05,
         "x1": 2.049,
         "y1": 0.654,
-        "z1": 2.0
+        "z1": 2
        },
        {
         "x0": -0.654,
@@ -1251,7 +1252,7 @@
         "z0": 0.05,
         "x1": 0.654,
         "y1": 2.049,
-        "z1": 2.0
+        "z1": 2
        },
        {
         "x0": -0.872,
@@ -1264,11 +1265,11 @@
       ],
       "doors": [
        {
-        "x": 0.0,
+        "x": 0,
         "y": -2.187,
-        "z": 0.0,
+        "z": 0,
         "w": 1.2,
-        "h": 2.0,
+        "h": 2,
         "face": 0,
         "step": 1.8,
         "leaf": "none"
@@ -1300,11 +1301,11 @@
    "sockets": {
     "doors": [
      {
-      "x": 0.0,
+      "x": 0,
       "y": -2.378,
-      "z": 0.0,
+      "z": 0,
       "w": 1.2,
-      "h": 2.0
+      "h": 2
      }
     ],
     "storeys": [
@@ -1326,7 +1327,7 @@
         "z0": 0.05,
         "x1": 1.666,
         "y1": 1.666,
-        "z1": 2.0
+        "z1": 2
        },
        {
         "x0": -2.237,
@@ -1334,7 +1335,7 @@
         "z0": 0.05,
         "x1": 2.237,
         "y1": 0.714,
-        "z1": 2.0
+        "z1": 2
        },
        {
         "x0": -0.714,
@@ -1342,7 +1343,7 @@
         "z0": 0.05,
         "x1": 0.714,
         "y1": 2.237,
-        "z1": 2.0
+        "z1": 2
        },
        {
         "x0": -0.952,
@@ -1355,11 +1356,11 @@
       ],
       "doors": [
        {
-        "x": 0.0,
+        "x": 0,
         "y": -2.378,
-        "z": 0.0,
+        "z": 0,
         "w": 1.2,
-        "h": 2.0,
+        "h": 2,
         "face": 0,
         "step": 1.8,
         "leaf": "none"
@@ -1411,8 +1412,8 @@
  ],
  "seconds": {
   "build": 5.9,
-  "atlasBake": 3.0,
-  "export": 3.0
+  "atlasBake": 3,
+  "export": 3
  },
  "sheet": "steamKit_fallen",
  "size": 2048

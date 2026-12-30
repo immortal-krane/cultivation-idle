@@ -28,6 +28,11 @@
    0,
    256
   ],
+  "woodRind6a5d48": [
+   1792,
+   0,
+   256
+  ],
   "woodCleft8b7a5a": [
    1280,
    0,
@@ -38,9 +43,9 @@
    0,
    256
   ],
-  "woodRind6a5d48": [
-   1792,
-   0,
+  "woodCleft6a5d48": [
+   1024,
+   256,
    256
   ],
   "woodRind75664c": [
@@ -63,14 +68,14 @@
    256,
    256
   ],
-  "woodCleft6a5d48": [
-   1024,
-   256,
-   256
-  ],
   "woodLeaf659445": [
    1280,
    256,
+   256
+  ],
+  "woodBark4a3f31": [
+   256,
+   512,
    256
   ],
   "woodStone": [
@@ -88,18 +93,13 @@
    512,
    256
   ],
-  "woodBark4a3f31": [
-   256,
+  "woodRindMoss6a5d48": [
+   768,
    512,
    256
   ],
   "woodBark80603c": [
    512,
-   512,
-   256
-  ],
-  "woodRindMoss6a5d48": [
-   768,
    512,
    256
   ],
@@ -308,6 +308,11 @@
    1536,
    128
   ],
+  "woodFloor": [
+   1536,
+   1664,
+   128
+  ],
   "timber9c3027X": [
    768,
    1664,
@@ -338,6 +343,11 @@
    1664,
    128
   ],
+  "woodBark8d7c5e": [
+   384,
+   1792,
+   128
+  ],
   "woodLeafbb9ad6": [
    1152,
    1664,
@@ -350,11 +360,6 @@
   ],
   "tile5b5148": [
    1408,
-   1664,
-   128
-  ],
-  "woodFloor": [
-   1536,
    1664,
    128
   ],
@@ -385,11 +390,6 @@
   ],
   "timber9c3027Z": [
    256,
-   1792,
-   128
-  ],
-  "woodBark8d7c5e": [
-   384,
    1792,
    128
   ],
@@ -895,9 +895,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 13278,
-    "LOD1": 2892,
-    "LOD2": 936
+    "LOD0": 12756,
+    "LOD1": 2822,
+    "LOD2": 898
    },
    "sockets": {
     "doors": [],
@@ -913,7 +913,33 @@
    "materials": {
     "glow_b9d66a": 40
    },
-   "bytes": 1103456
+   "bytes": 1059968
+  },
+  {
+   "name": "sageTree",
+   "kit": "land",
+   "w": 34.0,
+   "d": 34.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 12418,
+    "LOD1": 2608,
+    "LOD2": 886
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 20
+   },
+   "materials": {},
+   "bytes": 1031128
   },
   {
    "name": "hollowTreeCrown",
@@ -2267,9 +2293,9 @@
   "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 26.2,
-  "atlasBake": 5.2,
-  "export": 5.2
+  "build": 19.9,
+  "atlasBake": 2.5,
+  "export": 6.9
  },
  "sheet": "steamKit_wildwood",
  "size": 2048
