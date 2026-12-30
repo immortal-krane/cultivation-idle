@@ -126,18 +126,30 @@
 /* The markers are part of the painting (the owner's ask, 2026-10-23): they grow with the map as
    it zooms, like the land they stand on, rather than keeping one size on the screen. */
 
-/* Bottom right: the seal is signed bottom left, and the corner buttons sit top right. */
+/* Controls live outside the draggable area so every edge of a zoomed painting stays usable. */
+.wm-tools {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 .wm-zoom {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 3;
   display: flex;
   gap: 4px;
+  flex-wrap: wrap;
 }
-.wm-zoom button {
-  min-width: 32px;
-  padding: 2px 8px;
+.imprint-wrap .imprint-zoom {
+  justify-content: center;
+  background: var(--bg);
+  padding: 6px;
+}
+.wm-zoom button.small,
+.wm-tools .wm-corner-button.small {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
 }
 
 .world-map-svg {
@@ -160,9 +172,9 @@
    this file, so it shows over the ring that says you are standing there. */
 .wm-war {
   position: absolute;
-  top: -8px;
-  right: -10px;
-  font-size: 14px;
+  bottom: 85%;
+  right: 0;
+  font-size: 1.6cqw;
 }
 
 .wm-road.gate {
@@ -277,7 +289,7 @@
   /* On the medallions' own ink, edged in their metal, so the marks read over any part of the painting. */
   background: rgba(11, 16, 19, 0.88);
   border: 1px solid var(--metal, rgba(216, 180, 74, 0.7));
-  font-size: max(12px, 1.4cqw);
+  font-size: 1.6cqw;
   line-height: 1;
   pointer-events: none;
 }
@@ -364,14 +376,26 @@
 .wm-place.here .wm-emblem {
   --metal: #4fbf9f;
   border-color: var(--metal);
+}
+/* The ring is drawn once, then grown and faded: nothing is repainted as it breathes. */
+.wm-place.here .wm-emblem::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid rgba(79, 191, 159, 0.6);
+  border-radius: 50%;
+  pointer-events: none;
   animation: wm-here 2.4s var(--ease-out) infinite;
 }
 .wm-place.here .wm-name { color: #c8f7e4; }
 /* The place last chosen, on the map or in the list under it: a gold ring that stays when its sheet closes. */
 .wm-place.selected .wm-emblem { outline: 2px solid var(--gold); outline-offset: 2px; }
 @keyframes wm-here {
-  0% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(79, 191, 159, 0.6); }
-  100% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 0 0 1.6cqw rgba(79, 191, 159, 0); }
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-place.here .wm-emblem::after { animation: none; }
 }
 /* Somewhere you cannot survive yet: on the map, visibly out of reach. */
 .wm-place.locked .wm-emblem { filter: grayscale(0.85) brightness(0.75); }
@@ -438,11 +462,7 @@
    the painting shows faintly through, rather than an opaque label that covers it. */
 .world-map.painted .wm-road { stroke-opacity: 0.7; stroke-width: 3; }
 
-/* Buttons in the map's corner: the almanac and the world's events, which have no place on the land. */
 .wm-corner {
-  position: absolute;
-  top: 10px;
-  right: 10px;
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
@@ -464,20 +484,16 @@
   background: var(--jade);
   box-shadow: 0 0 0 2px var(--bg);
 }
-/* Walking somewhere: said on the map itself, since the road animating is easy to miss. */
 .wm-status {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
+  justify-self: center;
+  text-align: center;
+  overflow-wrap: anywhere;
   padding: 4px 12px;
   border-radius: 999px;
   background: rgba(14, 17, 19, 0.88);
   border: 1px solid var(--jade-dim);
   color: var(--jade);
   font-size: var(--text-sm);
-  white-space: nowrap;
-  z-index: 2;
 }
 
 /* A place's opening lines, sitting straight on its painting: a shadow keeps them legible over the
@@ -492,19 +508,12 @@
 .modal.has-art h2:not(.h3) { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
 
 .wm-corner-button { display: inline-flex; align-items: center; gap: 6px; }
-/* Up to a tablet, icons only: written out they covered half the top of the painting, Cloudsaddle
-   and the road up with it. Each keeps its name for a screen reader and on hover (title). */
 @container (max-width: 760px) {
-  .wm-corner { top: 6px; right: 6px; gap: 4px; }
+  .wm-corner { gap: 4px; }
   .wm-corner-label { display: none; }
-  .wm-corner-button { padding: 4px 7px; }
 }
-/* A phone's small buttons are a finger tall (layout.css), but drawn that tall these four cover
-   Cloudsaddle's seal. They keep their drawn size and answer a finger a little way around it. */
-@media (max-width: 760px) {
-  .wm-corner-button.small { min-height: 30px; min-width: 30px; }
-  /* Raised over the small button's own touch area (index.css), which is narrower. */
-  .wm-corner-button.wm-corner-button::after { content: ''; position: absolute; inset: -7px -3px; }
+@container (max-width: 390px) {
+  .wm-tools .map-seal { display: none; }
 }
 
 .sect-emblem { display: block; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
@@ -751,9 +760,6 @@
 }
 /* The seal in the corner, as a painting is signed. */
 .map-seal {
-  position: absolute;
-  left: 2%;
-  bottom: 3%;
   display: grid;
   place-items: center;
   width: clamp(22px, 3.6cqw, 32px);
@@ -883,11 +889,6 @@
 .rank-ladder li.passed { color: var(--gold); border-color: var(--gold); }
 .rank-ladder li.current { color: var(--gold); border-color: var(--gold); font-weight: 700; box-shadow: inset 0 0 0 1px var(--gold); }
 
-/* The Body Road's painted band (art/body-road/header), cropped to a strip across the top. */
-/* A shallow band of a 3:2 painting: held on the figure (the bather's head sits at a third of its
-   height, and a centred crop showed only shoulders). */
-.road-band { width: 100%; height: 120px; object-fit: cover; object-position: 50% 33%; border-radius: 2px; border: 1px solid var(--border); }
-
 /* The Sea of Consciousness (SoulPage.tsx, SeaPanel): the paintings keep their subject to the left
    half for the words beside it. Wide, the words sit on the dark water at the right; a phone stacks
    the painting whole above them. */
@@ -908,17 +909,6 @@
 }
 
 /* The Body Road's three stages (BodyRoad.tsx): words carry the state, the border repeats it. */
-.stage-pips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.stage-pips li {
-  padding: 2px var(--space-2);
-  font-size: var(--text-xs);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text-dim);
-}
-.stage-pips li.done { color: var(--jade); border-color: var(--jade); }
-.stage-pips li.current { color: var(--gold); border-color: var(--gold); }
-
 /* The endurance trial's windup (BodyRoad.tsx): the impact lands when it fills. The two zones at the
    end are the guard windows, named in words beneath. */
 .trial-windup {

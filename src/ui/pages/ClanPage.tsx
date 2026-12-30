@@ -517,14 +517,14 @@ function Towns() {
         {s.clan.towns.length > 0 && (
           <ul className="col" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
             {s.clan.towns.map((t) => (
-              <li key={t.id} className="spread text-sm">
+              <li key={t.id} className="spread text-sm town-income">
                 <span>
                   🏯 {townOf(t.id).name}, {t.bought ? 'bought outright' : `taken from the ${SECT_BY_ID[townHolder(t.id)!].name}`}
                   {/* Whose: clan property (the Foundations audit, 8 Dec 2026). */}
                   <HoldingTagLine asset={{ kind: 'town', bought: t.bought }} />
                 </span>
                 <span className="muted">
-                  {townTribute(s, t.id).toLocaleString()} a day{t.bought ? '' : comesToRetake(s, townHolder(t.id)!) ? ` · holds ${pct(holdChance(s, t.id))}` : ` · the ${SECT_BY_ID[townHolder(t.id)!].name} answers to your sect and will not come for it`}
+                  {fmtInt(townTribute(s, t.id))} a day{t.bought ? '' : comesToRetake(s, townHolder(t.id)!) ? ` · holds ${pct(holdChance(s, t.id))}` : ` · the ${SECT_BY_ID[townHolder(t.id)!].name} answers to your sect and will not come for it`}
                 </span>
               </li>
             ))}
@@ -593,7 +593,7 @@ function TownDeals() {
             <span>
               {t.name}
               {lease && <span className="jade text-xs"> · rented, {lease.untilDay - day} days left</span>}
-              <span className="faint text-xs"> · {townTribute(s, t.id).toLocaleString()} a day</span>
+              <span className="faint text-xs"> · {fmtInt(townTribute(s, t.id))} a day</span>
             </span>
             <span className="row" style={{ gap: 6 }}>
               <button className="small" disabled={!!noRent} title={noRent ?? undefined} onClick={() => game.rentTown(t.id)}>

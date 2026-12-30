@@ -32,7 +32,7 @@ import { REALMS, realmTitle } from '../../data/realms';
 import { contemplateBlocker, contemplationGainPerSec, daoBreakthroughPreview, daoCatalysts, daoForElement, daoPower, daoRealmBlocker, highestDaoLevel, isDaoAtBottleneck, isDaoReady, masteredCategories, masteredDaos, timeToBottleneck } from '../../engine/systems/dao';
 import { ownDaoGateMet, unityDaoCount } from '../../engine/systems/dao';
 import { Bar, PageHeader } from '../components';
-import { describeModifier, duration, pct } from '../format';
+import { describeModifier, duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { DaoAbilitySlots, DaoCardAbility } from './DaoAbilities';
@@ -50,6 +50,7 @@ export function DaoPage() {
   const s = game.state;
   const next = REALMS.find((r) => r.index > s.player.realm && r.daoRequirement);
   const highest = highestDaoLevel(s);
+  const insightRate = contemplationGainPerSec(game);
   // The next realm that asks for your own Dao, and how far along it.
   const ownNeed = REALMS[s.player.realm + 1] ? ownDaoRequirement(s.player.realm + 1) : 0;
   const u = s.uniqueDao;
@@ -98,7 +99,7 @@ export function DaoPage() {
             </span>
           )}
           <span className="text-sm">
-            Contemplation: {contemplationGainPerSec(game).toFixed(2)} insight/s
+            Contemplation: {insightRate < 1000 ? insightRate.toFixed(2) : fmt(insightRate, 2)} insight/s
             <span className="faint detail-2"> (scales with realm, luck and insight bonuses)</span>
           </span>
         </div>

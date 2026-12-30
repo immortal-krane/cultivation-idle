@@ -391,7 +391,7 @@ function SeaPanel() {
   const art = seaArt(rank);
   const at = SEA_PAINTINGS.find((p) => rank >= p.fromRank);
   if (!art || !at) return null;
-  const shown = SOUL_RANK_BY[at.fromRank];
+  const shown = SOUL_RANK_BY[rank];
   return (
     <section className="panel soul-sea" aria-labelledby="soul-sea">
       <img src={art} alt="" aria-hidden="true" width={1536} height={1024} decoding="async" />
@@ -632,7 +632,7 @@ function MemoryPanel() {
         {trials.map((t) =>
           t.choices.map((c, i) => (
             <option key={`${t.toRank}:${i}`} value={`${t.toRank}:${i}`}>
-              {soulRankName(t.toRank)}, {t.title}: {c.label}
+              {soulRankName(t.toRank)} · {c.label}
             </option>
           )),
         )}

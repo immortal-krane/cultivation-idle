@@ -26,10 +26,8 @@ export const EXPEDITION_GOODS_LEVEL_MAX = 100;
 
 /**
  * The level of goods a ship brings home: its world's step (data/worldGrowth.ts, STEP_GOODS_LEVEL), or,
- * once your crafts reach past it, what is 20 levels under your realm's profession ceiling, to 100. The
- * fitting-out grows with your realm (expeditionCost), but the goods stopped at level 60 whatever you
- * had become, so a late ship cost ten times an early one to bring back what nobody past Earth Immortal
- * still used (the progression rework).
+ * once your crafts reach past it, what is 20 levels under your realm's profession ceiling, to 100. Fitting
+ * out the ship costs a fixed rate per hour.
  */
 export function expeditionGoodsLevel(fromStage: number, realm: number): number {
   const step = STEP_GOODS_LEVEL[Math.min(STEP_GOODS_LEVEL.length - 1, fromStage)];
@@ -52,8 +50,8 @@ export function expeditionHours(fromRegion: string, toRegion: string): number {
   return Math.min(EXPEDITION_HOURS_MAX, Math.round((EXPEDITION_HOURS_MIN + 4 * regionDistance(fromRegion, toRegion)) * 2) / 2);
 }
 
-export function expeditionCost(s: GameState, hours: number): number {
-  return Math.round(hours * EXPEDITION_STONES_PER_HOUR * (1 + s.player.realm));
+export function expeditionCost(_s: GameState, hours: number): number {
+  return Math.round(hours * EXPEDITION_STONES_PER_HOUR);
 }
 
 /** The worlds you can send a ship from: grown to Habitable at least, with no ship of theirs out. */

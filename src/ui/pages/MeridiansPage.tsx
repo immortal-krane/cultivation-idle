@@ -112,7 +112,7 @@ export function MeridiansPage() {
                 <span><span className="danger-text">●</span> Seal being hammered open</span>
                 <span className="faint">● Sealed minor acupoint</span>
                 <span><span className="gold">◆</span> Heavenly Gate (filled when open)</span>
-                <div className="faint">Minor acupoints open on the route you circulate. Change route on the Cultivation page to reach new ones.</div>
+                {opened < MINOR_POINTS.length && <div className="faint">Minor acupoints open on the route you circulate. Change route on the Cultivation page to reach new ones.</div>}
               </div>
             </div>
           </section>
@@ -123,9 +123,11 @@ export function MeridiansPage() {
               <span className="muted">{opened} / {MINOR_POINTS.length} open</span>
             </div>
             <NextOnRoute />
-            <div className="faint text-sm">
-              Each opened minor acupoint adds {Math.round(ACUPOINT_COST_ESCALATION * 100)}% of the base qi cost to the next.
-            </div>
+            {opened < MINOR_POINTS.length && (
+              <div className="faint text-sm">
+                Each opened minor acupoint adds {Math.round(ACUPOINT_COST_ESCALATION * 100)}% of the base qi cost to the next.
+              </div>
+            )}
             {/* Blackshard, 2026-11-27: collecting the cheap ranks meant pressing each acupoint in turn. */}
             {s.player.realm >= REFINE_REALMS[0] && (
               <label className="row text-sm" style={{ cursor: 'pointer' }}>

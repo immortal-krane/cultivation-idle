@@ -31,11 +31,13 @@ export const HALL_PERKS: HallPerk[] = [
   { level: 10, says: '+3% cultivation', modifiers: [{ key: 'cultivationPct', value: 3 }] },
 ];
 
-/** Spirit stones a gift to the hall costs at this realm. */
-export const hallGiftCost = (realm: number) => Math.round(wagerFor(realm) * 0.1);
+/** A donation costs the same at every realm. */
+export const hallGiftCost = (_realm: number) => 200;
+/** Payouts still follow the difficulty of the work. */
+export const hallRewardUnit = (realm: number) => Math.round(wagerFor(realm) * 0.1);
 /** What meeting the week's goal pays each member who claims it. */
-export const hallGoalReward = (realm: number) => hallGiftCost(realm) * 10;
+export const hallGoalReward = (realm: number) => hallRewardUnit(realm) * 10;
 
 export type WarOutcome = 'won' | 'draw' | 'lost';
 /** What a week's war pays each member who claims it. */
-export const hallWarReward = (realm: number, outcome: WarOutcome) => hallGiftCost(realm) * { won: 20, draw: 10, lost: 5 }[outcome];
+export const hallWarReward = (realm: number, outcome: WarOutcome) => hallRewardUnit(realm) * { won: 20, draw: 10, lost: 5 }[outcome];

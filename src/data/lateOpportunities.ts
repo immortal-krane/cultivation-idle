@@ -4,7 +4,7 @@ import type { Choice, OpportunityDef } from './opportunities';
 // these, the newest encounter opened at Core Formation, and a Dao Ancestor met the same wounded
 // elder and the same bandits as a Body Tempering disciple, for bigger numbers. Each band now has
 // its own: what a cultivator of that height would actually stumble into. Items are the band's own
-// materials; stones and insight still scale with the realm the encounter was found in.
+// materials; stone rewards and insight still scale with the realm the encounter was found in.
 //
 // And the follow-ups: encounters that come back days later, shaped by what you chose the first
 // time (`followUp` on an outcome). They are never drawn at random (`followUpOnly`).
@@ -18,7 +18,7 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
     text: 'Lanterns hang from nothing above a crossroads that is not on any map. The stall keepers have no shadows, and they take payment in years as readily as in stones.',
     choices: [
       {
-        id: 'buy', label: 'Buy a sealed jar, unopened', cost: { stones: 90 }, check: { kind: 'luck', difficulty: 0.3 },
+        id: 'buy', label: 'Buy a sealed jar, unopened', cost: { stones: 23_000 }, check: { kind: 'luck', difficulty: 0.3 },
         success: { text: 'Inside, curled like a sleeping cat, is a shard of a severed spirit.', items: [{ itemId: 'spirit_shard', qty: 3 }], lootTable: [{ itemId: 'bodhi_insight_pill', qty: 1, weight: 2 }, { itemId: 'heaven_defying_fruit', qty: 1, weight: 1 }] },
         failure: { text: 'The jar is empty, and the keeper is gone. The lantern above you goes out.', turbulence: 10 },
       },
@@ -312,7 +312,7 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
     text: 'An alchemist’s furnace walks out of the ruins on stubby iron legs and sets itself down in front of you, lid rattling hopefully.',
     choices: [
       {
-        id: 'feed', label: 'Feed it what it asks for', cost: { stones: 40 },
+        id: 'feed', label: 'Feed it what it asks for', cost: { stones: 80_000 },
         success: { text: 'It eats your stones and three days of your attention, and in return remembers one of its old master’s recipes.', items: [{ itemId: 'part_furnaceGolem', qty: 1 }], insight: { dao: 'alchemy', amount: 180 } },
       },
       {
@@ -349,7 +349,7 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
     text: 'Between the last mortal realm and the first immortal one there is a gate, and at the gate there is a warden, and the warden has a ledger with your name already in it.',
     choices: [
       {
-        id: 'pay', label: 'Pay the toll it asks', cost: { stones: 25 },
+        id: 'pay', label: 'Pay the toll it asks', cost: { stones: 300_000 },
         success: { text: 'It stamps your name, and as you pass mutters where something precious was dropped by the last one through.', items: [{ itemId: 'part_gateWarden', qty: 1 }], stability: 80, treasureLead: true },
       },
       {

@@ -202,7 +202,7 @@ export function teleportCost(state: GameState, toId: string): number {
   const roads = roadsBetween(currentRegionId(state), toId);
   if (!Number.isFinite(roads)) return Infinity;
   const far = state.map.visited.includes(toId) || atUnity(state, 'space') ? 1 : TELEPORT_UNVISITED_MULT;
-  return Math.max(TELEPORT_MIN, Math.round(stonesPerKill(state.player.realm) * TELEPORT_KILLS_PER_ROAD * roads * far * (1 - abilityValue(state, 'space') / 100)));
+  return Math.max(TELEPORT_MIN, Math.round(stonesPerKill(4) * TELEPORT_KILLS_PER_ROAD * roads * far * (1 - abilityValue(state, 'space') / 100)));
 }
 
 /** What the array's price comes to in hunting at your own realm, in whole minutes (at least one). */

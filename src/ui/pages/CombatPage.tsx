@@ -611,8 +611,8 @@ function BattlePanel() {
             </div>
             <strong>{s.player.name}</strong>
             {wornTitle(s) && <span className="text-xs"><TitleTag state={s} /></span>}
-            <BesideYou attack={stats.attack} blows={blows} />
           </div>
+          <BesideYou attack={stats.attack} blows={blows} />
           <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} />
           <Bar kind="gold" value={resourceValue(s)} max={path.resourceMax} label={`${path.resourceName} ${Math.floor(resourceValue(s))} / ${path.resourceMax}`} />

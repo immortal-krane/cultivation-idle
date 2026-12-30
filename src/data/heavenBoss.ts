@@ -1,6 +1,6 @@
 import type { BaseElement } from './types';
 import { daoFruitFor } from './daos';
-import { hallGiftCost } from './sectHalls';
+import { hallRewardUnit } from './sectHalls';
 
 /**
  * Heaven's Calamity (roadmap stage 44, release 3): one great foe a week that every signed-in player
@@ -55,5 +55,5 @@ export const CALAMITY_POINTS_COUNTED = 30;
  */
 export function calamityReward(realm: number, points: number, fell: boolean): { stones: number; itemId: string | null } {
   const counted = Math.max(0, Math.min(CALAMITY_POINTS_COUNTED, points));
-  return { stones: Math.round(hallGiftCost(realm) * (5 + counted) * (fell ? 2 : 1)), itemId: fell ? daoFruitFor(realm) : null };
+  return { stones: Math.round(hallRewardUnit(realm) * (5 + counted) * (fell ? 2 : 1)), itemId: fell ? daoFruitFor(realm) : null };
 }

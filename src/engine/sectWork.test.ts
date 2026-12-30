@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { EXPEDITION_ROLES, expeditionReward, expeditionScore, orderReward } from '../data/sectWork';
-import { hallGiftCost } from '../data/sectHalls';
+import { hallRewardUnit } from '../data/sectHalls';
 import { ITEMS } from '../data/items';
 import { Game } from './game';
 import { upgradeRaw } from './save';
@@ -31,8 +31,8 @@ describe('expeditions', () => {
 
   it('pays the same by the hour wherever it goes, more for a better party', () => {
     expect(expeditionReward(5, 16, 1) / 16).toBeCloseTo(expeditionReward(5, 4, 1) / 4, 0);
-    expect(expeditionReward(5, 8, 1)).toBe(hallGiftCost(5) * 8);
-    expect(expeditionReward(5, 8, 0)).toBe(Math.round(hallGiftCost(5) * 2));
+    expect(expeditionReward(5, 8, 1)).toBe(hallRewardUnit(5) * 8);
+    expect(expeditionReward(5, 8, 0)).toBe(Math.round(hallRewardUnit(5) * 2));
   });
 
   it('measures every role between 0 and 1, and a new fighter well short of full', () => {

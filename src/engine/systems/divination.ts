@@ -3,7 +3,7 @@ import { chance } from '../rng';
 import { abilityValue, atUnity } from './daoAbilities';
 import { OPPORTUNITY_INBOX_MAX } from '../../data/opportunities';
 import { contemplationRate, feedDaos, focusDao, gainInsightSpilling } from './dao';
-import { attuneCost, CONSTELLATIONS, MANSION_BY_ID, MANSION_RANK_LEVELS, MAX_MANSION_RANK, READING_BY_ID, REROLL_THREADS_PER_REALM } from '../../data/divination';
+import { attuneCost, CONSTELLATIONS, MANSION_BY_ID, MANSION_RANK_LEVELS, MAX_MANSION_RANK, READING_BY_ID, REROLL_THREADS } from '../../data/divination';
 import type { Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState, type ModifierTotals } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
@@ -161,8 +161,8 @@ export function divinationModifierSources(state: GameState): { source: string; m
   return out;
 }
 
-export function rerollCost(state: GameState): number {
-  return REROLL_THREADS_PER_REALM * (1 + state.player.realm);
+export function rerollCost(_state: GameState): number {
+  return REROLL_THREADS;
 }
 
 export function rerollCheck(state: GameState, now: number): { ok: boolean; reason?: string } {

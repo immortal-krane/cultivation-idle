@@ -114,7 +114,7 @@ export function ImprintTree() {
   // A branch picked out is also gone to: the board centres on it at the readable size.
   const showBranch = (id: string | null) => {
     setBranch(id);
-    if (!id) return focus(0.5, 0.5, fit);
+    if (!id) return focus(0.5, 0.5, 1);
     const nodes = tree.filter((n) => n.branch === id).map((n) => at(n.perk));
     focus(nodes.reduce((a, p) => a + p.x, 0) / nodes.length, nodes.reduce((a, p) => a + p.y, 0) / nodes.length, fit);
   };
@@ -292,7 +292,7 @@ export function ImprintTree() {
               <button type="button" className="small" onClick={zoom.zoomOut} disabled={whole} aria-label="Zoom out">
                 −
               </button>
-              <button type="button" className="small" onClick={() => focus(0.5, 0.5, 1)} disabled={whole} aria-label="See the whole tree">
+              <button type="button" className="small" onClick={() => showBranch(null)} disabled={whole && !branch} aria-label="See the whole tree">
                 ◎
               </button>
               <button type="button" className="small" onClick={() => focus(0.5, 0.5, fit)} disabled={centred(fit)} aria-label="Back to the soul">

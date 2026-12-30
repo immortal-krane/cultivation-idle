@@ -82,7 +82,7 @@ describe('the merchants', () => {
     }
   });
 
-  it('price like the auction: dearer than any shop, and dearer for a cultivator of higher realm', () => {
+  it('price like the auction: dearer than any shop, with a fixed price across breakthroughs', () => {
     const low = game(3);
     const high = game(5);
     const m = MERCHANTS[1];
@@ -91,22 +91,18 @@ describe('the merchants', () => {
       const s = merchantStock({ ...g.state, player: { ...g.state.player } }, { ...m, goods: [lot] }, 0);
       return s[0].price;
     };
-    expect(price(high)).toBeGreaterThan(price(low));
+    expect(price(high)).toBe(price(low));
     expect(price(low)).toBeGreaterThan(ITEMS[lot.itemId].sellPrice * lot.qty * 2);
   });
 
-  it('count realms from the start of the good\'s own band, so late goods are not far dearer than the auction', () => {
+  it('sell late goods at their listed markup', () => {
     const m = MERCHANTS.find((x) => x.goods.some((g) => g.itemId === 'tribulation_lotus_pill'))!;
     const lot = m.goods.find((g) => g.itemId === 'tribulation_lotus_pill')!;
     const at = (realm: number) => merchantStock(game(realm).state, { ...m, goods: [lot] }, 0)[0].price;
     const worth = ITEMS[lot.itemId].sellPrice * lot.qty;
-    // Realm 9: five realms into the band, so the markup times 1.35^5 (it was times 1.35^9).
-    expect(at(9)).toBe(Math.max(50, Math.round(worth * m.markup * Math.pow(1.35, 9 - lot.minRealm))));
-    // The auction opens this lot at 1.6 x 1.35^4 of its worth at realm 9: the merchant is that, plus the markup.
-    const auctionOpen = worth * 1.6 * Math.pow(1.35, 4);
-    expect(at(9)).toBeLessThan(auctionOpen * (m.markup / 1.6) * 1.35 * 1.01);
-    expect(at(9)).toBeLessThan(worth * m.markup * 6);
-    expect(at(17 > lot.maxRealm ? lot.maxRealm : 17)).toBeLessThan(worth * m.markup * 6);
+    const fixed = Math.max(50, Math.round(worth * m.markup));
+    expect(at(9)).toBe(fixed);
+    expect(at(lot.maxRealm)).toBe(fixed);
   });
 
   it('still trade past the top of their goods: the top shelf, never cheaper than at its top realm (mrityunjay)', () => {
@@ -117,16 +113,16 @@ describe('the merchants', () => {
         const past = merchantStock(game(realm).state, m, 0);
         expect(past.length).toBeGreaterThan(0);
         expect(past.map((o) => o.itemId)).toEqual(atTop.map((o) => o.itemId));
-        past.forEach((o, i) => expect(o.price).toBeGreaterThan(atTop[i].price));
+        past.forEach((o, i) => expect(o.price).toBe(atTop[i].price));
       }
     }
   });
 
-  it('keep early prices as they were: a band that starts at realm 0 is still counted from realm 0', () => {
+  it('keep early prices at the listed markup', () => {
     const m = MERCHANTS[1];
     const lot = m.goods.find((g) => g.minRealm === 0 && g.maxRealm >= 3)!;
     const price = merchantStock(game(3).state, { ...m, goods: [lot] }, 0)[0].price;
-    expect(price).toBe(Math.max(50, Math.round(ITEMS[lot.itemId].sellPrice * lot.qty * m.markup * Math.pow(1.35, 3))));
+    expect(price).toBe(Math.max(50, Math.round(ITEMS[lot.itemId].sellPrice * lot.qty * m.markup)));
   });
 });
 

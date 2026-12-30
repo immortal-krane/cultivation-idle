@@ -297,3 +297,53 @@
 @media (hover: hover) and (pointer: fine) {
   .app .main details.venue > summary:hover { background-color: var(--panel-hover); }
 }
+
+/* Keep a rival and both actions together even when a name wraps. */
+.thread-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--rule);
+  padding-block: 6px;
+}
+.compact-selection { display: none; }
+.app .battle-self { flex-wrap: wrap; }
+.app .battle-self > strong { overflow-wrap: anywhere; }
+.app .beside-you .ally-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(72px, 100%), 1fr));
+  max-width: 100%;
+}
+.app .ally-figure { overflow-wrap: anywhere; }
+.app .gu-supply { display: block; white-space: nowrap; }
+.app .town-income { align-items: start; gap: 12px; padding-block: 8px; }
+.app .town-income + .town-income { border-top: 1px solid var(--rule); }
+.app .town-income > :last-child { flex: 0 0 34%; text-align: right; }
+@media (max-width: 760px) {
+  .app .compact-selection { display: block; color: var(--gold); }
+  .app .main select { min-width: 0; max-width: 100%; }
+  .app .main input[type=checkbox] { accent-color: var(--jade); flex-shrink: 0; }
+  .app .main .power-form > :is(label, button) { flex: 1 1 100%; min-width: 0; }
+  .app .power-form select { width: 100%; }
+  .app .main .thread-actions > span { grid-column: 1 / -1; }
+  .app .main .thread-actions { grid-template-columns: 3fr 2fr; }
+  .app .thread-actions button { min-height: 44px; }
+  .app .main .gu-bill { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 10px; }
+  .app .main .gu-bill > :nth-child(even) { text-align: right; }
+  .app .topbar .vitals .bar .label { white-space: nowrap; line-height: 1.1; }
+  /* Short tab groups fit two columns. Long lists keep the scrolling region picker. */
+  .app .main .tabs[role=tablist]:has(> :nth-child(3)):not(:has(> :nth-child(7))) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    mask-image: none;
+    padding-right: 0;
+    overflow: visible;
+  }
+  .app .main .tabs[role=tablist]:not(:has(> :nth-child(7))) > button {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: 6px;
+  }
+}

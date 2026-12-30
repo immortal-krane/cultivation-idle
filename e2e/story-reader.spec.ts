@@ -37,14 +37,30 @@ test('a decision is read on its painting, and only a deliberate press answers it
   // Title, then the framed painting, then the words.
   const order = await scene.evaluate((el) => ['.story-title', '.story-figure', '.story-text'].map((s) => el.querySelector(s)!.getBoundingClientRect().top));
   expect(order[0]).toBeLessThan(order[1]);
-  // Side by side on a wide screen, stacked on a phone: the words never sit above the painting.
-  expect(order[2]).toBeGreaterThanOrEqual(order[1] - 1);
+  const art = (await scene.locator('.story-frame').boundingBox())!;
+  const prose = (await scene.locator('.story-text').boundingBox())!;
+  expect(prose.y).toBeGreaterThanOrEqual(art.y + art.height);
+  const painting = (await scene.locator('.story-painting').boundingBox())!;
+  expect(art.width - painting.width).toBeLessThanOrEqual(13);
+  expect(art.height - painting.height).toBeLessThanOrEqual(13);
+  await expect(scene.locator('.story-text')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  expect(prose.height).toBeLessThanOrEqual((await scene.locator('.story').boundingBox())!.height + 27);
   const later = scene.getByRole('button', { name: 'Later' });
   await expect(later).toBeVisible();
   // Next sits right of Later.
   const next = scene.getByRole('button', { name: 'Next' });
   const nb = (await next.boundingBox())!;
   expect(nb.x).toBeGreaterThan((await later.boundingBox())!.x);
+  const previous = scene.getByRole('button', { name: 'Previous' });
+  const pb = (await previous.boundingBox())!;
+  expect(pb.x + pb.width).toBeLessThanOrEqual(prose.x);
+  expect(nb.x).toBeGreaterThanOrEqual(prose.x + prose.width);
+  await expect(previous).toBeDisabled();
+  await next.click();
+  await expect(scene.locator('.story-answers')).toBeVisible();
+  await previous.click();
+  await expect(scene.locator('.story-lines p')).toHaveCount(1);
+  await expect(scene.locator('.story-answers')).toHaveCount(0);
   // Enter held down on Next reads the scene through, and never picks an answer.
   await next.focus();
   for (let i = 0; i < 12 && (await next.isVisible().catch(() => false)); i++) await page.keyboard.press('Enter');

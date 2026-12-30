@@ -93,7 +93,7 @@ export const MANSION_RANK_LEVELS = [105, 115];
 /**
  * Readings of the stars (Aprix: a use for stars, like exchanging them for opportunities): threads and
  * fragments that have nothing left to attune spent on what the heavens are about to do. Each once a
- * real day, the threads a share of a fortune's reroll at your realm.
+ * real day, the threads a share of a fortune's fixed reroll cost.
  */
 export interface ReadingDef {
   id: string;
@@ -131,4 +131,4 @@ export function attuneCost(mansionId: string, rank: number): { threads: number; 
   return { threads, fragments };
 }
 
-export const REROLL_THREADS_PER_REALM = 25;
+export const REROLL_THREADS = 25;

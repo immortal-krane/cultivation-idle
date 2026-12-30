@@ -89,6 +89,8 @@ test('the whole tree at once, branches gone to, and an engraving that says what 
   // The whole tree: every node inside the board.
   await page.getByRole('button', { name: 'See the whole tree' }).click();
   const board = (await page.getByRole('group', { name: 'The imprint tree' }).boundingBox())!;
+  const controls = (await page.getByRole('group', { name: 'Zoom the tree' }).boundingBox())!;
+  expect(controls.y).toBeGreaterThanOrEqual(board.y + board.height - 1);
   await expect
     .poll(() =>
       page.evaluate(
@@ -103,6 +105,8 @@ test('the whole tree at once, branches gone to, and an engraving that says what 
   const before = await canvas.getAttribute('style');
   await page.getByRole('group', { name: 'Go to one branch' }).getByRole('button', { name: 'Crafts' }).click();
   await expect.poll(() => canvas.getAttribute('style')).not.toBe(before);
+  await page.getByRole('button', { name: 'Every branch' }).click();
+  await expect(canvas).toHaveAttribute('style', /scale\(1\)/);
 
   // Engrave the node's next rank and be told what it gave.
   await page.locator('.imprint-node.can-raise').dispatchEvent('click');

@@ -40,8 +40,6 @@ export const MERCHANT_STAY_DAYS = 3;
 export const MERCHANT_ROAD_DAYS = 3;
 /** Lots laid out each visit. */
 export const MERCHANT_LOTS = 4;
-/** Prices rise this much with each realm of the buyer, as the auction's do. */
-export const MERCHANT_REALM_PRICE = 1.35;
 
 const lot = (itemId: string, minRealm: number, maxRealm: number, qty = 1): MerchantLot => ({ itemId, qty, minRealm, maxRealm });
 

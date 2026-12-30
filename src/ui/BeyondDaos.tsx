@@ -21,7 +21,7 @@ import {
 } from '../engine/systems/beyond';
 import { itemCount } from '../engine/systems/inventory';
 import { Modal, ModifierList } from './components';
-import { pct } from './format';
+import { fmt, pct } from './format';
 import { useGame } from './useGame';
 // The Foundations audit, 8 Dec 2026
 import { ThroneNotKingdom } from './BeyondStakes';
@@ -53,10 +53,13 @@ export function BeyondDaos() {
   );
 }
 
+const byDaoName = (a: DaoId, b: DaoId) => DAOS[a].name.localeCompare(DAOS[b].name, 'en');
+const daoChoices = { display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(155px, 100%), 1fr))' };
+
 function Throne() {
   const game = useGame();
   const s = game.state;
-  const mastered = masteredDaos(s);
+  const mastered = masteredDaos(s).sort(byDaoName);
   const [seats, setSeats] = useState<DaoId[]>(s.beyond.throne);
   const blocked = throneBlocker(s, seats, Date.now());
   const toggle = (id: DaoId) => setSeats((x) => (x.includes(id) ? x.filter((y) => y !== id) : x.length < THRONE_SEATS ? [...x, id] : x));
@@ -73,7 +76,7 @@ function Throne() {
       {mastered.length === 0 ? (
         <span className="muted text-sm">No Dao of yours is mastered yet: the throne waits for one at level {MAX_DAO_LEVEL}.</span>
       ) : (
-        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }} role="group" aria-label="Daos to seat">
+        <div style={daoChoices} role="group" aria-label="Daos to seat">
           {mastered.map((id) => (
             <button key={id} className={`small ${seats.includes(id) ? 'active' : ''}`} aria-pressed={seats.includes(id)} onClick={() => toggle(id)}>
               {DAOS[id].name}
@@ -179,7 +182,7 @@ function Supreme() {
   const game = useGame();
   const s = game.state;
   const b = s.beyond;
-  const mastered = masteredDaos(s);
+  const mastered = masteredDaos(s).sort(byDaoName);
   const blocked = raiseBlocker(s);
   const [switching, setSwitching] = useState<DaoId | null>(null);
   return (
@@ -197,12 +200,16 @@ function Supreme() {
           {/* At 0 past the last it gives nothing yet (beyondSources); shown is what the first level gives. */}
           {b.supremeLevel === 0 && <span className="muted text-sm">Nothing yet. The first level further gives:</span>}
           <ModifierList modifiers={DAOS[b.supreme].perLevel.map((m) => ({ key: m.key, value: m.value * Math.max(1, b.supremeLevel) }))} />
-          <div>
-            <button className="primary small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.raiseSupremeDao()}>
-              Go a level further ({supremeCost(b.supremeLevel)} {ITEMS.dao_seal.name}s; {itemCount(s, 'dao_seal')} held)
-            </button>
-          </div>
-          {blocked && <span className="muted text-sm">{blocked}</span>}
+          {b.supremeLevel >= SUPREME_LEVELS ? (
+            <span className="jade text-sm">Supreme Dao complete</span>
+          ) : (
+            <div>
+              <button className="primary small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.raiseSupremeDao()}>
+                Go a level further ({supremeCost(b.supremeLevel)} {ITEMS.dao_seal.name}s, {fmt(itemCount(s, 'dao_seal'))} held)
+              </button>
+            </div>
+          )}
+          {b.supremeLevel < SUPREME_LEVELS && blocked && <span className="muted text-sm">{blocked}</span>}
         </>
       ) : (
         <span className="muted text-sm">Choose one below.</span>
@@ -210,7 +217,7 @@ function Supreme() {
       {mastered.length > 0 && (
         <details>
           <summary className="text-sm">{b.supreme ? 'Choose another' : 'Choose your Supreme Dao'}</summary>
-          <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+          <div style={{ ...daoChoices, marginTop: 6 }}>
             {mastered.map((id) => {
               const why = supremeChoiceBlocker(s, id);
               return (

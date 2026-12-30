@@ -362,12 +362,12 @@ export function clanSources(state: GameState): { source: string; modifiers: Modi
   return out;
 }
 
-export function foundCost(state: GameState): number {
-  return Math.round(wagerFor(state.player.realm) * CLAN_FOUND_WAGERS);
+export function foundCost(_state: GameState): number {
+  return Math.round(wagerFor(3) * CLAN_FOUND_WAGERS);
 }
 
-export function moveCost(state: GameState): number {
-  return Math.round(wagerFor(state.player.realm) * CLAN_MOVE_WAGERS);
+export function moveCost(_state: GameState): number {
+  return Math.round(wagerFor(3) * CLAN_MOVE_WAGERS);
 }
 
 export function foundBlocker(state: GameState, townId: string): string | null {
@@ -523,14 +523,14 @@ function goAgain(ctx: GameContext, cv: CaravanState, day: number): void {
 // ── Towns from the sects ─────────────────────────────────
 
 /** What a town costs to buy for good: dearer from a sect that holds its ground. */
-export function townBuyPrice(state: GameState, townId: string): number {
+export function townBuyPrice(_state: GameState, townId: string): number {
   const t = townOf(townId);
-  return Math.round(wagerFor(state.player.realm) * TOWN_BUY_WAGERS[t.tier] * (townHolder(townId) ? TOWN_BUY_SECT_MULT : 1));
+  return Math.round(wagerFor(3) * TOWN_BUY_WAGERS[t.tier] * (townHolder(townId) ? TOWN_BUY_SECT_MULT : 1));
 }
 
 /** What a month's lease on a town costs. */
-export function townRentPrice(state: GameState, townId: string): number {
-  return Math.round(wagerFor(state.player.realm) * TOWN_RENT_WAGERS[townOf(townId).tier]);
+export function townRentPrice(_state: GameState, townId: string): number {
+  return Math.round(wagerFor(3) * TOWN_RENT_WAGERS[townOf(townId).tier]);
 }
 
 /** Why this town cannot be bought or rented now, or null. */

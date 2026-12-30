@@ -11,6 +11,9 @@ import { adviceOn, healShare, heartShare, huntAdvice, pressureSec, takeWound, wo
 import { newCombatState, techniqueQiCost, tickCombat } from './systems/combat';
 import { addItem, useItem } from './systems/inventory';
 import { endLife, rebirthState } from './systems/legacy';
+import { powerAgainst } from './systems/power';
+import { monsterDuelStats } from './systems/quickFight';
+import { playerDuelStats } from './systems/rivals';
 import { spiritualSense } from './systems/sense';
 
 // Before and after the fight (roadmap stage 61, Release 2).
@@ -61,6 +64,42 @@ describe('the pressure of a greater realm', () => {
 });
 
 describe('holding back', () => {
+  it('shows equal power for matching fighters even when their powers cannot be multiplied', () => {
+    const fighter = { ...playerDuelStats(cultivator()), attack: 1e220, maxHp: 1e225 };
+    const { mine, theirs } = powerAgainst(fighter, fighter);
+    expect(mine).toBeGreaterThan(1e220);
+    expect(Number.isFinite(mine)).toBe(true);
+    expect(theirs / mine).toBeCloseTo(1, 12);
+  });
+
+  it('keeps the Seated Sage fight finite when attack times vitality overflows', () => {
+    const g = cultivator();
+    const s = g.state;
+    const sage = Object.values(MONSTERS).find((m) => m.name === 'Seated Sage')!;
+    s.player.realm = REALMS.length - 1;
+    // Wait for the first basic strike so we can inspect the fight before it ends.
+    s.player.loadout.fill(null);
+    s.holdBack = true;
+    facing(g, sage.id);
+    const mods = { ...g.mods(), maxHpFlat: 8.74e224, attackFlat: 1e221 };
+    g.mods = () => mods;
+    const p = powerAgainst(playerDuelStats(g), monsterDuelStats(sage), true);
+    expect(Number.isFinite(p.mine)).toBe(true);
+    expect(Number.isFinite(p.theirs)).toBe(true);
+    tickCombat(g, 0.01);
+    const c = s.combat!;
+    expect(c.read!.heldBack).toBe(0.0001);
+    // A broken in-progress fight from before the fix, after a JSON round trip.
+    c.enemyHp = Number.NaN;
+    c.read!.heldBack = Number.NaN;
+    s.combat = JSON.parse(JSON.stringify(c));
+    tickCombat(g, 0.01);
+    expect(s.combat!.enemyHp).toBe(sage.hp);
+    expect(s.combat!.read!.heldBack).toBe(0.0001);
+    for (let i = 0; i < 60 && !s.stats.kills; i++) tickCombat(g, 0.1);
+    expect(s.stats.kills).toBe(1);
+  });
+
   it('a lesser foe in the wilds is fought at its measure, only when switched on', () => {
     const g = cultivator();
     const s = g.state;

@@ -181,7 +181,7 @@ export function StoryScene({
     if (armed) onChoose?.(id, route);
   };
   return (
-    <div className="story-stage" ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className="story-stage on-paper" ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div className="story-reader">
         <header className="story-head">
           <span className="story-mark text-xs">
@@ -193,14 +193,16 @@ export function StoryScene({
             {beat.title}
           </h2>
         </header>
-        {/* The painting in a thin gold frame, fixed while the words move: filled where the crop is
-            small, shown whole over a soft wash of itself where it would cut a face or a hand away. */}
         <figure className="story-figure">
           <div className="story-frame" style={{ '--focus': storyFocus(beat.id) } as CSSProperties}>
-            {art && <img className="story-painting-wash" src={art} alt="" aria-hidden="true" />}
             {art && <img className="story-painting" src={art} alt="" aria-hidden="true" width={1536} height={1024} />}
           </div>
         </figure>
+        {!atPlay && !fight && (
+          <button className="story-prev" aria-label="Previous" disabled={visible <= 1} onClick={() => setShown(visible - 1)}>
+            <span aria-hidden="true">‹</span><span>Previous</span>
+          </button>
+        )}
         <div className="story-text" ref={text} tabIndex={-1}>
           <div className="story">
             {/* The earlier answers this scene hangs on (the Foundations audit, 8 Dec 2026). */}
@@ -216,7 +218,7 @@ export function StoryScene({
                 </Fragment>
               ))}
             </div>
-            {choice && (
+            {all && choice && (
               <div className="story-result" aria-live="polite">
                 {replay && <p className="story-answer text-sm">{v.choices[beat.id] ? 'You chose' : 'The story took this road for you'}: {fillView(v, v.choices[beat.id] ? (offered.find((o) => o.choice.id === choice.id)?.label ?? choice.label) : choice.label)}</p>}
                 {/* An answer taken for an older save is told in its own words: what would colour it was never lived. */}
@@ -273,18 +275,17 @@ export function StoryScene({
               Later
             </button>
           )}
-          <span className="story-controls-gap" />
           {!all && !atPlay && !fight && (
             <button className="small" onClick={() => setShown(lines.length)}>
               Read it all
             </button>
           )}
-          {!asking && !atPlay && !fight && (
-            <button ref={next} className="primary story-next" onClick={() => (all ? onDone() : setShown(Math.max(shown, visible) + 1))}>
-              {all && replay ? 'Close' : 'Next'}
-            </button>
-          )}
         </div>
+        {!asking && !atPlay && !fight && (
+          <button ref={next} className="story-next" aria-label={all && replay ? 'Close' : 'Next'} onClick={() => (all ? onDone() : setShown(visible + 1))}>
+            <span>{all && replay ? 'Close' : 'Next'}</span><span aria-hidden="true">{all && replay ? '×' : '›'}</span>
+          </button>
+        )}
       </div>
     </div>
   );

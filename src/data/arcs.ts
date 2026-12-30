@@ -61,7 +61,7 @@ export const KINGDOMS: KingdomDef[] = [
   { id: 'xisha', name: 'The Western Sands', lands: ['emberWastes', 'mirageSands', 'fallenBattlefield', 'soulValley', 'ghostlightFens'], capital: 'mirageSands', realm: 5, ruler: 'the Sand Khan' },
 ];
 
-/** Taking a throne: a crown's price, in kills of your realm, and its guard, you this many times over. */
+/** Taking a throne: a crown's price, in realm 4 kills, and its guard, you this many times over. */
 export const CORONATION_KILLS = 100;
 export const THRONE_GUARD = 1.1;
 /** A throne pays this many kills a day: of its capital, or of your realm when that is worth more. */

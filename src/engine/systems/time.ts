@@ -1,4 +1,6 @@
 import { dayAt, dayEndAt } from '../clock';
+import { REALMS, stageRequirement } from '../../data/realms';
+import { insightIsSurplus } from './dao';
 import { earnStones } from '../state';
 import { abilityValue, atUnity } from './daoAbilities';
 import { AGELESS_REALM } from './beyond';
@@ -179,7 +181,15 @@ export function checkDailyReset(g: GameContext, now: number): boolean {
   if (paid > 0) g.log(`Yesterday's finished ${paid === 1 ? 'task is' : 'tasks are'} paid as the day turns: ${dailyRewardText(s, paid)}.`, 'loot');
 
   const fortune = randInt(s.rng, -DAILY_FORTUNE_RANGE, DAILY_FORTUNE_RANGE);
-  const pool = [...DAILY_TASKS];
+  // Surplus insight and qi beyond the last stage do not advance these task counters.
+  const { realm, stage, cultivation } = s.player;
+  const atEnd = realm === REALMS.length - 1 && stage === REALMS[realm].stageNames.length - 1;
+  const room = atEnd ? Math.floor(stageRequirement(realm, stage) - cultivation) : Infinity;
+  const pool = DAILY_TASKS.filter(t => {
+    if (t.stat === 'insightGained') return !insightIsSurplus(s);
+    if (t.stat === 'qiCultivated') return room >= t.target(realm);
+    return true;
+  });
   const tasks = [];
   for (let i = 0; i < DAILY_TASK_COUNT && pool.length; i++) {
     const task = pool.splice(randInt(s.rng, 0, pool.length - 1), 1)[0];
