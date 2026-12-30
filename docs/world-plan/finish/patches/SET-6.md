@@ -1,6 +1,6 @@
 # The pack after World-e5: its patches, in order
 
-The list for a script is `set-6.txt`; World-e5's set is in the code since 53dd46de, so it goes straight on the tip. On 30 December, 03:10, all ten fit there, by git alone. **Not compiled as a whole yet:** the eight between the tree mend and heaven's storm were (0 errors), but three have changed since (`after-e5-flour`, `after-e5-small-stories`, `after-e5-stories-40-84`). That is done once World-e5 stands.
+The list for a script is `set-6.txt`; World-e5's set is in the code since 53dd46de, so it goes straight on the tip. On 30 December, all eleven fit there, by git alone. **Not compiled as a whole yet:** the eight between the tree mend and heaven's storm were (0 errors), but three have changed since (`after-e5-flour`, `after-e5-small-stories`, `after-e5-stories-40-84`). That is done once World-e5 stands.
 
 **A pair, both or neither:** `lair-tree-and-throne-2` first, then `after-e5-tree-hall`. The first lies on main, in `unity/out/handover/world-overhaul/prep/faults/` (6dffc453, never the older patch without the 2). Without it nobody gets into the hollow tree, and one let out of the hall would stand inside something solid. If the two models are not made again in Blender, or the Venom Jungle is not built again, the hall stays out as well. The mend may go in without the hall.
 
@@ -12,6 +12,7 @@ The list for a script is `set-6.txt`; World-e5's set is in the code since 53dd46
 | after-e5-flour | `node scripts/ship-spots.mjs` afterwards |
 | after-e5-small-stories, then after-e5-stories-40-84 | see their notes |
 | after-e5-heaven-storm (46739dcb, living-world; row L3411) | nothing built again; C# only, fits before or after the others. **Never compiled.** Play `-savecheck lastlands -shots -account <a FRESH copy of storm-stands> -only storm`; with `-noheavenstorm` on another copy it must FAIL. It makes a great breakthrough up to 10 s longer |
+| after-e5-under-the-new-places (1b13a1d8, ex-lands-3) | a check only. **Never compiled.** `after-e5-round-room` changes `CavernTour.cs` too, in other lines: they fit in either order. Play `-savecheck under -only mirageSands:yongsha,mirageSands:waterUnderTheSand` |
 
 Not in this list: `after-e5-last-lands` (the beasts' vitality), which has its own line in `SECOND-PLAY.md`.
 
