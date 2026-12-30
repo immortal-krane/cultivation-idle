@@ -336,3 +336,9 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - New since the list of 30: an order taken back and vinegar to order, two mended lines, the piers of the Drowned Gate, five faults in the words, the save between two lives, `camera-every-picture`, `pages-despite-camera`.
 - Watch: measure the frames of `camera-every-picture` against World-e4 (indoors too), with the mist, in quiet. `-only nextlife` needs a fresh copy of `unity/out/e4/lives/next`.
 - Building begins when the night's play is through, at 10:00 on Wednesday at the latest; play that is not through by then goes on after the pack.
+- **The coordinator's yes** (29 December, night): begin as soon as the night's play is through, 10:00 at the latest, without asking again. Conditions:
+  1. Before the first land: the whole Steam test folder green on exactly this set, and the set opens in Unity without errors. A patch not mended in half an hour comes out by name.
+  2. Nothing else heavy while Unity builds or packs; the second PC plays on.
+  3. What the morning finds joins only if small and compiled before the start.
+  4. In quiet, right after the pack: frame times World-e4 against World-e5, the camera mend (resRichC houses and a town street), both mists with their switches. Over 0.1 ms for the camera mend: tell the coordinator before anything is built on it.
+  5. Looked at first: the five lands' new pieces, Kunlun's walk from both sides, black iron being mined, the Marsh without the red rails, the save between two lives unchanged byte for byte.
