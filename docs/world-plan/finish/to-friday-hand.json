@@ -653,7 +653,7 @@
 "S1547": ["exists","bookkeeping: closes with the pack, nothing to play"],
 "S1554": ["run","tests"],
 "S1555": ["run","tests"],
-"S1556": ["run","tests"],
+"S1556": ["build","World-e6, then a look"],
 "S1557": ["exists","bookkeeping: closes with the pack, nothing to play"],
 "S1558": ["run","sitting-willowmere"],
 "S1559": ["run","uses-willowmere"],

@@ -34,3 +34,8 @@ beastPerch-d-night stand 4368 -4802 0 274 6 7 hour=22
 glowingRain-d-day stand 7534 -4782 0 326 12 6 hour=10
 glowingRain-d-night stand 7534 -4782 0 326 12 6 hour=22
 glowingRain-e-night stand 7514 -4756 0 42 12 6 hour=22
+# S1556, thin faces of three models (from the structures session, worked out and not tried): the pillar about 1.1 m up on both sides, a dark wedge of 90 x 14 cm at most; the stump's torn rim; the hollow tree's crown about 12 m up
+S1556-pillar-a eye 7960 1068.6 1.7 0 8 0 hour=11
+S1556-pillar-b eye 7960 1075.4 1.7 180 8 0 hour=11
+S1556-stump eye -673.6 357.4 1.7 0 45 0 hour=11
+S1556-crown eye 7154 -5080 2 0 -34 0 hour=11

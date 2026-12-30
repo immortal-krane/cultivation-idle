@@ -5,9 +5,9 @@ Made by `node docs/world-plan/finish/to-friday.mjs --write`; do not edit. Sorted
 | Closed by | Rows |
 | --- | --- |
 | Results that are only on the second PC, or here and not read yet (named below) | 61 |
-| One run that closes many | 1731 |
+| One run that closes many | 1730 |
 | One picture | 303 |
-| A build first | 44 |
+| A build first | 45 |
 | The owner | 42 |
 | **Open together** | **2181** |
 
@@ -87,7 +87,6 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | festivals-ghostlightFens | 4 | 6 | 0.7 | second | World-e5 or e6 | measured |
 | festivals-kunlun | 4 | 6 | 0.7 | this | World-e5 or e6 | measured |
 | uses-mirageSands | 2 | 3 | 0.7 | second | World-e5 or e6 | measured |
-| tests | 9 | 15 | 0.6 | either | none | guess; no game |
 | places-mirageSands | 21 | 36 | 0.6 | second | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-thousandIsles | 21 | 36 | 0.6 | second | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-fallenBattlefield | 22 | 38 | 0.6 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
@@ -97,6 +96,7 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | places-ghostlightFens | 22 | 40 | 0.6 | second | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-redDust | 31 | 57 | 0.5 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-blackwindMarsh | 36 | 67 | 0.5 | second | World-e6 | measured: 1.6 a walk, 0.5 for its pictures |
+| tests | 8 | 15 | 0.5 | either | none | guess; no game |
 | places-frostpeak | 39 | 74 | 0.5 | second | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-soulValley | 46 | 88 | 0.5 | this | World-e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | fights | 24 | 48 | 0.5 | either | World-e5 or e6 | guess: 2 a row |
@@ -517,13 +517,14 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - E445.2a: progressive underwater access | After Thursday: the nine flooded rooms are not built, and swimming in a cavern is not in the client
 - E445.r1: Code: swimming in a cavern: School.Waters.cs lets one swim only in the open air | After Thursday: the nine flooded rooms are not built, and swimming in a cavern is not in the client
 
-**World-e6, then a look** (5)
+**World-e6, then a look** (6)
 
 - E048.1c: independent mining and processing | The mining is proven with the mend (World-e6): six Cold Iron Ore by going in with the shift, in the save (lent-azure). Still the processing: order one ingot of the twins 
 - E077.1a: accessible mines | The bench works with the mend (World-e6): seven cold iron ore in the bag. But "The upper gallery" stands at the corner of a brick house in a yard, no mine to be seen (FAU
 - E128.2b: limited materials | World-e6, on the stationer's day: open the counter, buy one thing
 - E221.play: Played in the packed game: found from its clue or the map, walked to, entered, everything  | walk into the camp from the side of the road in World-e6; both walks ended in the grass below it
 - E404.1a: deep-sea fishing | With the mend (World-e6) the pier leads to the black sand, whose sea asks for Fishing 50, and the test account has 30: again with an account of Fishing 50. The pier stand
+- S1556: 3. Validate materials and model sizes. | kit-links again after the lands of World-e6 are built, and it passes; and the four views S1556-* at the end of views-by-hand-e5.txt (pillar, stump, crown). slagHeap is bu
 
 ## The owner
 
@@ -653,7 +654,6 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **festivals-ghostlightFens**: E291.1, E291.2, E292.1, S1399
 - **festivals-kunlun**: E312.1, E313.1, E314.1, E314.2
 - **uses-mirageSands**: E424.1b, E434.1d
-- **tests**: S1310, S1335, S1428, S1433, S1435, S1555, S1556, W11, W14
 - **places-mirageSands**: E414.play, E415.play, E416.play, E417.play, E418.play, E419.play, E420.play, E421.play, E422.play, E423.play, E424.play, E425.play, E426.play, E427.play, E428.play, E429.play, E430.play, E431.play, E432.play, E433.play, E434.play
 - **places-thousandIsles**: E435.play, E436.play, E437.play, E438.play, E439.play, E440.play, E441.play, E442.play, E443.play, E444.play, E445.play, E446.play, E447.play, E448.play, E449.play, E450.play, E451.play, E452.play, E453.play, E454.play, E455.play
 - **places-fallenBattlefield**: E316.play, E317.play, E318.play, E319.play, E320.play, E321.play, E322.play, E323.play, E324.play, E325.play, E326.play, E327.play, E328.play, E329.play, E330.play, E331.play, E332.play, E333.play, E334.play, E335.play, E336.play, E337.play
@@ -663,6 +663,7 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **places-ghostlightFens**: E272.play, E273.play, E274.play, E275.play, E276.play, E277.play, E278.play, E279.play, E280.play, E281.play, E282.play, E283.play, E284.play, E285.play, E286.play, E287.play, E288.play, E289.play, E290.play, E291.play, E292.play, E293.play
 - **places-redDust**: E053.play, E054.play, E055.play, E056.play, E057.play, E058.play, E059.play, E060.play, E061.play, E062.play, E063.play, E064.play, E065.play, E066.play, E067.play, E068.play, E069.play, E070.play, E071.play, E072.play, E073.play, E074.play, E075.play, E076.play, E077.play, E078.play, E079.play, E080.play, E081.play, E082.play, E083.play
 - **places-blackwindMarsh**: E236.play, E237.play, E238.play, E239.play, E240.play, E241.play, E242.play, E243.play, E244.play, E245.play, E246.play, E247.play, E248.play, E249.play, E250.play, E251.play, E252.play, E253.play, E254.play, E255.play, E256.play, E257.play, E258.play, E259.play, E260.play, E261.play, E262.play, E263.play, E264.play, E265.play, E266.play, E267.play, E268.play, E269.play, E270.play, E271.play
+- **tests**: S1310, S1335, S1428, S1433, S1435, S1555, W11, W14
 - **places-frostpeak**: E130.play, E131.play, E132.play, E133.play, E134.play, E135.play, E136.play, E137.play, E138.play, E139.play, E140.play, E141.play, E142.play, E143.play, E144.play, E145.play, E146.play, E147.play, E148.play, E149.play, E150.play, E151.play, E152.play, E153.play, E154.play, E155.play, E156.play, E157.play, E158.play, E159.play, E160.play, E161.play, E162.play, E163.play, E164.play, E165.play, E166.play, E167.play, E168.play
 - **places-soulValley**: E084.play, E085.play, E086.play, E087.play, E088.play, E089.play, E090.play, E091.play, E092.play, E093.play, E094.play, E095.play, E096.play, E097.play, E098.play, E099.play, E100.play, E101.play, E102.play, E103.play, E104.play, E105.play, E106.play, E107.play, E108.play, E109.play, E110.play, E111.play, E112.play, E113.play, E114.play, E115.play, E116.play, E117.play, E118.play, E119.play, E120.play, E121.play, E122.play, E123.play, E124.play, E125.play, E126.play, E127.play, E128.play, E129.play
 - **fights**: E012.1b, E012.1c, E096.2b, E096.2c, E096.r1, E120.1b, E120.o1, E178.2b, E224.o1, E261.1a, E323.r1, E359.1, E364.o1, S1421, S1563, S1606, S1607, S1608, S1609, S1610, S1611, S1612, S1613, W22
