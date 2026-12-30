@@ -9,6 +9,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { height } from '../improve/tools/ground.mjs'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../..'), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 const [out, to, ...rest] = process.argv.slice(2), opt = (n) => { const i = rest.indexOf(n); return i < 0 ? null : rest[i + 1].split(',') }
@@ -21,7 +22,10 @@ for (const p of read(out + '/state.json').places) {
   const at = read(file).data.steam?.place, spot = read(`${root}/shared/world/spots/${land}.json`).places[id], stand = at ? [at.x, -at.z] : plan[p].door
   const things = Object.values(spot.run?.things ?? {}).map((t) => t.at).filter(Array.isArray), all = things.length ? things : [spot.at]
   const near = (q) => all.filter((t) => Math.hypot(t[0] - q[0], t[1] - q[1]) < 12).length, mid = all.reduce((a, b) => (near(b) > near(a) ? b : a)) // where most of them stand together
-  const d = Math.max(1, Math.hypot(stand[0] - mid[0], stand[1] - mid[1])), before = [mid[0] + ((stand[0] - mid[0]) / d) * 12, mid[1] + ((stand[1] - mid[1]) / d) * 12]
+  const d = Math.max(1, Math.hypot(stand[0] - mid[0], stand[1] - mid[1])), from = Math.atan2(stand[0] - mid[0], stand[1] - mid[1])
+  // From that side, unless the ground there lies more than two metres higher or lower than the things (stillWood: its camp is on the rim, the way below it): then the next side round that is level.
+  const round = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180].map((a) => { const b = from + (a * Math.PI) / 180, q = [mid[0] + Math.sin(b) * 12, mid[1] + Math.cos(b) * 12], off = Math.abs(height('ours', land, ...q) - height('ours', land, ...mid)); return { q, off: Number.isFinite(off) ? off : 99 } })
+  const before = round.find((x) => x.off < 2)?.q ?? round.reduce((a, b) => (b.off < a.off ? b : a)).q
   for (const [k, how, up, pitch, far] of [['a', 'eye', 2.5, 6, 0], ['b', 'stand', 0, 12, 7]]) for (const h of [10, 22]) lines.push([`${id}-${k}-${h === 10 ? 'day' : 'night'}`, how, ...before.map(r1), up, yaw(before, mid), pitch, far, 'hour=' + h, ...(plan[p].wet ? ['floor=0.1'] : [])].join(' '))
 }
 fs.writeFileSync(to, lines.join('\n') + '\n')
