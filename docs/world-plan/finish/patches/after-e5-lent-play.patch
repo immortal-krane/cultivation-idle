@@ -1,6 +1,48 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HoleLook.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HoleLook.cs
+new file mode 100644
+index 00000000..0a056cc2
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HoleLook.cs
+@@ -0,0 +1,36 @@
++// Whether a hole that is to hold water does (-only holelook -spot "venomJungle:greenEye.ledge" -shots): from a thing of a new place, the ground and the water
++// round it on a net of four metres, the nearest water told with how deep it lies, then pictures from where they stand and from its shore.
++using System;
++using System.Collections;
++using System.Globalization;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void HoleLookPart() { More["holelook"] = t => t.HoleLookRun(); }
++
++        IEnumerator HoleLookRun()
++        {
++            var c = CultureInfo.InvariantCulture; Keys(); if (Weather.Here != null) Weather.Here.Hold("clear"); k.clock.running = false; k.clock.hour = 12f; string who = Route.Arg("-spot"); string head = "holelook " + who + ": ";
++            yield return LentPage(head, who, "hole"); k.Hud.CloseAll(); var me = w.transform.position; said.Add("LOOK " + head + "they stand at " + LentAt(me));
++            float low = 9999f, near = 9999f, level = 0f; Vector3 lowAt = me, wet = me; int waters = 0, mask = FollowCamera.Solid & ~(1 << 2); string row; bool hot;
++            for (int z = -20; z <= 20; z++)
++            {
++                row = ""; for (int x = -20; x <= 20; x++)
++                {
++                    var p = me + new Vector3(x * 4f, 0f, z * 4f); RaycastHit h; if (!Physics.Raycast(p + Vector3.up * 60f, Vector3.down, out h, 200f, mask, QueryTriggerInteraction.Ignore)) { row += " ----"; continue; }
++                    float over = Waters.Over(h.point, out hot); bool isWet = over > h.point.y + 0.05f; if (h.point.y < low) { low = h.point.y; lowAt = h.point; }
++                    row += (isWet ? "~" : " ") + (h.point.y - me.y).ToString("0", c).PadLeft(4); if (!isWet) continue; waters++; float d = Flat_(h.point, me); if (d < near) { near = d; wet = h.point; level = over; }
++                }
++                said.Add("LOOK net " + row);
++            }
++            said.Add("LOOK " + head + "lowest ground " + (low - me.y).ToString("0.0", c) + " m at " + LentAt(lowAt) + ", water there " + Waters.Over(lowAt, out hot).ToString("0.0", c));
++            Say(waters > 0, head + (waters > 0 ? waters + " points of water; the nearest " + near.ToString("0", c) + " m off at " + LentAt(wet) + ", its face " + (level - me.y).ToString("0.0", c) + " m from their feet, " + (level - wet.y).ToString("0.0", c) + " m deep" : "NO water within eighty metres"));
++            k.rig.follow.yaw = Turn_(lowAt - me); yield return new WaitForSeconds(1.5f); Snap("hole-1-from-the-spot"); yield return new WaitForSeconds(0.5f);
++            yield return Put(lowAt + Vector3.up * 0.3f, Turn_(me - lowAt)); yield return new WaitForSeconds(1f); Snap("hole-2-from-the-bottom"); yield return new WaitForSeconds(0.5f); k.rig.follow.yaw += 180f; yield return new WaitForSeconds(1.5f); Snap("hole-3-the-other-way"); yield return new WaitForSeconds(0.5f);
++        }
++        static float Flat_(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
++    }
++}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LentPlay.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LentPlay.cs
 new file mode 100644
-index 00000000..76f8fd2e
+index 00000000..ce13f2e5
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LentPlay.cs
 @@ -0,0 +1,108 @@
@@ -60,7 +102,7 @@ index 00000000..76f8fd2e
 +            if (Acts.Working)
 +            {
 +                var off = w.transform.position; Vector3 to = off, on; RaycastHit block; for (int i = 0; i < 12; i++) { var q = off + Quaternion.Euler(0f, w.transform.eulerAngles.y + 180f + i * 30f, 0f) * Vector3.forward * 4f; if (HandWork.Floor(q, out on) && Mathf.Abs(on.y - off.y) < 1f && HandWork.Room(on) && !Physics.SphereCast(off + Vector3.up * 0.8f, 0.35f, (on - off).normalized, out block, 4f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) { to = on; break; } }
-+                w.steerTo = to; yield return Until(() => !Acts.Working, 6f); bool ended = !Acts.Working; yield return new WaitForSeconds(0.8f); w.steerTo = null; Say(ended, head + "it ends when they walk away, " + Vector3.Distance(off, w.transform.position).ToString("0.0", CultureInfo.InvariantCulture) + " m off"); Snap(shot + "-5-away");
++                w.steerTo = to; yield return Until(() => !Acts.Working, 6f); bool ended = !Acts.Working; yield return new WaitForSeconds(0.8f); w.steerTo = null; Say(ended, head + "it ends when they walk away, " + Vector3.Distance(off, w.transform.position).ToString("0.0", CultureInfo.InvariantCulture) + " m off"); Snap(shot + "-5-away"); yield return new WaitForSeconds(0.5f); // the picture before the next journey begins
 +            }
 +            if (field) yield break; var own = Sites.Here != null ? Sites.Here.Find(site.id) : null; if (own == null) { said.Add("LOOK " + head + "the land has no " + site.id + " of its own"); yield break; }
 +            yield return Put(own.stand + Vector3.up * 0.2f, own.yaw); yield return Until(() => k.Engine.Place != null && Hunts.S(k.Engine.Place, "id") == site.id, 8f); yield return new WaitForSeconds(1f); var told = k.Engine.Place; Snap(shot + "-6-own");
@@ -114,10 +156,10 @@ index 00000000..76f8fd2e
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TraderPlay.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TraderPlay.cs
 new file mode 100644
-index 00000000..be8a7c9f
+index 00000000..1fbc189f
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.TraderPlay.cs
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,34 @@
 +// Buys one thing over the counter of a trader at a new place, as a player does (-only traderplay -trader "soulValley:lastWarmRoom.bao" -shots, more with a
 +// comma): walked up to, the use key, the counter, a good, one of it. What the purse loses and the bag gains is read from the save by bag.mjs.
 +using System;
@@ -143,11 +185,12 @@ index 00000000..be8a7c9f
 +                yield return TraderPress(row); Snap(shot + "-2-counter"); yield return new WaitForSecondsRealtime(0.3f); var goods = k.Hud.Root.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled && b.name.StartsWith("serve:trade>good:", StringComparison.Ordinal)).ToArray();
 +                said.Add("LOOK " + head + "on the counter: " + string.Join("; ", goods.Select(b => LentWords(b) + (b.interactable ? "" : " (shut)")))); if (goods.Length == 0) { Say(false, head + "nothing is on the counter"); continue; }
 +                yield return TraderPress(goods[0]); Snap(shot + "-3-good"); yield return new WaitForSecondsRealtime(0.3f); var one = k.Hud.Root.GetComponentsInChildren<Button>().FirstOrDefault(b => b.isActiveAndEnabled && b.interactable && b.name.StartsWith("serve:trade>take:1:", StringComparison.Ordinal));
-+                if (one == null) { Say(false, head + "one of it cannot be bought"); continue; } string words = LentWords(one), what = one.name.Substring("serve:trade>take:1:".Length); yield return TraderPress(one); Snap(shot + "-4-bought"); yield return new WaitForSecondsRealtime(0.3f);
-+                string told = string.Join(" / ", k.Hud.Root.GetComponentsInChildren<Text>().Select(q => q.text)); Say(told.Contains("You buy"), head + "\"" + words + "\", " + what + ": " + told.Substring(0, Math.Min(260, told.Length)));
++                if (one == null) { Say(false, head + "one of it cannot be bought"); continue; } string had = TraderPurse(); string words = LentWords(one), what = one.name.Substring("serve:trade>take:1:".Length); yield return TraderPress(one); Snap(shot + "-4-bought"); yield return new WaitForSecondsRealtime(0.3f);
++                string told = string.Join(" / ", k.Hud.Root.GetComponentsInChildren<Text>().Select(q => q.text)); Say(told.Contains("You buy"), head + "\"" + words + "\", " + what + "; before: " + had + " after: " + TraderPurse());
 +            }
 +            k.Hud.CloseAll(); k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
 +        }
++        string TraderPurse() { var t = k.Hud.Root.GetComponentsInChildren<Text>().FirstOrDefault(q => q.isActiveAndEnabled && q.text.StartsWith("You carry", StringComparison.Ordinal)); return t != null ? t.text : "no purse told"; }
 +        IEnumerator TraderPress(Button b) { yield return Until(() => Folk.Here.Listens, 4f); if (b != null) b.onClick.Invoke(); yield return new WaitForSecondsRealtime(1.2f); }
 +    }
 +}
