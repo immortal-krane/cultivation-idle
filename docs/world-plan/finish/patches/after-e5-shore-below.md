@@ -18,6 +18,6 @@ By prep-code, 30 December, at the expansion's wish. **C# only: no land, no engin
 
 **Proven:** compiled outside Unity on all 31 of `set-6.txt`: Core 37, game 427, editor 111, pack 427 files, no error. **Not played by me**, and no test covers it: that the way is found needs the built land.
 
-**To play:** `-only lentplay -lent "venomJungle:greenEye.ledge|<its fishing button>" -shots`. The check now walks the way that was found, on foot, and fishes there. It says how many steps it is, what the compass shows, and stops with "m short" if the body cannot get down. Then the jetty and the pier again.
+**To play:** `-only lentplay -lent "venomJungle:greenEye.ledge|beside him" -shots`. The check now walks the way that was found, on foot, and fishes there. It says how many steps it is, what the compass shows, and stops with "m short" if the body cannot get down. Then the jetty and the pier again.
 
 **Look at:** the time of the first press (the search is done once, in one frame); whether "Fish here" shows at the shore, or whether something of the place's own (`shore`, `wetLedge`) takes the key there.
