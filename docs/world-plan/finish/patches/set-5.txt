@@ -23,3 +23,5 @@ main:unity/out/handover/world-overhaul/prep/faults/canal-runs
 main:unity/out/handover/world-overhaul/prep/checks/walk-checks
 shared-flight-learnt
 shared-use-key-waits
+no-loose-boards
+new-lights

@@ -1,8 +1,8 @@
 # The set for World-e5
 
-Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 25 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
+Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 27 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
 
-**Three things kept apart.** *Compiled*: all 25 together, outside Unity: game, editor and pack, 0 errors. *Tested*, 29 December about 23:00, after `ship-spots`: 14 test files, 1,028 cases, all pass (one only after the test itself could read Windows line ends). That covers the words, orders, pledges, places, rooms and the season, in the engine alone. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
+**Three things kept apart.** *Compiled*: the first 25 together (the last two, `no-loose-boards` and `new-lights`, are not compiled with the set yet), outside Unity: game, editor and pack, 0 errors. *Tested*, 29 December about 23:00, after `ship-spots`: 14 test files, 1,028 cases, all pass (one only after the test itself could read Windows line ends). That covers the words, orders, pledges, places, rooms and the season, in the engine alone. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
 
 Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only, so nothing is known of them. `e5-hunters-dare` has Windows line ends in this checkout; it goes on here as it is, and elsewhere after `tr -d '\r'`.
 
@@ -28,6 +28,8 @@ Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only
 | `untouched-flowers` | structures | the Battlefield built | its note |
 | `kunlun-open-walk` | structures | `cliffWalkOpen` in the kit, then Kunlun built; without the piece leave it out | its note |
 | `canal-runs` | prep-6-8 | Willowmere built | its note |
+| `no-loose-boards` | ex-lands-3 | **Blackwind Marsh built** | its note: 20 loose lengths of boardwalk fewer |
+| `new-lights` | prep-6-8 | pack | `-only roomlamps -shots`, `-only sageseat -shots` |
 | `walk-checks` | prep-6-8 | checks only | `-only sidecaves` and its second |
 | `shared-flight-learnt` | ex-shared | pack; **off** without `-learnflight`. Its one line has not been read by the owner | nothing changes without the flag |
 | `shared-use-key-waits` | ex-shared | pack | its note |
