@@ -1,0 +1,14 @@
+diff --git a/src/steam/checks/journeys.test.ts b/src/steam/checks/journeys.test.ts
+index b1a63a6e..7a480b6a 100644
+--- a/src/steam/checks/journeys.test.ts
++++ b/src/steam/checks/journeys.test.ts
+@@ -120,7 +120,8 @@ describe('the five journeys', () => {
+     ['Come back later', () => { nextDay(4); spot('eighthPeaksFooting.tao'); }],
+   ]);
+ 
+-  journey('C. a sect, 20 steps', () => open('azureFoothills', [], 3, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; }), [
++  // A Human Root, who enters below an Inner Disciple: the root is rolled, and a Heavenly one is let in as one already (entranceRank).
++  journey('C. a sect, 20 steps', () => open('azureFoothills', [], 3, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; s.player.root.grade = 'human'; }), [
+     ['Find a sect', FOOT],
+     ['Gate', FOOT],
+     ['Gatekeeper', () => { spot('azureGate.ning', 'ask:how'); }],
