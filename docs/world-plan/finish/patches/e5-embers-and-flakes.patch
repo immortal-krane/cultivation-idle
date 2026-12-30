@@ -1,0 +1,40 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs
+index f702661..4e99e5b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.QiShapes.cs
+@@ -1,5 +1,5 @@
+ // What qi looks like on four grounds (QiSigns.cs, Shaders/Qi.shader; -only qishapes -shots): embers by hot rock, flakes on the snow, threads over the Battlefield, rings by the river; by day and
+-// at dusk, near enough to judge. It says that each ground was known and has a shape of its own. With -samemotes it must say FAIL.
++// at dusk, near enough to judge. It says that each ground was known and has a shape of its own. With -samemotes or -lavaonly it must say FAIL.
+ using System.Collections;
+ using UnityEngine;
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
+index 5716c2e..4c6e627 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
+@@ -25,7 +25,7 @@ namespace AscendantDao.Game
+         {
+             new Way("", 0f, 0f, 0f, 1f, 0f, 0f, 1f, 1f) { tint = Vector4.zero },
+             new Way("fire", 1.9f, 0.8f, 0.3f, 1.15f, -0.85f, 0.15f, 0.8f, 0.45f) { shape = new Vector4(1f, 1.9f, 0.55f, 0f) },    // sparks, straight up out of the ground
+-            new Way("snow", 1.2f, 1.45f, 1.75f, 0.8f, 1.2f, 1.4f, 1.1f, 0.7f) { shape = new Vector4(2f, 2.3f, 0.85f, 0f), own = new Vector4(0.26f, 0.5f, 0.92f, 1f) },       // down, as flakes come
++            new Way("snow", 1.2f, 1.45f, 1.75f, 0.8f, 1.2f, 1.4f, 1.1f, 0.7f) { shape = new Vector4(2f, 2.3f, 0.85f, 0f), own = new Vector4(0.12f, 0.3f, 0.7f, 1f) },       // down, as flakes come
+             new Way("spirits", 0.85f, 0.95f, 1.3f, 0.6f, -0.8f, 0.25f, 1.9f, 0.25f) { shape = new Vector4(3f, 1.7f, 0.5f, 0f), own = new Vector4(0.72f, 0.82f, 1.3f, 1f) }, // slowly, from far, along the ground
+             new Way("water", 0.55f, 1.3f, 1.7f, 0.9f, -0.85f, 0.5f, 1.2f, 1.6f) { shape = new Vector4(4f, 1.5f, 0.5f, 0f), own = new Vector4(0.3f, 0.85f, 1.15f, 1f) },     // low, in rings
+             new Way("height", 1.15f, 1.5f, 1.4f, 1.35f, -0.2f, 1.2f, 2.2f, 2f),      // blown round them in wide turns
+@@ -34,6 +34,7 @@ namespace AscendantDao.Game
+         static readonly int Tint = Shader.PropertyToID("_QiTint"), From = Shader.PropertyToID("_QiFrom"), Shape = Shader.PropertyToID("_QiShape");
+         static readonly bool Plain = Route.Flag("-plainqi"); // as it was before, to compare
+         static readonly bool Same = Route.Flag("-samemotes");
++        static readonly bool Lava = Route.Flag("-lavaonly"); // embers only within 18 m of open lava, as in World-e4
+         int way;
+         /// <summary>For the checks: what the motes are here: 0 round lights, 1 embers, 2 flakes, 3 wisps, 4 rings.</summary>
+         public int Shown { get { return Same ? 0 : (int)Ways[way].shape.x; } }
+@@ -56,6 +57,7 @@ namespace AscendantDao.Game
+                 if (hot) return 1; if (i < 8) wet = true;
+             }
+             if (LandColours.Snowy(p)) return 2; if (land == "fallenBattlefield" || land == "soulValley" || land == "ghostlightFens") return 3; if (wet) return 4;
++            if (land == "emberWastes" && !Lava) return 1; // the whole country lies over fire, as its caves do: no seat of it is within 250 m of open lava
+             var world = TileStreamer.World; if (world == null) return 0; float round = 0f; for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; round += world.CoarseHeight(p.x + Mathf.Sin(a) * 90f, p.z + Mathf.Cos(a) * 90f) / 8f; }
+             return p.y - round > 15f ? 5 : 0; // over the ground 90 m round it: a knoll of the Foothills has 16 to 19
+         }

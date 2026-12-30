@@ -272,6 +272,8 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **living-world**: `e5-cheaper-mist`: the low mist for about half the work; World-e4 measured 0.14 to 0.18 ms. Play `-only lowmist -shots`: marsh and river both under 0.1 ms, or it stays off. Off by default; on: `-lowmist`.
 - **living-world**: `e5-night-mist` (after `e5-cheaper-mist`): the mist lies on the water through clear nights in the Soul Valley and the Fens. Off by default; on: `-nightmist`. Turned on for good only if the line by night is under 0.1 ms. Play `-only lowmist -shots`.
 - **living-world**: `e5-watch-drum`: the watcher's drum about three seconds before one arrives, at any speed. Off: `-nodrumlead`. Play `-only watchdrum`, and listen once from the air.
+- **living-world**: `e5-hammer-on-iron` (mends `e4-open-forge`): the smith bends low enough and the hammer meets the iron; Frostpeak's forge tries three places and says what stands in the way. As before: `-oldsmith`. Play `-only openforge -shots`.
+- **living-world**: `e5-embers-and-flakes` (after `e5-calm-qi`): embers everywhere in the Ember Wastes but by water, and deeper blue flakes. As before: `-lavaonly`. Play `-only qishapes -shots`.
 - **The pirates' rock and village** (8410/-2838), if their words get a yes: take `isles-without-the-pirates` off and build the Isles.
 
 ### World-e3, the first pass on the main PC, second part (29 December)
