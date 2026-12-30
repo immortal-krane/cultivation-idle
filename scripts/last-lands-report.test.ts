@@ -16,8 +16,10 @@ import { ORDER_KILLS } from '../src/data/steamCrafts';
 import type { PathId } from '../src/data/types';
 import { CACHE_KILLS, GRUDGE_PAY_KILLS } from '../src/data/wilds';
 import { gearUp, newSimGame } from '../src/engine/balance/sim';
+import { type Game, OFFLINE_STEP_SEC } from '../src/engine/game';
 import { playerStats } from '../src/engine/stats';
 import { strike } from '../src/engine/systems/hunt';
+import { addItem } from '../src/engine/systems/inventory';
 import { landKillWorth } from '../src/engine/systems/wilds';
 
 const RUN = import.meta.env.MODE === 'lastlands';
@@ -52,12 +54,16 @@ type Row = Record<Key, number> & { land: string; id: string; when: When; died: n
  * One build against one beast for a quarter of an hour. Arriving: the first stage of the land's realm, still in the gear and
  * with the arts of the realm before. Leaving: its last stage, in that realm's own gear.
  */
-function fight(land: string, id: string, realm: number, when: When, path: PathId, seed: number): Fought {
-  const g = newSimGame(seed), s = g.state, m = MONSTERS[id];
+function cultivator(realm: number, when: When, path: PathId, seed: number): Game {
+  const g = newSimGame(seed), s = g.state;
   s.player.realm = realm;
   s.player.stage = when === 'arriving' ? 0 : REALMS[realm].stageNames.length - 1;
   gearUp(g, when === 'arriving' ? realm - 1 : realm, path);
   s.player.hp = playerStats(s, g.mods()).maxHp;
+  return g;
+}
+function fight(land: string, id: string, realm: number, when: When, path: PathId, seed: number): Fought {
+  const g = cultivator(realm, when, path, seed), s = g.state, m = MONSTERS[id];
   const heal = s.autoHeal.itemId!, bank0 = { ...s.bank }, stones0 = s.spiritStones, xp0 = s.paths[path].xp, full = s.player.hp;
   g.startCombat(land, id);
   if (s.action?.type !== 'combat') throw new Error(`no fight with ${id} in ${land}`);
@@ -90,10 +96,12 @@ function rows(land: string, ids: string[], realm: number): Row[] {
   }));
 }
 
-const real = new Map(EIGHT.map((id) => [id, MONSTERS[id]?.hp]));
+/** Their vitality before any change, written down: the report says the same once the change is in the game. */
+const real = new Map(Object.entries({ cloudCrane: 45_900, snowLeopard: 51_300, cliffApe: 70_200, failedAscendant: 64_260, ancientTusker: 68_040, canopyWeaver: 54_000, shadowTiger: 48_600, walkingElder: 77_220 }));
+const inGame = new Map(EIGHT.map((id) => [id, MONSTERS[id]?.hp]));
 /** The vitality tried, in memory. What a kill pays stays: a request, a find and an order are paid by it too (landKillWorth). */
 const tougher = (by: (id: string) => number) => { for (const id of EIGHT) MONSTERS[id].hp = Math.round(real.get(id)! * by(id)); };
-afterEach(() => tougher(() => 1));
+afterEach(() => { for (const [id, hp] of inGame) MONSTERS[id].hp = hp; });
 const label = (by: number) => `x${by.toFixed(2)}`;
 const file = (part: string) => join(KEPT, `${part}.json`);
 // "None fell" is no number in JSON: it is kept as null and read back.
@@ -107,6 +115,29 @@ const line = (r: Row) => `| ${r.land} | ${MONSTERS[r.id].name} | ${r.when} | ${n
 const short = (name: string, r: Row[]) => `| ${name} | ${(['arriving', 'leaving'] as const).map((w) => `${n0(mid(r, 'kill', w))} | ${n0(mid(r, 'hurt', w))}% | ${n0(mid(r, 'stones', w))} | ${n0(mid(r, 'goods', w))}`).join(' | ')} | ${r.reduce((n, x) => n + x.died, 0)} of ${r.reduce((n, x) => n + x.of, 0)} |`;
 
 describe.skipIf(!RUN)('the common beasts of the last two lands', () => {
+  for (const [name, by] of [['now', () => 1], ['proposed', (id: string) => PROPOSED[id]]] as const) it(`vault and away ${name}`, () => {
+    tougher(by);
+    const said: string[] = [];
+    // One run of the Sealed Reliquary, the only vault with one of the eight in it.
+    for (const when of ['arriving', 'leaving'] as const) for (const path of BUILDS) for (const seed of SEEDS) {
+      const g = cultivator(4, when, path, seed), s = g.state;
+      addItem(s, 'sealed_key', 1);
+      g.startDungeon('vaultReliquary', 1);
+      if (s.action?.type !== 'dungeon') throw new Error('the vault did not open');
+      let t = 0, floor = 0;
+      while (t < 3600 && s.action?.type === 'dungeon') { floor = s.action.index; g.simulate(0.5, 0.1); t += 0.5; }
+      said.push(`${when} ${path} ${seed}: ${(s.stats.dungeonClears ?? 0) > 0 ? 'cleared' : `ended at foe ${floor + 1}`} after ${Math.round(t)} s`);
+    }
+    // An hour's hunt with the page open and an hour away, for one who is leaving.
+    for (const [land, id] of [['southernWilds', 'ancientTusker'], ['cloudpiercer', 'cloudCrane']]) for (const away of [false, true]) {
+      const g = cultivator(4, 'leaving', 'jian', 7);
+      g.startCombat(land, id);
+      g.simulate(3600, away ? OFFLINE_STEP_SEC : 0.1, away);
+      said.push(`${id}, an hour ${away ? 'away' : 'there'}: ${g.state.stats.kills ?? 0} kills`);
+    }
+    console.log(`${name}\n${said.join('\n')}`);
+    expect(said).toHaveLength(16);
+  }, 600_000);
   it('part before', () => keep('before', CORE.flatMap((l) => rows(l, commons(l), 3))), 600_000);
   // The other grounds of Nascent Soul on the website: whoever hunts there chooses between all of these.
   it('part monastery', () => keep('monastery', ['sunderedMonastery', 'fallenBattlefield'].flatMap((l) => rows(l, commons(l).filter((id) => MONSTERS[id].realm <= 4), 4))), 600_000);
