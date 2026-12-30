@@ -1,0 +1,40 @@
+diff --git a/src/steam/works/judge.test.ts b/src/steam/works/judge.test.ts
+index aa53854..29ce71b 100644
+--- a/src/steam/works/judge.test.ts
++++ b/src/steam/works/judge.test.ts
+@@ -54,4 +54,12 @@ describe('an eye', () => {
+     expect(lotOf(answer(right)).id).not.toBe(lot.id);
+     expect(state().kept.world.eyes[`${YARD_ID}.fish`]).toMatchObject({ seen: 1, right: 0 });
+   });
++
++  it('puts no second stop after an answer that ends with its own', () => {
++    undo();
++    const eye = DEFS.eyes[0], told = ['It is well. Go on.', 'Stop. It is done.'];
++    undo = addDefs({ eyes: [{ ...eye, answers: eye.answers.map((a, i) => ({ ...a, label: told[i] })) }] });
++    const c = press(speak(), 'Tell one'), lot = lotOf(c), right = lot.right === 'fresh' ? told[0] : told[1];
++    expect(press(c, right === told[0] ? told[1] : told[0]).page!.text).toEqual([`No. It is this: ${right}`, lot.why]);
++  });
+ });
+diff --git a/src/steam/works/judge.ts b/src/steam/works/judge.ts
+index f9cf0a2..b371bd9 100644
+--- a/src/steam/works/judge.ts
++++ b/src/steam/works/judge.ts
+@@ -8,6 +8,9 @@ import { button, came, type Page } from '../page';
+ import { DEF } from './defs';
+ import { keyOf, type Handler } from './registry';
+ 
++/** An answer may be a whole sentence with a stop of its own; it gets no second one. */
++const stopped = (label: string): string => (/[.!?…]$/.test(label) ? label : `${label}.`);
++
+ /** How far it is to the next rank, in words. */
+ function road(s: GameState, key: string, def: EyeDef): string {
+   const { right } = eyeOf(s, key), r = eyeRank(right);
+@@ -43,7 +46,7 @@ export const judge: Handler<'judge'> = {
+         const was = def.lots.find((l) => l.id === lot)!, left = lotsLeft(s, key);
+         return came({ page: {
+           title: def.name, sub: told.rank ? def.ranks[told.rank - 1] : '',
+-          text: [told.right ? 'You have it.' : `No. It is this: ${def.answers.find((a) => a.id === was.right)?.label ?? ''}.`, told.why],
++          text: [told.right ? 'You have it.' : `No. It is this: ${stopped(def.answers.find((a) => a.id === was.right)?.label ?? '')}`, told.why],
+           notes: [...(told.rank ? [`From now on they call you this: ${def.ranks[told.rank - 1]}.`] : []), ...told.said, ...(told.rank ? [] : [road(s, key, def)])],
+           buttons: left ? [button('next', 'The next one', `${left} left today`)] : [],
+         } });
