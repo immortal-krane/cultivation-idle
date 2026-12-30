@@ -1,8 +1,8 @@
 # The set for World-e5
 
-Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 32 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
+Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 38 patches, top to bottom, on `bba45229` (today's web release is in it). Four lie on main under the path given. Open until Wednesday 30 December, 14:00.
 
-**Three things kept apart.** *Compiled*: a full compile of 30 of the 32 on 29 December gave 0 errors; the two newest (`e5-words-mended`, `e5-orders-and-two-lines`) are waiting for theirs. *Tested*: the whole Steam folder found five faults in the words, mended in `e5-words-mended`; it is run once more on all 32. *Seen in the game*: nothing.
+**Three things kept apart.** *Compiled*: all 38 together, 29 December, outside Unity: Core, game, editor and pack, 0 errors. *Tested*, in the engine alone, after `ship-spots`: every test file in `src/steam` and the order tests pass (the first full run had found five faults in the words; `e5-words-mended` mends them). That run was on 35 patches; after it only C# and check scripts changed, and the five test files that read the C# pass again on all 38 (70 cases). Two website tests in `src/data` could not run here, because this copy has neither the art nor `public/`. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
 
 Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only, so nothing is known of them. `e5-hunters-dare` has Windows line ends in this checkout; it goes on here as it is, and elsewhere after `tr -d '\r'`.
 
@@ -19,7 +19,6 @@ Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only
 | `e5-orders-and-two-lines` | prep-code | the same | `-only newwords`: takeBack, ironShoes, mirrorKnows |
 | `e5-false-map`, `e5-watchers-book` | prep-code | pack | `-savecheck stories -stories -only mapOneLie`, and `watchersBook` |
 | `e5-boatyard`, `boatyard-round-the-house` | ex-shared, structures | the engine built, Leviathan Coast built | the build's two lines, `doorRoom.test.ts -t "at the shipwright"` |
-| `e5-near-sounds` | living-world | `node scripts/far-sounds.mjs` before Unity opens | `-only nearsounds` |
 | `e5-calm-qi` | living-world | shader import | `-only qishapes -shots`, also with `-calm` |
 | `e5-clip-hooks` | living-world | pack | `-only bow` as before |
 | `e5-cheaper-mist`, `e5-night-mist` | living-world | shader import; **both off** without `-lowmist`, `-nightmist` | `-only lowmist -shots`, first thing and in quiet |
@@ -36,12 +35,17 @@ Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only
 | `no-loose-boards` | ex-lands-3 | **Blackwind Marsh built** | its note: 20 loose lengths of boardwalk fewer |
 | `new-lights` | prep-6-8 | pack | `-only roomlamps -shots`, `-only sageseat -shots` |
 | `walk-checks` | prep-6-8 | checks only | `-only sidecaves` and its second |
-| `shared-flight-learnt` | ex-shared | pack; **off** without `-learnflight`. Its one line has not been read by the owner | nothing changes without the flag |
+| `shared-flight-learnt` | ex-shared | pack; **off** without `-learnflight`. The owner said yes to its one line; flying stays as it is until every early route is walked | nothing changes without the flag |
 | `shared-use-key-waits` | ex-shared | pack | its note |
+| `e5-hunt-checks` | living-world | checks only | `-only huntplayed`, `-only huntplaces`, account `hunter` |
+| `rooms-journey`, `pages-despite-camera` | prep-6-8 | checks only | `-savecheck rooms -pages` |
+| `camera-every-picture` | prep-6-8 | pack; its cost in frame time is not measured | `-savecheck rooms -from 2533,-1064 -only resRichC -pages -shots`; with `-lateview` it must FAIL |
+| `e5-piers-not-lintel` | prep-code | pack | `-savecheck stories -stories -only lowestTide` |
+| `e5-between-two-lives`, `e5-between-lives-words` | living-world | pack; a **fresh** copy of the account `next` | `-only nextlife`, then `same-save.cjs` once the game has closed |
 
 `CanalLeaves.cs` and the scripts of `walk-checks` come without a `.meta`; Unity writes them at the import, commit them then.
 
-**Left out:** the beasts. The first `e5-night-mist` too (over the limit); the one in the list is the new one, which is off unless it is asked for. Whoever would rather leave both mists out takes the two lines away: nothing rests on them.
+**Left out:** `e5-near-sounds`, whole (the owner: all sounds are made after the expansion). Do not run `far-sounds.mjs` or `-only nearsounds`. `e5-watch-drum` stays: the same drum at the same tree, only beaten earlier. The beasts are left out too. The first `e5-night-mist` too (over the limit); the one in the list is the new one, which is off unless it is asked for. Whoever would rather leave both mists out takes the two lines away: nothing rests on them.
 
 ## Which run plays which words, and what the account needs first
 

@@ -9,7 +9,6 @@ e5-false-map
 e5-watchers-book
 e5-boatyard
 boatyard-round-the-house
-e5-near-sounds
 e5-calm-qi
 e5-clip-hooks
 e5-cheaper-mist
@@ -18,6 +17,7 @@ e5-watch-drum
 e5-hammer-on-iron
 e5-embers-and-flakes
 e5-daywalked-door
+e5-hunt-checks
 e5-worked-seams
 e5-mines-walked
 e5-hunters-dare
@@ -30,3 +30,9 @@ shared-flight-learnt
 shared-use-key-waits
 no-loose-boards
 new-lights
+rooms-journey
+main:unity/out/handover/world-overhaul/prep/checks/pages-despite-camera
+main:unity/out/handover/world-overhaul/prep/faults/camera-every-picture
+e5-piers-not-lintel
+e5-between-two-lives
+e5-between-lives-words
