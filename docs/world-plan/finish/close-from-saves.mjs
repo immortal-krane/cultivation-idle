@@ -8,6 +8,7 @@
 //   pages and works named  only when a report says that the page of that person or thing was opened; a row that hangs on pages alone is listed and never closed
 // Two kinds of proof, kept apart in the evidence. Plain: ended by a cultivator to whom nothing was given. Readied: ended only after test-account.mjs gave goods, rank
 // or days (the save says "edited"; plain.json beside it has what was done before, and which tasks of other lands were only given: those count for nothing). That proves the task, not that a player gets there, and the row says so.
+// The second PC's saves stay there. It sends what each sitting left done as a list, Reference/E4-tasks.md in the notes (beside the main checkout, never in git); --notes <file> reads another.
 // --near also lists the rows that lack one task, with its name.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -16,6 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { TASKS, isDone } from './test-account.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), write = args.includes('--write'), near = args.includes('--near')
+const said = args.includes('--notes') ? args.splice(args.indexOf('--notes'), 2)[1] : path.resolve(spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim(), '../Reference/E4-tasks.md')
 const roots = args.filter((a) => !a.startsWith('--'))
 const proves = JSON.parse(fs.readFileSync(path.join(here, 'row-tasks.json'), 'utf8')), byId = new Map(TASKS.map((t) => [t.id, t]))
 
@@ -33,9 +35,16 @@ for (const f of reports) {
   }
   for (const p of fs.readdirSync(path.dirname(f))) { const m = /^places-(\w+)-(\w+)\.png$/.exec(p); if (m) shot.set(`${m[1]}:${m[2]}`, path.dirname(f).replace(/\\/g, '/') + '/' + p) }
 }
+/** What the second PC has written down: "### land, sitting 3 (readied): 60 of 74 ...", then "Done: place.task, ...". Sittings of a land stand in the order in which they were played. */
+const sat = []
+if (fs.existsSync(said)) { let now = null; for (const l of fs.readFileSync(said, 'utf8').split(/\r?\n/)) {
+  const m = /^### (\w+), sitting (\S+?)( \(readied\))?: /.exec(l); if (m) { sat.push(now = { land: m[1], readied: !!m[3], name: `second PC/e4/tasks-${m[1]}-${m[2]}`, turn: 4000 + sat.length, done: new Set() }); continue }
+  if (!now || !l.startsWith('Done: ')) continue
+  for (const w of l.slice(6).split(', ')) { const id = now.land + ':' + w.trim(); if (!byId.has(id)) continue; now.done.add(id); if (!now.readied) plain.add(id); (done.get(id) ?? done.set(id, []).get(id)).push(now.name) } now = null
+} }
 /** A later sitting of the same land, in this pack or a later one, whose save still holds what an earlier one has told of: the save was opened again. */
 const land = (t) => t.split(':')[0], pack = (f) => +(/\/e(\d+)\//.exec(f)?.[1] ?? 0), turn = (f, l) => { const m = new RegExp(`round-${l}-(\\d+)/`).exec(f); return m ? pack(f) * 1000 + +m[1] : 0 }
-const reopened = (t) => { const l = land(t), first = Math.min(...(told.get(t) ?? []).map((f) => turn(f, l)).filter(Boolean)); return reports.some((r) => turn(r, l) > first && done.get(t)?.some((s) => pack(s) === pack(r) && s.includes(`/${l}/`))) }
+const reopened = (t) => { const l = land(t), first = Math.min(...(told.get(t) ?? []).map((f) => turn(f, l)).filter(Boolean)); const at = Math.min(first, ...sat.filter((s) => s.done.has(t)).map((s) => s.turn)); return sat.some((s) => s.done.has(t) && s.turn > at) || reports.some((r) => turn(r, l) > first && done.get(t)?.some((s) => pack(s) === pack(r) && s.includes(`/${l}/`))) }
 
 const close = [], almost = [], pages = []; let asked = 0
 for (const f of fs.readdirSync(path.join(here, 'rows'))) for (const r of JSON.parse(fs.readFileSync(path.join(here, 'rows', f), 'utf8'))) {
@@ -52,7 +61,7 @@ for (const f of fs.readdirSync(path.join(here, 'rows'))) for (const r of JSON.pa
   if (!no.length && !shut.length && !more.length) close.push([r, w]); else almost.push([r, no, shut, more])
 }
 const one = (s) => s.replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ')
-console.log(`${saves.length} saves, ${reports.length} reports: ${done.size} of ${TASKS.length} tasks done. ${asked} open rows hang on tasks alone.`)
+console.log(`${saves.length} saves, ${reports.length} reports, ${sat.length} sittings of the second PC: ${done.size} of ${TASKS.length} tasks done. ${asked} open rows hang on tasks alone.`)
 const readied = (w) => w.tasks.filter((t) => !plain.has(t))
 console.log(`\nWould close ${close.length}, ${close.filter(([, w]) => !readied(w).length).length} of them by plain play, the others only with a readied cultivator:`); for (const [r, w] of close) console.log(`  ${readied(w).length ? 'readied' : 'plain  '} ${r.id}  ${r.ask.slice(0, 80)}  <- ${w.tasks.map((t) => t.split(':')[1]).join(', ')}`)
 console.log(`\n${pages.length} rows hang on a page that was opened; read them by eye, they are not closed here.`); if (near) for (const [id, ask, p] of pages) console.log(`  ${id}  ${ask.slice(0, 80)}  <- ${p.join(', ')}`)

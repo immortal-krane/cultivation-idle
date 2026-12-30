@@ -43,9 +43,13 @@ Two plain sittings leave 536 of 1,832 in rehearsal (guesses are chance; it was 4
 
 No fight among them. How to use the tool: `patches/tour-goes-round.md`. All of it is rehearsed with the engine of World-e2, none of it in the game.
 
+## Open, and not begun
+
+- **The Gate over the Water (Marsh): water under the piles.** Its houses on piles, and the boats at their stairs, stand over dry ground, because the islet heaped up for the place (level 1) is as high as the walks. It needs a new layout of the islet, by which people and landing are still reached with dry feet, and the Marsh built again. Not before the coordinator says so (29 December).
+
 ## Closing rows
 
-`node docs/world-plan/finish/close-from-saves.mjs` shows what the saves prove; `--near` adds what lacks one thing; `--write` writes. It marks each row as closed by plain play or as READIED: the latter proves the task, not that a player gets there. By the rehearsal two plain sittings finish the tasks of 382 of the 684 rows; the rows that also ask for a picture of their place or for a save opened again are held back until that is there too.
+`node docs/world-plan/finish/close-from-saves.mjs` shows what the saves prove, and what the second PC wrote into the notes (`Reference/E4-tasks.md`); `--near` adds what lacks one thing; `--write` writes. It marks each row as closed by plain play or as READIED: the latter proves the task, not that a player gets there. By the rehearsal two plain sittings finish the tasks of 382 of the 684 rows; the rows that also ask for a picture of their place or for a save opened again are held back until that is there too.
 
 ## Pictures
 
