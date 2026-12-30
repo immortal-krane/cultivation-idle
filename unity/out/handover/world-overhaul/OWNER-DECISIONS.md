@@ -106,3 +106,11 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 - **29 December 2026, at night: all sounds come after the overhaul and the expansion.** Having heard the two Commons recordings, the owner typed: "i dont like either of them. lets make all the sounds after finishing the overhaul and expansion. ill either find sounds or we will create them together". So no new sound is searched for, downloaded, made or placed until then; both recordings are refused and deleted; sounds already in World-e4 stay; the listening cards wait and do not hold up the finish. This replaces the earlier yes to adding more sounds.
 
 - **29 December 2026, at night: the line for a save between two lives is approved** ("Yes, use it"): "This cultivator is between two lives. Choose the next life on the website, then come back here." For World-e5, with the mend that leaves such a save untouched.
+
+- **30 December 2026, 17:19: six small wordings are approved** ("Yes, all six"), each as shown by the coordinating session, for World-e6:
+  - Story 24, The Man Sent for the Takings: "The road to the city goes straight on here"
+  - Story 27, Both of Them First: "It is six steps from the one to the other"
+  - Flour: "Rice that has been between two stones. It gets into everything, and a beekeeper knows what to do with it."
+  - Millrace Cake: "Flat, sweet and heavy, as they bake it beside the wheel. You have to chew, and by then you feel better."
+  - The bench line: "A Millrace cake"
+  - The round room's label: "Look at the stones"
