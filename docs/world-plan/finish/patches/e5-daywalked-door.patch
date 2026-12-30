@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DayWalked.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DayWalked.cs
+index 915f220..2227693 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DayWalked.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DayWalked.cs
+@@ -36,7 +36,7 @@ namespace AscendantDao.Game
+                 if (at_ != does) { does = at_; day.Add(hour.ToString("0.0") + " means to " + does); }
+                 if (now != stage)
+                 {
+-                    day.Add(hour.ToString("0.0") + " " + now); had.Add(now); sofar += ">" + now; if (stage == "Home") outAt = Mathf.Max(outAt, Flat_(last - door).magnitude); if (now == "Home") { inAt = Mathf.Max(inAt, Flat_(last - door).magnitude); } stage = now; picture = 0f;
++                    day.Add(hour.ToString("0.0") + " " + now); had.Add(now); sofar += ">" + now; if (stage == "Home") outAt = Mathf.Max(outAt, Flat_(at - door).magnitude); /* their first step: while they are at home the crowd says where they work, not where they are (Crowd.Place) */ if (now == "Home") { inAt = Mathf.Max(inAt, Flat_(last - door).magnitude); } stage = now; picture = 0f;
+                 }
+                 // The day goes fast only while they stay where they are; those nobody sees walk as much faster, so they are never hurried in sight.
+                 k.clock.hurry = moves ? 1f : 14f; float dt = Time.deltaTime; if (moves) { walking += dt; if (body == null) unseen += dt; else if (was) { float step = Vector3.Distance(at, last); walked += step; leap = Mathf.Max(leap, step - 4.5f * Mathf.Max(dt, 0.02f)); } } was = body != null; last = at;
