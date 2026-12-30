@@ -11,3 +11,5 @@ By prep-code. Written, not compiled, no test run. Needs structures' new `cavern_
 **Tests:** `houses.test.ts`, and `learning.test.ts` in the same way, asked every kind of cave for every thing and so wanted the posts in all of them. It now asks each kind for what stands in it in the Azure Foothills; the posts are asked for in the Battlefield by the case before it.
 
 Compiled on 29 December with World-e5 and all of the pack after it, 0 errors. `houses`, `learning`, `caves`, `wording` and `waiting` tests pass with it. Not seen in the game.
+
+**Tests mended on 30 December:** `src/steam/doorRoom.test.ts` asked for the posts in every land. Now they are asked for in the Fallen Battlefield, two cases more hold that they have no page elsewhere and that every thing of every house is opened somewhere. 146 of 146 with `living.test.ts` and `learning.test.ts`.

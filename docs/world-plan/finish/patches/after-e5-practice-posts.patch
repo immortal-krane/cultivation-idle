@@ -78,3 +78,62 @@ index 9f2f669a..70e01c4e 100644
          const id = `${land}/town/${word(x, k.id)}/${x.id}@12#3`;
          for (const b of speak(id).page!.buttons.filter((y) => y.can && /^do:\d+$/.test(y.id))) {
            const a = x.does![Number(b.id.slice(3))];
+diff --git a/src/steam/doorRoom.test.ts b/src/steam/doorRoom.test.ts
+index 0c5f682..5052aa2 100644
+--- a/src/steam/doorRoom.test.ts
++++ b/src/steam/doorRoom.test.ts
+@@ -6,8 +6,8 @@ import type { RoomCame } from './doorRoom';
+ import { HEARSAY, RUMOUR_OF } from './living/run';
+ import * as steam from './engine';
+ import type { Near } from './page';
+-import { CALLED, homesId, kindOf, pick, rightOf, ROOM_BY_ID, roomAt, sayOf } from './rooms/run';
+-import type { RoomAct, RoomKind } from './rooms/types';
++import { CALLED, homesId, isIn, kindOf, pick, rightOf, ROOM_BY_ID, roomAt, sayOf } from './rooms/run';
++import type { RoomAct, RoomKind, RoomThing } from './rooms/types';
+ import { ROOM_KINDS } from './rooms/uses';
+ import { nextDay, open, setClock, state } from './tasks/playing';
+ 
+@@ -17,6 +17,9 @@ const answer = (id: string, button: string) => JSON.parse(steam.answer('room', i
+ const labels = (c: RoomCame) => (c.page?.buttons ?? []).map((b) => b.label);
+ const rich = (land: string, stones = 5000) => open(land, [], 4, (s) => { s.spiritStones = stones; s.tutorial.announced.push('world', 'sect', 'skill:cuisine', 'skill:mining', 'skill:farming'); });
+ 
++/** The building a thing is asked for in: its kind's own, or the first it names when it stands in none of that kind (the posts, in a mine). */
++const houseOf = (k: RoomKind, x: RoomThing) => (isIn({ land: x.lands?.[0] ?? '', use: k.id }, x) ? k.id : x.uses![0]);
++
+ beforeEach(() => {
+   vi.useFakeTimers({ toFake: ['Date'] });
+   setClock();
+@@ -191,7 +194,9 @@ describe('a hand lent', () => {
+       rich(land);
+       const was = state().spiritStones;
+       for (const k of ROOM_KINDS) for (const x of k.things) (x.does ?? []).forEach((act, i) => {
+-        const id = `${land}/town/${k.id}/${x.id}@12#1`;
++        const id = `${land}/town/${houseOf(k, x)}/${x.id}@12#1`;
++        // What stands in another land only has no page here, and pressing it gives nothing.
++        if (x.lands && !x.lands.includes(land)) { expect([speak(id).page, answer(id, `do:${i}`).page], id).toEqual([null, null]); return; }
+         if (labels(speak(id)).includes(act.label ?? '') || speak(id).page!.buttons.some((b) => b.id === `do:${i}`)) return;
+         for (const inner of act.is === 'work' ? act.among.map((y) => `>${y.id}`) : ['', '>home', '>sleep']) expect(answer(id, `do:${i}${inner}`), `${id} ${i}${inner}`).toMatchObject({ page: { title: x.name } });
+       });
+@@ -226,10 +231,13 @@ describe('the words of the kinds', () => {
+     expect(text).not.toMatch(/[A-Za-z]'[A-Za-z]/);
+   });
+   it('every page behind every thing opens in every land', () => {
++    const opened = new Set<RoomThing>();
+     for (const land of Object.keys(REGION_MAP_BY_ID).filter((l) => ['azureFoothills', 'soulValley', 'blackwindMarsh', 'fallenBattlefield', 'willowmere'].includes(l))) {
+       open(land, [], 8, (s) => { s.spiritStones = 1e6; s.player.karma = -20; });
+       for (const k of ROOM_KINDS) for (const x of k.things) {
+-        const id = `${land}/town/${k.id}/${x.id}@12#3`;
++        if (x.lands && !x.lands.includes(land)) continue;
++        const id = `${land}/town/${houseOf(k, x)}/${x.id}@12#3`;
++        opened.add(x);
+         for (const b of speak(id).page!.buttons.filter((y) => y.can)) {
+           const c = answer(id, b.id);
+           expect(!!c.page || !!c.toast || !!c.bench, `${id} ${b.label}`).toBe(true);
+@@ -237,6 +245,7 @@ describe('the words of the kinds', () => {
+         }
+       }
+     }
++    expect(ROOM_KINDS.flatMap((k) => k.things).filter((x) => !opened.has(x)).map((x) => x.id)).toEqual([]);
+   });
+   it('at the shipwright’s bench opens the page of their own boat, for whoever has one', () => {
+     const bench = 'leviathanCoast/tidewatch/boatyard/counter@14.5#3071', boat = (own: boolean) => open('leviathanCoast', [], 4, (s) => { s.kept.boat.own = own; s.bank.boat_sail = 1; });
