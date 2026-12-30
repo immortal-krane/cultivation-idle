@@ -1,0 +1,28 @@
+# The pack after World-e5: its patches, in order
+
+The list for a script is `set-6.txt`; it goes on after `set-5.txt`. On 30 December all nine fit there, by git alone. **Not compiled as a whole yet:** the last eight were (0 errors), but three have changed since (`after-e5-flour`, `after-e5-small-stories`, `after-e5-stories-40-84`). That is done once World-e5 stands.
+
+**A pair, both or neither:** `lair-tree-and-throne` first, then `after-e5-tree-hall`. The first lies on main, in `unity/out/handover/world-overhaul/prep/faults/` (2264b639). Without it nobody gets into the hollow tree, and one let out of the hall would stand inside something solid. If the two models are not made again in Blender, or the Venom Jungle is not built again, the hall stays out as well. The mend may go in without the hall.
+
+| Patch | Wants besides |
+| --- | --- |
+| lair-tree-and-throne | `hollowTree` and `generalsSeat` made again in Blender; the Venom Jungle and the Fallen Battlefield built again |
+| after-e5-tree-hall | the one above; `cavernHollowTree` from the kit |
+| after-e5-cells, after-e5-round-room, after-e5-practice-posts, after-e5-cloud-pine | see the note of each; Soul Valley and the Red Dust built again |
+| after-e5-flour | `node scripts/ship-spots.mjs` afterwards |
+| after-e5-small-stories, then after-e5-stories-40-84 | see their notes |
+
+Not in this list: `after-e5-last-lands` (the beasts' vitality), which has its own line in `SECOND-PLAY.md`.
+
+## The way in and out of the tree hall, by the numbers (30 December)
+
+Worked out from the recipe's solid boxes and the row in `Lairs.cs`, for a body 0.78 m wide. Not seen in Blender or in the game.
+
+| | today | with the mend |
+| --- | --- | --- |
+| Can one walk from outside to the black doorway | no | yes |
+| Nearest solid thing to the middle of the way in (5.6 m behind the middle of the tree) | inside one | 0.87 m |
+| Nearest solid thing to where one is let out (2.5 m behind it) | inside one | 3.87 m |
+| Tightest place on the straight line in, to each side | inside one | 0.87 m (0.39 is needed) |
+
+One let out looks at the open door and can walk straight out. To look at in the game: `-savecheck lairs`, both rounds of "the hall in the hollow tree", and the walk `lair-venomJungle`.
