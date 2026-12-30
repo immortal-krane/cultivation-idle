@@ -1,0 +1,47 @@
+# The old faults, seen again: AscendantDao.exe -savecheck views -views <this file>. For World-e6 (World-e5 where it has the land). name how east north up compass pitch far options
+# S1581, S1585, S1615, S1617 are not here: they want a walk through doors, up the stairs, a talk and somebody at work
+# S1584 the pagoda on Willowmere's lake: from the bank and from the air, no gap under a roof
+S1584-pagoda-a eye -2868 -1390 12 0 0 0 hour=11
+S1584-pagoda-b eye -2920 -1330 6 90 -8 0 hour=11
+# S1587 a shop's sign from the street: the whole word (the balcony hid its upper half in World-e3 and e4)
+S1587-sign-herbs eye -193.9 -97.7 1.8 0 -10 0 hour=11 floor=39.1
+S1587-sign-street eye -176 -96 2 274 1 0 hour=11 floor=39.2
+# S1591, S1592 the sea: the two edges seen on 27 December, and far out
+S1591-isles-seam eye 9900 -1450 20 135 15 0 hour=11
+S1591-isles-seam-b eye 9940 -1600 20 20 15 0 hour=11
+S1592-coast-east eye 10785 796 40 90 4 0 hour=11
+S1592-isles-far eye 9199 -2103 60 90 4 0 hour=11
+# S1593 shores: soft, no steps and no corners
+S1593-fens stand 1098.2 -6435.9 0 267 8 6 hour=10
+S1593-isles stand 9199.1 -2103.2 0 180 8 6 hour=10
+S1593-coast stand 10677.9 870.4 0 110 8 6 hour=10
+# S1594 steep rock: the dip in Frostpeak seen before, and a cliff in Kunlun
+S1594-frost-dip eye 3903 2935 14 355 15 0 hour=10
+S1594-kunlun-cliff stand 8004.9 -120.7 0 179 8 6 hour=10
+# S1595 rice terraces from standing height: water, not only grass
+S1595-rice-hill eye -1905 -305 3 90 -6 0 hour=11 floor=14.7
+S1595-paddy-air eye -1180 -1720 30 0 28 0 hour=10
+S1595-paddy eye -1180 -1700 2.5 0 6 0 hour=10
+# S1596 rain: the same spot dry and wet
+S1596-azure-dry stand 12 0 0 270 8 6 hour=12 weather=clear
+S1596-azure-wet stand 12 0 0 270 8 6 hour=12 weather=rain
+# S1597 bridges: both ends on their banks
+S1597-frost-n eye 3622 1932 20 0 20 0 hour=10
+S1597-frost-s eye 3622 1932 20 180 20 0 hour=10
+S1597-well stand 8932.3 3185.4 0 115 8 6 hour=10
+S1597-pine stand 8828.8 3267.2 0 91 8 6 hour=10
+S1597-lantern stand -3542 -5352 0 246 6 6 hour=10
+S1597-trunk eye 9286 -4706 3 180 15 0 hour=11 floor=43.7
+# S1598 plants and S1600 clothes in the snow
+S1598-S1600-frost-street stand 4059 2764 0 180 8 6 hour=11 weather=clear
+S1598-S1600-frost-street-b stand 4059 2764 0 0 8 6 hour=11 weather=clear
+S1598-frost-slope eye 3930.2 2764.8 2.5 0 -2 0 hour=11
+# S1599 lanterns by night: each hangs from something
+S1599-lanterns-azure stand 12 0 0 270 4 6 hour=21
+S1599-lanterns-fens stand -3542 -5352 0 246 6 6 hour=21
+# S1601 the ice cave
+S1601-ice-cave stand 3037.8 2683.9 0 353 6 6 hour=10
+# S1603 lava round Cinderforge
+S1603-moat stand 6075 -668 0 60 14 5 hour=10
+S1603-moat-air eye 6075 -700 12 0 20 0 hour=10
+S1603-moat-west eye 5848 -498 1.8 90 18 0 hour=10

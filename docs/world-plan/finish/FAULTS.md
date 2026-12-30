@@ -163,3 +163,7 @@ Read from the .glb files, not seen in the game. `check_kit` was wrong about five
 
 - **Seven models with single faces wound the wrong way:** `pillarBaseGiant` (Kunlun, 7960/1072 and 8028/1078: two faces 1.1 m up, mostly covered), `stumpOld` (slivers of at most 25 x 7 cm on the torn rim), `slagHeap` (Ember Wastes: four shards at the foot, in the ground where it is level), `hollowTreeCrown` (slivers 11.7 m up and higher), `cavern_mirageSands` (one, 39 x 3 cm), `bridge_frostpeak_river2` (two, wholly covered), `pirateRock`.
 - **`pirateRock` must be mended before it is ever placed.** It stands in no land. Its gaps are up to half a square metre, and one is 11 m long and 0.7 m wide, 7.7 m up.
+
+## Shop signs half hidden, 30 Dec
+
+- **The balcony covers the upper half of a shop's word** where the house has one: Herbs in Cloudrest, Tailor and Jeweller in Cinderforge (`unity/out/e4/one-main/azureFoothills-e3-sign-near.png`, `emberWastes-e3-trades-street.png`). From the street one reads the lower half only. Mend: `LandStands.cs`, `Signed`: hang the board under the balcony's edge or on it. It wants the lands built again (row S1587).
