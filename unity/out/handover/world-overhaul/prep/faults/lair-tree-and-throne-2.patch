@@ -80,11 +80,11 @@
 +                while math.hypot(x, y) < wall(x, y, z):
 +                    x, y = x + 0.05 * c, y + 0.05 * s
 +                p.co.x, p.co.y = x, y
-+        unseen = [f for f in m.bm.faces if all(p in back for p in f.verts)]  # wholly in the wall
-+        bmesh.ops.delete(m.bm, geom=unseen, context='FACES')
++        unseen.extend(f for f in m.bm.faces if all(p in back for p in f.verts))  # wholly in the wall
 +
-+    roots = []
++    roots, unseen = [], []
 +    _roots(m, roots, rnd, (0, 0), 9.0, 12, 17.0, 5.0, bark, lod, skip=((-math.pi / 2, 0.36),), drawn=end_in_the_wall)
++    bmesh.ops.delete(m.bm, geom=unseen, context='FACES')  # only once all stand: Blender puts new points in the places of those taken away, and the count above would miss them
 +    cols += _clear(roots, 6.4)  # their boxes filled the hollow too, and nobody could go in
      for k in range(5 if lod < 2 else 3):  # the dead head
          a = 2 * math.pi * k / 5 + 0.6
