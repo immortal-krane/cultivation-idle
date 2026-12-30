@@ -290,3 +290,14 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **World-e5, Kunlun:** `kunlun-open-walk` brings the planked walk back with a piece without the wall rope (`cliffWalkOpen`, structures makes it once World-e4 stands). First the piece, then the patch, then Kunlun; without the piece leave the patch out. Look at the walk behind the Westwind Bell (7894/1105) first: does its rope hang in the air too? L2071 stays partial.
 - **World-e5, Battlefield:** `untouched-flowers` goes on over set 4.
 - **When World-e4 stands:** tell structures that Blender may run (`cliffWalkOpen`, `lastWordCuts`).
+- **World-e4 stands** (29 December, 22:20, from 78126f30). Speed: nothing slower than World-e3 at 13 same spots. Low mist costs 0.14 to 0.18 ms, over 0.1: off in World-e5, and `e5-night-mist` stays out, unless made cheaper and measured again in quiet. Its pictures stay in `unity/out/e4/keep-mist` for the owner.
+- **World-e5 goes in on the merged code** (018e86b9, then 79144d91). In: Kunlun, Battlefield, Willowmere and the Coast built again; near sounds, calm qi, clip hooks, drum, seams, mine and walk checks, use key; words that a check plays. After it: three rooms, round room, Cloud Pine, words without a check. The beasts only after their table.
+- **Typecheck, known before the merge, no new faults** (tests only; prep-code has been told):
+  - `src/engine/systems/world/commission.test.ts(72,66): error TS2551`
+  - `src/steam/checks/journeys.test.ts(185,199): error TS2345`
+  - `src/steam/spots/more.test.ts(109,107): error TS2322`
+  - `src/steam/spots/more.test.ts(113,31): error TS2345`
+  - `src/steam/spots/more.test.ts(114,31): error TS2345`
+  - `src/steam/spots/more.test.ts(117,37): error TS2345`
+  - `src/steam/spots/more.test.ts(118,37): error TS2345`
+  - `src/steam/spots/more/waiting/landsA.ts(239,94): error TS2353`
