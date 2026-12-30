@@ -448,3 +448,5 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
 | Azure's benches with their mend (`lent-azure`) | 10 of 10: jade, iron and spirit wood to the bag, spirit grass sown; kept after a second opening |
 
 Still to play in World-e6 from these: the stationer's counter on the day of the big sheets (E128.2b), the walk down Green Eye's steps to the water (E205.r1), the gallery at the mine's mouth, Dun at Verdigris Cut.
+
+**Azure's four benches with the mend (`lent-azure`), judged:** all four work, and the save has it (jade 4, cold iron 6, spirit wood 8, one seed sown). Two rows closed for World-e6 (E028.1a, E045.1a); E048.1c wants one ingot made. Twelve of the seventeen are now pressed with the mend. Two things seen in the pictures are in `FAULTS.md`.
