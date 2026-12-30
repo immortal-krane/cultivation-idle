@@ -11,6 +11,7 @@ from mathutils import Matrix, Vector
 import country as C
 import kits
 import parts as P
+import wayside
 
 UP = Vector((0, 0, 1))
 STONE, PALE, SOOT, WOOD, OLD = '#8b887f', '#b3ad9c', '#2b2826', '#75614a', '#5b4a3a'
@@ -842,6 +843,30 @@ def chess(m, rnd, pebble):
             quad(m, [(a, b, 0.0168), (p, b, 0.0168), (p, q, 0.0168), (a, q, 0.0168)], c, (0, 0, 1), M)
 
 
+def goose_stern(spec, lod=0):
+    """The stern of the Patient Goose: the wreck's stern as it is, and over its rudder a goose carved in pale wood, with a very calm face. It looks to -x."""
+    out = wayside.hull({**spec, 'kind': 'stern', 'seed': sum(ord(c) * (k + 1) for k, c in enumerate('wreckStern'))}, lod)
+    m = out[0] if isinstance(out, tuple) else out
+    if lod > 1:
+        return out
+    F = T(0, -0.1, -0.3) @ turn(-11, 'X') @ T(-3.03, 0, 2.62) @ turn(-90)  # x to the right as one looks at it, z up, -y towards one
+    pale, line, beak = paint('#a8926c', True), paint('#3b2f25'), paint('#a8703a')
+    n = 10 if lod == 0 else 6
+    P.ball(m, (0.06, 0, 0.24), 0.25, pale, n=n, rings=6, squash=(1.6, 0.36, 0.86), M=F)
+    m.tube([(F @ Vector(p), r) for p, r in (((0.36, 0, 0.27), 0.12), ((0.52, 0, 0.36), 0.07), ((0.62, 0, 0.42), 0.015))], pale, n=6, cap_end=True)  # the tail
+    m.tube([(F @ Vector(p), r) for p, r in (((-0.2, 0, 0.26), 0.12), ((-0.35, 0, 0.4), 0.085), ((-0.36, 0, 0.58), 0.065), ((-0.33, 0, 0.7), 0.06))], pale, n=7)
+    P.ball(m, (-0.36, 0, 0.75), 0.095, pale, n=n, rings=6, squash=(1.2, 0.8, 0.95), M=F)
+    m.tube([(F @ Vector(p), r) for p, r in (((-0.44, 0, 0.75), 0.045), ((-0.53, 0, 0.73), 0.034), ((-0.6, 0, 0.715), 0.012))], beak, n=6, cap_end=True)
+    if lod == 0:
+        for pts, r in ((((-0.415, -0.072, 0.772), (-0.385, -0.08, 0.76), (-0.355, -0.077, 0.772)), 0.006),  # the eye, half closed
+                       (((-0.12, -0.085, 0.34), (0.1, -0.1, 0.3), (0.3, -0.08, 0.33), (0.44, -0.045, 0.38)), 0.009), (((-0.1, -0.09, 0.27), (0.08, -0.1, 0.2), (0.26, -0.085, 0.24)), 0.009), (((-0.08, -0.09, 0.19), (0.06, -0.09, 0.12), (0.2, -0.08, 0.15)), 0.009)):
+            tube(m, [F @ Vector(p) for p in pts], r, line, 4)
+        for k in range(3):  # and the water that it sits on
+            tube(m, [F @ Vector((-0.55 + 0.1 * q, -0.012, -0.0 - 0.05 * k + 0.018 * (q % 2))) for q in range(12 - k)], 0.01, pale, 4)
+    return out
+
+
+wayside.L.RECIPES['ssGoose'] = goose_stern
 W = lambda lo, hi: [(lo, hi)]
 # name, recipe, width, depth, boxes one bumps into (the build puts one round what has none of its own; what lies flat has none)
 _SMALL = [
@@ -872,7 +897,7 @@ _SMALL = [
     ('chessPebble', lambda m, r: chess(m, r, True), 0.6, 0.62, W((-0.28, -0.3, 0), (0.28, 0.3, 0.3))),
 ]
 MAKE = {row[0]: row[1] for row in _SMALL}
-BUILDINGS = []
+BUILDINGS = [('gooseStern', 7.4, 4.2, {'land': 'ssGoose'})]
 kits.PROPS['smallstories'] = lambda m, spec: MAKE[spec['name']](m, random.Random(spec['name']))
 PROPS = [(name, w, d, {'prop': 'smallstories'}, cols) for name, _, w, d, cols in _SMALL]
 C.YARD_COLS.update({row[0]: row[4] for row in PROPS})
