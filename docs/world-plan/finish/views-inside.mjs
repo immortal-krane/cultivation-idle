@@ -1,6 +1,7 @@
 // Two better pictures, by day and by night, of each place that play-places.mjs has walked to.
 // Its own pictures are taken from the edge of the place (0.9 of its reach), and in a jungle that shows trees. These are taken from inside:
-//   -a  where the walk ended (the save says where), looking at the things of the place;   -b  twelve metres before the things, from the same side.
+//   -a  an eye twelve metres before the things of the place, from the side where the walk ended (the save says where);
+//   -b  the cultivator stands there, seen as a player sees them. The game steps an eye back, up to 40 m, when it is in a crown (inside-five, 30 December); it leaves this one where it is.
 //
 //   node docs/world-plan/finish/views-inside.mjs <out folder of play-places run> <views file to write> [--only greenEye,haft] [--not greenEye]
 //   AscendantDao.exe -savecheck views -views <views file> ...      as play-places.mjs starts it
@@ -21,7 +22,7 @@ for (const p of read(out + '/state.json').places) {
   const things = Object.values(spot.run?.things ?? {}).map((t) => t.at).filter(Array.isArray), all = things.length ? things : [spot.at]
   const near = (q) => all.filter((t) => Math.hypot(t[0] - q[0], t[1] - q[1]) < 12).length, mid = all.reduce((a, b) => (near(b) > near(a) ? b : a)) // where most of them stand together
   const d = Math.max(1, Math.hypot(stand[0] - mid[0], stand[1] - mid[1])), before = [mid[0] + ((stand[0] - mid[0]) / d) * 12, mid[1] + ((stand[1] - mid[1]) / d) * 12]
-  for (const [k, eye] of [['a', stand], ['b', before]]) for (const h of [10, 22]) lines.push([`${id}-${k}-${h === 10 ? 'day' : 'night'}`, 'eye', ...eye.map(r1), 2.5, yaw(eye, mid), 6, 0, 'hour=' + h, ...(plan[p].wet ? ['floor=0.1'] : [])].join(' '))
+  for (const [k, how, up, pitch, far] of [['a', 'eye', 2.5, 6, 0], ['b', 'stand', 0, 12, 7]]) for (const h of [10, 22]) lines.push([`${id}-${k}-${h === 10 ? 'day' : 'night'}`, how, ...before.map(r1), up, yaw(before, mid), pitch, far, 'hour=' + h, ...(plan[p].wet ? ['floor=0.1'] : [])].join(' '))
 }
 fs.writeFileSync(to, lines.join('\n') + '\n')
 console.log(lines.length, 'pictures of', lines.length / 4, 'places', none.length ? '; not walked yet: ' + none.join(' ') : '')
