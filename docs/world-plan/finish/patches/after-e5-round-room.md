@@ -7,7 +7,7 @@
 - **One label the owner has not read:** the words beside the key, "Look at the stones". All other things in caves have such a label, and this one had none yet.
 - The room has no mat mark, because that would bring what is said of a hermit's cave. The seat stands in `Acts.Below`.
 
-By prep-code, after `after-e5-cells`. Compiled once without the two lines and with the old place, 0 errors; not run. Needs `cavernCircle`, `circleStair`, `circleStairShut` in the kit, and **Soul Valley built again**. Nothing new is saved.
+By prep-code, after `after-e5-cells`. Compiled on 29 December with World-e5 and all of the pack after it, 0 errors; not run. Needs `cavernCircle`, `circleStair`, `circleStairShut` in the kit, and **Soul Valley built again**. Nothing new is saved.
 
 - **Before the thirteenth stone is found:** only turf. The kerb is hidden with everything on it, so it leads nowhere, stops nobody and shows no edge.
 - **After:** the turf is gone for good and the kerb with its steps is there. For whoever found the stone long ago, as soon as they come by (the engine is asked for `secret|soulStones`, as for the hollow root).

@@ -8,4 +8,6 @@ By prep-code. Written, not compiled, no test run. Needs structures' new `cavern_
 
 **To prove:** `npm test -- src/steam/rooms/caves.test.ts src/steam/rooms/houses.test.ts src/steam/checks/laid.test.ts --maxWorkers=2`, after `node scripts/ship-spots.mjs`. In the game: stand before the posts, press, sit, get up; and that no other mine has posts.
 
-**Test:** `houses.test.ts` asked every kind of cave for every thing and so wanted the posts in all of them. It now asks each kind for what stands in it in the Azure Foothills; the posts are asked for in the Battlefield by the case before it.
+**Tests:** `houses.test.ts`, and `learning.test.ts` in the same way, asked every kind of cave for every thing and so wanted the posts in all of them. It now asks each kind for what stands in it in the Azure Foothills; the posts are asked for in the Battlefield by the case before it.
+
+Compiled on 29 December with World-e5 and all of the pack after it, 0 errors. `houses`, `learning`, `caves`, `wording` and `waiting` tests pass with it. Not seen in the game.
