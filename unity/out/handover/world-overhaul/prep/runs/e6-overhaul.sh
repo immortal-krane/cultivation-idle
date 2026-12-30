@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The overhaul's runs of World-e6 on the main PC, best first. Needs nobody. Rows: ledger/OPEN-BY-WHAT-CLOSES.md, section 2.
-#   bash e6-overhaul.sh [all|stories|runs|quiet|list]     all: stories, then runs. quiet: only while nothing else works on the PC
+#   bash e6-overhaul.sh [all|stands|stories|runs|quiet|list]     all: stands, stories, runs. quiet: only while nothing else works on the PC
+#   stands: ten minutes of pictures; good on World-e5 too, and needs no set 6: PACK=F:/AscendantDao-expansion/Builds/World-e5 bash e6-overhaul.sh stands
 #   PACK=<folder of the pack> before it for another place than F:/AscendantDao-expansion/Builds/World-e6
 # What is finished (.done) is left out at the next start. Fortnite, or too little memory: it waits five minutes and plays that run again, for up to six hours.
 # To stop after the run in hand: make a file STOP in the results' folder, unity/out/e6/overhaul of the worktree.
@@ -10,7 +11,7 @@ OUT=$W/unity/out/e6/overhaul; T=$OUT/accounts; ACC=$W/unity/out; Q="python $M/un
 UP=../../.claude/worktrees/world-save/unity/out/e6/overhaul   # OUT, seen from the main folder's unity/out: one.py begins there
 if [ "$PART" != list ]; then
   [ -e "$PACK/AscendantDao.exe" ] || { echo "MISSING the pack $PACK"; exit 1; }
-  grep -q SmallA "$TALE" || { echo "MISSING: $TALE does not read the small stories yet; set 6 is not in this tree"; exit 1; }
+  [ "$PART" = stands ] || grep -q SmallA "$TALE" || { echo "MISSING: $TALE does not read the small stories yet; set 6 is not in this tree"; exit 1; }
   mkdir -p "$OUT" "$T"
 fi
 run() { local n=$1 tries=0; shift
@@ -24,10 +25,14 @@ run() { local n=$1 tries=0; shift
   done
   echo "$n: $(( (SECONDS-began)/60 )) min, exit $code, pass $(grep -c '^PASS' "$OUT/$n.log"), fail $(grep -c '^FAIL' "$OUT/$n.log")" | tee -a "$OUT/RESULTS.txt"
   grep '^FAIL' "$OUT/$n.log" | cut -c1-300 | tee -a "$OUT/RESULTS.txt"
-  if grep -q 'Traceback\|NO RESULT\|MISSING' "$OUT/$n.log" || ! grep -q '^PASS\|^FAIL\|^LOOK\|^== .*\(PASS\|FAIL\|LOOK\)\|views' "$OUT/$n.log"; then echo "NOT FINISHED: $n, see its log" | tee -a "$OUT/RESULTS.txt"; else touch "$OUT/$n.done"; fi; }
+  if grep -q 'Traceback\|NO RESULT\|MISSING' "$OUT/$n.log" || ! grep -q '^PASS\|^FAIL\|^LOOK\|^== .*\(PASS\|FAIL\|LOOK\)\|median ' "$OUT/$n.log"; then echo "NOT FINISHED: $n, see its log" | tee -a "$OUT/RESULTS.txt"; else touch "$OUT/$n.done"; fi; }
 tale() { local n=$1; shift; run "tale-$n" $Q run "$TALE" "e6-$n" "$@"; }   # each start has a name of its own: story-check empties the folder of its name. Pictures: unity/out/storycheck/e6-<n>/<land>
 one() { local n=$1 a=$2; shift 2; run "$n" $Q run "$ONE" "$UP/$n" "$a" -savecheck "$@"; }   # on a fresh copy of the account
 
+if [ "$PART" = all ] || [ "$PART" = stands ] || [ "$PART" = list ]; then
+  one stands-main - views -views "$P/views/e6-stands-main.txt" -testcultivator     # above each view: its rows, and what must be plain to see
+  one stands-second - views -views "$P/views/e6-stands-second.txt" -testcultivator # the second PC's lands; every pack has all sixteen
+fi
 if [ "$PART" = all ] || [ "$PART" = stories ] || [ "$PART" = list ]; then
   for l in frostpeak cloudpiercer leviathanCoast soulValley azureFoothills southernWilds kunlun emberWastes ghostlightFens redDust willowmere blackwindMarsh venomJungle mirageSands thousandIsles fallenBattlefield; do tale $l $l -- -shots; done
   for l in cloudpiercer southernWilds willowmere blackwindMarsh emberWastes kunlun; do tale $l-slain slain $l -- -shots; done

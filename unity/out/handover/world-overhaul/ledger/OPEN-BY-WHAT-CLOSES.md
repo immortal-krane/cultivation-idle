@@ -1,38 +1,39 @@
 # The open rows by what would close each (30 December 2026, evening; for Friday 1 January, 2:00)
 
 No row is closed by this table. Row numbers are those of `rows.json`; every open row stands once, at the foot.
-**995 of 2,216 are done** (955 this afternoon; 40 closed tonight). 1189 are open, the rest is held.
+**997 of 2,216 are done** (955 this afternoon; 42 closed today). 1138 are open, 81 are held by the owner's own words. The total stays 2,216.
 
 | What closes it | Rows | By Friday 2:00? |
 | --- | ---: | --- |
 | pictures already taken on the second PC, never judged row by row | 91 | yes, without a play: 1 |
+| it has stood in its land since World-e4, its view is written now | 32 | yes, ten minutes of play: 2 |
 | the runs of World-e6: small stories | 77 | yes: 2 |
 | the runs of World-e6: others | 45 | most: 2 |
-| a place of the expansion, its whole answer | 171 | what the expansion judges: 3 |
+| a place of the expansion, its whole answer | 170 | what the expansion judges: 3 |
 | a place of the expansion, and one aimed look besides | 131 | few: 3 |
-| World-e7 | 48 | if somebody takes them tonight: 4 |
+| World-e7 | 36 | if somebody takes them tonight: 4 |
 | quiet for frame times | 13 | yes, half an hour of quiet on the main PC |
-| closes by itself with its parts | 207 | follows the others |
-| set aside by the owner | 49 | no, and nobody need ask: 6 |
+| closes by itself with its parts | 203 | follows the others |
 | the owner's walk, by hand | 48 | only by the owner: 6 |
 | another look of the owner | 17 | only by the owner: 6 |
-| goes past Friday | 290 | no: 5 |
+| goes past Friday | 273 | no: 5 |
 | bookkeeping | 2 | with the last rows |
-| **all open** | **1189** | |
+| **all open** | **1138** | |
 
 That a row stands under "yes" is no promise: a run must pass and a picture must show the thing. Of this PC's one-picture views in World-e3, 22 rows closed and some fifty stayed open.
 
 ## 1. Judge what lies on the second PC: 91 rows, no play
 
 The folder `one-second` (82 views of `prep/views/e3-one-picture-second.txt`, World-e4) was only looked over for faults. The line `# L…` above each view names its rows; the row's text says what must be plain in the picture. The same for the rooms (`rooms-*`) and the street pictures of `stops`.
-Asked of its Claude: a table `row | yes, part or no | what is seen, in one line`, in `Reference/Second-PC-checks.md`. A tenth of the "yes" pictures come here to be checked. Thought of as two hours of looking.
+**What each picture must show: `prep/views/e3-one-picture-second-judge.md`.** lands-13-16 writes the order for its Claude.
 
-- By a view: L2734 L2756 L2713 L1274 L2732 L2733 L2735 L2744.1 L2742 L2744.3 L2744.2 L2715 L2758 L2714 L1471 L1613 L1333 L1614 L1615 F046.2 L1599 L1642 L1601 L1623 L1618 L1625 L2540 L2552 L2560 L2557 L2561 L2598.1 L2556 L2562 L1700 L1702 L1696 L1698 L1705 L1720 L1328 L2796 L2819 L1282 L2812 L2814 L2802.1 L2839 L2820 L1361 L2811 L2818 L1356 L2824 L2122 L2123 L2141 L3908 L2472 L2471 L2454 L2470 L2456 L1335 L5442 L5615
-- By rooms and streets: L5631 L1307 L1441 L3057 L3062 L3069 L3071 L5436 L5441 L5595 L5610 L5611 L5612 L5613 L5614 L5617 L5440 F017 L1430 L1431 L1433 L1438 L1442 L1445 L1448
+- By a view: L2734 L2756 L2713 L1274 L2732 L2733 L2735 L2744.1 L2742 L2744.3 L2744.2 L2715 L2758 L2714 L1471 L1613 L1333 L1614 L1615 F046.2 L1599 L1642 L1601 L1623 L1618 L1625 L2540 L2552 L2560 L2557 L2561 L2598.1 L2556 L2562 L1700 L1702 L1696 L1698 L1705 L1720 L1328 L2796 L2819 L1282 L2812 L2814 L2802.1 L2839 L2820 L1361 L2811 L2818 L1356 L2824 L2122 L2123 L2141 L3908 L2472 L2471 L2454 L2470 L2456 L1335
+- By rooms and streets: L5442 L5615 L1307 L1441 L3057 L3062 L3069 L3071 L5436 L5441 L5595 L5610 L5611 L5612 L5613 L5614 L5617 L5631 L5440 F017 L1430 L1431 L1433 L1438 L1442 L1445 L1448
 
 ## 2. The runs of World-e6, best first
 
-**One script plays them without anybody: `bash unity/out/handover/world-overhaul/prep/runs/e6-overhaul.sh`** (from the main folder, once World-e6 stands and set 6 is in the expansion's tree). `stories` or `runs` plays one half, `list` only shows the commands, `quiet` is the low mist, for a time when nothing else works on the PC. Finished runs are left out when it is started again. Answers: `unity/out/e6/overhaul/RESULTS.txt` in the expansion's tree. Its commands count where the table below is shorter; `must-nostorm` has to FAIL.
+**One script plays them without anybody: `bash unity/out/handover/world-overhaul/prep/runs/e6-overhaul.sh`** (from the main folder, once World-e6 stands and set 6 is in the expansion's tree). `stands`, `stories` or `runs` plays one part, `list` only shows the commands, `quiet` is the low mist, for a time when nothing else works on the PC. Finished runs are left out when it is started again. Answers: `unity/out/e6/overhaul/RESULTS.txt` in the expansion's tree. Its commands count where the table below is shorter; `must-nostorm` has to FAIL. **It has never been played: its first run is looked at before it is left alone.**
+`PACK=F:/AscendantDao-expansion/Builds/World-e5 bash …/e6-overhaul.sh stands` needs neither World-e6 nor set 6.
 Not in it: the bouts (9) and the frame times (11). The script also plays 12 and 13, so the second PC need not.
 **After it:** the pictures and RESULTS.txt are judged against the rows named in the script, then `rows.json`, then `parts.mjs --write`.
 
@@ -40,6 +41,7 @@ Main PC: everything below but the last three. "min" is measured on an earlier pa
 
 | | Run | min | Rows |
 | --- | --- | ---: | --- |
+| 0 | `-savecheck views -views prep/views/e6-stands-main.txt`, then `e6-stands-second.txt`: 68 views of pieces built for World-e4 that nobody has judged. Good on every pack since World-e4, so also before World-e6. Above each view stands what must be plain | 10 | all 32 of that group |
 | 1 | `story-check.py e6-<land> <land>`, each of the 16 lands once, each with a name of its own (a second start under the same name wipes the first); `willowmere`, `blackwindMarsh`, `emberWastes`, `kunlun`, `cloudpiercer`, `southernWilds` once more with `slain`. Not `slain` for `soulValley` (story 50) | ? | most of 77 |
 | 2 | the other way of the two with a choice: `story-check.py e6b willowmere -- -only hisFlour -other`; `story-check.py e6c southernWilds -- -only pathFirst -other` | ? | L1652 L2853 L4641 |
 | 3 | the four that go through several lands, one start each: `story-check.py e6d azureFoothills -- -only ofEachOther -chain`; `e6e kunlun -- -only sameCup -chain`; `e6f frostpeak -- -only wrongPlace -chain`; `e6g kunlun -- -only neverRusted -chain` | ? | L3141 L3322 L3328 L3340 |
@@ -57,20 +59,20 @@ Main PC: everything below but the last three. "min" is measured on an earlier pa
 
 If the second PC cannot be given World-e6 (6 GB to carry), runs 12 to 14 are good on World-e5, but for the Marsh and the Wilds.
 
-## 3. The places of the expansion: 171 rows in full
+## 3. The places of the expansion: 170 rows in full
 
 They close when the expansion judges its own rows; `parts.mjs --write` books them here. Rows a land closes by itself:
 Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, Willowmere 7, Battlefield 7, Cloudpiercer 7, houses 6, Fens 6, Wilds 5, Ember 4, Frostpeak 4, Marsh 2, Coast 2, Kunlun 2; 33 want places in several lands.
 
 - **Only the visit is left, so nearest:** Mirage F140.5 F140.6 F147.1 L2136 L2161 L2164 L2944 L2994; Isles F198.1 F199.1 F208 L2448 L2468; Ember F098.3 F100.1 L1890; Fens F216.2 L2583; Venom F181.4 L2995; Battlefield L2671; Cloudpiercer F248.1.
 - **28 rows wait for no play, only for the expansion's S and W rows to be judged at a desk:** F200.2 F200.3 L2485.2 L2916 L3117 L3123 L3124 L3126 L3129 L3134 L3187 L3188 L3300 L3301 L3303 L3304 L3307 L3308 L3309 L3311 L3312 L3405 L3407 L3415 L3423 L3611 L3614 L3618. The rows to judge: S1197 S1213 S1214 S1215 S1227 S1229 S1231 S1235 S1237 S1300 S1301 S1305 S1308 S1326 S1331 S1343 S1344 S1346 S1347 S1357 S1360 S1361 S1409 S1475 S1477 S1483 S1485 S1486 S1488 S1490 S1511 S1531 W02 W19 W22 W26. **The most rows for no time on the game.**
-- **The 131 with an aimed look besides:** I looked at 50 of today's place pictures of five lands for some twenty such rows. Two rows closed. The four pictures a place show that it stands and is lived in, not the one thing a row asks for. Each needs a view aimed at that thing.
+- **The 131 with an aimed look besides:** I looked at 50 of today's place pictures of five lands for 22 such rows. Two rows closed. The four pictures a place show that it stands and is lived in, not the one thing a row asks for. Each needs a view aimed at that thing.
 
-## 4. World-e7, the last pack: 48 rows
+## 4. World-e7, the last pack: 36 rows
 
-**List closes Thursday 15:00. Blender pieces named by Thursday 9:00.** Nobody has taken any of these yet.
+**List closes Thursday 15:00. Blender pieces named by Thursday 9:00.** Makers (the coordinator, 30 December): structures the Blender pieces, prep-code the shared code, ex-lands-1 and ex-lands-2 what stands in their lands, lands-13-16 what stands in w-9 to w-16.
 
-**Words the owner approved on 29 December and nobody has put in** (data only, `Stories.Book.cs`; texts in `prep/faults/stories-1-5.words.md` and `lantern.words.md`): L1648 L4729 L1644 L1733 L1734 L4759 L1824 L1798 L1568 L4697 L2595. The most rows of the pack. "Who Sweeps the Steps" wants a leaf as a thing, "Nine in the Right Order" nine spots.
+**Words the owner approved on 29 December and nobody has put in** (data only, `Stories.Book.cs`; texts in `prep/faults/stories-1-5.words.md` and `lantern.words.md`): L1648 L4729 L1644 L1733 L1734 L4759 L1824 L1798 L1568 L4697 L2595. The most rows of the pack. "Who Sweeps the Steps" wants leaves: `litterLeaves` is in the kit, "Nine in the Right Order" nine spots.
 
 **Code, each small:**
 
@@ -90,25 +92,25 @@ Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, 
 | L1904 L3597 L2899 | middling: two more glimpses, a mount that grazes, recipes tried at the furnace. Only if somebody is free |
 | L4462 | the line when a life ends: new words, so the owner first |
 
-**A line in a land's plan:** L1594 L1655 F058 (the sunken ferry down into the water, Willowmere, one line for three rows); L1210 L1277 L1214.1 L1214.2 (Frostpeak); L1280 (Ember); L5375 (Red Dust); L2542 (Fens). A land builds in 10 to 20 minutes.
-**A Blender piece, to be named by Thursday 9:00:** worn mats and rope posts for Frostpeak (L1992 L1974); broken blades (L2645) and a tent open to the front (L2639) for the Battlefield; low slag heaps (L1874) for Ember; two skeletons at a board (L3369); something that sets the Pool Without a Reflection apart (L2284).
-If only two lands are built: **Willowmere and Frostpeak** (9 rows).
+**Blender, four models made better under their own names** (L2645 L1874 L2639 L2284): `prep/kit-d2/twelfth/LIST.md`. Import only, no land is built. What is not handed in by Thursday noon goes past Friday.
+**L3369**, the two skeletons at a board: the piece is in the kit and held. It wants the coordinator's word and one line in a land's plan.
+**Taken off this list:** the sunken ferry, Frostpeak's ropes and bell, the bridge's end and the Pool of Lights. They were built for World-e4 and only want their picture. So no land has to be built again for this list, except for L3369.
 
-## 5. Past Friday: 290 rows
+## 5. Past Friday: 273 rows
 
 - **Small stories still shut: 14.** They want something larger, a sound, or words that are not written: L2247 L2248 L2415 L2767 L3350 L3354 L3385 L4061 L2744.4 L4310 F158.2 F249.2 L2677 F235.3
-- **Kit, land and new rooms: 118.** Rooms of one's own home, fights under the ground, the Hanging Garden, the pirates' village, the inside of the Pearl Palace, gates that shut, light shafts, caravans under attack, and everything that asks all sixteen lands to be built again.
+- **Kit, land and new rooms: 96.** Rooms of one's own home, fights under the ground, the Hanging Garden, the pirates' village, the inside of the Pearl Palace, gates that shut, light shafts, caravans under attack, and everything that asks all sixteen lands to be built again.
 - **Looked at in a picture and not good enough: 38.** Craters, trenches, shield walls, the six avenues, the funeral road, the temple behind the Vine-Eaten Gate.
-- **A view, a watch or a mend nobody has written: 120.** Some thirty of them need only one aimed picture. I can write that list of views on Thursday morning if a place in the order is free.
+- **A view, a watch or a mend nobody has written: 125.** Some thirty of them need only one aimed picture. I can write that list of views on Thursday morning if a place in the order is free.
 
-**The 115 missing:** 44 are built and wait for a run or a look, 12 can go into World-e7, 8 close with their parts, 7 stand with the owner, 44 go past Friday.
-**The 107 building rows:** 15 can go into World-e7, 3 need only a run now, 2 are the owner's or set aside, 87 go past Friday.
+**The 112 missing:** 47 are built and wait for a run or a look, 11 can go into World-e7, 8 close with their parts, 3 stand with the owner, 43 go past Friday.
+**The 105 building rows:** 4 can go into World-e7, 34 need only a run now, 1 is the owner's, 66 go past Friday.
 
 ## 6. The owner
 
-Of the 212 open rows that stood with the owner:
+Of the 212 rows that stood with the owner this afternoon:
 
-- **Settled by the answers of 29 December, nothing to ask: 148.** About a hundred are words, nearly all read and approved: they wait for a run, a patch or a thing. A few (section 5) are not written yet. All sounds come after the overhaul and the expansion, so 49 open rows about sound, music and things for the save are set aside. They stay open in the count; whether they count as held is the coordinator's to say.
+- **Settled by the answers of 29 December: 147.** About a hundred are words, nearly all read and approved: they wait for a run, a patch or a thing. A few (section 5) are not written yet. Of the 49 that were set aside, **45 are now held by the owner's own words**, each with the decision named: 42 for the sounds and the music ("lets make all the sounds after finishing the overhaul and expansion"), 2 because nothing new goes into the save (card c70), 1 for the 22 lands above and below (card c73). Four stay open, for more than sound is left in them: F136 L1218 L3264 L3505.
 - **Truly the owner's: 65 rows, in five looks:**
 
 | | What | Rows |
@@ -139,9 +141,13 @@ L0905 L3064 L3549 L3411 L1710 L5580 L4456 L4262 L4263 L3159 L3157 L3907 L1638 L1
 
 F073.1 L1736 F090.2 F120.2 L2004 F190.1 L2416 F222.3 F244.2 F248.2 F249.3 F263.3 L1546 L1563 L1564 L1565 L1566 L1567 L1651 L1652 L1653 L1735 L1813.1 L1821 L1912 L1914 L1915 L1916 L1917 L1994 L2000 L2002 L2003 L2005 L2057 L2077 L2078 L2080 L2162 L2165 L2246 L2249 L2322 L2329 L2330 L2331 L2333 L2414 L2509 L2591 L2596 L2744.5 L2766 L2768 L2769 L2847 L2850 L2851 L2852 L2853 L3141 L3322 L3328 L3340 L3375 L3381 L3384 L3838 L4312 L4313 L4314 L4641 L2835.1 L2835.2 F258.2 L2505 F139.6
 
-### E7: a land line or a small piece (17)
+### E6: stands already, its picture is ready to be taken (32)
 
-L1594 L1655 F058 L1210 L1277 L1280 L1214.1 L1214.2 L5375 L1974 L1992 L2645 L3369 L2542 L2639 L1874 L2284
+L1786 L2926 L5375 L1327 L1856 L1891 L1858 L3372 L4327 L1244 L1334 L1323 L1506 L5443 L2215 L2202 L4186 L2754 L1594 L1655 F058 L2542 L2800 L2813 L2112 F138.5 L1974 L5488 L1210 L1277 L1214.1 L1214.2
+
+### E7: a land line or a small piece (5)
+
+L2645 L3369 L2639 L1874 L2284
 
 ### E7: approved stories with no patch yet (11)
 
@@ -159,21 +165,21 @@ L2075 L4338 L1684 L1699 L2294 L2554 L3421 L2837 L2983 L1908 L3639 L3756 L3640 L2
 
 L0043 L0054 L0056 L0058 L0060 L0062 L0064 L0066 L0068 L0070 L0072 L0074 L0076 L0078 L0080 L0082 L0084 L1199 L1212 L1214.3 L1242 L1497 L1551 L2236 L2722 L2950 L3044 L3238 L3316 L3389 L3449 L3855 L3856 L3857 L3859 L3860 L3861 L3862 L3864 L3865 L3867 L3887 L3912 L3914 L4063 L4119 L4403 L4453
 
-### Parts (207)
+### Parts (203)
 
-L0039 L0089 L0090 L0091 L0092 L0093 L0094 L0097 F005 F012 F013 F014 F015 F016 F022 F023 F024 F025 F026 F027 F028 F029 F033 F034 F038 F039 F045 F046 F047 F048 F050 F051 F057 F063 F064 F069 F071 F072 F073 F079 F080 F081 F083 F090 F097 F098 F099 F100 F102 F105 F111 F112 F113 F117 F118 F120 F127 F128 F130 F131 F132 F138 F139 F140 F145 F147 F152 F153 F154 F156 F157 F158 F164 F165 F166 F170 F172 F174 F181 F182 F190 F191 F197 F198 F199 F200 F207 F209 F215 F216 F222 F223 F229 F230 F231 F232 F234 F235 F241 F242 F243 F244 F246 F248 F249 F255 F256 F257 F258 F259 F262 F263 F265 F267 F268 F270 F272 F273 F274 F275 F276 F277 F283 F284 F285 F286 F287 F288 F289 F290 F291 F292 F293 F294 F296 F298 F303 F304 F305 F306 F307 F308 F309 F310 F311 F312 F313 F314 F315 F316 F317 F318 F319 F320 F321 L1151 L1167 L1214 L1286 L1366 L1370 L1394 L1501 L1503 L1518 L1548 L1609 L1692 L1772 L1776 L1813 L1957 L1986 L1996 L2041 L2206 L2238 L2290 L2310 L2485 L2548 L2598 L2659 L2718 L2744 L2746 L2802 L2806 L2827 L2835 L2855 L2918 L3023 L3153 L3234 L3560 L3632 L3842 L4440 L4636 L4637 L4693 L4696 L4725 L4788 L4846 L4849
+L0039 L0089 L0090 L0091 L0092 L0093 L0094 L0097 F005 F012 F013 F014 F015 F016 F022 F023 F024 F025 F026 F027 F028 F029 F033 F034 F038 F039 F045 F046 F047 F048 F050 F051 F057 F063 F064 F069 F071 F072 F073 F079 F080 F081 F090 F097 F098 F099 F100 F102 F105 F111 F112 F113 F117 F118 F120 F127 F128 F130 F131 F132 F138 F139 F140 F145 F147 F152 F153 F154 F156 F157 F158 F164 F165 F166 F170 F172 F174 F181 F182 F190 F191 F197 F198 F199 F200 F207 F209 F215 F216 F222 F223 F229 F230 F231 F232 F234 F235 F241 F242 F243 F244 F246 F248 F249 F255 F256 F257 F258 F259 F262 F263 F265 F267 F268 F270 F272 F273 F274 F275 F276 F277 F283 F284 F285 F286 F287 F288 F289 F290 F291 F293 F294 F296 F298 F303 F304 F305 F306 F307 F308 F309 F310 F311 F312 F313 F314 F315 F316 F317 F318 F319 F320 F321 L1151 L1167 L1214 L1286 L1366 L1370 L1501 L1503 L1518 L1548 L1609 L1692 L1772 L1776 L1813 L1957 L1996 L2041 L2206 L2238 L2290 L2310 L2485 L2548 L2598 L2659 L2718 L2744 L2746 L2802 L2806 L2827 L2835 L2855 L2918 L3023 L3153 L3234 L3560 L3632 L3842 L4440 L4636 L4637 L4693 L4696 L4725 L4788 L4846 L4849
 
 ### Past: a small story still shut (14)
 
 L2247 L2248 L2415 L2767 L3350 L3354 L3385 L4061 L2744.4 L4310 F158.2 F249.2 L2677 F235.3
 
-### Past: a view, a watch or a mend nobody has written (120)
+### Past: a view, a watch or a mend nobody has written (125)
 
-L0035 L0037 F025.1 F025.3 F029.1 F030 F066 L0888 L0894 L1159 L1160 L1163 L1173 L1188 L1384 L1385 L1406 L1414 L1489 L1493 L1520 L1525 L1528 L1529 L1534 L1536 L1554 L1620 L1650 L1714 L1791 L1797 L1799 L1801 L1879 L1880 L1961 L1968 L1980 L2124 L2226 L2385 L2386 L2452 L2460 L2477 L2569 L2728 L2739 L2746.1 L2752 L2841 L2874 L2887 L2918.5 L2976 L3035 L3067 L3096 L3128 L3176 L3227 L3229 L3239 L3247 L3299 L3306 L3314 L3351 L3377 L3387 L3391 L3447 L3455 L3457 L3474 L3507 L3537 L3538 L3539 L3540 L3546 L3547 L3553 L3554 L3556 L3567 L3572 L3579 L3628 L3630 L3638 L3644 L3836 L3851 L3858 L3863 L3874 L3891 L3902 L3911 L4005 L4034 L4171 L4173 L4268 L4270 L4274 L4292 L4441 L4442 L4445 L4446 L4449 L4450 L4518 L4526 L5387 L5393 L5601
+L1280 F136 L1218 L3264 L3505 L0035 L0037 F025.1 F025.3 F029.1 F030 F066 L0888 L0894 L1159 L1160 L1163 L1173 L1188 L1384 L1385 L1406 L1414 L1489 L1493 L1520 L1525 L1528 L1529 L1534 L1536 L1554 L1620 L1650 L1714 L1791 L1797 L1799 L1801 L1879 L1880 L1961 L1968 L1980 L2124 L2226 L2385 L2386 L2452 L2460 L2477 L2569 L2728 L2739 L2746.1 L2752 L2841 L2874 L2887 L2918.5 L2976 L3035 L3067 L3096 L3128 L3176 L3227 L3229 L3239 L3247 L3299 L3306 L3314 L3351 L3377 L3387 L3391 L3447 L3455 L3457 L3474 L3507 L3537 L3538 L3539 L3540 L3546 L3547 L3553 L3554 L3556 L3567 L3572 L3579 L3628 L3630 L3638 L3644 L3836 L3851 L3858 L3863 L3874 L3891 L3902 L3911 L4005 L4034 L4171 L4173 L4268 L4270 L4274 L4292 L4441 L4442 L4445 L4446 L4449 L4450 L4518 L4526 L5387 L5393 L5601
 
-### Past: not before Thursday, building (118)
+### Past: not before Thursday, building (96)
 
-L0036 F138.5 F206 F219 F257.2 F259.3 L1140 L1151.4 L1207 L1244 L1300 L1304 L1305 L1310 L1323 L1327 L1332 L1334 L1340 L1377 L1411 L1416 L1491 L1506 L1514 L1624 L1786 L1803 L1856 L1858 L1876 L1891 L1919 L1953 L1965 L1996.1 L1996.2 L2065 L2067 L2069 L2071 L2112 L2202 L2215 L2220 L2228 L2351 L2366 L2374 L2402 L2474 L2499 L2501 L2544 L2631 L2679 L2706 L2738 L2754 L2760 L2800 L2813 L2817 L2897 L2903 L2907 L2908 L2926 L2941 L2945 L2947 L3003 L3004 L3005 L3023.5 L3023.6 L3056 L3068 L3079 L3081 L3084 L3087 L3088 L3089 L3090 L3091 L3092 L3093 L3094 L3174 L3183 L3258 L3372 L3403 L3413 L3574 L3785 L3786 L3787 L3794 L3866 L3880 L3881 L3883 L3889 L3903 L4147 L4186 L4199.3 L4327 L4444 L4448 L4639 L5438 L5439 L5443 L5488 L5604
+L0036 F206 F219 F257.2 F259.3 L1140 L1151.4 L1207 L1300 L1304 L1305 L1310 L1332 L1340 L1377 L1411 L1416 L1491 L1514 L1624 L1803 L1876 L1919 L1953 L1965 L1996.1 L1996.2 L2065 L2067 L2069 L2071 L2220 L2228 L2351 L2366 L2374 L2402 L2474 L2499 L2501 L2544 L2631 L2679 L2706 L2738 L2760 L2817 L2897 L2903 L2907 L2908 L2941 L2945 L2947 L3003 L3004 L3005 L3023.5 L3023.6 L3056 L3068 L3079 L3081 L3084 L3087 L3088 L3089 L3090 L3091 L3092 L3093 L3094 L3174 L3183 L3258 L3403 L3413 L3574 L3785 L3786 L3787 L3794 L3866 L3880 L3881 L3883 L3889 L3903 L4147 L4199.3 L4444 L4448 L4639 L5438 L5439 L5604
 
 ### Past: one picture was looked at, a land must be built (38)
 
@@ -187,10 +193,6 @@ L2734 L2756 L2713 L1274 L2732 L2733 L2735 L2744.1 L2742 L2744.3 L2744.2 L2715 L2
 
 L0098 L3715 L3735 L3739 L3740 L3741 L3745 L3747 L3748 L3760 L3835 L3868 L4006
 
-### Settled: set aside by the owner (49)
+### Tie (170)
 
-L0096 F136 L1218 L1811 L1986.2 L2302 L2918.7 L3017 L3245 L3264 L3348 L3349 L3352 L3451 L3577 L3670 L3676 L3677 L3678 L3679 L3680 L3681 L3682 L3683 L3684 L3685 L3686 L3687 L3688 L3689 L3690 L3691 L3693 L3890 L4065 L4416 L4423 L4425 L4640 L4652 L1394.2 L2390 L4421 L4419.2 L3695 L3371 L3383 L3505 L3781
-
-### Tie (171)
-
-F046.4 F048.1 F048.2 F057.1 F081.1 F081.2 F081.4 F082 F098.3 F100.1 F140.5 F140.6 F145.1 F145.4 F147.1 F147.3 F167 F174.2 F181.4 F182.2 F182.3 F182.4 F184 F185 F198.1 F199.1 F199.3 F199.6 F199.7 F200.2 F200.3 F208 F209.3 F216.2 F229.4 F230.3 F230.5 F234.1 F241.4 F243.1 F243.3 F244.1 F248.1 F256.7 F257.4 L1622 L1640 L1649 L1703 L1787 L1789 L1790 L1890 L1896 L1972 L2131 L2136 L2161 L2164 L2295 L2301 L2310.2 L2310.3 L2310.4 L2332 L2378 L2379 L2380 L2387 L2394 L2396 L2404 L2448 L2464 L2468 L2476 L2479 L2480 L2485.2 L2507 L2581 L2583 L2594 L2644 L2648 L2671 L2736 L2822 L2825 L2916 L2918.3 L2928 L2929 L2930 L2931 L2932 L2933 L2936 L2937 L2938 L2939 L2940 L2942 L2943 L2944 L2946 L2948 L2952 L2989 L2992 L2994 L2995 L2997 L2999 L3000 L3001 L3002 L3045 L3049 L3052 L3053 L3055 L3117 L3123 L3124 L3126 L3129 L3134 L3162 L3175 L3178 L3179 L3180 L3185 L3187 L3188 L3261 L3262 L3265 L3266 L3267 L3272 L3273 L3274 L3275 L3276 L3277 L3279 L3300 L3301 L3302 L3303 L3304 L3307 L3308 L3309 L3311 L3312 L3402 L3405 L3406 L3407 L3415 L3423 L3611 L3614 L3618 L3788 L3789 L3790 L3792
+F046.4 F048.1 F048.2 F057.1 F081.1 F081.2 F081.4 F082 F098.3 F100.1 F140.5 F140.6 F145.1 F145.4 F147.1 F147.3 F167 F174.2 F181.4 F182.2 F182.3 F182.4 F184 F185 F198.1 F199.1 F199.3 F199.6 F199.7 F200.2 F208 F209.3 F216.2 F229.4 F230.3 F230.5 F234.1 F241.4 F243.1 F243.3 F244.1 F248.1 F256.7 F257.4 L1622 L1640 L1649 L1703 L1787 L1789 L1790 L1890 L1896 L1972 L2131 L2136 L2161 L2164 L2295 L2301 L2310.2 L2310.3 L2310.4 L2332 L2378 L2379 L2380 L2387 L2394 L2396 L2404 L2448 L2464 L2468 L2476 L2479 L2480 L2485.2 L2507 L2581 L2583 L2594 L2644 L2648 L2671 L2736 L2822 L2825 L2916 L2918.3 L2928 L2929 L2930 L2931 L2932 L2933 L2936 L2937 L2938 L2939 L2940 L2942 L2943 L2944 L2946 L2948 L2952 L2989 L2992 L2994 L2995 L2997 L2999 L3000 L3001 L3002 L3045 L3049 L3052 L3053 L3055 L3117 L3123 L3124 L3126 L3129 L3134 L3162 L3175 L3178 L3179 L3180 L3185 L3187 L3188 L3261 L3262 L3265 L3266 L3267 L3272 L3273 L3274 L3275 L3276 L3277 L3279 L3300 L3301 L3302 L3303 L3304 L3307 L3308 L3309 L3311 L3312 L3402 L3405 L3406 L3407 L3415 L3423 L3611 L3614 L3618 L3788 L3789 L3790 L3792

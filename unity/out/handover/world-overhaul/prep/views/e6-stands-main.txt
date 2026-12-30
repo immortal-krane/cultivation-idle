@@ -1,0 +1,61 @@
+# E6-STANDS, main PC: made by e6-stands.mjs, do not edit. -savecheck views -views <this file>. About 8 seconds a view.
+# Good on World-e4 and every later pack. Above each view: its rows, and what must be plain to see. Not seen plainly: the row stays open.
+# == redDust
+# L1786: a merchants' guild: one large house with board, scales and banners
+redDust-e6-guild-near eye 2416 -1261.1 2.4 150 4 0 hour=11
+redDust-e6-guild-far eye 2417.4 -1237.6 5 170 6 0 hour=11
+# L2926: a white crane laid in stones, plain from the air, not from the ground
+redDust-e6-crane-air eye 2849 -110 150 0 52 0 hour=11
+redDust-e6-crane-high eye 2849 -190 260 0 54 0 hour=11
+redDust-e6-crane-ground eye 2849 -75 2 0 2 0 hour=11
+# L5375: the bridge's end rests on rubble or bank, no wedge in the air
+redDust-e6-bridge-end-a eye 3790 -345 3 160 6 0 hour=11
+redDust-e6-bridge-end-b eye 3830 -395 3 300 6 0 hour=11
+# L1327: loose stone at the foot of steep ground
+redDust-e6-scree eye 3819 -330 2.4 160 14 0 hour=11
+# == emberWastes
+# L1856: the outer fields: dark cracked or burnt ground, not a plain field with spikes, no chessboard
+emberWastes-e6-outer-a eye 6300 -1300 2.4 90 6 0 hour=11
+emberWastes-e6-outer-b eye 6300 -1300 2.4 270 6 0 hour=11
+emberWastes-e6-outer-air eye 6300 -1300 60 45 30 0 hour=11
+# L1891: open sheds with herbs drying
+emberWastes-e6-dry-shed eye 6448.2 -1637.8 2.4 45 4 0 hour=11
+emberWastes-e6-dry-yard eye 6440 -1630 4 0 7 0 hour=11
+# L1858: black glassy ground at the feet of the glass, so that it grows out of the land
+emberWastes-e6-glass-field-foot eye 5450 -1925 2 345 10 0 hour=11
+emberWastes-e6-glass-crater-foot eye 7345 -665 2 20 10 0 hour=11
+# == kunlun
+# L3372: a study with a wall of books that is a door, and the room behind it
+kunlun-e6-book-front eye 7435.8 1621.2 2.4 70 4 0 hour=11
+kunlun-e6-book-side eye 7439.8 1633.7 2.4 130 4 0 hour=11
+# L4327: a broken formation with what is left of those who stood in it
+kunlun-e6-broken-circle eye 6312 1414 3 0 14 0 hour=11
+kunlun-e6-broken-circle-near eye 6308.1 1420.4 2 40 16 0 hour=11
+# == soulValley
+# L4327: a meal left standing
+soulValley-e6-meal-left eye -2395.3 1535.5 1.9 120 18 0 hour=11
+soulValley-e6-meal-left-far eye -2403.1 1540 2.4 120 4 0 hour=11
+# == venomJungle
+# L1244: the sect's practice floor: a puppet, a formation and living fire
+venomJungle-e6-tamers-floor eye 4630.1 -5188.8 3 350 12 0 hour=11
+venomJungle-e6-tamers-floor-side eye 4618.8 -5184.7 3 50 12 0 hour=11
+# L1334: dark bare ground under close trees, not lawn
+venomJungle-e6-wood-floor-a eye 4900 -5300 2.4 0 12 0 hour=11
+venomJungle-e6-wood-floor-b eye 4900 -5300 2.4 180 12 0 hour=11
+# == azureFoothills
+# L1323: patches of bare earth on slopes and by a village
+azureFoothills-e6-soil-a eye -529 -270 6 0 14 0 hour=11
+azureFoothills-e6-soil-b eye 532 480 8 30 14 0 hour=11
+# L1506: an apothecaries' lane: trays of herbs and jars before the shops
+azureFoothills-e6-herb-lane-a eye 48 60 2.2 0 8 0 hour=11
+azureFoothills-e6-herb-lane-b eye 82 57 2.2 275 6 0 hour=11
+# L5443: rice steps that read as steps from their foot
+azureFoothills-e6-rice-foot-a eye -106 -590 2.2 0 0 0 hour=11
+azureFoothills-e6-rice-foot-b eye -160 -537 2.2 90 0 0 hour=11
+# == leviathanCoast
+# L2215: a shipyard: an open shed with wood by a slip, a hull or boat at work
+leviathanCoast-e6-slip-shed eye 10653 1398 2.4 0 4 0 hour=11
+leviathanCoast-e6-slip-shed-far eye 10673 1379.4 6 330 8 0 hour=11
+# L2202: goods on the quay by day, a fire on the harbour towers by night
+leviathanCoast-e6-quay-goods eye 10620 1400 4 90 8 0 hour=11
+leviathanCoast-e6-quay-night eye 10620 1400 4 90 0 0 hour=22

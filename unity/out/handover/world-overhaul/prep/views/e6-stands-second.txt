@@ -1,0 +1,57 @@
+# E6-STANDS, second PC: made by e6-stands.mjs, do not edit. -savecheck views -views <this file>. About 8 seconds a view.
+# Good on World-e4 and every later pack. Above each view: its rows, and what must be plain to see. Not seen plainly: the row stays open.
+# == cloudpiercer
+# L4186: a village on a cliff: six houses on three shelves, no gap between its rock and the hill
+cloudpiercer-e6-hamlet-foot eye 9015 3015 2.4 150 -8 0 hour=11
+cloudpiercer-e6-hamlet-far eye 8996 3047.6 10 150 0 0 hour=11
+cloudpiercer-e6-hamlet-side eye 9048.1 3034 8 200 2 0 hour=11
+# L2754: a mouth under the Well Into the Sky, with light on the pool inside
+cloudpiercer-e6-grotto-mouth eye 8885 3180 2 90 2 0 hour=11
+cloudpiercer-e6-grotto-in eye 8899 3180 2 90 6 0 hour=11
+# == willowmere
+# L1594 L1655 F058: a ferry half under water, known for a ferry at once, nothing floating
+willowmere-e6-ferry-bank eye -2449 -1040 2.4 180 8 0 hour=11
+willowmere-e6-ferry-left eye -2464 -1046 3 140 8 0 hour=11
+willowmere-e6-ferry-right eye -2434 -1046 3 220 8 0 hour=11
+# L5443: rice steps that read as steps from their foot
+willowmere-e6-rice-foot-a eye -1906 -350 2.2 0 0 0 hour=11
+willowmere-e6-rice-foot-b eye -1960 -299 2.2 90 0 0 hour=11
+# == blackwindMarsh
+# L5443: rice steps that read as steps from their foot
+blackwindMarsh-e6-rice-foot eye -917.5 -2830 2.2 25 0 0 hour=11
+# L4327: a sword left beside a grave
+blackwindMarsh-e6-sword-grave eye -321 -4694 1.9 0 16 0 hour=11
+# == ghostlightFens
+# L2542: by day too a pool one stops at: lamps afloat in rings, lily pads, the pale tree
+ghostlightFens-e6-pool-day eye -3108 -5478 3 0 8 0 hour=11
+ghostlightFens-e6-pool-air eye -3108 -5490 14 0 22 0 hour=11
+ghostlightFens-e6-pool-dusk eye -3108 -5478 3 0 8 0 hour=19
+# == southernWilds
+# L2800: an old wood of broad trees; it is not the Venom Jungle
+southernWilds-e6-wood-a eye 8300 -6200 2.4 0 4 0 hour=11
+southernWilds-e6-wood-b eye 8300 -6200 2.4 180 4 0 hour=11
+southernWilds-e6-wood-air eye 8300 -6200 50 45 18 0 hour=11
+# L2813: a boulder grown over with moss
+southernWilds-e6-boulder-c eye 9227.7 -4958.5 2 67 4 0 hour=11
+southernWilds-e6-boulder-a eye 8029.5 -5911.9 2 71 4 0 hour=11
+# == mirageSands
+# L2112: single stones in the colour of the sand, few, not a scatter of dark spots
+mirageSands-e6-stones-a eye 6300 -3000 3 90 5 0 hour=11
+mirageSands-e6-stones-b eye 6300 -3000 40 0 24 0 hour=11
+# F138.5: a caravan yard: walls, arch, loads
+mirageSands-e6-yard eye 6224.2 -3465 4 300 5 0 hour=11
+mirageSands-e6-yard-air eye 6234.6 -3471 18 300 22 0 hour=11
+# == frostpeak
+# L1974: posts with a rope on the outer side of the way, from post to post, not across it
+frostpeak-e6-rope-bell-a eye 4118 2930 2 320 6 0 hour=11
+frostpeak-e6-rope-bell-b eye 4085 2888 2 80 6 0 hour=11
+frostpeak-e6-rope-bell-c eye 4140 2905 2 60 6 0 hour=11
+frostpeak-e6-rope-pass-a eye 3167 2638 3 60 8 0 hour=11
+frostpeak-e6-rope-pass-b eye 3167 2638 3 240 8 0 hour=11
+# L5488: an even slope, no pit (the lake, the storm and the boards of that row are other parts)
+frostpeak-e6-slope-pit eye 3903 2935 5 0 14 0 hour=11
+# L1210 L1277 L1214.1: the whole bell in its hall, seen from the ground, no cliff in the way
+frostpeak-e6-bell-level eye 4172 2945 1.8 304 0 0 hour=11
+frostpeak-e6-bell-far eye 4185 2946 2.2 292 0 0 hour=11
+# L1214.2: the path ends between the two lanterns and leads up to the bell
+frostpeak-e6-bell-path eye 4196 2938 3 300 8 0 hour=11
