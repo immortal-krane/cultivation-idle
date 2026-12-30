@@ -1,4 +1,5 @@
 main:unity/out/handover/world-overhaul/prep/faults/lair-tree-and-throne-2
+main:unity/out/handover/world-overhaul/prep/faults/sage-tree
 after-e5-tree-hall
 after-e5-cells
 after-e5-round-room
