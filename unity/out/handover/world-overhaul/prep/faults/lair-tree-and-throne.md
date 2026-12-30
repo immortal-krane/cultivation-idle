@@ -12,15 +12,17 @@ Read from the logs, the pictures, the land reports and the models. Nothing was s
 
 Both beasts are met and fought outside (17.5 m from the tree, 7.5 m from the seat), so no fight is lost by it.
 
-## The mend: `lair-tree-and-throne.patch`, for the pack AFTER World-e5
+## The mend: `lair-tree-and-throne-2.patch`, for the pack AFTER World-e5
+
+**Not `lair-tree-and-throne.patch`, the first try: it left shards of root hanging in the hollow. Apply only the second** ([what changed](lair-tree-and-throne-2.md)). The solid parts and the seat are the same in both.
 
 `git apply --ignore-whitespace`. Two recipes, `wildwood.py` (`hollow_tree`) and `fallen.py` (`generals_seat`). It wants the two models made again in Blender (`hollowTree`, `generalsSeat`) and then the Jungle and the Battlefield as any changed kit piece does.
 
-- **The tree:** the roots' boxes are drawn back out of the hollow, the two sides of the door get a box of their own, and the ends of the roots that showed inside go back into the wall. Outside it stays as it is.
+- **The tree:** the roots' boxes are drawn back out of the hollow, the two sides of the door get a box of their own, and each root that showed inside slides back along itself into the wall. Outside it stays as it is.
 - **The seat:** half a step before each of its two steps, not drawn.
 
 **`after-e5-tree-hall.patch` needs this first.** Its way in lies 5.6 m behind the middle of the tree and its way out 2.5 m behind it, both inside those boxes: without the mend nobody gets in, and whoever is let out stands inside something solid. The black doorway is also hidden behind the roots today.
 
 Proven on paper: the recipe's numbers give the 43 boxes of the model of today exactly; with the mend one can walk from outside to the black doorway (122 sq m of floor inside, 0 before), and the nearest wall inside at 1.6 m is 6.2 m off instead of 2.3. The patch fits steam-lore and main. **Not** made in Blender, not seen, not played.
 
-Look at, once built: `-savecheck road -route ../routes/routes.txt -only lair-venomJungle -every 20`: in World-e4 it slid round the trunk to the door by itself and stopped there; now it should go in (its line is straight, so a FAIL outside the trunk would again be the walk). `lair-fallenBattlefield` ends in the middle of the seat, on its upper step, and should have no FAIL.
+Look at, once built: `-savecheck road -route ../routes/routes.txt -only lair-venomJungle -every 20`: in World-e4 it slid round the trunk to the door by itself and stopped there; now it should go in (its line is straight, so a FAIL outside the trunk would again be the walk). `lair-fallenBattlefield` ends in the middle of the seat, on its upper step, and should have no FAIL (the body touches the chair 4 cm before the very middle; the check counts one as there within 1.6 m).
