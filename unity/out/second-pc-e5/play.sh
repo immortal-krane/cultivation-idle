@@ -55,6 +55,7 @@ ghostlightFens 5
 mirageSands uses
 ghostlightFens festivals
 ORDER
+  tour second-again views -views "$V/e3-second-again.txt" # other angles on 20 rows whose picture missed the thing, about 7 minutes
 fi
 if is stops; then # the owner's walk with their points, ledger/STOPS-9-16.md: lands-13-16 judges the pictures
   for f in $H/world-overhaul/prep/views/e4-stops-*.txt; do [ -e "$f" ] && tour stops-$(basename $f .txt) views -views "$(cygpath -m "$PWD")/$f"; done

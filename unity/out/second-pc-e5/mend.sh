@@ -11,5 +11,6 @@ for f in play-places.mjs play-places-start.py play-places.json; do put $W docs/w
 for f in ground.mjs ground-patches.json; do git show origin/main:unity/out/second-pc-e5/$f > "$L/docs/world-plan/improve/tools/$f"; done # the heights round each place; the whole ground is only on the main PC
 for f in $(git ls-tree --name-only $PACKED shared/world/spots/ | grep json); do put $PACKED $f; done
 for f in tasks.py report.py quiet.py; do git show origin/main:unity/out/second-pc-e5/$f > "$(dirname "$L")/$f"; done
+W2=unity/out/handover/world-overhaul/prep/views/e3-second-again.txt; [ -f $W2 ] || { mkdir -p "$(dirname $W2)"; git show origin/main:$W2 > $W2; } # the picture run at the end of friday
 for f in play.sh START-HERE.md from-old-pack.sh; do git show origin/main:unity/out/second-pc-e5/$f > "$D/$f.new"; mv "$D/$f.new" "$D/$f"; done
 echo "MENDED: the walks to the places are the ones of $W, their pictures of $V"
