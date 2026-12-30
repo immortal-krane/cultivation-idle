@@ -82,6 +82,7 @@ SETS['mines'] = ()  # the mine five lands share, each in its own floor, posts, w
 SETS['oddments'] = ()  # cut strokes, war banners, a torn pavilion (oddments.py)
 SETS['mouths'] = ()  # each land's own way into its mine, and ore in its tones (mouths.py)
 SETS['cellars'] = ()  # three rooms under what stands: the hall in the hollow tree, the cells, the round room under the Circle (cellars.py)
+SETS['smallstories'] = ()  # what one finds in the small side stories: nests, notes, prints, cups, posts (smallstories.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
