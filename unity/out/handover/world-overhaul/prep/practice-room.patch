@@ -1,0 +1,88 @@
+diff --git a/art/blender/steamkit/cave_fallenBattlefield.py b/art/blender/steamkit/cave_fallenBattlefield.py
+index 777cb242..b7b3682c 100644
+--- a/art/blender/steamkit/cave_fallenBattlefield.py
++++ b/art/blender/steamkit/cave_fallenBattlefield.py
+@@ -3,7 +3,8 @@
+ It was a sap before it was a mine: soldiers dug it to bring down a wall. They reached the wall's foot, propped it, packed brushwood
+ and oil round the props, and never lit it. The diggers who came later follow the black iron out of the same tunnels and still find
+ spearheads. The straight way has fallen in; one goes round it, west or east, and comes to the wall from both sides. Behind the fall,
+-back from the wall's foot, is the soldiers' bunk room, bowls still on the table. The way in is at the origin and leads to +y.
++back from the wall's foot, is the soldiers' bunk room, bowls still on the table. From its corner a short way goes down to a room where they
++practised while they waited: five posts wound with straw (owner, 29 December, card c74). The way in is at the origin and leads to +y.
+ """
+ import math
+ import random
+@@ -22,6 +23,7 @@ FORK = (0.0, 20.5, -1.0)
+ WALL = (0.0, 44.0, -2.4)
+ BUNKS = (0.0, 34.6, -2.2)
+ SEAMS = (10.6, 32.0, -1.8)
++POSTS = (0.0, 27.4, -5.0)  # under the fall. Its depth is four of the carver's cells below the rest: the rock everywhere else is cut as it was
+ 
+ 
+ def broken(c, x, y, z, face):
+@@ -109,6 +111,48 @@ def far_lamps(c):
+         c.light(q.x, q.y, p.z + 1.05, 8.0)
+ 
+ 
++def practice(c):
++    """Where the soldiers practised while they waited: squared and propped by people who had time. Dug last, with dice of its own, so that nothing
++    else in here moves."""
++    x, y, z = POSTS
++    was, c.rnd = c.rnd, random.Random(2912)
++    wood, dark, straw, rope = P.timber(P.WOOD), P.timber(P.WOOD_DARK), mat('straw'), mat('flat7a4a30')
++    c.sets([(2.7, 31.95, -2.55), (4.75, 29.6, -3.8)], 1.3, 2.3, every=2.6, light=2)
++    for u in (-2.4, 0.2, 2.8):  # caps across the room on posts by its walls
++        for s in (-1, 1):
++            c.m.box((x + u - 0.1, y + s * 2.12 - 0.1, z - 0.3), (x + u + 0.1, y + s * 2.12 + 0.1, z + 2.36), dark['Z'], skip=('bottom',))
++            c.cols.append([x + u - 0.12, y + s * 2.12 - 0.12, z, x + u + 0.12, y + s * 2.12 + 0.12, z + 2.36])
++        c.m.box((x + u - 0.12, y - 2.4, z + 2.36), (x + u + 0.12, y + 2.4, z + 2.58), dark['Y'])
++    hollow = P.flat('#3a322c', name='caveAshTrod')
++    for k, (u, h, lean) in enumerate(((-3.1, 1.42, 0), (-1.75, 1.78, 0), (-0.4, 1.2, 7), (0.95, 1.6, 0), (2.25, 1.95, 0))):
++        M = Matrix.Translation((x + u, y + 1.3, z)) @ Matrix.Rotation(math.radians(lean), 4, 'Y')
++        P.pole(c.m, tuple(M @ Vector((0, 0, -0.25))), tuple(M @ Vector((0, 0, h))), 0.085, wood['Z'], n=8)
++        at = h - 0.62  # the straw, as high as whoever wound it wanted it
++        c.m.lathe([(0.1, at - 0.02), (0.165, at + 0.04), (0.175, at + 0.2), (0.155, at + 0.3), (0.17, at + 0.42), (0.1, at + 0.5)], straw, n=10, M=M)
++        for q in range(4):  # rope over it, brown where it has been hit
++            c.m.lathe([(0.17, at + 0.06 + 0.11 * q), (0.19, at + 0.08 + 0.11 * q), (0.17, at + 0.1 + 0.11 * q)], rope if 0 < q < 3 else mat('flatb59a6a'), n=10, M=M, smooth=False)
++        c.cols.append([x + u - 0.17, y + 1.13, z, x + u + 0.17, y + 1.47, z + h])
++        n = 12
++        c.m.add([(x + u + 0.36 * math.cos(math.tau * i / n), y + 0.62 + 0.24 * math.sin(math.tau * i / n), z + 0.006) for i in range(n)], [tuple(range(n))], hollow, smooth=False, hint=(0, 0, 1))
++        if lean:
++            box(c, (x + u - 0.26, y + 1.18, z), (x + u - 0.04, y + 1.42, z + 0.09), mat('jar8a3a2a'), stops=False)
++    M = Matrix.Translation((x + 0.95, y + 1.3, z + 1.6))  # a coat somebody hung on the fourth and did not come back for
++    cloth = mat('kitCloth4a4e44')
++    c.m.taper((0, 0), -0.95, 0.03, (0.5, 0.48), (0.38, 0.38), cloth, M=M)
++    for s in (-1, 1):
++        c.m.strut(M @ Vector((s * 0.2, 0, -0.05)), M @ Vector((s * 0.29, -0.03, -0.64)), 0.11, 0.1, cloth)
++    t = c.at(x - 0.9, y - 1.75, z, 180)
++    c.m.box((-0.8, -0.15, 0.39), (0.8, 0.15, 0.44), wood['X'], M=t)
++    for s in (-1, 1):
++        c.m.box((s * 0.62 - 0.03, -0.12, 0), (s * 0.62 + 0.03, 0.12, 0.39), wood['Z'], M=t)
++    c.solid(t, (-0.8, -0.15, 0), (0.8, 0.15, 0.44))
++    bowl(c, x - 0.4, y - 1.75, z + 0.44)
++    c.hang(x - 1.1, y - 0.5, z, 9.0, low=2.5)
++    oil_lamp(c, x + 1.6, y - 1.8, z, 6.0)
++    c.spot('posts', I, x - 0.4, y - 0.1, 180, z=z)
++    c.rnd = was
++
++
+ def tunnels(c):
+     west = [FORK, (-7.0, 23.0, -1.4), (-11.0, 30.5, -2.2), (-8.0, 38.5, -2.6), WALL]
+     east = [FORK, (6.5, 23.5, -1.2), SEAMS, (9.0, 39.5, -2.2), WALL]
+@@ -117,6 +161,8 @@ def tunnels(c):
+     c.tunnel(east, 1.85, 2.9, 7)
+     c.tunnel([FORK, (0, 26.4, -1.2)], 1.85, 2.9, 7)      # the straight way, as far as the fall
+     c.tunnel([WALL, (0.5, 38.6, -2.3), BUNKS], 1.7, 2.7, 5)
++    c.tunnel([(2.0, 32.75, -2.2), (4.6, 30.2, -3.5), (5.0, 28.4, -4.3), (3.4, 27.4, -5.0)], 1.3, 2.6, 5)  # from the bunk room down to the posts
++    c.tunnel([(-1.7, *POSTS[1:]), (1.9, *POSTS[1:])], 2.5, 2.7, 7)
+     c.chamber(FORK, 3.6, 3.3)
+     c.chamber(WALL, 6.0, 4.6)
+     c.chamber(BUNKS, 3.5, 2.9)
+@@ -172,6 +218,7 @@ def tunnels(c):
+     for px, py, pz, f in ((2.5, 19.2, -1.0, 60), (10.8, 32.4, -1.8, 90), (-11.4, 30.0, -2.17, -150), (1.9, 41.0, -2.4, 90)):
+         c.spot('stand', I, px, py, f, z=pz, look='miner')
+     far_lamps(c)
++    practice(c)
+ 
+ 
+ PLANS = {'fallenBattlefield': (loose(('caveAshLoose', '#625a56'), ('blackIronSeam', '#2f3238'))(tunnels), 'cavern_fallenBattlefield', 0.26)}
