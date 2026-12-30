@@ -28,3 +28,9 @@ westDoor-note eye 4798.4 830.8 2 308 14 0 hour=10
 westDoor-middle eye 4799.0 825.7 2 308 14 0 hour=10
 sealedAbode-court eye 4389.8 871.8 2 281 14 0 hour=10
 townRamstone-block eye 7100.1 885.6 2 214 14 0 hour=10
+# The Venom Jungle once more
+beastPerch-d-day stand 4368 -4802 0 274 6 7 hour=10
+beastPerch-d-night stand 4368 -4802 0 274 6 7 hour=22
+glowingRain-d-day stand 7534 -4782 0 326 12 6 hour=10
+glowingRain-d-night stand 7534 -4782 0 326 12 6 hour=22
+glowingRain-e-night stand 7514 -4756 0 42 12 6 hour=22

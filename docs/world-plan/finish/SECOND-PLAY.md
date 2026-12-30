@@ -479,3 +479,5 @@ The Envoys' Tomb stands where it should: 24 m from its middle, on the border, an
 | leviathanCoast | 10 of 18 | 8 | `inside-leviathanCoast`, 72 |
 
 Nothing lost on opening again, no exception in the picture runs. Stuck: `azureShelves`, `azureInner`, `townCloudrest` (its middle is the drum tower), `warmSnowHermitage`, `twinBasinBaths`. Their ways, and those up to the sect's peaks, are laid by hand now (`play-places-hand.json`, stairs and bridges read from the built land) and are being walked again. **The Abandoned Spur** (`azureSpur`) has no way up on foot by the ground's own heights; its plan says "path". Not decided yet: a fault, or a place for flyers.
+
+**The Venom Jungle's last pictures (`inside-still`), judged:** closed are Verdigris Cut, Still Wood and the Track (E210, E212, E223 `.play`). The medicine cart is no fault: that day it stood at its Saltvine stop, behind the field, with the pedlar and the boy. But the walks to the cart, the Wanderers' camp and the Ram went to their home places, where they did not stand; so these three want a walk to the stop of the day.
