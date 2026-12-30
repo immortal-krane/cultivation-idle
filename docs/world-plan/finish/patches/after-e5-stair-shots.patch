@@ -1,0 +1,28 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+index 1d26242..7493f3b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -204,13 +204,21 @@ namespace AscendantDao.Game
+                 if (most <= 0.2f) { wrong = "a slope at " + d.transform.InverseTransformPoint(c.bounds.center).ToString("0.0") + " climbs nowhere"; break; }
+                 var on = head - foot; on.y = 0; on = on.normalized * 0.4f; string name = "the flight at " + d.transform.InverseTransformPoint(foot).ToString("0.0");
+                 w.Teleport(foot - on + Vector3.up * 0.1f, Quaternion.LookRotation(on).eulerAngles.y); k.rig.follow.yaw = Quaternion.LookRotation(on).eulerAngles.y; yield return new WaitForSeconds(0.5f);
+-                yield return Go(head + on, 20f); if (w.transform.position.y < head.y - 0.4f) { wrong = "did not get up " + name + " (" + N(w.transform.position.y - foot.y) + " of " + N(most) + " m), against " + Near(); break; }
+-                yield return Go(foot - on, 20f); if (w.transform.position.y > foot.y + 0.5f) { wrong = "did not get down " + name + ", against " + Near(); break; }
++                float tight = hid; int lost = k.rig.follow.Vanished; bool above = false; if (Route.Flag("-stairshots")) StartCoroutine(OnStairs("stair" + walked + "-up", () => above));
++                yield return Go(head + on, 20f); above = true; string told = "up " + N(hid - tight) + " s too near, gone " + (k.rig.follow.Vanished - lost) + " times"; tight = hid; lost = k.rig.follow.Vanished; if (w.transform.position.y < head.y - 0.4f) { wrong = "did not get up " + name + " (" + N(w.transform.position.y - foot.y) + " of " + N(most) + " m), against " + Near(); break; }
++                bool below = false; if (Route.Flag("-stairshots")) StartCoroutine(OnStairs("stair" + walked + "-down", () => below));
++                yield return Go(foot - on, 20f); below = true; if (Route.Flag("-stairshots")) said.Add("LOOK stairs: " + d.title + ", " + name + ", " + N(most) + " m high: " + told + "; down " + N(hid - tight) + " s, gone " + (k.rig.follow.Vanished - lost)); if (w.transform.position.y > foot.y + 0.5f) { wrong = "did not get down " + name + ", against " + Near(); break; }
+                 walked++;
+             }
+             done(walked, wrong);
+         }
+ 
++        /// <summary>`-stairshots`: two pictures a second while a flight is walked, and for each how near the camera is to their head.</summary>
++        IEnumerator OnStairs(string name, System.Func<bool> over)
++        {
++            for (int i = 0; !over() && i < 24; i++) { var f = k.rig.follow; said.Add("LOOK " + name + "-" + i.ToString("00") + ": camera " + Vector3.Distance(f.transform.position, w.transform.position + Vector3.up * 1.6f).ToString("0.00") + " m, " + N(w.transform.position.y) + " m high"); ScreenCapture.CaptureScreenshot(Path.Combine(dir, "room-" + name + "-" + i.ToString("00") + ".png")); yield return new WaitForSeconds(0.5f); }
++        }
++
+         IEnumerator Up(Doorway d)
+         {
+             k.rig.follow.yaw = Quaternion.LookRotation(-d.Outward).eulerAngles.y; w.Teleport(Street(d, Out(d)), k.rig.follow.yaw);
