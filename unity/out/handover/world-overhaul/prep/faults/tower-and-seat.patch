@@ -1,0 +1,60 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
+index b3bc0dc..41b0963 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
+@@ -639,7 +639,7 @@ namespace AscendantDao.EditorTools
+             var c0 = r.center; float y0 = plane(c0); var uc = U(c0);
+             // Its stone gateway (the kit's drumTowerBase: piers, arched passages both ways, deck at 8.6 m, parapet).
+             feet.Add(new Foot { c = uc, yaw = 0, w = 20f, d = 20f, y = y0, height = 8.6f, roof = 0f, cat = "stone", fixedY = true, model = "kit:drumTowerBase" });
+-            feet.Add(new Foot { c = uc, yaw = 0, w = 12f, d = 12f, y = y0 + 8.6f, height = 6f, roof = 4.5f, cat = "government", fixedY = true, model = Drawn + "drumTower" });
++            feet.Add(new Foot { c = uc, yaw = 0, w = 12f, d = 12f, y = y0 + 8.6f, height = 6f, roof = 4.5f, cat = "government", fixedY = true, aloft = true, model = Drawn + "drumTower" }); // aloft: it stands on the gateway, so no steps go down from its door to the street (they filled the south arch)
+             Tally("city: drum tower");
+ 
+             // Stalls in rows, back to back in pairs, each row facing out onto its own aisle: narrow, middling and wide ones,
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+index ae54683..cd93a70 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -299,6 +299,10 @@ namespace AscendantDao.EditorTools
+                     }
+                 }
+             }
++            // The drum tower's gateway stands level across a street that slopes: where its plinth is higher than one can step, steps go down from each arch.
++            foreach (var f in feet) if (f.model == "kit:drumTowerBase")
++                foreach (var d in new[] { new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1), new Vector2(0, -1) })
++                    if (StepsDown(f.c + d * (f.w * 0.5f + 0.3f), d, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, f.y + 0.45f, 0f, 6f, 0.26f)) stepped++;
+             // No ground comes up through a floor (it is drawn a metre at a time, so a metre round each house counts too).
+             int lowered = 0;
+             foreach (var k in kitPicks)
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+index c5e3b25..6d8669f 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -108,7 +108,7 @@ namespace AscendantDao.EditorTools
+         {
+             // Nobody's road, yard or field within hearing, level to sit on, and something worth looking at.
+             System.Func<Vector2, int, float, bool> quiet = (p, k, road) => fromRoad[k] > road && fromBuilt[k] > 24f && Rise(p, 1.6f) < 0.7f;
+-            System.Action<Reserved, float> seat = (s, view) => { if (s == null) return; s.prop = "seatStone"; s.sight = Outlook(s.at, s.front); ClearView(s.at, s.front, view); };
++            System.Action<Reserved, float> seat = (s, view) => { if (s == null) return; s.prop = "seatStone"; s.sight = Outlook(s.at, s.front); ClearView(s.at, s.front, view, true); };
+             const float W = 2.4f;
+             if (land.id != "azureFoothills") { SeatsPlanned(rnd, quiet, seat, W); return; }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSitesFind.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSitesFind.cs
+index 59f816f..afe28d5 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSitesFind.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSitesFind.cs
+@@ -254,10 +254,13 @@ namespace AscendantDao.EditorTools
+         static float Uphill(Vector2 p, float r) { var u = -Down(p); return (Hat(p.x + u.x * r, p.y + u.y * r) - Hat(p.x, p.y)) / r; }
+ 
+         /// <summary>No trunks in what a seat looks out over: a wedge, wider as it goes.</summary>
+-        static void ClearView(Vector2 p, Vector2 d, float length)
++        static void ClearView(Vector2 p, Vector2 d, float length, bool fell = false)
+         {
+             var side = new Vector2(-d.y, d.x);
+             for (float t = 1f; t < length; t += 0.8f) { float half = 2f + t * 0.36f; for (float a = -half; a <= half; a += 0.8f) { var q = p + d * t + side * a; kept[Cell(q.x, q.y)] = true; } }
++            if (!fell) return; // nor, at a seat, the trees that stood there before it was chosen (the sect's own: one hid the falls from the seat by Twin Falls)
++            int felled = plants.RemoveAll(o => { if (!o.model.StartsWith("trees/")) return false; var r = new Vector2(o.at.x, o.at.z) - p; float t = Vector2.Dot(r, d); return t > 0.8f && t < length && Mathf.Abs(Vector2.Dot(r, side)) < 2f + t * 0.36f; });
++            if (felled > 0) report.Add("    trees felled in a seat's view: " + felled);
+         }
+ 
+         /// <summary>Ground that a trunk or a boulder of this radius must leave alone.</summary>
