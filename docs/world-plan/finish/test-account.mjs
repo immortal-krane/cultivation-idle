@@ -1,6 +1,9 @@
 // A test cultivator between two sittings of the tour that plays (patches/tour-goes-round). Only for the folders of our own runs.
 //   node docs/world-plan/finish/test-account.mjs <account folder> ready <land>
 //        gives them what that land's tasks ask for: its sect and a high rank in it, the crafts, a beast to ride, the goods that are handed over
+//   node docs/world-plan/finish/test-account.mjs <account folder> stock <land>
+//        for the tour that uses pages (-use, -asks): every craft at level 30 or more, and 60 of what orders, benches and beds ask for. Before it, 72 of the pages
+//        of World-e4 could only be looked at, because a bed wanted Farming 6 or an order wanted rope.
 //   node docs/world-plan/finish/test-account.mjs <account folder> next <land> [days, 30] [--engine <engine.js>]
 //        "they were away since": looks up to 30 days of the game ahead, takes the day on which most of what is left is offered, and puts the save's last
 //        moment back by that much. The game itself lets the time go by when it opens the save (at most 60 days). Says 0 when nothing is left to wait for.
@@ -13,6 +16,7 @@ import path from 'node:path'
 import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
 import { PIECES, PIECES_A_RANK } from '../../../src/data/steamCrafts.ts'
+import { xpForLevel } from '../../../src/engine/xp.ts'
 
 const DAY = 1440, HOURS = [6.5, 9.5, 12.5, 15.5, 18.5, 21.5, 0.5, 3.5, 4.5, 7.5, 17.5, 20.5, 22.5] // seconds of a day of the walk; the hours at which the tour comes by
 const SECT = { azureFoothills: 'azureCloud', blackwindMarsh: 'bloodMoon', emberWastes: 'hundredPills', frostpeak: 'heavenlyThunder', soulValley: 'nineStar', venomJungle: 'myriadBeast' }
@@ -47,6 +51,18 @@ export function ready(s, land) {
   said.push(`${goods.size} kinds of goods, 60 of each`)
   s.edited = true
   return { said: said.join('; '), given }
+}
+
+/** What the pages of World-e4 asked for and the readied cultivators did not have (places-uses.txt, "you have"). */
+const STOCK = ('spirit_grass dew_lotus beeswax spirit_thread spirit_wood spirit_rice blue_clay thin_cane bloodvine iron_ore beast_meat pale_honey jade wolf_pelt jade_ginseng copper_ore twisted_rope forge_ash frost_orchid '
+  + 'rabbit_fur lake_reed pine_resin rice_vinegar willow_perch ironwood xuan_sheet cinnabar spirit_ink flame_lily iron_ingot pine_soot_inkstick array_flag purple_bamboo serpent_gall spider_silk copper_ingot spirit_stone_shard '
+  + 'spirit_clay blood_essence beast_core_1 thunderwood_bark toad_venom venom_extract soul_calming_orchid clear_honey pitch talisman_paper spring_silt').split(' ')
+export function stock(s) {
+  let raised = 0
+  for (const k of Object.values(s.skills)) if (k.xp < xpForLevel(30)) { k.xp = xpForLevel(30); raised++ }
+  for (const id of STOCK) s.bank[id] = Math.max(s.bank[id] ?? 0, 60)
+  s.edited = true
+  return `${raised} crafts raised to level 30; 60 each of ${STOCK.length} goods`
 }
 
 /** The pack's own engine, on a clock that can be put on. */
@@ -98,10 +114,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (!s.edited && how !== 'festivals') fs.writeFileSync(path.join(dir, 'plain.json'), JSON.stringify({ done: TASKS.filter((t) => isDone(s.known.steps, t)).map((t) => t.id) }))
   const i = process.argv.indexOf('--engine')
   if (how === 'ready') { const r = ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said) }
+  else if (how === 'stock') console.log(stock(s))
   else if (how === 'next') {
     const b = next(s, land, /^\d+$/.test(n ?? '') ? +n : 30, i > 0 ? process.argv[i + 1] : 'F:/AscendantDao-expansion/Builds/World-e2/AscendantDao_Data/StreamingAssets/engine/engine.js')
     console.log(b.days, b.days ? `days away; ${b.open.length} tasks can be taken up then` : 'nothing left that another day would open')
-  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, next or festivals?')
+  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, next or festivals?')
   delete s.csum // it was right for the save as it was; the mark "edited" says the rest
   fs.writeFileSync(file, JSON.stringify(row))
 }

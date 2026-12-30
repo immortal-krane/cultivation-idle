@@ -10,7 +10,7 @@ Read: the logs of the 24 sittings of World-e3 and World-e4 and of the page tour 
 - E223.1d performance records: the rail told all three runs. First it was empty; in the next sitting it told the best of each and how often it was run.
 - E158.1a the abbot's audience: he came out after the sandals, and the talk with him was played to its end.
 
-**Open: 155.** Why, row by row:
+**Open: 140.** Why, row by row (15 more were closed after `-use` was played twice in eight lands, see the end):
 
 ## Something to ask that no tour asks (17)
 
@@ -59,21 +59,15 @@ The same for `serve:`.
 - E425.2a day and night services
 - E425.2d market activity
 
-## Really used in Azure, a second visit is wanting (11)
+## Used twice in Azure, and still something wanting (5)
 
-- E029.2a room rental and sleeping
-- E030.2d firing
-- E034.2a meals
-- E034.2c shared cultivation
-- E034.2d chores and contribution opportunities
-- E034.2e basic instruction
-- E035.1c technique demonstrations
-- E036.1 Make this a major sword cultivation destination.
-- E041.2a rentable or earned chambers
-- E046.2 Allow experienced hunters to teach techniques.
-- E047.1a the inn
+- E030.2d firing: four looks judged on two visits, none right, so no count to see kept; the fourth chamber was not played.
+- E034.2a meals: the porridge was played, but the kitchen’s own door, for whoever has supplied it, was not opened.
+- E036.1 Make this a major sword cultivation destination: the ladder kept its five wins; what the Stone teaches to whoever sits there, and the inheritance, were not seen.
+- E046.2 Allow experienced hunters to teach techniques: tracks were read with the daughter; the art that Yao Lin teaches afterwards was not seen.
+- E047.1a the inn: both rooms hired twice; its meals were not opened (`serve:`).
 
-## The page opened, and nothing was done there (80)
+## The page opened, and nothing was done there (72)
 
 To close: `-use` in that land, and a second visit where the row wants the save opened again. A bench of a craft is only opened by `-use` too.
 
@@ -94,17 +88,14 @@ To close: `-use` in that land, and a second visit where the row wants the save o
 - E075.1c regional clothing
 - E076.2a kiln operation, material preparation
 - E076.2b construction contracts
-- E076.2c specialist ceramic products
 - E077.1b mineral identification
 - E077.1d refining and trade with alchemists and talisman makers
 - E087.2a farming
 - E089.1 Implement an advanced medicinal cultivation garden.
 - E092.1c cultivation materials
 - E094.2c formation study
-- E097.1a accommodation
 - E101.1d talisman materials
 - E103.1a farming and medicinal knowledge
-- E103.1b guest accommodation
 - E106.1a disciple residences and meals
 - E107.1c recoverable mistakes
 - E108.1a formation disc construction, commissions
@@ -132,25 +123,20 @@ To close: `-use` in that land, and a second visit where the row wants the save o
 - E208.1c recovery
 - E219.2d nighttime cultivation
 - E220.1e consultation with beast experts
-- E225.1a cultivation residences
-- E225.1e relationships with residents
 - E227.2d exceptional late-game opportunities
 - E362.1 Develop all five terraces into a substantial alchemy destination.
 - E368.1d interaction with the residents
 - E373.1a specialist tea production
-- E375.1b weighing
 - E377.1c meals
 - E379.1a planting and growing
 - E379.1d harvesting and specialist cultivation
 - E379.1e a personal herb plot where earned
-- E380.1d professional assessment
 - E382.1e refining opportunities
 - E383.2a smithies and foundries
 - E384.1e training from the smelter
 - E392.1c specialist plants
 - E393.1b practical carpentry
 - E393.1d boat materials
-- E404.1d nautical supplies
 - E405.1a bone carving
 - E406.2a coastal agriculture
 - E408.1c cutting practice
@@ -176,12 +162,11 @@ To close: `-use` in that land, and a second visit where the row wants the save o
 - E229.1b specialist fishing
 - E418.1a glass production
 
-## One by one (12)
+## One by one (11)
 
 | Row | What it asks | What was seen, and what is wanting |
 | --- | --- | --- |
 | E068.1c | training records | The board has one's own best for the round and for the wheel, and it counts on after the save was opened again: proven by the log. Its next also says "look at it", and the one picture of the Dustwheel Circle (World-e2) looks away from the circle. One picture closes it. |
-| E091.2 | Provide visual alternatives for acoustic clues. | The page says that the tail, the seat and the notches tell as much as the song. Of the birds asked about only one was logged, and that by what it does and by its knocks. The answers were not logged. |
 | E094.1 | Develop the 81-stone formation into an advanced formation training ground. | The nine rows were walked, 9 of 9, and one's best was told after the save was opened again. The bench at the scholar's drawing was never opened. |
 | E110.r1 | Unity: the slot and the tray: does the page open from the bottom step? | The tour asks the engine for the page and does not stand on the bottom step, so it cannot answer this. |
 | E179.2 | Record completed sections and personal bests. | The board opened empty: no section was run yet. Play the ribbons, then read it again. |
@@ -192,3 +177,21 @@ To close: `-use` in that land, and a second visit where the row wants the save o
 | E385.1a | recovery after heat exposure | Both places in the water opened. Nobody sat down in one, and the task "as red as a crab" is judged by itself. |
 | E442.1e | recorded mastery | The slate opened empty: nothing was run yet. |
 | E453.1c | race results | The board opened empty: no race was run yet. |
+
+## After `-use` twice in eight lands (30 December, World-e4)
+
+Sixteen runs, each second one at least 21 game days after the first. 0 exceptions. Both Coast runs ended with exit 1 only because of the one known FAIL, the woman who fishes without a line; they were played to their last line.
+
+**Closed: 15**, all with a readied cultivator, by the log, none by a picture: E029.2a, E034.2c, E034.2d, E034.2e, E035.1c, E041.2a, E076.2c, E091.2, E097.1a, E103.1b, E225.1a, E225.1e, E375.1b, E380.1d, E404.1d.
+
+What was right on these pages: rooms, orders, the kiln, a bed of earth (sown, and six Spirit Rice brought in), books, friends, wins and what one has told right were all still there on the second visit.
+
+What still keeps a row open, though its page was pressed twice:
+
+- **Grounds to sit at.** One sits at one ground at a time, and the tour sits down at each in turn, so every sitting but the last is given up for the next. No ground was seen to become clear. That is the game's rule and no fault; the tour needs to stay with one. Rows: E094.2c, E107.1c, E112.1c, E124.1d, E227.2d.
+- **Nothing told right the first time**, so there was no count to find again: E077.1b, E208.1c, E220.1e. A third visit shows it.
+- **Benches** were only opened, and questions and counters not touched: that is what `-asks` in World-e5 is for.
+- **Goods they did not have**: rope, Spirit Thread, Beeswax, Forge Ash. So no disc (E108.1a), no talisman paper (E101.1d) and no puppet joints (E115.2a) were made.
+- **Beds that asked for a higher Farming level** (6, 12, 20 or 26) in the Ember Wastes, on the Coast and in Soul Valley, so nothing was sown: E103.1a, E116.1, E379.1a, E379.1d, E379.1e, E392.1c, E406.2a.
+
+The last two need no build: `test-account.mjs <account> stock <land>` gives a test cultivator every craft at level 30 and 60 of 48 goods. Tried on a copy with World-e4’s engine: a bed among the Lamp’s orchids was sown, and the disc foundry could take an order. To be run once on each account before `-use -asks` in World-e5.
