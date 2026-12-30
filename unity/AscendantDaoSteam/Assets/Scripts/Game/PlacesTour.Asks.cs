@@ -84,7 +84,14 @@ namespace AscendantDao.Game
             benches++; k.Hud.CloseAll(); yield return null; w.enabled = true; Vector3 stand = w.transform.position, on = w.transform.forward; float yaw = w.transform.eulerAngles.y;
             // The number at the end: work laid down at a bench is gone on with there, and then no page opens. Each of these is a bench of its own.
             var site = new Sites.Site { id = "room_" + craft + "_" + Mathf.RoundToInt(stand.x) + "_" + Mathf.RoundToInt(stand.z) + "_" + benches, kind = "bench", look = craft, name = "", at = stand + on * 0.9f, stand = stand, yaw = yaw, room = 1f, way = new Vector3[0] };
-            Acts.Bench(site); yield return Until(() => k.Hud.MenuOpen, 6f);
+            Acts.Bench(site); if (LentWork.Led.Length > 0 && LentWork.KindOf(craft).Length > 0) { Used("  BENCH " + head + "no water here, and the compass shows " + LentWork.Led); yield break; }
+            yield return Until(() => k.Hud.MenuOpen || Acts.Working, 6f); if (Acts.Lent != null) site = Acts.Lent; // the land's own vein or tree (LentWork.cs)
+            if (!k.Hud.MenuOpen && Acts.Working)
+            {
+                string first = ""; yield return Until(() => { var q = k.Engine.Place; if (q != null && Hunts.S(q, "id") == site.id) first = Hunts.S(q, "got"); return first.Length > 0 || !Acts.Working; }, 60f); yield return Snap("bench-" + craft + "-at-work", who, work);
+                if (first.Length > 0) made_++; Used((first.Length > 0 ? "  MADE " : "  BENCH ") + head + site.id + ": " + (first.Length > 0 ? first : "nothing came of it in a minute"));
+                w.Teleport(stand - on * 4f + Vector3.up * 0.3f, yaw); yield return Until(() => !Acts.Working, 5f); k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = gate.at, facing = gate.facing } }); yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; yield break;
+            }
             if (!k.Hud.MenuOpen) { var p = k.Engine.Place; Used("  BENCH " + head + "NO PAGE" + (p != null && Hunts.S(p, "id") == site.id && Hunts.S(p, "needs").Length > 0 ? ", it needs " + Hunts.S(p, "needs") : "")); yield break; }
             yield return new WaitForSecondsRealtime(0.5f); yield return Snap("bench-" + craft, who, work);
             var list = k.Engine.Panel; string recipe = null; var live = list == null ? null : list["live"];

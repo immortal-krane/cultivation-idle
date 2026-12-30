@@ -43,6 +43,12 @@ afterEach(() => {
 });
 
 describe('a craft', () => {
+  it('does not offer to teach at a bench where nobody does', () => {
+    lay({ is: 'craft', craft: 'bamboo' });
+    const c = speak();
+    expect(c.page!.buttons.some((b) => b.label.startsWith('Learn'))).toBe(false);
+    expect(find(c, 'Work at bamboo')).toMatchObject({ under: 'Nobody has shown you how yet.' });
+  });
   it('is learned from its teacher, made at the bench, and its ranks are said in words', () => {
     lay({ is: 'craft', craft: 'bamboo', teaches: true, says: 'Mind the edge.' });
     let c = press(speak(), 'Learn bamboo');
@@ -66,7 +72,7 @@ describe('a craft', () => {
 
   it('is not taught by a bench alone, and nothing above their rank is on it', () => {
     lay({ is: 'craft', craft: 'bamboo' });
-    const c = press(speak(), 'Learn bamboo');
+    const c = press(speak(), 'Work at bamboo');
     expect(c.page!.buttons.map((b) => b.label)).toEqual(['Back to Old Invented Wen']);
     expect(answer('work:0>learn').page!.sub).toBe('');
     hold({ thin_cane: 9 }, (s) => { s.known.steps['craft.bamboo'] = 1; });

@@ -45,6 +45,26 @@ namespace AscendantDao.Game
             back = false; if (length <= 0f) return 0f; float m = walked % (2f * length); if (m < 0f) m += 2f * length; back = m > length; return back ? 2f * length - m : m;
         }
 
+        // ------------------------------------------------------------ a way that is longer in hours than in metres
+
+        /// <summary>How fast they go when they go, and how slow a way may be before it is gone by turns, metres a second (the walking motion never plays slower than that).</summary>
+        public const float Strides = 1.1f, Least = 0.75f;
+
+        /// <summary>
+        /// Somebody whose way of `length` takes hours at `pace` metres a second: they stand, go some metres at their own pace, and stand again. `due`: how far
+        /// along the hour has them; the answer is never more than half a stretch from it, and the two ends are kept to the metre. `goes`: walking just now.
+        /// </summary>
+        public static float ByTurns(float due, float length, float pace, out bool goes)
+        {
+            goes = true; if (length <= 0f || pace <= 0f || pace >= Least) return due;
+            float part = Math.Max(3f, 8f / (1f / pace - 1f / Strides)); int n = Math.Max(1, (int)Math.Round(length / part)); part = length / n; // three metres, or more where they would stand for less than eight seconds
+            float along = Math.Max(0f, Math.Min(n, due / part)); int i = Math.Min(n - 1, (int)along); float gone = (along - i - 0.5f) * Strides / pace + 0.5f; // the walk lies in the middle of its share of the hours
+            if (gone <= 0f || gone >= 1f) { goes = false; return (gone <= 0f ? i : i + 1) * part; } return (i + gone) * part;
+        }
+
+        /// <summary>Which way somebody looks who stands about, degrees from the way they go: ahead every other time, else to one side.</summary>
+        public static float About(int step, uint seed) { uint m = Mix(seed + (uint)step * 40503u); return step % 2 == 0 ? 0f : (30f + m % 41u) * ((m & 64u) != 0 ? 1f : -1f); }
+
         // ------------------------------------------------------------ one of several doors
 
         static uint Mix(uint h) { unchecked { h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; return h ^ (h >> 16); } }

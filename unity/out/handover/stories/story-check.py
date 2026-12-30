@@ -13,7 +13,8 @@ args = sys.argv[2:]; extra = args[args.index('--') + 1:] if '--' in args else []
 # "slain" among the lands: the land's terror is fought to the end first, by the packed engine's own blows (slay.cjs), for the steps that wait for it.
 turns = 'turns' in lands; lands = ['slain', 'fallenBattlefield'] if turns else lands; extra += ['-turns'] if turns else []
 slain = 'slain' in lands; qi = 'qi' in lands; lands = [l for l in lands if l not in ('slain', 'qi')]; extra += ['-pages'] if qi else []
-book = open(repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs', encoding='utf8').read()
+game = repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/' # the 84 small stories are in two files of their own (Stories.SmallA.cs, Stories.SmallB.cs)
+book = ''.join(open(game + f, encoding='utf8').read() for f in ('Stories.Book.cs', 'Stories.SmallA.cs', 'Stories.SmallB.cs') if os.path.exists(game + f))
 only = extra[extra.index('-only') + 1] if '-only' in extra[:-1] else None # without a land named, only the lands that have such a story: in the others it would try nothing, which is a FAIL
 if not lands:
     lands = list(dict.fromkeys(land for story, land in re.findall(r'id = "(\w+)", land = "([a-zA-Z]+)"', book) if not only or only in story))
@@ -24,9 +25,10 @@ engine = repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/en
 base = out; shutil.rmtree(base, ignore_errors=True); os.makedirs(base)
 subprocess.run(['node', here + '/../folk/newborn.cjs', engine, base + '/new.json'], check=True)
 # What a chain of stories needs from another land: the tour finds things only in the land it stands in, so this save has them already.
-HAVE = {'frostpeak': ['landmark|westwindBell'], 'leviathanCoast': ['hidden|hpFrozenBell', 'hidden|hpDebtorsWell'], 'ghostlightFens': ['landmark|tideBell'], 'redDust': ['cast|duZhanhun']}
+HAVE = {'frostpeak': ['landmark|westwindBell'], 'leviathanCoast': ['hidden|hpFrozenBell', 'hidden|hpDebtorsWell'], 'ghostlightFens': ['landmark|tideBell'], 'redDust': ['cast|duZhanhun'],
+    'kunlun': ['secret|fieldSword', 'hidden|hpHermitsCave'], 'azureFoothills': ['secret|fieldSword']}
 if turns: HAVE['fallenBattlefield'] = ['cast|weiZhaoyan'] # met before, so that both lines wait for the same word
-KEPT = {'landmark': ('walk', 'landmarks'), 'hidden': ('roads', 'found'), 'cast': ('companions', 'met')}
+KEPT = {'secret': ('walk', 'secrets'), 'landmark': ('walk', 'landmarks'), 'hidden': ('roads', 'found'), 'cast': ('companions', 'met')}
 for land in lands:
     out = base + '/' + land; os.makedirs(out + '/acc'); d = json.load(open(base + '/new.json', encoding='utf8'))
     if qi: d['player'].update(realm=1, stage=7)

@@ -7,7 +7,9 @@
 // came of it. SHUT is a LOOK: it is offered and says why not yet, and what lies behind it was NOT played. NOT OPEN is a LOOK too: it waits for something
 // this save has not done, or for a season. FAIL: it should be there and is not, or is there without words. It does not walk up to anything: that the thing
 // is there to walk up to is -savecheck rooms -pages, and -places. It borrows and pays: never on a player's own save.
-// Run it after -places -play on the same account, for some questions wait until a task is done.
+// Run it after -places -play on the same account, for some questions wait until a task is done; or first, with the game closed,
+//   node docs/world-plan/finish/test-account.mjs <account> words azureFoothills
+// which brings back what the account has borrowed (three things are the most the game lends) and opens the lenders that wait for a task.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -105,27 +107,50 @@ namespace AscendantDao.Game
             then(page, row);
         }
 
-        /// <summary>Borrow a thing at a place, wherever there it is lent: the button that takes it ends in its name.</summary>
-        IEnumerator NewBorrow(string place, string thing, Action<string> then)
+        /// <summary>Each page of a list, from the one that is open: "further" is how the button to the next begins, and the one back to the first ends in 0.</summary>
+        IEnumerator NewPages(string who, JsonValue first, string further, Func<JsonValue, bool> done)
         {
+            var now = first; for (int deep = 0; NewPage(now) != null && deep < 8; deep++)
+            {
+                if (done(NewPage(now))) break; string next = NewRows(NewPage(now)).Select(b => Hunts.S(b, "id")).FirstOrDefault(b => b.StartsWith(further, StringComparison.Ordinal) && b != further + "0");
+                if (next == null) break; yield return NewReply("spot", who, next, q => now = q);
+            }
+        }
+
+        /// <summary>What was lent: by whom, the button that brings it back, and what was said. Or why the game did not lend it, or neither when nobody there has it.</summary>
+        sealed class NewLoan { public string who, back, told, why; public bool broke; }
+
+        /// <summary>Borrow a thing at a place, from whoever there lends it: its page first, and there the button that takes it. Once it is theirs it is left alone, for the same page then gives it back.</summary>
+        IEnumerator NewBorrow(string place, string thing, Action<NewLoan> then)
+        {
+            var loan = new NewLoan();
             foreach (float h in newHours)
             {
                 k.clock.hour = h; yield return null; JsonValue now = null; bool got = false; k.Engine.Spots(place.Split(':')[0], h, v => { now = v; got = true; }); yield return Until(() => got, 15f); if (now == null) continue; var all = new List<string>();
                 foreach (var p in now["places"].Items) if (Hunts.S(p, "id") == place) { foreach (var q in p["people"].Items) all.Add(Hunts.S(q, "id")); foreach (var q in p["things"].Items) all.Add(q.AsString()); }
                 foreach (string one in all.Where(q => !string.IsNullOrEmpty(q)))
                 {
-                    string who = place + "." + one + "@" + School.Hour; JsonValue v = null; yield return NewSpeak("spot", who, q => v = q);
-                    foreach (var work in NewRows(NewPage(v)).Where(b => Hunts.S(b, "id").StartsWith("work:", StringComparison.Ordinal) && Hunts.B(b, "can")).Select(b => Hunts.S(b, "id")).ToArray())
+                    string who = place + "." + one + "@" + School.Hour; JsonValue v = null; yield return NewSpeak("spot", who, q => v = q); var works = new List<string>();
+                    yield return NewPages(who, v, "rows:", p => { works.AddRange(NewRows(p).Where(b => Hunts.S(b, "id").StartsWith("work:", StringComparison.Ordinal) && Hunts.B(b, "can")).Select(b => Hunts.S(b, "id"))); return false; });
+                    foreach (string work in works.Distinct())
                     {
-                        JsonValue came = null; yield return NewReply("spot", who, work, q => came = q);
-                        for (int deep = 0; deep < 2; deep++)
-                        {
-                            var take = NewRows(NewPage(came)).FirstOrDefault(b => Hunts.B(b, "can") && Hunts.S(b, "id").StartsWith(work + ">", StringComparison.Ordinal) && (Hunts.S(b, "id").EndsWith(":" + thing, StringComparison.Ordinal) || Hunts.S(b, "id").EndsWith("." + thing, StringComparison.Ordinal)));
-                            if (take == null) break; string id = Hunts.S(take, "id"); yield return NewReply("spot", who, id, q => came = q); bool bare; then(one + ", " + id + ": " + NewTold(came, out bare));
-                        }
+                        JsonValue came = null; yield return NewReply("spot", who, work, q => came = q); string page = null;
+                        yield return NewPages(who, came, work + ">more:", p => { page = NewRows(p).Select(b => Hunts.S(b, "id")).FirstOrDefault(b => b.StartsWith(work + ">thing:", StringComparison.Ordinal) && b.EndsWith("." + thing, StringComparison.Ordinal)); return page != null; });
+                        if (page == null) continue; yield return NewReply("spot", who, page, q => came = q); var take = NewRows(NewPage(came)).FirstOrDefault(b => Hunts.S(b, "id").StartsWith(work + ">take:", StringComparison.Ordinal)); if (take == null) { loan.told = one + ": it was theirs already"; then(loan); yield break; }
+                        if (!Hunts.B(take, "can")) { string under = Hunts.S(take, "under"); loan.broke = under.Length == 0; loan.why = one + " says: " + (under.Length > 0 ? under : "nothing at all"); continue; }
+                        yield return NewReply("spot", who, Hunts.S(take, "id"), q => came = q); var back = NewRows(NewPage(came)).FirstOrDefault(b => Hunts.S(b, "id").StartsWith(work + ">back:", StringComparison.Ordinal));
+                        if (back == null) { loan.broke = true; loan.why = one + ": it was pressed, and was not lent: " + Hunts.S(came, "toast"); then(loan); yield break; }
+                        loan.who = who; loan.back = Hunts.S(back, "id"); loan.told = one + ": " + Hunts.S(came, "toast"); then(loan); yield break;
                     }
                 }
             }
+            then(loan);
+        }
+        /// <summary>And back to whoever lent it, so that the next can be borrowed: the game lends three things and no more.</summary>
+        IEnumerator NewBringBack(NewLoan loan)
+        {
+            if (loan == null || loan.back == null) yield break; JsonValue came = null; yield return NewReply("spot", loan.who, loan.back, q => came = q); bool bare; string words = NewTold(came, out bare);
+            if (words.Length == 0 || NewRows(NewPage(came)).Any(b => Hunts.S(b, "id") == loan.back)) Say(false, "newwords: brought back, " + loan.told + (words.Length == 0 ? " No words came of it" : " It is still theirs"));
         }
 
         /// <summary>An order given to the smith and taken back within the hour (c65): it is asked once more with what comes back, the materials and the stones are named after the yes, and nothing is left to take back.</summary>
@@ -164,18 +189,20 @@ namespace AscendantDao.Game
                         string want = a[2].Substring(5), heard = null; bool b_; foreach (float h in newHours) { k.clock.hour = h; yield return null; JsonValue v = null; yield return NewSpeak("spot", a[1] + "@" + School.Hour, q => v = q); string all = v == null ? "" : Hunts.S(v, "says") + Hunts.S(v, "toast"); var p_ = NewPage(v); if (p_ != null) foreach (var t in p_["text"].Items) all += " " + t.AsString(); if (all.Contains(want)) { heard = NewTold(v, out b_); break; } }
                         tell(a[0], heard != null ? 0 : 1, a[1] + (heard != null ? " says: " + heard : ": NOT OPEN, it waits for " + a[4])); continue;
                     }
-                    string head = a[1] + " > " + a[2], lent = null; JsonValue row = null, page = null; yield return NewFind(a[1], a[2], (p, r) => { page = p; row = r; });
-                    if (row == null && a[3].Length > 0) { var from = a[3].Split('|'); yield return NewBorrow(from[0], from[1], s => lent = s); yield return NewFind(a[1], a[2], (p, r) => { page = p; row = r; }); }
-                    if (row == null) { bool waits = a[4].Length > 0; tell(a[0], waits ? 1 : 2, head + (waits ? ": NOT OPEN, it waits for " + a[4] : ": is not offered" + (a[3].Length > 0 ? lent != null ? ", though it was lent (" + lent + ")" : ", and nobody lent " + a[3] : "") + (page == null ? "; there was no page at any hour" : ""))); continue; }
-                    if (!Hunts.B(row, "can")) { string under = Hunts.S(row, "under"); tell(a[0], under.Length > 0 ? 1 : 2, head + ": SHUT: " + (under.Length > 0 ? under : "without a word")); continue; }
-                    JsonValue came = null; yield return NewReply("spot", a[1] + "@" + School.Hour, a[2], q => came = q); bool bare; string words = NewTold(came, out bare); tell(a[0], words.Length > 0 && !bare ? 0 : 2, head + ", \"" + Hunts.S(row, "label") + "\": " + (words.Length == 0 ? "no words came of it" : words) + (bare ? " A ROW WITHOUT WORDS" : ""));
+                    string head = a[1] + " > " + a[2]; NewLoan loan = null; JsonValue row = null, page = null; yield return NewFind(a[1], a[2], (p, r) => { page = p; row = r; });
+                    if (row == null && a[3].Length > 0) { var from = a[3].Split('|'); yield return NewBorrow(from[0], from[1], l => loan = l); if (loan.why != null && loan.told == null) { tell(a[0], loan.broke ? 2 : 1, head + ": NOT PLAYED, the thing was not lent: " + loan.why); continue; } yield return NewFind(a[1], a[2], (p, r) => { page = p; row = r; }); }
+                    if (row == null) { bool waits = a[4].Length > 0; tell(a[0], waits ? 1 : 2, head + (waits ? ": NOT OPEN, it waits for " + a[4] : ": is not offered" + (a[3].Length > 0 ? loan.told != null ? ", though it was lent (" + loan.told + ")" : ", and nobody lends " + a[3] + " to this account: a task there may have to be done first (test-account.mjs, words)" : "") + (page == null ? "; there was no page at any hour" : ""))); yield return NewBringBack(loan); continue; }
+                    if (!Hunts.B(row, "can")) { string under = Hunts.S(row, "under"); tell(a[0], under.Length > 0 ? 1 : 2, head + ": SHUT: " + (under.Length > 0 ? under : "without a word")); yield return NewBringBack(loan); continue; }
+                    JsonValue came = null; yield return NewReply("spot", a[1] + "@" + School.Hour, a[2], q => came = q); bool bare; string words = NewTold(came, out bare);
+                    if (a[2] == "serve:trade" && words.Length == 0) words = string.Join(" / ", NewRows(NewPage(came)).Where(b => Hunts.S(b, "id").StartsWith("serve:trade>good:", StringComparison.Ordinal)).Select(b => Hunts.S(b, "label") + ", " + Hunts.S(b, "under")).ToArray()); // a counter has goods with their prices, and no text
+                    tell(a[0], words.Length > 0 && !bare ? 0 : 2, head + ", \"" + Hunts.S(row, "label") + "\": " + (words.Length == 0 ? "no words came of it" : words) + (bare ? " A ROW WITHOUT WORDS" : "")); yield return NewBringBack(loan);
                 }
                 foreach (var a in newDoes.Where(x => x[1] == land))
                 {
                     float hour; float.TryParse(a[5], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hour); k.clock.hour = hour; yield return null;
                     string id = land + "/" + land + "/" + a[2] + "/" + a[3] + "@" + School.Hour + "#7", head = a[2] + ", " + a[3] + " in " + land + " > \"" + a[4] + "\""; JsonValue v = null; yield return NewSpeak("room", id, q => v = q); var page = NewPage(v);
                     if (page == null) { bool b_; tell(a[0], 2, head + ": the thing has no page: " + NewTold(v, out b_)); continue; }
-                    var row = NewRows(page).FirstOrDefault(b => Hunts.S(b, "label") == a[4]); if (row == null) { tell(a[0], a[6].Length > 0 ? 1 : 2, head + (a[6].Length > 0 ? ": NOT OPEN, perhaps " + a[6] : ": is not offered")); continue; }
+                    var row = NewRows(page).FirstOrDefault(b => Hunts.S(b, "label") == a[4]); if (row == null && a[3] == "table" && !NewRows(page).Any()) { bool b_; string not = NewTold(v, out b_); tell(a[0], not.Length > 0 ? 1 : 2, head + ": SHUT, nothing here is for a stranger: " + not); continue; } if (row == null) { tell(a[0], a[6].Length > 0 ? 1 : 2, head + (a[6].Length > 0 ? ": NOT OPEN, perhaps " + a[6] : ": is not offered")); continue; }
                     if (!Hunts.B(row, "can")) { string under = Hunts.S(row, "under"); tell(a[0], under.Length > 0 ? 1 : 2, head + ": SHUT: " + (under.Length > 0 ? under : "without a word")); continue; }
                     JsonValue came = null; yield return NewReply("room", id, Hunts.S(row, "id"), q => came = q); bool bare; string words = NewTold(came, out bare); tell(a[0], words.Length > 0 && !bare ? 0 : 2, head + ": " + (words.Length == 0 ? "no words came of it" : words) + (bare ? " A ROW WITHOUT WORDS" : ""));
                 }

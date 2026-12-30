@@ -16,7 +16,7 @@ namespace AscendantDao.Game
         /// <summary>The loose stone in the floor of the Dead King's Sundial: 7.2 m out from its middle (7060, -2560), where the dial's own shadow lies at noon (DayHours.cs, the sun of the day).</summary>
         static readonly Vector2 DialStoneAt = new Vector2(7056.4f, -2553.8f);
 
-        internal static readonly Story[] Book =
+        static readonly Story[] First = // and the small ones after them: Book, in Stories.Things.cs
         {
             // ================================================================ Azure Foothills
             new Story { id = "cupStillWarm", land = "azureFoothills", title = "The Cup Still Warm", beats = new[]

@@ -296,6 +296,14 @@ namespace AscendantDao.EditorTools
                         var find = go.AddComponent<AscendantDao.Game.SecretFind>(); find.id = "jungleHollow"; find.whole = shut; under.closed = shut;
                     }
                 }
+                if (d.v.name == "circleStair")
+                {
+                    // Plain turf until the thirteenth stone has been found; then the turf is gone for good and the kerb with its steps stands there (SecretFind.cs). Hidden, it leads nowhere and stops nobody.
+                    var turf = PropVariant("circleStairShut"); var both = new GameObject(d.v.name); both.transform.SetParent(root.transform, false); both.transform.position = go.transform.position; go.transform.SetParent(both.transform, true);
+                    var find = both.AddComponent<AscendantDao.Game.SecretFind>(); find.id = "soulStones"; find.searched = go; find.apart = 4f; go.SetActive(false);
+                    if (turf != null) find.whole = KitStreet.Place(both.transform, turf, kitMat, d.at, d.yaw, false); else report.Add("    the Circle's stair has no circleStairShut: bare ground until its find has been met");
+                    foreach (var c in both.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false;
+                }
                 if (d.v.name.StartsWith("find_"))
                 {
                     // As it lay, and the same once searched: the second is shown when the engine says so (SecretFind.cs).

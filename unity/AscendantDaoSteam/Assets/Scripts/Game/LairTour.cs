@@ -24,7 +24,7 @@ namespace AscendantDao.Game
                 for (int round = 1; round <= 2; round++)
                 {
                     var fault = ""; yield return Lair(k, l, round, off, shots ? Path.Combine(dir, "lair-" + l.room + "-" + round) : null, f => fault += f); if (fault != "") bad++;
-                    said.Add((fault == "" ? "PASS " : "FAIL ") + l.title + ", time " + round + ":" + (fault == "" ? (l.open != null ? " shut at 11:00 and 13:30, in at noon," : " in,") + " four things read, and out" + (l.open != null ? " after the door had shut" : "") : fault));
+                    said.Add((fault == "" ? "PASS " : "FAIL ") + l.title + ", time " + round + ":" + (fault == "" ? (l.open != null ? " shut at 11:00 and 13:30, in at noon," : " in,") + " " + l.reads + " things read, and out" + (l.open != null ? " after the door had shut" : "") : fault));
                     File.WriteAllLines(Path.Combine(dir, "savecheck-lairs-sofar.txt"), said);
                 }
             if (Hunts.Here != null) Hunts.Here.Quiet_(false);
@@ -52,7 +52,8 @@ namespace AscendantDao.Game
             if (shot != null) { ScreenCapture.CaptureScreenshot(shot + "-inside.png"); yield return new WaitForSeconds(0.5f); }
 
             Stories.Beat[] things; if (!k.Living) wrong(" the account has nobody living, so nothing can be read;");
-            else if (!Stories.Sights(u, out things) || things.Length != 4) wrong(" not four things to look at;");
+            else if ((Stories.Sights(u, out things) ? things.Length : 0) != l.reads) wrong(" not " + l.reads + " things to look at;");
+            else if (l.reads == 0) { }
             else yield return Reads(k, u, shot != null ? shot + "-read-" : null, wrong);
             var line = k.Where; if (Vector3.Distance(line, u.Mouth) > 1f) wrong(" a save here would stand " + N(Vector3.Distance(line, u.Mouth)) + " m from the mouth;");
 

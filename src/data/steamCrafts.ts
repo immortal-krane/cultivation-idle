@@ -87,6 +87,8 @@ export const PIECES: Piece[] = [
   bees('seal', 'Wax jar seals', 1, { uses: [['beeswax', 1]], makes: ['jar_seal', 2] }),
   bees('cake', 'Honey cakes', 1, { uses: [['pale_honey', 1], ['spirit_rice', 1]], makes: ['honey_cake', 2] }),
   bees('rice', 'Honeyed rice', 2, { uses: [['pale_honey', 1], ['spirit_rice', 2]], makes: ['honeyed_rice', 1] }),
+  // The flour comes from a miller and from nowhere else.
+  bees('millrace', 'A Millrace cake', 2, { uses: [['flour', 2], ['pale_honey', 1]], makes: ['millrace_cake', 1] }),
   bees('candle', 'Wax candles', 2, { uses: [['beeswax', 2]], makes: ['furn_waxCandle', 1] }),
   bees('salve', 'Honey salve', 2, { skill: 'alchemy', uses: [['clear_honey', 1], ['spirit_grass', 1], ['medicine_jar', 1]], makes: ['honey_salve', 2] }),
   bees('swarm', 'A wild swarm brought home', 3),

@@ -8,7 +8,7 @@ static class WatchTests
     static Action<string, string, string> check;
     static void Is(string what, object got, object want) { check("client: " + what, Convert.ToString(got, System.Globalization.CultureInfo.InvariantCulture), Convert.ToString(want, System.Globalization.CultureInfo.InvariantCulture)); }
 
-    public static void Run(Action<string, string, string> with) { check = with; Eyes(); Doors(); Several(); Filters(); Posts(); Compass(); Blows(); Voices(); Bargains(); Tides(); Swims(); Loads(); Free(); }
+    public static void Run(Action<string, string, string> with) { check = with; Eyes(); Doors(); Several(); Filters(); Posts(); Compass(); Blows(); Voices(); Bargains(); Tides(); Swims(); Loads(); Free(); Turns(); }
 
     static void Eyes()
     {
@@ -23,6 +23,27 @@ static class WatchTests
         float h = 0f, turned = 0f; int frames = 0; bool turnedFirst = false; while (h < 1f && frames < 1000) { h = Watch.Heed(h, true, 1f / 60f); frames++; turned = Watch.Turned(h); if (turned > 0.5f && h < 0.9f) turnedFirst = true; }
         Is("it takes most of a second to be sure", frames >= 46 && frames <= 50, true); Is("and it has turned its head before it is", turnedFirst && Watch.Turned(0.15f) == 0f && Watch.Turned(0.85f) == 1f, true);
         frames = 0; while (h > 0f && frames < 1000) { h = Watch.Heed(h, false, 1f / 60f); frames++; } Is("it forgets more slowly than it notices", frames > 140, true);
+    }
+
+    /// <summary>Whole days of the new places' people, a thirtieth of a second at a time: at a walk or standing, never between, and where the hour has them.</summary>
+    static void Turns()
+    {
+        // Old Shan's 5 m, the 5.6 of Ah Duan, Dun Yishi's 29, the longest ways and the two that hardly stand. Metres, and seconds of the day.
+        foreach (var w in new[] { new[] { 4.92f, 960f }, new[] { 5.59f, 930f }, new[] { 29.1f, 960f }, new[] { 2f, 600f }, new[] { 130f, 700f }, new[] { 386f, 960f }, new[] { 90f, 124.7f } })
+        {
+            float length = w[0], day = w[1], pace = length / day, was = 0f, off = 0f, slow = 9f, fast = 0f, stand = 0f; bool back = false, treads = false, goes, before = false; int walks = 0;
+            for (int i = 0; i <= day * 30f; i++)
+            {
+                float due = Math.Min(length, i / 30f * pace), at = Watch.ByTurns(due, length, pace, out goes), speed = (at - was) * 30f; off = Math.Max(off, Math.Abs(at - due)); back |= at < was - 1e-3f;
+                if (goes && before) { slow = Math.Min(slow, speed); fast = Math.Max(fast, speed); } if (!goes && !before && i > 0 && speed > 0.02f) treads = true; if (!goes) stand += 1f / 30f; if (goes && !before) walks++; was = at; before = goes;
+            }
+            string who = length.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " m in " + Math.Round(day) + " s: ";
+            Is(who + "whoever's feet walk goes at a walk", slow > 0.95f && fast < 1.25f, true); Is(who + "whoever stands stays where they are, and nobody goes back", treads || back, false);
+            Is(who + "they are where the hour has them, to three metres", off <= 3.2f, true); Is(who + "they go and stand by turns", walks >= 1 && stand > 5f, true);
+            Is(who + "at the first hour they are at its beginning", Watch.ByTurns(0f, length, pace, out goes), 0); Is(who + "and at the last at its end", Math.Abs(Watch.ByTurns(length, length, pace, out goes) - length) < 1e-3f && !goes, true);
+        }
+        bool on; Is("whoever goes at a walk all the while is left alone", Watch.ByTurns(12.3f, 100f, 1.6f, out on) == 12.3f && on, true);
+        bool ahead = true, wide = true; for (int s = 0; s < 40; s++) { float a = Math.Abs(Watch.About(s, 5u)); if (s % 2 == 0) ahead &= a == 0f; else wide &= a >= 30f && a <= 70f; } Is("who stands about looks ahead every other time, and else to a side", ahead && wide, true);
     }
 
     static void Doors()

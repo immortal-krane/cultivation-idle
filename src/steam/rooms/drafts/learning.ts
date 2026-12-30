@@ -528,7 +528,7 @@ export const DEFS: Partial<Defs> = {
   makers: [
     {
       id: 'house.miller', place, name: 'The miller', says: 'He grinds what is brought to him, and is paid for it. What he hears over the stone he answers with a nod, so it is as well to show him.', done: 'It is still warm from the stone. He has tied the sack with a knot that you will have to cut.',
-      makes: [{ what: 'beast_feed', n: 6, uses: [['spirit_rice', 6], ['spirit_grass', 6]], hours: 3 }, { what: 'bait_dough', n: 2, uses: [['spirit_rice', 6], ['spirit_grass', 4]], hours: 4 }, { what: 'wine_yeast', n: 3, uses: [['spirit_rice', 4]], hours: 12 }, { what: 'steamed_spirit_rice', n: 3, uses: [['spirit_rice', 9]], hours: 5 }],
+      makes: [{ what: 'beast_feed', n: 6, uses: [['spirit_rice', 6], ['spirit_grass', 6]], hours: 3 }, { what: 'bait_dough', n: 2, uses: [['spirit_rice', 6], ['spirit_grass', 4]], hours: 4 }, { what: 'wine_yeast', n: 3, uses: [['spirit_rice', 4]], hours: 12 }, { what: 'steamed_spirit_rice', n: 3, uses: [['spirit_rice', 9]], hours: 5 }, { what: 'flour', n: 4, uses: [['spirit_rice', 6]], hours: 3 }],
     },
     {
       id: 'house.loom', place, name: 'The loom of the house', says: 'She does not weave to sell, but she will do it for people who know where the cups are. Bring what it is made of, and do not stand in the light.', done: 'It lies folded on the bench, with a dried flower in it. You are not to say anything about the third row.',

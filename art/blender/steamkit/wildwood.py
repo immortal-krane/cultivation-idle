@@ -8,6 +8,7 @@ the thousand are in trees.py.
 All ((spec, lod) to (model, sockets with 'cols')), front to -Y, heights from the ground.
 """
 import math
+import bmesh
 
 from mathutils import Matrix, Vector
 
@@ -103,9 +104,9 @@ def _vines(m, rnd, c, r, count, lod, long_=(3, 8)):
             m.add([tuple(at + Vector((-0.25, 0, 0))), tuple(at + Vector((0, 0.1, -0.55))), tuple(at + Vector((0.25, 0, 0)))], [(0, 1, 2)], leaf, smooth=False, hint=(0, 1, 0))
 
 
-def _roots(m, cols, rnd, at, r, count, far, high, bark, lod, skip=()):
+def _roots(m, cols, rnd, at, r, count, far, high, bark, lod, skip=(), drawn=None):
     """Roots that come down off a bole like hills: high at the trunk, winding out, gone into the ground. `skip`: bearings (radians,
-    from +X) kept clear, with how wide."""
+    from +X) kept clear, with how wide. `drawn(n, a)`: told of each root once it is there, its points from the `n`th on and its bearing."""
     for k in range(count):
         a = 2 * math.pi * k / count + rnd.uniform(-0.2, 0.2)
         if any(abs((a - b + math.pi) % (2 * math.pi) - math.pi) < w for b, w in skip):
@@ -118,11 +119,26 @@ def _roots(m, cols, rnd, at, r, count, far, high, bark, lod, skip=()):
             q = r * 0.55 + (reach - r * 0.55) * t
             thick = r * (0.44 * (1 - t) ** 1.2 + 0.07)
             run.append(((at[0] + q * math.cos(b), at[1] + q * math.sin(b), top * (1 - t) ** 2.2 + thick * 0.25 - 0.5 * t), thick))
+        first = len(m.bm.verts)
         bark.tube(m, run, lod=lod, row=99, furrows=r > 2.5, n=(8, 6, 4)[lod], cap_start=True, cap_end=True, side_ref=(0, 0, 1))
+        if drawn:
+            drawn(first, a)
         for (p, w), (q, _) in zip(run, run[1:]):
             if p[2] > 0.5:
                 x, y, z = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2
                 cols.append(((x - w, y - w, -1), (x + w, y + w, z + w * 0.7)))
+
+
+def _clear(cols, keep):
+    """Of some boxes round the middle, what leaves it free for `keep` metres: each drawn in about its own centre, and left out where nothing is left of it."""
+    out = []
+    for lo, hi in cols:
+        x, y, w = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (hi[0] - lo[0]) / 2
+        while w > 0.6 and math.hypot(max(abs(x) - w, 0), max(abs(y) - w, 0)) < keep:
+            w -= 0.1
+        if w > 0.6:
+            out.append(((x - w, y - w, lo[2]), (x + w, y + w, hi[2])))
+    return out
 
 
 def _bole(m, cols, spine, radii, bark, lod):
@@ -655,7 +671,8 @@ def mothers_nest(spec, lod=0):
 
 
 def hollow_tree(spec, lod=0):
-    """The hollow tree: a bole as wide as a courtyard, long dead at the top and open at the foot, with a light a long way in."""
+    """The hollow tree: a bole as wide as a courtyard, long dead at the top and open at the foot, with a light a long way in.
+    `quiet`: the Root Sage's own. Nobody made anything in it: no black doorway, no lamp, no stings over the way in."""
     _, m, rnd = _begin(spec, lod)
     cols, bark, dark = [], Rind('#6a5d48'), P.flat('#1f1a16', name='woodNight')
     n, rows = (34, 20, 12)[lod], (9, 6, 4)[lod]
@@ -682,8 +699,30 @@ def hollow_tree(spec, lod=0):
     top = rows * n
     m.add(v[top:] + inner[top:], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], _bark('#8d7c5e'), smooth=False, hint=(0, 0, 1))
     m.lathe([(7.4, 0.06), (0, 0.1)], P.flat('#4d4434', name='woodFloor'), n=n, smooth=False, hint=(0, 0, 1))
-    m.box((-1.3, 6.2, 0), (1.3, 6.9, 3.4), dark)
-    _roots(m, cols, rnd, (0, 0), 9.0, 12, 17.0, 5.0, bark, lod, skip=((-math.pi / 2, 0.36),))
+    if not spec.get('quiet'):
+        m.box((-1.3, 6.2, 0), (1.3, 6.9, 3.4), dark)
+    def wall(x, y, z):  # the middle of the bole's thickness, on the bearing of x, y
+        a = math.atan2(y, x)
+        t = max(0.0, (z + 1.2) / (17.5 + 3.2 * math.sin(4 * a + 1) + 2.0 * math.sin(7 * a)))
+        return 0.9 * R * (1.28 - 0.5 * t ** 0.5) * (1 + 0.07 * math.sin(6 * a + 0.8) * (1.4 - t) + 0.04 * math.sin(13 * a))
+
+    def end_in_the_wall(first, a):
+        """A root begins well inside the bole and would stand in the hollow: what is inside slides out along the root, into the wall."""
+        m.bm.verts.ensure_lookup_table()
+        back, c, s = set(), math.cos(a), math.sin(a)
+        for p in m.bm.verts[first:]:
+            x, y, z = p.co
+            if math.hypot(x, y) < wall(x, y, z):
+                back.add(p)
+                while math.hypot(x, y) < wall(x, y, z):
+                    x, y = x + 0.05 * c, y + 0.05 * s
+                p.co.x, p.co.y = x, y
+        unseen.extend(f for f in m.bm.faces if all(p in back for p in f.verts))  # wholly in the wall
+
+    roots, unseen = [], []
+    _roots(m, roots, rnd, (0, 0), 9.0, 12, 17.0, 5.0, bark, lod, skip=((-math.pi / 2, 0.36),), drawn=end_in_the_wall)
+    bmesh.ops.delete(m.bm, geom=unseen, context='FACES')  # only once all stand: Blender puts new points in the places of those taken away, and the count above would miss them
+    cols += _clear(roots, 6.4)  # their boxes filled the hollow too, and nobody could go in
     for k in range(5 if lod < 2 else 3):  # the dead head
         a = 2 * math.pi * k / 5 + 0.6
         p = Vector((6.6 * math.cos(a), 6.6 * math.sin(a), 15))
@@ -693,16 +732,18 @@ def hollow_tree(spec, lod=0):
         for k in range(16):
             a = 2 * math.pi * k / 16
             _crown(m, rnd, (8.6 * math.cos(a), 8.6 * math.sin(a), rnd.uniform(6, 17)), rnd.uniform(1.0, 1.8), green, 1 if lod == 0 else 2)
-        for k in range(9):  # stings, in a ring over the door
+        for k in range(0 if spec.get('quiet') else 9):  # stings, in a ring over the door
             a = math.pi * (k + 0.5) / 9
             m.lathe([(0.16, 0), (0.05, 0.8), (0, 1.2)], P.flat('#c9a24a', name='woodSting'), n=6, smooth=True, M=Matrix.Translation((3.3 * math.cos(a), -9.6 + 0.6 * math.sin(a), 1.0 + 5.8 * math.sin(a))) @ Matrix.Rotation(math.pi / 2 + 0.3, 4, 'X'))
-        P.lantern(m, (0, 5.2, 4.2), r=0.4, paper='#b9d66a')
+        if not spec.get('quiet'):
+            P.lantern(m, (0, 5.2, 4.2), r=0.4, paper='#b9d66a')
     for k in range(16):  # its walls, as boxes, but not across the door
         a = 2 * math.pi * k / 16
         if abs((a + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) < 0.42:
             continue
         x, y = 8.4 * math.cos(a), 8.4 * math.sin(a)
         cols.append(((x - 1.7, y - 1.7, -1), (x + 1.7, y + 1.7, 12)))
+    cols += [((s * 3.6 - 1.0, -10.2, -1), (s * 3.6 + 1.0, -5.9, 6)) for s in (-1, 1)]  # the two sides of the door
     return L._out(m, cols, 20)
 
 
@@ -1038,6 +1079,7 @@ BUILDINGS = [
     ('hangingGarden', 32.0, 24.0, {'land': 'hangingGarden'}),
     ('mothersNest', 22.0, 20.0, {'land': 'mothersNest'}),
     ('hollowTree', 34.0, 34.0, {'land': 'hollowTree'}),
+    ('sageTree', 34.0, 34.0, {'land': 'hollowTree', 'base': 'hollowTree', 'quiet': True}),  # the Root Sage's, in the Southern Wilds: the same tree, and nothing in it
     ('hollowTreeCrown', 46.4, 47.6, {'land': 'hollowTreeCrown'}),
     ('elderOfTrees', 80.0, 44.0, {'land': 'elderOfTrees'}),
     ('watchersTree', 28.0, 34.0, {'land': 'watchersTree'}),

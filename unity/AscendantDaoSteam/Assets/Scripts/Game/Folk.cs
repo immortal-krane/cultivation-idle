@@ -96,6 +96,7 @@ namespace AscendantDao.Game
         sealed class Thing { public string kind, id, title; /* what they are who stand there, in a house that has become something else: "The doctor" */ public Person who; public int one = -1; public Transform body; public Vector3 at; public float yaw; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
 
         public SaveKeeper keeper;
+        internal Walker Body { get { return walker; } }
         Rig rig; Walker walker; string land = ""; readonly List<Person> people = new List<Person>(); Person traveller; string due = "";
         Thing near; JsonValue told; string toldOf = ""; float look, poll, ask, spokeUntil; string spoke = "", spokeOf = ""; bool said, busy; float busySince;
         readonly Dictionary<string, float> quiet = new Dictionary<string, float>(), reached = new Dictionary<string, float>();
@@ -487,7 +488,7 @@ namespace AscendantDao.Game
             bool back = false;
             foreach (var b in Items(p, "buttons"))
             {
-                string id = S(b, "id"), under = S(b, "under"); if (id == "back") back = true; bool taste = id.StartsWith("give:");
+                string id = S(b, "id"), under = S(b, "under"); if (id == "back") back = true; if (t.kind == "spot" && LentWork.Hidden(t.id, id, walker.transform.position)) continue; bool taste = id.StartsWith("give:");
                 var go = hud.Button(sheet, S(b, "label") + (taste && under.Length > 0 ? "   " + under : ""), () => Answer(t, id)); go.name = id; go.interactable = B(b, "can"); if (held.Length > 0 && id == held && go.interactable) same = go;
                 if (under.Length > 0 && !taste) hud.Aside(sheet, under);
             }

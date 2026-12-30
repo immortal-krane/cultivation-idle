@@ -86,6 +86,9 @@ export const STEAM_GOODS: ItemDef[] = [
   good('honey_salve', 'Honey Salve', '🫙', 5, 'Honey, a herb and patience. It closes a scratch without asking how you came by it.', { category: 'pill', pill: { toxicity: 0, heal: 50 } }),
   good('honeyed_rice', 'Honeyed Rice', '🍚', 6, 'Sweet at the bottom of the bowl, for those who finish.', { category: 'food', food: { heal: 70 } }),
   good('honey_cake', 'Honey Cakes', '🍘', 3, 'They were for later. They are always for later.', { category: 'food', food: { heal: 35 } }),
+  // From the mill
+  good('flour', 'Flour', '🌾', 2, 'Rice that has been between two stones. It gets into everything, and a beekeeper knows what to do with it.'),
+  good('millrace_cake', 'Millrace Cake', '🥮', 6, 'Flat, sweet and heavy, as they bake it beside the wheel. You have to chew, and by then you feel better.', { category: 'food', food: { heal: 75 } }),
   // Brewing
   good('wine_yeast', 'Yeast Cake', '🟤', 2, 'Grey, dry and alive. Keep it away from the vinegar.'),
   good('rice_vinegar', 'Rice Vinegar', '🍶', 2, 'The famous mistake. It is better than what it was going to be.'),

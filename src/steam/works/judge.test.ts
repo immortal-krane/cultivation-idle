@@ -54,4 +54,12 @@ describe('an eye', () => {
     expect(lotOf(answer(right)).id).not.toBe(lot.id);
     expect(state().kept.world.eyes[`${YARD_ID}.fish`]).toMatchObject({ seen: 1, right: 0 });
   });
+
+  it('puts no second stop after an answer that ends with its own', () => {
+    undo();
+    const eye = DEFS.eyes[0], told = ['It is well. Go on.', 'Stop. It is done.'];
+    undo = addDefs({ eyes: [{ ...eye, answers: eye.answers.map((a, i) => ({ ...a, label: told[i] })) }] });
+    const c = press(speak(), 'Tell one'), lot = lotOf(c), right = lot.right === 'fresh' ? told[0] : told[1];
+    expect(press(c, right === told[0] ? told[1] : told[0]).page!.text).toEqual([`No. It is this: ${right}`, lot.why]);
+  });
 });

@@ -67,7 +67,7 @@ namespace AscendantDao.Game
             { "home", Rows("door | door", "table | #table* #desk sit*", "stove | #stove stand", "altar | #altar", "loom | #loom + | weaveFrame | weaver", "garden | out", "bed | sleep* #bed*", "chest | #chest*") },
             { "farm", Rows("door | door", "gate | out", "well | out", "trough | out", "scarecrow | out", "plot | out", "field | out", "table | #table* #desk sit*", "chest | #chest*") },
             { "barn", Rows("sacks | #stores* stand + sit | goodsBaskets", "wheel | + stand | stoneQuern | barn mill granary", "ladder | + stand | atticLadder", "tools | #rack + sit | toolWall stickRack") },
-            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin") },
+            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin", "posts | posts | | mine") },
 
             { "academy", Rows("floor | floor", "line | floor stand sit", "shelf | #books #chest + | noviceShelf", "notice | #notices + stand | noticeBoard") },
             { "chamber", Rows("mat | meditate* + floor | seatCushion", "lever | + stand | qiLever lampStele", "desk | keep #desk sit #table + | robeMenderBench") },

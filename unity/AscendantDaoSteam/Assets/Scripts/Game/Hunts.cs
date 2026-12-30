@@ -45,6 +45,8 @@ namespace AscendantDao.Game
         public bool Says { get { return said; } }
         public bool Dodging { get { return dodging >= 0f; } }
         public int Felled { get; private set; }
+        /// <summary>What fell last, by the id of its kind (Stories.Things.cs).</summary>
+        public string FelledLast { get; private set; } = "";
         public string LastGot { get; private set; } = "";
         public int DrivenOff { get; private set; }
         public bool Threatened { get { if (herd != null) foreach (var q in herd.all) if (q.Fights) return true; return false; } }
@@ -404,7 +406,7 @@ namespace AscendantDao.Game
             float low = 1.15f / q.beast.Weight; if (snd != null) { snd.Play(loud > 0.6f ? "heavy" : "hit", loud, low); if (B(v, "crit")) snd.Play("slice", 0.35f, 1.1f); }
             q.part = F(v, "part"); Bite(q, loud > 0.6f || B(v, "crit") ? 1f : 0.35f, s);
             if (!B(v, "fell")) { if (q.Alive) herd.Wounded(q, F(v, "stun")); return; }
-            herd.Fell(q); Felled++; LastGot = S(v, "got"); preyUntil = Time.time + 2.5f; if (snd != null) snd.Play("body", 0.6f, low * 0.8f);
+            herd.Fell(q); Felled++; FelledLast = q.breed.id; LastGot = S(v, "got"); preyUntil = Time.time + 2.5f; if (snd != null) snd.Play("body", 0.6f, low * 0.8f);
             keeper.Hud.Toast(q.breed.name + " falls" + (LastGot.Length > 0 ? ": " + LastGot : "") + ".", 6f);
         }
 

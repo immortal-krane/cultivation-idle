@@ -64,7 +64,7 @@ export function workButton(g: Game, spot: Spot, w: Work, i: number, c: Ctx): But
   const s = g.state;
   if (isMore(w)) { const b = moreButton(g, c, w); return button(`work:${i}`, w.label ?? b.label, b.why ?? b.under ?? '', !b.why); }
   const row = (label: string, under = '', why: string | null = null): Button => button(`work:${i}`, w.label ?? label, why ?? under, !why);
-  if (w.is === 'craft') { const r = craftRank(s, w.craft); return row(r ? `Work at ${lower(CRAFTS[w.craft].name)}` : `Learn ${lower(CRAFTS[w.craft].name)}`, r ? `You are ${CRAFT_RANKS[r]}` : ''); }
+  if (w.is === 'craft') { const r = craftRank(s, w.craft); return row(`${r || !w.teaches ? 'Work at' : 'Learn'} ${lower(CRAFTS[w.craft].name)}`, r ? `You are ${CRAFT_RANKS[r]}` : w.teaches ? '' : rankNote(s, w.craft)); } // only a teacher teaches
   if (w.is === 'leave') { const v = leftAt(s, spotOf(spot, w)); return row(LEAVE[w.kind], v ? waits(v) : 'Nothing of yours is here'); }
   if (w.is === 'raw') { const tool = rawTool(s, w.raw); return row(RAW[w.raw] ?? 'Gather', tool ? `One more with your ${itemName(tool)}` : '', rawWhy(s, w.raw)); }
   if (w.is === 'water') return row('Fill your cup', '', cupWhy(s, 'fill'));

@@ -17614,6 +17614,16 @@
    "category": "food"
   },
   {
+   "id": "flour",
+   "name": "Flour",
+   "category": "material"
+  },
+  {
+   "id": "millrace_cake",
+   "name": "Millrace Cake",
+   "category": "food"
+  },
+  {
    "id": "wine_yeast",
    "name": "Yeast Cake",
    "category": "material"

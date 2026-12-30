@@ -417,7 +417,7 @@ export const MORE: More[] = [
       id: `${MILL}.stones`, place: MILL, who: 'hao', name: 'Ground by Miller Hao',
       says: 'He puts his arm into your sack up to the elbow, and looks at the ceiling. “He says that it is good,” says Mrs Hao, “and he says, what is it to be? You must show him. No, larger. He cannot see it if you are shy.”',
       done: 'It is warm. He has tied it with your own knot. He lays his hand on it before he gives it to you, as one lays a hand on a child that is going out.',
-      makes: [{ what: 'bait_dough', n: 1, uses: [['spirit_rice', 2], ['spirit_grass', 1]], hours: 3 }, { what: 'beast_feed', n: 1, uses: [['spirit_rice', 1], ['spirit_grass', 1]], hours: 3 }, { what: 'wine_yeast', n: 1, uses: [['spirit_rice', 1]], hours: 6 }],
+      makes: [{ what: 'bait_dough', n: 1, uses: [['spirit_rice', 2], ['spirit_grass', 1]], hours: 3 }, { what: 'beast_feed', n: 1, uses: [['spirit_rice', 1], ['spirit_grass', 1]], hours: 3 }, { what: 'wine_yeast', n: 1, uses: [['spirit_rice', 1]], hours: 6 }, { what: 'flour', n: 4, uses: [['spirit_rice', 6]], hours: 3 }],
     }],
   },
 

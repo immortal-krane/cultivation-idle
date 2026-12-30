@@ -146,6 +146,7 @@ namespace AscendantDao.Game
             yield return Tap(Key.Enter); text += "parts " + k.Cultivation.Showing + "\n"; text += "tall" + "2" + " " + k.Hud.MenuSize + "\n"; yield return Shot("parts"); yield return Tap(Key.UpArrow);
             yield return Tap(Key.Enter);
             if (k.Cultivation.Showing == "before") { text += "before asked\n"; yield return Shot("before"); yield return Tap(Key.DownArrow); yield return Tap(Key.Enter); }
+            for (float end = Time.realtimeSinceStartup + 20f; k.Cultivation.Storming && Time.realtimeSinceStartup < end;) yield return null; yield return new WaitForSeconds(0.3f); // heaven's storm comes before its page
             text += "came " + k.Cultivation.Showing + "\n"; text += "tall" + "3" + " " + k.Hud.MenuSize + "\n"; yield return Shot("came");
             yield return Tap(Key.Enter); text += "then " + k.Cultivation.Showing + "\n";
             yield return new WaitForSeconds(2f);

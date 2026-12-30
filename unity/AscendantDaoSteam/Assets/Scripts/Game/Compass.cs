@@ -18,10 +18,14 @@ namespace AscendantDao.Game
         GameObject all; RectTransform dial, pin; GameObject pinShown; Text words;
         float turned = -999f, pointed = -999f, nextLook, high = float.NaN; int told = -1, side; bool wrongLevel;
 
+        /// <summary>For a spot close by (LentWork.Below): how near one has to come to be there. The whole dial counts in tens of metres.</summary>
+        public const float Close = 5.5f;
+        const float There = 25f; float there = There;
+
         bool read;
 
         /// <summary>`at`: how high the place lies, if anybody knows (MapScreen.Marks.cs); else that of the place itself, once found.</summary>
-        public void Mark(MapMark m, float at = float.NaN) { read = true; Goal = m; high = at; side = 0; wrongLevel = false; if (m != null && float.IsNaN(high)) { var p = keeper.Spot(m.region, m.id); if (p != null && !p.underground && keeper.Found(p)) high = p.at.y; } Write(); Show(); }
+        public void Mark(MapMark m, float at = float.NaN, float near = There) { read = true; Goal = m; high = at; there = near; side = 0; wrongLevel = false; if (m != null && float.IsNaN(high)) { var p = keeper.Spot(m.region, m.id); if (p != null && !p.underground && keeper.Found(p)) high = p.at.y; } Write(); Show(); }
 
         void Show() { var m = Goal; told = -1; pointed = -999f; nextLook = 0f; if (all != null) { pinShown.SetActive(m != null); words.text = ""; } }
 
@@ -51,7 +55,7 @@ namespace AscendantDao.Game
         /// <summary>The mark of the last visit. Where the land has been built anew since, the place is where it stands now.</summary>
         void Read()
         {
-            var file = Kept; if (file == null) return; read = true;
+            var file = Kept; if (file == null) return; read = true; there = There;
             try
             {
                 if (!File.Exists(file)) return; var w = File.ReadAllText(file).Split('\t'); float e, n;
@@ -87,11 +91,11 @@ namespace AscendantDao.Game
             var at = MapScreen.Standing(keeper.rig); float east = Goal.east + at.x, north = Goal.north + at.z, far = Mathf.Sqrt(east * east + north * north);
             float way = Mathf.Atan2(east, north) * Mathf.Rad2Deg; if (Mathf.Abs(Mathf.DeltaAngle(way, pointed)) > 0.5f) { pointed = way; pin.localEulerAngles = new Vector3(0, 0, -way); }
             int tens = far < 1000f ? Mathf.RoundToInt(far / 10f) * 10 : Mathf.RoundToInt(far / 100f) * 100;
-            int lies = float.IsNaN(high) || Goal.region != TileStreamer.HereId ? 0 : MapHeight.Side(high - at.y);
+            int lies = float.IsNaN(high) || Goal.region != TileStreamer.HereId ? 0 : there < There ? (Mathf.Abs(high - at.y) < 2f ? 0 : high > at.y ? 1 : -1) : MapHeight.Side(high - at.y);
             if (tens == told && lies == side) return;
             told = tens; side = lies; words.text = Goal.title + "  " + (tens < 1000 ? tens + " m" : (tens / 1000f).ToString("0.0") + " km") + (lies > 0 ? ", above" : lies < 0 ? ", below" : "");
             if (far < 25f && lies != 0) { if (!wrongLevel) hud.Toast(Goal.title + " lies " + (lies > 0 ? "above" : "below") + " you here."); wrongLevel = true; return; } // over it or under it is not there
-            if (far < 25f) { hud.Toast("You have come to " + Goal.title + "."); Mark(null); }
+            if (far < there) { hud.Toast("You have come to " + Goal.title + "."); Mark(null); }
         }
     }
 }

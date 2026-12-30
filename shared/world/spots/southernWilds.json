@@ -4684,7 +4684,7 @@
      {
       "id": "rootSagesTree",
       "name": "The Root Sage's Tree",
-      "model": "hollowTree",
+      "model": "sageTree",
       "size": [34.0, 34.0, 20.0],
       "near": [9496.62, -4646.75],
       "to": 0,

@@ -30,6 +30,8 @@ namespace AscendantDao.Game
         [HideInInspector] public float autoTurn;
         /// <summary>A measuring run steers the camera itself: a knocked mouse must not change what is measured.</summary>
         [System.NonSerialized] public bool handsOff;
+        /// <summary>For measuring (RoomTour.cs, -lookcost): in a room it looks past a jamb each 0.06 s, as outside, and not at every picture. Nothing else changes.</summary>
+        [System.NonSerialized] public bool seldom;
         /// <summary>In a room: the camera comes in close and looks down a little, so it stays inside the walls.</summary>
         [HideInInspector] public bool indoors;
         /// <summary>For those whom a moving view makes ill: in flight the picture keeps its width and does not lead, and it does not go round to whoever speaks.</summary>
@@ -69,16 +71,18 @@ namespace AscendantDao.Game
             free = Mathf.Max(0.05f, free - 0.03f);
             // A post far from the camera is a line in the picture; one right in front of it is half the picture. Step past it.
             // And never with the lens against a hanging cloth, a sign or the end of an eave.
-            float past = 0f;
+            // In a room the stub of wall by a doorway is such a post, and stepping past it put the view into their hair: where that would come nearer than TooNear, the post stays.
+            float past = 0f; bool posts = true;
             for (float d = free; d > 0.6f; d -= 0.15f)
             {
-                if (d > 1.1f && PostAhead(focus + back * d, back, target)) continue;
+                if (posts && d > 1.1f && PostAhead(focus + back * d, back, target)) { if (roomy && d - 0.15f < TooNear) { posts = false; d = free + 0.15f; } continue; }
                 if (past == 0f && d > 1.1f) past = d;
                 if (!Physics.CheckSphere(focus + back * d, Lens, 1 << OutlineLayer, QueryTriggerInteraction.Ignore)) return d;
             }
             return past > 0f ? past : free;
         }
 
+        static bool roomy; // in a room, and not `-lateview`: a post stays in the picture sooner than it takes the cultivator out of it
         static readonly Collider[] close = new Collider[16];
         static bool PostAhead(Vector3 cam, Vector3 back, Transform target)
         {
@@ -114,7 +118,7 @@ namespace AscendantDao.Game
                 distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - (Flute.Out ? 0f : controls.ZoomHold.ReadValue<float>()) * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
             }
             yaw += autoTurn * Time.deltaTime;
-            StepAside();
+            roomy = indoors && !late; StepAside();
             inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
@@ -188,7 +192,7 @@ namespace AscendantDao.Game
             float dt = Time.deltaTime; if (straight || dt <= 0f) return side; if (calm) { sideTo = 0f; }
             else if (Time.time >= sideLook)
             {
-                sideLook = Time.time + (indoors && !late ? 0f : 0.06f); float want = 0f; // in a room at every picture: in a house built narrow the jamb is on the view before the next look
+                sideLook = Time.time + (indoors && !late && !seldom ? 0f : 0.06f); float want = 0f; // in a room at every picture: in a house built narrow the jamb is on the view before the next look
                 if ((flier == null || !flier.Flying) && Doorway.By(target.position, !late) && Clear(focus, Quaternion.Euler(tilt, yaw, 0f) * Vector3.back, dist, target) < TooNear)
                 {
                     float best = 0f, first = Clear(focus, Quaternion.Euler(tilt, yaw, 0f) * Vector3.back, dist, target);
@@ -228,7 +232,7 @@ namespace AscendantDao.Game
         float opened, wideAt;
         static bool walled, askedWalled;
 
-        void OnDisable() { Turned = 0f; Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
+        void OnDisable() { Turned = 0f; roomy = false; Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
 
         /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
         void Window()

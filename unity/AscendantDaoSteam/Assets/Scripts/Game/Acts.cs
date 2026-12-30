@@ -70,17 +70,32 @@ namespace AscendantDao.Game
             else if (at != null) Stay();
             if (at != null && rig.controls.World.enabled && rig.controls.Draw.WasPressedThisFrame()) Other();
             if (at == null && Time.unscaledTime >= look) { look = Time.unscaledTime + 0.15f; near = Find(walker.transform.position); }
-            if (lent != null && at == null && (Flat(lent.stand, walker.transform.position) > 2.6f || Mathf.Abs(lent.stand.y - walker.transform.position.y) > Level)) lent = null; if (lent != null && at == null) near = lent;
+            if (lent != null && at == null && (Flat(lentFrom, walker.transform.position) > 2.6f && Flat(lent.stand, walker.transform.position) > 2.6f || Mathf.Abs(lentFrom.y - walker.transform.position.y) > Level)) lent = null; if (lent != null && at == null) near = lent;
             var by = at ?? near;
             if (by != null) Engine.By(by.id, by.kind, by.look); else Engine.By(null, null, null);
             Tell(by);
             if (lent == null || lentUntil < 0f || keeper.Hud.MenuOpen) return;
-            var t = Told(lent); if (t != null && !Engine.Waiting) { lentUntil = -1f; if (B(t, "open") && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page")); else if (S(t, "needs").Length > 0) keeper.Hud.Toast("Not yet. " + S(t, "needs")); } else if (Time.unscaledTime > lentUntil) lentUntil = -1f;
+            var t = Told(lent);
+            if (t != null && !Engine.Waiting && LentWork.Is(lent))
+            {
+                // The land's own veins and trees, one after the other, until there is one they may work at. What the nearest asks for is said if there is none.
+                if (!B(t, "open")) { if (lentNeeds.Length == 0) lentNeeds = S(t, "needs"); if (more.Count > 0) { lent = near = more.Dequeue(); lentUntil = Time.unscaledTime + 3f; return; } lentUntil = -1f; if (lentNeeds.Length > 0) keeper.Hud.Toast("Not yet. " + lentNeeds); return; }
+                if (S(t, "page").Length == 0) { lentUntil = -1f; if (settle < 0f && !walker.frozen) Begin(""); return; }
+            }
+            if (t != null && !Engine.Waiting) { lentUntil = -1f; if (B(t, "open") && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page"), lent.name); else if (S(t, "needs").Length > 0) keeper.Hud.Toast("Not yet. " + S(t, "needs")); } else if (Time.unscaledTime > lentUntil) lentUntil = -1f;
         }
 
-        Sites.Site lent; float lentUntil = -1f;
+        Sites.Site lent; float lentUntil = -1f; Vector3 lentFrom; string lentNeeds = ""; readonly Queue<Sites.Site> more = new Queue<Sites.Site>();
+        /// <summary>The bench they were given last, while they are by it (for the checks).</summary>
+        internal static Sites.Site Lent { get { return Here != null ? Here.lent : null; } }
         /// <summary>A stove, an anvil or a desk of an ordinary room (Folk.cs): the page of its craft opens, and while they stand there it is a bench like any other.</summary>
-        internal static void Bench(Sites.Site s) { var h = Here; if (h == null || h.at != null || !h.Able || !Known(s)) return; h.lent = s; h.lentUntil = Time.unscaledTime + 3f; }
+        internal static void Bench(Sites.Site s)
+        {
+            var h = Here; if (h == null || h.at != null || !h.Able) return; h.more.Clear(); h.lentNeeds = "";
+            if (LentWork.KindOf(s.look).Length > 0) { foreach (var q in LentWork.For(h.keeper, s)) h.more.Enqueue(q); if (h.more.Count == 0) { h.lent = null; return; } h.lentFrom = s.stand; s = h.more.Dequeue(); } // no page of its own: the land's own vein, tree or bank, or their own field
+            else if (!Known(s)) return; else h.lentFrom = s.stand;
+            h.lent = s; h.lentUntil = Time.unscaledTime + 3f;
+        }
 
         // ------------------------------------------------------------ finding it
 
@@ -117,6 +132,7 @@ namespace AscendantDao.Game
                     if (!Known(s)) continue;
                     float r = Reach(s, p); if (r < most) { most = r; best = s; }
                 }
+            if (Underground.Now == null) { var shore = LentWork.ShoreBy(p); if (shore != null) { float r = Reach(shore, p); if (r < most) { most = r; best = shore; } } } // the water they were led down to
             var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
             if (Underground.Now != null) { foreach (var s in Below(Underground.Now)) { float r = Reach(s, p); if (r < most) { most = r; best = s; } } return best; } // the land's own places are far overhead
             foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most && !Someone(p, Flat(s.stand, p))) { most = r; best = s; } }
@@ -149,6 +165,12 @@ namespace AscendantDao.Game
                 if (q.act != "meditate" || !string.IsNullOrEmpty(q.look) || below_.Exists(o => o.kind == "seat")) continue;
                 var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing);
                 below_.Add(new Sites.Site { id = "seat_" + u.room.Substring(u.room.LastIndexOf('/') + 1), kind = "seat", look = "", name = u.title, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] });
+            }
+            // The round room under the Circle has no mat, for a mat would bring what is said of a hermit's cave: one sits in the gap of its ring of stones, facing the pool (cellars.py, circle_room).
+            if (u.Room == "cavernCircle")
+            {
+                var gap = u.Plan.transform.TransformPoint(new Vector3(0f, -0.8f, -11.7f)); var pool = u.Plan.transform.TransformDirection(Vector3.back);
+                below_.Add(new Sites.Site { id = "seat_cavernCircle", kind = "seat", look = "", name = u.title, stand = gap, at = gap, yaw = Mathf.Atan2(pool.x, pool.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] });
             }
             return below_;
         }
@@ -248,13 +270,13 @@ namespace AscendantDao.Game
             var by = at ?? near; var t = Told(by);
             if (t == null || !B(t, "open")) return at != null;
             if (at != null) return true; // the key is the hands' (HandWork.cs)
-            if (S(t, "page").Length > 0) { keeper.Cultivation.OpenPage(S(t, "page")); return true; }
+            if (S(t, "page").Length > 0) { keeper.Cultivation.OpenPage(S(t, "page"), by.name); return true; }
             Begin("");
             return true;
         }
 
         /// <summary>At work, the sword's key opens the place's page instead: something else to make, or another bait.</summary>
-        void Other() { var t = Told(at); if (t != null && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page")); }
+        void Other() { var t = Told(at); if (t != null && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page"), at.name); }
 
         /// <summary>The recipe or the cast chosen on the place's page.</summary>
         public static void Choose(string recipe) { if (Here != null && Here.Able && (Here.at ?? Here.near) != null) Here.Begin(recipe); }
@@ -298,7 +320,7 @@ namespace AscendantDao.Game
             walker.Teleport(anchor + Vector3.up * 0.02f, Mathf.LerpAngle(fromYaw, toYaw, t));
             if (walker.Drawn) walker.ToggleSword(); // it could not be while a blow was still being dealt
             if (since < Turning || walker.Drawn && since < 3f) return;
-            settle = -1f; if (at.kind != "seat") hands.Begin(rig, at);
+            settle = -1f; if (at.kind != "seat") { LentWork.Began(at); hands.Begin(rig, at); }
         }
 
         // ------------------------------------------------------------ being at work there
@@ -322,7 +344,7 @@ namespace AscendantDao.Game
             }
         }
 
-        void Rise() { at = null; settle = -1f; walker.pose = null; walker.handsFull = false; look = 0f; hands.End(); }
+        void Rise() { at = null; settle = -1f; walker.pose = null; walker.handsFull = false; look = 0f; hands.End(); LentWork.Ended(); }
 
         void Leave() { Rise(); Engine.Leave(); }
 
@@ -356,7 +378,7 @@ namespace AscendantDao.Game
             if (!B(t, "open"))
             {
                 if (S(t, "needs").Length == 0) { Hush(); return; } // nothing is done here yet
-                line = title; under = "Not yet. " + S(t, "needs");
+                line = by.kind == "fish" ? Cultivation.Heading(title, by.name) : title; under = "Not yet. " + S(t, "needs");
             }
             else if (at != null)
             {

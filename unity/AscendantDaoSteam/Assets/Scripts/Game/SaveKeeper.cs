@@ -297,6 +297,7 @@ namespace AscendantDao.Game
         void Card()
         {
             if (making) { Hud.SetCard("A new cultivator", regionName, ""); return; }
+            if (Cultivation != null && Cultivation.Storming) return; // it would tell the end of the storm before it is over
             var h = Session.Hero;
             var v = Living ? Engine.View : null;
             var place = standing ? In(firm) : null;

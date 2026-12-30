@@ -160,7 +160,7 @@ class Kit:
         solid = v['kit'] != 'prop'; h = s.get('roofTop') or (4.5 if model in ('pier',) else 2); mx, mz = self.mid.get(model, (0., 0.)); doors = [(x - mx, w) for x, w in doors]; pts = {}
         for q in s.get('points') or []:
             a = q.get('stand') or q.get('at') or (q['x'], q['y'], q['z']); pts[q['name']] = (a[0] - mx, -a[1] - mz, a[2], q.get('face') or 0)
-        front = solid and not (model in self.late and model not in self.inside and not doors) and model not in FENCES | WALKS | SHORE | BOATS | AFLOAT | {'spearLine', 'karstC', 'hollowTree', 'glassField', 'stoneRing', 'swordGrave', 'ventConeSmall', 'venomPoolB', 'hotSpring', 'stillPool', 'dyeRack', 'cutBlocks', 'sandColumns', 'redArches', 'skyWell', 'kilnChimney'} or model in STILTS
+        front = solid and not (model in self.late and model not in self.inside and not doors) and model not in FENCES | WALKS | SHORE | BOATS | AFLOAT | {'spearLine', 'karstC', 'hollowTree', 'sageTree', 'glassField', 'stoneRing', 'swordGrave', 'ventConeSmall', 'venomPoolB', 'hotSpring', 'stillPool', 'dyeRack', 'cutBlocks', 'sandColumns', 'redArches', 'skyWell', 'kilnChimney'} or model in STILTS
         if model not in self.inside and (v['w'] * v['d'] < 6 or re.search('Post$|Locks$|StoneLock', model)): front = False; doors = []
         if not doors and front and (model in self.inside or model in MOUTHS): doors = [(0., 2.)]
         return dict(model=model, w=v['w'], d=v['d'], h=h, doors=doors, front=front, kit=v['kit'], room=model in self.inside, what=name_of(model), points=pts, mid=(mx, mz))
@@ -344,7 +344,7 @@ def simple(p, tol):
 
 # ---------------------------------------------------------------- one place
 
-FOCUS = {'campFire', 'wardWell', 'nineWell', 'skyWell', 'blankStele', 'serpentStele', 'hotSpring', 'stillPool', 'pondLarge', 'alchemyFurnace', 'swordGrave', 'stoneRing', 'frozenBell', 'tideBell', 'lastBanner', 'hollowTree', 'starTerrace', 'terraceSquare', 'swordCourt', 'secretCairn', 'venomPoolB', 'glassField'}
+FOCUS = {'campFire', 'wardWell', 'nineWell', 'skyWell', 'blankStele', 'serpentStele', 'hotSpring', 'stillPool', 'pondLarge', 'alchemyFurnace', 'swordGrave', 'stoneRing', 'frozenBell', 'tideBell', 'lastBanner', 'hollowTree', 'sageTree', 'starTerrace', 'terraceSquare', 'swordCourt', 'secretCairn', 'venomPoolB', 'glassField'}
 WANTS_WATER = SHORE | BOATS | {'fishPens', 'sunkenFerry', 'drownedPagoda', 'drownedPagodaLeaning', 'fenLantern', 'reefLight', 'reefLightTall', 'pirateHulk', 'brokenLanding', 'seaStackA', 'seaStackB', 'seaStackC'}
 HOUSEY = {'res', 'shop', 'land', 'missing'}
 SHAPES = {

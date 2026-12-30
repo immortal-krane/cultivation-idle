@@ -110,27 +110,30 @@ describe('played', () => {
   afterEach(() => { for (const k of ROOM_KINDS) ROOM_BY_ID.delete(k.id); undo(); vi.useRealTimers(); });
   const rich = (land: string, realm = 4) => open(land, [], realm, (s) => { s.spiritStones = 5000; s.tutorial.announced.push('world', 'sect', 'skill:cuisine', 'skill:farming', 'skill:forging'); s.known.people[`${land}:room.town.homes`] = { met: 9, day: 0 }; });
   const word = (x: RoomThing, id: string) => x.uses?.[0] ?? id;
+  /** What stands there: a thing of one land only (the posts in the war tunnels) is asked for in that land. */
+  const standing = (k: { things: RoomThing[] }, land: string) => k.things.filter((x) => !x.lands || x.lands.includes(land));
 
   it('every thing in every land shows its page, with no more buttons than fit', () => {
     const seen = new Set<string>();
     for (const land of Object.keys(REGION_MAP_BY_ID)) {
       rich(land);
-      for (const k of kinds) for (const x of k.things) {
+      for (const k of kinds) for (const x of standing(k, land)) {
         const page = speak(`${land}/town/${word(x, k.id)}/${x.id}@12#3`).page!;
         expect(page, `${land} ${k.id}/${x.id}`).toBeTruthy();
         expect(page.buttons.length, `${land} ${k.id}/${x.id}`).toBeLessThanOrEqual(8);
         for (const b of page.buttons) seen.add(`${k.id}/${x.id} ${b.id}`);
       }
     }
+    for (const k of kinds) for (const x of k.things) if (x.lands) expect([...seen].some((id) => id.startsWith(`${k.id}/${x.id} `)), `${k.id}/${x.id} stands in one land and was seen there`).toBe(true);
     // Nothing that a thing leads to is hidden everywhere: a wrong land or a name that is none would be.
     for (const k of kinds) for (const x of k.things) (x.does ?? []).forEach((a, i) => { if (a.is === 'use' && !a.uses) expect([...seen], `${k.id}/${x.id} ${i}`).toContain(`${k.id}/${x.id} do:${i}`); });
   }, 60_000);
 
   it('every page behind them opens', () => {
-    const lands = ['azureFoothills', 'emberWastes', 'venomJungle', 'frostpeak', 'soulValley', 'blackwindMarsh', 'willowmere', 'southernWilds'];
+    const lands = ['azureFoothills', 'emberWastes', 'venomJungle', 'frostpeak', 'soulValley', 'blackwindMarsh', 'willowmere', 'southernWilds', 'fallenBattlefield'];
     for (const land of lands) {
       rich(land);
-      for (const k of kinds) for (const x of k.things) {
+      for (const k of kinds) for (const x of standing(k, land)) {
         const id = `${land}/town/${word(x, k.id)}/${x.id}@12#3`;
         for (const b of speak(id).page!.buttons.filter((y) => y.can && /^do:\d+$/.test(y.id))) {
           const a = x.does![Number(b.id.slice(3))];

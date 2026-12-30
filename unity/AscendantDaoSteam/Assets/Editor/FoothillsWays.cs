@@ -386,9 +386,9 @@ namespace AscendantDao.EditorTools
             }
             int moved = Resite(left); n += moved; if (moved > 0) report.Add("    " + moved + " people given another spot near by, with a way home from it: their own was shut in"); // LandMends.cs
             tookOut.Clear(); int sealed_ = Leave(left);
-            none = left.Count - sealed_; perMetre = 1; further = false;
+            none = 0; perMetre = 1; further = false;
             var homeless = new List<string>(); // by name and place, so the report says who, not only how many
-            for (int i = 0; i < folk.Count && homeless.Count < 60; i++) { var p = folk[i]; if (p.from != p.until && p.home.Length == 0) homeless.Add(lookNames[p.look] + " (" + p.act + ") at " + (-p.path[0].x).ToString("0") + " E, " + (-p.path[0].z).ToString("0") + " N, " + p.path[0].y.ToString("0") + " m" + (whyLeft.ContainsKey(p.path[0]) ? " (" + whyLeft[p.path[0]] + ")" : "")); }
+            for (int i = 0; i < folk.Count; i++) { var p = folk[i]; if (p.from == p.until || p.home.Length > 0) continue; none++; /* counted here, among those who are still there: whoever Leave took out along with the one they were talking to is gone as well */ if (homeless.Count < 60) homeless.Add(lookNames[p.look] + " (" + p.act + ") at " + (-p.path[0].x).ToString("0") + " E, " + (-p.path[0].z).ToString("0") + " N, " + p.path[0].y.ToString("0") + " m" + (whyLeft.ContainsKey(p.path[0]) ? " (" + whyLeft[p.path[0]] + ")" : "")); }
             report.Add("  homes: " + n + " people with a door of their own among " + doors.Count + " (" + high + " more sit too high over the street), on average " + (walked / Mathf.Max(1, n)).ToString("0") + " m away, at most " + longest.ToString("0") + " m; " + none + " with no way home (they leave out of sight; found by each look: " + string.Join(", ", found.ToArray()) + "); " + sealed_ + " taken out of corners nobody could have walked into; " + stepped + " steps round things in the way" + (stuck > 0 ? ", " + stuck + " with no room to" : ""));
             if (homeless.Count > 0) report.Add("    no way home: " + string.Join("; ", homeless.ToArray()));
             if (tookOut.Count > 0) report.Add("    taken out: " + string.Join("; ", tookOut.ToArray()));

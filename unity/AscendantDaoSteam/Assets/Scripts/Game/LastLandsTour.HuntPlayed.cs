@@ -36,8 +36,17 @@ namespace AscendantDao.Game
             w.steerTo = null; w.steerRun = false; if (q.beast != null) k.rig.follow.yaw = Turn_(Level_(q.At - w.transform.position));
         }
         IEnumerator BladeOut() { if (!w.Drawn) { yield return HuntsTour.Tap(Key.Q, 1.6f); } }
-        /// <summary>One of a ground's own that fights, once there is one; null when none came.</summary>
-        IEnumerator Fighter(Hunts h, float seconds, Action<Quarry> tell) { Quarry got = null; yield return Until(() => { got = h.Herd == null ? null : h.Herd.all.Find(q => q.Alive && !q.breed.shy && !q.breed.king); return got != null; }, seconds); tell(got); }
+        /// <summary>One of a ground's own that fights, once there is one; null when none came. A ground may hold nothing but shy ones (four rabbits on the Lower Terraces, one visit in sixteen), and does so till one falls or they leave: then its herd is sent home and another let come, as for one who goes and comes back.</summary>
+        IEnumerator Fighter(Hunts h, float seconds, Action<Quarry> tell)
+        {
+            Quarry got = null; float end = Time.realtimeSinceStartup + seconds; int afresh = 0;
+            while (got == null && Time.realtimeSinceStartup < end)
+            {
+                bool shy = false; yield return Until(() => { if (h.Herd == null) return false; got = h.Herd.all.Find(q => q.Alive && !q.breed.shy && !q.breed.king); shy = got == null && h.Herd.all.FindAll(q => q.Alive && !q.breed.king).Count >= h.Herd.rules.herd; return got != null || shy; }, end - Time.realtimeSinceStartup);
+                if (!shy || afresh >= 6) break; afresh++; h.Quiet_(true); yield return null; h.Quiet_(false);
+            }
+            if (afresh > 0) said.Add("LOOK a ground held only shy ones: its herd was let come afresh, " + afresh + " times" + (got == null ? ", and still nothing that fights" : "")); tell(got);
+        }
         /// <summary>Strikes until it lies still, they are driven off or the time is over.</summary>
         IEnumerator ToTheEnd(Hunts h, Quarry q, float seconds)
         {
@@ -95,8 +104,12 @@ namespace AscendantDao.Game
             int off = h.DrivenOff; yield return BladeOut(); for (float end = Time.realtimeSinceStartup + 180f; h.DrivenOff == off && Time.realtimeSinceStartup < end;) { if (king.Alive && king.Edge(w.transform.position) > 1.4f && !k.rig.Holding) yield return UpTo(king, 1f, 3f); yield return null; }
             Say(h.DrivenOff > off, "huntplayed: " + king.breed.name + " brings them down"); if (h.DrivenOff == off) yield break; yield return new WaitForSeconds(0.5f); Snap("huntplayed-down-1"); yield return new WaitForSeconds(0.6f); Snap("huntplayed-down-2"); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(2.5f); Snap("huntplayed-down-3");
             string line = k.Hud.Toasted; float back = Level_(w.transform.position - gate.at).magnitude, low = Life_(k); Say(back < 12f && w.enabled && !w.frozen && !w.Drawn, "huntplayed: they stand " + back.ToString("0") + " m from where one comes into the land, on their own feet, the sword away; said: \"" + line + "\"");
-            yield return Put(near.stand, near.yaw); float began = Time.realtimeSinceStartup; yield return Until(() => Life_(k) > 0.6f, 300f); said.Add("LOOK huntplayed: vitality " + (low < 0f ? "not told where no hunt is" : low.ToString("0.00")) + " after it, " + Life_(k).ToString("0.00") + " after " + (Time.realtimeSinceStartup - began).ToString("0") + " s more");
-            Quarry again = null; yield return Fighter(h, 60f, q => again = q); felled = h.Felled; if (again != null) { yield return UpTo(again, 6f, 20f); yield return BladeOut(); yield return ToTheEnd(h, again, 150f); } Say(h.Felled > felled, "huntplayed: and after it they hunt as before" + (h.Felled > felled ? "" : ": NOT, nothing fell in 150 s"));
+            // A minute at the arrival first, as whoever has been beaten would take: with next to no vitality the first wolf there drove them off again, and then no ground was awake and nothing was told. Driven off all the same, they rest and go back, three times at the most.
+            float began = Time.realtimeSinceStartup; int more = 0; bool calm = false; for (int turn = 0; turn < 4; turn++) { yield return new WaitForSeconds(60f); yield return Until(() => !k.rig.Holding, 60f); yield return Put(near.stand, near.yaw); int downs = h.DrivenOff; yield return Until(() => Life_(k) > 0.95f || h.DrivenOff != downs, 200f); if (calm = h.DrivenOff == downs) break; more++; }
+            if (more > 0) said.Add("LOOK huntplayed: driven off again " + more + " times while they rested on the ground"); said.Add("LOOK huntplayed: vitality " + (low < 0f ? "not told where no hunt is" : low.ToString("0.00")) + " after it, " + Life_(k).ToString("0.00") + " after " + (Time.realtimeSinceStartup - began).ToString("0") + " s more");
+            Quarry again = null; yield return Fighter(h, 60f, q => again = q); felled = h.Felled; off = h.DrivenOff; began = Time.realtimeSinceStartup; if (again != null) { yield return UpTo(again, 6f, 20f); yield return BladeOut(); yield return ToTheEnd(h, again, 150f); }
+            if (again == null && calm && (h.Herd == null || !h.Herd.all.Exists(q => q.Alive))) Say(false, "huntplayed: after it, though nothing drove them off again, " + (h.Herd == null ? "no ground wakes for them" : "nothing at all lives on the ground"));
+            else if (again == null) said.Add("LOOK huntplayed: after it, NOT TRIED: " + (calm ? "only shy ones came" : "driven off each time before they were whole")); else Say(h.Felled > felled, "huntplayed: and after it they hunt as before" + (h.Felled > felled ? "" : ": NOT, " + (h.DrivenOff > off ? "driven off again by " : h.Herd == null ? "the ground let go of " : "nothing fell, before them ") + again.breed.name + ", after " + (Time.realtimeSinceStartup - began).ToString("0") + " s, vitality " + Life_(k).ToString("0.00")));
         }
 
         /// <summary>How a fallen beast lies, or nothing if it stands. Not by the box about it, which is as high for a coil laid on its side as for one upright: by its own turn, its clip, or how flat it has gone.</summary>

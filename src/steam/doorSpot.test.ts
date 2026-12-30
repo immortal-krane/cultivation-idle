@@ -1,8 +1,20 @@
 // The pages of a new place, by an invented one (spots/invented.ts), through the engine's way in as the Steam client uses it.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { doctorFee } from '../data/aroundFights';
+import { consignmentValue } from '../data/auction';
+import { REFINING_STONE } from '../data/crafting';
+import { ITEMS } from '../data/items';
+import { marketStock, SETTLEMENT_BY_REGION, SETTLEMENTS } from '../data/settlements';
+import { SKILLS } from '../data/skills';
+import { MAX_DAO_LEVEL } from '../data/daos';
+import type { SkillId } from '../data/types';
+import { abilityValue, atUnity } from '../engine/systems/daoAbilities';
 import { itemCount } from '../engine/systems/inventory';
+import { sellValue } from '../engine/systems/unions';
+import { Game } from '../engine/game';
+import { opBlocker } from '../engine/rankedAscent';
 import type { GameState } from '../engine/state';
+import { loneStock, mostBack } from './loneTrader';
 import { BOATS } from './mapWords';
 import type { PlaceNow } from './doorSpot';
 import * as steam from './engine';
@@ -202,7 +214,7 @@ describe('what they keep', () => {
     }
   });
 
-  it('says so in a land that has none, where only a doctor sees to them all the same', () => {
+  it('says so in a land that has none, where only a doctor and a trader see to them all the same', () => {
     SPOT_BY_ID.delete(YARD_ID);
     const far = { ...structuredClone(YARD), id: 'soulValley:inventedYard' };
     far.things[0].serves = ['market', 'board', 'doctor', 'trade'];
@@ -210,7 +222,7 @@ describe('what they keep', () => {
     open('soulValley');
     const page = (JSON.parse(steam.speak('spot', `${far.id}.stone@12`)) as Came).page!;
     expect(page.buttons.map((b) => [b.can, b.under])).toEqual([
-      [false, 'Nobody in this land keeps a market.'], [false, 'This land has no town that would do that for you.'], [true, 'You have no wound that wants a doctor'], [false, 'Nobody in this land keeps a market.'],
+      [false, 'Nobody in this land keeps a market.'], [false, 'This land has no town that would do that for you.'], [true, 'You have no wound that wants a doctor'], [true, ''],
     ]);
     expect((JSON.parse(steam.answer('spot', `${far.id}.stone@12`, 'serve:market')) as Came).toast).toBe('Nobody in this land keeps a market.');
     // Hurt, they are healed for the fee every doctor takes.
@@ -244,6 +256,84 @@ describe('what they keep', () => {
     expect(JSON.parse(before).spiritStones).toBe(state().spiritStones);
     expect(JSON.parse(before).bank).toEqual(state().bank);
     expect(answer('stone', 'serve:trade>take:1:' + item).page!.title).toBe('The marked stone'); // it keeps no counter
+  });
+
+  /** Everybody who sells in a land that has no town. */
+  const lonely = () => [...SPOT_BY_ID.values()].filter((x) => !SETTLEMENT_BY_REGION[x.id.split(':')[0]])
+    .flatMap((x) => x.people.filter((p) => p.serves?.includes('trade')).map((p) => ({ p, at: `${x.id}.${p.id}@${p.hours?.[0] ?? 12}`, land: x.id.split(':')[0], goods: p.goods ?? [] })));
+  /** On their lists, and not sold: no plain town has the first three, and the robe would pay for itself at the Unity of Destruction. */
+  const KEPT_BACK = ['soul_calming_incense', 'talisman_paper', 'ironwood', 'hemp_robe'];
+
+  it('lets every trader sell what a plain town sells in a land that has no town, for more than it sells again', () => {
+    const lone = lonely();
+    expect(lone.length).toBeGreaterThan(8);
+    const away: string[] = [];
+    for (const t of lone) {
+      open(t.land, [], 4, (s) => { s.spiritStones = 1e6; });
+      const press = (b: string) => (JSON.parse(steam.answer('spot', t.at, b)) as Came).page!;
+      const list = press('serve:trade');
+      if (!list) { away.push(t.at); continue; } // there on some days only
+      expect(list.buttons.slice(0, -1).map((b) => [b.id, b.can]), t.at).toEqual(t.goods.map((x) => [`serve:trade>good:${x}`, !KEPT_BACK.includes(x)]));
+      const was = state(), item = t.goods.find((x) => !KEPT_BACK.includes(x))!;
+      press(`serve:trade>take:1:${item}`);
+      expect(itemCount(state(), item), t.at).toBe(itemCount(was, item) + 1);
+      expect(was.spiritStones - state().spiritStones, t.at).toBeGreaterThan(ITEMS[item].sellPrice);
+      const before = state();
+      press('serve:trade>take:1:phoenix_parasol');
+      expect(state().spiritStones, t.at).toBe(before.spiritStones);
+    }
+    expect(away).toEqual(['soulValley:palewater.papersman@7']); // he comes on the day of the big sheets
+  });
+
+  it('lets nobody gain by selling again what such a trader sold them, whatever they are, and is no cheaper than a town of that rank', () => {
+    const towns = SETTLEMENTS.filter((x) => x.tier === 'town').map((x) => new Map(marketStock(x).map((e) => [e.itemId, e.price])));
+    expect(towns.length).toBeGreaterThan(3);
+    const sold = new Set<string>(), back = new Set<string>();
+    /** For one of a lot, however large the lot is that rounds best. */
+    const house = (x: string): number => Math.max(...Array.from({ length: 100 }, (_, i) => consignmentValue(ITEMS[x].sellPrice, i + 1) / (i + 1)));
+    for (const t of lonely()) {
+      // The lowest price and the highest sale there are: famed in that land and far above it, every craft's hallmark, the Dao of Destruction at Unity.
+      open(t.land, [], 17, (s) => {
+        s.spiritStones = 1e9;
+        s.renown = { ...s.renown, lands: { ...s.renown?.lands, [t.land]: { fame: 100, infamy: 0 } } } as GameState['renown'];
+        s.unions = Object.fromEntries(Object.keys(SKILLS).map((k) => [k as SkillId, { joined: true, hallmark: true, passedYear: 1 }]));
+        s.daos.destruction = { ...s.daos.destruction, level: MAX_DAO_LEVEL };
+        s.beyond = { ...s.beyond, throne: ['destruction'] } as GameState['beyond'];
+      });
+      const s = state();
+      expect([abilityValue(s, 'destruction'), atUnity(s, 'destruction'), s.unions?.forging?.hallmark]).toEqual([60, true, true]);
+      const stock = new Map(loneStock(s, t.p).map((e) => [e.itemId, e.price]));
+      for (const x of t.goods) {
+        const price = stock.get(x);
+        if (price === undefined) { back.add(x); continue; }
+        sold.add(x);
+        const stone = ITEMS[x].equip ? 0.2 * Math.max(sellValue(s, REFINING_STONE), house(REFINING_STONE)) : 0;
+        const most = Math.max(sellValue(s, x) + stone, house(x));
+        expect(most, `${t.at}: ${x} for ${price}`).toBeLessThan(price);
+        expect(mostBack(x), x).toBeGreaterThanOrEqual(most - 1e-9);
+        // Every town of that rank has it, for no more: so no craft makes more of it than it could before.
+        for (const town of towns) expect(town.get(x), x).toBeLessThanOrEqual(price);
+      }
+      expect(stock.size, t.at).toBeGreaterThan(1);
+    }
+    expect(sold.size).toBeGreaterThan(30);
+    expect([...back].sort()).toEqual([...KEPT_BACK].sort());
+  });
+
+  it('takes the goods of such a trader from the place, and gives the website’s engine no new way to buy', () => {
+    const at = [...SPOT_BY_ID.values()].filter((x) => x.id.startsWith('fallenBattlefield:')).flatMap((x) => x.people.filter((p) => p.serves?.includes('trade')).map((p) => `${x.id}.${p.id}@${p.hours?.[0] ?? 12}`))[0];
+    open('fallenBattlefield', [], 4, (s) => { s.spiritStones = 1e6; });
+    const was = state();
+    for (const b of ['take:1:immortal_peach', 'take:-1:iron_ore', 'take:7:iron_ore', 'take:1:iron_ore,spirit_jade', 'good:constructor']) steam.answer('spot', at, 'serve:trade>' + b);
+    expect(state().spiritStones).toBe(was.spiritStones);
+    expect(state().bank).toEqual(was.bank);
+    // Only as many as they can pay for.
+    open('fallenBattlefield', [], 4, (s) => { s.spiritStones = 1; });
+    const goods = SPOT_BY_ID.get(at.slice(0, at.lastIndexOf('.')))!.people.find((p) => at.includes('.' + p.id + '@'))!.goods!;
+    steam.answer('spot', at, `serve:trade>take:100:${goods[0]}`);
+    expect(state().spiritStones).toBe(1);
+    expect(opBlocker('world')).not.toBeNull();
+    expect(Object.getOwnPropertyNames(Game.prototype).filter((x) => /trader/i.test(x))).toEqual([]);
   });
 
   it('lets them sleep for the price of a bed, tells the client which hour it is, and never for nothing', () => {

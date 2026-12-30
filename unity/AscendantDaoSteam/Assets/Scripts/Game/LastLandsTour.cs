@@ -77,6 +77,17 @@ namespace AscendantDao.Game
             yield return Put(u.Mouth, u.MouthFacing); yield return Until(() => Underground.Now == null, 5f); if (Underground.Now != null) Say(false, "the part before left them down in a mine, and they did not come up");
         }
 
+        /// <summary>A part, held: whatever breaks in it is a FAIL and the end of that part, and the check goes on and closes the game. Before, the game stayed open for ever (30 December, two hours).</summary>
+        IEnumerator Held(IEnumerator part, string name)
+        {
+            var stack = new Stack<IEnumerator>(); stack.Push(part);
+            while (stack.Count > 0)
+            {
+                bool more; try { more = stack.Peek().MoveNext(); } catch (Exception e) { Debug.LogException(e); Say(false, name + " broke off: " + e.GetType().Name + ": " + e.Message + " " + (e.StackTrace ?? "").Split('\n')[0].Trim()); yield break; }
+                if (!more) { stack.Pop(); continue; } var inner = stack.Peek().Current as IEnumerator; if (inner != null && !(inner is CustomYieldInstruction)) stack.Push(inner); else yield return stack.Peek().Current;
+            }
+        }
+
         public IEnumerator Run(SaveKeeper keeper, string file)
         {
             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
@@ -87,7 +98,7 @@ namespace AscendantDao.Game
             foreach (string late in new[] { "below", "below-again" }) { var p = parts.Find(q => q.name == late); if (p != null) { parts.Remove(p); parts.Add(p); } }
             var only = Route.Arg("-only"); var wanted = only != null ? Route.Names("-only") : null; int ran = 0; string before = "";
             if (wanted != null) foreach (var n in wanted) if (!parts.Exists(p => p.name == n)) Say(false, "no part is called " + n + "; there are " + string.Join(", ", parts.ConvertAll(p => p.name)));
-            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { if (ran > 0) yield return Afresh(before); ran++; before = p.name; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
+            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { if (ran > 0) yield return Afresh(before); ran++; before = p.name; said.Add("PART " + p.name); yield return StartCoroutine(Held(p.run(), p.name)); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
             if (ran == 0) Say(false, "no part ran: " + (only ?? "there is none"));
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
         }

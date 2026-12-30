@@ -967,6 +967,8 @@ interface Kin {
   damageType: MonsterDef['damageType'];
   bulk?: number;
   bite?: number;
+  /** Vitality alone, on top of bulk: it falls later and pays what it paid (docs/world-plan/finish/LAST-LANDS-PROPOSAL.md). */
+  stamina?: number;
   loot: LootEntry[];
   description: string;
 }
@@ -981,7 +983,7 @@ function kinOf(k: Kin): MonsterDef {
     icon: k.icon,
     realm: t.realm,
     stage: t.stage,
-    hp: r2(t.hp * bulk),
+    hp: r2(r2(t.hp * bulk) * (k.stamina ?? 1)),
     attack: r2(t.attack * bite),
     accuracy: t.accuracy,
     evasion: t.evasion,
@@ -1084,26 +1086,26 @@ const LAND_KIN: Kin[] = [
     loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'soul_condensation_pill', min: 1, max: 1, chance: 0.05 }, { itemId: 'heart_calming_pill', min: 1, max: 2, chance: 0.3 }, { itemId: 'soul_essence', min: 3, max: 5, chance: 1 }],
     description: 'Boss. He lit the lamps for travellers crossing the fen at night. Now the lamps are the travellers.' },
   // Cloudpiercer Peaks
-  { id: 'cloudCrane', from: 'ashMonk', name: 'Cloud Crane', icon: '🦢', element: 'metal', damageType: 'qi', bulk: 0.85, bite: 1.15,
+  { id: 'cloudCrane', from: 'ashMonk', name: 'Cloud Crane', icon: '🦢', element: 'metal', damageType: 'qi', stamina: 1.25, bulk: 0.85, bite: 1.15,
     loot: [{ itemId: 'thunder_eagle_feather', min: 1, max: 2, chance: 0.5 }, { itemId: 'beast_core_4', min: 1, max: 1, chance: 0.4 }], description: 'Immortals ride them in the paintings. This one has seen the paintings and is insulted.' },
-  { id: 'cliffApe', from: 'kneelingStatue', name: 'Cliff Ape', icon: '🦍', element: 'earth', damageType: 'physical',
+  { id: 'cliffApe', from: 'kneelingStatue', name: 'Cliff Ape', icon: '🦍', element: 'earth', damageType: 'physical', stamina: 2,
     loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, { itemId: 'golden_essence_ore', min: 1, max: 2, chance: 0.3 }, meat(4)], description: 'It climbs the stair faster than any cultivator, and throws the slow ones off it.' },
-  { id: 'snowLeopard', from: 'cloisterSerpent', name: 'Summit Snow Leopard', icon: '🐆', element: 'metal', damageType: 'physical', bite: 1.1, bulk: 0.95,
+  { id: 'snowLeopard', from: 'cloisterSerpent', name: 'Summit Snow Leopard', icon: '🐆', element: 'metal', damageType: 'physical', stamina: 1.25, bite: 1.1, bulk: 0.95,
     loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, { itemId: 'frost_wolf_fang', min: 1, max: 2, chance: 0.4 }, meat(4)], description: 'You will hear it once, which is when it means you to.' },
-  { id: 'failedAscendant', from: 'gateLionOfStone', name: 'Failed Ascendant', icon: '🪜', element: null, damageType: 'soul', bulk: 0.85, bite: 1.1,
+  { id: 'failedAscendant', from: 'gateLionOfStone', name: 'Failed Ascendant', icon: '🪜', element: null, damageType: 'soul', stamina: 1.25, bulk: 0.85, bite: 1.1,
     loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, { itemId: 'soul_condensation_pill', min: 1, max: 1, chance: 0.02 }, { itemId: 'soul_essence', min: 2, max: 4, chance: 0.6 }],
     description: 'He climbed the stair to the gate, looked through, and came back down. He will not say what he saw. He will fight you about it.' },
   { id: 'stairGatekeeper', from: 'fallenGeneral', name: 'The Keeper of the Long Stair', icon: '⛩️', element: 'metal', damageType: 'qi',
     loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.6 }, { itemId: 'dao_seed_metal', min: 1, max: 1, chance: 0.1 }, { itemId: 'star_iron_sword', min: 1, max: 1, chance: 0.08 }, { itemId: 'thunder_crystal', min: 1, max: 3, chance: 0.5 }],
     description: 'Boss. Every cultivator who goes up the stair passes him. He has stopped a few, and remembers all of them.' },
   // The Southern Wilds
-  { id: 'ancientTusker', from: 'gateLionOfStone', name: 'Ancient Tusker', icon: '🐗', element: 'earth', damageType: 'physical', bulk: 0.9,
+  { id: 'ancientTusker', from: 'gateLionOfStone', name: 'Ancient Tusker', icon: '🐗', element: 'earth', damageType: 'physical', stamina: 2, bulk: 0.9,
     loot: [{ itemId: 'boar_tusk', min: 2, max: 4, chance: 0.7 }, { itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, meat(4)], description: 'Its tusks have been mistaken for fallen trees, briefly, by people who then had more pressing things to think about.' },
-  { id: 'canopyWeaver', from: 'ashMonk', name: 'Canopy Weaver', icon: '🕷️', element: 'wood', damageType: 'qi', bite: 1.05,
+  { id: 'canopyWeaver', from: 'ashMonk', name: 'Canopy Weaver', icon: '🕷️', element: 'wood', damageType: 'qi', stamina: 1.75, bite: 1.05,
     loot: [{ itemId: 'spider_silk', min: 2, max: 4, chance: 0.8 }, { itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }], description: 'Its web spans two of the great trees. Birds do not fly in that part of the wood, because birds learn.' },
-  { id: 'shadowTiger', from: 'cloisterSerpent', name: 'Shadow-Striped Tiger', icon: '🐅', element: 'metal', damageType: 'physical', bite: 1.15, bulk: 0.9,
+  { id: 'shadowTiger', from: 'cloisterSerpent', name: 'Shadow-Striped Tiger', icon: '🐅', element: 'metal', damageType: 'physical', stamina: 1.25, bite: 1.15, bulk: 0.9,
     loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, { itemId: 'tiger_bone_gauntlets', min: 1, max: 1, chance: 0.04 }, meat(4)], description: 'The hunters never name the tiger. They say "the cat" and look over their shoulders.' },
-  { id: 'walkingElder', from: 'kneelingStatue', name: 'Walking Elder Tree', icon: '🌳', element: 'wood', damageType: 'physical', bulk: 1.1, bite: 0.9,
+  { id: 'walkingElder', from: 'kneelingStatue', name: 'Walking Elder Tree', icon: '🌳', element: 'wood', damageType: 'physical', stamina: 1.75, bulk: 1.1, bite: 0.9,
     loot: [{ itemId: 'ironwood', min: 2, max: 4, chance: 0.6 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.02 }, { itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }],
     description: 'It walks about a pace a year. The hunters set their camp by it, and move the camp every decade.' },
   { id: 'whiteStag', from: 'abyssalLeviathan', name: 'The White Stag of the Deep Wood', icon: '🦌', element: 'wood', damageType: 'qi',

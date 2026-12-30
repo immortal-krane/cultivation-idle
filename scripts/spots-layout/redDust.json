@@ -15,6 +15,10 @@
    {"of": "pipes", "spot": "ox", "pitch": 0.5, "near": 4, "reach": 40, "loud": 0.4}],
   "motions": [{"piece": "pipeRibbons", "how": "sway", "axis": "z", "by": 14, "every": 3}]
  },
+ "townCinnabarCut": {
+  "why": "the upper gallery is asked for at the mouth of the village's mine (1472.5, -1585.6, looking 133 degrees), in the lane that leads in; beside the cut it stood at a house corner with nothing to go into",
+  "later": {"gallery": [96.1, 50.9]}
+ },
  "townKilnrow": {
   "voices": [{"of": "potWheel", "at": [2332.75, -1955], "hours": [7, 21]}]
  },

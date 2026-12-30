@@ -8,6 +8,9 @@ import { button, came, type Page } from '../page';
 import { DEF } from './defs';
 import { keyOf, type Handler } from './registry';
 
+/** An answer may be a whole sentence with a stop of its own; it gets no second one. */
+const stopped = (label: string): string => (/[.!?…]$/.test(label) ? label : `${label}.`);
+
 /** How far it is to the next rank, in words. */
 function road(s: GameState, key: string, def: EyeDef): string {
   const { right } = eyeOf(s, key), r = eyeRank(right);
@@ -43,7 +46,7 @@ export const judge: Handler<'judge'> = {
         const was = def.lots.find((l) => l.id === lot)!, left = lotsLeft(s, key);
         return came({ page: {
           title: def.name, sub: told.rank ? def.ranks[told.rank - 1] : '',
-          text: [told.right ? 'You have it.' : `No. It is this: ${def.answers.find((a) => a.id === was.right)?.label ?? ''}.`, told.why],
+          text: [told.right ? 'You have it.' : `No. It is this: ${stopped(def.answers.find((a) => a.id === was.right)?.label ?? '')}`, told.why],
           notes: [...(told.rank ? [`From now on they call you this: ${def.ranks[told.rank - 1]}.`] : []), ...told.said, ...(told.rank ? [] : [road(s, key, def)])],
           buttons: left ? [button('next', 'The next one', `${left} left today`)] : [],
         } });

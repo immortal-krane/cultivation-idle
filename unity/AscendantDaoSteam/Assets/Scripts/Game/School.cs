@@ -274,17 +274,22 @@ namespace AscendantDao.Game
             p.body.figure.Once(clip, 0.25f); p.next = Time.time + (does == "drills" ? 2.1f : does == "lifts" ? 9f : 4.5f);
         }
 
-        /// <summary>Along their way by the clock, so they are where they should be whenever you come. They wait while you stand with them.</summary>
+        /// <summary>Whether they go and stand by turns without being asked to: true once a pack has proven it. -turns puts it on, -noturns off: then a way of a few metres is spread over the whole day, with feet that walk on the spot.</summary>
+        const bool TurnsByItself = false;
+        internal static bool Turns = Route.Flag("-turns") || TurnsByItself && !Route.Flag("-noturns"); const float Looks = 7f; // seconds they look one way
+
+        /// <summary>Along their way by the clock, so they are where they should be whenever you come: a few metres at a walk, and then they stand and look about (Watch.ByTurns). They wait while you stand with them.</summary>
         void Along(One p, float h, Vector3 you)
         {
             var t = p.now; float all = Mathf.Repeat(t.until - t.from, 24f), done = Mathf.Repeat(h - t.from, 24f) / all * t.length, pace = t.length / (all * Mathf.Max(0.01f, keeper.clock.HourSeconds));
             bool waits = p.body.go != null && Flat(p.body.at, you) < 2.4f && walker.Speed < 1f; if (waits) p.slip += Time.deltaTime * pace * keeper.clock.Rate;
-            float s = Mathf.Clamp(done - p.slip, 0f, t.length); int i = 1; while (i < t.walk.Length - 1 && s > Vector3.Distance(t.walk[i - 1], t.walk[i])) { s -= Vector3.Distance(t.walk[i - 1], t.walk[i]); i++; }
+            bool goes = true, turns = Turns && !p.guest; float s = Mathf.Clamp(done - p.slip, 0f, t.length); if (turns) s = Watch.ByTurns(s, t.length, pace, out goes); int i = 1; while (i < t.walk.Length - 1 && s > Vector3.Distance(t.walk[i - 1], t.walk[i])) { s -= Vector3.Distance(t.walk[i - 1], t.walk[i]); i++; }
             var a = t.walk[i - 1]; var b = t.walk[i]; var at = Vector3.MoveTowards(a, b, s); Vector3 on;
             if (p.body.go == null) { p.body.at = at; return; } // the ground is looked for when they are drawn
             at.y = p.body.go.transform.position.y; if (Level(at, 0f, out on)) at.y = on.y; p.body.at = at; p.body.go.transform.position = at;
-            p.body.rest = waits ? null : "Walk"; var d = waits ? you - at : b - a; p.body.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-            if (!waits && p.body.figure != null && !p.body.figure.Busy) p.body.figure.Loop("Walk", 0.35f, Mathf.Clamp(pace / 1.25f, 0.6f, 1.6f));
+            p.body.rest = waits || !goes ? null : "Walk"; var d = waits ? you - at : b - a; p.body.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            if (!waits && !goes && t.does != Watching) { uint own = p.id.Length > 0 ? (uint)(p.id[0] * 31 + p.id.Length) : 7u; p.body.yaw += Watch.About((int)(Time.time / Looks + own % 7u), own); } // who keeps a watch goes on looking along their round
+            if (!waits && goes && p.body.figure != null && !p.body.figure.Busy) p.body.figure.Loop("Walk", 0.35f, Mathf.Clamp((turns && pace < Watch.Least ? Watch.Strides : pace) / 1.25f, 0.6f, 1.6f));
         }
 
         // ------------------------------------------------------------ the floor

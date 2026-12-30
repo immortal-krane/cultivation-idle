@@ -237,7 +237,8 @@ namespace AscendantDao.Game
         void Appoint(System.Random rnd)
         {
             var places = new List<int>(); for (int i = 0; i < plan.places.Length; i++) if (!string.IsNullOrEmpty(plan.places[i].look) && (door.use != "cavern" || plan.places[i].act == "stand")) places.Add(i); // not at the ore, nor in a lair
-            while (places.Count > MostAtOnce) { int k = rnd.Next(places.Count); if (plan.places[places[k]].act == "sit") places.RemoveAt(k); } // not every bench of the refectory
+            int seats = 0; foreach (int i in places) if (plan.places[i].act == "sit") seats++; if (places.Count > MostAtOnce) Debug.Log("[Household] " + does + " of " + door.use + " asks for " + places.Count + ", of whom " + seats + " sit");
+            while (places.Count > MostAtOnce && seats > 0) { int k = rnd.Next(places.Count); if (plan.places[places[k]].act == "sit") { places.RemoveAt(k); seats--; } } // not every bench of the refectory; those who stand, keep or lie there all stay, however many they are
             foreach (int i in places)
             {
                 var place = plan.places[i]; string[] may; if (!Looks.TryGetValue(place.look, out may)) may = OfTheSect; string look = may[rnd.Next(may.Length)];

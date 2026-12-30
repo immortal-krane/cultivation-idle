@@ -3,6 +3,7 @@
   "land": "soulValley",
   "spots": ["all"], "newFloors": "after", "newSites": "after",
   "stands": [
+    { "set": "the way down under the Circle", "why": "c75: in the grass past the edge of the Circle's stone floor, coming up away from the ring", "things": [{"what":"circleStair","at":[-2791.4,2165.8],"face":190}] },
     { "set": "cuts over cuts", "why": "L2320", "things": [{"what":"lastWordCuts","at":[-1106.7,1962.3],"on":"lastWordStone","within":20}] },
     { "set": "stones at the roadside for what stands off it", "why": "L2286: where each path leaves its way: two broken gate posts and a way mark", "things": [
       {"what":"gatePostStump","at":[-2674.1,1963.4],"face":258},

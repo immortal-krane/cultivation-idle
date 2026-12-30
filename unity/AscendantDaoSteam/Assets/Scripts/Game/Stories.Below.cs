@@ -71,6 +71,9 @@ namespace AscendantDao.Game
                 See("skins", -3f, 17.3f, -1.8f, 1.9f, "Look at the water skins", "Caravan skins, hung up in a row. Not one of them has a hole in it."),
                 See("walk", 2.6f, 23.7f, -1.8f, 1.6f, "Look at the floor", "A path worn into the stone, round and round the dry basin. One pair of feet made it."),
                 See("lid", 0.9f, 32.8f, -1.8f, 1.9f, "Look at the lid", "The scratches are on the underside. It was pushed off from inside.") } },
+            { "cavernCircle", new[] { // cellars.py: thirteen low stones about a still pool; the second is told to whoever sits down in the gap of the ring (Acts.Below)
+                See("stones", 0f, 14.6f, -0.8f, 2.3f, "Look at the stones", "Thirteen, and every one of them faces in."),
+                new Beat { name = "sit", seat = "the round room under the Circle", sat = 4f, line = "You sit where the circle has left room. Nobody turns away from you." } } },
         };
 
         /// <summary>The same for two rooms whose words wait for the owner (docs/world-plan/finish/WORDS-lands-c-2.md): asked only with -waitingwords, until a yes makes AllCaves true.</summary>
@@ -109,11 +112,12 @@ namespace AscendantDao.Game
                 if (things != null) foreach (var b in things) shown.Remove(b.key); // the next way down they are asked again
                 below = room; if (Dumb || room == "" || !Sights(u, out things)) things = null;
             }
+            if (things != null) foreach (var b in things) if (b.seat.Length > 0 && b.seat == seatAt && Time.unscaledTime - seatSince >= (Loud ? 1f : b.sat)) Later(b, 0f);
             if (things == null || rig.walker.Drawn || rig.walker.riding != null || Acts.Working || Acts.Here != null && Acts.Here.Says || Hunts.Here != null && (Hunts.Here.Says || Hunts.Here.Threatened)) return null;
             Beat best = null; float least = float.MaxValue; var frame = u.Plan.transform; var eye = Camera.main; var ahead = eye != null ? eye.transform.forward : Vector3.zero; ahead.y = 0f; ahead.Normalize();
             foreach (var b in things)
             {
-                if (shown.Contains(b.key)) continue; var at = frame.TransformPoint(b.cave); if (Mathf.Abs(at.y - you.y) > 1.4f) continue;
+                if (b.seat.Length > 0 || shown.Contains(b.key)) continue; var at = frame.TransformPoint(b.cave); if (Mathf.Abs(at.y - you.y) > 1.4f) continue;
                 float d = Flat(at, you); if (d > b.within || d >= least) continue;
                 var to = at - you; to.y = 0f; if (d > 0.8f && b.ask != "Look up" && ahead != Vector3.zero && Vector3.Dot(to / d, ahead) < 0.5f) continue; // one looks at it: it lies within sixty degrees of straight ahead, or they stand on it; one looks up whichever way one faces
                 least = d; best = b;

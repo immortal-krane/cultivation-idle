@@ -109,6 +109,7 @@ namespace AscendantDao.Game
         public static string Cave(string room, string title)
         {
             room = room ?? ""; string t = (title ?? "").ToLowerInvariant(); if (room.EndsWith("Mine", StringComparison.Ordinal)) return "mine"; if (room.EndsWith("Spring", StringComparison.Ordinal)) return "spring"; if (room.EndsWith("Hermit", StringComparison.Ordinal)) return "hermit"; if (room.EndsWith("Den", StringComparison.Ordinal)) return "den";
+            if (room.EndsWith("Cells", StringComparison.Ordinal)) return "silentCells"; // under a discipline house
             if (t.Contains("tomb") || t.Contains("grave") || t.Contains("mound")) return "tomb"; return room.EndsWith("Court", StringComparison.Ordinal) || t.Contains("ruin") ? "ruin" : "cave";
         }
 

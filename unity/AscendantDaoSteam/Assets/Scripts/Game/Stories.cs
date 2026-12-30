@@ -19,7 +19,7 @@ namespace AscendantDao.Game
     public sealed partial class Stories : MonoBehaviour
     {
         /// <summary>One moment of a story. Every condition left at its default is not asked.</summary>
-        public sealed class Beat
+        public sealed class Beat : Moment
         {
             /// <summary>Its name within the story, for `after` and the checks.</summary>
             public string name = "";
@@ -27,18 +27,12 @@ namespace AscendantDao.Game
             public string site = "", cast = ""; public Vector2 en; public bool point;
             /// <summary>Metres round the place, flat.</summary>
             public float within = 10f;
-            /// <summary>Hours of the day it holds (DayClock.Within); -1 for any hour.</summary>
-            public float from = -1f, until = -1f;
             /// <summary>"", "wet" (rain or snow falling), "dry" (none falling) or "still" (none falling and little wind).</summary>
             public string sky = "";
             /// <summary>Kneeling at the seat of this name (Acts), for `sat` seconds.</summary>
             public string seat = ""; public float sat = 4f;
             /// <summary>Just spoken with: "towns" (anybody of this land's crowd), "cast|id" or "elder|id". The line follows theirs.</summary>
             public string spoke = "";
-            /// <summary>"kind|id" the engine says is done (landmark or hidden found, secret searched, cast met). `unless`: past it, the beat is not shown.</summary>
-            public string needs = "", unless = "";
-            /// <summary>A beat of the same story shown earlier in this sitting.</summary>
-            public string after = "";
             /// <summary>The moment a find is made (Folk.Found turns to this id): once in a life, as the engine answers a find once.</summary>
             public string found = "";
             /// <summary>Asked with the use key: "read", "look" or "ring", and the words beside the key. Only once the place is found.</summary>
@@ -51,10 +45,14 @@ namespace AscendantDao.Game
             public string who = "", line = "", note = "";
             /// <summary>A thing in a cavern (Stories.Below.cs): where, in the cavern's own frame.</summary>
             internal Vector3 cave;
-            internal string key, story, land; internal int place;
+            /// <summary>Of the small stories (Stories.Things.cs): asked at this small thing, and shut while it does not stand; said by this person set down for it (verb "talk"); in this cavern, at `cave`.</summary>
+            public string prop = "", body = "", room = "";
+            /// <summary>Seconds they have to stand there. `again`: said every time it is asked. `act`: what the cultivator does as they press. `waits`: shut until the owner has decided something about it.</summary>
+            public float stay; public bool again, waits; public string act = "";
+            internal string key, land; internal int place; internal bool small;
         }
 
-        public sealed class Story { public string id, land, title; public Beat[] beats; }
+        public sealed class Story { public string id, land, title; /* small things without which none of it is told, by their ids */ public string things = ""; public Beat[] beats; }
 
         public static Stories Here { get; private set; }
         /// <summary>For the checks (-stories): every beat is written to the log as it shows, and the seat waits are short.</summary>
@@ -98,11 +96,12 @@ namespace AscendantDao.Game
             foreach (var s in Book)
             {
                 byId[s.id] = s;
-                for (int i = 0; i < s.beats.Length; i++) { var b = s.beats[i]; b.story = s.id; b.land = s.land; b.key = s.id + "/" + b.name; b.place = i; }
+                for (int i = 0; i < s.beats.Length; i++) { var b = s.beats[i]; b.story = s.id; b.land = s.land; b.key = s.id + "/" + b.name; b.place = i; b.small = Array.IndexOf(First, s) < 0; Tie(b); }
             }
+            TieThings();
         }
 
-        void OnDestroy() { Companion.Waits = false; LetSights(); if (Here == this) Here = null; }
+        void OnDestroy() { Companion.Waits = false; LetSights(); LetThings(); if (Here == this) Here = null; }
 
         static float Reading(string s) { return Mathf.Clamp(2.5f + s.Length * 0.055f, 4f, 18f); } // as Folk.Reading
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
@@ -115,14 +114,15 @@ namespace AscendantDao.Game
             var now = Land.Now; string id = now != null ? now.id : "";
             if (id != land)
             {
-                Quiet(keeper); LetSights(); land = id; poll = 0f; done.Clear(); here.Clear();
+                Quiet(keeper); LetSights(); LetThings(); land = id; poll = 0f; done.Clear(); here.Clear();
                 if (id.Length > 0) due.RemoveAll(d => d.Value.land != id && d.Value.found.Length == 0 && d.Value.spoke.Length == 0); // a find and what somebody said are still told; a line about where one stands comes again there
                 foreach (var s in Book) if (s.land == land) here.AddRange(s.beats);
+                SetThings();
             }
             Pour(keeper);
             if (land.Length == 0) return;
             float hour = keeper.clock != null ? keeper.clock.hour : 10f;
-            Sights(hour);
+            Sights(hour); Days(hour); Things(folk, keeper, hour);
             if (here.Count == 0 && below.Length == 0 && Underground.Now == null) return;
 
             if (folk.Found != lastFound) { lastFound = folk.Found; poll = 0f; foreach (var b in here) if (b.found.Length > 0 && b.found == lastFound) Later(b, 6.5f); } // after the engine's own words and the Discovered moment
@@ -142,6 +142,7 @@ namespace AscendantDao.Game
         void Ask(EngineHost engine)
         {
             foreach (var b in here) { Want(engine, b.needs); Want(engine, b.unless); }
+            foreach (var p in props) { Want(engine, p.needs); Want(engine, p.unless); } foreach (var p in bodies) { Want(engine, p.needs); Want(engine, p.unless); }
         }
 
         void Want(EngineHost engine, string what)
@@ -159,36 +160,39 @@ namespace AscendantDao.Game
         {
             var rig = keeper.rig; if (rig == null || rig.walker == null) return;
             var you = rig.walker.transform.position; var sites = Sites.Here;
-            var acts = Acts.Here; var sitting = acts != null && acts.At != null && acts.At.kind == "seat" ? acts.At.name ?? "" : "";
+            var acts = Acts.Here; var sitting = acts != null && acts.At != null && acts.At.kind == "seat" ? acts.At.name ?? "" : ""; seatId = sitting.Length > 0 ? acts.At.id ?? "" : "";
             if (sitting != seatAt) { seatAt = sitting; seatSince = Time.unscaledTime; }
             Companion.Waits = sitting.Length > 0 && here.Exists(b => b.alone && string.Equals(sitting, b.seat, StringComparison.OrdinalIgnoreCase) && (shown.Contains(b.key) || !Done(b.unless)));
-            Beat ask = null; if (folk.Near_.Length > 0) lastNear = folk.Near_; else if (!folk.PageOpen && folk.Spoke.Length == 0) lastNear = ""; // Folk forgets who is beside while their page is open
+            Beat ask = null, tells = null; float least = float.MaxValue; if (folk.Spoke.Length == 0 && !folk.PageOpen) told = false; if (folk.Near_.Length > 0) lastNear = folk.Near_; else if (!folk.PageOpen && folk.Spoke.Length == 0) lastNear = ""; // Folk forgets who is beside while their page is open
             foreach (var b in here)
             {
-                if (b.found.Length > 0 || b.hold > 0 || shown.Contains(b.key) || Waiting(b)) continue;
-                if (b.unless.Length > 0 && Done(b.unless) || b.needs.Length > 0 && !Done(b.needs)) continue;
-                if (b.after.Length > 0 && !shown.Contains(b.story + "/" + b.after)) continue;
-                if (b.from >= 0f && !DayClock.Within(hour, b.from, b.until)) continue;
+                if (b.found.Length > 0 || b.hold > 0 || shown.Contains(b.key) && !b.again || Waiting(b)) continue;
+                if (b.small && Alone.Length > 0 && b.story != Alone) continue;
+                if (b.waits || !Fits(b, hour) || Shut(b)) continue;
                 if (!Sky(b.sky)) continue;
                 if (b.dry && Waters.Over(you, out _) - you.y > 0.1f) continue;
-                if (b.seat.Length > 0 && (!string.Equals(seatAt, b.seat, StringComparison.OrdinalIgnoreCase) || Time.unscaledTime - seatSince < (Loud ? 1f : b.sat))) continue;
-                bool anywhere = b.seat.Length > 0 || b.spoke.Length > 0 && b.site.Length == 0 && b.cast.Length == 0 && !b.point; // a seat is found by Acts, a talk by Folk: wherever they are
-                Vector3 at; if (!anywhere && (!Where(b, sites, out at) || Flat(at, you) > b.within)) continue;
+                if (b.seat.Length > 0 && (!string.Equals(seatAt, b.seat, StringComparison.OrdinalIgnoreCase) && seatId != b.seat || Time.unscaledTime - seatSince < (Loud ? 1f : b.sat))) continue;
+                bool anywhere = b.seat.Length > 0 || b.spoke.Length > 0 && b.site.Length == 0 && b.cast.Length == 0 && !b.point && b.prop.Length == 0 && b.body.Length == 0 && b.room.Length == 0; // a seat is found by Acts, a talk by Folk: wherever they are
+                Vector3 at = you; if (!anywhere && (!Where(b, sites, out at) || Flat(at, you) > b.within || Set(b) && Mathf.Abs(at.y - you.y) > 2.6f)) { stood.Remove(b.key); continue; }
+                if (b.stay > 0f) { float since; if (!stood.TryGetValue(b.key, out since)) { stood[b.key] = Time.unscaledTime; continue; } if (Time.unscaledTime - since < (Loud ? 1f : b.stay)) continue; }
+                if (b.body.Length > 0 && (telling != null && telling.beat.story == b.story || due.Exists(d => d.Value.story == b.story))) continue; // they are still speaking
                 if (b.spoke.Length > 0)
                 {
                     // Many answer with a page, not a line: a named person, an elder who will hear them, whoever keeps a stall, a gate or an inn. It is theirs, not one's own bag opened beside them.
                     bool page = Theirs(b.spoke, folk.PageOf);
                     if (!page && (folk.Spoke.Length == 0 || !Theirs(b.spoke, folk.Near_.Length > 0 ? folk.Near_ : lastNear))) continue;
-                    Later(b, page ? 1f : Reading(folk.Spoke)); continue; // theirs first, then this (Pour waits while the page is open)
+                    if (b.small) { if (!told && (tells == null || Presses(b) > Presses(tells))) tells = b; continue; } // of the small stories one at a talk
+                    told = true; Later(b, page ? 1f : Reading(folk.Spoke)); continue; // theirs first, then this (Pour waits while the page is open)
                 }
-                if (b.verb.Length > 0) { if (ask == null) ask = b; continue; }
+                if (b.verb.Length > 0) { float d = Flat(at, you); if (ask == null || d < least - 0.3f) { ask = b; least = d; } continue; } // two things side by side: the nearer one
                 Later(b, 0f);
             }
-            ask = Below(rig, you) ?? ask; // underground, what is before them there
+            if (tells != null && !told) { told = true; Later(tells, folk.PageOpen ? 1f : Reading(folk.Spoke)); }
+            var seen = Below(rig, you); if (ask == null || ask.room.Length == 0) ask = seen ?? ask; // underground, what is before them there
             if (ask != asking) { if (asking != null && ask == null) keeper.Hud.Say(null, null, false); asking = ask; }
         }
 
-        bool Theirs(string spoke, string who) { return spoke == "towns" ? who.StartsWith("towns|" + land + "|", StringComparison.Ordinal) : who == spoke; }
+        bool Theirs(string spoke, string who) { return spoke == "towns" ? who.StartsWith("towns|" + land + "|", StringComparison.Ordinal) : who == spoke || spoke.StartsWith("spot|", StringComparison.Ordinal) && who.StartsWith(spoke + "@", StringComparison.Ordinal); } // somebody of a new place: its key ends in the hour
 
         bool Waiting(Beat b) { foreach (var d in due) if (d.Value == b) return true; return false; }
 
@@ -202,6 +206,9 @@ namespace AscendantDao.Game
         bool Where(Beat b, Sites sites, out Vector3 at)
         {
             at = Vector3.zero;
+            if (b.prop.Length > 0) return Stands(b.prop, out at);
+            if (b.body.Length > 0) return Present(b.body, out at);
+            if (b.room.Length > 0) { var u = Underground.Now; if (u == null || !u.Loaded || u.Room != b.room) return false; at = u.Plan.transform.TransformPoint(b.cave); return true; }
             if (b.point) { at = Unity(b.en); return true; }
             if (b.cast.Length > 0) { foreach (var p in Folk.Places(land)) if (p.Key == b.cast) { at = p.Value; return true; } return false; }
             if (b.site.Length > 0) { var s = sites != null ? sites.Find(b.site) : null; if (s == null) return false; at = b.verb.Length > 0 ? s.at : s.stand; return true; }
@@ -239,7 +246,7 @@ namespace AscendantDao.Game
 
         void Show(SaveKeeper keeper, Beat b)
         {
-            if (!shown.Add(b.key)) return;
+            if (!shown.Add(b.key) && !b.again) return; Marked(b);
             Debug.Log("[Stories] beat " + b.key + (Loud ? " at " + (keeper.clock != null ? keeper.clock.hour.ToString("0.00") : "?") : ""));
             if (b.line.Length == 0) { Named(keeper, b); return; }
             string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; float asks = Hurry ? 1.2f : Reading(words);

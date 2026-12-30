@@ -33,23 +33,36 @@ namespace AscendantDao.Game
                 yield return Cost("lowmist, " + one.Item1, off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
                 Weather.Here.Hold("clear"); k.clock.hour = 12f; yield return new WaitForSeconds(14f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
             }
-            // A clear night by the lanterns, where the owner asked for it: there, gone at noon, and none by night in another land.
-            foreach (var one in new[] { ("rest", "soulValley", ""), ("bridge", "ghostlightFens", "hpLanternBridge"), ("elsewhere", "azureFoothills", "") })
+            // A clear night in the two lands of lanterns: by the Soul Valley's own river and at the Bridge of Lanterns, gone at noon, and none by night in another land. Not in Lantern Rest
+            // itself: no water lies there but a garden pond seven metres long, and over so little of it nothing of this mist is seen.
+            foreach (var one in new[] { ("soulriver", "soulValley", ""), ("bridge", "ghostlightFens", "hpLanternBridge"), ("elsewhere", "azureFoothills", "") })
             {
                 string at = "lowmist: by night, " + one.Item1; Weather.Here.Hold("clear"); k.clock.hour = 22f; var gate = one.Item3.Length > 0 ? k.Spot(one.Item2, one.Item3) : System.Array.Find(k.places, q => q.region == one.Item2 && !q.underground); if (gate == null) { said.Add("LOOK " + at + ": no such place, nothing was tried"); continue; }
-                yield return Put(gate.at, gate.facing); if (one.Item1 == "rest") { var town = EN(-2608f, 0f, 1960f); town.y = w.world.CoarseHeight(town.x, town.z) + 1f; yield return Put(town, 0f); } // the middle of Lantern Rest (town-spots.json)
+                yield return Put(gate.at, gate.facing); if (one.Item1 == "soulriver") { var mid = EN(-2070f, 0f, 1860f); mid.y = w.world.CoarseHeight(mid.x, mid.z) + 1f; yield return Put(mid, 0f); Vector3 dry; if (Bank(mid, out dry)) yield return Put(dry, Beings.Yaw(mid - dry)); else said.Add("LOOK " + at + ": no dry bank was found by the river, the picture may be from the water"); } // where the river comes nearest to Lantern Rest (Regions/soulValley.json, soulRiver)
                 yield return Until(() => TileStreamer.HereId == one.Item2, 30f); var p = w.transform.position; float best = 999f, yaw = gate.facing; Vector3 shore = p;
                 for (int i = 0; i < 48; i++) for (float r = 6f; r <= 260f; r += 6f) { if (r >= best) break; var q = p + Quaternion.Euler(0f, i * 7.5f, 0f) * Vector3.forward * r; bool hot; float level = Waters.Over(q, out hot); if (!hot && level > w.world.CoarseHeight(q.x, q.z) + 0.3f) { best = r; yaw = i * 7.5f; shore = q; break; } }
                 if (best > 900f) { said.Add("LOOK " + at + ": no water within 260 m, nothing was tried"); continue; }
                 if (best > 14f) { var by = shore - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 9f; by.y = w.world.CoarseHeight(by.x, by.z) + 1f; yield return Put(by, yaw); p = w.transform.position; } yield return new WaitForSeconds(16f);
                 float low = DayLight.Low; bool here = one.Item1 != "elsewhere"; Say(here ? low > 0.3f : low < 0.02f, at + ": " + low.ToString("0.00") + " of it lies there on a clear night"); if (!here) continue;
-                if (one.Item1 == "rest" && !given) { DayLight.lowOn = DayLight.nightOn = false; yield return new WaitForSeconds(11f); Say(DayLight.Low == 0f, "lowmist: without a switch none of it lies by night either: " + DayLight.Low.ToString("0.00")); DayLight.lowOn = DayLight.nightOn = true; yield return new WaitForSeconds(11f); } // it goes and comes in ten seconds
+                if (one.Item1 == "soulriver" && !given) { DayLight.lowOn = DayLight.nightOn = false; yield return new WaitForSeconds(11f); Say(DayLight.Low == 0f, "lowmist: without a switch none of it lies by night either: " + DayLight.Low.ToString("0.00")); DayLight.lowOn = DayLight.nightOn = true; yield return new WaitForSeconds(11f); } // it goes and comes in ten seconds
                 var eye = p + Vector3.up * 2.4f; var to = eye + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 30f + Vector3.down * 2f; yield return From(eye, to, "lowmist-night-" + one.Item1); k.rig.follow.yaw = yaw; yield return new WaitForSeconds(1f); yield return Shot("lowmist-night-" + one.Item1 + "-played");
                 DayLight.noLow = true; k.clock.hour += 0.02f; yield return new WaitForSeconds(0.5f); yield return From(eye, to, "lowmist-night-" + one.Item1 + "-without"); DayLight.noLow = false; k.clock.hour -= 0.02f; yield return new WaitForSeconds(0.5f);
-                if (one.Item1 == "rest") yield return Cost("lowmist by night", off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
+                yield return Cost("lowmist by night, " + one.Item1, off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
                 k.clock.hour = 12f; yield return new WaitForSeconds(3f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
             }
             k.clock.hour = wasHour;
+        }
+
+        /// <summary>The nearest dry ground beside a river's middle, not more than 4 m over its water: there one stands and looks across.</summary>
+        bool Bank(Vector3 mid, out Vector3 dry)
+        {
+            dry = mid; bool hot; float level = Waters.Over(mid, out hot); if (hot || level < -500f) return false;
+            for (float r = 4f; r <= 60f; r += 2f) for (int i = 0; i < 24; i++)
+                {
+                    var q = mid + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * r; float ground = w.world.CoarseHeight(q.x, q.z); if (ground < level + 0.4f || ground > level + 4f || Waters.Over(q, out hot) > ground) continue;
+                    q.y = ground + 1f; dry = q; return true;
+                }
+            return false;
         }
     }
 }

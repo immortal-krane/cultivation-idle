@@ -43,7 +43,7 @@ namespace AscendantDao.Game
                 bool met = Physics.Raycast(eye, aim - eye, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && hit.point.y > low + 0.1f;
                 at = met ? hit.point : aim; if (met) off = hit.normal;
             }
-            else if (Underground.Now != null) // the seam in a mine's wall (Acts.Seam)
+            else if (Underground.Now != null || LentWork.Is(site)) // the seam in a mine's wall (Acts.Seam), or rock at a new place (LentWork.cs)
             {
                 RaycastHit hit; bool met = Physics.Raycast(eye, site.at - eye, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && hit.point.y > low + 0.1f;
                 at = met ? hit.point : site.at; if (met) off = hit.normal;

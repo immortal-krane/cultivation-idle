@@ -86,7 +86,8 @@ describe('the definitions of the ordinary houses', () => {
       ...Object.values(SKILL_ACTIONS).flatMap((a): Way[] => (a.outputs ?? []).map((o) => ({ to: o.itemId, n: o.qty ?? 1, uses: (a.inputs ?? []).map((i) => [i.itemId, i.qty]) }))),
       ...PIECES.flatMap((p): Way[] => (p.makes ? [{ to: p.makes[0], n: p.makes[1], uses: p.uses ?? [] }] : [])),
     ];
-    const cheap = (TRADES.makers ?? []).flatMap((d) => d.makes.filter((m) => !ways.some((w) => w.to === m.what && w.uses.length === m.uses.length
+    // Flour is ground by a miller and by nobody's own hands, so no craft has it to measure by. What it costs: src/data/flour.test.ts.
+    const cheap = (TRADES.makers ?? []).flatMap((d) => d.makes.filter((m) => m.what !== 'flour' && !ways.some((w) => w.to === m.what && w.uses.length === m.uses.length
       && w.uses.every(([u, qty]) => (m.uses.find(([id]) => id === u)?.[1] ?? 0) * w.n >= qty * m.n))).map((m) => `${d.id} ${m.what}`));
     expect(cheap).toEqual([]);
   });
@@ -159,7 +160,7 @@ describe('every thing in every house', () => {
 
   it('goes one page further without a throw, and always has a way back', () => {
     rich('azureFoothills');
-    for (const k of ROOM_KINDS) for (const x of k.things) {
+    for (const k of ROOM_KINDS) for (const x of k.things.filter((y) => isIn({ land: 'azureFoothills', use: k.id }, y))) {
       const id = `azureFoothills/town/${k.id}/${x.id}@12#3`;
       for (const b of speak(id).page!.buttons.filter((y) => y.can)) {
         const page = answer(id, b.id).page;

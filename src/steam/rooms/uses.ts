@@ -811,6 +811,11 @@ export const READ_KINDS: RoomKind[] = [
         { says: 'It smells of fur and of last winter.' },
         { says: 'There is a dent in the middle, and the dent has been trodden round three times before being lain in.' },
       ], does: [{ is: 'use', label: 'Say whose house it is', work: { is: 'judge', eye: 'house.trackEye' } }] },
+      // Card c74: the soldiers' five posts in the war tunnels. The arena's own words, without the sparrows, the listener by the wall and the lessons that want iron sleeves.
+      { id: 'posts', name: 'The posts', use: 'Look at the posts', uses: ['mine'], lands: ['fallenBattlefield'], says: [
+        { says: 'One post leans. Somebody has put a brick under it, and has been hitting it from the other side since.' },
+        { says: 'One of them has a coat hung on it. The coat has been hit as well.' },
+      ], does: [{ is: 'sit', says: 'You hit it until you stop thinking about your hand. The post does not hit back, which takes some getting used to. After a time you notice that you have been breathing out each time, and that nobody told you to.' }] },
     ],
   },
   ...TRADE_KINDS,

@@ -183,6 +183,8 @@ namespace AscendantDao.EditorTools
             { "fallMouth", new KeyValuePair<string, Vector2>("cavernFall", new Vector2(-2.4f, 0.6f)) }, { "millTrap", new KeyValuePair<string, Vector2>("cavernMillCellar", new Vector2(0f, 1.1f)) },
             { "mouthFurnace", new KeyValuePair<string, Vector2>("cavernColdFurnace", new Vector2(-2.4f, 0.6f)) }, { "hatchCustoms", new KeyValuePair<string, Vector2>("cavernCustoms", new Vector2(0f, 1.1f)) },
             { "hullDoor", new KeyValuePair<string, Vector2>("cavernWreckHold", new Vector2(0.1f, 1.6f)) }, { "mouthJaw", new KeyValuePair<string, Vector2>("cavernJaw", new Vector2(-2.4f, 0.6f)) },
+            { "cellStair", new KeyValuePair<string, Vector2>("cavernCells", new Vector2(-0.1f, 1.7f)) }, // cellars.py: a door in a brick head against a wall, 1.24 m wide, its dark 0.25 m behind the middle
+            { "circleStair", new KeyValuePair<string, Vector2>("cavernCircle", new Vector2(0f, 2f)) }, // cellars.py: a low kerb with drawn steps, under plain turf until the thirteenth stone is found (FoothillsDress.cs)
             { "rootDoor", new KeyValuePair<string, Vector2>("cavernMother", new Vector2(-0.35f, 1.5f)) } // set mines.py: a hollow root, shut until its find has been met (FoothillsDress.cs)
         };
 
@@ -191,13 +193,15 @@ namespace AscendantDao.EditorTools
         {
             { "fallMouth", "the cave behind the fall" }, { "millTrap", "the mill cellar" }, { "mouthFurnace", "the cold furnace" },
             { "hatchCustoms", "the passage under the customs house" }, { "hullDoor", "the wreck's hold" }, { "mouthJaw", "the cave under the Great Jaw" },
-            { "rootDoor", "the hollow under the Mother Tree" }
+            { "circleStair", "the round room under the Circle" },
+            { "rootDoor", "the hollow under the Mother Tree" }, { "cellStair", "the cells under the discipline house" }
         };
 
         /// <summary>What takes one in, in the mouth's own frame: as wide as a cave, a door in a hull or a hatch.</summary>
         static Bounds Dark(string mouth, float at)
         {
-            if (mouth == "millTrap" || mouth == "hatchCustoms") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1f, 1.8f, 1f));
+            if (mouth == "millTrap" || mouth == "hatchCustoms" || mouth == "cellStair") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1f, 1.8f, 1f));
+            if (mouth == "circleStair") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1.2f, 1.8f, 1.2f));
             if (mouth == "rootDoor") return new Bounds(new Vector3(0, 1.2f, at), new Vector3(1.4f, 2.4f, 1.3f));
             return new Bounds(new Vector3(0, 1.5f, at), new Vector3(mouth == "hullDoor" ? 1.9f : 3.4f, 3f, 1.3f));
         }

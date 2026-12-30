@@ -74,8 +74,20 @@ namespace AscendantDao.Game
                 Open("Three cycles turned, and Herb Gathering opens. Keep cultivating, or gather Spirit Grass: either goes on while you walk, and while you are away.");
             }
             var came = engine.TakeOutcome();
-            if (came != null) { trying = false; lastLog = -1; Came(came); var signs = UnityEngine.Object.FindAnyObjectByType<QiSigns>(); if (signs != null) signs.Tried(B(came, "success")); }
-            Tell(v);
+            if (came != null)
+            {
+                trying = false; lastLog = -1; var it = came;
+                if (HeavenStorm.Begin(S(it, "storm"), () => Signs(it))) { stormy = it; hud.CloseAll(); menu = page = null; wanted = ""; opening = 0f; engine.Wanted = ""; }
+                else { Came(it); Signs(it); }
+            }
+            if (stormy == null || came != null) Tell(v); // what is told meanwhile is told after it
+            if (stormy != null)
+            {
+                // Heaven's storm goes over them first. The page waits for its end, for the key that would open it, and for any page they opened themselves.
+                if (hud.controls.IdleMenu.WasPressedThisFrame() && !hud.MenuOpen) HeavenStorm.End();
+                if (HeavenStorm.On || hud.MenuOpen) return;
+                var o = stormy; stormy = null; Came(o); return;
+            }
             var b = v["breakthrough"];
             bool ready = B(b, "ready");
             if (ready && !wasReady && lastLog >= 0 && page == null) hud.Toast("The breakthrough to " + S(b, "to") + " is open: " + hud.controls.Label(hud.controls.IdleMenu) + " when you are ready.", 10f);
@@ -96,6 +108,12 @@ namespace AscendantDao.Game
             ownWas = own;
             if (menu != null) Refresh(v);
         }
+
+        /// <summary>What came of a breakthrough whose storm is still to be seen.</summary>
+        JsonValue stormy;
+        static void Signs(JsonValue o) { var signs = UnityEngine.Object.FindAnyObjectByType<QiSigns>(); if (signs != null) signs.Tried(B(o, "success")); }
+        /// <summary>The storm is not over, or its page is not open yet: the card still says what they were.</summary>
+        public bool Storming { get { return stormy != null && engine.State == EngineState.Ready; } }
 
         /// <summary>The Chronicle's new lines that matter, as they happen: levels, realms and danger.</summary>
         void Tell(JsonValue v)
@@ -269,7 +287,15 @@ namespace AscendantDao.Game
         void Want(string which) { partsShown = false; wanted = which; }
 
         /// <summary>The page of a place they stand at (Acts.cs), from the world: shown as soon as the engine has told it.</summary>
-        public void OpenPage(string which) { if (hud.MenuOpen) return; opening = Time.unscaledTime + 3f; Want(which); }
+        public void OpenPage(string which, string place = "") { if (hud.MenuOpen) return; opening = Time.unscaledTime + 3f; bank = which.StartsWith("craft|fish_", StringComparison.Ordinal) ? place : ""; Want(which); }
+        string bank = "";
+
+        /// <summary>The engine knows a bank by its kind of water, which bears one name in every land. Where one stands has its own, and that heads the page; a bait after it stays.</summary>
+        internal static string Heading(string told, string place)
+        {
+            if (string.IsNullOrEmpty(place)) return told; int bait = told.IndexOf(": ", StringComparison.Ordinal);
+            return char.ToUpperInvariant(place[0]) + place.Substring(1) + (bait < 0 ? "" : told.Substring(bait));
+        }
 
         void Draw(JsonValue d)
         {
@@ -383,7 +409,7 @@ namespace AscendantDao.Game
         /// <summary>What can be made or cast here: one kind at a time, two to a line, each with what it lacks.</summary>
         void Recipes(JsonValue d, string focus)
         {
-            var p = Page(wanted, S(d, "title"), null, 1300);
+            var p = Page(wanted, Heading(S(d, "title"), bank), null, 1300);
             live["level"] = hud.Line(p, ""); daoBar = hud.Bar(p, N(d, "part"));
             live["now"] = hud.Line(p, "");
             Transform row = null; string on = null; var kinds = d["kinds"].Items;
@@ -422,7 +448,7 @@ namespace AscendantDao.Game
         /// <summary>One recipe: what it takes and gives, the fire, the start, and what of it is in the ring to be used.</summary>
         void Recipe(JsonValue d, string focus)
         {
-            var p = Page(wanted, S(d, "title"), S(d, "about"), 1000);
+            var p = Page(wanted, Heading(S(d, "title"), bank), S(d, "about"), 1000);
             live["now"] = hud.Line(p, "");
             hud.Line(p, (S(d, "makes") + " " + S(d, "grades")).Trim());
             foreach (var n in d["needs"].Items) live[S(n, "key")] = hud.Line(p, "");

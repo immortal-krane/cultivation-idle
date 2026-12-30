@@ -27,7 +27,7 @@ namespace AscendantDao.Game
         static readonly Dictionary<string, MineWay> mineWays = new Dictionary<string, MineWay>
         {
             { "kunlun", new MineWay { road = EN(7224.8f, 0f, 934.2f), inward = 7,
-                way = new[] { V(0, 14, 0), V(9.5f, 20, 0), V(8.8f, 24.6f, 0), V(9.5f, 28, 0), V(9.5f, 36, -3), V(6.5f, 45, -3), V(-3.5f, 45.2f, -3),
+                way = new[] { V(0, 14, 0), V(9.5f, 20, 0), V(8.8f, 24.6f, 0), V(9.5f, 28, 0), V(9.5f, 36, -3), V(6.5f, 45, -3), V(-5.2f, 45.2f, -3),
                     V(-4.6f, 50, -3), V(-9.5f, 50.1f, -3), V(-9.5f, 34, 2.4f), V(-14.6f, 34.6f, 2.4f), V(-18.1f, 33.4f, 2.4f), V(-18.1f, 30.7f, 2.4f), V(-23.5f, 30.8f, 2.4f), V(-18.1f, 30.7f, 2.4f), V(-17.7f, 21, 2.4f), V(-17.7f, 17, 2.4f), V(-18.6f, 13.9f, 2.4f), V(-14, 13.9f, 1.2f), V(-10, 13.9f, 0), V(0, 13, 0) },
                 strays = new[] {
                     new Stray { what = "down over the edges of both benches", to = new[] { V(0, 14, 0), V(-10, 13.9f, 0), V(-14, 13.9f, 1.2f), V(-18.6f, 13.9f, 2.4f), V(-17.7f, 23, 2.4f), V(-13.9f, 23, 1.2f), V(-9.5f, 22, 0) }, home = new[] { V(-7, 15, 0), V(0, 13, 0) } },
@@ -39,7 +39,7 @@ namespace AscendantDao.Game
                     new Stray { what = "to the fall from the fork", to = new[] { V(1.2f, 7.5f, -0.2f), V(-1.2f, 14, -0.6f), V(0, 19.6f, -1), V(0, 25, -1.2f) }, home = new[] { V(0, 19.6f, -1), V(-1.2f, 14, -0.6f), V(1.2f, 7.5f, -0.2f) } },
                     new Stray { what = "to the fall from behind the bunks", to = new[] { V(1.2f, 7.5f, -0.2f), V(-1.2f, 14, -0.6f), V(0, 19.6f, -1), V(-7, 23, -1.4f), V(-10.2f, 30.8f, -2.2f), V(-8, 38.5f, -2.6f), V(-5.2f, 41.2f, -2.4f), V(-2.6f, 42, -2.4f), V(0, 41.5f, -2.4f), V(0.4f, 39, -2.3f), V(1.3f, 35.6f, -2.2f), V(1.2f, 33.8f, -2.2f), V(0, 33.4f, -2.2f) },
                         home = new[] { V(1.2f, 33.8f, -2.2f), V(1.3f, 35.6f, -2.2f), V(0.4f, 39, -2.3f), V(0, 41.5f, -2.4f), V(-2.6f, 42, -2.4f), V(-5.2f, 41.2f, -2.4f), V(-8, 38.5f, -2.6f), V(-10.2f, 30.8f, -2.2f), V(-7, 23, -1.4f), V(0, 19.6f, -1), V(-1.2f, 14, -0.6f), V(1.2f, 7.5f, -0.2f) } } } } },
-            { "soulValley", new MineWay { road = EN(-1515.6f, 0f, 2189.7f), inward = 8,
+            { "soulValley", new MineWay { road = EN(-1519f, 0f, 2276f), inward = 8,
                 way = new[] { V(0, 12, 0), V(-1.8f, 15.6f, 0), V(-1.9f, 20, 0), V(-1.9f, 24, 0), V(-0.9f, 30, -0.5f), V(-1.6f, 38, -1.5f), V(-0.4f, 43.4f, -2), V(1.5f, 45.6f, -2),
                     V(4.6f, 44.6f, -1.9f), V(9, 43, -1.7f), V(12.3f, 36.3f, -1), V(11.7f, 33.8f, -0.8f), V(11.8f, 31.6f, -0.65f), V(12.8f, 27.3f, -0.25f), V(12.2f, 25, -0.1f), V(10.9f, 21.5f, 0), V(7.6f, 14.6f, 0), V(5, 12.4f, 0), V(0, 8.6f, 0) },
                 strays = new[] {

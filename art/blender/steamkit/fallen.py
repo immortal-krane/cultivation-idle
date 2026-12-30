@@ -999,6 +999,7 @@ def generals_seat(spec, lod=0):
         m.lathe([(h + 0.15, z0), (h, z1), (0, z1)], worn, n=8, smooth=False, M=Matrix.Translation((0, 1.2, 0)) @ kit.rot_z(22.5))
         w = h * 0.9
         cols.append(((-w, 1.2 - w, z0), (w, 1.2 + w, z1)))
+        cols.append(((-w - 0.35, 0.85 - w, z0), (w + 0.35, 1.55 + w, z1 - 0.2)))  # half a step before each: one walks up 0.3 m and no more, and there is no leaping
     m.box((-1.1, 0.4, 0.8), (1.1, 1.9, 1.55), worn)
     m.taper((0, 2.0), 0.8, 3.6, (2.5, 0.5), (2.0, 0.4), worn)
     for s in (-1, 1):

@@ -2,6 +2,7 @@
 //
 //   AscendantDao.exe -savecheck under -account <dir> -out <dir> [-shots]
 //
+// -only mirageSands:yongsha,mirageSands:coolCellar: those new places' own insides instead, and no mines (CavernTour.Below.cs).
 // savecheck-under.txt has a PASS or FAIL for each: walked in at the mouth, stood by every place below, the light and the
 // people there, a save made below kept at the mouth, and walked out again.
 using System.Collections;
@@ -25,6 +26,7 @@ namespace AscendantDao.Game
             var w = k.rig.walker; w.enabled = true;
             foreach (var b in things)
             {
+                if (b.seat.Length > 0) continue; // told to who sits, not asked
                 var thing = u.Plan.transform.TransformPoint(b.cave); bool asked = false; int tried = 0;
                 for (int i = 0; i < 36 && !asked && tried < 6; i++)
                 {
@@ -49,9 +51,10 @@ namespace AscendantDao.Game
         {
             string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0, tried = 0;
             k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker;
-            foreach (var p in k.places)
+            var round = System.Array.FindAll(k.places, q => q.underground); string only = Route.Arg("-only"); if (only != null) { var below = new List<NamedPlace>(); yield return Below(k, only.Split(','), below, said); bad += said.Count; round = below.ToArray(); }
+            foreach (var p in round)
             {
-                if (!p.underground) continue; tried++;
+                tried++;
                 k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = p.at, facing = p.facing } }); yield return null;
                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
@@ -83,7 +86,7 @@ namespace AscendantDao.Game
                     var rings = Echoes.Here; if (rings == null || rings.Rings < 0.2f) { if (!fault.Contains("echo")) fault += " no echo at " + place.act + ";"; } else { least = Mathf.Min(least, rings.Seconds); most = Mathf.Max(most, rings.Seconds); narrow = Mathf.Min(narrow, rings.Width); broad = Mathf.Max(broad, rings.Width); }
                     n++;
                 }
-                if (k.Living) yield return Reads(k, u, shots ? Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-read-") : null, f => fault += f);
+                if (k.Living && u.place.Length == 0) yield return Reads(k, u, shots ? Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-read-") : null, f => fault += f);
                 yield return new WaitForSeconds(0.6f); var line = k.Where; if (Vector3.Distance(line, u.Mouth) > 1f) fault += " a save here would stand " + N(Vector3.Distance(line, u.Mouth)) + " m from the mouth;";
                 RoomPlan.Place inn = default(RoomPlan.Place), outt = default(RoomPlan.Place); foreach (var place in u.Plan.places) { if (place.act == "arrive") inn = place; if (place.act == "leave") outt = place; }
                 w.Teleport(u.Plan.transform.TransformPoint(inn.at) + Vector3.up * 0.2f, 0f); yield return new WaitForSeconds(0.6f);
@@ -94,7 +97,7 @@ namespace AscendantDao.Game
                 said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms; it rings " + N(least) + " to " + N(most) + " s, " + N(narrow) + " to " + N(broad) + " m to the walls");
                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
             }
-            yield return Root(k, dir, shots, (fine, line) => { if (!fine) bad++; said.Add((fine ? "PASS " : "FAIL ") + line); });
+            if (only == null) yield return Root(k, dir, shots, (fine, line) => { if (!fine) bad++; said.Add((fine ? "PASS " : "FAIL ") + line); });
             if (tried == 0) { bad++; said.Add("FAIL no place under the ground is in this build"); }
             File.WriteAllText(file, bad + " wrong, " + tried + " places tried\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }

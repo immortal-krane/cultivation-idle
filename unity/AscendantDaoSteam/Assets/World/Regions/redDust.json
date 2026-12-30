@@ -4,6 +4,9 @@
   "spots": ["all"], "newFloors": "after", "newSites": "after",
   "town": {"name": "Red Dust City", "at": [2320, -1152], "reach": 255, "arrive": [2320, -1330], "facing": 0},
   "stands": [
+    { "set": "the way down to the cells", "why": "c74: against the end wall of the discipline house, away from its door", "things": [
+      {"what":"cellStair","at":[2537.36,-1071.27],"face":150}
+    ] },
     { "set": "the six gates, each with its trade", "why": "L1780", "things": [
       {"what":"tradePostGrain","at":[2077.6,-1018.1],"face":50},
       {"what":"goodsCartSacks","at":[2088.2,-1013.7],"face":224},

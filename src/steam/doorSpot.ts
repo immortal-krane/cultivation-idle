@@ -22,6 +22,7 @@ import { stallsHere } from '../engine/systems/settlement';
 import { fmtInt } from '../ui/format';
 import { breakthroughShort } from './breakthrough';
 import { purse, stones, tells } from './doorAuction';
+import { buyLone, loneStock } from './loneTrader';
 import { slept, workButton, workPress, worksShown } from './doorCraft';
 import { delvePress } from './doorDelve';
 import { guHome, guPress } from './doorGu';
@@ -205,8 +206,8 @@ function closed(g: Game, a: At, k: Service): string {
   if (isTown(k)) { const door = townDoor(a.land, k); return door ? doorClosed(g, door) : (NONE[k] ?? 'This land has no town that would do that for you.'); }
   if (k === 'doctor' || k === 'trade') {
     const door = townDoor(a.land, 'market');
-    // A doctor kept at a place needs no town. Where there is one, he goes home when its market does.
-    return door ? doorClosed(g, door) : k === 'doctor' ? '' : (NONE.market ?? '');
+    // Neither a doctor nor a trader kept at a place needs a town. Where there is one, they go home when its market does.
+    return door ? doorClosed(g, door) : k === 'doctor' || !SETTLEMENT_BY_REGION[a.land] ? '' : (NONE.market ?? '');
   }
   if (k === 'vein' && !g.state.ownSect.founded) return 'A vein answers to a sect, and you have none of your own.';
   return '';
@@ -274,7 +275,8 @@ const AMOUNTS = [1, 10, 100];
 function counter(g: Game, a: At, inner: string | null): Came {
   const s = g.state;
   const goods = a.p?.goods ?? [];
-  const price = new Map(stallsHere(s).map((e) => [e.itemId, e.price]));
+  const lone = !SETTLEMENT_BY_REGION[a.land]; // no town, so no market: what they have of their own (loneTrader.ts)
+  const price = new Map((lone ? loneStock(s, a.p) : stallsHere(s)).map((e) => [e.itemId, e.price]));
   const [verb = '', x = '', ...more] = (inner ?? '').split(':');
   const list = (toast = ''): Came => came({
     toast,
@@ -296,7 +298,7 @@ function counter(g: Game, a: At, inner: string | null): Came {
   const good = verb === 'good' ? [x, ...more].join(':') : more.join(':');
   if (!goods.includes(good) || !price.has(good) || !ITEMS[good]) return list();
   if (verb === 'good') return one(good);
-  if (verb === 'take' && AMOUNTS.includes(Number(x))) return one(good, chronicled(g, () => g.buyGoods(good, Number(x))));
+  if (verb === 'take' && AMOUNTS.includes(Number(x))) return one(good, chronicled(g, () => { if (lone) buyLone(g, a.p, good, Number(x)); else g.buyGoods(good, Number(x)); }));
   return list();
 }
 
