@@ -9,4 +9,4 @@ World-e7 is made only if real faults or missing pieces need it. The list (`set-7
 
 If both are proven, `TurnsByItself = true` in `School.cs` turns walking by turns on. The order of play is in `WALKERS-PLAY-ORDER.md`: runs 1 to 5 with `-turns` in World-e6, 6 to 10 in World-e7.
 
-Four models of structures (main: `prep/kit-d2/twelfth/LIST.md`): import only, an hour with neither Unity nor the game in use, before Thursday noon.
+Three models of structures (`twelfth-list`): the line of spears on the Battlefield has broken ones, the slag heaps no longer look like small blue tents, the tent of the sick has come down at one end. Import only, no land built. After World-e6 is packed: apply `prep/faults/twelfth-list.patch` (main, 18a444b4), run `take.mjs` of the `kit-twelfth` folder (coordinator's side-session notes) on `art/models/steam/kit`, import the three; look at tent-sick, slag-heaps and one line of spears. `stillPool` and `swordGrave` stay as they are.
