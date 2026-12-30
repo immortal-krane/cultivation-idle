@@ -110,7 +110,7 @@ index 0000000..1111111
 +                {
 +                    yield return end; if (one.body == null || one.body.go == null) break; float dt = Mathf.Max(Time.deltaTime, 1e-4f), m = Flat_(body.position - was).magnitude; fast = Mathf.Max(fast, (m - 0.02f) / dt); spin = Mathf.Max(spin, Mathf.Abs(Mathf.DeltaAngle(yaw, body.eulerAngles.y)) - 720f * dt); went += m; if (m > 0.2f * dt) { moved += dt; walked = true; still = 0f; } else if (walked) still += dt; was = body.position; yaw = body.eulerAngles.y;
 +                }
-+                Say(walked && still >= 2f, head + "they set off, go " + went.ToString("0.0") + " m in " + moved.ToString("0.0") + " s and stand again"); Say(fast < 1.6f, head + "no jump: never faster than " + fast.ToString("0.00") + " m a second"); Say(spin <= 1f, head + "they turn, and do not snap round" + (spin <= 1f ? "" : ": " + spin.ToString("0") + " degrees too many in one picture"));
++                Say(walked && still >= 2f, head + "they set off, go " + went.ToString("0.0") + " m in " + moved.ToString("0.0") + " s and stand again"); Say(fast < 1.6f, head + "no jump: no step more than 2 cm and a walk of 1.6 m a second (over the 2 cm: " + fast.ToString("0.00") + " m a second)"); Say(spin <= 1f, head + "they turn, and do not snap round" + (spin <= 1f ? "" : ": " + spin.ToString("0") + " degrees too many in one picture"));
 +
 +                // Spoken to on the way, and standing.
 +                for (int turn = 0; turn < 2; turn++)
