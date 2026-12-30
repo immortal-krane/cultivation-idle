@@ -403,7 +403,7 @@
 {"id":"S1613","ask":"Insufficient qi feedback.","under":"PART 4, Gameplay","state":"unverified","evidence":"Not looked at","next":"The same spot in the expansion’s pack, at full size"},
 {"id":"S1614","ask":"NPC reactions.","under":"PART 4, Gameplay","state":"unverified","evidence":"As S1488","next":"The same spot in the expansion’s pack, at full size"},
 {"id":"S1615","ask":"Conversation camera.","under":"PART 4, Gameplay","state":"unverified","evidence":"Not looked at","next":"The same spot in the expansion’s pack, at full size"},
-{"id":"S1616","ask":"Functional mining.","under":"PART 4, Gameplay","state":"unverified","evidence":"Seams underground can be mined","next":"The same spot in the expansion’s pack, at full size"},
+{"id":"S1616","ask":"Functional mining.","under":"PART 4, Gameplay","state":"unverified","evidence":"Seams underground can be mined","next":"Ore taken from a seam in a mine check (-only mines) that passes. Kunlun in World-e5 took none, the check's own point lay in stone; again in World-e6 with after-e5-mine-way"},
 {"id":"S1617","ask":"Appropriate profession equipment.","under":"PART 4, Gameplay","state":"unverified","evidence":"Tools are in the hand by craft","next":"The same spot in the expansion’s pack, at full size"},
 {"id":"S1618","ask":"Correct interaction prompts.","under":"PART 4, Gameplay","state":"unverified","evidence":"One prompt a thing, by name","next":"The same spot in the expansion’s pack, at full size"},
 {"id":"S1619","ask":"Audio","under":"PART 4","state":"context","note":"Heading: S1620 to S1629"},
