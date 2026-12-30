@@ -329,6 +329,8 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **World-e5, living-world again** (4a448cb2), after its seven: `e5-hammer-on-iron`, then `e5-embers-and-flakes` (after e5-calm-qi). Play `-only openforge -shots` and `-only qishapes -shots`; with `-oldsmith` and `-lavaonly` they must FAIL. Send living-world the line about Frostpeak's forge, and look whether the bluer flakes show before snow and before dark trees.
 - **World-e5, the kit** (structures, 29 December, 23:05) is in: `cliffWalkOpen` (so `kunlun-open-walk` may go in), Kunlun's mine with a vein of black iron, `lastWordCuts`. Seen in Blender only. The Stone of the Last Word stands in **Soul Valley**: build it again as the sixth land if the time allows (15 minutes). Look at: the walk on its rim, both ends of its rope; the vein, that it is taken as black iron; the stone from near.
 
+- **World-e5, the asking tour** (lands-c): with the game closed, first `node docs/world-plan/finish/test-account.mjs <account> stock <land>` on each account (every craft at 30, 60 of 48 goods; beds and orders wanted them). Then `-use -asks -pagepics`, one land first, then a second visit. In Leviathan Coast exit 1 is the known FAIL of the woman who fishes without a line. Grounds to sit at stay open: the tour sits at every one, so none ripens.
+
 ## The pack after World-e5
 
 - `after-e5-last-lands` (436efc2f, ex-shared): more vitality for the eight common beasts of Cloudpiercer and the Southern Wilds, pay as it is. Not in World-e5. Tested on a patched copy (hunts and fights 73 of 73, pay 53 of 53). With it: build the engine again, and hunt one Ancient Tusker by hand.
