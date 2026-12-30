@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+index 5a2a503..0998ddb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+@@ -72,7 +72,7 @@ namespace AscendantDao.Game
+                 See("walk", 2.6f, 23.7f, -1.8f, 1.6f, "Look at the floor", "A path worn into the stone, round and round the dry basin. One pair of feet made it."),
+                 See("lid", 0.9f, 32.8f, -1.8f, 1.9f, "Look at the lid", "The scratches are on the underside. It was pushed off from inside.") } },
+             { "cavernCircle", new[] { // cellars.py: thirteen low stones about a still pool; the second is told to whoever sits down in the gap of the ring (Acts.Below)
+-                See("stones", 0f, 14.6f, -0.8f, 2.3f, "Look at the stones", "Thirteen, and every one of them faces in."),
++                // Held back until the owner has read its label, "Look at the stones": See("stones", 0f, 14.6f, -0.8f, 2.3f, "Look at the stones", "Thirteen, and every one of them faces in."),
+                 new Beat { name = "sit", seat = "the round room under the Circle", sat = 4f, line = "You sit where the circle has left room. Nobody turns away from you." } } },
+         };
+ 
