@@ -1,5 +1,5 @@
 // Closes rows of the finish list from the saves that the playing tour leaves behind. It shows what it would close, and writes only when told to.
-//   node docs/world-plan/finish/close-from-saves.mjs [--write] [--near] [folder ...]
+//   node docs/world-plan/finish/close-from-saves.mjs [--write] [--near] [--not E001.1,E002.2] [folder ...]
 //        folder: one with runs in it; without any: unity/out/e2, e3 and e4. The pack is told from the folder's name.
 // The rule: a row is proven when finishing its tasks is all that it asks (row-tasks.json, "task") and EVERY task named there stands as done in a save of a
 // packed run. A row that asks more is not closed here:
@@ -9,6 +9,7 @@
 // Two kinds of proof, kept apart in the evidence. Plain: ended by a cultivator to whom nothing was given. Readied: ended only after test-account.mjs gave goods, rank
 // or days (the save says "edited"; plain.json beside it has what was done before, and which tasks of other lands were only given: those count for nothing). That proves the task, not that a player gets there, and the row says so.
 // The second PC's saves stay there. It sends what each sitting left done as a list, Reference/E4-tasks.md in the notes (beside the main checkout, never in git); --notes <file> reads another.
+// --not: rows that a reader has kept open, because they ask for more than their tasks show.
 // --near also lists the rows that lack one task, with its name.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,6 +19,7 @@ import { TASKS, isDone } from './test-account.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), write = args.includes('--write'), near = args.includes('--near')
 const said = args.includes('--notes') ? args.splice(args.indexOf('--notes'), 2)[1] : path.resolve(spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim(), '../Reference/E4-tasks.md')
+const kept = new Set(args.includes('--not') ? args.splice(args.indexOf('--not'), 2)[1].split(',') : [])
 const roots = args.filter((a) => !a.startsWith('--'))
 const proves = JSON.parse(fs.readFileSync(path.join(here, 'row-tasks.json'), 'utf8')), byId = new Map(TASKS.map((t) => [t.id, t]))
 
@@ -49,6 +51,7 @@ const reopened = (t) => { const l = land(t), first = Math.min(...(told.get(t) ??
 const close = [], almost = [], pages = []; let asked = 0
 for (const f of fs.readdirSync(path.join(here, 'rows'))) for (const r of JSON.parse(fs.readFileSync(path.join(here, 'rows', f), 'utf8'))) {
   if (r.later || !['ready', 'unverified', 'partial'].includes(r.state)) continue // put off until after the finish: closed by nobody here
+  if (kept.has(r.id)) continue
   const w = proves[r.id]; if (!w) continue
   if (w.how === 'press') { const p = [...(w.pages ?? [])]; if (p.length && !w.unknown && p.every((x) => opened.has(x))) pages.push([r.id, r.ask, p]); continue }
   if (w.how !== 'task' || !w.tasks?.length || w.unknown) continue
