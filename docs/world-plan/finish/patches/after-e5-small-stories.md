@@ -26,5 +26,7 @@ Runs: `story-check.py <name> <land>`, one land at a time (its reading of the two
 lines before and after the land's terror: play `willowmere`, `blackwindMarsh`, `emberWastes` and `kunlun` once plain and once with `slain`. 19 is a
 choice: `willowmere -- -other` plays the other way. The check says itself that a scarecrow fell (20); that a real one counts has to be seen in a hunt.
 
+A story that goes on in other lands is played in one run with `-- -only <names, with commas> -chain`.
+
 Look at: 2's nest in the arch, 7's boards on the stair, 23's ledger and 24's hat (heights from paper); 32 and 34's people on snow; 17's student beside the stone.
 Not there: the light shake of 28. The game has no shake of the camera, and none was added.

@@ -428,10 +428,10 @@ index 0000000..b1e93c4
 +guid: 72a62d3690af8f89fa2b0b7dd4355624
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Things.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Things.cs
 new file mode 100644
-index 0000000..896bdf3
+index 0000000..97d43bf
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Things.cs
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,300 @@
 +// The small stories (Stories.SmallA.cs, Stories.SmallB.cs): what they need besides the beats of Stories.cs. A small thing is
 +// set down where the story says while its hour is, a person of today's models stands at a place for it, a night or a noon has
 +// to pass between two steps, one step shuts another, a beast of a kind has to have fallen.
@@ -458,6 +458,8 @@ index 0000000..896bdf3
 +            public string needs = "", unless = "";
 +            /// <summary>Beats shown earlier in this sitting, all of them, with commas between: of the same story by name, of another as "story/beat".</summary>
 +            public string after = "";
++            /// <summary>So many of `after` are enough; 0 for all of them.</summary>
++            public int least;
 +            /// <summary>Beats of which any one shuts it. Two that bar each other are a choice.</summary>
 +            public string bar = "";
 +            /// <summary>How many midnights, or noons, have to have passed since the last of `after`.</summary>
@@ -569,7 +571,7 @@ index 0000000..896bdf3
 +        bool Fits(Moment m, float hour)
 +        {
 +            if (m.unless.Length > 0 && Done(m.unless) || m.needs.Length > 0 && !Done(m.needs)) return false;
-+            foreach (var a in m.afters) if (!shown.Contains(a)) return false;
++            if (m.afters.Length > 0) { int had = 0; foreach (var a in m.afters) if (shown.Contains(a)) had++; if (had < (m.least > 0 ? m.least : m.afters.Length)) return false; }
 +            if (m.nights > 0 && midnights - Last(atNight, m.afters) < m.nights || m.noons > 0 && middays - Last(atNoon, m.afters) < m.noons) return false;
 +            foreach (var b in m.bars)
 +            {
@@ -901,7 +903,7 @@ index 7c76cf6..97052ba 100644
              if (b.line.Length == 0) { Named(keeper, b); return; }
              string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; float asks = Hurry ? 1.2f : Reading(words);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
-index edd154b..51b2825 100644
+index edd154b..e03b4ba 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
 @@ -4,6 +4,9 @@
@@ -914,7 +916,23 @@ index edd154b..51b2825 100644
  // savecheck-stories.txt: PASS when the beat showed ([Stories] beat line), FAIL when it did not, LOOK when the tour could not
  // set the beat up (nobody of the town close by, a person not at their place). It never shows a beat itself.
  using System;
-@@ -81,7 +84,9 @@ namespace AscendantDao.Game
+@@ -67,21 +70,23 @@ namespace AscendantDao.Game
+             if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
+             yield return Until(() => k.Living && !k.rig.Holding, 120f);
+             yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; f = Folk.Here;
+-            var st = Stories.Here; string only = Route.Arg("-only"), onLand = Route.Arg("-land");
++            var st = Stories.Here; string only = Route.Arg("-only"), onLand = Route.Flag("-chain") ? null : Route.Arg("-land"); // -chain: a story that goes on in another land is followed there; -only takes several, with commas
+             if (f == null || st == null || !k.Engine.Folk) { Done(file, "FAIL no folk or no stories in this build"); yield break; }
+             said.Add((Stories.Loud ? "PASS" : "FAIL") + " started with -stories");
+             if (Route.Flag("-turns")) { yield return Turns(st); Done(file, null); yield break; }
+             int tried = 0;
+             foreach (var story in Stories.Book)
+             {
+-                if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand) continue;
++                if (only != null && !only.Split(',').Any(o => story.id.Contains(o)) || onLand != null && story.land != onLand) continue;
+                 if (Land.Now == null || Land.Now.id != story.land)
+                 {
+                     var gate = Array.Find(k.places, q => q.region == story.land && q.id == SaveKeeper.Arrival); if (gate == null) { said.Add("LOOK " + story.id + ": nowhere to arrive in " + story.land); continue; }
                      yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(story.land) != null && f.Land_ == story.land, 90f);
                  }
                  var land = Land.Of(story.land); if (land == null) { said.Add("LOOK " + story.id + ": " + story.land + " is not in this build"); continue; }
@@ -934,7 +952,7 @@ index edd154b..51b2825 100644
 +                string lacks = st.Lacks_(b); if (b.waits) { said.Add("WAITS " + key + ": for the owner"); yield break; } if (lacks.Length > 0) { said.Add("WAITS " + key + ": the kit has no " + lacks); yield break; }
 +                var barred = b.bars.FirstOrDefault(q => st.Shown_.Contains(q)); if (barred != null && b.barNights == 0 && b.barNoons == 0) { said.Add("SHUT " + key + ": " + barred + " was chosen (play it with " + (Route.Flag("-other") ? "no " : "") + "-other)"); yield break; }
 +                if (Route.Flag("-other") && b.bars.Any(q => { var o = story.beats.FirstOrDefault(x => x.key == q); return o != null && Array.IndexOf(story.beats, o) > Array.IndexOf(story.beats, b) && o.bars.Contains(b.key); })) { said.Add("SHUT " + key + ": left alone, for the other way"); yield break; }
-+                var first = b.afters.FirstOrDefault(q => !st.Shown_.Contains(q)); if (first != null) { said.Add((first.StartsWith(story.id + "/") ? "SHUT " : "LOOK (could not set up) ") + key + ": it comes after " + first + ", which was not shown"); yield break; }
++                var first = b.afters.FirstOrDefault(q => !st.Shown_.Contains(q)); if (first != null && (b.least == 0 || b.afters.Count(q => st.Shown_.Contains(q)) < b.least)) { said.Add((first.StartsWith(story.id + "/") ? "SHUT " : "LOOK (could not set up) ") + key + ": it comes after " + first + ", which was not shown"); yield break; }
 +                bool? past = null; if (b.unless.Length > 0) { int cut = b.unless.IndexOf('|'); k.Engine.Beside(b.unless.Substring(0, cut), b.unless.Substring(cut + 1), v => past = v != null && Hunts.B(v, "done")); yield return Until(() => past.HasValue, 5f); }
 +                if (past == true) { said.Add("SHUT " + key + ": " + b.unless + " is done in this save (play it with one where it is not)"); yield break; }
 +                if (b.beaten.Length > 0) { st.Fell_(b.beaten); how = "told that a " + b.beaten + " fell; "; }
@@ -943,7 +961,7 @@ index edd154b..51b2825 100644
              if (b.needs.Length > 0) { yield return Make(b.needs, land); var back = Land.Of(story.land); if (back != null) land = back; } // a need in another land goes there and comes home
              Weather.Here?.Hold(b.sky == "wet" ? "rain" : "clear");
              k.clock.hour = b.from >= 0f ? Mathf.Repeat(b.from + 0.2f, 24f) : 10f;
-@@ -123,7 +139,9 @@ namespace AscendantDao.Game
+@@ -123,11 +139,13 @@ namespace AscendantDao.Game
                  var face = Quaternion.Euler(0, s.yaw, 0) * Vector3.forward; yield return Put(s.stand - face * 1.4f, s.yaw); yield return Up(() => s.stand, 0.6f, 4f);
                  yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
              }
@@ -954,6 +972,11 @@ index edd154b..51b2825 100644
              else if (b.cast.Length > 0) { var p = Folk.Places(story.land).FirstOrDefault(q => q.Key == b.cast); yield return Near(p.Value, 0f); how = "stood by " + b.cast; }
              else if (b.point)
              {
+-                yield return Near(new Vector3(-b.en.x, 0f, -b.en.y), 0f); how = "stood at " + b.en;
++                float up; High.TryGetValue(key, out up); yield return Near(new Vector3(-b.en.x, up, -b.en.y), 0f); how = "stood at " + b.en;
+                 if (b.verb.Length > 0) { yield return Until(() => Stories.Speaking, 4f); how += Stories.Speaking ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; yield return Tap(Key.E, 1f); }
+             }
+             else if (b.site.Length > 0)
 @@ -146,7 +164,7 @@ namespace AscendantDao.Game
                      yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
              }
@@ -1020,3 +1043,23 @@ index edd154b..51b2825 100644
          /// <summary>Once nothing waits any more: every line that began was told to its end, none twice, and each could be seen as long as it asked.</summary>
          IEnumerator InTurn(Stories st)
          {
+@@ -200,7 +268,9 @@ namespace AscendantDao.Game
+         /// </summary>
+         static readonly Dictionary<string, Vector2> Onto = new Dictionary<string, Vector2> { { "unpaintedBoards/bare", new Vector2(9205f, -2119f) } };
+         /// <summary>What a beat needs that lies in another land, and which.</summary>
+-        static readonly Dictionary<string, string> Abroad = new Dictionary<string, string> { { "secret|wildsChest", "southernWilds" } };
++        static readonly Dictionary<string, string> Abroad = new Dictionary<string, string> { { "secret|wildsChest", "southernWilds" }, { "secret|fieldSword", "fallenBattlefield" }, { "hidden|hpHermitsCave", "azureFoothills" } };
++        // Points that lie on a stair, a floor or a height, in metres over the sea: the walker is set down from there.
++        static readonly Dictionary<string, float> High = new Dictionary<string, float> { { "tenGrooves/edge", 231f }, { "blueThread/umbrellas", 263f }, { "outOfHabit/plank", 261f }, { "fiveShovels/tomb", 37.5f }, { "isItDead/hand", 2.5f }, { "countAgain/ranks", 60.8f }, { "countAgain/back", 60.8f }, { "countAgain/muster", 59.8f }, { "firstSentence/seal", 59.8f }, { "firstSentence/judgement", 59.8f }, { "threePlants/bark", 63.3f }, { "rollsIt/rice", 110.3f }, { "rollsIt/wind", 110.3f } };
+ 
+         IEnumerator Arrive(string id)
+         {
+@@ -216,7 +286,7 @@ namespace AscendantDao.Game
+             else
+             {
+                 yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Uncover(what); yield return Tap(Key.E, 1.5f); bool? done = null;
+-                for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside("secret", id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
++                for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside(what.Substring(0, what.IndexOf('|')), id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
+                 said.Add((done == true ? "PASS " : "LOOK (could not set up) ") + what + " searched in " + there);
+             }
+             yield return Arrive(home); yield return new WaitForSeconds(6f); // Stories asks the engine again every 5 s
