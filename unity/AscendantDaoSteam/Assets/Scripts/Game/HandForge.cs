@@ -40,7 +40,7 @@ namespace AscendantDao.Game
             }
         }
 
-        static void Hammer(HandMesh h) { h.Rod(new Vector3(0, -0.1f, 0), new Vector3(0, 0.34f, 0), 0.014f, 0.016f, Ink(Haft)).Box(new Vector3(0, 0.33f, 0.01f), new Vector3(0.055f, 0.055f, 0.14f), Ink(Iron)).Box(new Vector3(0, 0.33f, 0.085f), new Vector3(0.062f, 0.062f, 0.02f), Ink(Edge)); }
+        internal static void Hammer(HandMesh h) { h.Rod(new Vector3(0, -0.1f, 0), new Vector3(0, 0.34f, 0), 0.014f, 0.016f, Ink(Haft)).Box(new Vector3(0, 0.33f, 0.01f), new Vector3(0.055f, 0.055f, 0.14f), Ink(Iron)).Box(new Vector3(0, 0.33f, 0.085f), new Vector3(0.062f, 0.062f, 0.02f), Ink(Edge)); }
         static void Tongs(HandMesh h) { var i = Ink(Iron); foreach (float s in new[] { 1f, -1f }) h.Rod(new Vector3(0.022f * s, -0.12f, 0), new Vector3(0.004f * s, 0.26f, 0), 0.007f, 0.008f, i).Rod(new Vector3(0.004f * s, 0.26f, 0), new Vector3(-0.026f * s, 0.36f, 0), 0.008f, 0.008f, i).Rod(new Vector3(-0.026f * s, 0.36f, 0), new Vector3(-0.012f * s, Pinch, 0), 0.008f, 0.006f, i); }
 
         public override void Build()

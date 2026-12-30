@@ -1,0 +1,71 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
+index 6fb28f7..3d3e6ca 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
+@@ -571,13 +571,34 @@ namespace AscendantDao.Game
+         static readonly string[] Form = { "SwordCut1", "SwordCut2", "SwordCut3", "SwordCut4", "SwordThrust", "SwordCut1", "SwordCut3", null };
+         static readonly string[] Recover = { "SwordRecover1", "SwordRecover2", "SwordRecover3", "SwordRecover4", null, "SwordRecover1", "SwordRecover3", null };
+ 
++        /// <summary>How far the one who learns in every class has come, 0 to 1: with the hours that have been played, twenty of them for all of it.</summary>
++        public static float Learned { get; private set; }
++        float learnedAt = -99f; SaveKeeper keeper;
++        const float Hours = 20f;
++
++        void Learn()
++        {
++            if (Time.unscaledTime < learnedAt + 30f) return; learnedAt = Time.unscaledTime; if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>();
++            var h = keeper != null && keeper.Session != null ? keeper.Session.Hero : null; if (h != null) Learned = Mathf.Clamp01((float)(h.PlaySec / 3600.0) / Hours);
++        }
++
++        /// <summary>The third of a class is the one who learns.</summary>
++        public static bool Learns(Person p, int id) { return p.act == Act.Drill && p.with >= 0 && id == p.with + 2; }
++        /// <summary>At one beat of theirs: 0 done right, 1 the wrong cut, 2 they lose count and stand. How often goes down with what they have learned, to nothing. They lose count at the fourth cut of the form or not at all: three cuts lie between that and the breath at its end, so they never look frozen.</summary>
++        public static int Slip(int beat, float learned) { float by = Mathf.Repeat(Mathf.Sin(beat * 12.9898f) * 43758.55f, 1f), bad = 1f - learned; return beat % Form.Length == 3 && by < 0.5f * bad ? 2 : by < 0.5f * bad ? 1 : 0; }
++        /// <summary>Whether that beat of the form is the breath at its end.</summary>
++        public static bool Breath(int beat) { return Form[beat % Form.Length] == null; }
++        /// <summary>And how long behind the others, seconds.</summary>
++        public static float Behind(float learned) { return 0.55f * (1f - learned); }
++
+         /// <summary>A class goes through its form on one count, a cut a beat and a breath at the end; two in a bout cut and parry by turns.</summary>
+         void Practise(Live l, Person p)
+         {
+             Do(l, "SwordReady", 0.2f);
+             bool bout = p.act == Act.Spar; int first = p.with < 0 ? l.id : bout ? Mathf.Min(l.id, p.with) : p.with;
+-            float beat = bout ? 1.7f : 2.1f, time = (Time.time + 9f * Chance(first, 5)) / beat - (bout ? 0f : p.phase * 0.05f); int n = Mathf.FloorToInt(time); float into = (time - n) * beat;
++            float beat = bout ? 1.7f : 2.1f, time = (Time.time + 9f * Chance(first, 5)) / beat - (bout ? 0f : p.phase * 0.05f); bool learns = Learns(p, l.id); if (learns) { Learn(); time -= Behind(Learned) / beat; } int n = Mathf.FloorToInt(time); if (n < 0) return; float into = (time - n) * beat;
+             bool strikes = !bout || n / 2 % 2 == 0 == (l.id == first), alone = bout && way[p.with].stage != Stage.Work; int k = bout ? (n % 7 == 6 ? 7 : (n * 3 + n / 4) % 4) : n % Form.Length;
++            if (learns && Form[k] != null) { int slip = Slip(n, Learned); if (slip == 2) return; if (slip == 1) k = (k + 1) % 5; }
+             if (Form[k] == null || alone) return;
+             int part = into < (strikes ? 0.02f : 0.12f) ? 0 : strikes && Recover[k] != null && into > 0.52f ? 2 : 1, turn = n * 3 + part;
+             if (part == 0 || turn == l.turn) return;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
+index 7922cc6..81a314c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
+@@ -98,6 +98,18 @@ namespace AscendantDao.Game
+             if (tried == 0) said.Add("LOOK nobody walked past the mount, so that was not tried"); else Say(through == 0, "(new) " + tried + " walked past the waiting mount, " + through + " through it; the nearest passed " + least.ToString("0.0") + " m from its middle line");
+         }
+ 
++        /// <summary>In every class at the sect the third one is still learning (Crowd.cs): out of step now, and with the others after enough hours.</summary>
++        IEnumerator Class()
++        {
++            if (!Array.Exists(crowd.people, q => q.act == Crowd.Act.Drill)) { said.Add("LOOK no class in this land: the one who learns was not looked for (run it with a save in the Foothills)"); yield break; }
++            int classes = 0, one = -1; for (int i = 0; i < crowd.people.Length; i++) if (Crowd.Learns(crowd.people[i], i)) { classes++; one = i; }
++            Func<float, int> slips = by => { int n = 0; for (int i = 0; i < 400; i++) if (!Crowd.Breath(i) && Crowd.Slip(i, by) > 0) n++; return n; }; int first = slips(0f), half = slips(0.5f), last = slips(1f);
++            Say(classes > 0 && first > 120 && half < first * 0.7f && half > 40 && last == 0 && Crowd.Behind(1f) == 0f, classes + " classes have one who learns: of 350 cuts " + first + " go wrong at first, " + half + " half way, " + last + " at the end");
++            int run = 0, longest = 0, fewest = 4; for (int i = 0; i < 4000; i++) { bool stands = Crowd.Breath(i) || Crowd.Slip(i, 0f) == 2; run = stands ? run + 1 : 0; longest = Mathf.Max(longest, run); int cuts = 0; for (int j = i; j < i + 4; j++) if (!Crowd.Breath(j) && Crowd.Slip(j, 0f) != 2) cuts++; fewest = Mathf.Min(fewest, cuts); }
++            Say(longest == 1 && fewest >= 3, "and never looks frozen: at most " + longest + " beat standing, at least " + fewest + " cuts in any four beats"); if (one < 0) yield break;
++            k.clock.hour = crowd.people[one].from + 0.5f; crowd.SettleAll(); k.rig.ReturnNear(crowd.Where(one) + Vector3.right * 6f, 270f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(6f); var body = crowd.Shown(one); Say(body != null, "and is there to be seen, " + (Crowd.Learned * 100f).ToString("0") + " in 100 learned"); for (int i = 0; i < 3; i++) { yield return Shot("class-" + i); yield return new WaitForSeconds(1.3f); } k.clock.hour = 10f;
++        }
++
+         public IEnumerator Run(SaveKeeper keeper, string file)
+         {
+             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
+@@ -162,6 +174,7 @@ namespace AscendantDao.Game
+                 yield return Until(calm, 120f); if (!calm()) said.Add("FAIL somebody was still in a fright before the rain");
+                 Watch(); sky.Hold("violent:rain"); yield return Until(() => ran.Count >= 2, 90f); yield return Shot("5-rain"); yield return new WaitForSeconds(20f); Told("the rain"); sky.Hold("clear");
+             }
++            yield return Class();
+             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+         }
+     }

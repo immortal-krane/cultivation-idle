@@ -38,10 +38,15 @@ Shader "AscendantDao/Air"
                     bool sky = raw >= 0.9999999; float clip = min(lerp(UNITY_NEAR_CLIP_VALUE, 1, raw), 0.9999999);
                 #endif
                 float3 eye = _WorldSpaceCameraPos, to = ComputeWorldSpacePosition(i.texcoord, clip, UNITY_MATRIX_I_VP) - eye;
-                float far = length(to); float3 dir = to / far; if (sky) far = Farthest;
+                float far = length(to); float3 dir = to / far;
+                // Water leaves no depth: what is read there is its bed, or nothing at all past the map's edge, where the sea goes on without
+                // one. Both end at the water's face instead, or the mist went on filling under the open sea and drew that edge on it.
+                bool open = eye.y > 0.1 && dir.y < -0.00001 && (sky || eye.y + dir.y * far < 0);
+                if (open) far = eye.y / -dir.y; else if (sky) far = Farthest;
 
                 // Cooler and paler with distance, before the haze proper closes in.
-                float fade = sky ? 0 : _AirFar.a * (1 - exp(-max(0, far - 220) / 1500));
+                float fade = sky && !open ? 0 : _AirFar.a * (1 - exp(-max(0, far - 220) / 1500));
+                if (open) fade *= 1 - smoothstep(1000, 3000, far); // the sea goes over into the sky's own haze, with no line where they meet
 
                 // The mist: from sample to sample the height above the low ground is taken to change evenly, so its flat top stays smooth.
                 float thick = 0, end = min(far, Farthest);

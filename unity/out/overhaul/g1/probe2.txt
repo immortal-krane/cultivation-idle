@@ -1,0 +1,12 @@
+# the bed beside the quay and the house (the eye's height says it), and the divers: first looking away so that they may come, then at them, five moments
+quay-bed-e      eye 9217 -2140 12 270 20 0 hour=6
+quay-bed-end    eye 9205 -2162 12 0 15 0 hour=6
+divers-away     eye 8690 -2450 18 0 0 0 hour=9
+divers-away-2   eye 8690 -2450 18 0 0 0 hour=9
+divers-1        eye 8690 -2450 18 180 12 0 hour=9
+divers-2        eye 8690 -2452 18 180 12 0 hour=9
+divers-3        eye 8690 -2454 18 180 12 0 hour=9
+divers-w-away   eye 8662 -2480 18 270 0 0 hour=9
+divers-w        eye 8662 -2480 18 90 12 0 hour=9
+divers-e        eye 8718 -2480 18 270 12 0 hour=9
+divers-s        eye 8690 -2510 18 0 12 0 hour=9

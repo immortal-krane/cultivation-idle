@@ -1,13 +1,13 @@
 // The people, landmarks and secrets of the Steam world: what the client asks beside one of them, and the answer in text.
 //
 // It adds no rule and no story. Every word is the website's (data/explore.ts, hiddenPlaces.ts, terrors.ts, wanderers.ts,
-// companions.ts, sectElders.ts and world3d/talk.ts), and every find, meeting and gift is the website's own button, with its
+// companions.ts, sectElders.ts and world3d/talk.ts), but for the few lines that would point the wrong way here (words.ts), and every find, meeting and gift is the website's own button, with its
 // own limits: once a life, once a day, only in the land the save counts them in. The client says only what stands near.
 // One limit is wider here: a landmark or a hidden place walked to over a border is found too (owner, 2026-12-21), and the
 // land the save counts them in stays as it was. Secrets, which pay, and everything else still ask for the journey.
 //
 // What is near is told by a kind and an id: "landmark", "hidden", "secret" and "lair" by the website's ids, "cast" and
-// "elder" by the person's, "traveller" by the land's, and "towns" for somebody of the crowd: "<land>|<what they are>|<number>".
+// "elder" by the person's, "traveller" by the land's, and "towns" for somebody of the crowd: "<land>|<what they are>|<number>", with "|keep" after it for whoever stands behind a counter. "self" is no person: their own pages (doors.ts, OWN).
 import { AFFINITY_STAGES, affinityStage, COMPANION_BY_ID, TASTES_REVEALED_AT } from '../data/companions';
 import { DAOS } from '../data/daos';
 import { LANDMARK_BY_ID, SECRET_BY_ID, SECRETS } from '../data/explore';
@@ -16,7 +16,6 @@ import { compareItems, itemName } from '../data/itemNames';
 import { ITEMS } from '../data/items';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { OPPORTUNITY_BY_ID, type Choice } from '../data/opportunities';
-import { realmTitle } from '../data/realms';
 import { RIVALS } from '../data/rivals';
 import { ELDER_BY_ID, eldersOf } from '../data/sectElders';
 import { SECT_BY_ID } from '../data/sects';
@@ -27,15 +26,19 @@ import { amount } from '../engine/numText';
 import type { GameState, OpportunityInstance } from '../engine/state';
 import { affinity, courtCheck, giftableQty, giftCheck, giftTaste, isKnown, timeCheck } from '../engine/systems/companions';
 import { hasFoundLandmark, hasFoundSecret, reachLandmark } from '../engine/systems/explore';
-import { currentRegionId, isTravelling, regionName } from '../engine/systems/map';
+import { currentRegionId, isTravelling } from '../engine/systems/map';
 import { natalSpares } from '../engine/systems/natal';
 import { canAfford, choiceCost, describeCheck, fillText } from '../engine/systems/opportunities';
 import { rivalGone } from '../engine/systems/rivals';
 import { hiddenPlaceShown, reachHiddenPlace, wandererToday, wandererWaiting } from '../engine/systems/roads';
 import { isUnlocked } from '../engine/systems/tutorial';
-import { terrorBlocker, terrorHabitLine, terrorOf, type TerrorStage } from '../engine/systems/wilds';
+import { terrorBlocker, terrorOf, type TerrorStage } from '../engine/systems/wilds';
+import { handHabitLine } from './terror';
 import { SEARCH_VERB } from '../world3d/finds';
 import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, lineFor, titleLineFor, TOWN_LINES } from '../world3d/talk';
+import { doorAt, doorClosed, doorPage, doorPress, ownPage, ownPress } from './doors';
+import { came, chronicled, plain, refused, shut, type Button, type Came, type Near, type Page } from './page';
+import { steamWords } from './words';
 
 /** Where each wanderer lives: world3d/people.ts, WANDERER_HOME (folk.test.ts holds the two together; that file brings a whole town's layout with it). */
 export const HOME: Record<string, string> = {
@@ -57,34 +60,14 @@ export const STAGE_WORDS: Record<TerrorStage, string> = {
 const ELDER_HOURS = [6, 20];
 const GIFTS_SHOWN = 12;
 
-export interface Button { id: string; label: string; under: string; can: boolean }
-export interface Page { title: string; sub: string; text: string[]; notes: string[]; buttons: Button[] }
-/** What stands before them. `key`: the use key does something. `line` empty: nothing to say here. */
-export interface Near { line: string; under: string; key: boolean; done: boolean }
-/** What came of a press: words across the screen, words under the prompt (what somebody said), a page to read or answer. */
-export interface Came { toast: string; says: string; page: Page | null }
+export type { Button, Came, Near, Page } from './page';
 
 const nothing: Near = { line: '', under: '', key: false, done: false };
-const came = (c: Partial<Came>): Came => ({ toast: '', says: '', page: null, ...c });
 const capital = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 const today = (): number => Math.floor(Date.now() / 86_400_000);
 const saltOf = (id: string): number => [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
 const quoted = (t: string): string => (t ? `“${t}”` : '');
 const insight = (dao: string): string => `Standing here, your understanding of the ${DAOS[dao as keyof typeof DAOS]?.name ?? 'Dao'} deepens.`;
-
-/** Why a place in this land cannot be found by walking up to it, or empty: they are on the road, or their realm does not open the land. */
-function shut(s: GameState, land: string): string {
-  if (isTravelling(s)) return 'You are on the road.';
-  const wants = REGION_MAP_BY_ID[land]?.realmReq ?? 0;
-  if (currentRegionId(s) !== land && s.player.realm < wants) return `The road there would kill you. It wants ${realmTitle(wants)}.`;
-  return '';
-}
-
-/** Why nothing here counts for them now, or empty. The same words as the hunting grounds' (hunts.ts). */
-function refused(s: GameState, land: string): string {
-  if (shut(s, land) || currentRegionId(s) === land) return shut(s, land);
-  return `You have not made the journey to ${regionName(land)}. Open the map and go there by road or by array.`;
-}
 
 /**
  * Find a place where they stand on their own feet, whatever land the save counts them in. The website's own rule does the
@@ -159,7 +142,7 @@ function townLine(s: GameState, id: string): string {
   else if (look === 'host') lines = KEEPER_LINES.restaurant;
   else if (look === 'auctioneer') lines = KEEPER_LINES.auction;
   else lines = [...(TOWN_LINES[land] ?? []), ...SECRETS.filter((x) => x.regionId === land).map((x) => x.hint)];
-  return titleLineFor(wornTitle(s), today(), salt) ?? lineFor(lines, today(), salt);
+  return titleLineFor(wornTitle(s), today(), salt) ?? steamWords(lineFor(lines, today(), salt));
 }
 
 /** What is told at the foot of the screen beside it. */
@@ -187,7 +170,7 @@ export function folkNear(g: Game, kind: string, id: string): Near {
   if (kind === 'lair') {
     const t = terrorOf(s, id.replace(/^terror_/, ''));
     if (!t) return nothing;
-    return { line: t.stage === 'slain' || t.stage === 'studied' || t.stage === 'lair' ? capital(t.def.lair) : t.def.name, under: t.stage === 'slain' ? STAGE_WORDS.slain : 'The terror of this land', key: true, done: t.stage === 'slain' };
+    return { line: t.stage === 'slain' || t.stage === 'studied' || t.stage === 'lair' ? capital(t.def.lair) : t.def.name, under: t.stage === 'slain' ? STAGE_WORDS.slain : 'The terror of this land', key: true, done: t.stage === 'slain', there: t.stage === 'studied' || t.stage === 'lair' };
   }
   if (kind === 'cast') {
     const def = COMPANION_BY_ID[id];
@@ -199,14 +182,17 @@ export function folkNear(g: Game, kind: string, id: string): Near {
   }
   if (kind === 'elder') {
     const def = ELDER_BY_ID[id];
-    return def ? { line: `Speak with ${def.name}`, under: def.title, key: true, done: false } : nothing;
+    return def ? { line: `Speak with ${def.name}`, under: doorClosed(g, doorAt(kind, id)) || def.title, key: true, done: false } : nothing;
   }
   if (kind === 'traveller') {
     if (!met(s, id) && !wandererWaiting(s, id)) return nothing;
     const why = refused(s, id);
     return { line: 'Speak with the traveller', under: why, key: !why, done: false };
   }
-  if (kind === 'towns') return townLine(s, id) ? { line: 'Speak', under: '', key: true, done: false } : nothing;
+  if (kind === 'towns') {
+    const door = doorAt(kind, id);
+    return townLine(s, id) || door ? { line: door?.line ?? 'Speak', under: doorClosed(g, door), key: true, done: false } : nothing;
+  }
   return nothing;
 }
 
@@ -229,6 +215,7 @@ const placeWords = (head: string, d: { name: string; lore: string; dao: string }
 
 /** The use key beside it. */
 export function folkUse(g: Game, kind: string, id: string): Came {
+  if (kind === 'self') return ownPage(g, id);
   const s = g.state;
   const near = folkNear(g, kind, id);
   if (!near.key) return came({ says: near.under });
@@ -240,12 +227,16 @@ export function folkUse(g: Game, kind: string, id: string): Came {
     const d = SECRET_BY_ID[id];
     if (!g.claimSecret(id)) return came({});
     const got = [`${amount(d.spiritStones)} spirit stones`, ...d.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)];
-    return came({ toast: `<b>${d.name}</b>\n${d.found}\n${got.join(', ')}.` });
+    return came({ toast: `<b>${d.name}</b>\n${steamWords(d.found)}\n${got.join(', ')}.` });
   }
   if (kind === 'lair') return came({ page: lairPage(g, id.replace(/^terror_/, '')) });
   if (kind === 'cast') return came({ page: castPage(g, id) });
-  if (kind === 'elder') return came({ says: quoted(elderLine(s, id)) });
-  if (kind === 'towns') return came({ says: quoted(townLine(s, id)) });
+  if (kind === 'elder' || kind === 'towns') {
+    // Whoever keeps a counter, a board or a sect's hall has a page (doors.ts); shut to you, they still have a word to say.
+    const words = quoted(kind === 'elder' ? elderLine(s, id) : townLine(s, id));
+    const door = doorAt(kind, id);
+    return door && !doorClosed(g, door) ? came({ page: doorPage(g, door, words) }) : came({ says: words });
+  }
   const uid = met(s, id)?.uid ?? g.meetWanderer(id);
   if (uid !== null) spoken = { land: id, uid };
   return came({ page: uid === null ? null : meetingPage(g, uid) });
@@ -254,6 +245,8 @@ export function folkUse(g: Game, kind: string, id: string): Came {
 /** A button of an open page. */
 export function folkPress(g: Game, kind: string, id: string, button: string): Came {
   const s = g.state;
+  if (kind === 'self') return ownPress(g, id, button);
+  if (kind === 'elder' || kind === 'towns') return doorPress(g, doorAt(kind, id), button);
   if (kind === 'traveller') {
     const inst = met(s, id);
     if (!inst) return came({});
@@ -261,25 +254,21 @@ export function folkPress(g: Game, kind: string, id: string, button: string): Ca
     return r ? came({ toast: [`<b>${r.title}</b>`, r.text, ...(r.gained.length ? [r.gained.map(plain).join(', ')] : [])].join('\n') }) : came({ page: meetingPage(g, inst.uid) });
   }
   if (kind !== 'cast' || !COMPANION_BY_ID[id] || refused(s, homeOf(id))) return came({});
-  const last = s.log[s.log.length - 1]?.id;
-  if (button === 'introduce') g.meetInPerson(id);
-  else if (button === 'time') g.spendTimeWith(id);
-  else if (button === 'gifts') return came({ page: giftPage(g, id) });
-  else if (button.startsWith('give:')) g.giveCompanionGift(id, button.slice(5), 1);
-  // What came of it, in the Chronicle's own words.
-  const told = s.log.filter((e) => last === undefined || e.id > last).map((e) => plain(e.text));
-  return came({ toast: button === 'back' ? '' : told.join('\n'), page: castPage(g, id) });
+  if (button === 'gifts') return came({ page: giftPage(g, id) });
+  const toast = chronicled(g, () => {
+    if (button === 'introduce') g.meetInPerson(id);
+    else if (button === 'time') g.spendTimeWith(id);
+    else if (button.startsWith('give:')) g.giveCompanionGift(id, button.slice(5), 1);
+  });
+  return came({ toast: button === 'back' ? '' : toast, page: castPage(g, id) });
 }
-
-/** The client's letters have no pictures in them. */
-const plain = (t: string): string => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
 
 // ---- The pages
 
 function lairPage(g: Game, land: string): Page {
   const s = g.state;
   const t = terrorOf(s, land)!;
-  const habit = terrorHabitLine(s, land);
+  const habit = handHabitLine(s, land);
   const known = t.stage === 'lair' || t.stage === 'studied';
   const blocker = known ? terrorBlocker(g, land) : null;
   return {

@@ -47,6 +47,9 @@ namespace AscendantDao.Game
             return null;
         }
 
+        /// <summary>The names given after an option, comma between, without blanks; none where it was not given.</summary>
+        public static string[] Names(string name) { return Array.FindAll(Array.ConvertAll((Arg(name) ?? "").Split(','), n => n.Trim()), n => n != ""); }
+
         public static bool Flag(string name) { return Array.IndexOf(Environment.GetCommandLineArgs(), name) >= 0; }
 
         void Awake()

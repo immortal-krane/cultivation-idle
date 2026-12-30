@@ -20,7 +20,7 @@ namespace AscendantDao.Game
         readonly Dictionary<string, AudioClip[]> takes = new Dictionary<string, AudioClip[]>();
         readonly Dictionary<string, Loop> loops = new Dictionary<string, Loop>();
         readonly Loop[] rivers = new Loop[2]; readonly Vector4[] riverAt = new Vector4[2];
-        AudioSource once; float nextLook, near; int lastTake = -1;
+        LandSound lands; AudioSource once; float nextLook, near; int lastTake = -1;
         bool wasDrawn, wasFlying; float strideLeft, strideRight, quiet; Transform leftFoot, rightFoot; Figure shod; bool leftUp, rightUp;
 
         /// <summary>Waters that are heard, put here by the tiles that hold them: place, and how loud (0 to 1).</summary>
@@ -29,11 +29,14 @@ namespace AscendantDao.Game
         public static void Remove(WaterSound w) { waters.Remove(w); }
         public static Soundscape Here { get; private set; }
 
+        int settled; float quick; // the weather's last standing at once, and until when its loops keep up with it
+
         void Awake()
         {
             Here = this; if (Application.isBatchMode) { enabled = false; return; }
             foreach (var c in clips) if (c != null) named[c.name] = c;
             once = gameObject.AddComponent<AudioSource>(); once.playOnAwake = false; once.spatialBlend = 0f;
+            lands = new LandSound(transform, n => { AudioClip c; return named.TryGetValue(n, out c) ? c : null; });
             for (int i = 0; i < rivers.Length; i++)
             {
                 rivers[i] = Make("amb-river", "River " + i, 1f); if (rivers[i] == null) continue; var s = rivers[i].source;
@@ -73,8 +76,8 @@ namespace AscendantDao.Game
             foreach (var l in loops.Values) Run(l, dt);
             foreach (var l in rivers) Run(l, dt);
             Feet(w, dt);
-            if (w.Drawn != wasDrawn) { wasDrawn = w.Drawn; Play("slice", 0.35f, 1.15f); Play("cloth", 0.3f); }
-            if (w.Flying != wasFlying) { wasFlying = w.Flying; Play("cloth", 0.5f, 0.9f); if (w.Flying) Play("slice", 0.4f, 0.8f); else Play("body", 0.25f, 0.8f); }
+            if (w.Drawn != wasDrawn) { wasDrawn = w.Drawn; if (!SoundBook.Play(w.Drawn ? "act.draw" : "act.sheathe")) Play("slice", 0.35f, 1.15f); Play("cloth", 0.3f); }
+            if (w.Flying != wasFlying) { wasFlying = w.Flying; Play("cloth", 0.5f, 0.9f); if (SoundBook.Play(w.Flying ? "act.takeoff" : "act.touchdown")) { } else if (w.Flying) Play("slice", 0.4f, 0.8f); else Play("body", 0.25f, 0.8f); }
         }
 
         /// <summary>What there is to hear, looked at a few times a second.</summary>
@@ -85,15 +88,21 @@ namespace AscendantDao.Game
             float rain = sky != null && sky.Soaking > 0f && sky.Now.falls == Weather.Falls.Rain ? sky.Falling : 0f, wind = sky != null ? sky.Wind : 0f;
             float over = w.world != null && w.Flying ? Mathf.Max(0f, at.y - w.world.CoarseHeight(at.x, at.z)) : 0f, low = 1f - Over(30f, 130f, over);
             var crowd = Land.Now != null ? Land.Now.crowd : null; float street = crowd != null && crowd.isActiveAndEnabled ? Over(3f, 34f, crowd.LiveCount) * low : 0f;
+            if (sky != null && sky.Settled != settled) { settled = sky.Settled; quick = Time.unscaledTime + 1.5f; } // another land's weather: the old rain is not heard out
+            bool soon = Time.unscaledTime < quick;
             float wild = (1f - 0.75f * street) * low * open * (1f - 0.8f * rain) * (1f - 0.6f * wind);
-            string land = TileStreamer.HereId; bool bare = land == "frostpeak" || land == "soulValley"; // few birds sing there
-            Want("amb-birds", 0.34f * wild * Mathf.Max(dawn, day * 0.45f) * wall * (bare ? 0.15f : 1f), cut);
-            Want("amb-country", 0.3f * wild * day * wall * (bare ? 0.35f : 1f), cut);
-            Want("amb-night", 0.28f * wild * (1f - day) * wall * (land == "frostpeak" ? 0f : 1f), cut);
+            string land = TileStreamer.HereId; var air = LandSound.Of(land); // what this land has of it, beside the others
+            Want("amb-birds", 0.34f * wild * Mathf.Max(dawn, day * 0.45f) * wall * air.birds, cut);
+            Want("amb-country", 0.3f * wild * day * wall * air.country, cut);
+            Want("amb-night", 0.28f * wild * (1f - day) * wall * air.night, cut);
             Want("amb-town", 0.3f * street * open * wall * (1f - 0.5f * rain), roofed ? 900f : 9000f);
-            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, 0.3f);
+            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, soon ? 3f : 0.3f);
             float rush = w.Flying ? Mathf.Clamp01(w.Flight.magnitude / Mathf.Max(1f, w.flyFast)) : 0f, high = Over(60f, 260f, w.world != null ? over : 0f);
-            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, bare ? 0.12f * wall : 0.03f), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : 6000f + 14000f * rush, 0.85f + 0.5f * rush, 0.8f);
+            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : 0.8f);
+            Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
+            Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
+            bool cave = below && LandSound.Drips(land, Underground.Now.room);
+            lands.Look(land, at, hour, street, rain, cave, below && !cave || roofed || over > 25f || Hunts.Pressed);
 
             // The two nearest waters, each from its own side. A source keeps its water until a much nearer one comes.
             Vector4 a = Vector4.zero, b = Vector4.zero; float da = float.MaxValue, db = float.MaxValue;
@@ -107,6 +116,13 @@ namespace AscendantDao.Game
                 }
             }
             River(0, a, da, below, wall, cut); River(1, b, db, below, wall, cut);
+        }
+
+        /// <summary>As Want, for a loop made by code: not asked for before it is wanted, nor before it is made.</summary>
+        void Made(string voice, float loud, float cut)
+        {
+            string name = "land-" + voice; if (!named.ContainsKey(name)) { if (loud < 0.01f) return; var c = lands.Voice(voice); if (c == null) return; named[name] = c; }
+            Want(name, loud, cut, 1f, 0.2f);
         }
 
         void River(int i, Vector4 s, float d, bool below, float wall, float cut)
@@ -141,7 +157,12 @@ namespace AscendantDao.Game
             else if (up && h < 0.085f) { up = false; most = 0; if (quiet > 0f) return; quiet = 0.16f; Step(w, speed > 3.5f ? 0.42f : 0.24f, 1f); }
         }
 
-        void Step(Walker w, float loud, float pitch) { Play("step-" + Under(w), loud, pitch); if (w.riding != null) Play("body", loud * 0.5f, 0.6f); }
+        void Step(Walker w, float loud, float pitch)
+        {
+            bool hot; var p = w.transform.position; float deep = Waters.Over(p, out hot) - p.y;
+            if (deep > 0.06f && !hot && Underground.Now == null && SoundBook.Play("act.wade", loud * 2f * Mathf.Lerp(0.6f, 1f, deep / 0.6f), pitch)) return;
+            Play("step-" + Under(w), loud, pitch); if (w.riding != null) Play("body", loud * 0.5f, 0.6f);
+        }
 
         /// <summary>What is underfoot: grass, concrete (earth and stone), wood or snow.</summary>
         static string Under(Walker w)

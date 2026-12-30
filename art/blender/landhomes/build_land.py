@@ -9,6 +9,7 @@ Writes to art/blender/out/homes-<land>/:
   steamKit_<set>.png  the set's own sheet (material steamKit_<set>; near faces wear the mm_ materials by name, as the kit's do)
   <set>.json          what steamkit/build.py writes to art/models/steam/kit/sets/<set>.json for a set
   previews/           each closed model from the front and the back, for the contact sheet (art/blender/sheet.mjs)
+With `--only TallHouse,ShopTall` just those houses and their open ones, on the sheet the kit has now, into art/blender/out/homes-<land>-only/.
 """
 import importlib.util
 import json
@@ -22,7 +23,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BL = os.path.dirname(HERE)
-sys.path[:0] = [BL, os.path.join(BL, 'steamkit'), HERE]
+sys.path[:0] = [os.path.join(BL, 'steamkit'), BL, HERE]  # the kit's own first, as in its build.py: both folders have a granary.py and a fens.py
 import kit  # noqa: E402
 import atlas  # noqa: E402
 import kits  # noqa: E402
@@ -30,7 +31,10 @@ import market  # noqa: E402
 import landmarks  # noqa: E402
 import country  # noqa: E402,F401
 import rooms  # noqa: E402
-import homes  # noqa: E402
+# The kit has a homes.py of its own by now (rooms.py has just read it): this folder's, by its path, and under that name for land.py.
+_own = importlib.util.spec_from_file_location('homes', os.path.join(HERE, 'homes.py'))
+homes = sys.modules['homes'] = importlib.util.module_from_spec(_own)
+_own.loader.exec_module(homes)
 
 kits.PROPS.update(market.PROPS)
 # A room wears materials the whole kit makes before it (furniture.py mat refuses any other). This set is built alone, so the ones
@@ -87,7 +91,9 @@ src = importlib.util.spec_from_file_location('land', os.path.join(BL, 'homes-' +
 land = importlib.util.module_from_spec(src)
 src.loader.exec_module(land)
 SET, SHEET = land.SET, 'steamKit_' + land.SET
-OUT = os.path.join(BL, 'out', 'homes-' + LAND)
+ONLY = ARGS[ARGS.index('--only') + 1].split(',') if '--only' in ARGS else None
+KIT = os.path.join(os.path.dirname(os.path.dirname(BL)), 'art', 'models', 'steam', 'kit')
+OUT = os.path.join(BL, 'out', 'homes-' + LAND + ('-only' if ONLY else ''))
 PREVIEW = os.path.join(OUT, 'previews')
 os.makedirs(PREVIEW, exist_ok=True)
 
@@ -101,6 +107,8 @@ for n, k, w, d, st, wl, r, x, inside_ in land.HOUSES:  # as rooms.variants() mak
 if '--closed' in ARGS:  # a quick look: no open houses and no rooms
     opened = []
 VARIANTS = closed + lands + opened
+if ONLY:
+    VARIANTS = [v for v in VARIANTS if v[0] != 'room' and v[1].removesuffix('Open').endswith(tuple(ONLY))]
 RECIPES = {'res': kits.residence, 'shop': kits.shop, 'land': homes.land, 'room': rooms.inside}
 
 for o in list(bpy.data.objects):
@@ -192,7 +200,13 @@ slots = atlas.allocate(atlas.areas(all_objs), small_sheet=True, far={m for o in 
                        share={m: share.get(m, 0) for o in all_objs for m in o.data.materials})
 t1 = time.perf_counter()
 atlas_png = os.path.join(OUT, SHEET + '.png')
-replaced = atlas.bake(slots, atlas_png)
+if ONLY:  # the sheet stays as it is: every colour in its place on it
+    with open(os.path.join(KIT, 'sets', SET + '.json')) as f:
+        last = json.load(f)
+    slots = {m: tuple(last['materials'][m.name]) for m in slots}
+    atlas.SIZE, atlas_png, replaced = last['size'], os.path.join(KIT, last['atlas']), last['materialMakerOverrides']
+else:
+    replaced = atlas.bake(slots, atlas_png)
 t_bake = time.perf_counter() - t1
 
 shared, nt, bsdf = kit._tree(SHEET, '#888888')
@@ -311,7 +325,10 @@ for name in mm_mats:
     hexcol = PLAIN.get(name) or (tail if len(tail) == 6 and all(c in '0123456789abcdef' for c in tail) else '888888')
     kit.material(name, '#' + hexcol)
 for kind, spec, objs, _, _ in built:
-    if kind != 'room' and not spec.get('open'):
+    if ONLY and not spec.get('open'):
+        for lod, o in objs.items():
+            kit.preview(os.path.join(PREVIEW, f"{spec['name']}_LOD{lod}.png"), o, az=-35, el=16, res=420)
+    elif kind != 'room' and not spec.get('open'):
         for az in (-35, 145):
             kit.preview(os.path.join(PREVIEW, f"{spec['name']}_{'front' if az < 0 else 'back'}.png"), objs[0], az=az, el=13, res=560)
         if spec['name'].endswith(('HouseA', 'Barn')):  # one far model and one middle one, to see they hold the shape

@@ -1,0 +1,108 @@
+# World expansion: where each piece stands
+
+The plan is [STEAM-WORLD-EXPANSION-PLAN.html](../STEAM-WORLD-EXPANSION-PLAN.html). The owner approved Phase 1, "Doors first", on 2026-12-24: connect what already stands, no new buildings.
+
+A piece is **done** only when it was used in the packed game and its save opened on the website. "Engine" means the page exists and its tests pass. "Unity" means the client can reach it, compiled but not yet played.
+
+| Door | Reached by | Engine | Unity | Used in the packed game |
+| --- | --- | --- | --- | --- |
+| Market | Whoever keeps a stall, or a shop's counter indoors | Yes | Yes | No |
+| Town doctor | The market's page, when wounded | Yes | Yes | No |
+| Restaurant | The host at the door or the counter | Yes | Yes | No |
+| Teahouse and rumours | The tea master | Yes | Yes | No |
+| Town request board | A guard. The boards themselves have no prompt yet | Yes | Yes | No |
+| Joining a sect, missions, rank, treasury, leaving | An elder of the sect | Yes | Yes | No |
+| Scripture Pavilion, tournaments | An elder of your sect | Yes | Yes | No |
+| Storage ring, gear, scrolls | Cultivation menu, "What is yours" | Yes | Yes | No |
+| Manual and arts | The same | Yes | Yes | No |
+| Home, Beast Pen | The same | Yes | Yes | No |
+| 35 books on five shelves, six of them the owner's approved new ones | The same | Yes | Yes | No |
+| Craft unions | A scholar in a town | Yes | Yes | No |
+| Travelling merchants | A merchant in a town | Yes | Yes | No |
+| Festivals | A monk in a town | Yes | Yes | No |
+| Auction | The auctioneer in the hall (they never answered before) | Yes | Yes | No |
+| Ask where something is found | The market's page | Yes | Yes | No |
+| Town watch: sieges, terrors, fame, the town, thrones | A guard, from the board's page | Yes | Yes | No |
+| Journal, "What you have begun" | Cultivation menu, "What is yours" | Yes | Yes | No |
+| Body, soul, seclusion and meridians | The same | Yes | Yes | No |
+| Martial stage, gear sets | The same | Yes | Yes | No |
+| Companions, masters and disciples, beasts | The same | Yes | Yes | No |
+| Treasures: subduing, attuning, feeding, tempering, leads, Nascent Treasures | The same, under "You" | Yes | Yes | No |
+| Gu: food, killer moves, refining | The same, under "Your people and your home" | Yes | Yes | No |
+| Clan: family, standing, trading house, towns, the inheritance seal | The same | Yes | Yes | No |
+| A sect of one's own, spirit veins, the lower realms | The same | Yes | Yes | No |
+| Dungeons, secret realms, the realm trial | The same, under "Out in the world" | Yes | Yes | No |
+| The world boss | The same | Yes | Yes | No |
+| Hidden masters, graves, rough stones, the Ghost Market, the Arena of the Drowned | The same, and the tea master | Yes | Yes | No |
+| Map: what a place offers, five filters | The map | Yes | Yes | No |
+
+The check for the packed game is `unity/out/handover/doors/doors-check.py` (`-savecheck doors`, `DoorTour.cs`).
+
+## Left out for now
+
+- A prompt at the notice boards: their places are not known to the running game, so the lands must be built again for it.
+- An inn's keeper only talks.
+- A fifth art slot shows on the arts page, but the hand fight has four.
+- Books on shelves in rooms: today they are read from the menu.
+- Anything that wants typing: names for beasts and gear sets, an own bid at an auction. One small text box in the client answers all of it.
+- Played by hand: body trials (they run by themselves), the festival's drum race, bouts on the stage (they are told).
+- "What is yours" now opens on three parts, because nineteen pages do not fit one menu.
+- A sect of one's own takes its specialty's name and a clan its family's, for good: both pages say so before founding. The text box above would let the player choose.
+- Meeting a raid on one's own sect in person, the dungeon queue, stopping a run at a healing reserve, and reminders.
+- Needs the server: Heaven's Calamity, the heavenly ranking, player duels, online sect wars, gifts.
+
+## Missing in the built world
+
+- Eleven lands have a teahouse or a restaurant on the website, and nobody stands there to serve. Only Cloudrest and Cinderforge have them.
+- No guard stands in Blackwind Marsh or Ghostlight Fens, so neither the request board nor the watch can be reached there.
+- The towns of the Valley of Wailing Souls and the Fallen Battlefield trade with nobody: the website has no settlement there.
+- The map does not tell of auction houses yet (`mapWords.ts`, KITCHENS): add them once an auctioneer has been spoken to in the packed game.
+
+## The owner's answers, 2026-12-24
+
+- **Lore:** every entry of [LORE-TO-READ.md](LORE-TO-READ.md) may go in the game. The old soul sect stays nameless, and nothing hints at who killed it.
+- **Soul sect:** visit it first, join it later.
+- **Save change:** yes, once. It is built on the branch `world-save` (`src/engine/systems/known.ts`, save 171) and must be live on the website before any Steam build writes it.
+- **Caves and mines:** natural caves yes, a new mine only in a land that has none.
+- **Sieges:** for somebody born on Steam they start once a guard has been asked what threatens the town.
+
+Still open: when building may start in Unity, new figures and their cost, exclusive progress in paid lands, a travel journal, the Soul Valley's realm.
+
+## The soul sect and the orders (branch `steam-lore`, on top of `world-save`)
+
+`src/steam/doorLore.ts`, kind `lore`, ids as in LORE-TO-READ.md. The Lamp's eleven people, its Stele, lamps, texts and welcome, and all 18 orders have their pages. Nobody stands in the world yet.
+
+- **Errands that work:** seven of the Lamp's eight, and a thing to bring for eleven orders. They pay nothing.
+- **Orders that only talk:** Straw Raft, Two Scales, Plain Cloud, Broken Oar, Red Ladle, Nightwater, Paper Knife.
+- **What Unity has to tell later**, as `answer('lore', id, ...)`; none of these does anything yet: `lamp.lampwright` `shelf:first|second|third`; `lamp.bell` `rang`; `lamp.incense` `night`, then `smell:0-3`; `lamp.boy` `walked`; `order.<id>` `did:<deed>` for the ox, rope, kite, reed, winter, barley, cloud and oar.
+- **Words written, waiting for the owner:** the four answers to He Anran's question about the smell, and what Luan Shuigen says of how the bed is doing (end of [LORE-TO-READ.md](LORE-TO-READ.md)); and the 258 new places ([PLACES-TO-READ.md](PLACES-TO-READ.md)).
+
+- **Things to do** (kind `task`, `src/steam/doorTask.ts`, `src/steam/tasks/`): seventeen, all from the approved words: thirteen of the orders' people have one, and two of the Lamp's do. They pay nothing. Each is a list of parts of five kinds: marks to reach, a choice, a puzzle, a guess, something given. Any of them can ask for hours, weather, a time limit, another day or an earlier task. The new places' activities use the same parts once their words are read.
+- **What Unity has to tell for them:** `answer('task', '<task>@<hour>', 'did:<mark>')` at each mark of `tasks/list.ts`, and the spoilt word (`did:down`, `did:left`, `did:spoke`) when it happens. `inHand()` gives what to light and what they hold.
+
+- **Buildings:** eight buildings, two bridges, twelve lamps and small things and seven rooms are written in Blender code and drawn once ([lampsect-kit.md](lampsect-kit.md)). The owner said on 2026-12-24 to keep this look. They wait for the kit build, then Unity.
+
+## New places
+
+258 of the planned places are data that a checker holds to the game's own lists: `shared/world/places.json`, `node scripts/check-world.mjs`, and what each waits for in [places-to-build.md](places-to-build.md). Their words are drafts the owner has not read, so none may ship yet.
+
+## Faults of the engine, found on the way and not changed
+
+They are in the website as well. The Steam pages refuse the press where it matters.
+
+- `unions.ts` `sitExam` takes locked items and the last copy of a bonded treasure. `joinBlocker` does not ask whether the craft is open.
+- `imprintExtras.ts` a held cart item can also be bought from the cart: two for one.
+- `standingOrder.ts` resuming an order that cannot be paid deletes it, and placing one overwrites the last.
+- `merchants.ts` sells in a fallen town. `auction.ts` a pass does not ask whether the hall is open, and only the last board's town takes consignments.
+- `stele.ts`, `companions.ts` accept rivals the story has ended. `challenges.ts` has no top realm. `game.ts` lets a masked face fight on the stage, though the mask's own text forbids it.
+- `giveToLineageDisciple` ignores ring locks. `takeDisciple` ignores the realm.
+- `setTemperFood`, `setImprint`, `beginSeclusion`, `setPace`, `setDistance`, `setDualCultivation` and `pickBonusFriend` accept anything they are given. `setRoute` with the same route starts the lap again.
+- `data/lateOpportunities.ts`, the saber in the ice: two answers share the id `leave`, so the last one does what the one before it does.
+- `invasionBlocker`, `throneBlocker` and `answerBlocker` do not ask whether the player is sealed in seclusion.
+- `quietRealms.ts` says "Gather herb gathering before anyone else".
+- `secretRealm.ts` any unknown choice walks past a beast free. A dungeon started while a place is kept throws the place away. A chaos run that is resumed becomes an ordinary one. A refused start still logs that you step out and drops technique buffs.
+- `worldBoss.ts` neither assault nor claim asks the realm, and a refused assault wipes the last one's result.
+- `finds.ts` `sealInheritance`: sealing again stops what an earlier seal still pays out in this life, and the website does not say so.
+- `treasures.ts` a founder's treasure that eats is told it is near climbing; it has no rank.
+- `clan.ts` `childGiftBlocker` and `ownSect.ts` `giveToDisciple` take locked items; `dutyBlocker` and `setHerdCore` accept anything they are given.
+- `veins.ts` a failed assault can kill a guard who is away, and a bond can go on pointing at a disciple who is gone.

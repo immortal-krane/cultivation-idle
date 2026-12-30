@@ -1,0 +1,19 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+index cd7bac9..bd7c651 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+@@ -126,10 +126,10 @@
+     "lookout": 0.2,
+     "kitDistrict": {"from": [4700, -5490], "to": [4900, -5300], "buildings": "everywhere", "why": "the camp"},
+     "towns": [
+-      {"site": "nineleaf", "count": 46, "streets": 4, "form": "cluster", "style": "homesJungle", "mud": 0.4, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
+-      {"site": "fernwater", "count": 18, "streets": 2, "form": "bank", "style": "homesJungle", "mud": 0.3, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
+-      {"site": "mistpen", "count": 16, "streets": 2, "form": "cluster", "style": "homesJungle", "mud": 0.45, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
+-      {"site": "saltvine", "count": 16, "streets": 2, "form": "line", "style": "homesJungle", "mud": 0.3, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay"], "trees": ["trees/fanPalm", "trees/roundLeaf"]}
++      {"site": "nineleaf", "count": 46, "streets": 4, "form": "cluster", "style": "homesJungle", "mud": 0.4, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay", "postLanternCream"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
++      {"site": "fernwater", "count": 18, "streets": 2, "form": "bank", "style": "homesJungle", "mud": 0.3, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay", "postLanternCream"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
++      {"site": "mistpen", "count": 16, "streets": 2, "form": "cluster", "style": "homesJungle", "mud": 0.45, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay", "postLanternCream"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
++      {"site": "saltvine", "count": 16, "streets": 2, "form": "line", "style": "homesJungle", "mud": 0.3, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay", "postLanternCream"], "trees": ["trees/fanPalm", "trees/roundLeaf"]}
+     ],
+     "countryside": 6, "farmsteads": "homesJungle"
+   },

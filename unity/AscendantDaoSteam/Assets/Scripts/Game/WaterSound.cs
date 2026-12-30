@@ -9,7 +9,9 @@ namespace AscendantDao.Game
         /// <summary>The place, and how loud in w (0 to 1).</summary>
         public Vector4[] at = new Vector4[0];
         [HideInInspector] public Vector3 middle;
-        void OnEnable() { middle = Vector3.zero; foreach (var p in at) middle += (Vector3)p / at.Length; Soundscape.Add(this); }
-        void OnDisable() { Soundscape.Remove(this); }
+        /// <summary>All that are in now (WaterHow.cs).</summary>
+        public static readonly System.Collections.Generic.List<WaterSound> All = new System.Collections.Generic.List<WaterSound>();
+        void OnEnable() { middle = Vector3.zero; foreach (var p in at) middle += (Vector3)p / at.Length; Soundscape.Add(this); All.Add(this); }
+        void OnDisable() { Soundscape.Remove(this); All.Remove(this); }
     }
 }

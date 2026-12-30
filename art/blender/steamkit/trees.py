@@ -10,12 +10,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.append(HERE)
 
 import bpy
 from mathutils import Matrix, Vector
 
 import kit
 import parts as P
+from rind import MOSSY, WIDE, Rind
 
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'models', 'steam', 'trees'))
 UP = Vector((0, 0, 1))
@@ -66,6 +68,20 @@ def _trunk(m, points, r0, r1, bark, n=8, rings=12, flare=0.35):
         at.append((p, r * 1.1))
     m.tube(at, bark, n=n, smooth=True, cap_end=True, sharp_rings=True, side_ref=(0, 1, 0))
     return _curve(points, 1.0)[0]
+
+
+def _mossed(m, faces, bark):
+    """Bark and moss on a skin that is not a tube (the wings of a root): the drawing laid on from the side, moss where it faces the damp."""
+    plate, moss = m._slot(bark.plate), m._slot(bark.moss)
+    for face in faces:
+        face.normal_update()
+        c = face.calc_center_median()
+        damp = face.normal.dot(MOSSY) + 0.16 * math.sin(2.3 * c.x + 1.7 * c.z) + 0.12 * math.sin(3.1 * c.y - c.z)
+        face.material_index = moss if damp > 0.62 else plate
+        n = face.normal
+        for loop in face.loops:
+            co = loop.vert.co
+            loop[m.detail].uv = ((co.x if abs(n.y) > abs(n.x) else co.y) / (WIDE * 2.2), co.z / (WIDE * 4))
 
 
 def sea_palm(m, rnd):
@@ -132,21 +148,34 @@ def fan_palm(m, rnd):
 def jungle_giant(m, rnd):
     """One of the jungle's giants: wings of root a man can hide between, a bare grey trunk, and a wide crown in storeys with
     vines let down from it. About twenty-four metres."""
-    bark = P.flat('#8b8674', scale=3, depth=0.3)
+    bark = P.flat('#8b8674', scale=3, depth=0.3)  # the boughs
+    old = Rind('#8b8674')  # trunk and roots: drawn plates and moss, through the same points as a plain tube
     leaf = [P.flat(c, scale=2.2, depth=0.35) for c in ('#3f6f35', '#4f813a', '#659445')]
     vine = P.flat('#56753a', scale=4, depth=0.2)
     spine = [(0, 0, -1), (0.1, 0, 3), (0.35, 0.1, 8), (0.1, 0.2, 13), (0.3, 0, 17.5)]
-    m.tube([(_curve(spine, k / 9)[0], (1.15, 0.85, 0.72, 0.66, 0.62, 0.6, 0.57, 0.52, 0.42, 0.28)[k]) for k in range(10)], bark, n=10, smooth=True, cap_end=True, side_ref=(0, 1, 0))
+    old.tube(m, [(_curve(spine, k / 9)[0], (1.15, 0.85, 0.72, 0.66, 0.62, 0.6, 0.57, 0.52, 0.42, 0.28)[k]) for k in range(10)], n=10, cap_end=True, side_ref=(0, 1, 0), furrows=False)
+    old.tube(m, [((0, 0, -2.5), 1.5), ((0, 0, -1.0), 1.17), ((0, 0, -0.7), 1.1)], n=10, side_ref=(0, 1, 0), furrows=False)  # and on down, for a tree on a slope
     for k in range(6):  # the wings
         a = k * math.pi / 3 + rnd.uniform(-0.2, 0.2)
         d, s, far, high = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)), rnd.uniform(2.4, 3.3), rnd.uniform(2.6, 4.0)
-        edge = [(0.3, high), (0.75, high * 0.55), (1.3, high * 0.28), (far * 0.72, high * 0.1), (far, -0.5)]
         bend = rnd.uniform(-0.5, 0.5)
-        for (x0, z0), (x1, z1) in zip(edge, edge[1:]):
-            t0, t1 = 0.2 * (1 - x0 / far) + 0.06, 0.2 * (1 - x1 / far) + 0.06
-            b0, b1 = s * bend * (x0 / far) ** 2, s * bend * (x1 / far) ** 2
-            v = [tuple(d * x + b + s * t * q + UP * z) for x, z, t, b in ((x0, z0, t0, b0), (x1, z1, t1, b1)) for q in (-1, 1)] + [tuple(d * x + b + s * t * 1.5 * q + UP * -0.6) for x, t, b in ((x0, t0, b0), (x1, t1, b1)) for q in (-1, 1)]
-            m.add(v, [(0, 2, 6, 4), (1, 5, 7, 3), (0, 1, 3, 2)], bark, smooth=False, hint=lambda c, o=d * (x0 + x1) / 2: (Vector(c) - o))
+        # The ground is at -1 (the game stands the model there: Buried, FoothillsPlants.cs). Each wing comes down in a curve, thins, and dives under it.
+        edge = [(0.3, high), (0.75, high * 0.55), (1.3, high * 0.28), (far * 0.72, high * 0.06 - 0.25), (far, -0.72), (far + 0.8, -1.2), (far + 1.7, -2.4)]
+        out, v, f = far + 1.7, [], []
+        mid = lambda x: d * x + s * bend * (x / far) ** 2
+        for x, z in edge:
+            t = 0.24 * (1 - x / out) + 0.07
+            for side, h in ((-2.0, -2.5), (-1.0, z - 0.28), (-0.45, z), (0.45, z), (1.0, z - 0.28), (2.0, -2.5)):  # a rounded back, and a foot that spreads
+                v.append(tuple(mid(x) + s * t * side + UP * min(z, h)))
+        for j in range(len(edge) - 1):
+            f += [(6 * j + q, 6 * j + q + 1, 6 * j + q + 7, 6 * j + q + 6) for q in range(5)]
+
+        def off(c, d=d, s=s, bend=bend, far=far):  # out from the wing's own middle, and up on its back
+            c = Vector(c)
+            x = c.dot(d)
+            aside = c.dot(s) - bend * (x / far) ** 2
+            return s * aside * 8 + UP * 0.3
+        _mossed(m, m.add(v, f, bark, smooth=True, hint=off), old)
     crowns = []
     for k in range(9):
         a, t = k * 2.399 + 0.4, 0.62 + 0.045 * k
@@ -190,11 +219,12 @@ def weeping_willow(m, rnd):
     leaf = [P.flat(c, scale=2.5, depth=0.25) for c in ('#7d9148', '#91a552', '#a8b962')]
     twig = P.flat('#8a8446', scale=4, depth=0.2)
     spine = [(0, 0, -0.6), (0.08, 0, 0.8), (0.42, 0.1, 2.2), (0.5, 0.05, 3.6), (0.3, 0, 4.9)]
-    m.tube([(_curve(spine, k / 7)[0], (0.62, 0.44, 0.37, 0.34, 0.31, 0.28, 0.24, 0.17)[k]) for k in range(8)], bark, n=8, smooth=True, cap_end=True, side_ref=(0, 1, 0))
+    old = Rind('#6f6250')  # trunk and roots: drawn plates and moss
+    old.tube(m, [(_curve(spine, k / 7)[0], (0.62, 0.44, 0.37, 0.34, 0.31, 0.28, 0.24, 0.17)[k]) for k in range(8)], n=8, cap_end=True, side_ref=(0, 1, 0), furrows=False)
     for k in range(5):  # roots
         a = k * 1.257 + rnd.uniform(-0.3, 0.3)
         d = Vector((math.cos(a), math.sin(a), 0))
-        m.tube([(d * 0.2 + UP * 0.45, 0.2), (d * 0.62 + UP * 0.1, 0.14), (d * rnd.uniform(1.0, 1.4) - UP * 0.14, 0.05)], bark, n=5, smooth=True, side_ref=(0, 0, 1))
+        old.tube(m, [(d * 0.2 + UP * 0.45, 0.2), (d * 0.62 + UP * 0.1, 0.14), (d * rnd.uniform(1.0, 1.4) - UP * 0.14, 0.05)], n=5, side_ref=(0, 0, 1), furrows=False)
 
     def streamer(top, out, long_, wide):
         """One let-down twig: leaves by turns on either side, all pointing down."""
@@ -250,7 +280,52 @@ def weeping_willow(m, rnd):
         streamer(p, d, rnd.uniform(1.0, 2.4), rnd.uniform(0.5, 0.66))
 
 
-TREES = {'willow': (weeping_willow, 1024), 'seaPalm': (sea_palm, 1024), 'datePalm': (date_palm, 1024), 'fanPalm': (fan_palm, 1024), 'jungleGiant': (jungle_giant, 2048)}
+def plum_blossom(m, rnd):
+    """An old plum: a black, bent trunk, crooked boughs that go out and then up, and along every twig small open flowers and buds,
+    many and little, so that close by it is flowers and not flakes. About five and a half metres."""
+    bark = P.flat('#4a3b36', scale=4, depth=0.4)
+    petal = [P.flat(c, scale=5, depth=0.12) for c in ('#f6e4e2', '#eebfc4', '#d98a98')]
+    spine = [(0, 0, -0.12), (0.10, 0.03, 0.7), (-0.16, 0.06, 1.5), (0.14, -0.05, 2.4), (-0.05, 0.05, 3.3), (0.12, 0, 4.2)]
+    old = Rind('#4a3b36', moss='#4a4a30')  # trunk and roots: drawn plates, and a dark moss: its rings are short, so a bright one would lie in stripes
+    old.tube(m, [(_curve(spine, k / 8)[0], (0.36, 0.27, 0.24, 0.21, 0.18, 0.15, 0.115, 0.08, 0.045)[k]) for k in range(9)], n=8, cap_end=True, side_ref=(0, 1, 0), furrows=False)
+    for k in range(4):  # roots
+        a = k * 1.571 + rnd.uniform(-0.3, 0.3)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        old.tube(m, [(d * 0.12 + UP * 0.3, 0.13), (d * 0.38 + UP * 0.03, 0.09), (d * rnd.uniform(0.6, 0.8) - UP * 0.1, 0.03)], n=4, side_ref=(0, 0, 1), furrows=False)
+
+    def flower(p, out, r, tone):
+        """Five petals round a low heart: one little cup, open to `out`."""
+        x = out.orthogonal().normalized()
+        y, turn = out.cross(x), rnd.uniform(0, 6.283)
+        rim = [p + (x * math.cos(turn + k * 1.2566) + y * math.sin(turn + k * 1.2566)) * r * rnd.uniform(0.85, 1.15) + out * r * 0.35 for k in range(5)]
+        m.add([tuple(p)] + [tuple(q) for q in rim], [(0, 1 + k, 1 + (k + 1) % 5) for k in range(5)], petal[tone], smooth=False, hint=tuple(out))
+
+    def spray(bow, count, start, spread):
+        for j in range(count):
+            t = start + (1 - start) * (j + rnd.random()) / count
+            p, along = _curve(bow, min(1, t))
+            out = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0.35, 1)))
+            out = (out - along * out.dot(along) * 0.7).normalized()
+            flower(p + out * rnd.uniform(0.04, spread), out, rnd.uniform(0.085, 0.15), (0, 0, 1, 1, 1, 2)[int(rnd.random() * 6)])
+
+    for k in range(11):
+        a, low = k * 2.399 + 0.4, _curve(spine, 0.30 + 0.062 * k)[0]
+        d, s = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        far, bend = (1.75 - 0.095 * k) * rnd.uniform(0.88, 1.1), rnd.choice((-1, 1)) * rnd.uniform(0.18, 0.34)
+        bow = [tuple(low), tuple(low + d * far * 0.42 + s * bend + UP * 0.12), tuple(low + d * far * 0.74 - s * bend * 0.6 + UP * 0.55), tuple(low + d * far + s * bend * 0.4 + UP * rnd.uniform(0.95, 1.3))]
+        m.tube([(_curve(bow, j / 4)[0], (0.085, 0.066, 0.048, 0.03, 0.012)[j]) for j in range(5)], bark, n=5, smooth=True, side_ref=(0, 0, 1))
+        spray(bow, 15, 0.3, 0.13)
+        for j in range(4):  # twigs, nearly straight up, as a plum's are
+            at, _ = _curve(bow, 0.36 + 0.19 * j)
+            way = (d * rnd.uniform(-0.2, 0.6) + s * rnd.uniform(-0.8, 0.8) + UP * rnd.uniform(0.5, 1.1)).normalized()
+            long_ = rnd.uniform(0.5, 0.85)
+            twig = [tuple(at), tuple(at + way * long_ * 0.5 + s * rnd.uniform(-0.07, 0.07)), tuple(at + way * long_ + UP * 0.08)]
+            m.tube([(q, r) for q, r in zip(twig, (0.026, 0.018, 0.007))], bark, n=3, smooth=True, side_ref=(1, 0, 0) if abs(way.x) < 0.8 else (0, 1, 0))
+            spray(twig, 9, 0.12, 0.1)
+    spray(spine, 14, 0.75, 0.12)
+
+
+TREES = {'plumTree': (plum_blossom, 1024), 'willow': (weeping_willow, 1024), 'seaPalm': (sea_palm, 1024), 'datePalm': (date_palm, 1024), 'fanPalm': (fan_palm, 1024), 'jungleGiant': (jungle_giant, 2048)}
 
 
 def main(args):
@@ -276,4 +351,5 @@ def main(args):
     print('TREES done')
 
 
-main(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+if __name__ == '__main__':  # trees2.py borrows from here, and must not build these
+    main(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])

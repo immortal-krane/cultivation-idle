@@ -94,6 +94,7 @@ namespace AscendantDao.EditorTools
                 kitPicks.Add(pick); kitted.Add(f);
                 string uk = pick.v != null ? pick.v.name : pick.model.name; int u; used.TryGetValue(uk, out u); used[uk] = u + 1;
             }
+            Reopen();
             WallPicks();
             BridgePicks();
             SectSpanPicks();
@@ -111,6 +112,7 @@ namespace AscendantDao.EditorTools
             }
             Tally("kit district: buildings from the kits", kitPicks.Count);
             Doorsteps();
+            TowersWalledIn(); RailsClear(); GateLandings();
             MarketDress();
             StreetDress();
             Gardens();
@@ -201,11 +203,26 @@ namespace AscendantDao.EditorTools
         {
             foreach (var k in kitPicks)
             {
-                if ((p - k.f.c).sqrMagnitude > 400f || FarFrom(k, p, r + 2.5f) || OpenOf(k) == null) continue;
+                bool far = (p - k.f.c).sqrMagnitude > 400f; if (far && (k.v == null || k.v.kit != "land") || FarFrom(k, p, r + 2.5f)) continue;
+                var way = OpenOf(k); if (way == null) continue; if (Deep(way)) { if (AtGreatDoor(k, way, p, r)) return true; continue; }
+                if (far) continue;
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var l = PickLocal(k, p);
                 if (Mathf.Abs(l.x - DoorX(k)) < 0.8f + r && l.y > hd - 0.5f && l.y < hd + walk + 1.6f + r) return true;
             }
             return false;
+        }
+
+        /// <summary>More steps down to a street, from `foot` metres out before `front`, where the building's own end at `y`; none where the street lies less than `least` below.</summary>
+        static bool StepsDown(Vector2 front, Vector2 n, float yaw, float y, float foot, float wide, float least)
+        {
+            float before = y; bool more = false;
+            for (int i = 0; i < 12; i++)
+            {
+                float top = y + 0.02f - i * 0.18f; var q = front + n * (foot + 0.15f + i * 0.3f); float low = Hat(q.x, q.y); if (i == 0) { var q1 = front + n * (foot + 0.45f); low = Mathf.Min(low, Hat(q1.x, q1.y)); }
+                if (before - low < least) break;
+                more = true; before = top; beams.Add(new Beam { c = new Vector3(q.x, (top + low - 0.4f) * 0.5f, q.y), rot = Quaternion.Euler(0, yaw, 0), size = new Vector3(wide, top - low + 0.4f, 0.32f), mat = "stone" });
+            }
+            return more;
         }
 
         /// <summary>
@@ -248,20 +265,37 @@ namespace AscendantDao.EditorTools
                     }
                 if (did) eased++;
                 // And where the street runs lower, more steps go down to it from the house's own.
-                float before = y, foot = k.v == null ? walk + 1.2f : k.v.kit == "shop" ? walk + (k.v.wealth == 2 ? 0.3f : 0f) : k.v.wealth == 2 ? 1.5f : 1.1f; bool more = false;
-                for (int i = 0; i < 12; i++)
+                float foot = k.v == null ? walk + 1.2f : k.v.kit == "shop" ? walk + (k.v.wealth == 2 ? 0.3f : 0f) : k.v.wealth == 2 ? 1.5f : 1.1f;
+                if (StepsDown(front, n, k.yaw, y, foot, k.v != null && k.v.kit == "shop" ? 2.4f : 1.8f, 0.17f)) stepped++;
+            }
+            // A courtyard's gate is let be where it stands, but its floor and steps are solid (kits.py, gate_cols), and the lowest is 0.15 m up: a street
+            // lower than that by more than a hand's breadth would shut it.
+            int gated = 0;
+            foreach (var k in kitPicks)
+            {
+                if (k.v == null || k.v.kit != "gate") continue;
+                float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw);
+                if (StepsDown(k.f.c + n * hd, n, k.yaw, k.at.y, (k.v.wealth == 2 ? 1.55f : 0.95f) * k.sz, 2.2f, 0.13f)) gated++;
+            }
+            // And a great building's door at the street (a city gate's guardroom), where the street lies lower than one can step.
+            foreach (var k in kitPicks)
+            {
+                var great = OpenOf(k); if (!Deep(great)) continue; var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x) * (k.mirror ? -1f : 1f);
+                foreach (var s in great.sockets.insides)
                 {
-                    float top = y + 0.02f - i * 0.18f; var q = front + n * (foot + 0.15f + i * 0.3f); float low = Hat(q.x, q.y); if (i == 0) { var q1 = front + n * (foot + 0.45f); low = Mathf.Min(low, Hat(q1.x, q1.y)); }
-                    if (before - low < 0.17f) break;
-                    more = true; before = top; beams.Add(new Beam { c = new Vector3(q.x, (top + low - 0.4f) * 0.5f, q.y), rot = Quaternion.Euler(0, k.yaw, 0), size = new Vector3(k.v != null && k.v.kit == "shop" ? 2.4f : 1.8f, top - low + 0.4f, 0.32f), mat = "stone" });
+                    if (!HasDoors(s)) continue;
+                    foreach (var d in s.doors)
+                    {
+                        if (d.z > 0.5f) continue; float f = d.face * Mathf.Deg2Rad; var to = n * Mathf.Cos(f) - side * Mathf.Sin(f);
+                        if (StepsDown(k.f.c - side * (d.x * k.sx) - n * (d.y * k.sz), to, Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg, k.at.y + d.z, 0f, d.w + 0.4f, 0.26f)) gated++;
+                    }
                 }
-                if (more) stepped++;
             }
             // No ground comes up through a floor (it is drawn a metre at a time, so a metre round each house counts too).
             int lowered = 0;
             foreach (var k in kitPicks)
             {
-                if (OpenOf(k) == null) continue;
+                var within = OpenOf(k); if (within == null) continue; if (Deep(within)) { if (GroundUnder(k, within)) lowered++; continue; }
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); bool did = false; int reach = Mathf.CeilToInt(hw + hd) + 2;
                 int cx = Mathf.RoundToInt(k.f.c.x - X0), cz = Mathf.RoundToInt(k.f.c.y - Z0);
                 for (int gz = cz - reach; gz <= cz + reach; gz++)
@@ -272,7 +306,7 @@ namespace AscendantDao.EditorTools
                     }
                 if (did) lowered++;
             }
-            report.Add("    doorsteps: the ground before " + eased + " doors levelled, " + raised + " houses raised to their street, " + stepped + " given more steps down to it, " + gates + " gateways made in yard walls, " + lowered + " houses with the ground under them lowered");
+            report.Add("    doorsteps: the ground before " + eased + " doors levelled, " + raised + " houses raised to their street, " + stepped + " given more steps down to it, " + gates + " gateways made in yard walls, " + lowered + " houses with the ground under them lowered, " + gated + " gates given steps down to their street");
             FromTheStreets();
         }
 
@@ -318,8 +352,8 @@ namespace AscendantDao.EditorTools
                 int walled = -1; total = 0; cut.Clear();
                 foreach (var k in kitPicks)
                 {
-                    k.closed = false; foreach (var t in TooTight) if ((k.f.c + t).sqrMagnitude < 2f) k.closed = true;
-                    if (OpenOf(k) == null || !InCity(k.f.c)) continue;
+                    k.closed = (k.f.c + new Vector2(238, -149)).sqrMagnitude < 2f; // the way out of its door is up a bank too steep to walk ("Check the insides", 2026-12-23)
+                    if (OpenOf(k) == null || !InCity(k.f.c) || Deep(OpenOf(k))) continue; // a great building's doors are gone to by "Check the insides"
                     float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw); int best = -1; total++;
                     float stand = k.v == null ? walk + 1.6f : k.v.kit == "shop" ? walk + 0.5f : k.v.wealth == 2 ? 1.8f : 1.35f; foreach (float o in new[] { stand, stand + 0.25f }) { var q = k.f.c + n * (hd + o) + new Vector2(n.y, -n.x) * DoorX(k); int ix = Mathf.RoundToInt((-q.x - cityBox.xMin) / C), iz = Mathf.RoundToInt((-q.y - cityBox.yMin) / C); if (ix < 0 || iz < 0 || ix >= w || iz >= h) continue; int i = iz * w + ix; if (cost[i] < int.MaxValue && (best < 0 || cost[i] < cost[best])) best = i; }
                     if (best < 0) { k.closed = true; cut.Add((k.v != null ? k.v.name : k.f.model) + " " + (-k.f.c.x).ToString("0") + " E " + (-k.f.c.y).ToString("0") + " N"); }
@@ -337,8 +371,39 @@ namespace AscendantDao.EditorTools
             report.Add("    on foot from the streets: " + (total - cut.Count) + " of " + total + " doors, " + made + " gateways made for it" + (cut.Count > 0 ? "; houses on every side of " + string.Join(", ", cut) : ""));
         }
         static readonly Foot YardWall = new Foot();
-        /// <summary>Houses (metres E, N) whose doors a body cannot get to for a neighbour's wall or a cliff, as "Check the insides" found: they stay scenery.</summary>
-        static readonly Vector2[] TooTight = { new Vector2(238, -149), new Vector2(73, 179), new Vector2(-238, -30), new Vector2(215, 138) };
+
+        /// <summary>A house of Cloudrest whose door a body could not get to, and what gives it room: `other` puts its door at the other end of
+        /// its front, `about` turns it round and moves it that many metres toward where its front was, `cut` opens a yard wall there.</summary>
+        sealed class Tight { public string house; public Vector2 at, cut; public bool other; public float about; }
+        static readonly Tight[] Tights = {
+            new Tight { house = "resPoorC", at = new Vector2(151, 49), other = true },
+            new Tight { house = "shopPoorB", at = new Vector2(215, 138), about = 1.6f }, // to face south
+            new Tight { house = "resRichC", at = new Vector2(73, 179), about = 1.4f }, // to face west
+            new Tight { house = "shopCommonA", at = new Vector2(-238, -30), cut = new Vector2(-244.25f, -26.7f) }, // the yard's north wall ended right before its door
+        };
+
+        /// <summary>Once every house is chosen, so that the same ones stand here and beside them; before doorsteps, gateways, grass and people.</summary>
+        static void Reopen()
+        {
+            if (land.id != "azureFoothills") return;
+            foreach (var t in Tights)
+            {
+                string who = t.house + " " + t.at.x + " E " + t.at.y + " N";
+                var k = kitPicks.Find(o => o.v != null && o.v.name == t.house && (o.f.c + t.at).sqrMagnitude < 2f);
+                if (k == null) { report.Add("    NOT FOUND, so its door is not eased: " + who); continue; }
+                if (t.other) k.mirror = !k.mirror;
+                if (t.about > 0f)
+                {
+                    k.f.c += FwdOf(k.yaw) * t.about; k.at = new Vector3(k.f.c.x, k.at.y, k.f.c.y); k.yaw += 180f;
+                }
+                if (t.cut != Vector2.zero)
+                {
+                    int i = fences.FindIndex(w => InFoot(w, U(t.cut), 0.4f)); if (i < 0) { report.Add("    NO YARD WALL to open by " + who); continue; }
+                    Gateway(i, Vector2.Dot(U(t.cut) - fences[i].c, Az(fences[i].yaw)));
+                }
+                report.Add("    its door given room: " + who + (t.other ? ", mirrored" : t.about > 0f ? ", turned about, now " + (-k.f.c.x).ToString("0.0") + " E " + (-k.f.c.y).ToString("0.0") + " N" : ", the yard wall opened"));
+            }
+        }
 
         /// <summary>A whole model (the web game's buildings) on a footprint: facing the street, scaled evenly to fill it.</summary>
         static KitPick ModelFit(Foot f, string name)
@@ -445,7 +510,7 @@ namespace AscendantDao.EditorTools
         {
             Material m;
             if (name.StartsWith("glow_")) return mmMats.TryGetValue(name, out m) ? m : GlowMaterial(name);
-            if (name.StartsWith("own_")) return mmMats.TryGetValue(name, out m) ? m : OwnMaterial(name);
+            if (name.StartsWith("own_")) return mmMats.TryGetValue(name, out m) ? m : Hotwork(name) ? HotMaterial(name) : OwnMaterial(name);
             if (name.StartsWith(SheetPrefix)) return mmMats.TryGetValue(name, out m) ? m : SheetMaterial(name); // a later region's own sheet (KitSheets.cs)
             if (!name.StartsWith("mm_")) return null;
             string own; if (regional.TryGetValue(name, out own)) name = own;
@@ -473,6 +538,7 @@ namespace AscendantDao.EditorTools
             if (m == null) { m = new Material(baseMat); UnityEditor.AssetDatabase.CreateAsset(m, path); }
             else { m.shader = baseMat.shader; m.CopyPropertiesFromMaterial(baseMat); }
             m.SetColor("_BaseColor", tint);
+            if (name == "mm_stoneFoundation_8a6a58") m.SetFloat("_BumpScale", 0.45f); // the brown brick of hearths and chimneys: cut as deep as the blocks of a foundation, a fire beside it lit only the edges
             UnityEditor.EditorUtility.SetDirty(m);
             mmMats[name] = m;
             return m;
@@ -545,11 +611,11 @@ namespace AscendantDao.EditorTools
                 if (r.id == null || !r.id.StartsWith("city") && !r.id.StartsWith("sectWay") && r.kind != "avenue") continue;
                 bool street = r.kind == "street" || r.kind == "avenue"; // the avenues from gate to gate; through the market square they are narrower, with packed earth either side
                 var mat = street ? avenue : alley; float size = street ? 2f : 2f, lift = street ? 0.045f : 0.035f;
-                // The road resampled every 2 m, in runs that start inside this tile.
+                // The road resampled every metre, in runs that start inside this tile.
                 var pts = new List<Vector2>();
                 for (int i = 0; i < r.pts.Count - 1; i++)
                 {
-                    float len = Vector2.Distance(r.pts[i], r.pts[i + 1]); int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
+                    float len = Vector2.Distance(r.pts[i], r.pts[i + 1]); int n = Mathf.Max(1, Mathf.CeilToInt(len)); // a metre at a time, as the ground is
                     for (int k = 0; k < n; k++) pts.Add(Vector2.Lerp(r.pts[i], r.pts[i + 1], k / (float)n));
                 }
                 pts.Add(r.pts[r.pts.Count - 1]);
@@ -578,9 +644,20 @@ namespace AscendantDao.EditorTools
         /// <summary>Half the width of the avenues' paving where they cross the market.</summary>
         const float MarketWay = 3.4f;
 
+        /// <summary>
+        /// The ground's height as it is drawn round a point of the paving: the highest within half a metre, at most 10 cm over the point itself.
+        /// Between two of the paving's points the ground, folded along its own metres, otherwise comes up through the slabs beside a bank.
+        /// </summary>
+        static float Top(Vector2 q)
+        {
+            float here = Hat(q.x, q.y), top = here;
+            for (int i = 0; i < 8; i++) { float a = i * 0.785398f; top = Mathf.Max(top, Hat(q.x + Mathf.Cos(a) * 0.5f, q.y + Mathf.Sin(a) * 0.5f)); }
+            return Mathf.Min(top, here + 0.1f);
+        }
+
         static void Ribbon(Transform root, string name, List<Vector2> pts, float hw, float lift, float size, Material mat)
         {
-            const int across = 5;
+            int across = Mathf.Max(5, Mathf.CeilToInt(hw * 2f / 0.9f) + 1);
             var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
             var mid = pts[pts.Count / 2]; float nx = Mathf.Round(mid.x / size), nz = Mathf.Round(mid.y / size); // whole slabs from the middle of the world, so pieces still meet: the packed build keeps few bits of a large number, and far out the slabs tore
             for (int i = 0; i < pts.Count; i++)
@@ -590,7 +667,7 @@ namespace AscendantDao.EditorTools
                 for (int k = 0; k < across; k++)
                 {
                     var q = pts[i] + side * hw * (2f * k / (across - 1) - 1f);
-                    verts.Add(new Vector3(q.x, Hat(q.x, q.y) + lift, q.y));
+                    verts.Add(new Vector3(q.x, Top(q) + lift, q.y));
                     uvs.Add(new Vector2(q.x / size - nx, q.y / size - nz));
                 }
                 if (i == 0) continue;
@@ -683,6 +760,14 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>The Island That Breathes goes up and down (Breathing.cs), so nothing of it is static.</summary>
+        static void Breathes(GameObject go)
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+            var body = go.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false;
+            go.AddComponent<AscendantDao.Game.Breathing>();
+        }
+
         /// <summary>The kit buildings standing in one tile, into the tile's scene.</summary>
         static void KitTile(int a, int b)
         {
@@ -714,6 +799,7 @@ namespace AscendantDao.EditorTools
                 if (g != null) g.RecalculateBounds();
                 CameraShape(go.transform, p.v);
                 Cavern(go.transform, p);
+                if (p.v.name == "turtleIsle") Breathes(go);
             }
             if (root != null) CutNeighbours(root.transform, a, b);
         }

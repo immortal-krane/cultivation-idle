@@ -9,12 +9,13 @@ using System;
 using System.Collections.Generic;
 using AscendantDao.Crossplay;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace AscendantDao.Game
 {
     [DefaultExecutionOrder(-53)] // after Acts (-55) and Hunts (-54), before Rig (-50), which asks all three what a key is for
-    public sealed class Folk : MonoBehaviour
+    public sealed partial class Folk : MonoBehaviour
     {
         public static Folk Here { get; private set; }
 
@@ -47,7 +48,7 @@ namespace AscendantDao.Game
             { "fangYuqing", new Stand("azureFoothills", -906.0f, 240.0f, -1202.0f, 0) },
             { "kongJue", new Stand("frostpeak", -4144.7f, 171.99f, -2933.5f, 25) },
             { "jingYuan", new Stand("frostpeak", -4161.3f, 171.99f, -2935.3f, 25) },
-            { "moGang", new Stand("frostpeak", -4083.3f, 143.23f, -2919.6f, 0) },
+            { "moGang", new Stand("frostpeak", -4077.8f, 143.03f, -2922.0f, 0) },
             { "yeWushuang", new Stand("blackwindMarsh", 2495.9f, 2.65f, 3297.8f, 0) },
             { "hongLingxi", new Stand("blackwindMarsh", 2509.5f, 2.65f, 3297.2f, 0) },
             { "zhaoYin", new Stand("blackwindMarsh", 2490.5f, 2.65f, 3297.2f, 0) },
@@ -82,15 +83,15 @@ namespace AscendantDao.Game
             { "wanderTeaSeller", "oldWoman" }, { "wanderLostChild", "childBoy" }, { "wanderPainter", "scholar" }, { "wanderDuellist", "porter" }, { "wanderPilgrim", "townswoman" }, { "wanderHerbalist", "farmer" },
         };
 
-        const float Shows = 110f, Hides = 130f, Calls = 170f, InSight = 60f, Talks = 2.7f, Searches = 2.8f;
+        const float Shows = 110f, Hides = 130f, Calls = 170f, InSight = 60f, Talks = 2.7f, Searches = 2.8f, Counter = 2.6f;
 
         public sealed class Person
         {
             public string kind, id, look; public Vector3 at; public float yaw, from, until;
-            public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen;
+            public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen, kneels; internal Day day;
         }
 
-        sealed class Thing { public string kind, id; public Person who; public int one = -1; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
+        sealed class Thing { public string kind, id; public Person who; public int one = -1; public Transform body; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
 
         public SaveKeeper keeper;
         Rig rig; Walker walker; string land = ""; readonly List<Person> people = new List<Person>(); Person traveller; string due = "";
@@ -98,7 +99,7 @@ namespace AscendantDao.Game
         readonly Dictionary<string, float> quiet = new Dictionary<string, float>(), reached = new Dictionary<string, float>();
         Transform page; Camera cam;
 
-        EngineHost Engine { get { return keeper.Engine; } }
+        internal EngineHost Engine { get { return keeper.Engine; } }
         public bool Says { get { return said; } }
         /// <summary>For the checks: where somebody is to stand.</summary>
         public static IEnumerable<KeyValuePair<string, Vector3>> Places(string land) { foreach (var s in Stands) if (s.Value.land == land) yield return new KeyValuePair<string, Vector3>(s.Key, s.Value.at); }
@@ -111,6 +112,20 @@ namespace AscendantDao.Game
         public string Near_ { get { return near != null ? near.Key : ""; } }
         public string Spoke { get { return Time.unscaledTime < spokeUntil ? spoke : ""; } }
         public bool PageOpen { get { return page != null; } }
+        /// <summary>Whose page is open ("kind|id"; "self|..." is the cultivator's own, from the menu), or "".</summary>
+        public string PageOf { get { return page != null ? pageOf : ""; } }
+        string pageOf = "";
+        /// <summary>
+        /// A page is not answered in its first moment. Every answer builds the page anew with a button already under the hand, and a
+        /// quick second press of the last one must not give up, sell or choose what nobody has read. Closing it is always heard.
+        /// </summary>
+        const float Unread = 0.35f;
+        float shown; bool fresh; // the moment is counted from the first picture after the page was made, however long that took
+        /// <summary>The open page takes an answer now.</summary>
+        public bool Listens { get { return page != null && !busy && !fresh && Time.unscaledTime >= shown + Unread; } }
+        Transform speaker;
+        /// <summary>Whoever is speaking with them just now, or null: the camera steps aside for these (FollowCamera).</summary>
+        public Transform Speaker { get { return page != null || Time.unscaledTime < spokeUntil ? speaker : null; } }
         public string Found { get; private set; } = "";
 
         void Awake() { Here = this; }
@@ -127,6 +142,7 @@ namespace AscendantDao.Game
         void Update()
         {
             if (rig == null) { rig = keeper.rig; walker = rig.walker; }
+            if (fresh) { fresh = false; shown = Time.unscaledTime; }
             if (!keeper.Living || !Engine.Folk) { if (land.Length > 0) { Empty(); land = ""; } busy = false; Hush(); return; }
             Engine.Answer();
             if (busy && Time.unscaledTime > busySince + 5f) busy = false; // the engine was changed for another under the question
@@ -179,16 +195,16 @@ namespace AscendantDao.Game
                 p.tryAgain = Time.unscaledTime + 0.7f; Vector3 at;
                 if (!Footing(p.at, out at)) return; // the ground there is not in yet
                 if (far < 25f && !OutOfSight(at, you) && Time.unscaledTime > arrived + 6f) return;
-                p.at = at; p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
+                p.at = at; Begin(p); p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, p.at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
                 if (p.figure != null) p.figure.BeginLoop(Rest(p.figure), Mathf.Repeat(p.at.x * 0.37f, 1f));
                 return;
             }
             if (far > Hides || !here && OutOfSight(p.at, you)) { Away(p); return; }
-            if (far > 40f) return;
+            Keeps(p, you, far); bool walks = Stroll(p, you, far); if (far > 40f && !walks && (p.figure == null || p.figure.TargetClip != "Walk")) return;
             // They look round at whoever comes up to them, and back to what they were at when left.
-            var d = you - p.go.transform.position; d.y = 0f; bool faces = far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f; float want = faces && d.sqrMagnitude > 0.04f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : p.yaw;
+            var d = you - p.go.transform.position; d.y = 0f; bool faces = far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f; float want = faces && d.sqrMagnitude > 0.04f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : Facing(p);
             p.turned = Mathf.LerpAngle(p.turned, want, 1f - Mathf.Exp(-3.5f * Time.deltaTime)); p.go.transform.rotation = Quaternion.Euler(0, p.turned, 0);
-            if (p.figure != null && !p.figure.Busy) { string clip = Time.unscaledTime < p.talks && p.figure.Has("Talk") ? "Talk" : Rest(p.figure); if (p.figure.TargetClip != clip) p.figure.Loop(clip, 0.35f); }
+            if (p.figure != null && !p.figure.Busy) { string clip = walks && p.figure.Has("Walk") ? "Walk" : Time.unscaledTime < p.talks && p.figure.Has("Talk") ? "Talk" : Idle(p, far); if (p.figure.TargetClip != clip || clip == "Kneel") p.figure.Loop(clip, 0.35f); }
             if (cam != null) { bool hide = (cam.transform.position - p.go.transform.position - Vector3.up * 1.2f).sqrMagnitude < 0.9f; if (hide != p.unseen) { p.unseen = hide; foreach (var r in p.skins) if (r != null) r.forceRenderingOff = hide; } } // never the inside of a head
         }
 
@@ -280,9 +296,21 @@ namespace AscendantDao.Game
                 if (s != null) return new Thing { kind = s.kind, id = s.id };
             }
             var crowd = Land.Now != null ? Land.Now.crowd : null; int i = crowd != null ? crowd.Beside(you, 2.2f) : -1;
-            if (i < 0) return null;
-            var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i, one = i }; return Quiet(one) ? null : one;
+            Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);
+            // At a counter there is nearly always a buyer who stands nearer than the seller: the one they face is the one they mean.
+            if (i >= 0 && crowd.people[i].act != Crowd.Act.Keep)
+            {
+                float met = Ahead(crowd.Where(i), you); int seller = crowd.Keeping(you, 2.2f);
+                if (seller >= 0 && Ahead(crowd.Where(seller), you) > Mathf.Max(0.7f, met)) i = seller; else if (look != null && Ahead(body.position, you) > Mathf.Max(0.7f, met)) i = -1;
+            }
+            // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
+            if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.people[i].act == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
+            if (look == null) return null;
+            var keep = new Thing { kind = "towns", id = land + "|" + look + "|" + number + "|keep", body = body }; return Quiet(keep) ? null : keep;
         }
+
+        /// <summary>How straight ahead of them a place lies: 1 before them, 0 at their side, -1 behind.</summary>
+        float Ahead(Vector3 at, Vector3 you) { var d = at - you; d.y = 0f; var f = walker.transform.forward; f.y = 0f; return Vector3.Dot(d.normalized, f.normalized); }
 
         static void Nearer(Person p, Vector3 you, ref Person who, ref float best)
         {
@@ -305,7 +333,7 @@ namespace AscendantDao.Game
                 ask = Time.unscaledTime + 0.6f; askedOf = key; Ask(near.kind, near.id, key);
             }
             if (told == null || toldOf != key) { Hush(); return; }
-            said = true;
+            said = true; if (SecondAct.Tells(key, told, keeper)) return; // its own words ask for something first
             if (Time.unscaledTime < spokeUntil && spokeOf == key) { keeper.Hud.Say(near.kind == "towns" ? "They say" : Named(S(told, "line")), spoke, false); return; }
             keeper.Hud.Say(S(told, "line"), S(told, "under"), B(told, "key"));
         }
@@ -339,10 +367,18 @@ namespace AscendantDao.Game
         {
             if (!said || near == null || told == null || toldOf != near.Key) return false;
             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
-            if (!B(told, "key")) return false;
-            var t = near; busy = true; busySince = Time.unscaledTime;
-            Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0) { Found = t.id; var sites = Sites.Here; var site = sites != null ? sites.Find(t.id) : null; if (site != null) Discovered(site); } Show(v, t); });
+            if (!B(told, "key")) return false; if (SecondAct.Takes(near.Key)) return true;
+            var t = near; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
+            Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0) { Found = t.id; var sites = Sites.Here; var site = sites != null ? sites.Find(t.id) : null; if (site != null) Discovered(site); } Show(v, t, keeper.Hud.MenuOpen); });
             return true;
+        }
+
+        /// <summary>A page of the cultivator's own, and nobody's: "bag", "arts", "home" or "read" (src/steam/doors.ts, OWN). Opened from the Cultivation menu.</summary>
+        public void Own(string name)
+        {
+            if (busy || !keeper.Living || !Engine.Folk) return;
+            var t = new Thing { kind = "self", id = name }; busy = true; busySince = Time.unscaledTime;
+            Engine.Speak(t.kind, t.id, v => { busy = false; if (v != null) Show(v, t, keeper.Hud.MenuOpen); });
         }
 
         /// <summary>
@@ -356,24 +392,33 @@ namespace AscendantDao.Game
             Debug.Log("[Folk] discovered " + s.kind + " " + s.id + " (" + s.name + ")");
         }
 
-        /// <summary>What came of it: words across the screen, words somebody said, or a page.</summary>
-        void Show(JsonValue v, Thing t)
+        /// <summary>
+        /// What came of it: words across the screen, words somebody said, or a page. `left`: they closed the page they pressed on,
+        /// or opened another menu, before the answer came. Then no page is opened over what they do now; the words are still told.
+        /// </summary>
+        void Show(JsonValue v, Thing t, bool left = false)
         {
-            string toast = S(v, "toast"), says = S(v, "says"); var p = v["page"]; bool more = p != null && p.IsObject;
+            string toast = S(v, "toast"), says = S(v, "says"), on = null; var p = v["page"]; bool more = !left && p != null && p.IsObject;
             if (toast.Length > 0 && !more) keeper.Hud.Toast(toast, Reading(toast));
+            if (toast.IndexOf("spirit stone", StringComparison.Ordinal) >= 0) SoundBook.Play("act.coins");
             if (t == null) return; // found by walking up to it: whatever is open stays open
-            if (page != null) { keeper.Hud.Close(); page = null; }
+            if (page != null && !left) { on = Focused; keeper.Hud.Close(); page = null; }
             if (says.Length > 0) { spoke = says; spokeOf = t.Key; spokeUntil = Time.unscaledTime + Reading(says); }
+            if (says.Length > 0 || more) speaker = t.body != null ? t.body : t.who != null ? t.who.go != null ? t.who.go.transform : null : t.one >= 0 && Land.Now != null && Land.Now.crowd != null ? Land.Now.crowd.Shown(t.one) : null;
             if (t.who != null && (says.Length > 0 || more)) t.who.talks = Time.unscaledTime + (more ? 5f : Mathf.Min(6f, Reading(says)));
-            if (more) Open(p, t, toast); else ask = 0f;
+            if (more) Open(p, t, toast, on); else ask = 0f;
         }
+
+        /// <summary>The name of the button the keys, the controller or the last click are on, or null.</summary>
+        static string Focused { get { var e = EventSystem.current; return e != null && e.currentSelectedGameObject != null ? e.currentSelectedGameObject.name : null; } }
 
         /// <summary>Long enough to be read twice over.</summary>
         static float Reading(string s) { return Mathf.Clamp(2.5f + s.Length * 0.055f, 4f, 18f); }
 
-        void Open(JsonValue p, Thing t, string came)
+        /// <summary>`on`: the button that had the focus on the page before. It keeps it, when this page has it too and it can be pressed; otherwise the first has it.</summary>
+        void Open(JsonValue p, Thing t, string came, string on)
         {
-            var hud = keeper.Hud; string sub = S(p, "sub"); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, 900); page = sheet;
+            var hud = keeper.Hud; string sub = S(p, "sub"); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, 900); page = sheet; pageOf = t.Key; fresh = true; Button same = null;
             if (came.Length > 0) hud.Line(sheet, came, Paper.Cinnabar);
             foreach (var l in p["text"].Items) if (l.AsString().Length > 0) hud.Line(sheet, l.AsString());
             foreach (var l in p["notes"].Items) hud.Aside(sheet, l.AsString());
@@ -381,16 +426,22 @@ namespace AscendantDao.Game
             foreach (var b in p["buttons"].Items)
             {
                 string id = S(b, "id"), under = S(b, "under"); if (id == "back") back = true; bool taste = id.StartsWith("give:");
-                var go = hud.Button(sheet, S(b, "label") + (taste && under.Length > 0 ? "   " + under : ""), () => Answer(t, id)); go.name = id; go.interactable = B(b, "can");
+                var go = hud.Button(sheet, S(b, "label") + (taste && under.Length > 0 ? "   " + under : ""), () => Answer(t, id)); go.name = id; go.interactable = B(b, "can"); if (id == on && go.interactable) same = go;
                 if (under.Length > 0 && !taste) hud.Aside(sheet, under);
             }
             if (!back) { var leave = hud.Button(sheet, t.kind == "cast" || t.kind == "traveller" ? "Walk on" : "Close", () => { page = null; hud.Close(); }); leave.name = "leave"; }
+            if (same != null) same.Select();
         }
+
+        /// <summary>"Go home", on the page of the cultivator's home (doorHome.ts), come to by itself or through the list of what is theirs. The one press here that is a way to go and not a word to say (AbodeHome.cs).</summary>
+        static bool Homeward(Thing t, string button) { return t.kind == "self" && (t.id == "home" && button == "go" || t.id == "all" && button == "home>go"); }
 
         void Answer(Thing t, string button)
         {
-            if (busy) return; busy = true; busySince = Time.unscaledTime;
-            Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t); });
+            if (!Listens) return; // the way home too: it is the first button of its page
+            if (Homeward(t, button)) { page = null; keeper.Hud.CloseAll(); AbodeHome.Go(); return; }
+            busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
+            Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t, page == null || page != on); });
         }
     }
 }

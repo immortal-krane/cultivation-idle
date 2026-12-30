@@ -33,22 +33,27 @@ def _ice():
     return P.flat(ICE, name='frostIce', bands=True)
 
 
-def _flight(m, S, cols, y, z0, z1, width, rise=0.2, run=0.34):
-    """Steps down toward the front, from height z1 at y to z0, between sloping cheeks."""
+def _flight(m, S, cols, y, z0, z1, width, rise=0.2, run=0.34, bare=0):
+    """Steps down toward the front, from height z1 at y to z0, between sloping cheeks. `bare`: so many of the lowest steps have no
+    cheeks, and one can turn off them to either side."""
     n = max(1, round((z1 - z0) / rise))
     for k in range(1, n):
         box = ((-width / 2, y - run * k, z0 - 0.6), (width / 2, y - run * (k - 1) + 0.02, z1 - (z1 - z0) / n * k))
         m.box(*box, S.dressed, skip=('bottom',))
         cols.append(box)
     long = run * (n - 1)
+    past, low = 0.5, z0 + 0.35  # how far the cheeks reach past the last step, and how high they end
+    if bare:
+        low = z1 + 0.35 - (z1 - z0) * (long - run * bare) / (long + 0.5)
+        long, past = long - run * bare, 0
     for s in (-1, 1):
         x0, x1 = sorted((s * width / 2, s * (width / 2 + 0.45)))
-        v = [(x, yy, z) for x in (x0, x1) for yy, z in ((y, z0 - 0.6), (y - long - 0.5, z0 - 0.6), (y - long - 0.5, z0 + 0.35), (y, z1 + 0.35))]
+        v = [(x, yy, z) for x in (x0, x1) for yy, z in ((y, z0 - 0.6), (y - long - past, z0 - 0.6), (y - long - past, low), (y, z1 + 0.35))]
         mid = sum((Vector(p) for p in v), Vector()) / 8
         m.add(v, [(0, 1, 2, 3), (4, 5, 6, 7), (2, 3, 7, 6), (1, 2, 6, 5)], S.dressed, smooth=False, hint=lambda c, o=mid: c - o)
         for k in range(4):
-            a, b = y - long * k / 4, y - long * (k + 1) / 4 - (0.5 if k == 3 else 0)
-            cols.append(((x0, b, z0 - 0.6), (x1, a, z1 + 0.35 - (z1 - z0) * k / 4)))
+            a, b = y - long * k / 4, y - long * (k + 1) / 4 - (past if k == 3 else 0)
+            cols.append(((x0, b, z0 - 0.6), (x1, a, z1 + 0.35 - ((z1 + 0.35 - low) if bare else (z1 - z0)) * k / 4)))
 
 
 def _icicles(m, rnd, a, b, n, longest, mat):
@@ -97,7 +102,7 @@ def bell_temple(spec, lod=0):
         m.box((-a - 0.18, -a - 0.18, hi - 0.3), (a + 0.18, a + 0.18, hi), S.dressed)
         cols.append(((-a, -a, lo), (a, a, hi)))
     _flight(m, S, cols, -a1, 0, z1, 5.0)
-    _flight(m, S, cols, -a2, z1, z2, 4.0, run=0.27)
+    _flight(m, S, cols, -a2, z1, z2, 4.0, run=0.27, bare=4)  # so that one can step off onto the lower terrace
     for a, z, gap in ((a1 - 0.3, z1, 3.1), (a2 - 0.3, z2, 2.6)):  # rails round both, open at the stairs
         for p, q in (((-a, -a), (-gap, -a)), ((gap, -a), (a, -a)), ((a, -a), (a, a)), ((a, a), (-a, a)), ((-a, a), (-a, -a))):
             if lod < 2:
@@ -160,8 +165,9 @@ def bell_temple(spec, lod=0):
     cols[boxes:] = [(tuple(grown(a)), tuple(grown(b))) for a, b in cols[boxes:]]
     end = grown((0, 0, end)).z
     if lod < 2:
-        L._censer(m, (0, -a1 + 1.7, z1), 1.0)
-        cols.append(((-0.8, -a1 + 1.0, z1), (0.8, -a1 + 2.4, z1 + 1.6)))
+        for x in (-4.8, 4.8):  # either side of the stair, not on it
+            L._censer(m, (x, -a1 + 2.8, z1), 1.0)
+            cols.append(((x - 0.8, -a1 + 2.1, z1), (x + 0.8, -a1 + 3.5, z1 + 1.6)))
         for x0, x1 in ((-a1, -3.4), (3.4, a1)):
             _icicles(m, rnd, (x0, -a1 - 0.19, z1 - 0.3), (x1, -a1 - 0.19, z1 - 0.3), 16 if lod == 0 else 7, 0.9, _ice())
     return L._out(m, cols, end + 1.0)

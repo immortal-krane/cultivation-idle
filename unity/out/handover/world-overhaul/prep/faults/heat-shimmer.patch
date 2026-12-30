@@ -1,0 +1,222 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/HeatShimmer.shader b/unity/AscendantDaoSteam/Assets/Resources/HeatShimmer.shader
+new file mode 100644
+index 0000000..cee2349
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/HeatShimmer.shader
+@@ -0,0 +1,46 @@
++// The air over molten rock (HeatShimmer.cs): a few upright sheets that turn to the lens, in one draw. Each shows what was drawn behind it,
++// a little out of its place, more near the rock than above, and nothing at its rim. What stands before a sheet is left alone.
++// It needs the picture already drawn (_CameraOpaqueTexture), which only High keeps.
++Shader "AscendantDao/HeatShimmer"
++{
++    SubShader
++    {
++        Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent-40" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
++        Pass
++        {
++            Tags { "LightMode" = "UniversalForward" }
++            Blend SrcAlpha OneMinusSrcAlpha ZWrite Off Cull Off
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
++            #include "Assets/Shaders/Breeze.hlsl"
++            float4 _Seats[6]; // the rock's top there, and how much of it is to be seen
++            float4 _Sheet;    // how wide, how high, how far the picture is moved at the most (a part of its height), seconds
++            struct Attributes { float3 at : POSITION; };
++            struct Varyings { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float4 screen : TEXCOORD1; float2 more : TEXCOORD2; };
++
++            Varyings Vert(Attributes v)
++            {
++                Varyings o = (Varyings)0; o.cs = float4(0, 0, -2, 1); int n = (int)(v.at.z + 0.5); float4 seat = _Seats[n]; if (seat.w <= 0.001) return o;
++                float2 to = _WorldSpaceCameraPos.xz - seat.xz; float far = length(to); to /= max(far, 0.01);
++                float3 p = seat.xyz + float3(-to.y, 0, to.x) * (v.at.x - 0.5) * _Sheet.x + float3(0, v.at.y * _Sheet.y, 0);
++                o.uv = v.at.xy; o.cs = TransformWorldToHClip(p); o.screen = ComputeScreenPos(o.cs); o.more = float2(seat.w * smoothstep(3, 7, far) * smoothstep(48, 34, far), n * 17.3); return o;
++            }
++
++            half4 Frag(Varyings i) : SV_Target
++            {
++                float side = 1 - abs(i.uv.x * 2 - 1), much = i.more.x * smoothstep(0, 0.45, side) * smoothstep(0, 0.12, i.uv.y) * smoothstep(1, 0.25, i.uv.y); if (much < 0.01) discard;
++                float t = _Sheet.w; float2 p = float2(i.uv.x * _Sheet.x, i.uv.y * _Sheet.y);
++                float2 bend = float2(BreezeNoise(float2(p.x * 2.6 + i.more.y, p.y * 1.7 - t * 2.3)), BreezeNoise(float2(p.x * 3.4 - i.more.y, p.y * 2.2 - t * 3.1))) - 0.5; bend += (float2(BreezeNoise(p * 6.1 - float2(0, t * 5)), BreezeNoise(p * 5.3 + float2(9, -t * 4.4))) - 0.5) * 0.45;
++                float2 uv = i.screen.xy / i.screen.w, off = bend * _Sheet.z * much * float2(_ScreenParams.y / _ScreenParams.x, 1) * saturate(14 / i.screen.w), to = saturate(uv + off);
++                if (LinearEyeDepth(SampleSceneDepth(to), _ZBufferParams) < i.screen.w) to = uv; // somebody stands before it there
++                return half4(SampleSceneColor(to), saturate(much * 1.6));
++            }
++            ENDHLSL
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HeatShimmer.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HeatShimmer.cs
+new file mode 100644
+index 0000000..06882eb
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HeatShimmer.cs
+@@ -0,0 +1,86 @@
++// The air trembles over molten rock, and an ember rises from it now and then. The places are looked for round the lens where lava lies
++// (Waters.cs), a few at a time; the graphics card does the rest (Resources/HeatShimmer.shader), in one draw.
++//
++// The trembling is off with the calm camera and on Lighter, which keeps no picture to bend. The embers are drawn on every setting.
++// It starts itself, asks nothing and keeps nothing. -noheat plays without either.
++using System;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class HeatShimmer : MonoBehaviour
++    {
++        const int Most = 6; const float Near = 7f, Far = 34f, Gone = 46f, Wide = 11f, High = 3.4f, Apart = 7f;
++        static readonly int SeatsId = Shader.PropertyToID("_Seats"), SheetId = Shader.PropertyToID("_Sheet");
++
++        public static HeatShimmer Here { get; private set; }
++        /// <summary>For the checks: how many sheets of air tremble, how many embers were let go, and a way to have neither.</summary>
++        public int Shown { get; private set; }
++        public int Embers { get; private set; }
++        public bool Runs { get { return paint != null && paint.shader != null && paint.shader.isSupported; } }
++        public bool Place(int i, out Vector3 at) { at = i < Most ? (Vector3)seats[i] : Vector3.zero; return i < Most && seats[i].w > 0.5f; }
++        [NonSerialized] public bool none;
++
++        readonly Vector4[] seats = new Vector4[Most]; readonly bool[] taken = new bool[Most];
++        Material paint; Mesh mesh; MaterialPropertyBlock block; HandBits bits; Camera eye; float next, spark; int turn; bool any;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null || Route.Flag("-noheat")) return;
++            var go = new GameObject("Heat shimmer"); DontDestroyOnLoad(go); Here = go.AddComponent<HeatShimmer>();
++        }
++
++        void OnDestroy() { if (Here == this) Here = null; if (paint != null) Destroy(paint); if (mesh != null) Destroy(mesh); if (bits != null) bits.Forget(); }
++
++        void Make()
++        {
++            paint = new Material(Resources.Load<Shader>("HeatShimmer")) { name = "Heat shimmer" }; block = new MaterialPropertyBlock(); bits = new HandBits();
++            var at = new Vector3[Most * 4]; var tri = new int[Most * 6];
++            for (int i = 0; i < Most; i++)
++            {
++                int v = i * 4, t = i * 6; for (int c = 0; c < 4; c++) at[v + c] = new Vector3(c & 1, c >> 1, i);
++                tri[t] = v; tri[t + 1] = v + 2; tri[t + 2] = v + 1; tri[t + 3] = v + 1; tri[t + 4] = v + 2; tri[t + 5] = v + 3;
++            }
++            mesh = new Mesh { name = "Heat shimmer" }; mesh.SetVertices(at); mesh.SetTriangles(tri, 0); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 120f); mesh.UploadMeshData(true);
++        }
++
++        void LateUpdate()
++        {
++            if (eye == null) { eye = Camera.main; if (eye == null) return; }
++            var from = eye.transform.position; bool may = !none && Underground.Now == null && TileStreamer.HereId == "emberWastes"; if (!may && !any) return;
++            if (paint == null) { if (!may) return; Make(); }
++            if (may && Time.time >= next) { next = Time.time + 0.06f; Seek(from); }
++            any = false; Shown = 0; float dt = Time.deltaTime; bool trembles = !Settings.CalmCamera && Settings.Preset == 0;
++            for (int i = 0; i < Most; i++)
++            {
++                if (!taken[i]) continue; var s = seats[i]; float x = s.x - from.x, z = s.z - from.z; bool stays = may && x * x + z * z < Gone * Gone;
++                s.w = Mathf.MoveTowards(s.w, stays ? 1f : 0f, dt * 0.8f); seats[i] = s; if (s.w <= 0f && !stays) { taken[i] = false; continue; }
++                any = true; if (trembles) Shown++;
++            }
++            if (Shown > 0 && Runs)
++            {
++                block.SetVectorArray(SeatsId, seats); block.SetVector(SheetId, new Vector4(Wide, High, 0.011f, Mathf.Repeat(Time.time, 600f)));
++                Graphics.DrawMesh(mesh, Matrix4x4.Translate(from), paint, 0, null, 0, block, false, false);
++            }
++            if (may && any && Time.time >= spark)
++            {
++                spark = Time.time + 1.6f; turn = (turn + 1) % Most; if (seats[turn].w > 0.5f)
++                {
++                    Vector3 at = seats[turn]; bits.Throw(HandBits.Sort.Embers, at + Vector3.up * 0.2f, Vector3.up * 0.7f, 0.9f, 0.12f, 0.05f, 5f, new Color(1f, 0.55f, 0.16f, 0.9f), new Color(1f, 0.32f, 0.08f, 0.8f), at.y); Embers++;
++                }
++            }
++            bits.Draw(0);
++        }
++
++        /// <summary>One place looked at, for a sheet that has none: over lava, before the lens more often than behind it, and not close by another.</summary>
++        void Seek(Vector3 from)
++        {
++            int i = 0; while (i < Most && taken[i]) i++; if (i >= Most) return;
++            float ahead = eye.transform.eulerAngles.y + (UnityEngine.Random.value - 0.5f) * (UnityEngine.Random.value < 0.75f ? 80f : 360f), off = Mathf.Lerp(Near, Far, UnityEngine.Random.value); bool hot;
++            var p = from + Quaternion.Euler(0f, ahead, 0f) * Vector3.forward * off; float top = Waters.Over(p, out hot); if (!hot || top > from.y + 4f || top < from.y - 30f) return;
++            for (int k = 0; k < Most; k++) if (taken[k]) { float x = seats[k].x - p.x, z = seats[k].z - p.z; if (x * x + z * z < Apart * Apart) return; }
++            seats[i] = new Vector4(p.x, top, p.z, 0f); taken[i] = true;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HeatTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HeatTour.cs
+new file mode 100644
+index 0000000..6a568b7
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HeatTour.cs
+@@ -0,0 +1,60 @@
++// Whether the air trembles over the Ember Wastes' lava, in the packaged game (HeatShimmer.cs):
++//
++//   AscendantDao.exe -savecheck heat -account <dir> -out <dir> [-shots]
++//
++// Two to three minutes. savecheck-heat.txt: PASS or FAIL that it trembles by the moat, over lava only, that embers rise, that the calm
++// camera stills it, that there is none in another land; TIME for the frames with and without. How it looks is for the pictures.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.IO;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class HeatTour : MonoBehaviour
++    {
++        SaveKeeper k; Walker w; string dir; bool shots; readonly List<string> said = new List<string>(); float middle;
++
++        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
++        static string N(float x) { return x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); }
++        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
++        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "heat-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
++        IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1.5f); }
++        IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
++
++        /// <summary>Which way the most lava lies from here, and how much of what was looked at was lava.</summary>
++        static int Lava(Vector3 from, out float yaw)
++        {
++            int best = 0; yaw = 0f; bool hot;
++            for (int a = 0; a < 360; a += 20) { int n = 0; for (int b = -20; b <= 20; b += 10) for (float d = 8f; d <= 32f; d += 4f) { Waters.Over(from + Quaternion.Euler(0f, a + b, 0f) * Vector3.forward * d, out hot); if (hot) n++; } if (n > best) { best = n; yaw = a; } }
++            return best;
++        }
++
++        public IEnumerator Run(SaveKeeper keeper, string file)
++        {
++            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0; var heat = HeatShimmer.Here; bool calm = Settings.CalmCamera;
++            k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 11f; if (Weather.Here != null) Weather.Here.Hold("clear");
++            Say(heat != null, "the air can tremble in this world"); if (heat == null) { End(file); yield break; } Say(heat.Shown == 0, "none before the Ember Wastes are reached: " + heat.Shown);
++            var to = Array.Find(k.places, q => q.region == "emberWastes"); if (to == null) { Say(false, "the Ember Wastes have a place to arrive at"); End(file); yield break; }
++            yield return Put(to.at, to.facing); yield return Until(() => TileStreamer.HereId == "emberWastes", 20f);
++            // On one of the moat's three bridges, whichever sees the most of it.
++            float yaw = 0f, y; int most = 0; Vector3 where = w.transform.position; foreach (var q in new[] { new Vector2(5868f, -504f), new Vector2(6053f, -300f), new Vector2(6075f, -697f) })
++            {
++                var p = new Vector3(-q.x, 110f, -q.y); yield return Put(p, 0f); RaycastHit deck; if (Physics.Raycast(p + Vector3.up * 60f, Vector3.down, out deck, 90f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) yield return Put(deck.point, 0f); yield return new WaitForSeconds(2f); int n = Lava(w.transform.position, out y); if (n > most) { most = n; yaw = y; where = w.transform.position; } if (n >= 12) break;
++            }
++            Say(most >= 4, "a bridge with lava round it: " + most + " of 35 spots looked at"); if (most < 4) { End(file); yield break; }
++            yield return Put(where, yaw); k.rig.follow.yaw = yaw; yield return Until(() => heat.Shown >= 3, 20f); yield return new WaitForSeconds(2f);
++            if (Settings.Preset != 0) said.Add("LOOK this machine plays on Lighter, where nothing trembles: " + heat.Shown);
++            else Say(!calm && heat.Shown > 0 && heat.Runs, "by the moat " + heat.Shown + " sheets of air tremble" + (calm ? " (the calm camera is on)" : ""));
++            int off = 0; bool hot; Vector3 at; for (int i = 0; i < 6; i++) if (heat.Place(i, out at)) { float top = Waters.Over(at, out hot); if (!hot || Mathf.Abs(top - at.y) > 0.05f) off++; } Say(off == 0, "every one stands on lava: " + off + " do not");
++            yield return Shot("1-trembles"); yield return Shot("2-trembles"); int had = heat.Embers; yield return new WaitForSeconds(12f); Say(heat.Embers > had, "embers rise: " + (heat.Embers - had) + " times in 12 s");
++            QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Frames(); float with = middle; heat.none = true; yield return Until(() => heat.Shown == 0, 5f); Say(heat.Shown == 0, "gone when there should be none"); yield return Shot("3-without"); yield return Frames(); float without = middle;
++            heat.none = false; yield return new WaitForSeconds(4f); yield return Frames(); said.Add("TIME middle frame " + N(with) + " ms with, " + N(without) + " ms without, " + N(middle) + " ms with again");
++            k.clock.hour = 22f; yield return new WaitForSeconds(3f); yield return Shot("4-night"); Settings.CalmForTest(); yield return new WaitForSeconds(1f); Say(heat.Shown == 0, "with the calm camera nothing trembles: " + heat.Shown);
++            End(file);
++        }
++
++        void End(string file) { File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+index d4aec72..c14709a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+@@ -249,6 +249,7 @@ namespace AscendantDao.Game
+             if (mode == "proof") { yield return gameObject.AddComponent<ProofTour>().Run(k, file); yield break; }
+             if (mode == "herdlife") { yield return gameObject.AddComponent<HerdLifeTour>().Run(k, file); yield break; }
+             if (mode == "birds") { yield return gameObject.AddComponent<BirdTour>().Run(k, file); yield break; }
++            if (mode == "heat") { yield return gameObject.AddComponent<HeatTour>().Run(k, file); yield break; }
+             if (mode == "map") { yield return gameObject.AddComponent<MapTour>().Run(k, file); yield break; }
+             if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }
+             if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }

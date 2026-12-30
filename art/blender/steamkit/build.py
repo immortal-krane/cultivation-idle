@@ -49,6 +49,8 @@ import soul  # noqa: E402
 import frost  # noqa: E402
 import streetlife  # noqa: E402
 import watertown  # noqa: E402
+import wide  # noqa: E402
+import insides  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -58,6 +60,27 @@ SETS = {'cloudland': ('cloudpiercer',), 'redland': ('redDust',), 'highland': ('k
         'wildwood': ('venomJungle', 'southernWilds')}
 # The lands' own houses (art/blender/landhomes, put in the kit by its install.py): no region's bridges are theirs, and one not in sets/ yet is passed over.
 SETS.update({s: () for s in ('homesFrost', 'homesKunlun', 'homesMirage', 'homesCoast', 'homesSoul', 'homesJungle', 'homesIsles', 'homesFens', 'homesField', 'homesCloud', 'homesWilds')})
+SETS['caves'] = ()  # what lies behind Kilnrow's mine in Red Dust (caves.py)
+SETS['finds'] = ()  # what the secrets are found in (finds.py), in every land
+SETS['mills'] = ()  # Willowmere's mill on the canal (mills.py)
+SETS['court'] = ()  # the buried court (court.py)
+SETS['wayside'] = ()  # what lies and stands by the way, in every land (wayside.py)
+SETS['weathered'] = ()  # town houses gone damp or bleached by the sun (weathered.py)
+SETS['abode'] = ()  # the player's own hall (abode.py)
+SETS['lairs'] = ()  # behind two mouths where a terror lives (lairs.py)
+SETS['byways'] = ()  # what the first five lands still want by the way (byways.py)
+SETS['hollows'] = ()  # what waits behind a fall, under a mill and a willow, and what wind, fire and war left (hollows.py)
+SETS['yonder'] = ()  # what the land plans name as missing, best first (yonder.py)
+SETS['steeps'] = ()  # Kunlun, the Coast, a temple on posts (steeps.py)
+SETS['delves'] = ()  # four rooms under what stands, and their ways in (delves.py)
+SETS['crests'] = ()  # what makes five places known from far off, and a fort (crests.py)
+SETS['cove'] = ()  # the pirates' village inside a rock (cove.py)
+SETS['goods'] = ()  # what is sold and shown, and fire to stand by, for any land (goods.py)
+SETS['lived'] = ()  # moss, lost tiles, ridge beasts, cloth fronts and a trade's things for houses that stand (lived.py)
+SETS['aged'] = ()  # moss or dust, lost tiles and old walls for the lands' own houses, and shop signs on poles (aged.py)
+SETS['mines'] = ()  # the mine five lands share, each in its own floor, posts, walls and lamps (mines.py)
+SETS['oddments'] = ()  # cut strokes, war banners, a torn pavilion (oddments.py)
+SETS['mouths'] = ()  # each land's own way into its mine, and ore in its tones (mouths.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -145,7 +168,7 @@ VARIANTS = [
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in streetlife.YARD],
 ]
 country.YARD_COLS.update({row[0]: row[4] for row in streetlife.YARD})
-GUESTS = {row[0] for row in streetlife.YARD}  # they take no part in sharing out the sheet
+GUESTS = {row[0] for row in streetlife.YARD} | {row[1] for row in insides.opened(None) + insides.rooms()}  # they take no part in sharing out the sheet
 ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None  # a look at a few, in a folder of their own: --only wt --to <folder>
 if ONLY:
     VARIANTS = [v for v in VARIANTS if any(v[1].startswith(o) for o in ONLY) and v[0] != 'room']  # a room wears materials the others make
@@ -157,8 +180,11 @@ if ONLY:
 if SET:
     import importlib
     own = importlib.import_module(SET)
-    VARIANTS = [('land', n, w, d, 1, 0, x) for n, w, d, x in own.BUILDINGS + [r for r in landmarks.LANDMARKS if set_of(r) == SET]]
-    GUESTS = set()
+    VARIANTS = [('land', n, w, d, 1, 0, x) for n, w, d, x in own.BUILDINGS + [r for r in landmarks.LANDMARKS if set_of(r) == SET]] + [('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in getattr(own, 'PROPS', [])]
+    VARIANTS += [('cavern', n, w, d, 1, 0, x) for n, w, d, x in getattr(own, 'CAVERNS', [])]
+    VARIANTS += getattr(own, 'HOUSES', [])  # whole houses of the kits' own frame (weathered.py): kind, name, w, d, storeys, wealth, more
+    VARIANTS += insides.opened(SET)  # the set's great buildings one can go into: guests, so that its sheet lies as it did
+    GUESTS = {row[1] for row in insides.opened(SET)}
 RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
            'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf, 'cavern': caverns.cavern}
 
@@ -214,6 +240,16 @@ def _tinted(base, hexcol, size, axis=None):
     return ('mm_' + base if hexcol == REF.get(base) else 'mm_' + base + '_' + hexcol, size, axis)
 
 
+# Under the ground the rock and the floor are Unity's own (Cave.shader), each in its colour. By the building and not by a name of its
+# own: a new name would lay the shared sheet out afresh, and every land already built would wear the old places on the new one.
+CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
+        'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
+        'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
+        'caveWood': 'Rock_6a5038', 'caveWoodFloor': 'Floor_4c3b29',
+        'caveIce': 'Rock_8fa3b0', 'caveIceFloor': 'Floor_a4b4bd',
+        'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
+
+
 def material_target(name):
     """The Material Maker material a kit material becomes on a near model, with its size in metres and the grain
     axis for timber; None to stay on the atlas."""
@@ -221,6 +257,8 @@ def material_target(name):
         return ('mm_plaster', 3.0, None)
     if name == 'flatb39268b':  # rammed earth walls: the plaster texture tinted to earth
         return _tinted('plaster', 'b39268', 3.0)
+    if name.startswith('wornWall'):  # plaster gone damp or bleached (weathered.py)
+        return _tinted('plaster', name[8:14], 3.0)
     if name.startswith('timber') and name[-1] in AXES:
         hexcol = name[6:12]
         return _tinted('redLacquer' if hexcol == '9c3027' else 'darkTimber', hexcol, 1.0, AXES[name[-1]])
@@ -233,6 +271,10 @@ def material_target(name):
             return _tinted('roofTiles', name[len(pre):len(pre) + 6], 2.0)
     if name in ('pondWater', 'grassBlade', 'caveSky'):  # Unity's own: still water, and grass in the ground's colour
         return ('own_' + name, 1.0, None)
+    if name.startswith(('lanternPaperFlame', 'lanternPaperCoals')):  # hotworks.py: fire that moves, coals, glass that shines, rock under ash
+        return ('own_flame' if 'Flame' in name else 'own_coals', 1.0, None)
+    if name.startswith(('glassShine', 'ashRock')):
+        return ('own_' + ('glass_' if name[0] == 'g' else 'ashRock_') + name[-6:], 1.0, None)
     if name.startswith('lanternPaper'):  # paper lit from inside: Unity makes it glow
         return ('glow_' + name[12:18], 1.0, None)
     if name.startswith('stone' + landmarks.bridges.PAVING.lstrip('#')):  # a bridge's deck wears the avenues' paving
@@ -255,8 +297,9 @@ def material_target(name):
 # One sheet for all of them.
 all_objs = [o for _, _, objs, _, _ in built for o in objs.values()]
 near_objs = [objs[0] for _, _, objs, _, _ in built]
+hosts = [objs[0] for _, spec, objs, _, _ in built if spec['name'] not in GUESTS]
 share = {}
-for o in near_objs if SET else []:
+for o in hosts if SET else []:
     cover = atlas.areas([o])
     for m, v in cover.items():
         share[m] = max(share.get(m, 0), v / sum(cover.values()))
@@ -272,6 +315,14 @@ if not SET and '--relay' not in sys.argv and os.path.exists(os.path.join(OUT, 'k
         moved = [n for n, m in here.items() if list(slots[m]) != last[n]]
         slots = {here[n]: tuple(v) for n, v in last.items() if n in here}
         print('SHEET kept as it was;', len(moved), 'colours would have moved,', len(last) - len(slots), 'no longer used')
+# A set's sheet too, when it is asked to stay (--keep-sheet): one model of a set is mended, and the others go on wearing the sheet they have.
+if SET and '--keep-sheet' in sys.argv:
+    with open(os.path.join(ROOT, 'art', 'models', 'steam', 'kit', 'sets', SET + '.json')) as f:
+        last = json.load(f)
+    if {m.name for m in slots} != set(last['materials']) or last['size'] != atlas.SIZE:
+        raise RuntimeError('the sheet cannot stay: the set has other colours now')
+    slots = {m: tuple(last['materials'][m.name]) for m in slots}
+    print('SHEET kept as it was')
 # A guest's colour that is not on the sheet takes the square of the same colour under another name.
 stand_in = {}
 for m in {m for _, spec, objs, _, _ in built if spec['name'] in GUESTS for o in objs.values() for m in o.data.materials} - set(slots):
@@ -301,10 +352,13 @@ def metric_uvs(obj):
     me, out = obj.data, {}
     for p in me.polygons:
         mat = me.materials[p.material_index]
-        hit = material_target(mat.name) if mat is not None else None
+        under = mat is not None and obj.name.startswith('cavern') and CAVE.get(mat.name)
+        hit = ('own_cave' + under, 1.0, None) if under else material_target(mat.name) if mat is not None else None
         if hit is None:
             continue
         target, size, axis = hit
+        if target == 'mm_stoneFoundation_8a6a58' and obj.name.startswith(('artifactForge', 'teahouse')):
+            size *= 0.5  # on every other stove one brick is half a metre long; the texture and its colour stay, so Unity needs nothing new
         nrm = p.normal.normalized()
         if axis is not None and nrm.cross(Vector(axis)).length > 0.3:
             u_dir = Vector(axis)
@@ -406,11 +460,8 @@ for kind, spec, objs, sockets, tris in built:
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(rooms.structure(spec, sockets, kind))]
     elif kind == 'stall':
         cols = [col_box('COL_0', (-w / 2, -d / 2, 0), (w / 2, -d / 2 + 1.0, 0.86))]
-    elif kind == 'gate':  # the passage stays open: only the side walls stop you
-        top = kits.PLINTH[spec['wealth']] + kits.STOREY
-        cols = [col_box(f'COL_{i}', (min(sx * w / 2, sx * (w / 2 - 0.3)), -d / 2, 0), (max(sx * w / 2, sx * (w / 2 - 0.3)), d / 2, top))
-                for i, sx in enumerate((-1, 1))]
-        cols += [col_box(f'COL_{2 + i}', (min(sx * 0.9, sx * w / 2), -0.25, 0), (max(sx * 0.9, sx * w / 2), 0.05, top)) for i, sx in enumerate((-1, 1))]
+    elif kind == 'gate':  # the passage stays open: its walls stop you, its floor and steps hold you up
+        cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(kits.gate_cols(w, d, spec['wealth']))]
     else:
         ph = kits.PLINTH[spec['wealth']] * (0.7 if kind == 'shop' else 1)
         top = ph + spec['storeys'] * kits.STOREY
@@ -427,6 +478,7 @@ for kind, spec, objs, sockets, tris in built:
                               export_materials='EXPORT', export_cameras=False, export_lights=False, export_animations=False)
     with open(made, 'rb') as f:
         data = f.read()
+    data = wide.widen(data) or data  # a model past 65,535 points in one level of detail
     for tries in range(60):  # Unity holds a model for a moment while it reads it
         try:
             with open(path, 'wb') as f:

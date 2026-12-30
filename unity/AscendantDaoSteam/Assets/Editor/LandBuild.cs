@@ -90,20 +90,23 @@ namespace AscendantDao.EditorTools
             if (Directory.Exists(Out)) AssetDatabase.DeleteAsset(Out.TrimEnd('/'));
             Directory.CreateDirectory(Out + "Tiles"); Directory.CreateDirectory(SharedDir);
             AssetDatabase.Refresh();
-            ReadEdges(); Field(); WriteEdges();
+            ReadEdges(); Field(); WriteEdges(); Specks();
             float groundBase = GroundBase, groundRange = Mathf.Ceil(hi - groundBase) + 20f;
             report.Add(land.title + ": " + land.own.Count + " tiles of " + Size + " m; ground " + lo.ToString("0.0") + " to " + hi.ToString("0.0") + " m (heights kept from " + groundBase + " over " + groundRange + " m)");
 
             var layers = Layers();
             waterMat = new Material(Shader.Find("AscendantDao/Water")) { name = land.title + " water" };
+            if (land.plan["water"] != null && land.plan["water"]["clear"] != null) waterMat.SetFloat("_Clear", Num(land.plan["water"], "clear", 2.5f)); // how many metres down one sees
             AssetDatabase.CreateAsset(waterMat, Out + "Water.mat");
             iceMat = Keep(new Material(Shader.Find("AscendantDao/Ice")) { name = "Ice" }, SharedDir + "Ice.mat");
             LayoutAssets();
             GrassKinds();
-            Rooms(); // shared by every region: before the region's own colours
-            RegionalColours();
-            var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
+            sharedSheets = true; try { Rooms(); } finally { sharedSheets = false; } // shared by every region: before the region's own colours
+            RegionalColours(); DropSheets(); // a house set's sheet made for the rooms had neither this land's colours nor its snow
+            var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL"); TurfTrial.Put(mat, id, report);
             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
+
+            FindsAtTheEdge(); // before the tiles take what stands in them (FoothillsSites.cs)
 
             // The heart opens first, so each tile can be made beside it and moved into its own scene.
             var heart = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -213,7 +216,7 @@ namespace AscendantDao.EditorTools
             PutWeather(root, light, rig, lands);
             Monsters.Build(report);
             Cast.Build(report);
-            AssetDatabase.SaveAssets();
+            MendSeams(lands);
             EditorSceneManager.SaveScene(main, WorldScene);
             report.Add("Regions joined: " + string.Join(", ", lands.Select(l => l.title + " (" + l.tiles.Length + " tiles)")));
             report.Add("Built in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s");

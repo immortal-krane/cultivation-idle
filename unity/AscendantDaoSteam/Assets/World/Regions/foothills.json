@@ -5,6 +5,7 @@
   "crags": [-1240, -980, 1240, 1500],
   "caravans": ["willowmere", "redDust"],
   "mines": [[1060, 320]],
+  "atStreet": [{ "at": [195, -100], "radius": 160 }, { "at": [-540, -220], "radius": 125 }],
   "hunts": { "lowerTerraces": [-190, -700], "moonshadowRidge": [-420, 60], "why": "the near ground under the rice terraces, the far one on the ridge between the city and the river" },
   "banks": [
     { "name": "the lakeside bank", "at": [-905, 1273] }, { "name": "the lower river bank", "at": [-620, -420] }, { "name": "the river bank below the bridges", "at": [-420, 160] },
@@ -123,6 +124,7 @@
       "why": "masterplan 35 m; the rough ground is 47 m under the crags"
     }
   ],
+  "riceBanks": "mud",
   "water": {
     "bank": 10,
     "lip": 2.5,
@@ -512,6 +514,7 @@
       ]
     ]
   },
+  "gateLandings": [[270, 0]],
   "rivers": {
     "keepOut": 0.5,
     "why": "a river is bent round each town's middle: never nearer its centre than this share of its radius"

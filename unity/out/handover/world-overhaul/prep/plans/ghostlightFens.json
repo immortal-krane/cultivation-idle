@@ -92,8 +92,8 @@
   "colours": {"9c3027": "6d6f7c", "80271f": "565a68"},
   "bridges": "timber",
   "gates": [
-    {"road": "marsh", "at": [-2062, -4790], "model": "reedGate", "why": "where the ground stops being ground"},
-    {"road": "tallow", "at": [-790, -4955], "model": "reedGate"},
+    {"road": "marsh", "at": [-2069, -4769], "model": "reedGate", "why": "where the ground stops being ground"},
+    {"road": "tallow", "at": [-736, -4905], "model": "reedGate", "why": "on level ground: further west the road runs along a bank 3 m high"},
     {"road": "brides", "at": [-862, -6194], "model": "reedGate", "why": "before the turning to the bride's way, not on it: its post stood in that lane"},
     {"road": "marsh", "at": [-2102, -4635], "model": "reedGate", "why": "the border with Blackwind Marsh, on the river road"},
     {"road": "south", "at": [-1062, -4717], "model": "reedGate", "why": "the border with Blackwind Marsh, on the road under it"},
@@ -265,7 +265,7 @@
     {"id": "haltMarsh", "name": "the lamp carriers' halt on the river road", "model": "waysideShrine", "size": [5, 5, 4], "near": [-2118, -4646], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]},
     {"id": "haltSouth", "name": "the halt on the road under the marsh", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [-1090, -4732], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]},
     {"id": "haltTallow", "name": "the last lamp on the tallow road", "model": "waysideShrine", "size": [5, 5, 4], "near": [438, -5478], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]},
-    {"id": "haltShore", "name": "the halt where the south shore ends", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [958, -6444], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]}
+    {"id": "haltShore", "name": "the halt where the south shore ends", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [958, -6444], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-8.4, 0.8]}, {"what": "hitchRail", "at": [7.2, 1.4]}, {"what": "waystone", "at": [-4.0, 1.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-6.6, -3.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]}
   ],
   "hunts": {"drownedShrines": [-2790, -5700], "bridesCauseway": [-1500, -5930]},
   "banks": [

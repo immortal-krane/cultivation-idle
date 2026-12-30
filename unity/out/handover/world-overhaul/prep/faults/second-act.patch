@@ -1,0 +1,242 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index 578fcce..841e5a5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -333,7 +333,7 @@ namespace AscendantDao.Game
+                 ask = Time.unscaledTime + 0.6f; askedOf = key; Ask(near.kind, near.id, key);
+             }
+             if (told == null || toldOf != key) { Hush(); return; }
+-            said = true;
++            said = true; if (SecondAct.Tells(key, told, keeper)) return; // its own words ask for something first
+             if (Time.unscaledTime < spokeUntil && spokeOf == key) { keeper.Hud.Say(near.kind == "towns" ? "They say" : Named(S(told, "line")), spoke, false); return; }
+             keeper.Hud.Say(S(told, "line"), S(told, "under"), B(told, "key"));
+         }
+@@ -367,7 +367,7 @@ namespace AscendantDao.Game
+         {
+             if (!said || near == null || told == null || toldOf != near.Key) return false;
+             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
+-            if (!B(told, "key")) return false;
++            if (!B(told, "key")) return false; if (SecondAct.Takes(near.Key)) return true;
+             var t = near; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
+             Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0) { Found = t.id; var sites = Sites.Here; var site = sites != null ? sites.Find(t.id) : null; if (site != null) Discovered(site); } Show(v, t, keeper.Hud.MenuOpen); });
+             return true;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+index c0a42a8..bb46996 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+@@ -152,7 +152,7 @@ namespace AscendantDao.Game
+ 
+             // A secret: searched once.
+             var cairn = land.sites.Find("azureCairn"); if (cairn == null) Say(false, "the first secret has its place");
+-            else { yield return Put(cairn.stand, cairn.yaw); yield return new WaitForSeconds(1.5f); Say(f.Line == "Search the cairn", "beside the cairn: " + f.Line); yield return Shot("secret"); yield return Tap(Key.E, 1.5f); Say(f.Found == cairn.id, "the use key searches it"); Say(k.Hud.Discoveries == named + 1 && k.Hud.Discovery == cairn.name, "and what was found is named across the screen: " + k.Hud.Discovery); yield return new WaitForSeconds(0.8f); yield return Shot("secret-found"); yield return new WaitForSeconds(1.5f); string shown = ""; float till = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < till) { if (f.Line.Length > 0) shown = f.Line; yield return null; } // what the player sees, over longer than Folk keeps quiet about a thing done
++            else { yield return Put(cairn.stand, cairn.yaw); yield return new WaitForSeconds(1.5f); Say(f.Line == "Search the cairn", "beside the cairn: " + f.Line); yield return Shot("secret"); if (SecondAct.Line("secret|" + cairn.id).Length > 0) yield return Tap(Key.E, 2f); yield return Tap(Key.E, 1.5f); Say(f.Found == cairn.id, "the use key searches it"); Say(k.Hud.Discoveries == named + 1 && k.Hud.Discovery == cairn.name, "and what was found is named across the screen: " + k.Hud.Discovery); yield return new WaitForSeconds(0.8f); yield return Shot("secret-found"); yield return new WaitForSeconds(1.5f); string shown = ""; float till = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < till) { if (f.Line.Length > 0) shown = f.Line; yield return null; } // what the player sees, over longer than Folk keeps quiet about a thing done
+                 Say(shown == "", "and there is nothing more to find in it" + (shown != "" ? ": it still says " + shown + " (" + f.Near_ + ")" : "")); }
+ 
+             // The lair.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs
+new file mode 100644
+index 0000000..ba7bc7c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs
+@@ -0,0 +1,31 @@
++// The second act at a hidden find (SecondAct.cs): a secret not found yet asks for it first, the first press does not search it, the second does. Throwaway
++// account only: it finds secrets for good. With -onepress it must say FAIL.
++using System.Collections;
++using System.Linq;
++using UnityEngine;
++using UnityEngine.InputSystem;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void SecondActPart() { More["secondact"] = t => t.SecondActRun(); }
++
++        IEnumerator SecondActRun()
++        {
++            Weather.Here.Hold("clear"); k.clock.hour = 10f; int tried = 0; var f = Folk.Here;
++            foreach (var land in new[] { "azureFoothills", Land.Now != null ? Land.Now.id : "" }.Distinct())
++            {
++                var gate = System.Array.Find(k.places, q => q.region == land); if (gate == null) continue; yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Land.Now != null && Land.Now.id == land, 60f); if (Sites.Here == null) continue;
++                foreach (var s in Sites.Here.sites.Where(q => q.kind == "secret" && q.id != "coastChest").ToArray())
++                {
++                    string key = "secret|" + s.id, asks = SecondAct.Line(key); yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == key, 5f); if (!f.Says || f.Near_ != key) { said.Add("LOOK secondact: " + s.id + " is found already, or not theirs to search here"); continue; }
++                    if (asks.Length == 0) continue; tried++; bool listens = s.id == "soulCairn"; yield return Shot("secondact-" + s.id + "-asks"); if (!listens) { StartCoroutine(HuntsTour.Tap(Key.E, 0.2f)); yield return new WaitForSeconds(0.7f); yield return Shot("secondact-" + s.id + "-does"); }
++                    yield return Until(() => SecondAct.Line(key).Length == 0, 7f); Say(SecondAct.Line(key).Length == 0 && f.Found != s.id && w.pose == null, "secondact: " + s.id + " (" + asks + ") is done, and it is not searched yet");
++                    yield return Until(() => !w.figure.Busy, 3f); yield return HuntsTour.Tap(Key.E, 1.5f); Say(f.Found == s.id, "secondact: the next press searches " + s.id); yield return Shot("secondact-" + s.id + "-found"); k.Hud.CloseAll();
++                }
++            }
++            if (tried == 0) Say(false, "secondact: no secret here asked for anything first (a new cultivator in the Foothills has two that do)");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs.meta
+new file mode 100644
+index 0000000..f36f40b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 95beb534fcf254ee17ca13d13d6b150c
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SecondAct.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SecondAct.cs
+new file mode 100644
+index 0000000..fe83259
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SecondAct.cs
+@@ -0,0 +1,105 @@
++// What a hidden find's own words ask for before it can be searched: to dig it out, to lift what lies on it, to work a stone loose, or to
++// stand still and listen. The first press does that, with a motion the player has; the second is the search, as it always was. Eleven of the
++// forty-eight have one: those whose words say so and whose model shows it (art/blender/steamkit/finds.py). The sea chest that gives on the
++// third try has its own (Stories.cs, hold).
++//
++// Nothing is paid, kept or asked of the engine here. Walk off in the middle and it is to be done again. -onepress leaves it out.
++using System.Collections.Generic;
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class SecondAct : MonoBehaviour
++    {
++        enum Do { Dig, Lift, Loosen, Listen }
++        sealed class Asks { public Do what; public string line; }
++        static Asks A(Do what, string line) { return new Asks { what = what, line = line }; }
++
++        // The words beside the key, by the secret (prep/faults/second-act.words.md).
++        static readonly Dictionary<string, Asks> All = new Dictionary<string, Asks>
++        {
++            { "secret|azureUrn", A(Do.Dig, "Dig among the roots") },
++            { "secret|frostUrn", A(Do.Dig, "Dig in the snow") },
++            { "secret|coastUrn", A(Do.Dig, "Dig under the tooth") },
++            { "secret|sandUrn", A(Do.Dig, "Dig in the sand") },
++            { "secret|willowChest", A(Do.Dig, "Dig in the mud") },
++            { "secret|azureCairn", A(Do.Lift, "Lift the top stone") },
++            { "secret|willowCairn", A(Do.Lift, "Lift the river stones") },
++            { "secret|emberChest", A(Do.Lift, "Lift off the bricks") },
++            { "secret|customsChest", A(Do.Lift, "Pull at the ring in the floor") },
++            { "secret|kunlunHollow", A(Do.Loosen, "Work the loose stone free") },
++            { "secret|soulCairn", A(Do.Listen, "Stand still and listen") },
++        };
++
++        const float DigSec = 2.6f, LiftSec = 0.9f, LoosenSec = 2f, ListenSec = 4f, Strays = 0.35f;
++        static bool Off { get { return off ?? (off = Route.Flag("-onepress")).Value; } } static bool? off;
++        static SecondAct here;
++
++        /// <summary>For the checks: how many have one, and the line of one that has not been done yet, or "".</summary>
++        public static int Count { get { return All.Count; } }
++        public static string Line(string key) { Asks a; return !Off && All.TryGetValue(key, out a) && (here == null || !here.done.Contains(key)) ? a.line : ""; }
++        public static bool Busy { get { return here != null && here.at != null; } }
++
++        readonly HashSet<string> done = new HashSet<string>(); SaveKeeper keeper; Walker walker; Asks at; string key = ""; Vector3 from, thing; float began, told, stroke; int strokes; bool posed; HandBits bits;
++
++        /// <summary>From Folk, each frame it has something to say of what is near: true when this has said it instead.</summary>
++        public static bool Tells(string key, JsonValue v, SaveKeeper keeper)
++        {
++            Asks a; if (Off || !All.TryGetValue(key, out a) || !Hunts.B(v, "key")) return false;
++            if (here == null) here = new GameObject("Second act").AddComponent<SecondAct>();
++            if (here.done.Contains(key)) return false; here.keeper = keeper; here.told = Time.time;
++            // Listening needs no key: it begins as they come to stand.
++            if (a.what == Do.Listen && here.at == null) here.Begin(key, a);
++            keeper.Hud.Say(a.line, "", a.what != Do.Listen && here.at == null); return true;
++        }
++
++        /// <summary>From Folk, for the use key there: true when it went to this.</summary>
++        public static bool Takes(string key)
++        {
++            Asks a; if (Off || here == null || here.keeper == null || !All.TryGetValue(key, out a) || here.done.Contains(key)) return false;
++            if (here.at == null) here.Begin(key, a); return true;
++        }
++
++        void Begin(string of, Asks a)
++        {
++            walker = keeper.rig.walker; var site = Sites.Here != null ? Sites.Here.Find(of.Substring(7)) : null; key = of; at = a; from = walker.transform.position; thing = site != null ? site.at : from + walker.transform.forward; began = Time.time; stroke = 0.45f; strokes = 0; posed = false;
++            if (a.what == Do.Lift) { if (walker.figure != null) walker.figure.Once("Lift", 0.15f, 0.9f); }
++            else if (a.what != Do.Listen && !walker.Drawn && walker.pose == null) { walker.pose = "Kneel"; posed = true; }
++        }
++
++        void Leave() { if (posed && walker != null && walker.pose == "Kneel") walker.pose = null; posed = false; at = null; }
++
++        void Update()
++        {
++            if (at == null) return; if (walker == null || keeper == null) { at = null; return; }
++            // They walked off, or something else has their eye now: it is as if it had not been begun.
++            var you = walker.transform.position; if (Beings.Flat(you, from) > Strays) { if (at.what == Do.Listen && Time.time < told + 0.3f) { from = you; began = Time.time; return; } Leave(); return; }
++            if (Time.time > told + 0.6f || keeper.Hud.MenuOpen) { Leave(); return; }
++            float t = Time.time - began, whole = at.what == Do.Dig ? DigSec : at.what == Do.Lift ? LiftSec : at.what == Do.Loosen ? LoosenSec : ListenSec;
++            if (at.what != Do.Listen)
++            {
++                var to = thing - you; to.y = 0f; if (to.sqrMagnitude > 0.04f) walker.transform.rotation = Quaternion.RotateTowards(walker.transform.rotation, Quaternion.LookRotation(to), 240f * Time.deltaTime);
++                if (t >= stroke) { Stroke(to.sqrMagnitude > 0.04f ? you + to.normalized * Mathf.Min(0.6f, to.magnitude) : thing); stroke += at.what == Do.Lift ? 9f : 0.55f; }
++            }
++            if (t < whole) return; done.Add(key); Leave();
++        }
++
++        void Stroke(Vector3 where)
++        {
++            strokes++; RaycastHit hit; if (Physics.Raycast(where + Vector3.up * 1.2f, Vector3.down, out hit, 2f, Beings.Solid, QueryTriggerInteraction.Ignore)) where = hit.point;
++            if (at.what == Do.Dig) HandSound.Play(HandSound.Of.Rustle, 0.35f, 0.7f); else HandSound.Play(HandSound.Of.Rock, 0.28f, at.what == Do.Lift ? 0.7f : 0.9f + 0.1f * strokes);
++            if (bits == null) bits = new HandBits(); bits.Throw(HandBits.Sort.Chips, where + Vector3.up * 0.05f, Vector3.up * 1.1f, 0.6f, at.what == Do.Dig ? 0.5f : 0.2f, 0.016f, 0.8f, Bits(false), Bits(true), where.y);
++        }
++
++        /// <summary>What flies up: snow, sand, mud, or the grey of stone.</summary>
++        Color Bits(bool pale)
++        {
++            if (at.what != Do.Dig) return pale ? new Color(0.55f, 0.53f, 0.5f) : new Color(0.4f, 0.39f, 0.37f); float k = pale ? 1.2f : 1f;
++            return key == "secret|frostUrn" ? new Color(0.85f, 0.9f, 0.96f) : (key == "secret|sandUrn" ? new Color(0.72f, 0.58f, 0.36f) : key == "secret|coastUrn" ? new Color(0.2f, 0.2f, 0.21f) : new Color(0.27f, 0.2f, 0.14f)) * k;
++        }
++
++        void LateUpdate() { if (bits != null) bits.Draw(0); }
++        void OnDestroy() { Leave(); if (bits != null) bits.Forget(); if (here == this) here = null; }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SecondAct.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/SecondAct.cs.meta
+new file mode 100644
+index 0000000..858278c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SecondAct.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 8856e9808ccf61b978a6c46e6ffc1e1b
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+index 7534f44..edd154b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+@@ -108,7 +108,7 @@ namespace AscendantDao.Game
+             {
+                 var s = land.sites.Find(b.found); if (s == null) { said.Add("FAIL " + key + ": no place " + b.found); yield break; }
+                 if (b.found == f.Found || Done(b.found)) { yield return Put(s.stand, s.yaw); how = "found on the way here"; } // found in this very run, by a beat before: its line has to come like any other
+-                else { yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id; }
++                else { yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Uncover("secret|" + s.id); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id; }
+             }
+             else if (b.hold > 0)
+             {
+@@ -215,13 +215,19 @@ namespace AscendantDao.Game
+             if (s == null) said.Add("LOOK (could not set up) " + what + " was not found in " + there);
+             else
+             {
+-                yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Tap(Key.E, 1.5f); bool? done = null;
++                yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Uncover(what); yield return Tap(Key.E, 1.5f); bool? done = null;
+                 for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside("secret", id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
+                 said.Add((done == true ? "PASS " : "LOOK (could not set up) ") + what + " searched in " + there);
+             }
+             yield return Arrive(home); yield return new WaitForSeconds(6f); // Stories asks the engine again every 5 s
+         }
+ 
++        /// <summary>What a secret asks for before it can be searched (SecondAct.cs), where it asks for anything.</summary>
++        IEnumerator Uncover(string what)
++        {
++            if (SecondAct.Line(what).Length == 0) yield break; yield return Tap(Key.E, 1f); yield return Until(() => SecondAct.Line(what).Length == 0, 7f);
++        }
++
+         /// <summary>Brings about what a beat needs, as a player would: walks up to a place, searches a secret, meets a person.</summary>
+         IEnumerator Make(string what, Land land)
+         {
+@@ -229,7 +235,7 @@ namespace AscendantDao.Game
+             bool? done = null; k.Engine.Beside(kind, id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 5f);
+             if (done == true) yield break;
+             if (kind == "cast") { var t = new string[1]; yield return Talk("cast|" + id, land, t); }
+-            else { var s = land.sites.Find(id); if (s == null) { yield return Elsewhere(what, id, land.id); yield break; } yield return Put(s.stand, s.yaw); if (kind == "secret") { yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Tap(Key.E, 1.5f); } }
++            else { var s = land.sites.Find(id); if (s == null) { yield return Elsewhere(what, id, land.id); yield break; } yield return Put(s.stand, s.yaw); if (kind == "secret") { yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Uncover(what); yield return Tap(Key.E, 1.5f); } }
+             for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside(kind, id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
+             if (done != true) said.Add("LOOK could not bring about " + what + " (" + f.Near_ + ")");
+             known[id] = true; k.Hud.CloseAll(); yield return new WaitForSeconds(5.5f); // the stories ask the engine every five seconds

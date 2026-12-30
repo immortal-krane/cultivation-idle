@@ -1,0 +1,32 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+@@ -42,3 +42,3 @@ namespace AscendantDao.EditorTools
+                 if (j["id"] != null && newer.Contains(j["id"].AsString())) LanesNow();
+-                if (j["exact"] != null) { Exactly(j); continue; }
++                if (j["exact"] != null) { Exactly(j); StandsIn(feet[feet.Count - 1], j["name"].AsString()); continue; }
+                 string id = j["id"].AsString(), name = j["name"].AsString(), on = j["on"] != null ? j["on"].AsString() : "level";
+@@ -137,2 +137,23 @@ namespace AscendantDao.EditorTools
+ 
++        /// <summary>Says what an exact place has been put down in: another footprint, a wall, or a road's middle line under it. It moves nothing; the plan's spot is the plan's to change
++        /// (the same measured on the built land, from outside: unity/tools/exact-overlaps.mjs).</summary>
++        static void StandsIn(Foot f, string name)
++        {
++            var into = new List<string>();
++            foreach (var list in new[] { feet, walls }) foreach (var o in list)
++                {
++                    if (o == f || o == f.lot || o.lift > 0.01f || f.fixedY && o.fixedY && Mathf.Abs(o.y - f.y) > 3f || !Overlap(f, o, -0.2f)) continue; // a hand's breadth is no matter
++                    float deep = 0.2f, thin = Mathf.Min(Mathf.Min(f.w, f.d), Mathf.Min(o.w, o.d)); while (deep + 0.2f < thin && Overlap(f, o, -deep - 0.2f)) deep += 0.2f; var p = places.Find(q => q.foot == o); // how much both could shrink and still touch
++                    into.Add((p != null ? p.name : o.model ?? o.cat) + " at " + (-o.c.x).ToString("0") + " E, " + (-o.c.y).ToString("0") + " N, " + (deep + 0.2f >= thin ? "right through" : deep.ToString("0.0") + " m deep"));
++                }
++            Vector2 ax = Ax(f.yaw), az = Az(f.yaw);
++            foreach (var r in roads) for (int i = 1; i < r.pts.Count; i++)
++                {
++                    bool under = false; float far = Vector2.Distance(r.pts[i - 1], r.pts[i]); if (Vector2.Distance(r.pts[i], f.c) > far + f.w + f.d) continue;
++                    for (float t = 0f; t <= far && !under; t += 0.5f) { var q = Vector2.Lerp(r.pts[i - 1], r.pts[i], far < 0.01f ? 0f : t / far) - f.c; under = Mathf.Abs(Vector2.Dot(q, ax)) < f.d * 0.5f - 0.1f && Mathf.Abs(Vector2.Dot(q, az)) < f.w * 0.5f - 0.1f; }
++                    if (under) { into.Add("the road " + (r.name ?? r.id)); break; }
++                }
++            if (into.Count > 0) report.Add("    STANDS IN: " + name + " is put down in " + string.Join("; ", into) + " (nothing was moved)");
++        }
++
+         static void Isles()

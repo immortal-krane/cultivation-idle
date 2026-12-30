@@ -1,0 +1,32 @@
+# E4-AGAIN: views that missed their subject in e3-one-picture-main.txt, taken anew from another side. By prep-6-8, written by hand.
+# -savecheck views -views <this file>. The places are read from the lands' plans; none of these has been tried.
+# == azureFoothills
+# L1516: the way temple-front of World-e1 stood, four metres further back
+azureFoothills-e4-earthgod eye -74.5 -64.5 2 0 -4 0 hour=11
+# L1356 L1328: the same log, turned to the caps that were cut off at the edge
+azureFoothills-e4-wood-caps eye -662.1 -407.0 1.6 215 32 0 hour=11
+# == fallenBattlefield
+# L2638: both burnt camps, from the side away from the trees and from above
+fallenBattlefield-e4-camp-burnt-w eye 1254.0 -4293.0 2.2 95 4 0 hour=11
+fallenBattlefield-e4-camp-burnt-w-air eye 1248.0 -4298.0 11 92 30 0 hour=11
+fallenBattlefield-e4-camp-burnt-e-air eye 3576.0 -3676.0 11 90 32 0 hour=11
+# L2639: the sick tent from its open side (it faces 344)
+fallenBattlefield-e4-tent-sick eye 2137.1 -4047.8 1.8 164 4 0 hour=11
+# L2651: the red side's line, its banners, walls and spears
+fallenBattlefield-e4-banner-red eye 1299.0 -3755.0 2 42 -2 0 hour=11
+fallenBattlefield-e4-red-line eye 1348.0 -3764.0 9 270 12 0 hour=11
+# == leviathanCoast
+# L2211: the shrine of driftwood stands 20 m north of the middle of the ribs by reckoning, not south: from both sides
+leviathanCoast-e4-rib-shrine-n eye 10735.0 879.0 2 180 5 0 hour=11
+leviathanCoast-e4-rib-shrine-s eye 10735.0 861.0 2 0 5 0 hour=11
+leviathanCoast-e4-rib-shrine-lane eye 10718.0 877.0 3 112 6 0 hour=11
+# == soulValley
+# L2302: over the trees into the grove, and in the middle of it
+soulValley-e4-bamboo eye -2550.0 2206.0 13 0 14 0 hour=11
+soulValley-e4-bamboo-in eye -2550.0 2254.0 2 90 -4 0 hour=11
+# == venomJungle
+# L2383: only with the patch glow-caps
+venomJungle-e4-caps-night eye 3745.0 -5606.0 10.4 204 23 0 hour=22 floor=62.0
+venomJungle-e4-caps-near eye 3752.0 -5607.0 1.8 215 10 0 hour=22 floor=62.0
+venomJungle-e4-caps-noon eye 3752.0 -5607.0 1.8 215 10 0 hour=12 floor=62.0
+# == thousandIsles: the birds have bodies (wings-with-bodies): see the places run, -places -only thousandIsles:tenThousandWings -shots

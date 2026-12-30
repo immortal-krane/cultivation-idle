@@ -1,0 +1,33 @@
+azureFoothills | The Lower Terraces | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+azureFoothills | Moonshadow Ridge | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+blackwindMarsh | The Toad Shallows | to 19 m: 3 ways, nearest 14 m | to 30 m: 10 ways, nearest 14 m | to 45 m: 10 ways, nearest 14 m |
+blackwindMarsh | The Black Water | to 19 m: 0 ways | to 30 m: 8 ways, nearest 22 m | to 45 m: 11 ways, nearest 22 m |
+cloudpiercer | The Cloud-Sea Ledges | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+cloudpiercer | The Long Stair | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+emberWastes | The Scorpion Flats | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+emberWastes | The Salamander Vents | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+fallenBattlefield | The Revenant Lines | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+fallenBattlefield | The General’s Mound | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+frostpeak | The Wolf Pass | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+frostpeak | The Wyrm’s Shelf | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+ghostlightFens | The Drowned Shrines | to 19 m: 6 ways, nearest 12 m | to 30 m: 8 ways, nearest 12 m | to 45 m: 10 ways, nearest 12 m |
+ghostlightFens | The Bride’s Causeway | to 19 m: 5 ways, nearest 12 m | to 30 m: 7 ways, nearest 12 m | to 45 m: 10 ways, nearest 12 m |
+kunlun | The Ram Pastures | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+kunlun | The Broken Halls | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+leviathanCoast | The Tide Flats | to 19 m: 4 ways, nearest 14 m | to 30 m: 5 ways, nearest 14 m | to 45 m: 7 ways, nearest 14 m |
+leviathanCoast | The Drowning Reach | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+mirageSands | The Glass Dunes | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+mirageSands | The Buried Court | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+redDust | The Caravan Road | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+redDust | The Toll Fort | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+soulValley | The Weeping Hollow | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+soulValley | The Hall of Empty Armour | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+southernWilds | The Hunters’ Trails | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+southernWilds | The Giants’ Hollow | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+thousandIsles | The Coral Shallows | to 19 m: 0 ways | to 30 m: 1 ways, nearest 28 m | to 45 m: 4 ways, nearest 28 m |
+thousandIsles | The Pirate Cove | to 19 m: 1 ways, nearest 18 m | to 30 m: 3 ways, nearest 18 m | to 45 m: 5 ways, nearest 18 m |
+venomJungle | The Frog Pools | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+venomJungle | The Mother’s Nest | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+willowmere | The Flooded Paddies | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+willowmere | The Willow Weir | to 19 m: 0 ways | to 30 m: 0 ways | to 45 m: 0 ways |
+PROBE ENDED

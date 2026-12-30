@@ -3,11 +3,11 @@
 Plan: `prep/plans/ghostlightFens.json` (today's plan, edited). Views: `prep/views/ghostlightFens.txt`, 45.
 **Not built and not seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 **Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the four patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. No two house plots touch. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
-**Dry run: passes** (another session's private copy, 2026-12-21, 23:12 to 23:28, with every house set in place; results read 12-22). Every house of every town placed, roads and bridges as today, no building on a road, no cabin or old farmhouse left. It used the plan before the last small moves (three arches by 4 to 15 m, one halt by 14 m). **Changed after that run, not yet run again:** those moves, `grove` and `lone`, and the four halts' waystones, two of which reached onto the road and would have been left out without a word.
+**Dry run: passes with the plan of `44c467a5`** (a private copy with all four patches, 2026-12-22, 05:03; every house set in place). Every house of every town placed (26, 15, 17, 12, and 9 in the country), roads and bridges as today, 12 rain shelters. The shore halt now stands at (979, -6451), 43 m east of the older run's spot and nearer the road, so its waystone reached onto the road. **Moved after that run:** that waystone, tent, rail and vat, now all 2 m or more off the road's edge, measured on that run's own roads.
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
-**First, once for the whole group:** add the two lines from `prep/SCHEDULE.md` ("First") to `batch/harness/ready.py`, or every dry run stops with "not whole in the kit".
+**The dry run's own fix is in:** `batch/harness/ready.py` already has the two lines from `prep/SCHEDULE.md` ("First"). Do not add them again.
 
 From the repo root:
 ```bash
@@ -131,8 +131,14 @@ Nothing here blocks the build.
 1. The writing mentions pale-clay pits; there are none. **My recommendation: build none; the ore spot does the job.**
 2. Chain C2, the fen bells? **My recommendation: yes, after the single stories work.**
 
+## Hidden finds of its own: made, 2026-12-22
+`fenBones`, `fenHollow`, `fenUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 - That the drowned town is seen from the ring at night. By the game's own water formula over a Blender picture, `"clear": 5` shows windows and people; it clears all the still water of this land, so look at the rest of the fen too.
 - The lantern bridge found from its new side.
 - The bride may attack before the 12 m question of Are You Him? shows.
 - Frame time on the west marsh with more reeds.
+
+## Dry run of the plan as it is now, 2026-12-22 15:42
+By the session that builds the land, with all patches in the project (**do not apply any**). Newer than every count above: both inner gates by Paleford moved to level ground, at (-2069, -4769) and (-736, -4905); they had a drop of 3 m beside them. No kept place moved for it. Halts, arches and everything round the lone places clear of roads, water and houses. Not built yet.

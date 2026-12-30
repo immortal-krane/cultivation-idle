@@ -122,7 +122,7 @@ namespace AscendantDao.EditorTools
                 var q = k.f.c + n * (hd + 0.75f); if (rnd.NextDouble() > 0.65 || !Stand2(q) || ByProp(q, 0.6f)) continue;
                 float came = Hours(k).x + Rand(rnd, 0.5f, 4f); AddPerson(FolkNear(q, rnd), Crowd.Act.Chat, rnd, YawOfDir(-n), came, Mathf.Min(came + Rand(rnd, 4f, 8f), Hours(k).y - 0.2f), false, OnGround(q)); Pair();
             }
-            // A village's shop fronts (a dust village's deep street plots, FoothillsVillages.cs): somebody keeps each counter, as a town's shops have
+            // A village's shop fronts (a dust village's deep street plots, FoothillsVillages.cs): somebody stands at each, as at a town's
             // (FoothillsPeople.cs Keepers, which only looks inside a kit district). Dice of their own, so nobody else moves for them.
             var own = new System.Random(6311);
             foreach (var k in kitPicks)
@@ -134,7 +134,8 @@ namespace AscendantDao.EditorTools
                 float s = Hash01(k.f.c, 3) < 0.5f ? 1f : -1f; var p = k.f.c + n * (hd + 0.45f * k.sz) + side * s * hw * 0.3f;
                 if (ByProp(p, 0.8f)) continue;
                 p = OffProps(p);
-                AddPerson(Pick(own, "merchant", "stallholder", "townsman", "townswoman"), Crowd.Act.Keep, own, YawOfDir(n), Hours(k).x - 0.1f, Hours(k).y + 0.1f, false, new Vector3(p.x, top, p.y));
+                bool kept = OpenOf(k) != null; // an open shop has its own keeper behind the counter (Household.cs): whoever stands out here has come to buy
+                AddPerson(kept ? Pick(own, Buyers) : Pick(own, "merchant", "stallholder", "townsman", "townswoman"), kept ? Crowd.Act.Wait : Crowd.Act.Keep, own, YawOfDir(kept ? -n : n), kept ? Hours(k).x + 0.3f + 3f * Hash01(k.f.c, 31) : Hours(k).x - 0.1f, kept ? Hours(k).y - 0.3f - 3f * Hash01(k.f.c, 32) : Hours(k).y + 0.1f, false, new Vector3(p.x, top, p.y));
                 leaving[folk.Count - 1] = new[] { OnGround(k.f.c + n * (hd + walk + 0.4f) + side * s * hw * 0.3f) };
             }
         }

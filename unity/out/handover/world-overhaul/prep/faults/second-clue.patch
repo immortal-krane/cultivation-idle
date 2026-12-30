@@ -1,0 +1,92 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clue.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clue.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clue.cs
+@@ -0,0 +1,28 @@
++// A secret not found yet has three stones pointing at it (-only clue); how many of a land's secrets have ground for them is counted.
++using System;
++using System.Collections;
++using System.Linq;
++using UnityEngine;
++using UnityEngine.InputSystem;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void CluePart() { More["clue"] = t => t.ClueRun(); }
++
++        IEnumerator ClueRun()
++        {
++            k.Hud.CloseAll(); k.clock.hour = 10f; var gate = k.Spot("azureFoothills", SaveKeeper.Arrival); yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Land.Now != null && Land.Now.id == "azureFoothills", 30f); if (Sites.Here == null || Returns.Here == null) { Say(false, "clue: the Foothills have no places yet"); yield break; }
++            int all = 0, laid = 0; float worst = 0f; string none = "";
++            foreach (var s in Sites.Here.sites.Where(q => q.kind == "secret").ToArray())
++            {
++                bool back = false, done = false; k.Engine.Beside(s.kind, s.id, a => { back = true; done = a != null && Hunts.B(a, "done"); }); yield return Until(() => back, 5f); if (done) continue; all++;
++                yield return Put(s.stand + (s.stand - s.at).normalized * 24f, s.yaw); yield return Until(() => Returns.Here.Clue(s.id) != null, 12f); var c = Returns.Here.Clue(s.id); if (c == null) { none += " " + s.id; continue; }
++                laid++; worst = Mathf.Max(worst, Vector3.Angle(Low(c.transform.forward), Low(s.at - c.transform.position))); yield return From(c.transform.position - c.transform.forward * 3f + Vector3.up * 1.7f, c.transform.position + c.transform.forward * 1f, "clue-" + s.id);
++            }
++            if (all == 0) { said.Add("LOOK clue: this save has found every secret of the Foothills"); yield break; }
++            Say(laid * 2 >= all && worst < 12f, "clue: " + laid + " of " + all + " secrets have their stones, never more than " + worst.ToString("0") + " degrees off" + (none == "" ? "" : "; no open ground before" + none));
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clue.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clue.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Clue.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 8a23dfe9ac22bb3b3a0ac0ededcb302a
+\ No newline at end of file
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs
+@@ -4,2 +4,4 @@
+ // is found on this very visit gets its stones on the next, once they have been further off than Gone. Off with -noreturns.
++// A secret not found yet has a second clue on the ground, for whoever has come near by the first: three flat stones in a line, the
++// largest first and the smallest last, some way before the place on the side one comes from. They point at it. Off with -noclues.
+ using System.Collections.Generic;
+@@ -15,3 +17,3 @@ namespace AscendantDao.Game
+ 
+-        sealed class Visit { public Sites.Site site; public bool known, told; public float asked; public int tries; public GameObject stones; }
++        sealed class Visit { public Sites.Site site; public bool known, told; public float asked; public int tries, turns; public GameObject stones, clue; }
+         readonly Dictionary<string, Visit> near = new Dictionary<string, Visit>(); readonly List<string> off = new List<string>(); string land = ""; float next;
+@@ -20,2 +22,4 @@ namespace AscendantDao.Game
+         public GameObject Stones(string id) { Visit v; return near.TryGetValue(id, out v) ? v.stones : null; }
++        public GameObject Clue(string id) { Visit v; return near.TryGetValue(id, out v) ? v.clue : null; }
++        static readonly bool Clues = !Route.Flag("-noclues"); const float Before = 12f;
+         public bool Near(string id) { return near.ContainsKey(id); }
+@@ -30,3 +34,4 @@ namespace AscendantDao.Game
+         void OnDestroy() { Clear(); if (Here == this) Here = null; }
+-        void Clear() { foreach (var v in near.Values) if (v.stones != null) Destroy(v.stones); near.Clear(); }
++        void Clear() { foreach (var v in near.Values) Drop(v); near.Clear(); }
++        static void Drop(Visit v) { if (v.stones != null) Destroy(v.stones); if (v.clue != null) Destroy(v.clue); }
+ 
+@@ -40,3 +45,3 @@ namespace AscendantDao.Game
+             off.Clear(); foreach (var v in near) if (Flat(v.Value.site.stand, you) > Gone) off.Add(v.Key);
+-            foreach (var o in off) { if (near[o].stones != null) Destroy(near[o].stones); near.Remove(o); }
++            foreach (var o in off) { Drop(near[o]); near.Remove(o); }
+             foreach (var s in sites.sites)
+@@ -51,2 +56,3 @@ namespace AscendantDao.Game
+                 if (v.known && v.stones == null && v.tries < 40) { v.tries++; Lay(v); } // the ground may still be on its way
++                if (Clues && v.told && !v.known && s.kind == "secret" && v.clue == null && v.turns < 40) { v.turns++; Point(v); }
+             }
+@@ -58,2 +64,17 @@ namespace AscendantDao.Game
+ 
++        /// <summary>Three stones in a line, twelve metres out from where one stands before the place, on open, dry ground no higher or lower than one walks. They stop nobody.</summary>
++        void Point(Visit v)
++        {
++            var s = v.site; var out_ = s.stand - s.at; out_.y = 0f; out_ = out_.sqrMagnitude > 0.04f ? out_.normalized : Quaternion.Euler(0f, s.yaw + 180f, 0f) * Vector3.forward;
++            for (int i = 0; i < 9; i++)
++            {
++                var side = Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * ((i + 1) / 2) * 20f, 0f) * out_; var p = s.stand + side * Before; RaycastHit hit; bool hot;
++                if (!Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out hit, 9f, Solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.88f || Waters.Over(hit.point, out hot) - hit.point.y > 0.02f) continue;
++                if (Wilds.Grown(hit.point, hit.point, 0.7f) || Physics.CheckSphere(hit.point + Vector3.up * 0.95f, 0.8f, Solid, QueryTriggerInteraction.Ignore)) continue;
++                var go = v.clue = new GameObject("Clue " + s.id); go.transform.SetParent(transform, false); var way = s.at - hit.point; way.y = 0f; way = Vector3.ProjectOnPlane(way, hit.normal); go.transform.SetPositionAndRotation(hit.point - hit.normal * 0.02f, Quaternion.LookRotation(way, hit.normal));
++                go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("pointing stones", h => h.Lump(new Vector3(0f, 0.06f, -0.5f), new Vector3(0.4f, 0.16f, 0.36f), HandMesh.Ink("#7d7a72"), 4).Lump(new Vector3(0f, 0.045f, 0f), new Vector3(0.28f, 0.12f, 0.26f), HandMesh.Ink("#8f8a7e"), 6).Lump(new Vector3(0f, 0.03f, 0.4f), new Vector3(0.17f, 0.08f, 0.16f), HandMesh.Ink("#a09a8b"), 9));
++                go.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint; return;
++            }
++        }
++
+         /// <summary>To one side of where one stands before the place, on open, level, dry ground. They stop nobody.</summary>

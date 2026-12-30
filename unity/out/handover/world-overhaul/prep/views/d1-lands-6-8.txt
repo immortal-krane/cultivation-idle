@@ -1,0 +1,19 @@
+# Round D1, lands-6-8: ground-paint, spring-steam and sand-drift (prep/faults/). One pack.
+# Run it with "-ground test" (each rock-, shore- and red- line must say PASS), then with "-ground 0 -nosmoke -nodrift" for the pictures and frame times without.
+# The forest edge for the cost is not in here: use the place C2b was measured at.
+# name how east north up compass pitch far more
+rock-pavilion    stand 3772.0 2833.9 0 43 6 6 hour=10
+rock-stele       stand 3315.6 2687.6 0 315 6 6 hour=10
+rock-terrace     stand 4574.7 2943.9 0 319 6 6 hour=10
+red-wide         eye 3284 -3638 130 255 11 0 hour=16
+red-country      stand 1637.5 -3507.8 0 305 8 6 hour=10
+steam-warm       stand 5013.6 2829.8 0 153 6 6 hour=7 steam=5
+steam-pine       stand 1682.7 2360.2 0 185 6 6 hour=10 steam=5
+steam-low        stand 3936.0 2024.9 0 330 6 6 hour=20 steam=5
+sand-clear       eye 6743 -3306 30 40 4 0 hour=17.5
+sand-dunes       stand 6743 -3306 0 40 6 6 hour=10
+sand-storm       stand 6743 -3306 0 40 6 6 hour=10 weather=violent:dust
+sand-storm-dial  stand 7060.0 -2587.0 0 0 6 6 hour=10 weather=violent:dust
+snow-low         stand 3315.6 2687.6 0 315 6 6 hour=10 weather=violent:snow
+shore-towerBeach                 stand 10601.2 728.4 0 270 6 6 hour=10
+shore-coastBones                 stand 8464 -318.5 0 168 14 3 hour=10

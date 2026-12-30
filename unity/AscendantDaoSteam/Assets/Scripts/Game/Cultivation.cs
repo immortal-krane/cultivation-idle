@@ -32,7 +32,7 @@ namespace AscendantDao.Game
         Button cultivate, gather;
         Transform menu;
         // The breakthrough's button on the menu, and its own page.
-        Button through;
+        Button through, things;
         Transform page;
         string pageKind = "", pageKey, wanted = "", daoReady;
         readonly System.Collections.Generic.Dictionary<string, Text> live = new System.Collections.Generic.Dictionary<string, Text>();
@@ -41,6 +41,7 @@ namespace AscendantDao.Game
         Text daoWhat;
         bool partsShown, wasReady, trying;
         float opening; // a page asked for from the world is on its way: no menu is open yet
+        bool ownWas; // one of their own pages ("What is yours", Folk.cs) was open on the picture before
 
         public Cultivation(Hud hud, EngineHost engine, Action<string> keepBirth, Action born)
         {
@@ -89,7 +90,10 @@ namespace AscendantDao.Game
                 if (pageKind != wanted || page == null || Key(told) != pageKey) Draw(told);
                 Live(told);
             }
-            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null) hud.CloseAll(); }
+            // The key that leads to "What is yours" closes it too, and every page reached from there. Not on the picture it came up on: that press was for the menu before it.
+            bool own = Folk.Here != null && Folk.Here.PageOf.StartsWith("self|", StringComparison.Ordinal);
+            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null || own && ownWas) hud.CloseAll(); }
+            ownWas = own;
             if (menu != null) Refresh(v);
         }
 
@@ -138,9 +142,13 @@ namespace AscendantDao.Game
             herbBar = hud.Bar(menu, 0);
             herbNext = hud.Aside(menu, "");
             ring = hud.Line(menu, "");
+            things = hud.Button(menu, "What is yours", Things);
             hud.Button(menu, "Back to the world", () => hud.Close());
             Refresh(engine.View);
         }
+
+        /// <summary>The cultivator's own pages. The engine writes the list of them too (src/steam/doors.ts, OWN), so a page added there needs nothing here.</summary>
+        void Things() { hud.CloseAll(); menu = null; if (Folk.Here != null) Folk.Here.Own("all"); }
 
         static void Say(Text t, string s)
         {
@@ -153,6 +161,7 @@ namespace AscendantDao.Game
             var q = v["qi"]; var h = v["herbs"];
             bool open = B(h, "open");
             Say(now, S(v, "stage") + "\nNow: " + Doing(v));
+            if (things.gameObject.activeSelf != open) things.gameObject.SetActive(open); // after the first three cycles, as the herbs are
             var steady = q["steady"]?.AsNumber();
             Say(qi, S(q, "text") + (steady != null ? ", base " + steady.Value.ToString("0") + "% steady" : ""));
             Hud.Fill(qiBar, N(q, "part"));
@@ -319,12 +328,8 @@ namespace AscendantDao.Game
                 var id = S(all[i], "id");
                 var b = hud.Button(row, S(d["live"], id), () => Want("dao:" + id));
                 b.name = id; Hud.Chosen(b, B(all[i], "on"));
-                var t = b.GetComponentInChildren<Text>();
-                t.alignment = TextAnchor.UpperCenter;
-                live[id] = t;
-                var gift = UnityEngine.Object.Instantiate(t, t.transform.parent);
-                gift.fontSize = 17; gift.alignment = TextAnchor.LowerCenter; gift.text = S(all[i], "gift");
-                t.rectTransform.offsetMax = new Vector2(0, -4); gift.rectTransform.offsetMin = new Vector2(0, 5);
+                live[id] = b.GetComponentInChildren<Text>();
+                hud.Under(b, S(all[i], "gift"));
             }
             // A short last line keeps the columns of the ones above.
             for (int i = all.Count; i % 4 != 0; i++) new GameObject("Empty", typeof(RectTransform), typeof(LayoutElement)).transform.SetParent(row, false);
@@ -397,11 +402,8 @@ namespace AscendantDao.Game
                 if (i % 2 == 0) row = hud.Row(p);
                 var to = S(all[i], "to"); var id = S(all[i], "id");
                 var b = hud.Button(row, S(all[i], "name"), () => Want(to));
-                b.name = id; Hud.Chosen(b, B(all[i], "on")); b.GetComponent<LayoutElement>().preferredHeight = 64;
-                var t = b.GetComponentInChildren<Text>(); t.alignment = TextAnchor.UpperCenter;
-                var lacks = UnityEngine.Object.Instantiate(t, t.transform.parent);
-                lacks.fontSize = 17; lacks.alignment = TextAnchor.LowerCenter; lacks.text = ""; live[id] = lacks;
-                t.rectTransform.offsetMax = new Vector2(0, -5); lacks.rectTransform.offsetMin = new Vector2(0, 7);
+                b.name = id; Hud.Chosen(b, B(all[i], "on"));
+                live[id] = hud.Under(b, "");
             }
             if (all.Count % 2 != 0) Gap(row);
             if (S(d, "page").Length > 0)
@@ -441,7 +443,7 @@ namespace AscendantDao.Game
             Some(p, S(d, "why"));
             foreach (var u in d["use"].Items)
             {
-                var id = S(u, "id"); var b = hud.Button(p, "", () => engine.Use(id)); b.name = id; b.interactable = B(u, "can");
+                var id = S(u, "id"); string verb = S(u, "verb"); var b = hud.Button(p, "", () => { engine.Use(id); SoundBook.Play(verb == "Eat" ? "act.eat" : verb == "Take" ? "act.drink" : "act.puton"); }); b.name = id; b.interactable = B(u, "can");
                 live["use" + id] = b.GetComponentInChildren<Text>();
                 if (S(u, "text").Length > 0) hud.Aside(p, S(u, "text"));
             }

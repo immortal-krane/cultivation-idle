@@ -19,6 +19,7 @@ namespace AscendantDao.Game
 
     public sealed class EngineHost : IDisposable
     {
+        public volatile bool still; // a check holds the world's time (FaultTour): nothing mends or comes back meanwhile
         const int TickMs = 100, ViewMs = 250, SliceMs = 40; // as the website's session: ten ticks a second
 
         public static string ScriptPath { get { return Path.Combine(Application.streamingAssetsPath, "engine", "engine.js"); } }
@@ -28,7 +29,9 @@ namespace AscendantDao.Game
         volatile string failure;
         volatile bool stop, wantsSave;
         volatile string wanted = "";
-        volatile JsonValue panel, outcome, sky, place;
+        volatile JsonValue panel, outcome, place;
+        sealed class Weathered { public string land; public JsonValue told; }
+        volatile Weathered sky; // which land it is said of goes with it: after a jump the last answer is still the old land's
         volatile string[] by; volatile string word; volatile bool places; int begun, done;
         volatile string land = ""; volatile float hour = 12f;
         float caughtUp;
@@ -51,10 +54,10 @@ namespace AscendantDao.Game
         /// <summary>What came of a breakthrough just tried, once.</summary>
         public JsonValue TakeOutcome() { var o = outcome; if (o != null) outcome = null; return o; }
         public string Failure { get { return failure; } }
-        /// <summary>The weather over the land asked about (engine.ts, sky); null until it has been asked.</summary>
-        public JsonValue Sky { get { return sky; } }
-        /// <summary>Which land to tell the weather of, and the walk's hour there.</summary>
-        public void Under(string region, float at) { land = region; hour = at; }
+        /// <summary>The weather over a land (engine.ts, sky); null until it has been told of that one.</summary>
+        public JsonValue SkyOver(string region) { var s = sky; return s != null && s.land == region ? s.told : null; }
+        /// <summary>Which land to tell the weather of, and the walk's hour there. Another land is told of at once.</summary>
+        public void Under(string region, float at) { bool other = land != region; hour = at; land = region; if (other) Ask(() => { }); }
 
         // ---- What is done at a place of the world (places.ts, Acts.cs).
 
@@ -92,6 +95,10 @@ namespace AscendantDao.Game
         /// <summary>What was last told of a land (engine.ts, region). Its "id" says which: it may still be the one before.</summary>
         public JsonValue LandPage { get { return landPage; } }
         public void AskLand(string id) { if (maps) Ask(() => { var s = Text("region", id); landPage = s.Length > 0 ? JsonValue.Parse(s) : null; }); }
+        volatile bool words; volatile JsonValue mapWords;
+        /// <summary>What every place on the map offers them (engine.ts, mapWords), or null: not come yet, or an engine packed before it was written.</summary>
+        public JsonValue MapWords { get { return mapWords; } }
+        public void AskMapWords() { if (words) Ask(() => mapWords = JsonValue.Parse(Text("mapWords"))); }
         /// <summary>Go there, by the road or by the array. What came of it is left for <see cref="TakeTravelled"/>.</summary>
         public void Travel(string id, bool road) { travelled = null; if (maps) Ask(() => { var why = Text(road ? "road" : "array", id); view = JsonValue.Parse(Text("view")); travelled = why; }); }
         /// <summary>Why they could not go, empty when they did; null until it is known. Once.</summary>
@@ -110,6 +117,9 @@ namespace AscendantDao.Game
         public void StrikeFoe(string uid, string monster, bool burst, Action<JsonValue> then) { AskThen(() => Text("strike", uid, monster, burst), then); }
         public void Cast(int slot, string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("cast", slot, uid, monster), then); }
         public void Struck(string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("struck", uid, monster), then); }
+        volatile bool habits;
+        /// <summary>So many more seconds of a terror's fight: what its habit does now (src/steam/terror.ts). An engine packed before it says nothing.</summary>
+        public void Habit(string uid, string monster, float sec, Action<JsonValue> then) { if (habits) AskThen(() => Text("habit", uid, monster, (double)sec), then); }
         public void Calm(string uid) { if (hunts) Ask(() => api.InvokeMethod("calm", uid)); }
 
         // ---- The people, landmarks and secrets of a land (folk.ts, Folk.cs). Answered on the main thread by Answer, as the hunts are.
@@ -123,6 +133,16 @@ namespace AscendantDao.Game
         public void Reach(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("reach", kind, id), then); }
         public void Speak(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("speak", kind, id), then); }
         public void Reply(string kind, string id, string button, Action<JsonValue> then) { FolkThen(() => Text("answer", kind, id, button), then); }
+
+        // ---- The player's home (abode.ts, AbodeHome.cs). Answered on the main thread by Answer.
+
+        volatile bool homes;
+        /// <summary>This engine knows the cave abode's rooms. One packed before does not, and nobody is offered the way home.</summary>
+        public bool Homes { get { return homes; } }
+        public void Home(string room, Action<JsonValue> then) { HomeThen(() => Text("home", room), then); }
+        /// <summary>Move, turn, set down or put away a piece. Without `commit`: only whether it may be.</summary>
+        public void Arrange(string what, bool commit, Action<JsonValue> then) { HomeThen(() => Text("arrange", what, commit), then); }
+        void HomeThen(Func<string> ask, Action<JsonValue> then) { if (homes) Ask(() => { var s = ask(); var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
 
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
@@ -165,7 +185,10 @@ namespace AscendantDao.Game
                 v8 = Load(script, out api);
                 folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
+                habits = !(api.GetProperty("habit") is Undefined);
+                homes = !(api.GetProperty("arrange") is Undefined); if (!homes) Debug.LogWarning("[Engine] this engine does not know the cave abode: run node unity/tools/sync-shared.mjs --fresh");
                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
+                words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
                 places = !(api.GetProperty("place") is Undefined);
                 if (!places) Debug.LogWarning("[Engine] this engine does not know the places of the world: run H/acts/applyengine.py, then node unity/tools/sync-shared.mjs");
                 if (data != null)
@@ -194,9 +217,9 @@ namespace AscendantDao.Game
                     while (asked.TryDequeue(out a)) { a(); acted = true; }
                     if (state == EngineState.Ready)
                     {
-                        api.InvokeMethod("tick");
+                        if (!still) api.InvokeMethod("tick");
                         if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
-                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); Beside(); if (wanted.Length > 0) panel = Panelled(); if (land.Length > 0) sky = JsonValue.Parse(Text("sky", land, (double)hour)); lastView = clock.ElapsedMilliseconds; }
+                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); Beside(); if (wanted.Length > 0) panel = Panelled(); string over = land; if (over.Length > 0) sky = new Weathered { land = over, told = JsonValue.Parse(Text("sky", over, (double)hour)) }; lastView = clock.ElapsedMilliseconds; }
                     }
                     Complain();
                     wake.WaitOne(TickMs);

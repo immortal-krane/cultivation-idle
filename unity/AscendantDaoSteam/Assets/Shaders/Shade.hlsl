@@ -4,6 +4,10 @@
 #define ASCENDANT_SHADE
 float4 _Shade; // how far the light falls in steps (0 evenly, as everywhere else), and how strong the edge light is
 
+// What the eye makes out of a dark thing by night: a little light on people and beasts alone, most on what faces the lens. None by day (DayLight.cs).
+float4 _Night;
+half3 NightEye(float3 n, float3 view) { return _Night.rgb * (0.55 + 0.45 * saturate(dot(n, view))); }
+
 // The light on a face turned c (the cosine) to its source. As bright over a whole figure as the even kind.
 float StepLight(float c, float much)
 {

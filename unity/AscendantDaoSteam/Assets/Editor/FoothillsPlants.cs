@@ -18,6 +18,8 @@ namespace AscendantDao.EditorTools
 
         static PlantModel PlantOf(string name)
         {
+            // The Steam game's own plum goes by its own name: lands built before it keep the old mesh, and the size they wrote down for it (steamkit/trees.py).
+            if (name == "trees/plumBlossom") name = "trees/plumTree";
             PlantModel m;
             if (plantModels.TryGetValue(name, out m)) return m;
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");
@@ -33,9 +35,22 @@ namespace AscendantDao.EditorTools
                 for (int i = 0; i < own.Length; i++) mats[i] = PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
                 m.mats.Add(mats);
             }
+            float foot; if (Buried.TryGetValue(name, out foot) && m.box.min.y < foot) m.box.min = new Vector3(m.box.min.x, foot, m.box.min.z);
+            float bend; if (Bends.TryGetValue(name, out bend)) foreach (var mats in m.mats) foreach (var mat in mats) if (mat != null && mat.shader.name == "AscendantDao/Snowy") { mat.SetTextureScale("_DetailAlbedoMap", new Vector2(m.box.size.y, 1f)); mat.SetTextureOffset("_DetailAlbedoMap", new Vector2(bend, m.box.min.y)); EditorUtility.SetDirty(mat); } // Stir.hlsl
             plantModels[name] = m;
             return m;
         }
+        /// <summary>How far a tree's top goes in a gale, as a share of its height. What is not named stands still: stones, lotus, a wisteria on its frame.</summary>
+        static readonly Dictionary<string, float> Bends = new Dictionary<string, float>
+        {
+            { "trees/greenPine", 0.03f }, { "trees/greenPineTall", 0.03f }, { "trees/greenPineDark", 0.03f }, { "trees/huangshanPine", 0.022f }, { "trees/tallPine", 0.022f }, { "trees/roundLeaf", 0.028f },
+            { "trees/roundLeafTall", 0.028f }, { "trees/twisted", 0.022f }, { "trees/twistedTall", 0.022f }, { "trees/redTwisted", 0.022f }, { "trees/blossom", 0.022f }, { "trees/wisteriaBloom", 0.022f },
+            { "trees/banyan", 0.012f }, { "trees/deadTree", 0.012f }, { "trees/bamboo", 0.07f }, { "trees/willow", 0.025f }, { "trees/plumBlossom", 0.022f }, { "trees/plumTree", 0.022f },
+            { "trees/seaPalm", 0.045f }, { "trees/datePalm", 0.04f }, { "trees/fanPalm", 0.045f }, { "trees/jungleGiant", 0.008f }, { "nature/reedClump", 0.1f },
+        };
+
+        /// <summary>Models with roots that go on under the ground, and the height in the model that stands on it. Any other stands on its lowest point.</summary>
+        static readonly Dictionary<string, float> Buried = new Dictionary<string, float> { { "trees/jungleGiant", -1.02f } };
 
         /// <summary>A plant's own material, its leaves' bright green brought down to the city's quieter colours.</summary>
         static Material PlantMaterial(string model, Material src, bool painted)
@@ -54,6 +69,7 @@ namespace AscendantDao.EditorTools
             }
             if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
             Snowy(m); if (model == "trees/willow") m.SetFloat("_ClearCoatSmoothness", 0.16f); // its streamers swing, its trunk does not (Snowy.shader)
+            if (model.StartsWith("nature/bush")) m.SetFloat("_ClearCoatMask", 2f); // goes whole before the player, never cut open (Through.hlsl, Bush)
             m.SetFloat("_DetailAlbedoMapScale", painted ? 2f : 1f); // a plant coloured corner by corner: the shader reads those colours
             EditorUtility.SetDirty(m);
             return m;
@@ -202,6 +218,8 @@ namespace AscendantDao.EditorTools
             data.SetDetailResolution(n, 32);
             data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
             data.detailPrototypes = grassKinds;
+            // A cave's floor runs back further than its foot (places.py): no blades through it. Not in grassOff, which also says where trees may stand.
+            var mouths = kitPicks.FindAll(k => k.v != null && Leads(k.v.name));
             var lush = new int[n, n]; var dry = new int[n, n]; float blades = land.plan["look"] != null ? Num(land.plan["look"], "blades", 1f) : 1f;
             for (int z = 0; z < n; z++)
                 for (int x = 0; x < n; x++)
@@ -210,6 +228,8 @@ namespace AscendantDao.EditorTools
                     int gx = Mathf.Clamp(gx0 + x, 1, FW - 3), gz = Mathf.Clamp(gz0 + z, 1, FH - 3); bool open = true;
                     for (int q = 0; q < 4 && open; q++) { int k = (gz + q / 2) * FW + gx + q % 2; open = !grassOff[k] && soilAt[k] <= 0.3f && roadAt[k] <= 0.2f && float.IsNaN(waterAt[k]); }
                     if (!open) continue;
+                    var here = new Vector2(X0 + gx + 0.5f, Z0 + gz + 0.5f);
+                    if (mouths.Exists(k => { var to = here - k.f.c; var f = FwdOf(k.yaw); float back = -Vector2.Dot(to, f); return back > -3f && back < 7.5f && Mathf.Abs(to.x * f.y - to.y * f.x) < 3f; })) continue;
                     var w = Paint(gx, gz); float green = w[0] + w[1];
                     if (green < 0.55f) continue;
                     var p = new Vector2(X0 + gx, Z0 + gz);
@@ -231,10 +251,21 @@ namespace AscendantDao.EditorTools
 
         static readonly Color DayOutside = new Color(1.15f, 1.3f, 1.42f);
 
+        /// <summary>A cavern's walls or its floor, in the colour its name ends in (build.py CAVE). Red ground is dry: little water, no moss.</summary>
+        static Material CaveRock(string name)
+        {
+            System.IO.Directory.CreateDirectory(MMDir + "own"); string path = MMDir + "own/" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("AscendantDao/Cave")); AssetDatabase.CreateAsset(m, path); }
+            Color c; ColorUtility.TryParseHtmlString("#" + name.Substring(name.LastIndexOf('_') + 1), out c); bool dry = c.r > c.g * 1.4f;
+            m.SetColor("_BaseColor", c); m.SetFloat("_Floor", name.StartsWith("own_caveFloor_") ? 1f : 0f); m.SetFloat("_Damp", dry ? 0.12f : 0.7f); m.SetFloat("_Moss", dry ? 0f : 0.6f);
+            EditorUtility.SetDirty(m); mmMats[name] = m; return m;
+        }
+
         /// <summary>The kit materials Unity makes itself: a pond's still water (and the grass, if a tuft is ever placed as a prop).</summary>
         static Material OwnMaterial(string name)
         {
             if (name == "own_caveSky") return CaveSky(name);
+            if (name.StartsWith("own_caveRock_") || name.StartsWith("own_caveFloor_")) return CaveRock(name);
             System.IO.Directory.CreateDirectory(MMDir + "own");
             string path = MMDir + "own/" + name + ".mat"; bool crop = name.StartsWith("own_crop_"), paddy = name == "own_paddyWater", water = paddy || name == "own_pondWater";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);

@@ -1,0 +1,32 @@
+def trunk(s):
+    # the arm hangs beside her waist: the belt must follow the trunk, never the nearest forearm
+    armb = sum(s.W[:, i] for i, n in enumerate(s.names) if 'Arm' in n or 'Hand' in n or 'Shoulder' in n); ok = np.where(armb < .02)[0]; kt = KDTree(len(ok)); [kt.insert(s.V[i], int(i)) for i in ok]; kt.balance()
+    for n_ in ('belt', 'belt_trim', 'belt_emb'):
+        if n_ in s.parts: P_ = np.empty(len(s.parts[n_].data.vertices) * 3); s.parts[n_].data.vertices.foreach_get('co', P_); weigh(s, s.parts[n_], np.array([s.W[kt.find(x)[1]] for x in P_.reshape(-1, 3)]))
+def belt(s, M):
+    """three bands with gold piping between; on it the pierced gold buckle round a jade"""
+    c = s.c; mm = s.mm; b = c['belt']; L = c['lines']; ys = np.linspace(b[0][0], b[-1][0], 70); th = np.linspace(-math.pi, math.pi, 289)[:-1]; Y, T = np.meshgrid(ys, th, indexing='ij'); mid = ss(L[1] - .4, L[1] + .4, Y) * (1 - ss(L[2] - .4, L[2] + .4, Y)); P = ring(s, b, Y, T, 2.3); P = P + radial(P, s) * (.0026 + .0022 * mid)[..., None]; D = s.out(s.out(P.reshape(-1, 3), .0085), .0040, s.vest_tree).reshape(P.shape) - P; D *= np.minimum(1, .014 / np.linalg.norm(D, axis=-1, keepdims=True).clip(1e-6))      # never dragged out to a sleeve
+    for _ in range(16): D[1:-1] = (D[:-2] + 2 * D[1:-1] + D[2:]) / 4; D = (np.roll(D, 1, 1) + 2 * D + np.roll(D, -1, 1)) / 4
+    P = P + D * 1.1; hip = solid(s, ('Hips', 1.)); s.add('belt', P.reshape(-1, 3), grid(P, True), np.stack([T * .14, s.Z(Y)], -1).reshape(-1, 2), M['sash'], None, .003, 1, dict(shade=(.5 * np.exp(-((Y - L[1]) / .5) ** 2) + .5 * np.exp(-((Y - L[2]) / .5) ** 2)).ravel()), period=np.full(P.size // 3, 2 * math.pi * .14)); t = BVHTree.FromPolygons([Vector(x) for x in P.reshape(-1, 3)], grid(P, True).tolist()); T_ = np.linspace(-math.pi, math.pi, 260)
+    def hit(q_): n_ = radial(q_[None], s)[0]; h_ = [t.ray_cast(Vector(a_ + b2 * .04), Vector(-b2)) for a_, b2 in zip(q_, n_)]; return np.array([np.array(h[0]) if h[0] else a_ for h, a_ in zip(h_, q_)]), n_
+    row = lambda y_: (lambda f_, i_: np.concatenate([P[i_] * (1 - f_) + P[i_ + 1] * f_] * 2)[:len(th) + 1])((y_ - ys[0]) / (ys[1] - ys[0]) % 1, min(len(ys) - 2, max(0, int((y_ - ys[0]) / (ys[1] - ys[0])))))
+    pipe = []
+    for y_, r_ in [(b[0][0] + .5, .0017), (L[0] + 1.0, .0009), (L[1], .0014), (L[2], .0014), (L[3] - 1., .0009), (b[-1][0] - .5, .0019)]: q = row(y_); pipe.append(tube(q + radial(q[None], s)[0] * .0014, r_, 7))
+    V, F, U = join(pipe); s.add('belt_trim', V, F, U, M['trim'], None, 0); my = (L[1] + L[2]) / 2; hh = (L[2] - L[1]) / 2 * .62; K, KN = [], []
+    for v_ in np.linspace(-1, 1, 7): q, n_ = hit(ring(s, b, np.full(260, my + v_ * hh), T_, 2.3)); K.append(q); KN.append(n_)
+    cords(s, 'belt_emb', vine(np.stack(K, 1), np.stack(KN, 1), (2, 258), .95, .036, .8, mm), M['satin'])
+    if not s.male: lotus_belt(s, M, t, hip); return trunk(s)
+    q = c['buckle']; cx, cy = q['c']; ax_, ay = q['at']; kx = 1.14 * q['k'][0] if np.ndim(q['k']) else q['k']; ky = q['k'][1]; rj = np.array(q['jade'], float) * [1.10, .95]; base = t.ray_cast(Vector((s.X(ax_), -1, s.Z(ay))), Vector((0, 1, 0)))[0]; o = np.array(base); tk_ = [t] + [tree_of(s.parts[n_]) for n_ in ('skirt_mid', 'skirt_front_L', 'skirt_front_R', 'skirt_pep0_L', 'skirt_pep0_R', 'skirt_pep1_L', 'skirt_pep1_R', 'coat_trim', 'belt_trim') if n_ in s.parts]; gx = np.linspace(-.13, .13, 53); zs_ = np.linspace(ay - 9, ay + 13, 12); by = np.array([min([h[0].y for tt in tk_ for z_ in zs_ for h in [tt.ray_cast(Vector((o[0] + x_, -1, s.Z(z_))), Vector((0, 1, 0)))] if h[0]] or [o[1]]) for x_ in gx]); by = np.minimum(by, np.interp(gx, gx, np.convolve(np.pad(by, 6, mode='edge'), np.ones(13) / 13, 'valid'))); k_ = np.polyfit(gx, by, 4); by2 = np.polyval(k_, gx); by2 -= max(0, (by2 - by)[np.abs(gx) < .09].max()); o[1] = np.interp(0, gx, by2); bend = lambda x: np.interp(x, gx, by2) - o[1]
+    def spot(x, y, up): x_ = x / kx * mm; return np.stack(np.broadcast_arrays(o[0] + x_, o[1] - up + bend(x_), s.Z(ay + (y - cy) / ky)), -1)
+    sil = []; G_ = np.random.default_rng(4)
+    for i, (p, w) in enumerate(q['lines']):
+        for g in (1, -1):
+            if g < 0 and max(abs(a) for a, _ in p) == 0: continue
+            z = trace(p, 18); u = np.linspace(0, 1, len(z)); lift = .0030 + .0016 * (i % 3) + .0012 * np.sin(u * 3.1 + i); P = spot(g * z[:, 0], z[:, 1], lift); N = np.tile([0, -1., 0], (len(P), 1)); wd = w / kx * mm / 2 * 3.7; W_ = wd * (.62 + .38 * np.sin(np.pi * np.clip(u * 1.1, 0, 1)) ** .6); sil.append(tube(P, W_, 10))
+            for e_ in (0, -1): sil.append(ball(P[e_], W_[e_] * 1.25))
+            sil.append(tube(P + N * (W_ * .92)[:, None], W_ * .26, 7))      # a crest along every scroll
+    fi = np.linspace(0, 2 * math.pi, 145)
+    for k_, r_, up in ((1.10, .0026, .0056), (1.24, .0014, .0042)): sil.append(tube(spot(np.cos(fi) * rj[0] * k_, cy + np.sin(fi) * rj[1] * k_, up), r_, 10))
+    a = fi[:-1]; k = np.linspace(0, 1, 30); pl = spot(np.cos(a)[None] * rj[0] * 1.15 * k[:, None], cy + np.sin(a)[None] * rj[1] * 1.15 * k[:, None], .0026); sil.append((pl.reshape(-1, 3), grid(pl, True), np.zeros((pl.size // 3, 3)) + [0, 0, 1.]))
+    V, F, U = join(sil); s.add('buckle', V, F, U, M['gold'], hip(len(V)), 0); dm = q['deep']; J_ = spot(np.cos(a)[None] * rj[0] * 1.05 * k[:, None], cy + np.sin(a)[None] * rj[1] * 1.05 * k[:, None], .0030 + (dm - .0030) * np.sqrt(np.clip(1 - k ** 2.3, 0, 1))[:, None]); s.add('buckle_jade', J_.reshape(-1, 3), grid(J_, True)[:, ::-1], np.stack([J_[..., 0], J_[..., 2]], -1).reshape(-1, 2), M['jade'], hip(J_.size // 3), 0, 1, dict(shade=np.zeros(J_.size // 3)))
+    trunk(s)

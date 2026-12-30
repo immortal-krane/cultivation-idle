@@ -1,0 +1,69 @@
+# mirageSands: for the land pass. Street, road and place points come from mirageSands-road-ways.txt and mirageSands-report.txt; the air views are the old set's eyes.
+# name how east north up yaw pitch far [hour]
+# from the air, for before and after
+town-air                 eye   6346 -3731 55 122 16 0 hour=10
+palmgate-air             eye   6358 -3626 24 303 13 0 hour=10
+glasswind-air            eye   5994 -2307 24 357 15 0 hour=10
+saltferry-air            eye   8002 -2908 24 348 16 0 hour=10
+greenEdge-air            eye   6108 -3952 24 124 17 0 hour=10
+dunes                    eye   6743 -3306 30 40 4 0 hour=17.5
+wide                     eye   7395 -3967 130 279 11 0 hour=10
+# streets
+arrive                   stand 6518.0 -3766.0 0 0 8 6 hour=10
+bazaar-st1               stand 6455.5 -3789.6 0 106 8 6 hour=10
+bazaar-st2               stand 6567.8 -3793.2 0 74 8 6 hour=10
+lamp-st1                 stand 6450.8 -3834.2 0 104 8 6 hour=10
+lamp-st2                 stand 6571.3 -3837.7 0 76 8 6 hour=10
+palm-st1                 stand 6280.7 -3584.8 0 249 8 6 hour=10
+palm-st2                 stand 6268.0 -3590.3 0 282 8 6 hour=10
+pot-st1                  stand 6744.6 -3555.3 0 105 8 6 hour=10
+pot-st2                  stand 6758.1 -3559.1 0 99 8 6 hour=10
+glass-st1                stand 6022.7 -2250.3 0 354 8 6 hour=10
+glass-st2                stand 6006.0 -2200.2 0 331 8 6 hour=10
+salt-st1                 stand 8009 -2942 0 5 8 6 hour=10
+salt-st2                 stand 7986 -2812 0 200 8 6 hour=10
+green-st1                stand 6240 -4001 0 105 8 6 hour=10
+green-st2                stand 6165 -4031 0 285 8 6 hour=10
+# the border with the Ember Wastes: from inside the land toward the arch, then from the border side looking back in
+b-ember                  stand 6125.5 -2183.3 0 342 8 6 hour=10
+b-ember-back             stand 6118.0 -2094.5 0 180 8 6 hour=10
+# the border with the Ember Wastes by the coast: from inside the land toward the arch, then from the border side looking back in
+b-coast                  stand 7506.5 -2124.3 0 310 8 6 hour=10
+b-coast-back             stand 7428.2 -2078.2 0 114 8 6 hour=10
+# the border with the old battlefield: from inside the land toward the arch, then from the border side looking back in
+b-field                  stand 5279.3 -3986.0 0 255 8 6 hour=10
+b-field-back             stand 5189.9 -3992.2 0 90 8 6 hour=10
+# the border with the Southern Wilds: from inside the land toward the arch, then from the border side looking back in
+b-wilds                  stand 7531.9 -3982.7 0 75 8 6 hour=10
+b-wilds-back             stand 7621.7 -3986.9 0 278 8 6 hour=10
+# the border with the Venom Jungle: from inside the land toward the arch, then from the border side looking back in
+b-jungle                 stand 5769.0 -4052.2 0 240 8 6 hour=10
+b-jungle-back            stand 5683.1 -4082.9 0 76 8 6 hour=10
+# lone places
+# from the shore end of the stone walk
+pagoda                   stand 6517.0 -3511.0 0 170 4 6 hour=10
+buriedCourt              stand 6066.8 -2996.2 0 344 6 6 hour=10
+# no recorded way within reach: 39 m out along its recorded front
+watcher                  stand 7466.7 -3156.6 0 20 6 6 hour=10
+# no recorded way within reach: 27 m out along its recorded front
+dial                     stand 7060.0 -2587.0 0 0 6 6 hour=10
+# no recorded way within reach: 28 m out along its recorded front
+caravan                  stand 5084.2 -2674.0 0 300 6 6 hour=10
+# no recorded way within reach: 27 m out along its recorded front
+halfGate                 stand 5520.4 -3694.7 0 320 6 6 hour=10
+# no recorded way within reach: 27 m out along its recorded front
+tomb                     stand 5412.7 -3412.6 0 350 6 6 hour=10
+# no recorded way within reach: 33 m out along its recorded front
+window                   stand 5582.5 -2350.4 0 210 6 6 hour=10
+# no recorded way within reach: 25 m out along its recorded front
+columns                  stand 6475.6 -3077.3 0 280 6 6 hour=10
+yard                     stand 6229.7 -3442.7 0 254 6 6 hour=10
+shade                    stand 6308.3 -3600.4 0 186 6 6 hour=10
+# no recorded way within reach: 22 m out along its recorded front
+ridgePagoda              stand 7884.9 -3360.4 0 347 6 6 hour=10
+well1                    stand 6426.1 -3732.6 0 210 6 6 hour=10
+sandBones                stand 5888 -3700 0 180 14 3 hour=10
+plotGreen                stand 6193 -3850 0 0 8 6 hour=10
+seatCoast                stand 7889 -2875 0 270 8 6 hour=10
+ferryShade               stand 7990 -2862 0 135 8 6 hour=10
+court-front              eye 6066 -3010 3 0 0 0 hour=10

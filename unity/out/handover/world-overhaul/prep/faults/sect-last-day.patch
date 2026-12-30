@@ -1,0 +1,18 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+index cee0cdb..26edaaf 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+@@ -163,6 +163,13 @@ namespace AscendantDao.Game
+                 new Beat { name = "close", site = "swordCliff", within = 30f, needs = "landmark|swordCliff", line = "Close under the swords, a low hum, like breath drawn over a blade." },
+                 new Beat { name = "quarry", seat = "the seat over the quarry", sat = 12f, after = "close", line = "Even from here, under the wind, you can hear them. They are still waiting for the enemy to climb.", note = End },
+             } },
++            new Story { id = "sectLastDay", land = "kunlun", title = "The Sect's Last Day", beats = new[] // it tells the day and never the reason: nobody learns why the sect fell
++            {
++                new Beat { name = "gate", site = "kunlunGate", within = 9f, needs = "landmark|kunlunGate", line = "The bar of the gate was never drawn. Whatever came, it came on an ordinary morning." },
++                new Beat { name = "court", point = true, en = new Vector2(7984.7f, 1009.3f), within = 9f, needs = "landmark|kunlunGate", line = "Feet have worn the court in rows, one behind another. They were at practice. The rows do not end in a line." },
++                new Beat { name = "vows", point = true, en = new Vector2(7926f, 1042.2f), within = 9f, needs = "landmark|kunlunGate", line = "Hollows in the floor, worn by knees. Here the youngest said their vows. The last hollow is hardly worn at all." },
++                new Beat { name = "bell", site = "westwindBell", within = 9f, needs = "landmark|westwindBell", after = "court", line = "From here you see the gate, the court and the hall. Whoever stood here that morning saw all of it, beside a bell with no clapper.", note = End },
++            } },
+             new Story { id = "bellPutDown", land = "kunlun", title = "The Bell Put Down", beats = new[]
+             {
+                 new Beat { name = "told", spoke = "towns", needs = "secret|kunlunCairn", unless = "landmark|westwindBell", line = "When the old bell rings, you put your pick down. Nobody rings it. That's the point." },

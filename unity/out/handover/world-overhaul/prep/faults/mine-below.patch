@@ -1,0 +1,149 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+index e2efcec..b797f93 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+@@ -111,7 +111,7 @@ namespace AscendantDao.Game
+                     float r = Reach(s, p); if (r < most) { most = r; best = s; }
+                 }
+             var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
+-            if (Underground.Now != null) { var s = Below(Underground.Now); if (s != null) { float r = Reach(s, p); if (r < most) best = s; } return best; } // the land's own places are far overhead
++            if (Underground.Now != null) { foreach (var s in Below(Underground.Now)) { float r = Reach(s, p); if (r < most) { most = r; best = s; } } return best; } // the land's own places are far overhead
+             foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most && !Someone(p, Flat(s.stand, p))) { most = r; best = s; } }
+             // Indoors: the stove of a teahouse or an inn, and in the sect's halls what nobody sits at.
+             foreach (var d in Doorway.All)
+@@ -131,20 +131,36 @@ namespace AscendantDao.Game
+             return false;
+         }
+ 
+-        Underground belowOf; Sites.Site below_;
+-        /// <summary>Where one may sit down in a cave, or null: the mat, or the stone by the pool (caverns.py, "meditate").</summary>
+-        Sites.Site Below(Underground u)
++        Underground belowOf; readonly List<Sites.Site> below_ = new List<Sites.Site>();
++        /// <summary>What is done in a cave: sitting down, on the mat or the stone by the pool (caverns.py, "meditate"), and in a land's mine its seams.</summary>
++        List<Sites.Site> Below(Underground u)
+         {
+-            if (u == belowOf || u.Plan == null) return u == belowOf ? below_ : null; belowOf = u; below_ = null;
++            if (u == belowOf || u.Plan == null) { if (u != belowOf) below_.Clear(); return below_; } belowOf = u; below_.Clear();
+             foreach (var q in u.Plan.places)
+             {
+-                if (q.act != "meditate" || !string.IsNullOrEmpty(q.look)) continue;
++                if (q.act == "ore") { var vein = Seam(u, q); if (vein != null) below_.Add(vein); continue; }
++                if (q.act != "meditate" || !string.IsNullOrEmpty(q.look) || below_.Exists(o => o.kind == "seat")) continue;
+                 var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing);
+-                below_ = new Sites.Site { id = "seat_" + u.room.Substring(u.room.LastIndexOf('/') + 1), kind = "seat", look = "", name = u.title, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] }; break;
++                below_.Add(new Sites.Site { id = "seat_" + u.room.Substring(u.room.LastIndexOf('/') + 1), kind = "seat", look = "", name = u.title, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] });
+             }
+             return below_;
+         }
+ 
++        /// <summary>
++        /// A seam in the wall of a mine. It is no vein of its own: it is one of the land's own veins of that ore come up to from below, and goes by that one's id. So the
++        /// engine counts the two as one: the same level, time and yield, and what comes away in the hand first is had once in three days, up there or down here.
++        /// Every seam of one ore is the same vein. Null where the land has no such vein, where the mine is no land's mine, or where a miner stands at it.
++        /// </summary>
++        static Sites.Site Seam(Underground u, RoomPlan.Place q)
++        {
++            string ore = u.Ore(q); var here = Sites.Here; if (ore == null || here == null || Array.Exists(u.Plan.places, o => o.look == "miner" && Flat(o.at, q.at) < 0.9f)) return null;
++            var vein = Array.Find(here.sites, s => s.kind == "ore" && s.look == ore); if (vein == null) return null;
++            var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing); face.y = 0f; face.Normalize(); RaycastHit wall;
++            if (!Physics.Raycast(stand + Vector3.up * 1.1f, face, out wall, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return null;
++            var from = wall.point - face; from.y = stand.y; // a pick's length from the rock
++            return new Sites.Site { id = vein.id, kind = "ore", look = ore, name = u.title, stand = from, at = wall.point, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] };
++        }
++
+         /// <summary>Named places of the lands beyond the Foothills that are a craft's own ground: the craft, and where one stands for it from the
+         /// middle of the place: metres out front, metres to the side (its own right as it looks out), metres up. The Foothills' own are kept places (FoothillsSites.cs, Benches).</summary>
+         struct Station { public string land, place, craft; public float ahead, side, up; public Station(string land, string place, string craft, float ahead, float side = 0f, float up = 0f) { this.land = land; this.place = place; this.craft = craft; this.ahead = ahead; this.side = side; this.up = up; } }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 1c1d970..08853f6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -48,6 +48,7 @@ namespace AscendantDao.Game
+                     w.Teleport(at + Vector3.up * 0.2f, face); k.rig.follow.yaw = face; yield return new WaitForSeconds(1.2f);
+                     if (Mathf.Abs(w.transform.position.y - at.y) > 0.7f) fault += " no floor at " + place.act + " " + place.look + " (" + N(w.transform.position.y - at.y) + " m);";
+                     if (place.act == "meditate" && k.Living && string.IsNullOrEmpty(place.look) && (Acts.Here == null || Acts.Here.Beside == null || Acts.Here.Beside.kind != "seat")) fault += " one is not asked to sit there;";
++                    if (k.Living && place.act == "ore") yield return Dig(k, u, place, dir, shots ? "under-" + p.id.Replace(":", "-") + "-" + n + "-dig" : null, f => fault += f);
+                     float end = Time.realtimeSinceStartup + 1f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
+                     if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-" + n + "-" + place.act + ".png")); yield return new WaitForSeconds(0.4f); }
+                     n++;
+@@ -65,6 +66,23 @@ namespace AscendantDao.Game
+             File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+         }
+ 
++        /// <summary>A seam of a land's mine is worked like the vein of the same ore above, and is the same one to the engine (Acts.Seam): asked for, begun under that vein's id, and laid down again.</summary>
++        IEnumerator Dig(SaveKeeper k, Underground u, RoomPlan.Place place, string dir, string shot, System.Action<string> wrong)
++        {
++            var acts = Acts.Here; string ore = u.Ore(place), what = " " + place.look + " seam:"; var by = acts != null ? acts.Beside : null; bool asked = by != null && by.kind == "ore";
++            if (ore == null) { if (asked) wrong(what + " is no ore, and one is asked to mine it;"); yield break; }
++            if (System.Array.Exists(u.Plan.places, o => o.look == "miner" && Vector3.Distance(o.at, place.at) < 0.9f)) yield break; // a miner's own
++            if (!asked || by.look != ore) { wrong(what + " one is not asked to mine it;"); yield break; }
++            var vein = Sites.Here != null ? Sites.Here.Find(by.id) : null; if (vein == null || vein.look != ore) { wrong(what + " goes by " + by.id + ", which is no vein of it above;"); yield break; }
++            yield return Until(() => k.Engine.Place != null && k.Engine.Place["id"].AsString() == by.id, 4f); var told = k.Engine.Place; if (told == null) { wrong(what + " the engine says nothing of it;"); yield break; }
++            if (!told["open"].Bool) yield break; // not yet at the level it asks, as above
++            Acts.Press(); yield return Until(() => acts.At != null && acts.Hands.On, 6f); if (acts.At == null || !acts.Hands.On) { wrong(what + " was not begun;"); yield break; }
++            yield return new WaitForSeconds(2f); if (Vector3.Distance(k.rig.walker.transform.position, by.at) > 2f) wrong(what + " they stand " + N(Vector3.Distance(k.rig.walker.transform.position, by.at)) + " m from it;");
++            if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot + ".png")); yield return new WaitForSeconds(0.4f); }
++            k.rig.walker.Teleport(k.rig.walker.transform.position - u.Plan.transform.TransformDirection(place.facing) * 1.6f + Vector3.up * 0.1f, k.rig.walker.transform.eulerAngles.y); yield return Until(() => acts.At == null, 3f); if (acts.At != null) wrong(what + " is not laid down on walking away;");
++            k.rig.walker.Teleport(u.Plan.transform.TransformPoint(place.at) + Vector3.up * 0.2f, k.rig.walker.transform.eulerAngles.y); yield return new WaitForSeconds(0.4f); // back for the picture of the place
++        }
++
+         /// <summary>A few steps from somebody, on whichever side has floor and no wall between: a clerk sits with his back to one.</summary>
+         static Vector3 Beside(Vector3 at, Vector3 facing)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/GatherNode.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/GatherNode.cs
+index 6459f17..415d1bf 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/GatherNode.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/GatherNode.cs
+@@ -18,7 +18,7 @@ namespace AscendantDao.Game
+         /// <summary>The rock, stump or patch of a kept place, or null.</summary>
+         public static GatherNode By(Vector3 at)
+         {
+-            foreach (var n in all) { var d = n.transform.position - at; if (d.x * d.x + d.z * d.z < 1f) return n; }
++            foreach (var n in all) { var d = n.transform.position - at; if (d.x * d.x + d.z * d.z < 1f && d.y * d.y < 400f) return n; } // not the rock that stands straight over a mine
+             return null;
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandScenes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandScenes.cs
+index c8f0d9d..2d5eb91 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandScenes.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandScenes.cs
+@@ -43,6 +43,11 @@ namespace AscendantDao.Game
+                 bool met = Physics.Raycast(eye, aim - eye, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && hit.point.y > low + 0.1f;
+                 at = met ? hit.point : aim; if (met) off = hit.normal;
+             }
++            else if (Underground.Now != null) // the seam in a mine's wall (Acts.Seam)
++            {
++                RaycastHit hit; bool met = Physics.Raycast(eye, site.at - eye, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && hit.point.y > low + 0.1f;
++                at = met ? hit.point : site.at; if (met) off = hit.normal;
++            }
+             var lit = ore; lit.a = shines ? 0.5f : 0f;
+             lump = HandMesh.Get("lump " + act, h => h.Lump(Vector3.zero, sharp ? new Vector3(0.1f, 0.2f, 0.1f) : new Vector3(0.16f, 0.12f, 0.14f), lit, 5, sharp));
+             seam = w.Put("Seam", HandMesh.Get("seam " + act, h =>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
+index 41c883e..4b3b376 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
+@@ -46,6 +46,9 @@ namespace AscendantDao.Game
+             switch (p.look) { case "copper": return own[0]; case "iron": return own[1]; case "jade": return own[2]; case "blackIron": return "mine_black_iron"; default: return null; }
+         }
+ 
++        /// <summary>The ore of a place in a land's mine, or null (Underground.Ore).</summary>
++        public static string At(string land, RoomPlan.Place p) { string[] own; return gives.TryGetValue(land, out own) ? Of(own, p) : null; }
++
+         /// <summary>Whether a land's mine has seams to be made its own.</summary>
+         public static bool Asked(RoomPlan plan, string land) { string[] own; return gives.TryGetValue(land, out own) && System.Array.Exists(plan.places, p => Of(own, p) != null); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index 9fc4b9f..d36bb62 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -126,6 +126,9 @@ namespace AscendantDao.Game
+         /// <summary>For the checks: a mine whose seams should have become its land's own ore, and did not.</summary>
+         public bool OreAmiss { get { return Mine && plan != null && ores == "" && MineOre.Asked(plan, LandId); } }
+ 
++        /// <summary>The ore of one of its seams, as the engine calls the work; null for what is no ore, and in a cave that is no land's mine.</summary>
++        public string Ore(RoomPlan.Place p) { return Mine ? MineOre.At(LandId, p) : null; }
++
+         /// <summary>For the checks: its water mirrors the day's sky (CaveWater.cs).</summary>
+         public bool WaterAmiss { get { return plan != null && CaveWater.Amiss(plan); } }
+ 

@@ -8,12 +8,17 @@
 //
 // Built into one script by scripts/build-steam-engine.mjs; global name `AscendantEngine`.
 import { said, STORAGE_KEY } from './shims';
+import { arrangeHome, homeView, type Arranging } from './abode';
 import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './breakthrough';
 import { attemptDao, contemplate as sitWith, daoList, daoOne, daoShort, pickCatalyst } from './dao';
 import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace, placeShort, placeView, useMade, workAt } from './places';
 import { byArray, byRoad, landPage, mapShort } from './travel';
+import { mapWords as wordsOfMap } from './mapWords';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
+import { terrorHabit } from './terror';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
+import { came, type Came } from './page';
+import { steamWords } from './words';
 import type { DaoId } from '../data/daos';
 import { PATHS } from '../data/combat';
 import { ITEMS } from '../data/items';
@@ -39,6 +44,8 @@ import { canPerform, effectiveInterval, isSkillCapped, nextLevelEta, skillLevel 
 import { isUnlocked } from '../engine/systems/tutorial';
 import { xpForLevel } from '../engine/xp';
 import { calendar } from '../engine/systems/time';
+import { festivalNow } from '../engine/systems/festivals';
+import { wallClock } from '../engine/clock';
 import { fateSummary, wandererWords } from '../ui/fate';
 import { LAND } from '../world3d/regions';
 import { weatherAt } from '../world3d/sky';
@@ -311,7 +318,7 @@ export function view(): string {
       ? { time: span(away.seconds), counted: away.simulatedSeconds < away.seconds ? span(away.simulatedSeconds) : '', story: away.story, got: Object.entries(away.items).filter(([, n]) => n > 0).map(([id, n]) => `${ITEMS[id]?.name ?? id} +${amount(n)}`) }
       : null,
     // Each tenth of a Dao is good news on the website's Chronicle; told across the screen it would be one every few seconds.
-    log: s.log.slice(-6).map((e) => ({ id: e.id, text: e.text, kind: e.text.endsWith('% comprehended.') ? 'info' : e.kind })),
+    log: s.log.slice(-6).map((e) => ({ id: e.id, text: steamWords(e.text), kind: e.text.endsWith('% comprehended.') ? 'info' : e.kind })),
   });
 }
 
@@ -320,13 +327,14 @@ const WALK_DAY_SEC = 1440;
 
 /**
  * The weather over a land at an hour of the Steam walk's day, by the website's own rule (world3d/sky.ts): the same
- * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's.
+ * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's. `feast` is the
+ * festival on today, or nothing: the night sky of the walk shows the great moon of Mid-Autumn.
  */
 export function sky(regionId: string, hour: number): string {
   const s = need().state;
   const day = Math.floor(s.time.worldSec / WALK_DAY_SEC);
   const { season } = calendar(s);
-  return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season });
+  return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season, feast: festivalNow(wallClock())?.def.id ?? '' });
 }
 
 // ---- The map (travel.ts).
@@ -336,6 +344,9 @@ export function region(id: string): string {
   const told = landPage(need(), id);
   return told ? JSON.stringify(told) : '';
 }
+
+/** What each place on the map offers them, who and what is there, and which filters show it (mapWords.ts). */
+export const mapWords = (): string => JSON.stringify(wordsOfMap(need()));
 
 /** Through the teleportation array. Why not, or empty when they stand there. */
 export function array(id: string): string {
@@ -383,6 +394,12 @@ export function struck(uid: string, monster: string): string {
   return told ? JSON.stringify(told) : '';
 }
 
+/** `sec` more seconds of a terror's fight: what its habit does now. Empty when there is none. */
+export function habit(uid: string, monster: string, sec: number): string {
+  const told = terrorHabit(need(), uid, monster, sec);
+  return told ? JSON.stringify(told) : '';
+}
+
 /** An animal has gone home whole, or all of them have (empty). */
 export const calm = (uid: string): void => calmFoe(uid);
 
@@ -401,18 +418,64 @@ export function reach(kind: string, id: string): string {
   return told ? JSON.stringify(told) : '';
 }
 
-/** The use key beside one of them. */
-export function speak(kind: string, id: string): string {
-  const told = folkUse(need(), kind, id);
-  if (kind === 'secret' || kind === 'traveller') wantsSave = true;
-  return JSON.stringify(told);
+const FELL = 'Something went wrong there, and nothing was changed. Please tell the developer.';
+
+/**
+ * A press on a person or a page. Thrown out of here, an error would end the engine's thread, and with it cultivation for the rest of
+ * the visit. It is caught, and the cultivator put back as they were before the press: half a press (paid, and nothing got) would be
+ * written into the save with the next one. Nothing ticks while a press runs, so the press is all that is undone.
+ */
+function pressed(press: (g: Game) => Came, saves: boolean, kind: string, id: string, button = ''): string {
+  const g = need();
+  const before = JSON.stringify(g.state);
+  try {
+    const told = JSON.stringify(press(g));
+    if (saves) wantsSave = true;
+    return told;
+  } catch (e) {
+    g.state = JSON.parse(before) as GameState;
+    g.invalidate();
+    forgetFolk();
+    // "Exception" is the word the checks count in the client's log.
+    console.error(`Exception in a press, which was undone: ${kind} ${id} ${button}`, e);
+    // The client takes a search that has a toast for a find (Folk.cs, Use), so there it is said as words.
+    return JSON.stringify(came(kind === 'secret' ? { says: FELL } : { toast: FELL }));
+  }
 }
 
+/** The use key beside one of them. */
+export const speak = (kind: string, id: string): string => pressed((g) => folkUse(g, kind, id), kind === 'secret' || kind === 'traveller', kind, id);
+
 /** A button of the page that came of it. */
-export function answer(kind: string, id: string, button: string): string {
-  const told = folkPress(need(), kind, id, button);
-  wantsSave = true;
-  return JSON.stringify(told);
+export const answer = (kind: string, id: string, button: string): string => pressed((g) => folkPress(g, kind, id, button), true, kind, id, button);
+
+// ---- The player's home (abode.ts).
+
+/** A room of the cave abode as it stands. Empty for one that is not built. */
+export function home(room: string): string {
+  const told = homeView(need(), room);
+  return told ? JSON.stringify(told) : '';
+}
+
+/**
+ * Move, turn, set down or put away a piece (an Arranging, as text). Without `commit`: only whether it may be, asked many times a
+ * second, so only the press itself keeps what was before it. An error is undone and said, as in `pressed`.
+ */
+export function arrange(what: string, commit: boolean): string {
+  const g = need();
+  const before = commit ? JSON.stringify(g.state) : '';
+  try {
+    const told = arrangeHome(g, JSON.parse(what) as Arranging, commit);
+    if (told.done) wantsSave = true;
+    return JSON.stringify(told);
+  } catch (e) {
+    if (before) {
+      g.state = JSON.parse(before) as GameState;
+      g.invalidate();
+    }
+    console.error(`Exception in arranging the home, which was undone: ${what}`, e);
+    return JSON.stringify({ why: FELL, x: 0, z: 0, rot: 0, done: false });
+  }
 }
 
 // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).

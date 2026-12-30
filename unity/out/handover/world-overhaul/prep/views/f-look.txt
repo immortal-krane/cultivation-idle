@@ -1,0 +1,44 @@
+# Round F: places no picture shows yet. name how east north up yaw pitch far [hour] [weather] [burst] [every]
+# L2456: sand from the air, 60 to 400 m, over the Bones' beach, Saltferry and Cordhaven
+sand-bones-60       eye 10678 870 60 110 50 0 hour=10
+sand-bones-120      eye 10678 870 120 110 50 0 hour=10
+sand-bones-250      eye 10678 870 250 110 50 0 hour=10
+sand-bones-400      eye 10678 870 400 110 50 0 hour=10
+sand-saltferry-120  eye 8150 -2950 120 40 50 0 hour=10
+sand-saltferry-400  eye 8150 -2950 400 40 50 0 hour=10
+sand-cordhaven-120  eye 10650 -4800 120 90 50 0 hour=10
+sand-cordhaven-400  eye 10650 -4800 400 90 50 0 hour=10
+# L2466: coral, from the shallows and from above the water
+coral-stand         stand 9890 -2290 0 60 10 6 hour=10
+coral-above         eye 9880 -2310 12 45 40 0 hour=10
+coral-wide          eye 9940 -2480 40 0 35 0 hour=10
+# L1965: ice on still water in snow land
+ice-lake            stand 4000 2600 0 150 8 6 hour=10
+ice-lake-air        eye 4000 2600 25 150 25 0 hour=10
+# L1968, L4846.1: prints in snow, walked and then looked at from behind
+snow-walk           walk 3315.6 2687.6 0 315 12 6 hour=10 burst=6 every=1
+snow-behind         stand 3315.6 2687.6 0 315 30 4 hour=10
+# L2047, F127, L2236: the sword court, the lintel by day and at 4:30
+sword-court         stand 7985 1010 0 0 8 7 hour=10
+sword-court-air     eye 7985 985 14 0 30 0 hour=10
+reed-gate-day       stand 10790.8 730.4 0 123 4 6 hour=10
+reed-gate-low-tide  stand 10790.8 730.4 0 123 4 6 hour=4.5
+# L3552, L1281: does tall green fill the view
+grass-jungle        walk 2957.2 -4205.5 0 179 8 6 hour=10 burst=4 every=2
+grass-jungle-2      walk 5769 -4052.2 0 240 8 6 hour=10 burst=4 every=2
+grass-reeds         walk 7942.4 -6431.7 0 200 8 6 hour=10 burst=4 every=2
+grass-marsh         walk -1560 -3408 0 180 8 6 hour=10 burst=4 every=2
+# L3570, L3572, L3554: into cloud, low over the full street
+fly-street          fly 0 215 14 180 12 7 hour=11 burst=8 every=1
+fly-cloud           fly 8330 2896 130 52 5 7 hour=7 burst=10 every=1
+fly-cliff           fly 7978 2862 60 84 5 7 hour=10 burst=8 every=1
+# L2493: one breath of the island, 40 s; L4657: the Fens' lights by night
+isle-breath         stand 9706 -3291.5 0 92 8 6 hour=10 burst=10 every=4
+# the ice cave of the pass, near the bell
+bell-stand          stand 3037.8 2683.9 0 353 6 6 hour=10
+# L1278: Frostpeak's longest bridge, from its old view point both ways
+frost-bridge-n      eye 3622 1932 20 0 20 0 hour=10
+frost-bridge-s      eye 3622 1932 20 180 20 0 hour=10
+# L1951: Frostpeak's pavilion and terrace from new places
+frost-pavilion      eye 3772 2834 14 43 15 0 hour=10
+frost-terrace       eye 3903 2935 14 355 15 0 hour=10

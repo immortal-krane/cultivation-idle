@@ -1,0 +1,67 @@
+# The owner's walk, stops w-9 to w-16, in World-e4: what the build shows against each point. ledger/STOPS-9-16.md says what each picture must show.
+# -savecheck views -views <this file>. Format as in the other files here: name how east north up yaw pitch far [hour] [weather] [burst every] [floor]
+# == w-9 the Drowned Gate at 10838, 700: come to by air, then from where one lands; the shells must catch the eye by themselves
+w9-fly fly 10470 544 25 67 8 6 hour=10 burst=9 every=1.5
+w9-land-shore stand 10790.8 730.4 0 123 4 6 hour=10
+w9-land-29 eye 10814 715.5 2 123 -2 0 hour=10
+w9-land-wsw eye 10812 689 2.5 67 -2 0 hour=10
+w9-land-low eye 10814 715.5 2 123 -2 0 hour=4.5
+w9-near eye 10828 707 1.7 125 4 0 hour=10
+# == w-10 Lantern Rest after dark; no river runs through the town, the nearest water is the violet river 540 m east. Mist off, and as thick as a misty day has it
+w10-street stand -2606.6 1943.2 0 39 8 6 hour=21
+w10-street-2 stand -2609.1 2000.8 0 27 8 6 hour=21
+w10-street-3 stand -2578.4 1965.2 0 97 8 6 hour=21
+w10-street-mist stand -2606.6 1943.2 0 39 8 6 hour=21 weather=mist
+w10-river-clear eye -2090 1868 2 45 4 0 hour=21
+w10-river-mist eye -2090 1868 2 45 4 0 hour=21 weather=mist
+w10-river-sunrise eye -2090 1868 2 45 4 0 hour=5.6
+w10-seat-gorge eye -2022 2083 1.6 83 10 0 hour=21
+w10-pool-clear stand -2970.3 1805.8 0 212 6 6 hour=21
+w10-pool-mist stand -2970.3 1805.8 0 212 6 6 hour=21 weather=mist
+# == w-11 the Mother Tree at 4400, -5655, 73 m: from the camp, on the way, at her roots
+w11-camp eye 4767 -5388 2 234 -4 0 hour=10
+w11-air eye 4650 -5300 60 215 4 0 hour=10
+w11-150 stand 4480 -5528 0 212 2 6 hour=10
+w11-run run 4480 -5528 0 212 0 6 hour=10 burst=9 every=1.4
+w11-75 stand 4439.8 -5591.9 0 212 -4 6 hour=10
+w11-roots stand 4417 -5628 0 212 -6 6 hour=10
+w11-hollow stand 4425.4 -5645.8 0 250 0 6 hour=10
+w11-dusk stand 4439.8 -5591.9 0 212 -4 6 hour=19
+# == w-12 the Island That Breathes at 9774, -3294, from the seat: one breath is 14 s; the eye does not move, so what moves is the island
+w12-breath eye 9706 -3291.5 1.3 92 0 0 hour=10 burst=9 every=1.75
+w12-sitter stand 9706 -3291.5 0 92 6 6 hour=10 burst=5 every=3.5
+w12-lotus eye 9534 -3187 1.6 114 0 0 hour=10 burst=5 every=3.5
+# == w-13 the Bridge of Lanterns at -3560, -5360, after dark; the lights go on over the water. The chime can only be heard
+w13-come stand -3542 -5352 0 246 6 6 hour=21
+w13-end eye -3548 -5354.5 1.9 245 2 0 hour=21 burst=5 every=4
+w13-edge eye -3548 -5354.5 1.9 245 28 0 hour=21
+w13-end-mist eye -3548 -5354.5 1.9 245 2 0 hour=21 weather=mist
+w13-edge-mist eye -3548 -5354.5 1.9 245 28 0 hour=21 weather=mist
+w13-end-sunrise eye -3548 -5354.5 1.9 245 2 0 hour=5.6
+# == w-14 the Fallen God at 1760, -3830: from the air, then by the hand
+w14-fly fly 2300 -3830 60 270 14 6 hour=10 burst=10 every=1.5
+w14-air eye 1980 -4060 110 316 22 0 hour=10
+w14-air-low eye 1538 -3721 30 120 3 0 hour=16
+w14-hand stand 1854 -4045.9 0 348 0 6 hour=10
+w14-hand-near stand 1838 -3965 0 348 -8 6 hour=10
+w14-seat eye 1960 -3968 1.6 305 -2 0 hour=10
+# == w-15 the Long Stair, one look out from each landing and one on, then the well by day and by night
+w15-foot stand 8483.7 3022.3 0 315 -6 6 hour=10
+w15-140-out eye 8572 3078 2 150 2 0 hour=10 floor=140
+w15-170-out eye 8486 3120 2 210 2 0 hour=10 floor=170
+w15-200-out eye 8574 3162 2 130 2 0 hour=10 floor=200
+w15-230-out eye 8490 3204 2 230 2 0 hour=10 floor=230
+w15-260-out eye 8560 3252 2 180 4 0 hour=10 floor=260
+w15-140-on eye 8572 3078 2 296 -8 0 hour=10 floor=140
+w15-200-on eye 8574 3162 2 297 -8 0 hour=10 floor=200
+w15-well-noon eye 8939 3184 3 135 60 0 hour=12
+w15-well-midnight eye 8939 3184 3 135 60 0 hour=0
+# == w-16 the Watcher's Platform at 8230, -4650: by air, from below, and the book on the deck. The drum can only be heard
+w16-fly fly 8560 -4785 30 292 8 6 hour=10 burst=9 every=1.2
+w16-40 stand 8194 -4632 0 117 -4 6 hour=10
+w16-below eye 8247.3 -4660 2 300 -16 0 hour=10
+w16-deck-1 stand 8226 -4646 8.8 135 14 3 hour=10
+w16-deck-2 stand 8234 -4654 8.8 315 14 3 hour=10
+w16-deck-night stand 8226 -4646 8.8 135 14 3 hour=21
+w16-book-a eye 8226.5 -4654.5 10.6 329 20 0 hour=10
+w16-book-b eye 8222.5 -4653 10.4 68 20 0 hour=10

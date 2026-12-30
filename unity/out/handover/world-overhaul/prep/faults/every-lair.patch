@@ -1,0 +1,93 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+index 890575db..bd02a651 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+@@ -17,6 +17,8 @@ namespace AscendantDao.Game
+ {
+     public sealed class HuntsTour : MonoBehaviour
+     {
++        /// <summary>`-lair <land>`, with -den or -perch: that land's terror instead of the Foothills' (lairs-check.py).</summary>
++        static readonly string home = Route.Arg("-lair") ?? "azureFoothills"; static bool elsewhere { get { return Route.Arg("-lair") != null; } }
+         SaveKeeper k; Walker w; Hunts h; string dir; bool shots; readonly List<string> said = new List<string>();
+ 
+         static IEnumerator Tap(Key key, float after = 0.5f)
+@@ -92,9 +94,10 @@ namespace AscendantDao.Game
+             if (!k.Living) { Done(file, "FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); yield break; }
+             yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; h = Hunts.Here;
+             if (h == null || !k.Engine.Hunts) { Done(file, "FAIL this build's engine does not know the hunts: applyhuntsengine.py was not run before it was packed"); yield break; }
+-            var gate = Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival);
+-            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 90f);
+-            var land = Land.Of("azureFoothills"); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
++            var gate = Array.Find(k.places, q => q.region == home && q.id == SaveKeeper.Arrival); if (gate == null) { Done(file, "FAIL no land called " + home + " in this build"); yield break; }
++            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(home) != null, 90f);
++            var land = Land.Of(home); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
++            if (land != null && land.sites != null && elsewhere) { if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perch") >= 0) yield return Perch(file, land, null); else yield return Den(file, land, gate.at, gate.facing); yield break; }
+             if (near == null || far == null || lair == null) { Done(file, "FAIL the Foothills' hunting grounds are not in this build"); yield break; }
+             Say(h.Herd == null, "no animals away from a ground");
+             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near, land.sites.Find("terror_azureFoothills"), gate.at, gate.facing); yield break; }
+@@ -190,6 +193,7 @@ namespace AscendantDao.Game
+ 
+         // ------------------------------------------------------------ the den: what a fight cannot be got out of
+         //
++        //   python lairs-check.py [--lairs <land>,...]   the same at the other lands' lairs
+         //   python hunts-check.py -den [-shots]     on a save with the Foothills' lair found and a cultivator fit to fight its terror
+         //
+         // Nothing wakes for one who flies over; the terror walks home; a page opened over its blow does not begin the blow
+@@ -237,7 +241,7 @@ namespace AscendantDao.Game
+ 
+         IEnumerator Den(string file, Land land, Vector3 gateAt, float gateFacing)
+         {
+-            var den = land.sites.Find("terror_azureFoothills"); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
++            var den = land.sites.Find("terror_" + home); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
+             var fwd = Quaternion.Euler(0, den.yaw, 0) * Vector3.forward; var out_ = Flat(gateAt - den.stand).normalized; System.Func<float> now = () => Time.realtimeSinceStartup;
+ 
+             // Nothing wakes for somebody passing overhead.
+@@ -377,9 +381,9 @@ namespace AscendantDao.Game
+ 
+         IEnumerator Perch(string file, Land land, Sites.Site near)
+         {
+-            yield return Put(near.stand, near.yaw); System.Func<Quarry> hunter = () => h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy && !q.breed.king).OrderBy(q => Flat(q.At - w.transform.position).sqrMagnitude).FirstOrDefault();
+-            yield return Until(() => hunter() != null, 60f); var one = hunter(); if (one == null) said.Add("LOOK no hunter came to the Lower Terraces in a minute"); else yield return Perched(one);
+-            var den = land.sites.Find("terror_azureFoothills"); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
++            if (near != null) yield return Put(near.stand, near.yaw); System.Func<Quarry> hunter = () => h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy && !q.breed.king).OrderBy(q => Flat(q.At - w.transform.position).sqrMagnitude).FirstOrDefault();
++            if (near != null) yield return Until(() => hunter() != null, 60f); var one = near != null ? hunter() : null; if (near == null) said.Add("LOOK only the terror here: the hunter on a block is the Foothills' own check"); else if (one == null) said.Add("LOOK no hunter came to the Lower Terraces in a minute"); else yield return Perched(one);
++            var den = land.sites.Find("terror_" + home); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
+             yield return Put(den.stand - Quaternion.Euler(0, den.yaw, 0) * Vector3.forward * 14f, den.yaw); System.Func<Quarry> terror = () => h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.mode != Quarry.Mode.Home);
+             yield return Until(() => terror() != null, 90f); one = terror(); if (one == null) said.Add("LOOK no terror stood at its lair in a minute and a half" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); else yield return Perched(one);
+             Done(file, null);
+diff --git a/unity/out/handover/hunts/lairs-check.py b/unity/out/handover/hunts/lairs-check.py
+new file mode 100644
+index 00000000..df764aca
+--- /dev/null
++++ b/unity/out/handover/hunts/lairs-check.py
+@@ -0,0 +1,30 @@
++"""What hunts-check.py proves at Greymane's den, at the lairs of the other lands' terrors (Scripts/Game/HuntsTour.cs, -lair <land>), on throwaway saves.
++   python lairs-check.py [--lairs <land>,<land>] [-shots]    without --lairs all fifteen: some hours, in the background
++   python lairs-check.py --only den | --only perch           one half of it
++The saves come from ../keep/lair-save.cjs. The report is unity/out/lairscheck/report.txt; a game that wrote nothing is a FAIL."""
++import json, os, shutil, subprocess, sys
++here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..'); out = repo + '/unity/out/lairscheck'; exe = repo + '/unity/Builds/World/AscendantDao.exe'
++LANDS = 'willowmere blackwindMarsh redDust emberWastes frostpeak kunlun mirageSands leviathanCoast soulValley venomJungle thousandIsles ghostlightFens fallenBattlefield cloudpiercer southernWilds'.split()
++arg = lambda name: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
++engine = next(a for a in (repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js', repo + '/unity/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js') if os.path.exists(a))
++with open(repo + '/shared/fixtures/late-game-two-lives.json', encoding='utf8') as f: stamp = json.load(f)['stamp']
++os.makedirs(out, exist_ok=True); lines = []
++
++def say(line):
++    print(line, flush=True); lines.append(line)
++    with open(out + '/report.txt', 'w', encoding='utf8') as f: f.write('\n'.join(lines) + '\n')
++
++for land in (arg('--lairs').split(',') if arg('--lairs') else LANDS):
++    for what in ([arg('--only')] if arg('--only') else ['den', 'perch']):
++        at = out + '/' + land + '-' + what; shutil.rmtree(at, ignore_errors=True); os.makedirs(at + '/acc')
++        subprocess.run(['node', here + '/../keep/lair-save.cjs', engine, at + '/new.json', land], check=True)
++        with open(at + '/new.json', encoding='utf8') as f: d = json.load(f)
++        with open(at + '/acc/slot0.json', 'w', encoding='utf8') as f: json.dump({'stamp': stamp, 'slot': 0, 'data': d}, f)
++        say('== ' + land + ' ' + what)
++        try: subprocess.run([exe, '-savecheck', 'hunts', '-' + what, '-lair', land, '-account', at + '/acc', '-out', at, '-logFile', at + '/log.txt', '-screen-width', '1920', '-screen-height', '1080', '-screen-fullscreen', '0', *(['-shots'] if '-shots' in sys.argv else [])], timeout=1800)
++        except subprocess.TimeoutExpired: say('FAIL ' + land + ' ' + what + ': the game did not close within half an hour')
++        report = at + '/savecheck-hunts.txt'; text = open(report, encoding='utf8').read().strip() if os.path.exists(report) else ''
++        for line in text.split('\n') if text else ['FAIL it wrote nothing: see ' + at + '/log.txt']: say(line.split(' ', 1)[0] + ' ' + land + ': ' + line.split(' ', 1)[-1])
++        thrown = open(at + '/log.txt', encoding='utf8', errors='replace').read().count('Exception') if os.path.exists(at + '/log.txt') else 0
++        if thrown: say('FAIL ' + land + ' ' + what + ': exceptions in the log: %d' % thrown)
++say('%d wrong of %d' % (sum(l.startswith('FAIL') for l in lines), sum(l.startswith(('PASS', 'FAIL')) for l in lines)))

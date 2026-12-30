@@ -115,18 +115,21 @@ def stacks(r, M, w, h=2.2):
 
 
 def sword_rack(r, M, w=1.6, n=5):
-    """Jians lying one over another in a stand against a wall, in their scabbards, the hilts all one way."""
+    """Jians lying one over another in a stand against a wall, in their scabbards, the hilts all one way. The posts stand where the
+    scabbards reach over both, however wide the place on the wall is."""
+    p = min(w * 0.36, 0.4)
     for sx in (-1, 1):
-        x = sx * w * 0.36
+        x = sx * p
         r.m.box((x - 0.04, -0.14, 0), (x + 0.04, 0.12, 1.7), r.dark['Z'], M=M, skip=('bottom',))
         r.m.box((x - 0.06, -0.24, 0), (x + 0.06, 0.16, 0.08), r.dark['Y'], M=M)
     for k in range(n):
         z = 0.42 + k * 0.26
         for sx in (-1, 1):
-            r.m.box((sx * w * 0.36 - 0.03, -0.24, z - 0.05), (sx * w * 0.36 + 0.03, -0.12, z - 0.02), r.dark['Y'], M=M)
-        r.m.box((-0.46, -0.215, z - 0.022), (0.42, -0.185, z + 0.022), mat(('flat3f4a52', 'flat7a3b34', 'flat3d3a36')[k % 3]), M=M)
-        r.m.box((-0.5, -0.23, z - 0.05), (-0.46, -0.17, z + 0.05), mat('kitBronze'), M=M)
-        r.m.box((-0.7, -0.212, z - 0.018), (-0.5, -0.188, z + 0.018), r.red['X'], M=M)
+            r.m.box((sx * p - 0.03, -0.24, z - 0.05), (sx * p + 0.03, -0.12, z - 0.02), r.dark['Y'], M=M)
+        r.m.box((-0.5, -0.215, z - 0.022), (0.5, -0.185, z + 0.022), mat(('flat3f4a52', 'flat7a3b34', 'flat3d3a36')[k % 3]), M=M)
+        r.m.box((-0.54, -0.23, z - 0.05), (-0.5, -0.17, z + 0.05), mat('kitBronze'), M=M)
+        r.m.box((-0.74, -0.212, z - 0.018), (-0.54, -0.188, z + 0.018), r.red['X'], M=M)
+        r.m.box((0.45, -0.219, z - 0.026), (0.51, -0.181, z + 0.026), mat('kitBronze'), M=M)
     r.solid(M, (-w / 2, -0.24, 0), (w / 2, 0.14, 1.7))
 
 

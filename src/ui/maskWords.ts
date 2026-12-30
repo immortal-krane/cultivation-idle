@@ -1,0 +1,3 @@
+/** What a mask is, said where it is put on (docs/MASK-IDENTITY-PLAN.md): on the Character page, and in the Steam world (steam/doorWatch.ts). */
+export const MASK_TERMS =
+  'The cast knows each face apart: the mask makes its own friends and enemies, starting from nobody, and only your Dao companion sees through it. Masked, you leave behind your abode (its rooms and its qi), your sect, the sect you founded, those travelling with you and the Martial Stage, your partner does not fight beside you, and a mask cannot swear a Dao vow. Seen through, everyone holds you to the worse of your two faces.';

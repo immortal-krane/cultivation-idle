@@ -1,0 +1,48 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+index 431ad46..186badb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+@@ -158,7 +158,7 @@ namespace AscendantDao.Game
+             paint = new Material(sheet.shader) { hideFlags = HideFlags.HideAndDontSave };
+             paint.SetTexture("_Lines", sheet.lines); paint.SetTexture("_Ground", sheet.ground); paint.SetTexture("_Lands", sheet.lands);
+             paint.SetVector("_World", new Vector4(sheet.world.x, sheet.world.y, 1f / sheet.world.z, 1f / sheet.world.w));
+-            var faint = new float[16]; for (int i = 0; i < faint.Length; i++) faint[i] = i < sheet.names.Length && sheet.names[i].built ? 0f : 1f; paint.SetFloatArray("_Faint", faint);
++            Wash(null);
+             var pic = Piece("Land", root, null, 0); pic.material = paint; Fill(pic.rectTransform);
+             // The marks are many and small: a canvas of their own, so the words of the card are not laid out again with them.
+             var l = new GameObject("Marks", typeof(RectTransform), typeof(Canvas)); l.transform.SetParent(root, false); layer = l.transform; Fill((RectTransform)layer);
+@@ -213,11 +213,22 @@ namespace AscendantDao.Game
+             var all = keeper.Shared.RealmNames; return "Opens at " + (req < all.Count ? all[(int)req] : "a higher realm");
+         }
+ 
++        const float Unseen = 0.6f; readonly float[] faint = new float[16];
++        /// <summary>How far each land is faded into the paper: whole where they have been, half gone where they never were, and nearly bare where it is not built.</summary>
++        void Wash(HashSet<string> trodden)
++        {
++            for (int i = 0; i < faint.Length; i++) faint[i] = i >= sheet.names.Length || !sheet.names[i].built ? 1f : trodden == null || trodden.Contains(sheet.names[i].id) ? 0f : Unseen;
++            if (paint != null) paint.SetFloatArray("_Faint", faint);
++        }
++        /// <summary>For the checks: how far that land is faded, or -1 for one that is not on the map.</summary>
++        public float Faded(string region) { for (int i = 0; sheet != null && i < sheet.names.Length && i < faint.Length; i++) if (sheet.names[i].id == region) return faint[i]; return -1f; }
++
+         /// <summary>Found: they have stood there. Heard of: every land's town, and the open places of a land they have set foot in.</summary>
+         void Know()
+         {
+             Place(); var trodden = new HashSet<string> { here, counts };
+             foreach (var p in keeper.places) if (keeper.Found(p)) trodden.Add(p.region);
++            Wash(trodden);
+             var list = new List<MapMark>();
+             foreach (var m in sheet.marks)
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+index b93830e..bd01e8d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+@@ -64,6 +64,7 @@ namespace AscendantDao.Game
+             if (!map.Showing) { Done(file, "FAIL the map does not open" + (k.Hud.MenuOpen ? "" : " (no map in this build?)")); yield break; }
+             Say(took < 1f, "the map opens in " + N(took, "0.00") + " s"); yield return new WaitForSecondsRealtime(0.8f);
+             Say(map.Shown > 3, map.Shown + " marks shown round them"); yield return Shot("open"); yield return Frames("open and still");
++            { var been = new System.Collections.Generic.HashSet<string> { TileStreamer.HereId }; foreach (var p in k.places) if (k.Found(p)) been.Add(p.region); int dark = 0, pale = 0; string wrong = ""; foreach (var p in k.places) { float f = map.Faded(p.region); if (f < 0f || p.id != SaveKeeper.Arrival) continue; bool walked = been.Contains(p.region); if (walked) dark++; else pale++; if (walked != (f == 0f)) wrong += " " + p.region; } if (pale == 0) said.Add("LOOK this save has walked every land: nothing pale to see"); Say(wrong == "" && dark > 0, "(new) lands never walked are paler: " + dark + " walked, " + pale + " not" + (wrong == "" ? "" : ", wrong:" + wrong)); }
+ 
+             float was = map.Scale; Hold(Key.Equals); yield return new WaitForSecondsRealtime(0.8f); Hold(); yield return new WaitForSecondsRealtime(0.6f); Say(map.Scale < was * 0.8f, "closer: " + N(was, "0.00") + " to " + N(map.Scale, "0.00") + " m a dot"); Clear("near"); yield return Shot("near");
+             Hold(Key.Minus); yield return Frames("zooming"); yield return new WaitForSecondsRealtime(1.5f); Hold(); yield return new WaitForSecondsRealtime(0.6f); Say(map.Scale > 7f, "the whole world: " + N(map.Scale, "0.00") + " m a dot"); Clear("the whole world"); yield return Shot("world");

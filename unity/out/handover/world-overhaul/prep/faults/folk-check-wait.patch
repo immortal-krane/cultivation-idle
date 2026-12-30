@@ -1,0 +1,11 @@
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+@@ -132,7 +132,7 @@
+             yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(3f); var crowd = land.crowd; int by = -1; float most = 400f;
+             for (int i = 0; i < crowd.people.Length; i++) { if (crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
+             if (by < 0) said.Add("LOOK nobody of the crowd stood still by the gate");
+-            else { yield return Up(() => crowd.Where(by), 1.6f, 60f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f); if (near) { Say(f.Spoke.Length > 4 || f.PageOpen, "a word or a page from somebody of the town: " + (f.PageOpen ? "a page" : f.Spoke)); yield return Shot("town"); if (f.PageOpen) { k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); } } else said.Add("LOOK could not walk up to somebody of the crowd (" + f.Near_ + ")"); }
++            else { yield return Up(() => crowd.Where(by), 1.6f, 60f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f); yield return Until(() => f.Spoke.Length > 0 || f.PageOpen, 4f); /* a land's first talk can wait on the engine */ if (near) { Say(f.Spoke.Length > 4 || f.PageOpen, "a word or a page from somebody of the town: " + (f.PageOpen ? "a page" : f.Spoke)); yield return Shot("town"); if (f.PageOpen) { k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); } } else said.Add("LOOK could not walk up to somebody of the crowd (" + f.Near_ + ")"); }
+ 
+             // A wanderer: met, then a line of their own.
+             var hua = f.People.FirstOrDefault(p => p.id == "huaLian");

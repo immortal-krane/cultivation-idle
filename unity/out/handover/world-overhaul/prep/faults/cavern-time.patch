@@ -1,0 +1,47 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 0590460..a807d1b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -29,7 +29,7 @@ namespace AscendantDao.Game
+                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
+                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
+                 if (u == null || Vector3.Distance(u.transform.position, p.centre) > 40f) { bad++; said.Add("FAIL " + p.title + ": no way in"); continue; }
+-                yield return Until(() => u.Loaded, 20f); var inside = u.Came;
++                yield return Until(() => u.Loaded, 20f); var inside = u.Came; float took = u.Took;
+                 string rock = p.region == "azureFoothills" ? "" : p.region;
+                 if (u.Mine && u.RockOf != rock) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): in the rock of " + (u.RockOf == "" ? "the Foothills" : u.RockOf) + ", and it lies in " + p.region); }
+                 if (u.OreAmiss) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): its seams are not its land's own ore"); }
+@@ -59,7 +59,7 @@ namespace AscendantDao.Game
+                 if (Underground.Now != null) fault += " could not walk out;"; else if (Vector3.Distance(w.transform.position, u.Mouth) > 2.5f) fault += " came out " + N(Vector3.Distance(w.transform.position, u.Mouth)) + " m from the mouth;";
+                 yield return new WaitForSeconds(0.6f); if (Underground.Now != null) fault += " was taken in again;";
+                 ms.Sort(); if (fault != "") bad++;
+-                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]));
++                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms");
+                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
+             }
+             File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index 429718c..5050e4e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -79,8 +79,12 @@ namespace AscendantDao.Game
+ 
+         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }
+ 
++        /// <summary>How long the cavern took to be set up, in milliseconds: all in one frame, as one walks up to its mouth.</summary>
++        public float Took { get; private set; }
++
+         void Arrive()
+         {
++            float began = Time.realtimeSinceStartup;
+             var prefab = coming.asset as GameObject; coming = null;
+             if (prefab == null && !common) { common = true; coming = Resources.LoadAsync<GameObject>(room); return; }
+             if (prefab == null) { Debug.LogError("[Underground] no cavern " + room); enabled = false; return; }
+@@ -89,6 +93,7 @@ namespace AscendantDao.Game
+             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
+             bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
+             if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
++            Took = (Time.realtimeSinceStartup - began) * 1000f;
+         }
+ 
+         // ------------------------------------------------------------ a mine of each land's own

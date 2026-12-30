@@ -36,7 +36,7 @@
     {"id": "kilnrow", "name": "Kilnrow", "kind": "mining", "at": [2340, -1950], "radius": 56, "height": 28, "ease": 80, "why": "brick kilns: where the city's red walls came from"},
     {"id": "cinnabarCut", "name": "Cinnabar Cut", "kind": "mining", "at": [1380, -1640], "radius": 54, "height": 31, "ease": 80, "why": "the cinnabar diggings on the Blackwind road"},
     {"id": "saltgate", "name": "Saltgate", "kind": "merchant", "at": [3540, -1000], "radius": 66, "height": 35, "ease": 80, "why": "carriers and camel-drivers above the Dust River crossing"},
-    {"id": "caravanRest", "name": "Caravan Rest", "kind": "hunter", "at": [3285, -1800], "radius": 50, "height": 30, "ease": 80, "why": "the wells at the edge of the dunes, on the old salt road"}
+    {"id": "caravanRest", "name": "Caravan Rest", "kind": "hunter", "at": [3285, -1800], "radius": 50, "height": 30, "ease": 80, "swept": 1, "why": "the wells at the edge of the dunes, on the old salt road"}
   ],
   "mounds": [
     {"at": [3414, -465], "radius": 34, "level": 66, "ease": 16, "rough": 1},
@@ -107,7 +107,7 @@
       {"id": "emberUp", "name": "the Ember road", "kind": "mountain", "points": [[3536, -1040], [3664, -1008], [3790, -992], [3875, -985], [4000, -1030], [4090, -1100], [4176, -1072], [4304, -1024], [4432, -992], [4560, -960], [4688, -950], [4816, -896], [4864, -880]]},
       {"id": "battlefield", "name": "the Battlefield road", "kind": "country", "points": [[2320, -1397], [2300, -1520], [2288, -1650], [2275, -1780], [2304, -1904], [2350, -2030], [2384, -2160], [2370, -2290], [2368, -2420], [2368, -2560]]},
       {"id": "blackwind", "name": "the Blackwind road", "kind": "country", "points": [[2108, -1274], [1985, -1375], [1860, -1435], [1730, -1470], [1600, -1520], [1472, -1612], [1344, -1696], [1216, -1790], [1104, -1885], [992, -2010], [864, -2140], [736, -2220], [608, -2255], [512, -2327]]},
-      {"id": "salt", "name": "the old salt road", "kind": "mountain", "points": [[2760, -1290], [2880, -1400], [3000, -1520], [3130, -1600], [3260, -1700], [3390, -1830], [3470, -1960], [3500, -2030]]}
+      {"id": "salt", "name": "the old salt road", "kind": "mountain", "points": [[2760, -1290], [2880, -1400], [3000, -1520], [3130, -1600], [3260, -1700], [3269, -1720], [3276, -1734], [3288, -1745], [3303, -1751], [3319, -1754], [3334, -1755], [3350, -1754], [3366, -1750], [3380, -1756], [3394, -1764], [3405, -1775], [3406, -1790], [3400, -1805], [3390, -1830], [3470, -1960], [3500, -2030]]}
     ]
   },
   "layout": {
@@ -134,7 +134,7 @@
       {"site": "kilnrow", "count": 18, "streets": 2, "form": "cluster", "style": "dustVillage", "dust": 0.62},
       {"site": "cinnabarCut", "count": 16, "streets": 2, "form": "cluster", "style": "dustVillage", "dust": 0.62},
       {"site": "saltgate", "count": 30, "streets": 3, "form": "cluster", "style": "dustVillage", "dust": 0.6},
-      {"site": "caravanRest", "count": 12, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.66}
+      {"site": "caravanRest", "count": 12, "streets": 2, "form": "line", "along": 100, "back": [3288, -1780], "style": "dustVillage", "dust": 0.66}
     ],
     "countryside": 20,
     "farmsteads": "dust"
@@ -184,7 +184,7 @@
     {"id": "redArch6", "name": "a broken arch", "model": "redArch", "size": [11, 5, 13], "near": [1800, -2060], "to": 140, "rise": 3.5, "on": "level", "facing": 20, "clear": 3},
     {"id": "redArch7", "name": "the last arch before the cinders", "model": "redArch", "size": [11, 5, 13], "near": [4420, -700], "to": 200, "rise": 3.5, "on": "level", "facing": 260, "clear": 3},
     {"id": "caravanYard", "name": "the caravan yard at Saltgate", "model": "caravanserai", "size": [30, 26, 7], "near": [3520, -1130], "to": 170, "rise": 3, "on": "level", "facing": 0, "clear": 4, "path": 300, "about": [{"what": "hitchRail", "at": [-17.4, 10]}, {"what": "hitchRail", "at": [17.4, 10]}, {"what": "goodsCartSacks", "at": [19.5, 3.6], "turn": 90}, {"what": "waterVat", "at": [17.6, -6]}, {"what": "hayStack", "at": [-18.6, 5]}, {"what": "campTentA", "at": [-21.5, -3]}]},
-    {"id": "duneYard", "name": "the caravan yard at the wells", "model": "caravanserai", "size": [30, 26, 7], "near": [3180, -1740], "to": 170, "rise": 3, "on": "level", "facing": 60, "clear": 4, "path": 300, "about": [{"what": "hitchRail", "at": [-17.4, 10]}, {"what": "hitchRail", "at": [17.4, 10]}, {"what": "goodsCartSacks", "at": [19.5, 3.6], "turn": 90}, {"what": "waterVat", "at": [17.6, -6]}, {"what": "hayStack", "at": [-18.6, 5]}, {"what": "campTentA", "at": [-21.5, -3]}]},
+    {"id": "duneYard", "name": "the caravan yard at the wells", "model": "caravanserai", "size": [30, 26, 7], "near": [3131, -1721], "to": 25, "rise": 3, "on": "level", "facing": 60, "clear": 4, "path": 300, "about": [{"what": "hitchRail", "at": [-17.4, 10]}, {"what": "hitchRail", "at": [17.4, 10]}, {"what": "goodsCartSacks", "at": [19.5, 3.6], "turn": 90}, {"what": "waterVat", "at": [17.6, -6]}, {"what": "hayStack", "at": [-18.6, 5]}, {"what": "campTentA", "at": [-21.5, -3]}]},
     {"id": "restAwning", "name": "the carriers' shade", "model": "awningRow", "size": [14, 5, 4], "near": [3330, -1760], "to": 110, "rise": 2, "on": "level", "facing": 200, "clear": 3, "path": 200, "about": [{"what": "waterVat", "at": [-8.6, 0.6]}, {"what": "goodsJars", "at": [8.6, 0.6]}, {"what": "hitchRail", "at": [9.8, 4]}]},
     {"id": "archAzure", "name": "the first arch on the Foothills road", "model": "redArch", "size": [11, 5, 13], "near": [1345, -330], "to": 70, "rise": 3.5, "on": "level", "facing": 120, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
     {"id": "archFrost", "name": "the arch below the Frostpeak climb", "model": "redArch", "size": [11, 5, 13], "near": [3200, 870], "to": 70, "rise": 3.5, "on": "level", "facing": 200, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},

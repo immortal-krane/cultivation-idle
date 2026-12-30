@@ -22,6 +22,8 @@ namespace AscendantDao.Game
         const float Wakes = 170f, Sleeps = 215f;
         /// <summary>A terror's lair wakes only this near: close by, and never taking a ground's herd from round them.</summary>
         const float DenWakes = 70f;
+        /// <summary>This near the place its terror waits, one is in the lair's own yard and meets the terror, however near a hunting ground lies (Kunlun's Broken Halls are 70 m from its lair, and its terror never came). Once met, it is left only past the second.</summary>
+        const float DenYard = 25f, DenHolds = 60f;
         /// <summary>walker.ts, moves.ts: a step aside, its length, and how long before the next.</summary>
         const float DodgeSec = 0.55f, DodgeFar = 4.5f, DodgeWait = 1.1f;
         /// <summary>Where in each clip the blade is through them: measured on both bodies, where the point of the sword goes fastest.</summary>
@@ -48,7 +50,7 @@ namespace AscendantDao.Game
         public bool Threatened { get { if (herd != null) foreach (var q in herd.all) if (q.Fights) return true; return false; } }
 
         void Awake() { Here = this; }
-        void OnDestroy() { if (Here == this) Here = null; if (herd != null) herd.Leave(); Loose(); }
+        void OnDestroy() { if (Here == this) Here = null; if (herd != null) herd.Leave(); Loose(); if (bits != null) bits.Forget(); }
 
         internal static string S(JsonValue v, string key) { return v?[key]?.AsString() ?? ""; }
         internal static float F(JsonValue v, string key) { var x = v?[key]; return x != null && x.Kind == JsonKind.Number ? (float)x.Number : 0f; }
@@ -60,7 +62,7 @@ namespace AscendantDao.Game
         void Update()
         {
             if (rig == null) { rig = keeper.rig; walker = rig.walker; ran = walker.runSpeed; hud = gameObject.AddComponent<HuntHud>(); gameObject.AddComponent<BlowRings>(); hud.Build(rig.controls); hud.head = keeper.Hud; }
-            if (!keeper.Living || !Engine.Hunts) { waking = null; Sleep(); Hush(); return; } // an answer asked of an engine that has gone never comes
+            if (!keeper.Living || !Engine.Hunts) { waking = null; if (herd != null) Debug.Log("[Hunts] " + ground.id + " is let go: " + (!keeper.Living ? "the engine is not running (" + (Engine == null ? "none" : Engine.State.ToString()) + ")" : "the engine does not know the hunts")); Sleep(); Hush(); return; } // an answer asked of an engine that has gone never comes
             Engine.Answer();
             var you = walker.transform.position;
             if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.4f; Choose(you); }
@@ -70,11 +72,25 @@ namespace AscendantDao.Game
             herd.held = keeper.Hud.MenuOpen && Afoot && Refused.Length == 0;
             herd.Tick(Mathf.Min(Time.deltaTime, 0.1f), there ? (Vector3?)you : null, you);
             if (there) Hand(you); else if (dodging >= 0f || swing != null) Loose();
-            Greet(you); Tell(you);
+            Greet(you); Tell(you); Habit();
             if (prey != null && (!prey.Alive && Time.time > preyUntil || prey.Alive && !prey.Fights && Time.time > preyUntil)) prey = null;
             // With the sword out, what they come up to is told at the head of the screen instead of at its foot.
             var at = prey ?? (there && walker.Drawn ? Near(you) : null); hud.Show(Engine.View?["hunt"], at, herd, Threatened || at != null);
         }
+
+        /// <summary>What a terror's page says it does, it does here too (src/steam/terror.ts): told twice a second how long the fight has gone on, but for the time a page lay over it.</summary>
+        void Habit()
+        {
+            var q = ground != null && ground.kind == "lair" ? herd.all.Find(o => o.breed.king && o.Fights) : null;
+            if (q == null) { fought = 0f; hud.habit = ""; return; } if (herd.held) return;
+            fought += Time.deltaTime; if (fought < 0.5f) return; float sec = fought; fought = 0f;
+            Engine.Habit(q.uid, q.breed.id, sec, v =>
+            {
+                if (v == null || !q.Fights) return; q.hastes = Mathf.Max(1f, F(v, "quick")); var word = S(v, "word"); foreach (var l in v["said"].Items) hud.Word(l.AsString());
+                if (word != hud.habit && word.Length > 0 && Soundscape.Here != null) Soundscape.Here.Play("heavy", 0.25f, 0.6f); hud.habit = word;
+            });
+        }
+        float fought;
 
         // ------------------------------------------------------------ which ground
 
@@ -107,15 +123,43 @@ namespace AscendantDao.Game
                 {
                     bool den = s.kind == "lair"; if (s.kind != "hunt" && !den) continue; var k = den ? null : here.Find(s.id + "King");
                     float d = Far(s, k, you); if (ground != null && s.id != ground.id) d += Sleeps - Wakes; // it does not go back and forth between two
-                    if (den && groundBy) d += Wakes - DenWakes;
+                    // Its terror once met, it is taken to be there until the engine says it is not: the first look has no answer yet.
+                    if (den && groundBy)
+                    {
+                        bool met = ground != null && s.id == ground.id; float off = Flat(s.stand, you);
+                        if (off < (met ? DenHolds : DenYard) && Mathf.Abs(s.stand.y - you.y) < (met ? Hillside * 1.5f : Hillside) && (met || !Threatened) && Dwells(s, met)) d = 0f;
+                        else if (!met || !Threatened) d += Wakes - DenWakes;
+                    }
                     if (d < near) { near = d; best = s; lair = k; }
                 }
             }
-            if (ground != null && best != null && best.id == ground.id) { if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
+            if (ground != null && best != null && best.id == ground.id) { unwanted = 0; if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
+            // Nothing near any more: let go once three looks together say so, and never while any of it is in their sight. One look alone took a
+            // terror from before their eyes (the Coast's lies 90 m out from where one meets it, so its yard is nearly out of its own reach).
+            if (herd != null && best == null)
+            {
+                if (unwanted++ == 0) Debug.Log("[Hunts] nothing near to stay awake for: " + ground.id + " is " + Far(ground, null, you).ToString("0") + " m off as the way round is counted, " + Flat(ground.at, you).ToString("0") + " m across the flat; they are at " + you.ToString("0") + " in " + (TileStreamer.HereId ?? "no land") + (here == null ? ", whose places are not in" : "") + (Underground.Now != null ? ", under the ground" : ""));
+                if (unwanted < 3 || Underground.Now == null && herd.InSight()) return;
+            }
+            else unwanted = 0;
+            // Between a lair and the ground beside it nothing is taken away, and nothing let in, while any of it is in their sight.
+            if (herd != null && best != null && (best.kind == "lair" || ground.kind == "lair") && herd.InSight()) return;
             if (herd != null) { if (Threatened && best == null) herd.Calm(); Sleep(); }
             if (best == null || waking != null && waking.id == best.id) return;
             waking = best; Ask(best, lair);
         }
+
+        int unwanted; // looks together that found nothing near, with a herd out
+
+        /// <summary>Whether that lair's terror is there to be met: its lair found, and it alive. Asked again every five seconds; until the first answer, only when they have met it.</summary>
+        bool Dwells(Sites.Site s, bool met)
+        {
+            if (dwelling != s.id) { dwelling = s.id; dwells = met; asks = 0f; }
+            if (Time.unscaledTime > asks + 2f) dwells = met; // they were away: what was true then is asked afresh
+            if (Time.unscaledTime >= asks) { asks = Time.unscaledTime + 5f; Engine.Beside("lair", s.id, v => { if (dwelling == s.id) dwells = B(v, "there"); }); }
+            return dwells;
+        }
+        string dwelling; bool dwells; float asks;
 
         /// <summary>What lives there and how each measures against them, which changes as they grow.</summary>
         void Ask(Sites.Site s, Sites.Site lair)
@@ -189,7 +233,7 @@ namespace AscendantDao.Game
             {
                 if (c.Burst.WasPressedThisFrame() && Time.time >= nextBurst && !fig.Busy) { if (!Spent()) Begin(Reach(you, 3.5f), true, -1); }
                 else if (buffered > Time.time && Time.time >= nextCut && (!fig.Busy || IsCut(fig.TargetClip) || fig.TargetClip == "Heavy")) { buffered = -1f; Begin(Reach(you, 3.5f), false, -1); }
-                else if (!fig.Busy) for (int i = 0; i < c.Arts.Length; i++) if (c.Arts[i].WasPressedThisFrame()) { Begin(Reach(you, 5f), false, i); break; }
+                else if (!fig.Busy) for (int i = 0; i < c.Arts.Length; i++) if (c.Arts[i].WasPressedThisFrame()) { if (AtNothing(you)) Alone(i); else Begin(Reach(you, 5f), false, i); break; }
             }
             if (swing != null && swing.steps && !swing.spent) Near_(you);
         }
@@ -202,6 +246,21 @@ namespace AscendantDao.Game
             return true;
         }
         float spentSaid;
+
+        /// <summary>Nobody near enough, on any side, to be there by the time an art lands.</summary>
+        bool AtNothing(Vector3 you) { return herd.Nearest(you, 10f) == null && !Route.Flag("-artsatnothing"); }
+        float nextAlone; internal int Alones { get; private set; } // for the check: how often it was asked for with nobody there
+
+        /// <summary>An art with nothing near: the engine is asked first. One that only mends or strengthens is done, and then they move for it; one that needs
+        /// somebody says so at once, instead of after the whole movement.</summary>
+        void Alone(int art)
+        {
+            if (Time.time < nextAlone) return; nextAlone = Time.time + 0.5f; Alones++; Engine.Cast(art, "", "", v =>
+            {
+                if (v == null || herd == null || walker == null || walker.figure == null) return; var no = S(v, "refused"); if (no.Length > 0) { if (no != "Not yet." && no != "There is nothing there.") keeper.Hud.Toast(no, 3f); return; }
+                foreach (var l in v["lines"].Items) hud.Word(l.AsString()); if (swing != null || dodging >= 0f || walker.figure.Busy) return; if (walker.figure.Once("Cast", 0.07f, 0.9f) && Soundscape.Here != null) Soundscape.Here.Play("cloth", 0.22f, 1.05f);
+            });
+        }
 
         static bool IsCut(string clip) { return Array.IndexOf(Cuts, clip) >= 0; }
 
@@ -223,6 +282,8 @@ namespace AscendantDao.Game
                 combo = Time.time < lastCut + 1.3f ? (combo + 1) % Cuts.Length : 0; clip = Cuts[combo]; speed = 1.24f; contact = CutAt; lastCut = Time.time; nextCut = Time.time + herd.rules.strike;
             }
             if (!f.Once(clip, 0.07f, speed) && !f.Once(clip = "Attack", 0.07f, 1.2f)) return;
+            // The owner's own way back from each cut, for one who stands: a further cut, a step or a dodge breaks it off.
+            if (!burst && art < 0 && clip == Cuts[combo]) f.Then("SwordRecover" + (combo + 1), 0.3f, 1.24f);
             swing = new Swing { clip = clip, at = contact, began = Time.time, prey = at, burst = burst, art = art };
             if (Soundscape.Here != null) Soundscape.Here.Play("cloth", burst ? 0.4f : 0.22f, burst ? 0.8f : 1.05f);
             if (at == null || walker.riding != null) return;
@@ -264,6 +325,8 @@ namespace AscendantDao.Game
             return true;
         }
         float pinnedSaid;
+        /// <summary>The same, only asked: for what looks at it every frame by itself, and must not put the words up.</summary>
+        public static bool Pressed { get { return Here != null && Here.herd != null && Here.Threatened; } }
 
         void Dodge()
         {
@@ -274,13 +337,40 @@ namespace AscendantDao.Game
             if (Soundscape.Here != null) Soundscape.Here.Play("cloth", 0.5f, 0.85f);
         }
 
+        // ------------------------------------------------------------ what a blow feels like: looks alone, the engine has spoken already
+
+        HandBits bits;
+        /// <summary>For the checks: when the last blow came to where its blade is, and nothing felt at all, to set beside it.</summary>
+        public float MetAt { get; private set; }
+        public int Bites { get; private set; }
+        [NonSerialized] public bool plain;
+        static readonly Color Hot = new Color(1.7f, 1.45f, 1f, 0.9f), Cooler = new Color(1.3f, 0.95f, 0.55f, 0.8f);
+
+        /// <summary>The blade has bitten: a blink's stop, a small give of the picture, and light off the wound. `hard` 0 to 1, `s` the blow that met.</summary>
+        void Bite(Quarry q, float hard, Swing s)
+        {
+            if (plain) return; Bites++;
+            var you = walker.transform.position; var b = q.beast; var along = b.transform.forward; along.y = 0f; along.Normalize(); var to = you - q.At; to.y = 0f; float spine = Mathf.Max(0f, b.deep * 0.5f - b.half);
+            var near = q.At + along * Mathf.Clamp(Vector3.Dot(to, along), -spine, spine); var way = near - you; way.y = 0f; way = way.sqrMagnitude > 0.01f ? way.normalized : walker.transform.forward;
+            // The answer comes a moment later: by then they may be stepping aside, or in their next blow. Neither is stopped.
+            if (walker.figure != null && walker.figure.Busy && walker.figure.TargetClip == s.clip && (swing == null || swing == s)) walker.figure.Halt(Mathf.Lerp(0.035f, 0.07f, hard));
+            b.Shove(way, hard);
+            if (rig.follow != null) rig.follow.Nudge(way * Mathf.Lerp(0.03f, 0.08f, hard));
+            if (bits == null) bits = new HandBits();
+            bits.Throw(HandBits.Sort.Sparks, near - way * b.half + Vector3.up * (b.hover + Mathf.Clamp(b.tall * 0.55f, 0.3f, 1.4f)), way * 1.6f + Vector3.up * 1.3f, 0.65f, Mathf.Lerp(0.2f, 0.55f, hard), Mathf.Lerp(0.010f, 0.016f, hard), 0.38f, Hot, Cooler, q.At.y);
+        }
+
+        /// <summary>Which way it lies from where the picture looks, degrees, to the right above 0.</summary>
+        float From(Quarry q) { var d = q.At - walker.transform.position; return Mathf.DeltaAngle(rig.follow != null ? rig.follow.yaw : walker.transform.eulerAngles.y, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); }
+
         // After the clips have moved: the blade is where the picture shows it.
         void LateUpdate()
         {
+            if (bits != null) bits.Draw(0);
             if (swing == null || swing.spent || herd == null) { if (swing != null && !walker.figure.Busy) Done(); return; }
             if (walker.figure.TargetClip != swing.clip) { Done(); return; } // cut short: no blow at all
             if (walker.figure.Through(swing.clip) < swing.at) return;
-            swing.spent = true; Hold(false); Land(swing);
+            swing.spent = true; MetAt = Time.time; Hold(false); Land(swing);
         }
 
         void Land(Swing s)
@@ -291,15 +381,15 @@ namespace AscendantDao.Game
             {
                 // An art goes to what they faced, a little further than the blade.
                 if (q == null && s.prey != null && s.prey.Alive && s.prey.Edge(you) <= reach + 1.5f) q = s.prey;
-                Engine.Cast(s.art, q != null ? q.uid : "", q != null ? q.breed.id : "", v => Came(q, v, 0.5f)); return;
+                Engine.Cast(s.art, q != null ? q.uid : "", q != null ? q.breed.id : "", v => Came(q, v, 0.5f, s)); return;
             }
             if (q == null) { if (Soundscape.Here != null) Soundscape.Here.Play("slice", 0.15f, 0.8f); return; }
             if (s.burst) nextBurst = Time.time + herd.rules.burst;
-            Engine.StrikeFoe(q.uid, q.breed.id, s.burst, v => { if (s.burst && v != null && S(v, "refused").Length > 0) nextBurst = Mathf.Min(nextBurst, Time.time + 0.9f); Came(q, v, s.burst ? 0.8f : 0.5f); });
+            Engine.StrikeFoe(q.uid, q.breed.id, s.burst, v => { if (s.burst && v != null && S(v, "refused").Length > 0) nextBurst = Mathf.Min(nextBurst, Time.time + 0.9f); Came(q, v, s.burst ? 0.8f : 0.5f, s); });
         }
 
         /// <summary>What the engine says came of a blow or an art.</summary>
-        void Came(Quarry q, JsonValue v, float loud)
+        void Came(Quarry q, JsonValue v, float loud, Swing s)
         {
             if (v == null || herd == null) return;
             var no = S(v, "refused"); if (no.Length > 0) { if (no != "Not yet." && no != "There is nothing there.") keeper.Hud.Toast(no, 3f); return; }
@@ -307,9 +397,9 @@ namespace AscendantDao.Game
             if (q == null || q.beast == null || F(v, "part") < 0f) return;
             prey = q; preyUntil = Time.time + 6f; var snd = Soundscape.Here;
             if (!B(v, "hit")) { hud.Blow("missed", false); if (snd != null) snd.Play("slice", 0.15f, 0.8f); herd.Wounded(q, 0f); return; }
-            hud.Blow(S(v, "amount"), B(v, "crit"));
+            hud.Blow(S(v, "amount"), B(v, "crit")); hud.Struck(q, S(v, "amount"), B(v, "crit"));
             float low = 1.15f / q.beast.Weight; if (snd != null) { snd.Play(loud > 0.6f ? "heavy" : "hit", loud, low); if (B(v, "crit")) snd.Play("slice", 0.35f, 1.1f); }
-            q.part = F(v, "part");
+            q.part = F(v, "part"); Bite(q, loud > 0.6f || B(v, "crit") ? 1f : 0.35f, s);
             if (!B(v, "fell")) { if (q.Alive) herd.Wounded(q, F(v, "stun")); return; }
             herd.Fell(q); Felled++; LastGot = S(v, "got"); preyUntil = Time.time + 2.5f; if (snd != null) snd.Play("body", 0.6f, low * 0.8f);
             keeper.Hud.Toast(q.breed.name + " falls" + (LastGot.Length > 0 ? ": " + LastGot : "") + ".", 6f);
@@ -324,9 +414,9 @@ namespace AscendantDao.Game
             if (!near || Dodging || Refused.Length > 0) { hud.Word(near ? "You step aside" : "It falls short"); return; }
             Engine.Struck(q.uid, q.breed.id, v =>
             {
-                if (v == null || driven) return;
+                if (v == null || driven) return; float from = q.beast != null ? From(q) : 0f;
                 if (!B(v, "hit")) { hud.Word(q.breed.name + " misses"); return; }
-                hud.Hurt(F(v, "part"), S(v, "amount")); if (S(v, "absorbed").Length > 0) hud.Word("Your tempered skin takes " + S(v, "absorbed") + " of it");
+                hud.Hurt(F(v, "part"), S(v, "amount"), from); if (S(v, "absorbed").Length > 0) hud.Word("Your tempered skin takes " + S(v, "absorbed") + " of it" + HuntHud.Side(from));
                 if (snd != null) snd.Play("body", 0.55f, 0.9f);
                 // Not in the middle of their own blow: one who has begun to strike strikes.
                 if (swing == null && walker.figure != null && !walker.figure.Busy) walker.figure.Once("Flinch", 0.06f);

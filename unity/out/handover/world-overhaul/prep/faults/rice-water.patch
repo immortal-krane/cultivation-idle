@@ -1,0 +1,111 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsFields.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsFields.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsFields.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsFields.cs
+@@ -11,7 +11,7 @@ namespace AscendantDao.EditorTools
+     public static partial class FoothillsBuilder
+     {
+         sealed class CropField { public Vector2 c, al, inw; public float w, d; public string crop; public int seed; }
+-        sealed class Terraced { public Vector2 c, down, side; public float rx, ry, step, slope; public List<Vector3> paddies = new List<Vector3>(); }
++        sealed class Terraced { public Vector2 c, down, side; public float rx, ry, step, slope; public List<Vector3> paddies = new List<Vector3>(), water = new List<Vector3>(); }
+         sealed class FenceRun
+         {
+             public List<Vector2> a = new List<Vector2>(), b = new List<Vector2>();
+@@ -147,6 +147,22 @@ namespace AscendantDao.EditorTools
+             report.Add("  rice terraces at (" + (-best.c.x).ToString("0") + " E, " + (-best.c.y).ToString("0") + " N), " + (best.rx * 2).ToString("0") + " by " + (best.ry * 2).ToString("0") + " m, steps of " + best.step.ToString("0.00") + " m");
+         }
+ 
++        /// <summary>
++        /// A terrace's height over its own level, `d` metres in from its outer edge of `W`: a raised bank, a slope under the water, the paddy's floor, a
++        /// shore, and the bank up to the next one. The ground is known only every metre, so each side slopes for about a metre where the water meets it:
++        /// a sheer step there drew the water's edge in saw teeth.
++        /// </summary>
++        static float Tread(float d, float W, float step)
++        {
++            const float Crest = 0.9f, In = 1.1f, Shore = 0.6f, Up = 0.9f; float s = Mathf.Min(1f, W / (Crest + In + Shore + Up + 0.9f)), up = W - Up * s, shore = up - Shore * s;
++            if (d < Crest * s) return 0.24f;
++            if (d > up) return Mathf.Lerp(0.25f, step + 0.24f, (d - up) / (Up * s));
++            if (d > shore) return Mathf.Lerp(-0.1f, 0.25f, (d - shore) / (Shore * s));
++            return Mathf.Lerp(0.24f, -0.1f, (d - Crest * s) / (In * s));
++        }
++
++        const float PaddyWater = 0.1f; // over the terrace's level
++
+         /// <summary>Steps the hillside along its contours: level paddies, each with a raised lip at its outer edge, and two earth paths up through them.</summary>
+         static void CarveTerraces()
+         {
+@@ -154,6 +170,7 @@ namespace AscendantDao.EditorTools
+             {
+                 int R = Mathf.CeilToInt(t.rx * 1.2f + 4f), gx0 = Mathf.RoundToInt(t.c.x - X0) - R, gz0 = Mathf.RoundToInt(t.c.y - Z0) - R, N = R * 2 + 1;
+                 var h = new float[N * N]; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) h[j * N + i] = Broad(X0 + gx0 + i, Z0 + gz0 + j);
++                var level = new float[N * N]; for (int i = 0; i < level.Length; i++) level[i] = float.NaN; var wet = new bool[N * N]; // where there is a paddy, its level
+                 for (int j = 1; j < N - 1; j++) for (int i = 1; i < N - 1; i++)
+                     {
+                         int gx = gx0 + i, gz = gz0 + j, k = gz * FW + gx; var p = new Vector2(X0 + gx, Z0 + gz); var o = p - t.c;
+@@ -162,11 +179,27 @@ namespace AscendantDao.EditorTools
+                         float hy = h[j * N + i], L = Mathf.Floor(hy / t.step), here = new Vector2(h[j * N + i + 1] - h[j * N + i - 1], h[(j + 1) * N + i] - h[(j - 1) * N + i]).magnitude * 0.5f;
+                         float lip = (hy / t.step - L) * t.step / Mathf.Max(0.08f, here); // metres in from the paddy's outer edge
+                         float path = Mathf.Min(Mathf.Abs(u + t.rx * 0.36f), Mathf.Abs(u - t.rx * 0.42f));
+-                        bool bank = e > 0.93f || lip < 0.85f || path < 3.1f; float y = Mathf.Lerp(hy, L * t.step + (bank ? 0.24f : 0f), Mathf.SmoothStep(0, 1, (path - 1.7f) / 1.3f)); // the path broad enough to run up, its sides eased
++                        float tread = Tread(lip, t.step / Mathf.Max(0.08f, here), t.step), dry = Mathf.Max(Mathf.InverseLerp(0.88f, 0.94f, e), Mathf.InverseLerp(4.2f, 3.1f, path)); tread = Mathf.Max(tread, Mathf.Lerp(tread, 0.24f, dry)); // banked at its rim and along the paths
++                        float y = Mathf.Lerp(hy, L * t.step + tread, Mathf.SmoothStep(0, 1, (path - 1.7f) / 1.3f)); // the path broad enough to run up, its sides eased
+                         field[k] = e > 1f ? Mathf.Lerp(y, field[k], Mathf.SmoothStep(0, 1, (e - 1f) / 0.14f)) : y;
+                         greenAt[k] = true; used[k] = 3;
+                         if (path < 1.3f) soilAt[k] = e < 1f ? 0.9f : 0.4f;
+-                        else if (!bank) { soilAt[k] = 0.8f; t.paddies.Add(new Vector3(p.x, L * t.step, p.y)); }
++                        else if (e < 0.94f && path > 3.1f && tread < PaddyWater) { wet[j * N + i] = true; level[j * N + i] = L * t.step; }
++                    }
++                // No water stands beside a drop: there the bank is made up to its full height first.
++                var made = new List<int>();
++                for (int j = 1; j < N - 1; j++) for (int i = 1; i < N - 1; i++)
++                    {
++                        int at = j * N + i; if (!wet[at]) continue; float top = level[at] + PaddyWater; bool open = false;
++                        for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) { int o = at + b * N + a; if (field[(gz0 + j + b) * FW + gx0 + i + a] < top && !(wet[o] && level[o] == level[at])) open = true; }
++                        if (open) made.Add(at);
++                    }
++                foreach (int at in made) { wet[at] = false; field[(gz0 + at / N) * FW + gx0 + at % N] = level[at] + 0.24f; }
++                for (int j = 0; j < N - 1; j++) for (int i = 0; i < N - 1; i++)
++                    {
++                        // The water lies over every square with a corner under it, and the ground rising through it draws its edge.
++                        int at = j * N + i; float x = X0 + gx0 + i, z = Z0 + gz0 + j; if (wet[at]) { soilAt[(gz0 + j) * FW + gx0 + i] = 0.8f; t.paddies.Add(new Vector3(x, level[at], z)); }
++                        float last = float.NaN; foreach (int o in new[] { at, at + 1, at + N, at + N + 1 }) if (wet[o] && level[o] != last) { last = level[o]; t.water.Add(new Vector3(x + 0.5f, last, z + 0.5f)); }
+                     }
+                 var foot = t.c - t.side * t.rx * 0.36f + t.down * (t.ry + 3f); var head = t.c - t.side * t.rx * 0.36f - t.down * t.ry * 0.95f;
+                 report.Add("  rice terraces: " + t.paddies.Count + " m2 of paddy; a path up them from " + (-foot.x).ToString("0.0") + " E " + (-foot.y).ToString("0.0") + " N to " + (-head.x).ToString("0.0") + " E " + (-head.y).ToString("0.0") + " N");
+@@ -345,15 +378,23 @@ namespace AscendantDao.EditorTools
+         /// <summary>The terraces' still water and the young rice standing in it, in pieces about 24 m across.</summary>
+         static void Paddies(System.Func<string, GameObject> under, Terraced t, int a, int b)
+         {
+-            const float P = 24f; var bits = new Dictionary<long, List<Vector3>>();
+-            foreach (var p in t.paddies) { if (!InTile(new Vector2(p.x, p.z), a, b)) continue; long key = (long)Mathf.Floor(p.x / P) * 100000 + (long)Mathf.Floor(p.z / P); List<Vector3> l; if (!bits.TryGetValue(key, out l)) bits[key] = l = new List<Vector3>(); l.Add(p); }
+-            var water = KitMaterial("own_paddyWater"); var rice = Crop("7fa04a"); int id = 0;
++            const float P = 24f; var bits = new Dictionary<long, List<Vector3>>(); var pools = new Dictionary<long, List<Vector3>>();
++            System.Action<List<Vector3>, Dictionary<long, List<Vector3>>> share = (all, into) =>
++            {
++                foreach (var p in all) { if (!InTile(new Vector2(p.x, p.z), a, b)) continue; long key = (long)Mathf.Floor(p.x / P) * 100000 + (long)Mathf.Floor(p.z / P); List<Vector3> l; if (!into.TryGetValue(key, out l)) into[key] = l = new List<Vector3>(); l.Add(p); }
++            };
++            share(t.paddies, bits); share(t.water, pools);
++            var water = KitMaterial("own_paddyWater"); var rice = Crop("7fa04a"); int id = 0, pool = 0;
++            foreach (var kv in pools)
++            {
++                var s = new Soup(); foreach (var p in kv.Value) { float y = p.y + PaddyWater; s.Face(water, Vector3.up, 4f, new Vector3(p.x - 0.5f, y, p.z - 0.5f), new Vector3(p.x + 0.5f, y, p.z - 0.5f), new Vector3(p.x + 0.5f, y, p.z + 0.5f), new Vector3(p.x - 0.5f, y, p.z + 0.5f)); }
++                string name = "Water paddy " + a + "_" + b + "_" + pool++; s.Make(under(name).transform, name, false, false);
++            }
+             foreach (var kv in bits)
+             {
+-                var s = new Soup(); var near = new Soup(); var far = new Soup(); var rnd = new System.Random(id * 31 + a * 977 + b * 13); string name = " paddy " + a + "_" + b + "_" + id++;
++                var near = new Soup(); var far = new Soup(); var rnd = new System.Random(id * 31 + a * 977 + b * 13); string name = " paddy " + a + "_" + b + "_" + id++;
+                 foreach (var p in kv.Value)
+                 {
+-                    float y = p.y + 0.1f; s.Face(water, Vector3.up, 4f, new Vector3(p.x - 0.5f, y, p.z - 0.5f), new Vector3(p.x + 0.5f, y, p.z - 0.5f), new Vector3(p.x + 0.5f, y, p.z + 0.5f), new Vector3(p.x - 0.5f, y, p.z + 0.5f));
+                     for (int k = 0; k < 5; k++)
+                     {
+                         var q = new Vector3(p.x + (k < 4 ? (k % 2 - 0.5f) * 0.52f : 0f) + Rand(rnd, -0.07f, 0.07f), p.y, p.z + (k < 4 ? (k / 2 - 0.5f) * 0.52f : 0f) + Rand(rnd, -0.07f, 0.07f)); float h = Rand(rnd, 0.42f, 0.6f), a0 = Rand(rnd, 0, 360);
+@@ -361,7 +402,7 @@ namespace AscendantDao.EditorTools
+                         if (k == 4) for (int j = 0; j < 3; j++) { float an = a0 + j * 120f; far.Blade(rice, q, q + Dir(an, 0) * 0.3f + Vector3.up * 0.5f, Side(an), 0.22f, 0.5f, 0.35f, 1f); }
+                     }
+                 }
+-                var go = under("Rice" + name); Lods(go, 0.34f, near.Make(go.transform, "Rice" + name, false, false), 0.03f, far.Make(go.transform, "Rice far" + name, false, false)); s.Make(go.transform.parent, "Water" + name, false, false);
++                var go = under("Rice" + name); Lods(go, 0.34f, near.Make(go.transform, "Rice" + name, false, false), 0.03f, far.Make(go.transform, "Rice far" + name, false, false));
+             }
+         }
+     }

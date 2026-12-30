@@ -1,0 +1,17 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Ruts.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Ruts.hlsl
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Ruts.hlsl
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Ruts.hlsl
+@@ -23,3 +23,4 @@ half4 Ruts(float3 p, half earth, float away, out half2 across)
+     half tuft = SnowNoise(p.xz * 2.3) * 0.6 + SnowNoise(p.xz * 6.1 + 9) * 0.4;
+-    half middle = (1 - smoothstep(0.12, 0.5, abs(d))) * smoothstep(0.42, 0.62, tuft + (SnowNoise(p.xz * 0.12 + 17) - 0.5) * 0.7) * 0.75;
++    half middle = (1 - smoothstep(0.12, 0.5, abs(d))) * smoothstep(0.42, 0.62, tuft + (SnowNoise(p.xz * 0.12 + 17) - 0.5) * 0.7) * 0.6;
++    [branch] if (middle > 0.01) { float4 e = LandColour(TEXTURE2D_ARGS(_LandEarth, sampler_LinearClamp), p); middle *= 1 - e.a * smoothstep(0.52, 0.62, LandLight(e.rgb)); } // none on a beach: its sand is paler than any earth
+     half edge = smoothstep(0, 0.14, tuft * 0.9 + 0.12 - earth) * smoothstep(0.04, 0.2, earth); // the soft seam of road and grass, broken into tufts
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader b/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
+--- a/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
+@@ -183,3 +183,3 @@ Shader "AscendantDao/GroundTerrain"
+                     half3 grass = LandGround(SAMPLE_TEXTURE2D_LOD(_Splat0, sampler_Splat0, IN.uvSplat01.xy, 4).rgb * _DiffuseRemapScale0.rgb, half4(1, 0, 0, 0), IN.positionWS);
+-                    albedo = lerp(albedo * (1 - 0.42 * rut.x), grass * 0.92, rut.y);
++                    albedo = lerp(albedo * (1 - 0.42 * rut.x), grass * 0.92, rut.y * (1 - 0.5 * _Wet)); // in rain it lies flat and muddy
+                 }

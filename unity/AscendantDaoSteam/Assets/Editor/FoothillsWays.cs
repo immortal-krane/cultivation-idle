@@ -106,7 +106,7 @@ namespace AscendantDao.EditorTools
             System.Func<float, float, Vector3> at = (fwd, y) => { var p = c + n * fwd; return new Vector3(p.x, y, p.y); };
             System.Func<float, Vector3> ground = fwd => { var p = c + n * fwd; return new Vector3(p.x, Hat(p.x, p.y), p.y); };
             var d = new Door { foot = k.f, shop = k.v.kit == "shop" };
-            if (k.v.kit == "gate") { d.step = ground(hd + 0.7f); d.inside = new[] { at(hd, floor), at(-hd, floor), ground(-hd - 1.2f) }; }
+            if (k.v.kit == "gate") { d.step = ground(hd + 0.7f); d.inside = new[] { at(hd, floor), at((k.v.wealth == 2 ? 0.85f : 0.25f) * k.sz - hd, floor), ground(-hd - 0.45f) }; } // down the steps let into the back of its floor
             else if (d.shop) { d.step = ground(hd + walk + 0.4f); d.inside = new[] { at(hd + walk - 0.35f, floor), at(hd + 0.2f, floor), at(hd - 2.4f, floor) }; }
             else { d.step = ground(hd + 0.9f); d.inside = new[] { at(hd + 0.3f, floor), at(hd - 0.15f, floor) }; }
             return d;
@@ -318,6 +318,7 @@ namespace AscendantDao.EditorTools
             {
                 var p = folk[i]; var at = new Vector2(p.path[0].x, p.path[0].z); bool rests = p.act == Crowd.Act.Sit || p.act == Crowd.Act.SitTalk; // a bench by a country road far from any door: nobody sits there, rather than somebody who vanishes at dusk
                 string why; bool shut = whyLeft.TryGetValue(p.path[0], out why) && why.StartsWith("shut in") && p.act > Crowd.Act.Play; // at work inside a ring of fences with no way in, wherever that is
+                rests |= p.act == Crowd.Act.Lift && why != null && why.StartsWith("no door"); // the same at the jars beside a ruin or a halt far out in the wild
                 if (p.act < Crowd.Act.Play || p.act > Crowd.Act.Play && !rests && !shut && !InCity(at) && !InCountry(at)) continue; // children at play with no way home go too, wherever they play
                 n++; go.Add(i); if (p.with >= 0) go.Add(p.with);
                 if (tookOut.Count < 40) tookOut.Add(lookNames[p.look] + " (" + p.act + ") at " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N" + (whyLeft.ContainsKey(p.path[0]) ? " (" + whyLeft[p.path[0]] + ")" : ""));

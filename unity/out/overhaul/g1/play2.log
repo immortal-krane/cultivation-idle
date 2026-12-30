@@ -1,0 +1,19 @@
+== hunts 06:45:03
+exit 0 at 06:47:51
+[quiet 06:45:04] plays F:/AscendantDao-packs/World-g1/AscendantDao.exe
+TIME beside a live ground: middle 16.7 ms, 99th 16.7 ms, longest 16.7 ms
+LOOK no two beasts stood so that one could be between them with neither at one's heels
+exceptions in the log: 0
+[quiet 06:47:51] our game ran 167 s, was in front at 387 looks, least memory free 5.6 GB
+pass 30
+== hunts-feel 06:47:51
+exit 0 at 06:54:50
+[quiet 06:47:52] held: a measurement is running
+[quiet 06:51:52] plays F:/AscendantDao-packs/World-g1/AscendantDao.exe
+LOOK 3 of them had a frame of over 25 ms, whose drop was not judged
+LOOK no answer came in the middle of a step aside, so that was not tried
+TIME in the fight's own ground, after it: middle 16.7 ms, 99th 16.7 ms, longest 16.7 ms
+exceptions in the log: 0
+[quiet 06:54:50] our game ran 178 s, was in front at 0 looks, least memory free 3.9 GB
+pass 15
+== G1 HUNTS DONE 06:54:50

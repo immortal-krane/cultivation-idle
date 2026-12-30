@@ -28,6 +28,9 @@ namespace AscendantDao.EditorTools
             "oldMan", "oldWoman", "youthMale", "youthFemale", "washerwoman", "monk", "fisherman", "discipleMale", "discipleFemale", "stallholder"
         };
 
+        /// <summary>Who stands at an open shop's counter. They may live over it, so nobody of the sect or the temple.</summary>
+        static readonly string[] Buyers = { "townsman", "townswoman", "scholar", "farmer", "washerwoman", "porter" };
+
         static readonly List<Crowd.Person> folk = new List<Crowd.Person>();
         static readonly List<Vector2> standing = new List<Vector2>();
         static List<string> lookNames;
@@ -221,7 +224,8 @@ namespace AscendantDao.EditorTools
                 var p = k.f.c + n * (hd + 0.45f * k.sz) + side * s * hw * 0.3f;
                 if (ByProp(p, 0.8f)) continue;
                 p = OffProps(p);
-                AddPerson(Pick(rnd, "merchant", "stallholder", "host", "townsman", "townswoman", "teaMaster"), Crowd.Act.Keep, rnd, YawOfDir(n), Hours(k).x - 0.1f, Hours(k).y + 0.1f, false, new Vector3(p.x, top, p.y));
+                bool kept = OpenOf(k) != null; // an open shop has its own keeper behind the counter (Household.cs): whoever stands out here has come to buy
+                AddPerson(kept ? Pick(rnd, Buyers) : Pick(rnd, "merchant", "stallholder", "host", "townsman", "townswoman", "teaMaster"), kept ? Crowd.Act.Wait : Crowd.Act.Keep, rnd, YawOfDir(kept ? -n : n), kept ? Hours(k).x + 0.3f + 3f * Hash01(k.f.c, 31) : Hours(k).x - 0.1f, kept ? Hours(k).y - 0.3f - 3f * Hash01(k.f.c, 32) : Hours(k).y + 0.1f, false, new Vector3(p.x, top, p.y));
                 if (rnd.NextDouble() < 0.6) livesIn[folk.Count - 1] = DoorOf(k);
                 else leaving[folk.Count - 1] = new[] { OnGround(k.f.c + n * (hd + walk + 0.4f) + side * s * hw * 0.3f) };
             }

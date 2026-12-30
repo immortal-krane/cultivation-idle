@@ -1,0 +1,98 @@
+diff --git a/art/blender/steamkit/places.py b/art/blender/steamkit/places.py
+--- a/art/blender/steamkit/places.py
++++ b/art/blender/steamkit/places.py
+@@ -21,7 +21,7 @@
+ 
+ def _dark(k):
+     """Rock going back into the dark, 0 at the mouth."""
+-    return C._rockmat() if k == 0 else P.flat(('#4c4e48', '#34342f', '#22211e')[min(k, 3) - 1], name='caveDark%d' % min(k, 3))
++    return C._rockmat() if k == 0 else P.flat(('#4c4e48', '#34342f', '#0b0b0c')[min(k, 3) - 1], name='caveDark%d' % min(k, 3))
+ 
+ 
+ # -- the Heaven-Worship Altar --------------------------------------------------------------------------------
+@@ -133,6 +133,25 @@
+             P.ball(m, (rnd.choice((-1, 1)) * rnd.uniform(gap + 0.6, wide - 1.5), rnd.uniform(-1.6, -0.9), 0.1), rnd.uniform(0.3, 0.6), P.flat('#5d6b45'), n=7, squash=(1, 0.7, 0.3), rings=4)
+ 
+ 
++def _way_on(m, last, H):
++    """The way on at the back of a cave: a rough arch of paler rock a little over a man's height, and past it a floor that runs on
++    into real black, so that it reads as an opening. The walker is taken in just before it (FoothillsPlaces.cs, Cavern)."""
++    own, n = random.Random(77), len(last) - 1  # dice of its own: the bones and stones keep their places
++    def ring(y, k, x):
++        return [Vector((p.x * k * (own.uniform(0.9, 1.1) if 0 < i < n else 1.0) + x, y, p.z * k * own.uniform(0.94, 1.08) if 0 < i < n else -0.25)) for i, p in enumerate(last)]
++    lip, back, end = ring(5.15, 0.72, 0.1), ring(5.6, 0.68, 0.18), ring(6.35, 0.6, 0.35)
++    quads = [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)]
++    inward = lambda q: Vector((0.2 - q.x, 0, H * 0.35 - q.z))
++    m.add(list(last) + lip, quads, _dark(1), smooth=False, hint=(0, -1, 0))
++    m.add(lip + back, quads, _dark(2), smooth=False, hint=inward)
++    m.add(back + end, quads, _dark(3), smooth=False, hint=inward)
++    m.add(end, [tuple(range(n + 1))], _dark(3), smooth=False, hint=(0, -1, 0))
++    for y0, y1, k in ((5.1, 5.6, 2), (5.6, 6.4, 3)):
++        m.add([(-1.7, y0, 0.04), (1.7, y0, 0.04), (1.7, y1, 0.04), (-1.7, y1, 0.04)], [(0, 1, 2, 3)], _dark(k), smooth=False, hint=(0, 0, 1))
++    for x, y, r in ((-1.5, 4.9, (0.3, 0.28, 0.75)), (1.62, 4.95, (0.26, 0.3, 0.5))):
++        _block(m, own, (x, y, r[2] * 0.6), r, C._rockmat(), 6)
++
++
+ def cave(spec, lod=0):
+     """A cave in a crag: a rough vault with what its dweller left in it, its back the dark way on into the hill (caverns.py)."""
+     m, rnd = kit.Model(L._name(spec, lod)), random.Random(spec['seed'])
+@@ -148,12 +167,12 @@
+             w = rnd.uniform(0.92, 1.07) if 0 < i < n else 1.0
+             ring.append(Vector((-g * k * w * (abs(math.cos(a)) ** 0.7) * (1 if math.cos(a) > 0 else -1), y, H * k * w * (math.sin(a) ** 0.75) if 0 < i < n else -0.25)))
+         rings.append(ring)
+-    for j in range(len(ys) - 1):
++    for j in range(len(ys) - 2):
+         v = rings[j] + rings[j + 1]
+         c = Vector((0, 0, H * 0.4))
+-        m.add(v, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], _dark(j), smooth=False, hint=lambda q, c=c: Vector((c.x - q.x, 0, c.z - q.z)))
+-    m.add(rings[-1], [tuple(range(n + 1))], _dark(3), smooth=False, hint=(0, -1, 0))
+-    m.add([(-g * 1.1, -1.6, 0.04), (g * 1.1, -1.6, 0.04), (g, 6.1, 0.04), (-g, 6.1, 0.04)], [(0, 1, 2, 3)], P.flat('#57503f', name='caveFloor'), smooth=False, hint=(0, 0, 1))
++        m.add(v, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], _dark((0, 0, 1, 2, 3)[j]), smooth=False, hint=lambda q, c=c: Vector((c.x - q.x, 0, c.z - q.z)))
++    _way_on(m, rings[4], H)
++    m.add([(-g * 1.1, -1.6, 0.04), (g * 1.1, -1.6, 0.04), (g, 5.1, 0.04), (-g, 5.1, 0.04)], [(0, 1, 2, 3)], P.flat('#57503f', name='caveFloor'), smooth=False, hint=(0, 0, 1))
+     if lod == 0:
+         _left(m, rnd, spec['left'])
+     cols = [((-wide + 0.5, -1.4, 0), (-g, deep + 3, H + 1)), ((g, -1.4, 0), (wide - 0.5, deep + 3, H + 1)), ((-g, 5.3, 0), (g, deep + 3, H + 1)), ((-g - 0.5, -0.6, H), (g + 0.5, deep + 3, H + 3))]
+diff --git a/art/blender/steamkit/country.py b/art/blender/steamkit/country.py
+--- a/art/blender/steamkit/country.py
++++ b/art/blender/steamkit/country.py
+@@ -315,12 +315,15 @@
+     for x, y, z, sx, sy, sz in BOULDERS + (LOOSE if lod < 2 else ()):
+         _rock(m, rnd, (x, y, z), (sx, sy, sz), rock)
+     _hollow(m, g, H, back)
++    black, turn = P.flat('#0b0b0c', name='caveDark3'), 2.0  # past here the way runs on into real black, as in places.py's caves
+     front = -1.7  # the passage, inside faces only, its first metre out in front of the boulders
+     for s in (-1, 1):
+-        m.add([(s * g, front, 0), (s * g, back, 0), (s * g, back, H), (s * g, front, H)], [(0, 1, 2, 3)], dark, smooth=False, hint=(-s, 0, 0))
++        for y0, y1, wall in ((front, turn, dark), (turn, back, black)):
++            m.add([(s * g, y0, 0), (s * g, y1, 0), (s * g, y1, H), (s * g, y0, H)], [(0, 1, 2, 3)], wall, smooth=False, hint=(-s, 0, 0))
+         m.box((min(s * g, s * (g + 0.12)), front, -0.3), (max(s * g, s * (g + 0.12)), 0.6, H), P.timber(P.WOOD)['Y'], skip=('bottom',))
+-    m.add([(-g, front, H), (g, front, H), (g, back, H), (-g, back, H)], [(0, 1, 2, 3)], dark, smooth=False, hint=(0, 0, -1))
+-    m.add([(-g, back, 0), (g, back, 0), (g, back, H), (-g, back, H)], [(0, 1, 2, 3)], dark, smooth=False, hint=(0, -1, 0))
++    for y0, y1, roof in ((front, turn, dark), (turn, back, black)):
++        m.add([(-g, y0, H), (g, y0, H), (g, y1, H), (-g, y1, H)], [(0, 1, 2, 3)], roof, smooth=False, hint=(0, 0, -1))
++    m.add([(-g, back, 0), (g, back, 0), (g, back, H), (-g, back, H)], [(0, 1, 2, 3)], black, smooth=False, hint=(0, -1, 0))
+     m.add([(-g, front, 0.05), (g, front, 0.05), (g, back, 0.05), (-g, back, 0.05)], [(0, 1, 2, 3)], P.flat('#3a322a', name='mineFloor'), smooth=False, hint=(0, 0, 1))
+     for i, y in enumerate((front, -0.2, 1.4) if lod < 2 else (front,)):
+         for s in (-1, 1):
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+@@ -202,6 +202,8 @@
+             data.SetDetailResolution(n, 32);
+             data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
+             data.detailPrototypes = grassKinds;
++            // A cave's floor runs back further than its foot (places.py): no blades through it. Not in grassOff, which also says where trees may stand.
++            var mouths = kitPicks.FindAll(k => k.v != null && Behind.ContainsKey(k.v.name));
+             var lush = new int[n, n]; var dry = new int[n, n]; float blades = land.plan["look"] != null ? Num(land.plan["look"], "blades", 1f) : 1f;
+             for (int z = 0; z < n; z++)
+                 for (int x = 0; x < n; x++)
+@@ -210,6 +212,8 @@
+                     int gx = Mathf.Clamp(gx0 + x, 1, FW - 3), gz = Mathf.Clamp(gz0 + z, 1, FH - 3); bool open = true;
+                     for (int q = 0; q < 4 && open; q++) { int k = (gz + q / 2) * FW + gx + q % 2; open = !grassOff[k] && soilAt[k] <= 0.3f && roadAt[k] <= 0.2f && float.IsNaN(waterAt[k]); }
+                     if (!open) continue;
++                    var here = new Vector2(X0 + gx + 0.5f, Z0 + gz + 0.5f);
++                    if (mouths.Exists(k => { var to = here - k.f.c; var f = FwdOf(k.yaw); float back = -Vector2.Dot(to, f); return back > -3f && back < 7.5f && Mathf.Abs(to.x * f.y - to.y * f.x) < 3f; })) continue;
+                     var w = Paint(gx, gz); float green = w[0] + w[1];
+                     if (green < 0.55f) continue;
+                     var p = new Vector2(X0 + gx, Z0 + gz);

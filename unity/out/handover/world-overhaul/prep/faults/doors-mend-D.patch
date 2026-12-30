@@ -1,0 +1,163 @@
+diff --git a/src/steam/engine.test.ts b/src/steam/engine.test.ts
+index 3c496941..f8519501 100644
+--- a/src/steam/engine.test.ts
++++ b/src/steam/engine.test.ts
+@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
+ import { join } from 'node:path';
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ import * as steam from './engine';
++import { SECRETS } from '../data/explore';
+ import { Game } from '../engine/game';
+ import { cloudSum, upgradeRaw } from '../engine/save';
+ 
+@@ -253,6 +254,76 @@ describe('the Steam client and the engine', () => {
+     expect((JSON.parse(steam.row('')) as { version: number }).version).toBe(steam.saveVersion());
+   }, 60_000); // a late cultivator's whole day away, played through
+ 
++  describe('a page that throws', () => {
++    const GOODS = ['towns', 'azureFoothills|stallholder|3'] as const;
++    const told = (text: string) => JSON.parse(text) as { toast: string; says: string; page: { title: string; buttons: { id: string }[] } | null };
++    let said: ReturnType<typeof vi.spyOn>;
++    beforeEach(() => {
++      newCultivator();
++      const s = JSON.parse(steam.stateJson()) as Game['state'];
++      s.player.realm = 1;
++      s.player.stage = 7;
++      s.spiritStones = 5000;
++      steam.open(JSON.stringify(s));
++      settle();
++      steam.cultivate();
++      steam.takeWantsSave();
++      said = vi.spyOn(console, 'error').mockImplementation(() => {});
++    });
++    afterEach(() => vi.restoreAllMocks());
++
++    it('half way through a press: nothing of it is kept or saved, they are told, it is logged whole, and the days go on', () => {
++      const shelf = told(steam.answer(...GOODS, 'buy:All:0')).page!;
++      const goods = told(steam.answer(...GOODS, shelf.buttons.find((b) => b.id.startsWith('goods:'))!.id)).page!;
++      const take = goods.buttons.find((b) => b.id.startsWith('take:1:'))!.id;
++      steam.takeWantsSave();
++      const before = steam.stateJson();
++      // It pays, and falls over before the page is made.
++      const fault = new Error('the shelf fell over');
++      const buy = Game.prototype.buyGoods;
++      const falls = vi.spyOn(Game.prototype, 'buyGoods').mockImplementation(function (this: Game, ...a: Parameters<typeof buy>) {
++        buy.apply(this, a);
++        expect(this.state.spiritStones).toBeLessThan(5000);
++        throw fault;
++      });
++      const came = told(steam.answer(...GOODS, take));
++      expect(falls).toHaveBeenCalledOnce();
++      expect(came).toMatchObject({ page: null, says: '' });
++      expect(came.toast).toContain('nothing was changed');
++      expect(steam.stateJson()).toBe(before);
++      expect(said).toHaveBeenCalledOnce();
++      expect(said.mock.calls[0]).toEqual([expect.stringContaining(`towns azureFoothills|stallholder|3 ${take}`), fault]);
++      pass(20);
++      expect(view().cycles, 'it goes on ticking').toBeGreaterThan(0);
++      expect((JSON.parse(steam.row('')) as Game['state']).spiritStones).toBe(5000);
++      // Mended, the same press does what it always did.
++      falls.mockRestore();
++      expect(told(steam.answer(...GOODS, take)).page).not.toBeNull();
++      expect((JSON.parse(steam.stateJson()) as Game['state']).spiritStones).toBeLessThan(5000);
++      expect(steam.takeWantsSave()).toBe(true);
++    });
++
++    it('when it is opened: they are told and the days go on, and a secret is not taken for found', () => {
++      const before = steam.stateJson();
++      vi.spyOn(Game.prototype, 'mods').mockImplementation(() => {
++        throw new Error('no page');
++      });
++      vi.spyOn(Game.prototype, 'claimSecret').mockImplementation(() => {
++        throw new Error('no secret');
++      });
++      const secret = SECRETS.find((x) => x.regionId === 'azureFoothills')!.id;
++      const searched = told(steam.speak('secret', secret));
++      expect(searched.toast, 'the client draws a find across the screen when a search has a toast').toBe('');
++      expect(searched.says).toContain('nothing was changed');
++      expect(told(steam.speak('self', 'body')).toast).toContain('nothing was changed');
++      expect(steam.stateJson()).toBe(before);
++      expect(steam.takeWantsSave()).toBe(false);
++      vi.restoreAllMocks();
++      pass(20);
++      expect(view().cycles).toBeGreaterThan(0);
++    });
++  });
++
+   it('answers the shared engine vectors', () => {
+     const told = steam.selfCheck(readFileSync(join('shared', 'vectors', 'engine.json'), 'utf8')).split('\n');
+     expect(told.filter((l) => !l.startsWith('ok '))).toEqual([]);
+diff --git a/src/steam/engine.ts b/src/steam/engine.ts
+index 18aca4c0..47826676 100644
+--- a/src/steam/engine.ts
++++ b/src/steam/engine.ts
+@@ -15,6 +15,7 @@ import { byArray, byRoad, landPage, mapShort } from './travel';
+ import { mapWords as wordsOfMap } from './mapWords';
+ import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
+ import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
++import { came, type Came } from './page';
+ import { steamWords } from './words';
+ import type { DaoId } from '../data/daos';
+ import { PATHS } from '../data/combat';
+@@ -406,19 +407,36 @@ export function reach(kind: string, id: string): string {
+   return told ? JSON.stringify(told) : '';
+ }
+ 
+-/** The use key beside one of them. */
+-export function speak(kind: string, id: string): string {
+-  const told = folkUse(need(), kind, id);
+-  if (kind === 'secret' || kind === 'traveller') wantsSave = true;
+-  return JSON.stringify(told);
++const FELL = 'Something went wrong there, and nothing was changed. Please tell the developer.';
++
++/**
++ * A press on a person or a page. Thrown out of here, an error would end the engine's thread, and with it cultivation for the rest of
++ * the visit. It is caught, and the cultivator put back as they were before the press: half a press (paid, and nothing got) would be
++ * written into the save with the next one. Nothing ticks while a press runs, so the press is all that is undone.
++ */
++function pressed(press: (g: Game) => Came, saves: boolean, kind: string, id: string, button = ''): string {
++  const g = need();
++  const before = JSON.stringify(g.state);
++  try {
++    const told = JSON.stringify(press(g));
++    if (saves) wantsSave = true;
++    return told;
++  } catch (e) {
++    g.state = JSON.parse(before) as GameState;
++    g.invalidate();
++    forgetFolk();
++    // "Exception" is the word the checks count in the client's log.
++    console.error(`Exception in a press, which was undone: ${kind} ${id} ${button}`, e);
++    // The client takes a search that has a toast for a find (Folk.cs, Use), so there it is said as words.
++    return JSON.stringify(came(kind === 'secret' ? { says: FELL } : { toast: FELL }));
++  }
+ }
+ 
++/** The use key beside one of them. */
++export const speak = (kind: string, id: string): string => pressed((g) => folkUse(g, kind, id), kind === 'secret' || kind === 'traveller', kind, id);
++
+ /** A button of the page that came of it. */
+-export function answer(kind: string, id: string, button: string): string {
+-  const told = folkPress(need(), kind, id, button);
+-  wantsSave = true;
+-  return JSON.stringify(told);
+-}
++export const answer = (kind: string, id: string, button: string): string => pressed((g) => folkPress(g, kind, id, button), true, kind, id, button);
+ 
+ // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).
+ 
+diff --git a/src/steam/shims.ts b/src/steam/shims.ts
+index 46a3d70e..6cda5da6 100644
+--- a/src/steam/shims.ts
++++ b/src/steam/shims.ts
+@@ -9,7 +9,9 @@ export const said: string[] = [];
+ const say = (...a: unknown[]) => {
+   if (said.length < 200) said.push(a.map((x) => (x instanceof Error ? (x.stack ?? x.message) : String(x))).join(' '));
+ };
+-g.console ??= { log: say, info: say, warn: say, error: say, debug: () => {} };
++// V8 has a console of its own that says nothing to anybody, so there being one is no reason to keep it: a bare engine is told by
++// what else it lacks. The website and the tests keep theirs.
++if (!g.console || !g.performance) g.console = { log: say, info: say, warn: say, error: say, debug: () => {} };
+ g.performance ??= { now: () => Date.now() };
+ g.structuredClone ??= (v: unknown) => JSON.parse(JSON.stringify(v));
+ // The save goes to the account through the host, never here: the main save written to storage is let go,

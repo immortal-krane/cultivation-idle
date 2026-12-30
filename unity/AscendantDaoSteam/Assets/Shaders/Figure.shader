@@ -135,7 +135,7 @@ Shader "AscendantDao/Figure"
                 float3 n = i.normalWS; n = dot(n, n) > 0.0001 ? normalize(n) : float3(0, 1, 0); if (!front) n = -n;
                 float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS); float far = distance(i.positionWS, _WorldSpaceCameraPos);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, 1); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
-                half3 light = sky + day * StepLight(dot(n, sun.direction), _Shade.x);
+                half3 light = sky + day * StepLight(dot(n, sun.direction), _Shade.x) + NightEye(n, view);
                 #if defined(_ADDITIONAL_LIGHTS)
                     InputData inputData = (InputData)0; inputData.positionWS = i.positionWS; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
                     uint pixelLightCount = GetAdditionalLightsCount();

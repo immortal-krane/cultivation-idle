@@ -98,7 +98,7 @@ namespace AscendantDao.EditorTools
                     int x = gx + dx * i, z = gz + dz * i; float y = F(x, z), px = X0 + x, pz = Z0 + z; var w = Paint(Mathf.Clamp(x, 0, FW - 1), Mathf.Clamp(z, 0, FH - 1)); var col = Color.clear;
                     for (int l = 0; l < 4; l++) { Color one; ColorUtility.TryParseHtmlString(LayerColours[l], out one); col += Lent(l == 3 ? 1 : l == 2 ? 2 : 0, one, px, pz, l == 1 ? 1.12f : 1f) * w[l]; }
                     col.a = 0f; // no woods on it
-                    foreach (float down in new[] { 0f, 0.6f }) { v.Add(new Vector3(px, y - down, pz)); n.Add(Vector3.up); c.Add(col); rock.Add(new Vector2(3000f, 0f)); }
+                    foreach (float down in new[] { 0f, 0.6f }) { v.Add(new Vector3(px, y - down, pz)); n.Add(Vector3.up); c.Add(col); rock.Add(new Vector2(3000f, -1f)); } // under nought: FarLand.shader draws it a little further off, so it fills a gap and never stands out of the grass
                     if (i > 0) { int k = v.Count - 4; tris.AddRange(new[] { k, k + 1, k + 2, k + 2, k + 1, k + 3, k, k + 2, k + 1, k + 2, k + 3, k + 1 }); } // seen from either side
                 }
             };

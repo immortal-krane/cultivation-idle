@@ -122,7 +122,7 @@ def cross_tower(spec, lod=0):
             F = kit.rot_z(90 * face)
             for s in (-1, 1):  # long cloths down the wall beside it
                 p = F @ Vector((s * 5.4, -h + 0.12, 10.6))
-                L._cloth(m, p.x, p.y, p.z, 1.5, 6.2, 90 * face, BANNERS[0])
+                L._cloth(m, p.x, p.y, p.z, 1.5, 6.2, 90 * face, BANNERS[2])  # red ones hardly showed on the red brick
             P.panel(m, look.sign, tuple(F @ Vector((0, -h - 0.28, 3.9))), 3.4, 0.9, face=90 * face, depth=0.14)
     if lod < 2:
         for a, b, out in (((-e, -e), (e, -e), -1), ((-e, e), (e, e), 1), ((-e, -e), (-e, e), -1), ((e, -e), (e, e), 1)):
@@ -309,6 +309,7 @@ def salt_tower(spec, lod=0):
     for lo, hi in (((-a - 0.8, -a - 0.8), (-1.2, -a + t)), ((1.2, -a - 0.8), (a + 0.8, -a + t)), ((-a - 0.8, a - t), (a + 0.8, a + 0.8)), ((-a - 0.8, -a), (-a + t, a)), ((a - t, -a), (a + 0.8, a))):
         m.box((*lo, 1.5), (*hi, 1.62), worn, skip=('bottom',))
         cols.append(((*lo, -1.5), (*hi, 1.6)))
+    _solid(m, cols, (-1.2, -a - 0.8, -1.5), (1.2, -a + t, 1.61), worn, skip=('bottom',))  # and the sill, from the head of the steps in through the door
     o = a - t / 2
     front, back, left, right = (10.5, 11.6, 11.9, 12.4), (12.6, 12.2, 9.0, 5.2), (12.4, 12.9, 12.7, 12.6), (10.5, 8.2, 6.0, 5.2)
     for x0, x1, hs in ((-o, -1.1, (12.4, 11.9, 11.6)), (1.1, o, (11.0, 10.8, 10.5))):
@@ -468,7 +469,7 @@ BUILDINGS = [
     ('redWall', 18.0, 5.0, {'land': 'cityWall', **RED}),
     ('redWallTower', 9.9, 9.9, {'land': 'wallTower', 'grand': False, **RED}),
     ('redCornerTower', 11.0, 11.0, {'land': 'wallTower', 'grand': True, **RED}),
-    ('redGate', 36.0, 11.0, {'land': 'cityGate', **RED}),
+    ('redGate', 36.0, 11.0, {'land': 'cityGate', 'cloth': BANNERS[2], **RED}),
     ('crossTower', 32.0, 32.0, {'land': 'crossTower'}),
     ('allRoads', 9.0, 9.0, {'land': 'allRoads'}),
     ('caravanBanners', 14.0, 4.0, {'land': 'caravanBanners'}),

@@ -1,0 +1,53 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+@@ -215,13 +215,15 @@
+         /// <summary>The website's landmarks, hidden place and lair, where the plan has put them.</summary>
+         /// <summary>Kept places one stands on (the plan's "stand": metres out front of its middle), by the id they keep.</summary>
+         static readonly Dictionary<string, float> standOn = new Dictionary<string, float>();
++        /// <summary>And how high over the water the floor there is (the plan's "floor"): the ground under it is the sea's bed, which nobody is set down on.</summary>
++        static readonly Dictionary<string, float> floorOn = new Dictionary<string, float>();
+ 
+         static void KnownPlanned(Dictionary<string, Vector2[]> known)
+         {
+             var list = land.plan["places"]; if (list == null) return;
+             var kept = new List<JsonValue>(list.Items); if (land.plan["isles"] != null) kept.AddRange(land.plan["isles"].Items); if (land.plan["posts"] != null) kept.AddRange(land.plan["posts"].Items);
+-            standOn.Clear();
+-            foreach (var j in kept) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; if (p != null && j["stand"] != null) standOn[j["keeps"].AsString()] = Num(j, "stand", 6f); }
++            standOn.Clear(); floorOn.Clear();
++            foreach (var j in kept) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; if (p != null && j["stand"] != null) standOn[j["keeps"].AsString()] = Num(j, "stand", 6f); if (p != null && j["floor"] != null) floorOn[j["keeps"].AsString()] = Num(j, "floor", 0f); }
+         }
+ 
+         /// <summary>A named list of points in the plan ("banks", "plots"); empty where it has none.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -26,6 +26,8 @@
+             /// <summary>Metres that belong to it, how far out in front one stands, and how far a seat sees.</summary>
+             public float room, stand, sight, treeHeight;
+             public List<Vector2> way;
++            /// <summary>How high over the water one stands there, or NaN: on the ground.</summary>
++            public float floor = float.NaN;
+             public bool own; // one stands on the thing itself (a pier's planks, a shrine's step): the plan says how far out front
+             public bool Sat { get { return kind == "seat" || kind == "fish"; } }
+             /// <summary>The side one comes from: the front of a thing, the back of a seat.</summary>
+@@ -94,7 +96,7 @@
+                 {
+                     Vector2[] w; string id = l["id"].AsString(); if (!known.TryGetValue(id, out w)) { report.Add("  " + l["name"].AsString() + " has no place in the world yet"); continue; }
+                     float on; bool own = standOn.TryGetValue(id, out on);
+-                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own });
++                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own, floor = own && floorOn.ContainsKey(id) ? floorOn[id] : float.NaN });
+                 }
+         }
+ 
+@@ -433,7 +435,9 @@
+             foreach (var s in keptPlaces)
+             {
+                 if (s.kind == "landmark" || s.kind == "hidden" || s.kind == "lair" || s.kind == "secret") StandClear(s);
+-                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = s.kind == "seat" && !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : on(s.Sat ? s.at : s.at + s.front * s.stand), yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
++                var foot = on(s.Sat ? s.at : s.at + s.front * s.stand);
++                if (!float.IsNaN(s.floor)) { float level = waterAt[Cell(foot.x, foot.z)]; foot.y = (float.IsNaN(level) ? SeaLevel : level) + s.floor; }
++                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = s.kind == "seat" && !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : foot, yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
+             }
+             var go = new GameObject("Sites"); go.transform.SetParent(root, false); var c = go.AddComponent<Sites>(); c.region = Region; c.sites = list.ToArray();
+             return c;

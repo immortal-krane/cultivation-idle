@@ -1,0 +1,37 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
+index 41d0fc5..6aed787 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
+@@ -35,7 +35,8 @@ namespace AscendantDao.Game
+         /// <summary>One way out from the middle of the ground at a time: where it first comes to water, there is a bank to drink from.</summary>
+         void LookForWater()
+         {
+-            if (looked >= Rays || Dull) return; var way = Quaternion.Euler(0f, 360f / Rays * looked++, 0f) * Vector3.forward; bool dry = false; var bank = ground.at; float y = ground.at.y;
++            if (looked >= Rays || Dull) return; var world = TileStreamer.World; if (world != null && !world.ReadyRound(ground.at, rules.radius)) return; // it can wake before its land is in: a look then would meet nothing, and each is taken once
++            var way = Quaternion.Euler(0f, 360f / Rays * looked++, 0f) * Vector3.forward; bool dry = false; var bank = ground.at; float y = ground.at.y;
+             for (float r = 6f; r <= rules.radius - 1f; r += 1f)
+             {
+                 RaycastHit hit; var p = ground.at + way * r; p.y = y; if (!Physics.Raycast(p + Vector3.up * 6f, Vector3.down, out hit, 14f, Solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) { dry = false; continue; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
+index e58fe2f..c967ee9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
+@@ -71,14 +71,17 @@ namespace AscendantDao.Game
+             yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => Land.Of(region) != null, 60f); yield return new WaitForSeconds(2f); var land = Land.Of(region); if (land == null || land.sites == null) { Say(false, region + " did not come in"); End(file); yield break; }
+ 
+             // Every ground of the land: its four, and where they can drink.
+-            Sites.Site wet = null, hunted = null; bool Creeper(Quarry q) => q.Alive && !q.breed.king && q.beast.way == Beast.Way.Prowls && q.beast.plan != Beast.Plan.Bones && q.beast.hover <= 0f; bool Grazer(Quarry q) => q.Alive && q.beast.way == Beast.Way.Grazes && q.beast.hover <= 0f;
++            Sites.Site wet = null, hunted = null; int unlooked = 0; bool Creeper(Quarry q) => q.Alive && !q.breed.king && q.beast.way == Beast.Way.Prowls && q.beast.plan != Beast.Plan.Bones && q.beast.hover <= 0f; bool Grazer(Quarry q) => q.Alive && q.beast.way == Beast.Way.Grazes && q.beast.hover <= 0f;
+             foreach (var s in land.sites.sites.Where(s => s.kind == "hunt"))
+             {
+                 yield return By(s); if (h.Herd == null || h.Herd.ground.id != s.id) { Say(false, s.name + " did not wake"); continue; }
++                if (!h.Herd.Looked) unlooked++;
+                 said.Add("LOOK " + s.name + ": " + string.Join(", ", h.Herd.all.Select(q => q.breed.id)) + "; " + h.Herd.Banks + " places to drink"); if (wet == null && h.Herd.Banks > 0) wet = s;
+                 if (hunted == null && h.Herd.breeds.Exists(b => b.Made != null && !b.king && b.Made.way == Beast.Way.Prowls && b.Made.plan != Beast.Plan.Bones && b.Made.hover <= 0f) && h.Herd.breeds.Exists(b => b.Made != null && b.Made.way == Beast.Way.Grazes && b.Made.hover <= 0f)) hunted = s;
+             }
+ 
++            Say(unlooked == 0, "(new) every ground that woke has looked for water, with its land in" + (unlooked > 0 ? ": " + unlooked + " never did" : ""));
++
+             // A hunter and what it is after. Which four come is chance: away and back until both kinds are among them.
+             if (hunted == null) said.Add("LOOK no ground here has both a hunter and a grazer: creeping up not tried");
+             else

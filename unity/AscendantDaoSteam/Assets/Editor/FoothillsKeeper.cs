@@ -59,7 +59,7 @@ namespace AscendantDao.EditorTools
                 string id = p.id; int n; count.TryGetValue(id, out n); count[id] = n + 1;
                 if (id == "hermit" || id == "bandits") id += (n + 1);
                 var s = p.c + p.front.normalized * (p.r + 2.5f);
-                add(id, p.name, p.c, Hat(p.c.x, p.c.y), p.r + 5f, s, Hat(s.x, s.y)); list[list.Count - 1].underground = p.foot != null && p.foot.model != null && Behind.ContainsKey(p.foot.model.Replace(Drawn, ""));
+                add(id, p.name, p.c, Hat(p.c.x, p.c.y), p.r + 5f, s, Hat(s.x, s.y)); list[list.Count - 1].underground = p.foot != null && p.foot.model != null && Leads(p.foot.model.Replace(Drawn, ""));
             }
             if (mineFoot != null)
             {

@@ -1,0 +1,43 @@
+diff --git a/art/blender/steamkit/watertown.py b/art/blender/steamkit/watertown.py
+--- a/art/blender/steamkit/watertown.py
++++ b/art/blender/steamkit/watertown.py
+@@ -49,7 +49,7 @@
+     # and its streets': a long low house, a deep one under tile, a narrow one with a room on its roof, a carriers' hall
+     ('wtDustLongHouse', 'res', 12.0, 6.5, 1, 1, 'flat', _s(wall='clay', dado=0.84), [{'household': 'weaver'}, {'household': 'family'}]),
+     ('wtDustDeepHouse', 'res', 8.4, 9.0, 1, 1, 'hip', _s(wall='earth', dado=0.84, tile=OCHRE), [{'household': 'scholar'}, {'household': 'weaver'}]),
+-    ('wtDustTallHouse', 'res', 6.5, 8.2, 2, 1, 'flat', _s(stair=(1, 0.9), wall='clay', upper='pale', dado=0.84), [{'household': 'family'}, {'household': 'weaver'}]),
++    ('wtDustTallHouse', 'res', 6.5, 8.2, 2, 1, 'flat', _s(stair=(-1, 0.9), wall='clay', upper='pale', dado=0.84), [{'household': 'family'}, {'household': 'weaver'}]),
+     ('wtDustHall', 'res', 16.0, 8.0, 1, 2, 'hip', _s(wall='pale', dado=0.8, tile=OCHRE), [{'household': 'scholar'}, {'household': 'hall'}]),
+     ('wtDustShopLow', 'shop', 6.0, 11.0, 1, 1, None, _s(wall='clay', dado=0.84, tile=OCHRE), [{'trade': 'mixed'}, {'trade': 'pottery'}, {'trade': 'herbs'}]),
+     ('wtDustShopTall', 'shop', 6.5, 12.0, 2, 1, None, _s(stair=(1, 6.1), wall='earth', upper='pale', dado=0.84, tile=BROWN), [{'trade': 'cloth'}, {'trade': 'herbs'}, {'trade': 'mixed'}]),
+diff --git a/art/blender/steamkit/kits.py b/art/blender/steamkit/kits.py
+--- a/art/blender/steamkit/kits.py
++++ b/art/blender/steamkit/kits.py
+@@ -204,6 +204,11 @@
+     return (min(x, x - side * STAIR_W), max(x, x - side * STAIR_W), from_, from_ + STAIR_RUN)
+ 
+ 
++def apart(spec, well, door_x):
++    """A room is laid out with its stair on the side away from the door (rooms.py): on the door's own side the table stands in the way up."""
++    assert not well or door_x * spec['stair'] <= 0, f"{spec['name']}: its stair is on the door's side; turn the sign of its 'stair'"
++
++
+ def under_steps(x0, x1, y0, ph):
+     """An open shop's steps below its own ground line: three, 17 cm each."""
+     top = ph * 0.5 if ph > 0.2 else ph
+@@ -412,6 +417,7 @@
+     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
+     door_bay = nx // 2 if nx % 2 else rnd.choice((nx // 2 - 1, nx // 2))
+     door_x = x0 + bx * (door_bay + 0.5)
++    apart(spec, well, door_x)
+     double = wealth == 2 or (wealth == 1 and bx > 3.2 and rnd.random() < 0.5)
+     door_w, door_h = (1.8, 2.5) if double else (1.1, 2.3)
+     _plinth(m, look, w, d, ph, door_x, door_w)
+@@ -597,6 +603,7 @@
+     # Counter across the front, with the way in at one side (a full-width door is the shop itself).
+     gap = 1.2
+     side = rnd.choice((-1, 1))
++    apart(spec, well, side)
+     cx0, cx1 = (x0 + 0.2, x1 - gap) if side > 0 else (x0 + gap, x1 - 0.2)
+     m.box((cx0, y0 + 0.25, ph), (cx1, y0 + 0.75, ph + 0.9), look.wood['X'], skip=('bottom',))
+     m.box((cx0 - 0.04, y0 + 0.2, ph + 0.9), (cx1 + 0.04, y0 + 0.8, ph + 0.96), look.frame['X'])

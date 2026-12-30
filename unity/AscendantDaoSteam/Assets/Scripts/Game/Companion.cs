@@ -10,6 +10,9 @@ namespace AscendantDao.Game
         public Vector3 offset = new Vector3(1.6f, 0, -1.4f);
         public float groundProbe = 30f;
 
+        /// <summary>It lies back out of the way, behind whoever sits (a story asks this: Stories.cs).</summary>
+        public static bool Waits;
+
         Walker walker;
 
         void OnEnable() { Breeze.Walks(transform, 1.5f); }
@@ -21,7 +24,8 @@ namespace AscendantDao.Game
             var want = owner.TransformPoint(offset);
             if (walker == null) walker = owner.GetComponentInParent<Walker>();
             var eye = Camera.main;
-            if (walker != null && walker.handsFull && eye != null)
+            if (Waits) want = owner.position - owner.forward * 14f + owner.right * 3f; // behind the eye too, which stands about 6 m back
+            else if (walker != null && walker.handsFull && eye != null)
             {
                 // While they work it keeps out of the picture's middle: off to whichever side it already is.
                 var right = eye.transform.right; right.y = 0f; right.Normalize(); want = owner.position + right * (Vector3.Dot(transform.position - owner.position, right) < 0f ? -2.9f : 2.9f);

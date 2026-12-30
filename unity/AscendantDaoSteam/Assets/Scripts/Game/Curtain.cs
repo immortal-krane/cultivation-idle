@@ -9,6 +9,9 @@ namespace AscendantDao.Game
     {
         static CanvasGroup cloth; static int hand;
 
+        /// <summary>The picture goes dark or is dark: they are being taken somewhere, and the use key does nothing (Rig). Over as soon as it comes back.</summary>
+        public static bool Closing { get; private set; }
+
         static CanvasGroup Cloth()
         {
             if (cloth != null) return cloth;
@@ -22,7 +25,7 @@ namespace AscendantDao.Game
 
         public static IEnumerator Draw(float to, float seconds)
         {
-            var c = Cloth(); int mine = ++hand;
+            var c = Cloth(); int mine = ++hand; Closing = to > 0.5f;
             while (mine == hand && !Mathf.Approximately(c.alpha, to)) { c.alpha = Mathf.MoveTowards(c.alpha, to, Time.unscaledDeltaTime / seconds); yield return null; }
         }
     }

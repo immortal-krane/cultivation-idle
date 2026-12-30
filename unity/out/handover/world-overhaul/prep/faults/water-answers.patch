@@ -1,0 +1,221 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs
+new file mode 100644
+index 0000000..403a6ce
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs
+@@ -0,0 +1,30 @@
++// What the water does by itself (WaterHow.cs): the pool under a fall foams, the sea is high in a storm and flat at dawn, and each of the three can be seen with and without.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void WaterPart() { More["water"] = t => t.WaterRun(); }
++
++        IEnumerator WaterRun()
++        {
++            var h = WaterHow.Here; if (h == null) { Say(false, "water: nothing answers in this world"); yield break; } var all = Vector3.one; Weather.Here.Hold("clear"); k.clock.hour = 11f;
++            // The first land with a fall that lands near somewhere one can be: looked for along the places kept in each.
++            Vector4 foot = Vector4.zero; foreach (var land in new[] { "azureFoothills", "willowmere", "soulValley", "cloudpiercer", "kunlun" })
++            {
++                var town = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (town == null) continue; yield return Put(town.at, town.facing); yield return Until(() => Land.Of(land) != null, 30f); if (Land.Of(land) == null) continue;
++                foreach (var s in Land.Of(land).sites.sites) { if (s.kind != "landmark" && s.kind != "seat") continue; if (Vector3.Distance(s.at, w.transform.position) > 60f) yield return Put(s.stand, s.yaw); yield return Until(() => h.Falls > 0, 8f); if (h.Falls > 0) { foot = h.Nearest; break; } }
++                if (foot.w > 0f) break;
++            }
++            Say(foot.w > 0f, "water: a fall was found that lands in a pool" + (foot.w > 0f ? ", stirred " + foot.w.ToString("0.0") + " m wide" : ""));
++            if (foot.w > 0f) { var at = (Vector3)foot; bool hot; float top = Waters.Over(at, out hot); Say(Mathf.Abs(top - foot.y) < 0.3f, "water: it lies on the water, " + (top - foot.y).ToString("0.00") + " m off"); var eye = at + new Vector3(9f, 5f, 9f); yield return From(eye, at, "water-fall"); h.Set(new Vector3(1f, 0f, 1f)); yield return From(eye, at, "water-fall-without"); h.Set(all); }
++            var quay = System.Array.Find(k.places, q => q.region == "thousandIsles" && q.id == SaveKeeper.Arrival); if (quay == null) { Say(false, "water: no place in the Isles"); yield break; } yield return Put(quay.at, quay.facing);
++            var sea = w.transform.position + new Vector3(0f, 14f, 0f); var out_ = sea + k.rig.follow.transform.forward * 300f; out_.y = 0f; k.clock.hour = 6f; Weather.Here.Hold("clear"); yield return Until(() => h.High < 0.6f, 25f); float dawn = h.High; yield return From(sea, out_, "water-dawn");
++            k.clock.hour = 15f; Weather.Here.Hold("violent:storm"); yield return Until(() => h.High > 1.6f, 40f); float storm = h.High; yield return From(sea, out_, "water-storm"); Say(dawn < 0.6f && storm > 1.6f, "water: the sea goes " + dawn.ToString("0.0") + " at dawn and " + storm.ToString("0.0") + " in a storm");
++            Weather.Here.Hold("clear"); k.clock.hour = 16.5f; yield return Until(() => h.High < 1.1f, 40f); yield return From(sea + Vector3.up * 40f, out_, "water-glitter"); h.Set(new Vector3(0f, 1f, 1f)); yield return From(sea + Vector3.up * 40f, out_, "water-glitter-without"); h.Set(all);
++            yield return Cost("water that answers, over the sea", off => h.Set(off ? Vector3.zero : all), sea, out_);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs.meta
+new file mode 100644
+index 0000000..6b1cf12
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 7ccad468b8ef5ebd1a6dbb5f91751216
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs
+new file mode 100644
+index 0000000..6d350db
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs
+@@ -0,0 +1,88 @@
++// Three things the water does by itself (Shaders/Water.shader): the sun's glitter goes smooth with distance, instead of flickering in squares;
++// where a fall lands the pool foams and rings run out from it; and the sea follows the weather, high with white tops in a storm and flat at dawn.
++// Only what is seen: how deep one may wade and where a boat goes is as it was.
++//
++// THE SWITCH is Usual. For pictures of both in one pack: -water 0 without any of it, -water 1,0,0 only the glitter (then the falls, then the sea).
++using System.Collections.Generic;
++using System.Globalization;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class WaterHow : MonoBehaviour
++    {
++        const int Most = 4; const float Loud = 0.9f, Drop = 1.5f, Far = 120f;
++        static readonly int How = Shader.PropertyToID("_WaterHow"), SeaId = Shader.PropertyToID("_SeaHow"), LandsId = Shader.PropertyToID("_FallLands");
++        struct Foot { public bool any; public Vector4 at; public float asked; }
++
++        readonly Dictionary<Vector4, Foot> feet = new Dictionary<Vector4, Foot>(); readonly Vector4[] lands = new Vector4[Most]; readonly float[] off = new float[Most];
++        float look, high = 1f, tops; Vector3 now = Vector3.one;
++
++        public static WaterHow Here { get; private set; }
++        /// <summary>For the checks: how many falls foam now, the nearest of them, and how high the sea goes (1: as always).</summary>
++        public int Falls { get; private set; }
++        public Vector4 Nearest { get { return lands[0]; } }
++        public float High { get { return high; } }
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null) return;
++            var go = new GameObject("Water's ways"); DontDestroyOnLoad(go); Here = go.AddComponent<WaterHow>();
++        }
++
++        void Awake()
++        {
++            var asked = Route.Arg("-water"); if (asked != null) { var t = asked.Split(','); float v = 0f; for (int i = 0; i < 3; i++) { if (i < t.Length && !float.TryParse(t[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v)) v = 0f; now[i] = Mathf.Clamp01(v); } }
++            Set(now);
++        }
++
++        void OnDestroy() { if (Here != this) return; Here = null; Shader.SetGlobalVector(How, Vector4.zero); }
++
++        /// <summary>How much of each there is, for the checks and the pictures.</summary>
++        public void Set(Vector3 how) { now = how; Shader.SetGlobalVector(How, how); }
++
++        void Update()
++        {
++            var sky = Weather.Here; float hour = DayClock.Now != null ? DayClock.Now.hour : 12f, wind = sky != null ? sky.FeltWind : 0f, dawn = Mathf.Clamp01(Mathf.Min(hour - 4.5f, 7.5f - hour)) * Mathf.Clamp01(1f - wind * 4f), step = Time.deltaTime * 0.05f;
++            float highTo = Mathf.Lerp(Mathf.Lerp(1f, 0.35f, dawn), 1.8f, Mathf.InverseLerp(0.35f, 0.9f, wind)), topsTo = Mathf.InverseLerp(0.45f, 0.95f, wind); if (sky != null && sky.Settled != settled) { settled = sky.Settled; step = 9f; }
++            if (high != highTo || tops != topsTo || !sent) { high = Mathf.MoveTowards(high, highTo, step); tops = Mathf.MoveTowards(tops, topsTo, step); sent = true; Shader.SetGlobalVector(SeaId, new Vector4(high, tops, 0f, 0f)); }
++            if (Time.time < look) return; look = Time.time + 0.35f; Look();
++        }
++        bool sent; int settled = -1;
++
++        /// <summary>The nearest places where a fall lands. Each fall is looked at once, and one a turn.</summary>
++        void Look()
++        {
++            var cam = Camera.main; Falls = 0; for (int i = 0; i < Most; i++) { lands[i] = Vector4.zero; off[i] = Far * Far; }
++            if (cam != null && Underground.Now == null && now.y > 0f)
++            {
++                var eye = cam.transform.position; bool sought = false;
++                foreach (var w in WaterSound.All)
++                    foreach (var p in w.at)
++                    {
++                        if (p.w < Loud) continue; float d = ((Vector3)p - eye).sqrMagnitude; if (d > Far * Far) continue;
++                        Foot f; if (!feet.TryGetValue(p, out f) || !f.any && Time.time > f.asked + 10f) { if (sought) continue; sought = true; f = Foot_(p); f.asked = Time.time; feet[p] = f; } // none: its ground may not have been in if (!f.any) continue;
++                        bool same = false; for (int i = 0; i < Most; i++) if (lands[i].w > 0f && ((Vector3)lands[i] - (Vector3)f.at).sqrMagnitude < 9f) same = true; if (same) continue; // one fall may be heard from two places
++                        int k = Most - 1; if (d >= off[k]) continue; while (k > 0 && off[k - 1] > d) { off[k] = off[k - 1]; lands[k] = lands[k - 1]; k--; } off[k] = d; lands[k] = f.at;
++                    }
++                for (int i = 0; i < Most; i++) if (lands[i].w > 0f) Falls++; if (feet.Count > 400) feet.Clear();
++            }
++            Shader.SetGlobalVectorArray(LandsId, lands);
++        }
++
++        /// <summary>Where the water that falls from about here lands: the nearest water at least a man's height lower, and how wide it is stirred there.</summary>
++        static Foot Foot_(Vector4 p)
++        {
++            var f = new Foot(); float best = float.MaxValue; bool hot;
++            for (float r = 0f; r <= 12f; r += 1.5f) for (int a = 0; a < (r == 0f ? 1 : 16); a++)
++                {
++                    var q = new Vector3(p.x + Mathf.Sin(a * Mathf.PI / 8f) * r, p.y, p.z + Mathf.Cos(a * Mathf.PI / 8f) * r); float top = Waters.Over(q, out hot); if (hot || top < -1000f || p.y - top < Drop || r - (p.y - top) * 0.02f >= best) continue;
++                    // Level there: on the slope of the fall itself the next metre is lower again.
++                    bool lie = true; for (int c = 0; c < 4 && lie; c++) { float t = Waters.Over(q + new Vector3(c == 0 ? 2f : c == 1 ? -2f : 0f, 0f, c == 2 ? 2f : c == 3 ? -2f : 0f), out hot); if (t > -1000f && top - t > 0.35f) lie = false; }
++                    if (!lie) continue; best = r - (p.y - top) * 0.02f; f.any = true; f.at = new Vector4(q.x, top, q.z, Mathf.Clamp(2.2f + 0.45f * (p.y - top), 2.5f, 8f));
++                }
++            return f;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs.meta
+new file mode 100644
+index 0000000..22a5ce2
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 315dbbc5c30b86c9d513cb015ae6cac1
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterSound.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterSound.cs
+index 9ccabf2..ad06de8 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterSound.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterSound.cs
+@@ -9,7 +9,9 @@ namespace AscendantDao.Game
+         /// <summary>The place, and how loud in w (0 to 1).</summary>
+         public Vector4[] at = new Vector4[0];
+         [HideInInspector] public Vector3 middle;
+-        void OnEnable() { middle = Vector3.zero; foreach (var p in at) middle += (Vector3)p / at.Length; Soundscape.Add(this); }
+-        void OnDisable() { Soundscape.Remove(this); }
++        /// <summary>All that are in now (WaterHow.cs).</summary>
++        public static readonly System.Collections.Generic.List<WaterSound> All = new System.Collections.Generic.List<WaterSound>();
++        void OnEnable() { middle = Vector3.zero; foreach (var p in at) middle += (Vector3)p / at.Length; Soundscape.Add(this); All.Add(this); }
++        void OnDisable() { Soundscape.Remove(this); All.Remove(this); }
+     }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+index 3996e21..985f4c8 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+@@ -45,6 +45,9 @@ Shader "AscendantDao/Water"
+             float _RainOnWater; // Weather.cs
+             float _WaterMirror; // 1: the banks are seen in it (Settings.cs)
+             float4 _AirFar;     // the sky higher up, at this hour (DayLight.cs)
++            float4 _WaterHow;   // WaterHow.cs: x glitter that is smooth far off, y foam where a fall lands, z a sea that follows the weather; all 0: as before
++            float4 _SeaHow;     // how high the sea goes (1: as always), and how many white tops more
++            float4 _FallLands[4]; // where falls land: x, height, z, and how wide the water is stirred there; w 0: none
+             float4 _Stirred, _StirredHow; // one spot where the water stirs (StirredWater.cs): x, z, how wide, metres drawn back; rings, boil, its height, seconds
+ 
+             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 stream : TEXCOORD0; };
+@@ -142,7 +145,7 @@ Shader "AscendantDao/Water"
+                 float2 slope = wave.yz * rough; float swell = 0;
+                 if (sea > 0.5)
+                 {
+-                    swell = SeaSwell(p, _Time.y); slope += float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600);
++                    swell = SeaSwell(p, _Time.y); slope += float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600) * (_WaterHow.z > 0 ? lerp(1, _SeaHow.x, _WaterHow.z) : 1);
+                 }
+                 float3 n = normalize(normalize(v.normalWS) + float3(-slope.x, 0, -slope.y));
+                 float drawn = 0, boil = 0;
+@@ -152,6 +155,15 @@ Shader "AscendantDao/Water"
+                     float ring = cos(d * 2.4 - _StirredHow.w * 3.4) * 0.34 * _StirredHow.x * within * calm; n = normalize(n - float3(off.x, 0, off.y) / max(d, 0.5) * ring);
+                     drawn = _Stirred.w * within; boil = _StirredHow.y * (1 - smoothstep(_Stirred.z * 0.08, _Stirred.z * 0.3, d));
+                 }
++                if (_WaterHow.y > 0 && far < 160)
++                {
++                    [loop] for (int k = 0; k < 4; k++)
++                    {
++                        float4 f = _FallLands[k]; if (f.w <= 0 || abs(v.positionWS.y - f.y) > 0.8) continue; float2 off = p - f.xz; float d = length(off); if (d > f.w * 2.2) continue;
++                        float ring = cos(d * 3.1 - _Time.y * 5.2) * 0.3 * (1 - smoothstep(f.w * 0.8, f.w * 2.2, d)) * calm * _WaterHow.y; n = normalize(n - float3(off.x, 0, off.y) / max(d, 0.5) * ring);
++                        boil = max(boil, (1 - smoothstep(f.w * 0.35, f.w, d)) * _WaterHow.y);
++                    }
++                }
+                 if (_RainOnWater > 0.01) // drops: a jitter of small rings close by
+                 {
+                     float near = _RainOnWater * saturate(1 - far / 45); float2 q = p * 7; float s = floor(_Time.y * 12);
+@@ -173,7 +185,9 @@ Shader "AscendantDao/Water"
+                 {
+                     half4 bank = Mirror(v.positionWS, back, BreezeHash(v.positionCS.xy) * 0.5); sky = lerp(sky, bank.rgb, bank.a * saturate(2 - far / 80));
+                 }
+-                float glint = pow(saturate(dot(n, normalize(sun.direction + view))), 220) * 1.6 * sun.shadowAttenuation;
++                // Far off one point of the picture holds many ripples: their glitter is one broad, soft shine there, not the slope of whichever ripple the point fell on.
++                float broad = smoothstep(60, 420, far) * _WaterHow.x; float3 shines = normalize(lerp(n, normalize(v.normalWS), broad * 0.75));
++                float glint = pow(saturate(dot(shines, normalize(sun.direction + view))), lerp(220, 60, broad)) * lerp(1.6, 0.5, broad) * sun.shadowAttenuation;
+                 half3 colour = lerp(water, sky, fresnel * 0.9) + glint * sun.color;
+ 
+                 // White water: long streaks where it hurries, more of them the steeper it goes, all of it where it falls.
+@@ -208,7 +222,7 @@ Shader "AscendantDao/Water"
+                     float still = max(0, max(0, scene - far) * max(0.02, abs(view.y)) - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
+                     float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
+                     foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
+-                    foam = saturate(max(foam, smoothstep(0.80, 0.95, swell) * smoothstep(0.62, 0.8, lace) * 0.4 * saturate(1 - far / 500))); // a few white tops
++                    foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500))); // a few white tops
+                 }
+                 if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
+                 colour = lerp(colour, pale, foam);

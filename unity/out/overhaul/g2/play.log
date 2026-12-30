@@ -1,0 +1,165 @@
+== below-bush 15:13:00
+exit 0 at 15:14:27
+[quiet 15:13:00] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+LOOK below: on the screen as they stand riding in the mouth: Earth Immortal, Peak Stage / Tab cultivation   E get off   Q sword   Shift run   M map   F10 settings   F fly / Lan Wuxie (test)
+FAIL below: the map opens down there, and has them at the mouth
+FAIL bush: low the player, 0.8 m tall, it is whole: 94% of it drawn, the old way 88% (51912 dots)
+[quiet 15:14:27] our game ran 86 s, was in front at 23 looks, least memory free 12.7 GB
+pass 6
+== below-twice 15:14:27
+exit 0 at 15:16:20
+[quiet 15:14:28] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+below exit 1 exceptions in the log: 0
+LOOK below: on the screen as they stand riding in the mouth: Tab cultivation   E get off   Q sword   Shift run   M map   F10 settings   F fly / Lan Wuxie (test) / Earth Immortal, Peak Stage
+FAIL below: from the mine to Willowmere by the map: sees only 8000 m far;
+[quiet 15:16:04] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+[quiet 15:16:04] our game ran 96 s, was in front at 0 looks, least memory free 9.9 GB
+below-again exit 0 exceptions in the log: 0
+[quiet 15:16:20] our game ran 16 s, was in front at 0 looks, least memory free 10.1 GB
+pass 5
+== secondact 15:16:21
+exit 0 at 15:16:46
+[quiet 15:16:22] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:16:46] our game ran 25 s, was in front at 0 looks, least memory free 9.8 GB
+pass 4
+== pageopen 15:16:47
+exit 0 at 15:17:00
+[quiet 15:16:48] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:17:00] our game ran 12 s, was in front at 0 looks, least memory free 10.3 GB
+pass 2
+== keyline 15:17:01
+exit 0 at 15:17:30
+[quiet 15:17:02] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:17:30] our game ran 28 s, was in front at 0 looks, least memory free 10.3 GB
+pass 5
+== bare 15:17:30
+exit 0 at 15:17:50
+[quiet 15:17:31] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:17:50] our game ran 19 s, was in front at 0 looks, least memory free 10.4 GB
+pass 8
+== harbourbell 15:17:50
+exit 0 at 15:18:13
+[quiet 15:17:51] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:18:13] our game ran 21 s, was in front at 0 looks, least memory free 10.3 GB
+pass 3
+== seatground 15:18:13
+exit 0 at 15:18:33
+[quiet 15:18:14] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:18:33] our game ran 19 s, was in front at 0 looks, least memory free 10.0 GB
+pass 2
+== jars 15:18:33
+exit 0 at 15:19:11
+[quiet 15:18:34] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+LOOK jars: Rainwater. Your own face looks up, with the sky behind it.
+LOOK jars: something else is asked beside goodsBarrels near Cloudrest's teahouse
+LOOK jars: Onions.
+LOOK jars: Salt fish, packed head to tail.
+[quiet 15:19:11] our game ran 37 s, was in front at 0 looks, least memory free 10.3 GB
+pass 1
+== divers 15:19:11
+exit 0 at 15:21:08
+[quiet 15:19:12] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+FAIL divers: upright, they turn slowly: at the most 21.3 degrees too far in one frame
+TIME divers: middle frame 2.66 ms with, 2.52 ms without, 2.57 ms with again
+[quiet 15:21:08] our game ran 116 s, was in front at 0 looks, least memory free 10.2 GB
+pass 3
+== bow 15:21:08
+exit 0 at 15:21:52
+[quiet 15:21:09] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+FAIL bow: they go down before it, and get up
+TIME bow: middle frame 2.88 ms with, 2.92 ms without, 2.88 ms with again
+[quiet 15:21:52] our game ran 42 s, was in front at 0 looks, least memory free 10.3 GB
+pass 3
+== loosestone 15:21:52
+exit 0 at 15:22:49
+[quiet 15:21:53] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:22:48] our game ran 55 s, was in front at 0 looks, least memory free 9.3 GB
+pass 8
+== walkers 15:22:49
+exit 0 at 15:26:56
+[quiet 15:22:50] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+LOOK walkers: leviathanCoast, they were gone too soon to judge: 361 frames watched close before them, 16 with the hours running fast
+TIME walkers in leviathanCoast: middle frame 2.24 ms with, 2.14 ms without, 2.24 ms with again
+LOOK walkers: willowmere, they were gone too soon to judge: 361 frames watched close before them, 16 with the hours running fast
+TIME walkers in willowmere: middle frame 2.59 ms with, 2.55 ms without, 2.60 ms with again
+LOOK walkers: redDust, they were gone too soon to judge: 360 frames watched close before them, 16 with the hours running fast
+TIME walkers in redDust: middle frame 2.72 ms with, 2.72 ms without, 2.72 ms with again
+[quiet 15:26:56] our game ran 247 s, was in front at 0 looks, least memory free 9.7 GB
+pass 8
+== starfloor 15:26:57
+exit 0 at 15:27:21
+[quiet 15:26:58] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:27:21] our game ran 23 s, was in front at 0 looks, least memory free 10.2 GB
+pass 5
+== G2 OWN PARTS DONE 15:27:21
+== paint-coral 15:27:21
+exit 0 at 15:27:51
+[quiet 15:27:22] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:27:51] our game ran 29 s, was in front at 0 looks, least memory free 10.1 GB
+pass 3
+== paint-foam 15:27:52
+exit 0 at 15:28:29
+[quiet 15:27:53] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+foam-isles: median 3.7 ms, 99% under 3.9, worst 11.4; eye 9940.0 E -2480.0 N 44.0 m up; FAIL foam 0.4% (0.0% by itself)
+[quiet 15:28:29] our game ran 37 s, was in front at 0 looks, least memory free 9.8 GB
+pass 3
+== paint-ruts 15:28:30
+exit 0 at 15:29:35
+[quiet 15:28:31] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:29:35] our game ran 64 s, was in front at 0 looks, least memory free 9.7 GB
+pass 8
+== paint-drifts 15:29:36
+exit 0 at 15:30:12
+[quiet 15:29:36] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:30:12] our game ran 36 s, was in front at 0 looks, least memory free 10.2 GB
+pass 4
+== paint-lawns 15:30:13
+exit 0 at 15:30:42
+[quiet 15:30:14] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:30:42] our game ran 28 s, was in front at 0 looks, least memory free 9.9 GB
+pass 3
+== paint-all 15:30:43
+exit 0 at 15:36:01
+[quiet 15:30:44] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:36:01] our game ran 317 s, was in front at 0 looks, least memory free 10.2 GB
+pass 0
+== paint-none 15:36:01
+exit 0 at 15:41:15
+[quiet 15:36:02] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+[quiet 15:41:15] our game ran 312 s, was in front at 0 looks, least memory free 9.8 GB
+pass 0
+== old-secondact 15:41:15
+exit 0 at 15:41:32
+[quiet 15:41:16] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+FAIL secondact: no secret here asked for anything first (a new cultivator in the Foothills has two that do)
+[quiet 15:41:32] our game ran 16 s, was in front at 0 looks, least memory free 10.8 GB
+pass 0
+== old-jars 15:41:32
+exit 0 at 15:41:46
+[quiet 15:41:33] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+FAIL jars: nobody looks for them
+[quiet 15:41:46] our game ran 13 s, was in front at 0 looks, least memory free 11.1 GB
+pass 0
+== G2 FIRST ROUND DONE 15:41:46

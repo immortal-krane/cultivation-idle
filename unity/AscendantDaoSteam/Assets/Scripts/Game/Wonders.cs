@@ -28,6 +28,11 @@ namespace AscendantDao.Game
             /// <summary>Every frame while awake: `near` is how far the player's eye is.</summary>
             public abstract void Tick(float dt, float near, float hour);
             public virtual void End() { }
+            /// <summary>The words beside the use key when they stand where this can be struck or rung; null where it cannot. Asked only on foot and with nothing else in hand (Free).</summary>
+            public virtual string Ask(Vector3 feet) { return null; }
+            /// <summary>Whether it will answer now: a bell is let sound before it is struck again.</summary>
+            public virtual bool Ready { get { return true; } }
+            public virtual void Struck(Vector3 feet) { }
 
             protected AudioSource Voice(AudioClip clip, float from, float to, bool loop)
             {
@@ -78,24 +83,27 @@ namespace AscendantDao.Game
         }
 
         /// <summary>What a place stands on is not in the world yet.</summary>
-        sealed class NotYet : Exception { }
+        public sealed class NotYet : Exception { }
 
         struct Fixed { public string land; public Vector3 at; public Func<Wonder> make; }
 
         /// <summary>By the id of the kept place.</summary>
         static readonly Dictionary<string, Func<Wonder>> ByPlace = new Dictionary<string, Func<Wonder>>
         {
-            { "hpFrozenBell", () => new FrozenBell() }, { "hpMillersWheel", () => new SilentMill() }, { "hpTurtleIsle", () => new BreathingIsle() }, { "hpDebtorsWell", () => new DebtorsWell() },
+            { "reflectionlessPool", () => new StillPool() }, { "hpFrozenBell", () => new FrozenBell() }, { "hpMillersWheel", () => new SilentMill() }, { "hpTurtleIsle", () => new BreathingIsle() }, { "hpDebtorsWell", () => new DebtorsWell() },
+            { "seatSpires", () => new LooseStone() }, { "seatQuarry", () => new LooseStone() }, { "seatPass", () => new LooseStone() }, // Loose.cs
             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
             { "hpHermitsCave", () => new HermitsTea() },
+            { "seatCrater", () => new LoneFlower() }, // LoneFlower.cs
             { "hpBrokenBanner", () => new BrokenBanner() }, { "hpGlassField", () => new GlassField() }, { "hpDrownedGate", () => new DrownedGate() }, { "hpBuriedCaravan", () => new BuriedCaravan() }, { "hpWatchersPlatform", () => new WatchersPlatform() },
-            { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
+            { "swordCliff", () => new PlantedSwords() }, { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
         };
 
         /// <summary>Things that are not kept places: the land they stand in and where (east and north as the plans write them, metres up).</summary>
         static readonly Fixed[] Others =
         {
-            new Fixed { land = "frostpeak", at = new Vector3(-4150f, 186f, -2962f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
+            new Fixed { land = "frostpeak", at = new Vector3(-4150.3f, 186f, -2959.9f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
+            new Fixed { land = "thousandIsles", at = new Vector3(-9288f, 4.2f, 2265f), make = () => new HarbourBell() }, // over Pearlhaven's harbour (Regions/thousandIsles.json, harbourBell)
         };
 
         public static Wonders Here { get; private set; }
@@ -103,6 +111,8 @@ namespace AscendantDao.Game
         public IEnumerable<string> Awake_ { get { foreach (var w in awake) yield return w.Key; } }
         /// <summary>For the checks: every one this land has wakes at once, however far.</summary>
         public static bool WakeAll;
+        /// <summary>For the checks: how many wet footprints lie at the Shrine in the Reeds, and whether a boat's furrow does; -1 while it sleeps.</summary>
+        public int ReedPrints(out bool keel) { keel = false; foreach (var w in awake.Values) { var s = w as ReedShrine; if (s != null) return s.Wet(out keel); } return -1; }
 
         readonly Dictionary<string, Wonder> awake = new Dictionary<string, Wonder>();
         readonly List<string> gone = new List<string>(); readonly HashSet<string> seen = new HashSet<string>();
@@ -126,7 +136,40 @@ namespace AscendantDao.Game
             foreach (var w in awake.Values) w.Tick(dt, Vector3.Distance(eye, w.at), hour);
         }
 
-        void LateUpdate() { if (bits != null) bits.Draw(0); }
+        void LateUpdate() { if (bits != null) bits.Draw(0); Offer(); }
+
+        // ================================================================ rung by hand (the use key: Rig.cs)
+
+        Wonder by; string words; bool told;
+        /// <summary>For the checks: what is offered now, and how often something was struck by hand.</summary>
+        public string Offered { get { return told ? words : ""; } }
+        public int Strikes { get; private set; }
+
+        /// <summary>On their own feet, hands empty, and nobody else asking for the key.</summary>
+        static bool Free(SaveKeeper k)
+        {
+            if (k == null || !k.Living || k.rig == null || k.rig.walker == null || k.Hud.MenuOpen) return false;
+            var w = k.rig.walker; var acts = Acts.Here; var hunts = Hunts.Here; var folk = Folk.Here;
+            return w.enabled && !k.rig.Holding && !w.Flying && w.riding == null && !w.Drawn && !Ferry.Sailing && Ferry.Near == null && Underground.Now == null && !Acts.Working && !Stories.Speaking
+                && (acts == null || !acts.Says) && (hunts == null || !hunts.Says && !hunts.Threatened) && (folk == null || !folk.Says);
+        }
+
+        void Offer()
+        {
+            var folk = Folk.Here; var k = folk != null ? folk.keeper : null; by = null; words = null;
+            if (Free(k)) { var feet = k.rig.walker.transform.position; foreach (var w in awake.Values) { words = w.Ask(feet); if (words != null) { by = w; break; } } }
+            if (by != null && by.Ready) { told = true; k.Hud.Say(words, null, true); return; }
+            if (!told) return; told = false;
+            if (k != null && (folk == null || !folk.Says) && !Stories.Speaking && (Acts.Here == null || !Acts.Here.Says) && (Hunts.Here == null || !Hunts.Here.Says)) k.Hud.Say(null, null, false); // or the line is theirs now
+        }
+
+        /// <summary>The use key, pressed in the world. While a note still sounds the press is taken and nothing done, so that a second one does not call the beast.</summary>
+        public static bool Press()
+        {
+            var h = Here; var folk = Folk.Here; if (h == null || h.by == null || folk == null || !Free(folk.keeper)) return false;
+            if (h.by.Ready) { h.Strikes++; h.by.Struck(folk.keeper.rig.walker.transform.position); }
+            return true;
+        }
 
         void Look(Vector3 eye)
         {
@@ -248,12 +291,23 @@ namespace AscendantDao.Game
 
         // ================================================================ the Bell of Frostpeak (the Heavenly Thunder Monastery)
 
-        /// <summary>The great bell on the knoll over Frostmarch Hold is struck at dawn, at noon and at dusk: three slow strokes heard across the valley.</summary>
+        /// <summary>The great bell on the knoll over Frostmarch Hold is struck at dawn, at noon and at dusk: three slow strokes heard across the valley.
+        /// Whoever stands under it may strike it too (owner, 2026-12-22): one stroke, for nothing but the sound of it.</summary>
         sealed class TempleBell : Wonder
         {
             static readonly float[] Hours = { 6f, 12f, 18f };
-            AudioSource voice; float last = -1f; int left; float strike;
+            /// <summary>Between two strokes by hand, seconds: as slow as the hours are struck. How near its middle, and how far under `at` the upper terrace lies.</summary>
+            const float Wait = 6.5f, Near = 8f, Under = 6.8f;
+            AudioSource voice; float last = -1f; int left; float strike, hand = -100f;
             public override float Reach { get { return 1500f; } }
+
+            public override string Ask(Vector3 feet) { return Flat(feet, at) <= Near && Mathf.Abs(feet.y - (at.y - Under)) < 1.7f ? "Ring the bell" : null; }
+            public override bool Ready { get { return left == 0 && Time.time - hand >= Wait && Time.time - strike >= 0f; } }
+            public override void Struck(Vector3 feet)
+            {
+                hand = Time.time; voice.PlayOneShot(voice.clip, 1f);
+                all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, feet.y + 0.07f, at.z), Vector3.zero, 0f, 1f, 11f, 4f, new Color(1f, 0.9f, 0.62f, 0.5f), new Color(1f, 0.96f, 0.82f, 0.35f), feet.y);
+            }
 
             public override void Begin() { voice = Voice(Tone.Bell("temple-bell", 11f, 62f, 1f), 60f, 1500f, false); last = DayClock.Now != null ? DayClock.Now.hour : -1f; }
 
@@ -262,6 +316,58 @@ namespace AscendantDao.Game
                 if (last >= 0f) foreach (var h in Hours) if (last < h && hour >= h && hour - last < 1f) { left = 3; strike = Time.time; }
                 last = hour;
                 if (left > 0 && Time.time >= strike) { left--; strike = Time.time + 6.5f; voice.PlayOneShot(voice.clip, 1f); }
+            }
+        }
+
+        // ================================================================ the harbour bell (Thousand Isles)
+
+        /// <summary>The bell in the red tower by the water, as big as a boat's cabin. It is there to be struck, so it may be: one slow stroke a press, heard over the harbour. It pays nothing. The bells whose stories say that nobody rings them stay as they are.</summary>
+        sealed class HarbourBell : Wonder
+        {
+            /// <summary>Seconds between two strokes, and how near its middle one stands: inside its four posts (art/blender/steamkit/isles.py, harbour_bell).</summary>
+            const float Wait = 7f, Near = 3.4f;
+            static readonly string[] Lines = { "It is lower than you thought. You feel it in your teeth.", "The note goes out over the water, and does not come back.", "Nobody on the quay looks up. Bells are for boats." };
+            AudioSource voice; float floor, hand = -100f; static int rung; // each once while the game runs, then only the bell
+            public override float Reach { get { return 700f; } }
+
+            public override void Begin()
+            {
+                floor = float.MaxValue; // its terrace: the lowest thing built under the bell
+                foreach (var hit in Physics.RaycastAll(at + Vector3.up * 4f, Vector3.down, 9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!(hit.collider is TerrainCollider) && !(hit.collider is CharacterController) && hit.normal.y > 0.9f) floor = Mathf.Min(floor, hit.point.y);
+                if (floor == float.MaxValue) throw new NotYet(); voice = Voice(Tone.Bell("harbour-bell", 12f, 52f, 1f), 40f, 700f, false);
+            }
+            public override void Tick(float dt, float near, float hour) { }
+            public override string Ask(Vector3 feet) { return Flat(feet, at) <= Near && Mathf.Abs(feet.y - floor) < 1f ? "Ring the bell" : null; }
+            public override bool Ready { get { return Time.time - hand >= Wait; } }
+            public override void Struck(Vector3 feet)
+            {
+                hand = Time.time; voice.PlayOneShot(voice.clip, 1f); var folk = Folk.Here; if (rung < Lines.Length && folk != null && folk.keeper != null) folk.keeper.Hud.Toast(Lines[rung++], 5f);
+                all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, floor + 0.07f, at.z), Vector3.zero, 0f, 1f, 6f, 3.5f, new Color(1f, 0.9f, 0.62f, 0.5f), new Color(1f, 0.96f, 0.82f, 0.35f), floor);
+            }
+        }
+
+        // ================================================================ the Sword-Planted Cliff (Kunlun)
+
+        /// <summary>One may take hold of a sword at the cliff's foot and pull. It does not come out: a few words, a note of steel, and nothing else. Nothing is kept.</summary>
+        sealed class PlantedSwords : Wonder
+        {
+            /// <summary>The nine that stand at its foot: this far before its middle, and as far to both sides (art/blender/steamkit/highland.py, sword_cliff).</summary>
+            const float From = 4.4f, To = 7.4f, Wide = 10.5f, Wait = 3.5f;
+            static readonly string[] Lines = { "It does not come out.", "It hums under the hand, and stays where it is.", "It does not give. Whoever left it meant it to stay." };
+            AudioSource voice; float pulled = -100f; int pulls;
+
+            public override void Begin() { voice = Voice(Tone.Bell("planted-sword", 3.2f, 311f, 1f), 2f, 28f, false); }
+            public override void Tick(float dt, float near, float hour) { }
+            public override string Ask(Vector3 feet)
+            {
+                var out_ = Fore(); var d = feet - at; if (Mathf.Abs(d.y) > 4f) return null; d.y = 0f; float ahead = Vector3.Dot(d, out_);
+                return ahead > From && ahead < To && Mathf.Abs(Vector3.Dot(d, new Vector3(out_.z, 0, -out_.x))) < Wide ? "Pull at a sword" : null;
+            }
+            public override bool Ready { get { return Time.time - pulled >= Wait; } }
+            public override void Struck(Vector3 feet)
+            {
+                pulled = Time.time; voice.PlayOneShot(voice.clip, 0.45f);
+                var folk = Folk.Here; if (folk != null && folk.keeper != null) folk.keeper.Hud.Toast(Lines[Mathf.Min(pulls, Lines.Length - 1)], Wait); pulls++;
             }
         }
 
@@ -302,20 +408,21 @@ namespace AscendantDao.Game
         /// <summary>One breath in fourteen seconds: the sea draws back from its shell and is let go again in slow rings, and close by it can be heard.</summary>
         sealed class BreathingIsle : Wonder
         {
-            public const float Breath = 14f;
+            const float Breath = Breathing.Breath;
             AudioSource voice; int ring = -1;
-            public override float Reach { get { return 420f; } }
-            /// <summary>0 to 1 through one breath; the same for everything that keeps time with it (Breathing.cs).</summary>
-            public static float Phase { get { return Mathf.Repeat(Time.time / Breath, 1f); } }
-
-            public override void Begin() { voice = Voice(Tone.Breath("isle-breath", Breath), 12f, 120f, true); voice.time = Phase * Breath % voice.clip.length; }
+            /// <summary>From this far off the ring is wide, and its breath stands over it like a whale's.</summary>
+            const float Afar = 150f;
+            public override float Reach { get { return 1400f; } }
+            public override void Begin() { voice = Voice(Tone.Breath("isle-breath", Breath), 12f, 120f, true); voice.time = Breathing.Phase * Breath % voice.clip.length; }
 
             public override void Tick(float dt, float near, float hour)
             {
                 voice.volume = Mathf.MoveTowards(voice.volume, 0.9f, dt * 0.4f);
                 int n = Mathf.FloorToInt(Time.time / Breath * 2f); if (n == ring) return; ring = n; // as it breathes out, and again as it draws in
                 float Sea = Top(at) + 0.07f; var sea = new Vector3(at.x, Sea, at.z);
-                all.bits.Throw(HandBits.Sort.Rings, sea, Vector3.zero, 0f, 1f, (n & 1) == 0 ? 46f : 30f, 7f, new Color(0.92f, 0.98f, 1f, 0.55f), new Color(0.8f, 0.95f, 1f, 0.4f), Sea);
+                all.bits.Throw(HandBits.Sort.Rings, sea, Vector3.zero, 0f, 1f, (n & 1) == 0 ? near > Afar ? 80f : 46f : 30f, 7f, new Color(0.92f, 0.98f, 1f, 0.55f), new Color(0.8f, 0.95f, 1f, 0.4f), Sea);
+                if ((n & 1) != 0) return; bool far = near > Afar; // breathing out: mist from the top of it, thin for whoever stands on it
+                all.bits.Throw(HandBits.Sort.Steam, sea + Vector3.up * 7f, Vector3.up * (far ? 3.4f : 1.6f), 0.35f, far ? 0.8f : 0.25f, far ? 4f : 1.6f, 7f, new Color(0.9f, 0.95f, 1f, 0.12f), new Color(0.8f, 0.88f, 0.95f, 0.08f), Sea);
             }
         }
 
@@ -561,10 +668,10 @@ namespace AscendantDao.Game
 
         // ================================================================ the Shrine in the Reeds (Blackwind Marsh)
 
-        /// <summary>Somebody keeps its lamp lit. It burns day and night; in the small hours it goes out for as long as it takes to fill, and is burning again.</summary>
+        /// <summary>Somebody keeps its lamp lit. It burns day and night; in the small hours it goes out for as long as it takes to fill, and is burning again. Till noon the stone keeps their wet footprints, and the bank the furrow of a boat.</summary>
         sealed class ReedShrine : Wonder
         {
-            Light lamp; Transform flame; float trimmed = -100f; float lastHour = -1f;
+            Light lamp; Transform flame; float trimmed = -100f; float lastHour = -1f, again; readonly int[] wet = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
             public override float Reach { get { return 220f; } }
 
             public override void Begin()
@@ -582,10 +689,46 @@ namespace AscendantDao.Game
                     trimmed = Time.time; // the keeper comes by water: nobody is seen, only the ring where the pole went in
                     all.bits.Throw(HandBits.Sort.Rings, new Vector3(stand.x, Top(stand) + 0.05f, stand.z), Vector3.zero, 0f, 1f, 3.2f, 5f, new Color(1f, 0.9f, 0.7f, 0.5f), new Color(0.9f, 0.9f, 0.9f, 0.4f), Top(stand));
                 }
-                lastHour = hour; float since = Time.time - trimmed, out_ = since < 14f ? 0f : Mathf.Clamp01((since - 14f) / 1.2f);
+                Prints(hour); lastHour = hour; float since = Time.time - trimmed, out_ = since < 14f ? 0f : Mathf.Clamp01((since - 14f) / 1.2f);
                 float flick = 0.86f + 0.1f * Mathf.PerlinNoise(Time.time * 5.3f, 2.1f) + 0.04f * Mathf.Sin(Time.time * 17f);
                 lamp.intensity = Mathf.Lerp(1.6f, 6f, Dark(hour)) * flick * out_;
                 flame.gameObject.SetActive(out_ > 0.02f); flame.localScale = new Vector3(1f, 0.8f + 0.5f * flick, 1f) * out_; Shine(flame, new Color(1f, 0.72f, 0.3f) * (5f * flick));
+            }
+
+            public override void End() { foreach (int m in wet) Marks.Fade(m, 0.5f); }
+
+            /// <summary>For the checks: how many of the prints lie there, and whether the furrow does.</summary>
+            public int Wet(out bool keel) { int n = 0; for (int i = 0; i < 8; i++) if (Marks.Lies(wet[i])) n++; keel = Marks.Lies(wet[8]); return n; }
+
+            /// <summary>From three, when the lamp has been filled, until noon: up from the water to the lamp and back again, one foot after the other, paler as the morning goes.</summary>
+            void Prints(float hour)
+            {
+                bool time = hour >= 3f && hour < 12f && Time.time - trimmed > 14f; if (!time) { for (int i = 0; i < wet.Length; i++) if (wet[i] >= 0) { Marks.Fade(wet[i], 1f); wet[i] = -1; } again = 0f; return; }
+                if (Time.time < again) return; again = Time.time + 4f; bool keel; if (Wet(out keel) == 8 && keel) return;
+                var clock = DayClock.Now; float left = Mathf.Max(20f, (12f - hour) * (clock != null ? clock.HourSeconds : 60f)), strength = Mathf.Lerp(1f, 0.45f, (hour - 3f) / 9f); var fore = Fore(); var side = new Vector3(fore.z, 0f, -fore.x);
+                for (int i = 0; i < 8; i++)
+                {
+                    if (Marks.Lies(wet[i])) continue; bool back = i >= 4, foot = (i & 1) == 0;
+                    var p = at + fore * Steps[i] + side * ((back ? 0.34f : -0.2f) + (foot ? -0.1f : 0.1f)); p.y = Floor(new Vector3(p.x, Top(at), p.z), 2.6f);
+                    wet[i] = Marks.Damp(p, back ? fore : -fore, foot, false, 0.15f, strength, left, left * 0.6f);
+                }
+                Vector3 bank; if (!keel && Bank(fore, out bank)) wet[8] = Marks.Damp(bank, -fore, false, true, 1.3f, strength, left, left * 0.6f);
+            }
+
+            /// <summary>How far before the shrine's middle each foot came down (its stone reaches 2.6 m, the lamp stands at 0.9): in, and out again.</summary>
+            static readonly float[] Steps = { 2.4f, 1.95f, 1.45f, 1.25f, 1.3f, 1.4f, 2f, 2.45f };
+
+            /// <summary>Just up from the water's edge, on the way from where one stands towards the shrine.</summary>
+            bool Bank(Vector3 fore, out Vector3 bank)
+            {
+                bank = stand; bool hot, dry = false; RaycastHit hit; float far = Flat(stand, at);
+                for (float d = -2f; d < far - 2.6f; d += 0.25f)
+                {
+                    var p = stand - fore * d; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue; // not the head of whoever stands there, nor their mount
+                    if (Waters.Over(hit.point, out hot) > hit.point.y + 0.02f) { if (dry) return true; continue; } // one stands on a strip of mud three steps wide, with water behind it too
+                    dry = true; bank = hit.point + fore * 1.1f + Vector3.up * 0.5f; // the bank rises from there
+                }
+                return false;
             }
         }
 
@@ -639,13 +782,16 @@ namespace AscendantDao.Game
         /// <summary>Two fire cultivators duelled here until the sand ran. Stand where one of them stood, and the glass shows the last thing they saw: the other, across it, and the fire coming.</summary>
         sealed class GlassField : Wonder
         {
-            AudioSource roar; Light fire, ember; Vector3 here, there; float next, began = -100f; int stage;
+            AudioSource roar; Light fire, ember; Vector3 here, there, mark; float next, began = -100f; int stage;
             public override float Reach { get { return 220f; } }
 
             public override void Begin()
             {
-                var fore = Fore(); float y = Floor(at, 6f); here = new Vector3(stand.x, Floor(stand, 4f), stand.z);
+                var fore = Fore(); float y = Floor(at, 6f); here = new Vector3(stand.x, Floor(stand, 4f), stand.z); mark = here;
                 there = new Vector3(at.x, y, at.z) - fore * Mathf.Max(6f, Flat(stand, at) * 0.8f); there.y = Floor(there, 6f); // where the other stood, across the glass
+                // The glass kept both their marks (ember.py STOOD): the one nearer to where you come from is yours to stand in.
+                var frame = Frame(at + Vector3.up * 0.3f, 14f); Vector3 a = Kit(frame, 0f, -2.35f, 0f, y), b = Kit(frame, 0f, 2.35f, 0f, y); bool first = Flat(a, stand) <= Flat(b, stand);
+                mark = first ? a : b; there = first ? b : a; mark.y = Floor(mark, 6f); there.y = Floor(there, 6f);
                 fire = Lamp(there + Vector3.up * 1.6f, new Color(1f, 0.55f, 0.2f), 26f); ember = Lamp(new Vector3(at.x, y + 0.6f, at.z), new Color(1f, 0.45f, 0.18f), 12f);
                 roar = Voice(Tone.Flare("glass-flare", 5f), 6f, 90f, false); roar.transform.position = at;
                 next = Time.time + (WakeAll ? 2f : 3f);
@@ -655,7 +801,7 @@ namespace AscendantDao.Game
             {
                 float since = Time.time - began; Color hot = new Color(1f, 0.4f, 0.08f, 0.95f), white = new Color(1f, 0.72f, 0.3f, 0.95f);
                 ember.intensity = Dark(hour) * (0.9f + 0.3f * Mathf.Sin(Time.time * 0.7f)); // what is left in the glass after dark
-                if (stage == 0 && Time.time >= next && (WakeAll || Flat(Feet(), here) < 3.2f))
+                if (stage == 0 && Time.time >= next && (WakeAll || Flat(Feet(), here) < 3.2f || Flat(Feet(), mark) < 1.6f))
                 {
                     // The other one, across the glass: a height of fire where they stood.
                     stage = 1; began = Time.time; all.bits.Throw(HandBits.Sort.Steam, there + Vector3.up * 0.5f, Vector3.up * 1.1f, 0.12f, 1f, 0.55f, 2.4f, new Color(1f, 0.38f, 0.06f, 1f), new Color(1f, 0.62f, 0.16f, 1f), there.y);
@@ -744,9 +890,9 @@ namespace AscendantDao.Game
                 to = Oasis - at; to.y = 0f; to.Normalize();
                 mesh = HandMesh.Get("wonder-bellstave", h =>
                 {
-                    Color sand = HandMesh.Ink("#d9bb6c"), sand2 = HandMesh.Ink("#c9a95c"), wood = HandMesh.Ink("#6a4a30"), brass = HandMesh.Ink("#b08a3c", 0.12f), cord = HandMesh.Ink("#8f2c25");
-                    h.Turned(new Vector3(0, -0.12f, 0), sand, 9, new Vector2(1.5f, 0f), new Vector2(1.15f, 0.2f), new Vector2(0.6f, 0.38f), new Vector2(0.001f, 0.44f)); // the sand over a head
-                    h.Turned(new Vector3(0.5f, -0.1f, -0.9f), sand2, 8, new Vector2(1.1f, 0f), new Vector2(0.7f, 0.2f), new Vector2(0.001f, 0.28f)); // and drifted behind it
+                    Color sand = HandMesh.Ink("#c3a15e"), wood = HandMesh.Ink("#6a4a30"), brass = HandMesh.Ink("#b08a3c", 0.12f), cord = HandMesh.Ink("#8f2c25");
+                    h.Mound(new Vector3(0, -0.03f, 0), 1.8f, 0.37f, sand); // the sand over a head, the colour of the sand it lies on
+                    h.Mound(new Vector3(0.5f, -0.03f, -0.9f), 1.35f, 0.22f, sand); // and drifted behind it
                     Vector3 foot = new Vector3(0f, 0.2f, 0.1f), head = new Vector3(0f, 1.25f, 0.62f); h.Rod(foot, head, 0.035f, 0.03f, wood); // the stave, leaning the way they were going
                     h.Rod(head, head + new Vector3(0f, 0.02f, 0.2f), 0.03f, 0.02f, wood); var hang = head + new Vector3(0f, 0f, 0.17f);
                     h.Rod(hang, hang + Vector3.down * 0.16f, 0.008f, 0.008f, cord); h.Turned(hang + Vector3.down * 0.36f, brass, 8, new Vector2(0.085f, 0f), new Vector2(0.08f, 0.1f), new Vector2(0.05f, 0.18f), new Vector2(0.001f, 0.2f)); // its bell
@@ -765,7 +911,8 @@ namespace AscendantDao.Game
                     {
                         var p = at + to * (13f + row * 3.6f + (file > 0 ? 0.9f : 0f)) + side * (file * 1.7f + 0.4f * Mathf.Sin(row * 2.1f + file)); RaycastHit hit;
                         if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out hit, 60f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.8f) continue;
-                        var t = Thing("bell stave", mesh, hit.point, Color.black); t.rotation = Quaternion.LookRotation(to) * Quaternion.Euler(0f, 9f * Mathf.Sin(row * 3.3f + file), 0f); t.localScale = Vector3.one * (0.9f + 0.2f * Mathf.Abs(Mathf.Sin(row * 1.7f + file * 0.6f)));
+                        // It leans with the slope, 20 degrees at most, so that no edge of its sand stands clear.
+                        var t = Thing("bell stave", mesh, hit.point, Color.black); t.rotation = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, hit.normal), 20f) * Quaternion.LookRotation(to) * Quaternion.Euler(0f, 9f * Mathf.Sin(row * 3.3f + file), 0f); t.localScale = Vector3.one * (0.9f + 0.2f * Mathf.Abs(Mathf.Sin(row * 1.7f + file * 0.6f)));
                         bell.Add(t.TransformPoint(new Vector3(0f, 0.9f, 0.8f)));
                     }
                 if (WakeAll) Debug.Log("[Wonders] the caravan's bell-staves: " + bell.Count + " of 12 found ground, towards " + to.ToString("0.00"));

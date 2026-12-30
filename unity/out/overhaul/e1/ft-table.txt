@@ -1,0 +1,51 @@
+
+new against old: 29 places, mean median 4.69 / 4.71, p99 5.57 / 5.52
+  turn by turn 4.83/5.04  4.72/4.71  4.68/4.71
++0.10 fallenBattlefield-arrive         4.7 5.2 4.6 | 4.8 4.6 4.6 | p99 5.4 5.3 | worst 6 7 7 | 6 6 8
++0.10 ghostlightFens-tallowRest        3.3 3.0 2.9 | 3.0 2.9 2.9 | p99 3.7 3.4 | worst 5 4 5 | 5 5 5
++0.10 fly-town                         5.2 5.1 5.1 | 6.8 5.0 5.0 | p99 6.8 6.6 | worst 10 10 10 | 15 10 9
++0.00 air-evening                      3.6 3.7 3.6 | 3.8 3.6 3.5 | p99 4.6 4.4 | worst 27 28 27 | 30 26 27
++0.00 air-valley                       4.7 4.0 3.9 | 4.8 3.9 4.0 | p99 4.9 4.9 | worst 25 24 24 | 31 24 23
++0.00 market-west                      6.8 6.7 6.6 | 6.8 6.7 6.7 | p99 7.8 7.8 | worst 9 9 8 | 10 8 8
++0.00 sect-gate                        4.9 4.9 4.9 | 5.9 4.9 4.9 | p99 5.8 5.9 | worst 6 7 7 | 15 6 6
++0.00 venomJungle-camp-st2             5.0 5.0 5.0 | 5.4 5.0 5.0 | p99 5.7 5.8 | worst 7 7 7 | 7 6 6
++0.00 venomJungle-arrive               4.7 4.7 4.7 | 4.6 4.8 4.7 | p99 5.5 5.7 | worst 6 7 7 | 8 8 6
++0.00 soulValley-plum-st1              4.5 4.2 4.2 | 4.2 4.2 4.3 | p99 5.3 4.9 | worst 7 5 6 | 6 6 5
++0.00 soulValley-arrive                5.0 5.0 4.9 | 5.7 5.0 4.9 | p99 6.2 5.8 | worst 7 7 7 | 13 6 7
++0.00 leviathanCoast-salt-air          4.3 4.3 4.3 | 4.3 4.3 4.3 | p99 5.1 4.9 | worst 13 16 11 | 12 13 10
++0.00 leviathanCoast-rib-air           4.3 4.3 4.3 | 4.3 4.3 4.3 | p99 4.5 4.4 | worst 10 10 18 | 10 10 18
++0.00 emberWastes-emberWastes-street   5.1 5.2 5.3 | 5.2 5.4 5.2 | p99 6.3 6.0 | worst 18 19 18 | 17 16 18
++0.00 mirageSands-lamp-st1             5.5 4.8 4.8 | 5.2 4.8 4.8 | p99 6.0 5.7 | worst 62 7 8 | 7 7 6
++0.00 ghostlightFens-southLane         3.9 3.6 3.6 | 3.6 3.6 3.7 | p99 4.2 4.2 | worst 5 6 6 | 6 6 7
++0.00 ghostlightFens-lamp-air          4.0 4.0 4.0 | 4.0 4.0 4.0 | p99 4.1 4.3 | worst 14 11 12 | 11 13 14
++0.00 cloudpiercer-arrive              4.9 4.9 4.8 | 5.0 4.8 4.9 | p99 5.6 5.6 | worst 6 8 7 | 13 7 7
++0.00 cloudpiercer-saddle-st1          5.0 4.5 4.4 | 5.1 4.4 4.5 | p99 5.1 5.2 | worst 6 7 6 | 7 7 6
++0.00 cloudpiercer-pine-air            4.0 3.8 3.8 | 3.8 3.8 3.8 | p99 4.5 4.4 | worst 10 10 12 | 10 10 10
+-0.10 market-night                     5.8 5.7 5.7 | 6.5 5.8 5.7 | p99 6.7 6.7 | worst 7 7 7 | 8 7 8
+-0.10 thousandIsles-town-pearl         5.2 5.2 5.3 | 6.4 5.3 5.3 | p99 6.1 6.0 | worst 7 14 14 | 12 13 14
+-0.10 emberWastes-emberWastes-arrive   6.2 6.7 6.2 | 6.4 6.3 6.3 | p99 7.2 7.2 | worst 8 10 9 | 8 8 8
+-0.10 mirageSands-bazaar-st2           5.3 4.7 4.7 | 4.8 4.8 4.8 | p99 5.6 5.6 | worst 8 7 6 | 6 7 8
+-0.10 market-stalls                    5.4 5.3 5.3 | 5.7 5.4 5.3 | p99 6.7 6.8 | worst 33 30 32 | 31 31 29
+-0.10 thousandIsles-town-palace        5.3 5.3 5.3 | 6.2 5.4 5.4 | p99 6.3 6.4 | worst 8 9 8 | 8 8 8
+-0.10 fallenBattlefield-rest-st2       4.2 4.1 4.1 | 4.5 4.2 4.2 | p99 5.1 5.0 | worst 6 7 6 | 6 7 8
+-0.10 southernWilds-watch-st1          5.2 5.0 5.1 | 5.0 5.2 5.3 | p99 6.0 6.3 | worst 9 8 7 | 7 7 8
+-0.10 southernWilds-arrive             4.1 4.1 4.2 | 4.3 4.2 4.2 | p99 4.8 4.9 | worst 6 5 6 | 7 7 7
+
+sv-new against sv-old: 1 places, mean median 4.70 / 4.70, p99 5.40 / 5.50
+  turn by turn 4.80/4.70  4.80/4.70  4.70/4.60  4.70/4.60  4.70/4.70
++0.00 soulValley-arrive                4.8 4.8 4.7 4.7 4.7 | 4.7 4.7 4.6 4.6 4.7 | p99 5.4 5.5 | worst 6 7 7 6 7 | 6 7 7 6 6
+
+v-new against v-old: 12 places, mean median 4.00 / 4.00, p99 4.59 / 4.58
+  turn by turn 4.02/4.02  3.98/3.98
++0.05 venom-camp-22                    3.5 3.4 | 3.4 3.4 | p99 3.9 3.8 | worst 5 4 | 5 4
++0.05 venom-arrive-10                  4.8 4.7 | 4.7 4.7 | p99 5.6 5.3 | worst 6 7 | 7 6
++0.00 venom-arrive-18                  4.7 4.7 | 4.8 4.6 | p99 5.6 5.4 | worst 6 7 | 6 6
++0.00 venom-camp-02                    3.3 3.3 | 3.3 3.3 | p99 3.7 3.8 | worst 5 5 | 5 5
++0.00 venom-arrive-06                  3.5 3.5 | 3.5 3.5 | p99 4.1 4.0 | worst 5 5 | 4 5
++0.00 venom-camp-06                    3.6 3.6 | 3.6 3.6 | p99 4.0 4.1 | worst 5 5 | 5 5
++0.00 venom-arrive-14                  4.5 4.5 | 4.5 4.5 | p99 5.0 5.2 | worst 6 5 | 6 7
++0.00 venom-camp-14                    5.0 4.9 | 5.0 4.9 | p99 5.6 5.7 | worst 7 7 | 6 6
++0.00 venom-camp-18                    4.1 4.0 | 4.1 4.0 | p99 4.6 4.5 | worst 6 6 | 6 6
+-0.05 venom-camp-10                    5.0 4.8 | 5.0 4.9 | p99 5.5 5.7 | worst 7 6 | 7 7
+-0.05 venom-arrive-22                  3.2 3.3 | 3.3 3.3 | p99 3.8 3.8 | worst 5 5 | 4 5
+-0.10 venom-arrive-02                  3.0 3.0 | 3.1 3.1 | p99 3.7 3.8 | worst 5 5 | 6 5

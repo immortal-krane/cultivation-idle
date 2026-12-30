@@ -1,0 +1,4 @@
+# E1 (752ff86a) and E1b (55e1668d) results for the ledger rows that waited for them
+L1256 state=done | build=E1 752ff86a, Kunlun E1b 55e1668d | evidence=e1/keep-World.report.txt and e1/keep-kunlun.report.txt: "PASS <land>-again: they stand where they were: 0.0 m from it, in <land>" in all 16 lands | seen=check keep, closed and opened again in the middle of a fight
+L4479 state=done | build=E1 752ff86a | evidence=e1/JUDGED.md, quiet timings of 26 Dec: 28 views with and without shadows, 0.09 to 0.59 ms, most at the arrivals of Ember Wastes and Cloudpiercer and at the Red market west | seen=check views with -shadowcost, nobody at the PC
+L0894 state=partial | build=E1 752ff86a | evidence=d1/life.txt.log and e1/life.txt.log: "PASS (new) 3 walked past the waiting mount, 0 through it" in both | next=six people in two runs, one street: narrow streets are not tried

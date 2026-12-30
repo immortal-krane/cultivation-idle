@@ -1,0 +1,54 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+index bd01e8d..5af48d2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+@@ -5,6 +5,7 @@
+ // The save must be home in the Foothills with stones to spend (unity/out/handover/map/map-check.py makes one and reads what
+ // this writes). savecheck-map.txt: PASS or FAIL for each thing. With -twins or -twins-again it looks only at the places whose
+ // ids two lands share (map-check.py -twins runs both): an old save's finds, a new find on foot, and all of it opened again.
++// With -pad (and -shots) it opens the map as with a gamepad, and looks only at the filter buttons, at the usual and the largest letters.
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+@@ -57,6 +58,7 @@ namespace AscendantDao.Game
+             yield return new WaitForSecondsRealtime(2f); k.Hud.CloseAll(); k.Engine.DismissAway(); yield return new WaitForSecondsRealtime(0.5f);
+             bool again = Array.IndexOf(Environment.GetCommandLineArgs(), "-twins-again") >= 0;
+             if (again || Array.IndexOf(Environment.GetCommandLineArgs(), "-twins") >= 0) { yield return Twins(again); k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null); yield break; }
++            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-pad") >= 0) { yield return Pad(); Done(file, null); yield break; }
+             Say(k.Engine.Maps, "this build's engine knows the map (applymapengine.py was run before it was packed)");
+             yield return Shot("compass"); yield return Frames("closed");
+ 
+@@ -87,6 +89,33 @@ namespace AscendantDao.Game
+             k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null);
+         }
+ 
++        /// <summary>
++        /// The map as one with a gamepad sees it, on a PC that has none: a pretended one opens it with its View button, and the filter
++        /// buttons have its longer names on them. The letters are made larger on the page alone: the setting is kept on this PC for whoever plays here.
++        /// </summary>
++        IEnumerator Pad()
++        {
++            var pad = InputSystem.AddDevice<Gamepad>(); InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.Select)); yield return Until(() => map.Showing, 15f); InputSystem.QueueStateEvent(pad, new GamepadState());
++            Say(map.Showing, "(new) a gamepad's View button opens the map"); if (!map.Showing) { InputSystem.RemoveDevice(pad); yield break; }
++            GameObject row = null; yield return Until(() => (row = GameObject.Find("Filters")) != null && row.GetComponentInChildren<UnityEngine.UI.Button>() != null, 10f);
++            var page = row != null ? row.GetComponentInParent<UnityEngine.UI.CanvasScaler>() : null; if (page == null) { Say(false, "(new) there are no filter buttons to look at"); InputSystem.RemoveDevice(pad); yield break; }
++            var was = page.referenceResolution;
++            foreach (float size in new[] { 1f, 1.6f })
++            {
++                page.referenceResolution = new Vector2(1920, 1080) / size; yield return new WaitForSecondsRealtime(1.2f); string at = size > 1f ? "largest" : "usual", wrong = "", words = ""; var seen = new List<Rect>(); var corner = new Vector3[4];
++                foreach (var b in row.GetComponentsInChildren<UnityEngine.UI.Button>())
++                {
++                    var t = b.GetComponentInChildren<UnityEngine.UI.Text>(); ((RectTransform)b.transform).GetWorldCorners(corner); var r = Rect.MinMaxRect(corner[0].x, corner[0].y, corner[2].x, corner[2].y); words += (words == "" ? "" : ", ") + t.text;
++                    if (t.cachedTextGenerator.lineCount != 1 || t.preferredWidth > ((RectTransform)b.transform).rect.width) wrong += "; \"" + t.text + "\" does not fit on one line";
++                    if (r.xMin < 0f || r.yMin < 0f || r.xMax > Screen.width || r.yMax > Screen.height) wrong += "; \"" + t.text + "\" runs off the screen";
++                    foreach (var o in seen) if (o.Overlaps(r)) wrong += "; \"" + t.text + "\" lies over another"; seen.Add(r);
++                }
++                Say(Controls.UsingGamepad && words.Contains("D-pad"), "(new) the " + at + " letters: the filter buttons name a gamepad's buttons: " + words);
++                Say(seen.Count == 5 && wrong == "", "(new) the " + at + " letters: " + seen.Count + " filter buttons, each on one line, on the screen and clear of the others" + wrong); yield return Shot("pad-" + at);
++            }
++            page.referenceResolution = was; InputSystem.RemoveDevice(pad);
++        }
++
+         void Clear(string when) { Say(map.Hidden == 0, "(new) " + when + ": " + map.Hidden + " marks and names under the heading, the help or the filters"); }
+ 
+         /// <summary>A place set on the compass is there again after a start, and one taken off is not.</summary>

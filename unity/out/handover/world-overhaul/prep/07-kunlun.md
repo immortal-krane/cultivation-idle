@@ -1,5 +1,7 @@
 # 7 Kunlun: ready to build, 2026-12-21
 
+> **BUILT 2026-12-22, session 22.** What it is now: `../regions/07-kunlun.md`, top. The rest of this sheet is the plan as it was before the build; do not follow it again.
+
 Plan: `plans/kunlun.json` (today's plan, edited). Views: `views/kunlun.txt`, 40.
 **Not built or seen in the game. The dry run was done, with today's code and this plan**, in a private copy. Marks: **seen** = in a picture, **read** = from a report or code, **dry run** = the builder's own layout without Unity, **unproven** = needs the build.
 **Checked in the dry run:** whole outlines of all 226 buildings and structures against each other, the roads and the water: 0 overlaps, 0 on a road, 0 in water. Everything set round a place finds room. Every model is in the kit or the house set.
@@ -110,6 +112,9 @@ Good, leave alone: the great stair, both falls, the quarry's shape, the far spir
 - **Ready:** `swordsHum`, `bellPutDown` (both read well without their sounds). `wentRound` is ready too, now that the footprint is drawn.
 - **Owner's yes needed:** C1 (one line at the Sword Cliff), and the bells chain C2, which starts from this land's bell. My recommendation: yes to both, after the single stories.
 - **Not yet:** C4 (the same cup) needs a cup prop at the First Step. My recommendation: leave it out for now.
+
+## Hidden finds of its own: made, 2026-12-22
+`kunlunBones`, `kunlunCairn`, `kunlunHollow` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
 
 ## Unproven
 Everything in Unity. Most of all: 74 houses not reading as copies, the grass colour, the border planting (the dry run has no plants), and gates 57 to 66 m from the border on the Frostpeak and sea roads, where the ground's colours are already mixing.

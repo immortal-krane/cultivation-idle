@@ -1,0 +1,31 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+index 49ff04b..0667219 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -331,18 +331,24 @@ namespace AscendantDao.EditorTools
+             }
+         }
+ 
++        /// <summary>Kept places that are no roof: rocks, coral, trees, pools, stones and walls stand among the footprints with a roof's height like any house, and a shelter was left out beside them.</summary>
++        static readonly System.Text.RegularExpressions.Regex NoRoof = new System.Text.RegularExpressions.Regex(@"^(kit:)?(needles|ventCone|ashColossus|glassCrater|glassField|widowCrater|redCrag|sandColumns|redArch|queensWatcher|kingsDial|buriedCaravan|halfBuriedGate|rockWindow|seaStack|seaArch|seaGate|drownedGate|leviathanRibs|greatJaw|tailBones|pier$|tidewatchPier|nineWell|skyWell|pineSeat|upstruckStone|brokenLanding|stairStele|allRoads|caravanBanners|debtorsWell|karst|coral|reefLight|pearlFloats|turtleIsle|grandfatherReef|pearlWreck|lighthouseStele|venomPool|paleArch|coiledIdol|vineGate|inwardCircle|stillPool|weepingStele|lastWordStone|starTerrace|pillWay|mangrove|fenLantern|fenArch|fenColumns|fishPens|poolOfLights|fenRing|seawardGate|spearLine|warArch|warWall|siegeBow|fallenGod|godCourt|swordGrave|lastBanner|brokenBanner|generalsMound|stockadeWall|lastRedCord|stoneRing|eldestStump|beastIdol|elderOfTrees|motherTree|hotSpring|frozenBell|blankStele|thunderPine|frozenSage|serpentStele|bloodStage|heavenAltar|alchemyFurnace|beastPen|oathWillow|lanternTree|shipSlip|lanternBridge|sunkenShrine|drownedShrine|pillCourt)");
++
+         /// <summary>Out on the roads, a roof to wait under while it pours: wherever the nearest door, pavilion or other shelter is a long run away.</summary>
+         static void Shelters()
+         {
+             var rnd = new System.Random(5503); int n = 0; var roofs = feet.FindAll(f => f.roof > 0f && Mathf.Min(f.w, f.d) > 2.5f && f.cat != "wall" && f.cat != "yardwall" && f.cat != "stone" && f.cat != "lot");
++            System.Predicate<Foot> isBare = f => f.model != null && NoRoof.IsMatch(f.model); System.Action bare = () => roofs.RemoveAll(isBare); int most = 16;
+             System.Func<Vector2, float> lonely = p => { float near = 600f; foreach (var f in roofs) near = Mathf.Min(near, Vector2.Distance(f.c, p) - Mathf.Min(f.w, f.d) * 0.5f); foreach (var s in keptPlaces) if (s.kind == "shelter") near = Mathf.Min(near, Vector2.Distance(s.at, p)); return near; };
+-            for (; n < 12; n++)
++            for (; n < most; n++)
+             {
++                // The first twelve as before, so today's stand where they stood; then up to four more in any land, wherever a true roof is over 150 m off: rocks and trees no longer count as one.
++                if (n == 12) bare();
+                 var s = Reserve(rnd, "shelter", "shelter_" + Region + "_" + n, "a rain shelter", "", 3.2f, new Rule { tries = 14000, front = ToRoad, score = (p, k) =>
+                 {
+                     if (fromRoad[k] < 5f || fromRoad[k] > 8.5f || fromWater[k] < 8f || SectBounds(p) || Rise(p, 3.2f) > 1.1f) return 0f; float far = lonely(p); return far < 150f ? 0f : far / 100f - Rise(p, 3.2f) * 0.3f;
+                 } });
+-                if (s == null) break; s.prop = "roadShelter"; Level(s.at, 3f, 3f);
++                if (s == null) { if (roofs.Exists(isBare)) { bare(); n--; most = Mathf.Min(16, n + 5); continue; } break; } s.prop = "roadShelter"; Level(s.at, 3f, 3f);
+             }
+             float worst = 0f, sum = 0f; int at = 0, far250 = 0; foreach (var r in roads) for (int i = 0; i < r.pts.Count; i += 3) { var p = r.pts[i]; if (InCity(p)) continue; float d = lonely(p); worst = Mathf.Max(worst, d); sum += d; at++; if (d > 250f) far250++; }
+             report.Add("  rain shelters: " + n + "; out on the roads a roof is " + (sum / Mathf.Max(1, at)).ToString("0") + " m away on the whole, " + worst.ToString("0") + " m at the most, over 250 m along " + (100f * far250 / Mathf.Max(1, at)).ToString("0") + "% of them");

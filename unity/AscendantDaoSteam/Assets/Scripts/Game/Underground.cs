@@ -41,6 +41,8 @@ namespace AscendantDao.Game
         public bool Loaded { get { return plan != null; } }
         public RoomPlan Plan { get { return plan; } }
         /// <summary>The cavern's own frame.</summary>
+        /// <summary>The cavern that came, by its own name: `cavernMine`, `cavern_kunlun`.</summary>
+        public string Room { get { return came; } }
         public Transform Frame { get { return plan != null ? plan.transform : transform; } }
         /// <summary>Where a save made down there stands: before the mouth.</summary>
         public Vector3 Mouth { get { return transform.TransformPoint(outside); } }
@@ -63,6 +65,7 @@ namespace AscendantDao.Game
             if (moving || Time.time < next) return;
             next = Time.time + 0.1f;
             var you = rig.walker.transform.position;
+            if (Mine && plan == null && coming == null && Vector3.Distance(you, transform.position) < Reach) coming = Resources.LoadAsync<GameObject>(Wanted); // a mine of the land's own first
             if (Now == this)
             {
                 // Carried off by something else (a check, a later way to travel): no longer down here.
@@ -78,14 +81,79 @@ namespace AscendantDao.Game
 
         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }
 
+        /// <summary>How long the cavern took to be set up, in milliseconds: all in one frame, as one walks up to its mouth.</summary>
+        public float Took { get; private set; }
+
         void Arrive()
         {
+            float began = Time.realtimeSinceStartup;
             var prefab = coming.asset as GameObject; coming = null;
+            if (prefab == null && !common) { common = true; coming = Resources.LoadAsync<GameObject>(room); return; }
             if (prefab == null) { Debug.LogError("[Underground] no cavern " + room); enabled = false; return; }
             var go = Instantiate(prefab, transform, false); go.name = "Cavern"; go.transform.localPosition = below;
-            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); plan.Show(false, false);
+            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); CaveLamps.Dress(plan, prefab.name); ores = ""; if (Mine) Ores(prefab.name); CaveWater.Dress(plan); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
-            if (crowd != null && System.Array.Exists(plan.places, p => p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
+            bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
+            if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
+            Took = (Time.realtimeSinceStartup - began) * 1000f;
+        }
+
+        // ------------------------------------------------------------ a mine of each land's own
+
+        /// <summary>One of the mines the lands share a shape for (Kilnrow's, once it asks for its own by name, is not).</summary>
+        public bool Mine { get { return room != null && room.EndsWith("/cavernMine"); } }
+        string LandId { get { var l = Land.At(transform.position); return l != null ? l.id : ""; } }
+        /// <summary>A land's mine is `cavern_<land>` where one has been made (caves.py); until then, and in the Foothills, the one they share.</summary>
+        string Wanted { get { return !common && Mine && LandId != "" && LandId != "azureFoothills" ? "Rooms/cavern_" + LandId : room; } }
+        /// <summary>Which cavern came, for the checks.</summary>
+        public string Came { get { return came + (dressed ? " in the rock of " + rock : "") + (ores != "" ? ", with " + ores : ""); } }
+        string came = "", rock = ""; bool dressed;
+        bool common; // no cavern of its land's own was found: the one every land shares
+        /// <summary>For the checks: the land whose rock it is in; nothing where it keeps the rock it was made in.</summary>
+        public string RockOf { get { return dressed ? rock : ""; } }
+
+        struct Rock { public string wall, floor, lamp; public float damp, moss; public Rock(string wall, string floor, string lamp, float damp, float moss) { this.wall = wall; this.floor = floor; this.lamp = lamp; this.damp = damp; this.moss = moss; } }
+        static Color Hex(string hex) { Color c; return ColorUtility.TryParseHtmlString(hex, out c) ? c : Color.grey; }
+        /// <summary>A mine in its land's own rock, whether the shared one or `cavern_<land>`: all its rock takes the one wall colour, all its floor the other. Wall, floor, lamplight, how wet it is and how mossy.</summary>
+        static readonly Dictionary<string, Rock> rocks = new Dictionary<string, Rock>
+        {
+            { "emberWastes", new Rock("#5a4038", "#3f322d", "#ff9e5c", 0.1f, 0f) }, { "redDust", new Rock("#8a4430", "#6b3a28", "#ffcc8c", 0.1f, 0f) },
+            { "mirageSands", new Rock("#b08d56", "#a58450", "#ffd68c", 0f, 0f) }, { "kunlun", new Rock("#958d7a", "#74695a", "#ffcc8c", 0.3f, 0.2f) },
+            { "frostpeak", new Rock("#8ba0ae", "#808f9a", "#f0ecff", 1f, 0f) }, { "cloudpiercer", new Rock("#83859a", "#5d5c66", "#ffe6c8", 0.5f, 0.1f) },
+            { "soulValley", new Rock("#5c7567", "#4a5246", "#ffd9a0", 0.8f, 0.8f) }, { "leviathanCoast", new Rock("#526469", "#5c5b50", "#ffd9a0", 1f, 0.9f) },
+            { "fallenBattlefield", new Rock("#57504e", "#4a4139", "#ffbf80", 0.2f, 0f) }
+        };
+
+        string ores = "";
+        /// <summary>For the checks: a mine whose seams should have become its land's own ore, and did not.</summary>
+        public bool OreAmiss { get { return Mine && plan != null && ores == "" && MineOre.Asked(plan, LandId); } }
+
+        /// <summary>The ore of one of its seams, as the engine calls the work; null for what is no ore, and in a cave that is no land's mine.</summary>
+        public string Ore(RoomPlan.Place p) { return Mine ? MineOre.At(LandId, p) : null; }
+
+        /// <summary>For the checks: its water mirrors the day's sky (CaveWater.cs).</summary>
+        public bool WaterAmiss { get { return plan != null && CaveWater.Amiss(plan); } }
+
+        /// <summary>The seams, in the ore of the land (MineOre.cs), set off from its rock.</summary>
+        void Ores(string cavern)
+        {
+            Rock look; bool own = rocks.TryGetValue(LandId, out look);
+            ores = MineOre.Dress(plan, LandId, cavern, Hex(own ? look.wall : "#66675f"), Hex(own ? look.lamp : "#ffcc8c"));
+        }
+
+        void Dress()
+        {
+            rock = LandId; Rock look; if (!rocks.TryGetValue(rock, out look)) return; Color wall = Hex(look.wall), floor = Hex(look.floor), lamp = Hex(look.lamp); var block = new MaterialPropertyBlock();
+            foreach (var r in plan.GetComponentsInChildren<Renderer>(true))
+            {
+                var own = r.sharedMaterials;
+                for (int i = 0; i < own.Length; i++)
+                {
+                    if (own[i] == null || !own[i].HasProperty("_Damp") || !own[i].HasProperty("_Moss") || !own[i].HasProperty("_Floor")) continue; // only cave rock (Cave.shader)
+                    block.Clear(); block.SetColor("_BaseColor", own[i].GetFloat("_Floor") > 0.5f ? floor : wall); block.SetFloat("_Damp", look.damp); block.SetFloat("_Moss", look.moss); r.SetPropertyBlock(block, i); dressed = true;
+                }
+            }
+            foreach (var l in plan.lamps) l.color = lamp;
         }
 
         /// <summary>Into the dark, or out of it.</summary>
@@ -105,6 +173,11 @@ namespace AscendantDao.Game
             yield return Curtain.Draw(0f, Fade);
             moving = false;
         }
+
+        /// <summary>On the way in or out, behind the fade.</summary>
+        public bool Moving { get { return moving; } }
+        /// <summary>In, or out again, without walking there (the way home, AbodeHome.cs, which first asks whether they may). False when it cannot be now.</summary>
+        public bool Pass(bool down) { if (plan == null || moving || (down ? Now != null : Now != this)) return false; StartCoroutine(Go(down)); return true; }
 
         void Put(Vector3 at, float facing)
         {

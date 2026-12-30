@@ -1,0 +1,110 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index a0a7838..9bf634b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -63,7 +63,7 @@ namespace AscendantDao.Game
+                 w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
+                 if (Underground.Now != u) { bad++; said.Add("FAIL " + p.title + ": walked to " + u.transform.InverseTransformPoint(w.transform.position).ToString("0.0") + " of its mouth and was not taken in"); continue; }
+                 var fault = ""; if (!k.rig.follow.indoors) fault += " the camera does not know it is underground;"; if (w.Fly()) { fault += " could fly;"; w.Teleport(w.transform.position, 0f); }
+-                int n = 0; var ms = new List<float>();
++                float least = 99f, most = 0f, narrow = 99f, broad = 0f; int n = 0; var ms = new List<float>();
+                 foreach (var place in u.Plan.places)
+                 {
+                     if (place.act == "leave") continue;
+@@ -75,6 +75,7 @@ namespace AscendantDao.Game
+                     if (k.Living && place.act == "ore") yield return Dig(k, u, place, dir, shots ? "under-" + p.id.Replace(":", "-") + "-" + n + "-dig" : null, f => fault += f);
+                     float end = Time.realtimeSinceStartup + 1f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
+                     if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-" + n + "-" + place.act + ".png")); yield return new WaitForSeconds(0.4f); }
++                    var rings = Echoes.Here; if (rings == null || rings.Rings < 0.2f) { if (!fault.Contains("echo")) fault += " no echo at " + place.act + ";"; } else { least = Mathf.Min(least, rings.Seconds); most = Mathf.Max(most, rings.Seconds); narrow = Mathf.Min(narrow, rings.Width); broad = Mathf.Max(broad, rings.Width); }
+                     n++;
+                 }
+                 if (k.Living) yield return Reads(k, u, shots ? Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-read-") : null, f => fault += f);
+@@ -83,9 +84,9 @@ namespace AscendantDao.Game
+                 w.Teleport(u.Plan.transform.TransformPoint(inn.at) + Vector3.up * 0.2f, 0f); yield return new WaitForSeconds(0.6f);
+                 w.steerTo = u.Plan.transform.TransformPoint(outt.at + Vector3.forward * 1.2f); yield return Until(() => Underground.Now == null, 40f); w.steerTo = null; yield return new WaitForSeconds(1.2f);
+                 if (Underground.Now != null) fault += " could not walk out;"; else if (Vector3.Distance(w.transform.position, u.Mouth) > 2.5f) fault += " came out " + N(Vector3.Distance(w.transform.position, u.Mouth)) + " m from the mouth;";
+-                yield return new WaitForSeconds(0.6f); if (Underground.Now != null) fault += " was taken in again;";
++                yield return new WaitForSeconds(0.6f); if (Underground.Now != null) fault += " was taken in again;"; if (Echoes.Here != null) { yield return Until(() => Echoes.Here.Rings <= 0f, 4f); if (Echoes.Here.Rings > 0f) fault += " it still echoes out of doors;"; }
+                 ms.Sort(); if (fault != "") bad++;
+-                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms");
++                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms; it rings " + N(least) + " to " + N(most) + " s, " + N(narrow) + " to " + N(broad) + " m to the walls");
+                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
+             }
+             File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs
+new file mode 100644
+index 0000000..474e4b1
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs
+@@ -0,0 +1,58 @@
++// What a great room gives back: in a cave, a mine or a great hall every sound rings on, longer the wider the room is. The room is
++// felt out with nine rays from the body twice a second, so a narrow passage is dull and the cavern behind it is not. Stone gives
++// more back than timber. Out of doors, in huts and in shops nothing is changed, and the zone is off.
++//
++// To compare without it: -noechoes.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class Echoes : MonoBehaviour
++    {
++        public static Echoes Here { get; private set; }
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot() { if (Application.isBatchMode || Here != null || Route.Flag("-noechoes")) return; var go = new GameObject("Echoes"); DontDestroyOnLoad(go); Here = go.AddComponent<Echoes>(); }
++        void OnDestroy() { if (Here == this) Here = null; }
++
++        const float Every = 0.5f, Far = 45f, Narrow = 2.2f, Wide = 16f; // metres: mean way to a wall in a passage, and in the greatest cavern
++        const int Quiet = -10000;
++        AudioReverbZone zone; Transform ear; Rig rig; float look, want, shown, wide, stone;
++
++        /// <summary>For the checks: how much rings now, 0 to 1; the mean way to a wall, in metres; how long it rings, in seconds.</summary>
++        public float Rings { get { return shown; } }
++        public float Width { get { return wide; } }
++        public float Seconds { get { return zone != null && zone.enabled ? zone.decayTime : 0f; } }
++
++        void Start()
++        {
++            zone = gameObject.AddComponent<AudioReverbZone>(); zone.enabled = false; zone.minDistance = 40f; zone.maxDistance = 60f; zone.reverbPreset = AudioReverbPreset.User; zone.room = Quiet;
++            zone.HFReference = 5000f; zone.LFReference = 250f; zone.diffusion = 90f; zone.density = 100f; zone.roomLF = 0;
++        }
++
++        void Update()
++        {
++            if (Time.unscaledTime >= look) { look = Time.unscaledTime + Every; Look(); }
++            if (shown <= 0f && want <= 0f) return;
++            shown = Mathf.MoveTowards(shown, want, Mathf.Min(Time.unscaledDeltaTime, 0.1f) * 1.2f);
++            if (shown <= 0f) { zone.enabled = false; return; }
++            if (!zone.enabled) zone.enabled = true; if (ear != null) transform.position = ear.position;
++            zone.room = Mathf.Max(Quiet, Mathf.RoundToInt(2000f * Mathf.Log10(shown * Mathf.Lerp(0.3f, 0.55f, stone)))); // hundredths of a decibel
++        }
++
++        void Look()
++        {
++            if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null || rig.walker == null) { rig = null; return; } }
++            bool below = Underground.Now != null; want = 0f; if (!below && Doorway.Hall == null) return;
++            if (ear == null) { var l = FindAnyObjectByType<AudioListener>(); ear = l != null ? l.transform : null; }
++            // From the body and not from the ear: the camera stands with its back to a wall as often as not.
++            var from = rig.walker.transform.position + Vector3.up * 1.5f; float sum = Way(from, Vector3.up); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; sum += Way(from, new Vector3(Mathf.Sin(a), 0.12f, Mathf.Cos(a))); }
++            float mean = sum / 9f; wide = shown <= 0f ? mean : Mathf.Lerp(wide, mean, 0.5f); stone = below ? 1f : 0.25f;
++            float big = Mathf.InverseLerp(Narrow, Wide, wide); want = Mathf.Lerp(below ? 0.35f : 0.1f, 1f, Mathf.Sqrt(big));
++            zone.decayTime = Mathf.Lerp(0.5f, below ? 3.4f : 1.7f, big); zone.decayHFRatio = below ? 0.62f : 0.45f; zone.roomHF = below ? -900 : -1800;
++            zone.reflections = below ? -900 : -1500; zone.reflectionsDelay = Mathf.Clamp(wide * 2f / 343f, 0.005f, 0.12f); zone.reverb = below ? -200 : -700; zone.reverbDelay = Mathf.Clamp(wide / 343f, 0.005f, 0.09f);
++        }
++
++        static float Way(Vector3 from, Vector3 to) { RaycastHit hit; return Physics.Raycast(from, to, out hit, Far, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? hit.distance : Far; }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+index f025dc1..32359d4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -186,6 +186,8 @@ namespace AscendantDao.Game
+                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short"; }
+                 yield return new WaitForSeconds(0.6f);
+                 if (fault == null && !d.Occupied) fault = "not counted as inside";
++                if (fault == null && Doorway.Hall != null) { float heard = Time.time + 2f; while (Time.time < heard && (Echoes.Here == null || Echoes.Here.Rings <= 0.05f)) yield return null; if (Echoes.Here == null || Echoes.Here.Rings <= 0.05f) fault = "a great hall with no echo"; }
++                if (fault == null && !d.Great && Echoes.Here != null && Echoes.Here.Rings > 0.05f) fault = "it echoes in a small house";
+                 if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
+                 string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
+                 yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in");

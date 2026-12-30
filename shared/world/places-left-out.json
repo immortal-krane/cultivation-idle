@@ -1,0 +1,54 @@
+{
+  "about": "Planned places the owner's decisions leave out, with the reason. Their full plan is still in docs/world-plan/new-places.json.",
+  "places": [
+    {
+      "name": "The Quiet Seam",
+      "land": "cloudpiercer",
+      "at": [9696, 2624],
+      "category": "mine or deposit",
+      "reason": "A new mine only in a land that has none (owner, 2026-12-24), and this land has the Starsilver mine."
+    },
+    {
+      "name": "The Nail Field",
+      "land": "fallenBattlefield",
+      "at": [120, -4060],
+      "category": "mine or deposit",
+      "reason": "A new mine only in a land that has none (owner, 2026-12-24), and this land has the black-iron trenches. Its iron could come back as an ordinary ore spot, without the pits."
+    },
+    {
+      "name": "The Slow Iron",
+      "land": "frostpeak",
+      "at": [1830, 1880],
+      "category": "mine or deposit",
+      "reason": "A new mine only in a land that has none (owner, 2026-12-24), and this land has the Coldforge frost-jade mine."
+    },
+    {
+      "name": "The Violet Stair",
+      "land": "kunlun",
+      "at": [6304, 1408],
+      "category": "mine or deposit",
+      "reason": "A new mine only in a land that has none (owner, 2026-12-24), and this land has the Ramstone diggings."
+    },
+    {
+      "name": "Whitecrust Pans",
+      "land": "mirageSands",
+      "at": [8272, -3664],
+      "category": "mine or deposit",
+      "reason": "A new mine only in a land that has none (owner, 2026-12-24), and this land has the sun-gold cuttings. Its salt is raked from pans and not dug, and its ground is Southern Wilds ground, so it could come back if the owner does not count it as a mine."
+    },
+    {
+      "name": "White Stair Salt Workings",
+      "land": "redDust",
+      "at": [4912, -1650],
+      "category": "mine or deposit",
+      "reason": "A new mine only in a land that has none (owner, 2026-12-24), and this land has the cinnabar diggings."
+    },
+    {
+      "name": "The Weeping Seam",
+      "land": "soulValley",
+      "at": [-1660, 2480],
+      "category": "mine or deposit",
+      "reason": "A new mine only in a land that has none (owner, 2026-12-24), and this land has the Gorgehead jade workings."
+    }
+  ]
+}

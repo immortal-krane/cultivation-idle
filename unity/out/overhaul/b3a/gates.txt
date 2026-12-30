@@ -1,0 +1,12 @@
+gate-south-in     eye 2320 -1368 2.2 180 -2 0 hour=10
+gate-south-out    eye 2320 -1426 2.2 0 -2 0 hour=10
+gate-south-side   eye 2308 -1382 2.0 150 -6 0 hour=10
+gate-south-side2  eye 2332 -1382 2.0 210 -6 0 hour=10
+gate-north-in     eye 2320 -936 2.2 0 -2 0 hour=10
+gate-north-side   eye 2308 -922 2.0 30 -6 0 hour=10
+tower-day         eye 2320 -1190 2.2 0 8 0 hour=10
+tower-dusk        eye 2290 -1185 2.2 40 8 0 hour=18.5
+rest-low  eye 3308 -1719 2.0 196 -3 0 hour=10
+cloudrest-south eye 0 -262 2.2 0 -2 0 hour=10
+cinder-south eye 6075 -690 2.2 0 -2 0 hour=10
+dust-bridge eye 2470 -1500 6 300 6 0 hour=10

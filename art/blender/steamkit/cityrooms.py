@@ -5,6 +5,7 @@ As in sectrooms.py, a plan furnishes one hall from its own measurements; its nam
 `look` says who takes it (Household.cs, Looks).
 """
 import cityhalls as C
+import lots
 import parts as P
 import rooms as R  # it imports this file in turn: nothing of it is used until a room is built
 from furniture import altar, books, cabinet, chest, desk, lamp, lamp_stand, mat, pot, rug, screen, shift, stores, table, tea_things
@@ -52,7 +53,7 @@ def upper_gallery(h):
 
 
 def rostrum(h):
-    """The auctioneer's lectern on two steps, and tonight's lots either side: a small furnace and an old jar, raw jade and a sword."""
+    """The auctioneer's lectern on two steps, and tonight's lots either side: a small furnace and a tall vase, raw jade cut open and a sword half drawn."""
     r, y0 = h.r, h.b - 1.45
     dais(r, h.at(0, y0), 7.4, 2.7)
     top = shift(h.at(0, y0), z=0.18)
@@ -60,7 +61,7 @@ def rostrum(h):
     M = shift(top, 0, -0.1, 0.18)
     r.m.box((-0.5, -0.24, 0), (0.5, 0.24, 1.02), r.red['Z'], M=M, skip=('bottom',))
     r.m.box((-0.58, -0.3, 1.02), (0.58, 0.3, 1.08), r.dark['X'], M=M)
-    P.ball(r.m, shift(M, 0.28, -0.05, 1.13).translation, 0.05, mat('kitBronze'), n=8, rings=5)
+    lots.gavel(r.m, shift(M, 0.28, -0.02, 1.08))
     r.solid(M, (-0.58, -0.3, 0), (0.58, 0.3, 1.08))
     r.spot('stand', M, 0, 0.62, 0, way=h.way + [(0, y0 - 1.7), (1.2, y0 - 1.7), (1.2, y0 + 0.5)], look='auctioneer')
     screen(r, shift(top, 0, 1.0), w=3.6, h=2.3)
@@ -68,13 +69,9 @@ def rostrum(h):
         banner(r, r.at(s * 4.2, h.b - 0.05, h.z + C.UP + 1.6), w=0.7, h=3.4, cloth=RED if s > 0 else BLUE)
         r.spot('stand', h.at(s * 4.2, y0 - 1.75), 0, 0, 0, way=h.way + [(0, y0 - 1.75)], look='guard')
     cauldron(r, pedestal(r, shift(top, -2.2, 0.1), 0.5), 0.5)
-    r.m.lathe([(0, 0), (0.12, 0), (0.2, 0.16), (0.16, 0.36), (0.07, 0.44), (0.1, 0.52), (0, 0.52)], mat('flat3f5563'), n=12, M=pedestal(r, shift(top, -3.2, 0.1)))
-    T = pedestal(r, shift(top, 2.2, 0.1))
-    for x, y, size in ((-0.1, -0.06, 0.11), (0.1, 0.02, 0.08), (0.02, 0.1, 0.06)):
-        P.ball(r.m, shift(T, x, y, size * 0.8).translation, size, P.flat('#63b394', name='jadeVein'), n=7, rings=4)
-    T = pedestal(r, shift(top, 3.2, 0.1))
-    r.m.box((-0.28, -0.07, 0), (0.28, 0.07, 0.07), r.dark['X'], M=T)
-    r.m.box((-0.34, -0.02, 0.08), (0.3, 0.02, 0.12), mat('kitGilt'), M=T)
+    lots.tall_vase(r.m, pedestal(r, shift(top, -3.2, 0.1)))
+    lots.raw_jade(r.m, pedestal(r, shift(top, 2.2, 0.1)))
+    lots.sword_drawn(r.m, pedestal(r, shift(top, 3.2, 0.1)))
 
 
 def auction(h):
@@ -99,7 +96,7 @@ def auction(h):
     for k in range(2):
         cabinet(r, h.at(h.X - 0.3, f + 6.0 + k * 1.3, -90), w=1.2, h=2.1)
     chest(r, h.at(E + 0.75, h.b - 0.5), w=1.0)
-    stores(r, h.at(-E - 0.7, h.b - 0.4), w=1.3)
+    lots.waiting(r, h.at(-E - 0.7, h.b - 0.4), w=1.3)
     notices(r, h.at(5.0, f + 0.2, 180), w=2.2)
     for x in (-1.95, 1.95):
         pot(r, h.at(x, f + 0.4), 1.2)

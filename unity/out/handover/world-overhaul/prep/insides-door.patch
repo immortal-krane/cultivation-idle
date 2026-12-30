@@ -1,0 +1,18 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
+index 9a9e5b8d..81b35e73 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
+@@ -165,10 +165,10 @@ namespace AscendantDao.EditorTools
+             if (shop) door.boards = Boards(go.transform, v, half);
+             else
+             {
+-                string leaf = great ? "leafHall" : tea ? "leafTea" : inn ? "leafInn" : d.w < 1.4f ? "leafSingle" : "leafDouble";
++                string leaf = of == "countryStore" ? "leafSingle" /* a granary's are of plank */ : great ? "leafHall" : tea ? "leafTea" : inn ? "leafInn" : d.w < 1.4f ? "leafSingle" : "leafDouble";
+                 var leaves = new List<Transform> { Leaf(go.transform, leaf, new Vector3(-d.x + d.w * 0.5f, d.z, half - 0.1f), 0f) };
+-                if (leaf != "leafSingle") leaves.Add(Leaf(go.transform, leaf, new Vector3(-d.x - d.w * 0.5f, d.z, half - 0.1f), 180f));
+-                if (great) foreach (var l in leaves) l.localScale = new Vector3(d.w * 0.5f, d.h / 3f, 1f); // one pattern of leaf, made to each doorway
++                if (leaf != "leafSingle" || great) leaves.Add(Leaf(go.transform, leaf, new Vector3(-d.x - d.w * 0.5f, d.z, half - 0.1f), 180f));
++                if (great) foreach (var l in leaves) l.localScale = leaf == "leafSingle" ? new Vector3(d.w * 0.5f / 1.1f, d.h / 2.3f, 1f) : new Vector3(d.w * 0.5f, d.h / 3f, 1f); // one pattern of leaf, made to each doorway
+                 door.leaves = leaves.ToArray();
+                 // Far off, where the plain model has no doorway, the leaves go with the rest of the near one.
+                 var group = go.GetComponent<LODGroup>(); var lods = group.GetLODs(); var hung = new List<Renderer>(); foreach (var l in leaves) hung.AddRange(l.GetComponentsInChildren<Renderer>());

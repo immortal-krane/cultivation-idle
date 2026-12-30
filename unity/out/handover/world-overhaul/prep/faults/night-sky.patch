@@ -1,0 +1,215 @@
+diff --git a/src/steam/engine.test.ts b/src/steam/engine.test.ts
+index f851950..4b5cd58 100644
+--- a/src/steam/engine.test.ts
++++ b/src/steam/engine.test.ts
+@@ -72,6 +72,16 @@ describe('the Steam client and the engine', () => {
+     expect(sky('frostpeak', 14)).toEqual(now);
+   });
+ 
++  it('the sky says which festival is on: the great moon of Mid-Autumn has its day, and most days have none', () => {
++    newCultivator();
++    const feast = (at: string) => {
++      vi.setSystemTime(Date.parse(at));
++      return (JSON.parse(steam.sky('azureFoothills', 23)) as { feast: string }).feast;
++    };
++    expect(feast('2027-09-15T12:00:00Z')).toBe('midAutumn');
++    expect(feast('2027-11-10T12:00:00Z')).toBe('');
++  });
++
+   it('closing and coming back goes on with the same work, at most a day of it', () => {
+     newCultivator();
+     steam.cultivate();
+diff --git a/src/steam/engine.ts b/src/steam/engine.ts
+index 4782667..1446e27 100644
+--- a/src/steam/engine.ts
++++ b/src/steam/engine.ts
+@@ -42,6 +42,8 @@ import { canPerform, effectiveInterval, isSkillCapped, nextLevelEta, skillLevel
+ import { isUnlocked } from '../engine/systems/tutorial';
+ import { xpForLevel } from '../engine/xp';
+ import { calendar } from '../engine/systems/time';
++import { festivalNow } from '../engine/systems/festivals';
++import { wallClock } from '../engine/clock';
+ import { fateSummary, wandererWords } from '../ui/fate';
+ import { LAND } from '../world3d/regions';
+ import { weatherAt } from '../world3d/sky';
+@@ -323,13 +325,14 @@ const WALK_DAY_SEC = 1440;
+ 
+ /**
+  * The weather over a land at an hour of the Steam walk's day, by the website's own rule (world3d/sky.ts): the same
+- * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's.
++ * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's. `feast` is the
++ * festival on today, or nothing: the night sky of the walk shows the great moon of Mid-Autumn.
+  */
+ export function sky(regionId: string, hour: number): string {
+   const s = need().state;
+   const day = Math.floor(s.time.worldSec / WALK_DAY_SEC);
+   const { season } = calendar(s);
+-  return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season });
++  return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season, feast: festivalNow(wallClock())?.def.id ?? '' });
+ }
+ 
+ // ---- The map (travel.ts).
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Heavens.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Heavens.cs
+new file mode 100644
+index 0000000..12c49ff
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Heavens.cs
+@@ -0,0 +1,48 @@
++// Two things the night sky does now and then, for looks alone: on about one night in nine, when it is clear, stars fall for some
++// hours; and at the Mid-Autumn Festival, on the engine's own calendar (src/steam/engine.ts, sky, `feast`), the moon is great and
++// golden all night. Nothing is said, paid or saved. The sky itself draws both (Shaders/Sky.shader); cloud and mist hide the
++// falling stars as they hide the others. -noheavens leaves both out.
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class Heavens : MonoBehaviour
++    {
++        const int OneIn = 9; static readonly int ShowerId = Shader.PropertyToID("_Shower"), MoonId = Shader.PropertyToID("_GreatMoon");
++        public static Heavens Here { get; private set; }
++        /// <summary>For the checks: as if it were such a night.</summary>
++        internal static bool wishShower, wishMoon;
++        /// <summary>How much of each the sky shows, 0 to 1.</summary>
++        public float Shower { get; private set; }
++        public float Moon { get; private set; }
++        bool night, falls, feast; float next;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            Shader.SetGlobalFloat(ShowerId, 0f); Shader.SetGlobalFloat(MoonId, 0f); if (Application.isBatchMode || Here != null || Route.Flag("-noheavens")) return;
++            var go = new GameObject("Heavens"); DontDestroyOnLoad(go); Here = go.AddComponent<Heavens>();
++        }
++
++        void OnDestroy() { if (Here != this) return; Here = null; Shader.SetGlobalFloat(ShowerId, 0f); Shader.SetGlobalFloat(MoonId, 0f); }
++
++        static float Ease(float from, float to, float v) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, v)); }
++
++        void Update()
++        {
++            float h = DayClock.Now != null ? DayClock.Now.hour : 12f; bool dark = h >= 19f || h < 5f; if (!dark) night = false;
++            if (dark && !night && Time.unscaledTime >= next) { next = Time.unscaledTime + 1f; Begin(); } // what kind of night it is, is settled once and holds until morning
++            // The sky turns one disc from the moon into the sun between a quarter past four and dawn: it is its own size again before that shows.
++            float moon = dark && (night && feast || wishMoon) ? h >= 19f ? Ease(19.7f, 20.8f, h) : 1f - Ease(4.2f, 4.6f, h) : 0f, shower = dark && (night && falls || wishShower) ? h >= 19f ? Ease(21.3f, 22f, h) : 1f - Ease(2.5f, 3.2f, h) : 0f;
++            if (moon != Moon) Shader.SetGlobalFloat(MoonId, Moon = moon); if (shower != Shower) Shader.SetGlobalFloat(ShowerId, Shower = shower);
++        }
++
++        void Begin()
++        {
++            var sky = Weather.Here; var k = Folk.Here != null ? Folk.Here.keeper : null; if (sky == null || k == null || !k.Living || k.Engine == null) return;
++            var told = k.Engine.SkyOver(sky.region); if (told == null) return; night = true;
++            uint n = (uint)(int)told["day"].Number * 2654435761u; falls = (n >> 16) % OneIn == 0; feast = told["feast"] != null && told["feast"].AsString() == "midAutumn";
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Heavens.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Heavens.cs.meta
+new file mode 100644
+index 0000000..90ddee1
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Heavens.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: b84d0e6f35c94a17920f6cde71a3589c
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+index 776e035..12481c7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+@@ -1,6 +1,6 @@
+ // Whether the hidden places do what is told of them, in the packaged game (Wonders.cs and the files beside it):
+ //
+-//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats|return] [-shots]
++//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats|return|sky] [-shots]
+ //
+ // One to three minutes a place. savecheck-wonders.txt: PASS or FAIL for each thing a place should do, TIME for the frames with and without it.
+ //   pool  the Pool Without a Reflection: its mirror opens near it and is shut far off; the cultivator is not in it, and would be if they were let
+@@ -9,6 +9,7 @@
+ //   boats  the fishing boats of Tidewatch and Pearlhaven: nothing stands in their way out, they go at first light and are home by dark, one lies out at night with a lamp
+ //   return  a place found before has a few stones beside it when they come back, and has none on the visit it is found
+ //           Throwaway account only: it finds secrets for good.
++//   sky  the great moon of Mid-Autumn and the falling stars: by night only, none by day, and the moon wider than on other nights
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+@@ -43,9 +44,31 @@ namespace AscendantDao.Game
+             if (only == null || only == "gulls") yield return SmallGulls();
+             if (only == null || only == "boats") yield return Boats();
+             if (only == null || only == "return") yield return ComeBack();
++            if (only == null || only == "sky") yield return Sky();
+             if (said.Count == 0) Say(false, "there is no place called " + only); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+         }
+ 
++        // ---------------------------------------------------------------- the night sky
++
++        /// <summary>How many points of the picture are as bright as the moon.</summary>
++        IEnumerator Lit(Action<int> many)
++        {
++            yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); int n = 0; foreach (var c in t.GetPixels32()) if (c.r + c.g + c.b > 420) n++; Destroy(t); many(n);
++        }
++
++        IEnumerator Sky()
++        {
++            var e = Heavens.Here; Say(e != null, "the night sky is awake"); var gate = Array.Find(k.places, q => q.region == "azureFoothills"); if (gate == null) yield break; yield return Put(gate.at, gate.facing);
++            var told = k.Engine.SkyOver(Weather.Here.region); Say(told != null && told["feast"] != null, "the engine says which festival it is today: " + (told != null && told["feast"] != null ? "\"" + told["feast"].AsString() + "\"" : "it does not say"));
++            k.clock.hour = 23f; var follow = k.rig.follow; follow.enabled = false; var moon = Quaternion.Euler(52f, 120f, 0f) * Vector3.back; // where DayHours has it by night
++            follow.transform.SetPositionAndRotation(w.transform.position + Vector3.up * 40f, Quaternion.LookRotation(moon)); yield return new WaitForSeconds(3f); int plain = 0, great = 0; yield return Lit(n => plain = n); yield return Shot("sky-1-moon-as-ever");
++            Heavens.wishMoon = true; yield return new WaitForSeconds(1f); yield return Lit(n => great = n); yield return Shot("sky-2-great-moon"); Say(plain > 0 && great > plain * 2, "the great moon is wider: " + great + " bright points, " + plain + " on another night");
++            Heavens.wishMoon = false; Heavens.wishShower = true; follow.transform.rotation = Quaternion.Euler(-38f, 300f, 0f); yield return new WaitForSeconds(1f); Say(e != null && e.Shower > 0.99f, "stars fall at eleven at night"); yield return Frames(); float with = middle;
++            for (int i = 0; i < 12; i++) yield return Shot("sky-3-falling-" + i.ToString("00")); said.Add("LOOK a falling star has to be seen in one of the twelve pictures sky-3-falling");
++            Heavens.wishShower = false; yield return new WaitForSeconds(0.5f); yield return Frames(); said.Add("TIME under the falling stars: middle frame " + with.ToString("0.00") + " ms, " + middle.ToString("0.00") + " ms without");
++            Heavens.wishMoon = Heavens.wishShower = true; k.clock.hour = 12f; yield return new WaitForSeconds(1f); Say(e != null && e.Shower == 0f && e.Moon == 0f, "neither by day"); Heavens.wishMoon = Heavens.wishShower = false; k.clock.hour = 10f; follow.enabled = true; yield return null;
++        }
++
+         // ---------------------------------------------------------------- a place found before
+ 
+         IEnumerator Known(Sites.Site s, Action<bool> said_) { bool back = false, done = false; k.Engine.Beside(s.kind, s.id, a => { back = true; done = a != null && Hunts.B(a, "done"); }); yield return Until(() => back, 5f); said_(done); }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Sky.shader b/unity/AscendantDaoSteam/Assets/Shaders/Sky.shader
+index 55ee25a..2422260 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Sky.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Sky.shader
+@@ -30,6 +30,7 @@ Shader "AscendantDao/Sky"
+                 float _CloudCover, _Disc, _Stars;
+                 float4 _SunAt;
+             CBUFFER_END
++            float _Shower, _GreatMoon; // Scripts/Game/Heavens.cs; 0 on most nights
+ 
+             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
+             Varyings Vert(float4 p : POSITION)
+@@ -62,7 +63,15 @@ Shader "AscendantDao/Sky"
+                 // Warm towards the sun, low in the sky most of all.
+                 float towards = saturate(dot(d, s));
+                 c += _Glow.rgb * (pow(towards, 6) * 0.22 * pow(1 - up, 2) + pow(towards, 60) * 0.25) * smoothstep(0.0, 0.07, d.y); // not in the haze band, where the last hills melt away
+-                c += _Glow.rgb * _Disc * smoothstep(0.99955, 0.99985, towards);
++                if (_GreatMoon > 0.001)
++                {
++                    // The moon of Mid-Autumn: nearly twice as wide, pale gold, with its dim seas and a ring of light in the air.
++                    float3 side = normalize(cross(s, float3(0, 1, 0.01))); float2 face = float2(dot(d, side), dot(d, cross(side, s))) * 75;
++                    float seas = smoothstep(0.42, 0.7, Fbm(face * 0.9 + 4.3)) * 0.34; float3 gold = lerp(_Glow.rgb, float3(1, 0.9, 0.68), _GreatMoon);
++                    c += gold * _Disc * (1 - seas * _GreatMoon) * smoothstep(lerp(0.99955, 0.9986, _GreatMoon), lerp(0.99985, 0.99882, _GreatMoon), towards);
++                    c += gold * _Disc * _GreatMoon * (pow(towards, 260) * 0.16 + pow(towards, 40) * 0.05);
++                }
++                else c += _Glow.rgb * _Disc * smoothstep(0.99955, 0.99985, towards);
+                 if (_Stars > 0.01 && d.y > 0.03)
+                 {
+                     // Stars: one in some of the squares of a net over the sky, each with its own size and its own slow flicker.
+@@ -71,6 +80,20 @@ Shader "AscendantDao/Sky"
+                     float big = step(0.972, h) * (0.35 + 0.65 * frac(h * 913.7)), twinkle = 0.8 + 0.2 * sin(_Time.y * (1.3 + 3 * frac(h * 77)) + h * 400);
+                     c += float3(0.85, 0.92, 1) * big * twinkle * _Stars * exp(-dot(q - at, q - at) * 26) * smoothstep(0.03, 0.3, d.y) * 1.5;
+                 }
++                if (_Shower * _Stars > 0.01 && d.y > 0.06)
++                {
++                    // Falling stars, all out of one place in the sky: each of three runs its own few seconds, and burns for less than one.
++                    const float3 out_ = float3(0.29, 0.83, -0.48);
++                    for (int k = 0; k < 3; k++)
++                    {
++                        float t = _Time.y / (2.7 + 1.3 * k) + k * 0.37, f = frac(t) / 0.26; float2 n = float2(fmod(floor(t), 509) * 0.0137, k * 0.31 + 0.11);
++                        if (f >= 1 || Hash(n) < 0.3) continue;
++                        float turn = Hash(n + 0.23) * 6.2832, high = lerp(0.5, 1.25, Hash(n + 0.57)), len = lerp(0.2, 0.42, Hash(n + 0.71));
++                        float3 a = float3(cos(high) * cos(turn), sin(high), cos(high) * sin(turn)), v = normalize(a - out_ * dot(a, out_) + 0.0001);  v = normalize(v - a * dot(v, a));
++                        float across = dot(d, cross(a, v)) / 0.0016, back = len * f - atan2(dot(d, v), dot(d, a)); // back: how far behind its head
++                        c += float3(0.9, 0.95, 1) * exp(-across * across) * smoothstep(-0.004, 0, back) * saturate(1 - back / 0.13) * sin(f * 3.1416) * _Shower * _Stars * smoothstep(0.06, 0.25, d.y) * 1.8;
++                    }
++                }
+                 if (d.y > 0.02)
+                 {
+                     // High thin cloud on a flat sheet overhead, stretched along the wind, gone before the horizon.

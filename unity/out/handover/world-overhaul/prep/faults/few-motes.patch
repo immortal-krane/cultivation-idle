@@ -1,0 +1,55 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Motes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Motes.cs
+new file mode 100644
+index 0000000..1d3f868
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Motes.cs
+@@ -0,0 +1,18 @@
++// The qi that comes to somebody who only stands is a few faint motes; whoever sits down to it has them all (QiSigns.cs).
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void MotesPart() { More["motes"] = t => t.MotesRun(); }
++
++        IEnumerator MotesRun()
++        {
++            var qi = w.GetComponent<QiSigns>(); if (qi == null) { Say(false, "motes: none in this world"); yield break; } var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); Weather.Here.Hold("clear"); k.clock.hour = 22f; yield return Put(gate.at, gate.facing);
++            yield return new WaitForSeconds(6f); float now = qi.Showing; Say(now < 0.11f, "motes: standing still " + (now * 150f).ToString("0") + " of 150"); if (now <= 0f) said.Add("LOOK motes: this save does not cultivate here, so none came at all"); yield return Shot("motes");
++            qi.Always = true; yield return new WaitForSeconds(2.5f); Say(qi.Showing > 0.28f, "motes: as when they sit, " + (qi.Showing * 150f).ToString("0")); qi.Always = false;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Motes.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Motes.cs.meta
+new file mode 100644
+index 0000000..02d43f5
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Motes.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: f0f281959a4798b455b9b584d1761b92
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
+index 601e4c1..ba70215 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
+@@ -35,6 +35,7 @@ namespace AscendantDao.Game
+         int way;
+         /// <summary>For the pictures: as if qi were gathered wherever they stand still.</summary>
+         [System.NonSerialized] public bool Always;
++        static readonly bool Old = Route.Flag("-oldmotes"); // as many as before, to compare
+ 
+         /// <summary>What ground a place is, by what is there: "fire", "snow", "spirits", "water", "height", "stone", or "" for any other.</summary>
+         public static string Ground(Vector3 p) { return Ways[WayAt(p)].ground; }
+@@ -64,8 +65,8 @@ namespace AscendantDao.Game
+         {
+             if (qi == null || walker == null) return; float dt = Time.deltaTime;
+             still = walker.Speed > 0.3f || walker.Flying || walker.riding != null || walker.Drawn ? 0f : still + dt;
+-            var v = keeper != null && keeper.Living ? keeper.Engine.View : null; var g = v != null ? v["cultivating"] : null;
+-            float want = still > 2.5f && (Always || g != null && g.Bool) ? 0.3f : 0f, ring = -1f, bright = 1f;
++            bool sits = Always || Rest.Seated || Old; var v = keeper != null && keeper.Living ? keeper.Engine.View : null; var g = v != null ? v["cultivating"] : null;
++            float want = still > 2.5f && (Always || g != null && g.Bool) ? sits ? 0.3f : 0.1f : 0f, ring = -1f, bright = sits ? 1f : 0.5f; // to one who only stands, a few and faint: more reads as dust on the picture
+             if (tried >= 0f)
+             {
+                 tried += dt; float t = tried / Rush;

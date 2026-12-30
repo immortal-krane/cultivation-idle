@@ -9,7 +9,7 @@ namespace AscendantDao.Game
     public sealed class Breeze : MonoBehaviour
     {
         const int Most = 8;
-        static readonly int WindId = Shader.PropertyToID("_Breeze"), FeetId = Shader.PropertyToID("_Feet"), CountId = Shader.PropertyToID("_FeetCount");
+        static readonly int WindId = Shader.PropertyToID("_Breeze"), FeetId = Shader.PropertyToID("_Feet"), CountId = Shader.PropertyToID("_FeetCount"), StillId = Shader.PropertyToID("_StillTrees");
 
         struct Foot { public Transform at; public float wide; }
         static readonly List<Foot> feet = new List<Foot>();
@@ -19,6 +19,8 @@ namespace AscendantDao.Game
         public float least = 0.16f, full = 0.9f;
         /// <summary>The way it blows, degrees (Unity's yaw): the way the rain is driven (Weather.cs).</summary>
         public float toward = 53f;
+        /// <summary>For the checks: a wind held at so much, 0 to 1, whatever the weather. Under 0: the weather's own.</summary>
+        public static float Held = -1f;
         float travelled, strength;
 
         /// <summary>Someone the grass bows away from.</summary>
@@ -28,14 +30,14 @@ namespace AscendantDao.Game
         internal static int Feet { get { return feet.Count; } }
         internal static Transform FootAt(int i, out float wide) { wide = feet[i].wide; return feet[i].at; }
 
-        void OnEnable() { strength = least; Send(); if (Application.isPlaying && GetComponent<NearGrass>() == null) gameObject.AddComponent<NearGrass>(); if (Application.isPlaying && GetComponent<Trail>() == null) gameObject.AddComponent<Trail>(); }
+        void OnEnable() { Shader.SetGlobalFloat(StillId, Route.Flag("-stilltrees") ? 1f : 0f); strength = least; Send(); if (Application.isPlaying && GetComponent<NearGrass>() == null) gameObject.AddComponent<NearGrass>(); if (Application.isPlaying && GetComponent<Trail>() == null) gameObject.AddComponent<Trail>(); }
         void OnDisable() { Shader.SetGlobalVector(WindId, Vector4.zero); Shader.SetGlobalFloat(CountId, 0f); }
 
         void LateUpdate() { Send(); }
 
         void Send()
         {
-            float dt = Application.isPlaying ? Time.deltaTime : 0f, wind = Weather.Here != null ? Weather.Here.Wind : 0f;
+            float dt = Application.isPlaying ? Time.deltaTime : 0f, wind = Held >= 0f ? Held : Weather.Here != null ? Weather.Here.FeltWind : 0f;
             strength = Mathf.Lerp(strength, Mathf.Lerp(least, full, wind), 1f - Mathf.Exp(-0.5f * dt)); travelled = Mathf.Repeat(travelled + (2.2f + 9f * strength) * dt, 20000f);
             float a = toward * Mathf.Deg2Rad; Shader.SetGlobalVector(WindId, new Vector4(Mathf.Sin(a), Mathf.Cos(a), strength, travelled));
             int n = 0; for (int i = 0; i < feet.Count && n < Most; i++) { var t = feet[i].at; if (t == null || !t.gameObject.activeInHierarchy) continue; var p = t.position; sent[n++] = new Vector4(p.x, p.y, p.z, feet[i].wide); }

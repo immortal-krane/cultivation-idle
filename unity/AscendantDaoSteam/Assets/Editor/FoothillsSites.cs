@@ -26,7 +26,10 @@ namespace AscendantDao.EditorTools
             /// <summary>Metres that belong to it, how far out in front one stands, and how far a seat sees.</summary>
             public float room, stand, sight, treeHeight;
             public List<Vector2> way;
+            /// <summary>How high over the water one stands there, or NaN: on the ground.</summary>
+            public float floor = float.NaN;
             public bool own; // one stands on the thing itself (a pier's planks, a shrine's step): the plan says how far out front
+            public bool round; // a great tree: no side of it is its front
             public bool Sat { get { return kind == "seat" || kind == "fish"; } }
             /// <summary>The side one comes from: the front of a thing, the back of a seat.</summary>
             public Vector2 Near { get { return Sat ? -front : front; } }
@@ -46,6 +49,7 @@ namespace AscendantDao.EditorTools
             fromBuilt = Away(k => used[k] != 0 || town.Contains(new Vector2(-(X0 + k % FW), -(Z0 + k / FW))));
             Shun(); HighLand(); Afoot(); // LandAfoot.cs
             Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters(); TurnShut();
+            SeatsInPlaces(); // last, so that nothing else moves for them
             EvenWays(); // LandWays.cs
             foreach (var w in walkedWays) // said, so a way laid through a house is known before anybody walks it
             {
@@ -63,6 +67,21 @@ namespace AscendantDao.EditorTools
                            (s.way != null ? ", " + (s.way.Count * 2) + " m from a road" : "") + (s.sight > 0 ? ", sees " + s.sight.ToString("0") + " m" : ""));
         }
 
+        /// <summary>
+        /// A seat that is part of a thing itself: the plan's place says "seat": { id, name, at [to the model's right, to its back], up }, in the
+        /// model's own metres. No stone is put there and no way is trodden to it: what one sits on, and how one gets there, are in the model.
+        /// </summary>
+        static void SeatsInPlaces()
+        {
+            var list = land.plan["places"]; if (list == null) return;
+            foreach (var j in list.Items)
+            {
+                var s = j["seat"]; var p = s == null ? null : places.Find(q => q.id == j["id"].AsString()); if (p == null || p.foot == null) continue;
+                var at = s["at"].Items; var side = new Vector2(-p.front.y, p.front.x);
+                keptPlaces.Add(new Reserved { id = s["id"].AsString(), kind = "seat", name = s["name"].AsString(), look = "", at = p.c + side * (float)at[0].Number - p.front * (float)at[1].Number, front = p.front, room = 1.2f, y = p.foot.y + p.foot.lift + Num(s, "up", 0f) });
+            }
+        }
+
         /// <summary>The website's landmarks, hidden place and lair, where the world already has them.</summary>
         static void Known(JsonValue region)
         {
@@ -78,7 +97,7 @@ namespace AscendantDao.EditorTools
                 {
                     Vector2[] w; string id = l["id"].AsString(); if (!known.TryGetValue(id, out w)) { report.Add("  " + l["name"].AsString() + " has no place in the world yet"); continue; }
                     float on; bool own = standOn.TryGetValue(id, out on);
-                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own });
+                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own, round = l["kind"] != null && l["kind"].AsString() == "oldTree", floor = own && floorOn.ContainsKey(id) ? floorOn[id] : float.NaN });
                 }
         }
 
@@ -256,15 +275,18 @@ namespace AscendantDao.EditorTools
                     s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = by.at + way * outTo, front = way, room = 1.2f, stand = 1.5f }; keptPlaces.Add(s);
                 }
                 else
-                    s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { tries = (int)Num(land.plan, "search", 12000), reach = 700f, front = afoot != null && where == "shore" ? (System.Func<Vector2, Vector2>)(p => -ToWater(p, 6f)) : Down, score = (p, k) =>
+                {
+                    var told = land.plan != null && land.plan["finds"] != null ? land.plan["finds"][id] : null; // where a story sends one to look: "finds": { "jungleBones": { "at": [E, N], "within": 60 } }
+                    s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { near = told != null ? U(EN(told["at"])) : Vector2.zero, within = told != null ? Num(told, "within", 60f) : 4000f, tries = (int)Num(land.plan, "search", 12000), reach = 700f, front = afoot != null && where == "shore" ? (System.Func<Vector2, Vector2>)(p => -ToWater(p, 6f)) : Down, score = (p, k) =>
                     {
                         if (fromRoad[k] < 40f || fromBuilt[k] < 40f || Rise(p, 1.4f) > 1.3f || SectBounds(p)) return 0f;
                         if (where == "shore") return fromWater[k] < 1.5f || fromWater[k] > 4f ? 0f : 1f + Step01(40f, 120f, fromRoad[k]);
                         if (where == "high") return Hat(p.x, p.y) < highLand || fromRoad[k] > climb ? 0f : Hat(p.x, p.y) / highLand + (Hat(p.x, p.y) - Around(p, 30f)) / 15f;
                         return fromRoad[k] / 100f; // far
                     } });
+                }
                 Vector2 kept; if (s == null && Found.TryGetValue(id, out kept)) { var p = U(kept); s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = p, front = Down(p), room = 1.3f, stand = 1.5f }; keptPlaces.Add(s); }
-                if (s != null) { s.prop = "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); }
+                if (s != null) { s.prop = PropVariant("find_" + id) != null ? "find_" + id : "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); } // a find of its own (finds.py), else the general one of its kind
             }
         }
 
@@ -309,18 +331,27 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>Kept places that are no roof: rocks, coral, trees, pools, stones and walls stand among the footprints with a roof's height like any house, and a shelter was left out beside them.</summary>
+        static readonly System.Text.RegularExpressions.Regex NoRoof = new System.Text.RegularExpressions.Regex(@"^(kit:)?(needles|ventCone|ashColossus|glassCrater|glassField|widowCrater|redCrag|sandColumns|redArch|queensWatcher|kingsDial|buriedCaravan|halfBuriedGate|rockWindow|seaStack|seaArch|seaGate|drownedGate|leviathanRibs|greatJaw|tailBones|pier$|tidewatchPier|nineWell|skyWell|pineSeat|upstruckStone|brokenLanding|stairStele|allRoads|caravanBanners|debtorsWell|karst|coral|reefLight|pearlFloats|turtleIsle|grandfatherReef|pearlWreck|lighthouseStele|venomPool|paleArch|coiledIdol|vineGate|inwardCircle|stillPool|weepingStele|lastWordStone|starTerrace|pillWay|mangrove|fenLantern|fenArch|fenColumns|fishPens|poolOfLights|fenRing|seawardGate|spearLine|warArch|warWall|siegeBow|fallenGod|godCourt|swordGrave|lastBanner|brokenBanner|generalsMound|stockadeWall|lastRedCord|stoneRing|eldestStump|beastIdol|elderOfTrees|motherTree|hotSpring|frozenBell|blankStele|thunderPine|frozenSage|serpentStele|bloodStage|heavenAltar|alchemyFurnace|beastPen|oathWillow|lanternTree|shipSlip|lanternBridge|sunkenShrine|drownedShrine|pillCourt)");
+
         /// <summary>Out on the roads, a roof to wait under while it pours: wherever the nearest door, pavilion or other shelter is a long run away.</summary>
         static void Shelters()
         {
             var rnd = new System.Random(5503); int n = 0; var roofs = feet.FindAll(f => f.roof > 0f && Mathf.Min(f.w, f.d) > 2.5f && f.cat != "wall" && f.cat != "yardwall" && f.cat != "stone" && f.cat != "lot");
+            System.Predicate<Foot> isBare = f => f.model != null && NoRoof.IsMatch(f.model); System.Action bare = () => roofs.RemoveAll(isBare); int most = 16;
             System.Func<Vector2, float> lonely = p => { float near = 600f; foreach (var f in roofs) near = Mathf.Min(near, Vector2.Distance(f.c, p) - Mathf.Min(f.w, f.d) * 0.5f); foreach (var s in keptPlaces) if (s.kind == "shelter") near = Mathf.Min(near, Vector2.Distance(s.at, p)); return near; };
-            for (; n < 12; n++)
+            for (; n < most; n++)
             {
+                // The first twelve as before, so today's stand where they stood; then up to four more in any land, wherever a true roof is over 150 m off: rocks and trees no longer count as one.
+                if (n == 12) bare();
                 var s = Reserve(rnd, "shelter", "shelter_" + Region + "_" + n, "a rain shelter", "", 3.2f, new Rule { tries = 14000, front = ToRoad, score = (p, k) =>
                 {
                     if (fromRoad[k] < 5f || fromRoad[k] > 8.5f || fromWater[k] < 8f || SectBounds(p) || Rise(p, 3.2f) > 1.1f) return 0f; float far = lonely(p); return far < 150f ? 0f : far / 100f - Rise(p, 3.2f) * 0.3f;
                 } });
-                if (s == null) break; s.prop = "roadShelter"; Level(s.at, 3f, 3f);
+                if (s == null) { if (roofs.Exists(isBare)) { bare(); n--; most = Mathf.Min(16, n + 5); continue; } break; } s.prop = "roadShelter";
+                // Reserving the spot marked its ground as taken, and Level leaves taken ground alone: under every shelter it kept its slope, and earth stood up to 0.24 m above the floor of 15 out of 24.
+                for (float x = -s.room; x <= s.room; x++) for (float z = -s.room; z <= s.room; z++) if (new Vector2(x, z).magnitude <= s.room) used[Cell(s.at.x + x, s.at.y + z)] = 0;
+                Level(s.at, 3.4f, 3f); Open(s.at, s.room, 0.22f);
             }
             float worst = 0f, sum = 0f; int at = 0, far250 = 0; foreach (var r in roads) for (int i = 0; i < r.pts.Count; i += 3) { var p = r.pts[i]; if (InCity(p)) continue; float d = lonely(p); worst = Mathf.Max(worst, d); sum += d; at++; if (d > 250f) far250++; }
             report.Add("  rain shelters: " + n + "; out on the roads a roof is " + (sum / Mathf.Max(1, at)).ToString("0") + " m away on the whole, " + worst.ToString("0") + " m at the most, over 250 m along " + (100f * far250 / Mathf.Max(1, at)).ToString("0") + "% of them");
@@ -356,6 +387,7 @@ namespace AscendantDao.EditorTools
                 for (int a = 0; a <= 180; a += 15) foreach (int side in new[] { 1, -1 })
                     {
                         var d = FwdOf(YawOfDir(s.front) + a * side).normalized; var p = s.at + d * r; if (Mathf.Abs(Hat(p.x, p.y) - y) > 2.5f || !room(p)) continue;
+                        if (a > 135 && s.kind != "secret" && !s.round && InFront(s, y, r + 10f, room)) return;
                         report.Add("  " + s.name + " is come to from " + r.ToString("0.0") + " m off, " + a + " degrees round: there is no room nearer"); s.front = d; s.stand = r; return;
                     }
             // Out in the water or ringed by it (a quay, a wreck): come to it from the nearest dry shore, whatever its height.
@@ -372,10 +404,54 @@ namespace AscendantDao.EditorTools
                 {
                     if (o == s || o.kind != "landmark" || Vector2.Distance(o.at, s.at) > 12f) continue;
                     var q = o.Sat ? o.at : o.at + o.front * o.stand; var d = q - s.at; if (d.magnitude < 1f) continue;
-                    report.Add("  " + s.name + " is come to from where " + o.name + " is, " + d.magnitude.ToString("0.0") + " m off"); s.front = d.normalized; s.stand = d.magnitude; return;
+                    report.Add("  " + s.name + " is come to from where " + o.name + " is, " + d.magnitude.ToString("0.0") + " m off"); s.front = d.normalized; s.stand = d.magnitude; s.floor = o.floor; return;
                 }
             report.Add("  " + s.name + ": NOWHERE TO STAND at it");
         }
+
+        /// <summary>The nearest room is behind it: a little further out in front is better, or else at its side. False: neither has any, and it is come to from behind.</summary>
+        static bool InFront(Reserved s, float y, float reach, System.Func<Vector2, bool> room)
+        {
+            foreach (var part in new[] { new[] { 0, 45 }, new[] { 60, 90 } })
+                for (float r = 4f; r <= reach; r += 0.5f)
+                    for (int a = part[0]; a <= part[1]; a += 15) foreach (int side in new[] { 1, -1 })
+                        {
+                            var d = FwdOf(YawOfDir(s.front) + a * side).normalized; var p = s.at + d * r; if (Mathf.Abs(Hat(p.x, p.y) - y) > 2.5f || !room(p)) continue;
+                            report.Add("  " + s.name + " is come to from " + r.ToString("0.0") + " m off, " + a + " degrees round: what is nearer lies behind it"); s.front = d; s.stand = r; return true;
+                        }
+            return false;
+        }
+
+        /// <summary>A find hidden by a great landmark (the Elder of All Trees, a furnace's base) lies inside it, and is searched from its edge.
+        /// The find and where one searches stay as they are: only its model is stood by the searcher's feet, where it can be seen.</summary>
+        static void FindsAtTheEdge()
+        {
+            ForgetSquares(); // the last land built in this Unity left its own behind (PutSites asks after People), and every land but the first of a batch looked among another land's things
+            foreach (var s in keptPlaces)
+            {
+                if (s.kind == "secret" && s.prop != null && float.IsNaN(s.y) && WaterHere(s.at.x, s.at.y)) // in a landmark out in the water: on its floor by the searcher, not on the lake's bed under it (the reliquary in the Sunken Shrine)
+                {
+                    StandClear(s); if (float.IsNaN(s.floor)) continue; var sunk = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (sunk == null) continue;
+                    var by = s.at + s.front * (s.stand - 1.45f); float level = waterAt[Cell(by.x, by.y)]; sunk.at = new Vector3(by.x, (float.IsNaN(level) ? SeaLevel : level) + s.floor, by.y); sunk.yaw = YawOfDir(s.front);
+                    report.Add("  " + s.name + ": its model stands on the floor over the water, " + (-by.x).ToString("0") + " E, " + (-by.y).ToString("0") + " N, where it is searched"); continue;
+                }
+                if (s.kind != "secret" || s.prop == null || !float.IsNaN(s.y) || WaterHere(s.at.x, s.at.y)) continue;
+                StandClear(s); if (s.stand < 2.5f) continue;
+                var pick = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (pick == null) continue;
+                var stand = s.at + s.front * s.stand; if (WaterHere(stand.x, stand.y)) continue;
+                var spot = stand - s.front * 1.45f; // the nearest the landmark that is clear of it, else against it
+                for (int a = 0; a <= 120; a += 15)
+                {
+                    var one = stand + FwdOf(YawOfDir(-s.front) + a) * 1.45f; var two = stand + FwdOf(YawOfDir(-s.front) - a) * 1.45f;
+                    if (FindFits(one)) { spot = one; break; }
+                    if (FindFits(two)) { spot = two; break; }
+                }
+                pick.at = new Vector3(spot.x, Hat(spot.x, spot.y) - 0.03f, spot.y); pick.yaw = YawOfDir((stand - spot).normalized);
+                report.Add("  " + s.name + ": its model stands at the edge, " + (-spot.x).ToString("0") + " E, " + (-spot.y).ToString("0") + " N, where it is searched");
+            }
+        }
+
+        static bool FindFits(Vector2 p) { return !NearBlocked(p, 0.7f) && !ByTrunk(p, 0.7f) && !WaterHere(p.x, p.y) && Rise(p, 0.7f) < 0.8f; }
 
         static Sites PutSites(Transform root)
         {
@@ -390,7 +466,9 @@ namespace AscendantDao.EditorTools
             foreach (var s in keptPlaces)
             {
                 if (s.kind == "landmark" || s.kind == "hidden" || s.kind == "lair" || s.kind == "secret") StandClear(s);
-                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = on(s.Sat ? s.at : s.at + s.front * s.stand), yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
+                var foot = on(s.Sat ? s.at : s.at + s.front * s.stand);
+                if (!float.IsNaN(s.floor)) { float level = waterAt[Cell(foot.x, foot.z)]; foot.y = (float.IsNaN(level) ? SeaLevel : level) + s.floor; }
+                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : s.kind == "secret" && !float.IsNaN(s.floor) ? new Vector3(s.at.x, foot.y, s.at.y) : on(s.at), stand = s.kind == "seat" && !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : foot, yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
             }
             var go = new GameObject("Sites"); go.transform.SetParent(root, false); var c = go.AddComponent<Sites>(); c.region = Region; c.sites = list.ToArray();
             return c;

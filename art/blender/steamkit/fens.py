@@ -341,10 +341,10 @@ def pool_of_lights(spec, lod=0):
     _, m, rnd = _begin(spec, lod)
     cols, n, S = [], 24 if lod == 0 else 12 if lod == 1 else 8, _stones()
     m.lathe([(11.6, -2.6), (11.4, 0.25), (10.5, 0.25), (10.4, -2.6)], S.dressed, n=n, smooth=False)
-    for k in range(12):  # the kerb is walked on
-        a = math.pi * k / 6
+    for k in range(72):  # the kerb is walked on: small boxes, each reaching into the next (twelve long ones left holes as wide as a step)
+        a = math.pi * k / 36
         x, y = 10.95 * math.cos(a), 10.95 * math.sin(a)
-        cols.append(((x - 2.0 * abs(math.sin(a)) - 0.5, y - 2.0 * abs(math.cos(a)) - 0.5, -2.6), (x + 2.0 * abs(math.sin(a)) + 0.5, y + 2.0 * abs(math.cos(a)) + 0.5, 0.25)))
+        cols.append(((x - 0.6, y - 0.6, -2.6), (x + 0.6, y + 0.6, 0.25)))
     m.lathe([(3.6, -2.6), (3.4, 0.4), (3.0, 0.4), (2.9, 0.7), (0, 0.95)], S.dressed, n=n, smooth=False)
     cols.append(((-2.7, -2.7, -2.6), (2.7, 2.7, 0.6)))
     m.lathe([(2.7, 0.72), (1.6, 1.0), (0, 1.1)], P.flat('#6f8f6a', name='fenMoss'), n=n, smooth=False)

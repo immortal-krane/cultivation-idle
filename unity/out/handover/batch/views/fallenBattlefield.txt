@@ -1,0 +1,48 @@
+# fallenBattlefield: for the land pass; road and street points from fallenBattlefield-road-ways.txt, place points from fallenBattlefield-place-ways.txt and -report.txt (2026-12-18)
+# name how east north up yaw pitch far [hour]
+# from the air, the same eyes as the 2026-12-17 pictures
+town-air                   eye 2420 -3902 55.0 53 29 0 hour=10
+iron-air                   eye 900 -3463 24.0 286 12 0 hour=10
+well-air                   eye 3812 -3940 24.0 144 14 0 hour=10
+godAir                     eye 1538 -3721 30.0 120 3 0 hour=16
+red-air                    eye 1550 -4215 30.0 323 3 0 hour=17
+wide                       eye 3284 -3638 130.0 255 11 0 hour=16
+# streets
+arrive                     stand 2440.0 -3880.0 0 60 9 6.5 hour=10
+rest-st1                   stand 2509.0 -3854.5 0 93 8 6 hour=10
+rest-night                 stand 2509.0 -3854.5 0 93 8 6 hour=21
+rest-st2                   stand 2477.0 -3857.0 0 231 8 6 hour=10
+iron-st1                   stand 847.1 -3424.4 0 294 8 6 hour=10
+iron-st2                   stand 839.6 -3458.6 0 262 8 6 hour=10
+well-st1                   stand 3845.9 -3977.0 0 84 8 6 hour=10
+well-st2                   stand 3846.6 -3956.3 0 116 8 6 hour=10
+# borders: each arch from inside its halt and from the border side
+b-marsh                    stand 76.7 -3414.4 0 246 8 6 hour=10
+b-marsh-back               stand 18.4 -3440.5 0 66 8 6 hour=10
+b-redDust                  stand 2374.4 -2640.5 0 330 8 6 hour=10
+b-redDust-back             stand 2357.8 -2580.5 0 180 8 6 hour=10
+b-jungle                   stand 2957.2 -4205.5 0 179 8 6 hour=10
+b-jungle-back              stand 2961.2 -4268.7 0 353 8 6 hour=10
+b-mirage                   stand 4519.9 -3996.9 0 82 8 6 hour=10
+b-mirage-back              stand 4582.2 -3993.6 0 272 8 6 hour=10
+b-fens                     stand 334.8 -4735.4 0 289 8 6 hour=10
+b-fens-back                stand 273.4 -4724.3 0 91 8 6 hour=10
+b-southWay                 stand 585.4 -5482.2 0 270 8 6 hour=10
+b-southWay-back            stand 522.5 -5478.4 0 97 8 6 hour=10
+b-fensShore                stand 1098.2 -6435.9 0 267 8 6 hour=10
+b-fensShore-back           stand 1035.7 -6437.4 0 91 8 6 hour=10
+country1                   stand 1637.5 -3507.8 0 305 8 6 hour=10
+country2                   stand 1379.9 -3698.5 0 172 8 6 hour=10
+country3                   stand 1079.6 -5740.1 0 141 8 6 hour=10
+# lone places
+fallenGod                  eye 1848 -4001 2.5 333 -1 0 hour=10
+godHand                    stand 1854.0 -4045.9 0 0 8 6 hour=10
+godFace                    stand 1500.0 -3709.4 0 97 8 6 hour=10
+swordGrave                 eye 2079 -3175 2.5 338 -3 0 hour=10
+lastBanner                 eye 1103 -3922 2.5 22 -14 0 hour=10
+generalsSeat               eye 3686 -3200 2.5 60 -12 0 hour=10
+generalsSeat-night         eye 3686 -3200 2.5 60 -12 0 hour=22
+generalsMound              stand 553.8 -3904.2 0 103 8 6 hour=10
+cairn                      stand 705.5 -3942.6 0 240 8 6 hour=10
+seatSand-banner            stand 3772.2 -3662.2 0 127 8 6 hour=10
+seatScarlet                stand 919.7 -3974.2 0 277 8 6 hour=10

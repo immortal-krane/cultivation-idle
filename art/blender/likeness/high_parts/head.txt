@@ -1,0 +1,6 @@
+"""The High stage. Him: ivory brocade collars under an open pine coat, two winged shoulder plates over a guard of scales, jade bracers, gold dragon buckle, two jade tablets, gold dragons on every panel, gauze from the hips.
+Her: gold openwork shoulders, ivory feathers over long gauze leaves, jade lotus belt, a skirt that fades from pine to pale jade. Cut in the sheet's pose, carried back to the shared rest."""
+from early import *
+import early, mid
+from mid import poly, grow, strokes, cords, solid, tree_of, sprig, scroll, vine, ang, lathe, tassel, ball, dragon, drawn, line, weigh, flat2, boot_emb, thread_, gauze, jade_
+from cut_high import CUT_H

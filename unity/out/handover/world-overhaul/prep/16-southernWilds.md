@@ -7,7 +7,7 @@ Plan: `prep/plans/southernWilds.json` (today's plan, edited). Views: `prep/views
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
-**First, once for the whole group:** add the two lines from `prep/SCHEDULE.md` ("First") to `batch/harness/ready.py`, or every dry run stops with "not whole in the kit".
+**The dry run's own fix is in:** `batch/harness/ready.py` already has the two lines from `prep/SCHEDULE.md` ("First"). Do not add them again.
 
 From the repo root:
 ```bash
@@ -126,6 +126,12 @@ Group C of `prep/SCHEDULE.md`: lands 13 to 16, one join and one pack, about 1 h 
 ## For the owner
 Nothing here blocks the build. The game's own hint for the Watcher's Platform says "East, the oldest tree the hunters will not cut", but the tree is **west** of Redcord Watch. The new story says west. **My recommendation: change the hint too;** it is shared with the web game.
 
+## Hidden finds of its own: made, 2026-12-22
+`wildsBones`, `wildsChest`, `wildsHollow` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
-- `seat-face.patch`: it goes on, but is not compiled or run yet. It lets a seat in a plan say what it looks at. The plan is safe without it: the key is then not read.
+- `seat-face.patch`: it goes on and compiles with the other three (2026-12-22), but the seat has not been run with it yet. It lets a seat in a plan say what it looks at. The plan is safe without it: the key is then not read.
 - That the book is seen on the deck of the Watcher's Platform.
+
+## Dry run of the plan as it is now, 2026-12-22 15:42
+By the session that builds the land, with all patches in the project (**do not apply any**). Newer than every count above: one arrives at (8993, -4904) facing 105, along a street; the old spot looked at a house 14 m off. `wildsBones` had landed at (8201, -3639), near the desert, so `finds` holds it: (9307, -6092). `seatElder` stands at (9514, -5130) and faces the Elder, 115 m off. `seatReeds` 9 m from today. Not built yet.

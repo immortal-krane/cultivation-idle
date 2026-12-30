@@ -1,0 +1,375 @@
+{
+ "atlas": "steamKit_abode.png",
+ "atlasSlots": 36,
+ "materialMakerOverrides": [],
+ "materials": {
+  "abodePlaster": [
+   0,
+   0,
+   512
+  ],
+  "caveFloor": [
+   512,
+   0,
+   512
+  ],
+  "timber6f4827Y": [
+   1024,
+   0,
+   256
+  ],
+  "timber6f4827X": [
+   1280,
+   0,
+   256
+  ],
+  "abodeBoard523420": [
+   1536,
+   0,
+   256
+  ],
+  "abodeBoard60402a": [
+   1792,
+   0,
+   256
+  ],
+  "abodeBoard59391f": [
+   1024,
+   256,
+   256
+  ],
+  "timber9c3027Z": [
+   1280,
+   256,
+   256
+  ],
+  "caveSky": [
+   1536,
+   256,
+   256
+  ],
+  "flatc4bca8": [
+   1792,
+   256,
+   256
+  ],
+  "flat54733f": [
+   0,
+   512,
+   256
+  ],
+  "flat6d8c4c": [
+   256,
+   512,
+   256
+  ],
+  "flate4dcc8": [
+   512,
+   512,
+   256
+  ],
+  "abodeSkyf4fbfa": [
+   768,
+   512,
+   256
+  ],
+  "abodeSkyedf7f6": [
+   1024,
+   512,
+   256
+  ],
+  "abodeSkyf8fdfc": [
+   1280,
+   512,
+   256
+  ],
+  "flat8e877a": [
+   1536,
+   512,
+   256
+  ],
+  "abodeSkya9c2c8": [
+   1792,
+   512,
+   256
+  ],
+  "flat48525e": [
+   0,
+   768,
+   256
+  ],
+  "abodeSkye4f1f1": [
+   256,
+   768,
+   256
+  ],
+  "timber6f4827Z": [
+   512,
+   768,
+   256
+  ],
+  "flat4a6638": [
+   768,
+   768,
+   256
+  ],
+  "abodeSkyd9eaeb": [
+   1024,
+   768,
+   256
+  ],
+  "flat7f9a55": [
+   1280,
+   768,
+   256
+  ],
+  "planked6f4827_0.26": [
+   1536,
+   768,
+   256
+  ],
+  "abodeSkycee2e4": [
+   1792,
+   768,
+   256
+  ],
+  "abodeSkyc3dadd": [
+   0,
+   1024,
+   256
+  ],
+  "abodeSkyb9d1d6": [
+   256,
+   1024,
+   256
+  ],
+  "abodeSkyb0c9cf": [
+   512,
+   1024,
+   256
+  ],
+  "timber9c3027Y": [
+   768,
+   1024,
+   256
+  ],
+  "timber9c3027X": [
+   1024,
+   1024,
+   256
+  ],
+  "flat3f5a3a": [
+   1280,
+   1024,
+   256
+  ],
+  "lanternPapere8d9b4": [
+   1536,
+   1024,
+   256
+  ],
+  "lanternCap6f4827": [
+   1792,
+   1024,
+   256
+  ],
+  "lanternPaperb8402e": [
+   0,
+   1280,
+   256
+  ],
+  "lanternPaperffcf7a": [
+   256,
+   1280,
+   256
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "cavernAbode",
+   "kit": "cavern",
+   "w": 14.0,
+   "d": 10.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 16268
+   },
+   "sockets": {
+    "boxes": [
+     {
+      "x0": -7.3,
+      "y0": -5.35,
+      "z0": -0.4,
+      "x1": 7.3,
+      "y1": 5.3,
+      "z1": 0.0
+     },
+     {
+      "x0": -7.3,
+      "y0": 5.01,
+      "z0": -0.1,
+      "x1": 7.3,
+      "y1": 5.3,
+      "z1": 3.5
+     },
+     {
+      "x0": -7.3,
+      "y0": -5.0,
+      "z0": -0.1,
+      "x1": -7.01,
+      "y1": 5.0,
+      "z1": 3.5
+     },
+     {
+      "x0": 7.01,
+      "y0": -5.0,
+      "z0": -0.1,
+      "x1": 7.3,
+      "y1": 5.0,
+      "z1": 3.5
+     },
+     {
+      "x0": -7.3,
+      "y0": -5.3,
+      "z0": -0.1,
+      "x1": -1.0,
+      "y1": -5.01,
+      "z1": 3.5
+     },
+     {
+      "x0": 1.0,
+      "y0": -5.3,
+      "z0": -0.1,
+      "x1": 7.3,
+      "y1": -5.01,
+      "z1": 3.5
+     },
+     {
+      "x0": -1.8,
+      "y0": -9.799999999999999,
+      "z0": -0.5,
+      "x1": 1.8,
+      "y1": -9.12,
+      "z1": 3.2
+     }
+    ],
+    "spots": [
+     {
+      "act": "arrive",
+      "look": "",
+      "x": 0.0,
+      "y": -3.8,
+      "z": 0.0,
+      "face": 180.0,
+      "way": []
+     },
+     {
+      "act": "leave",
+      "look": "",
+      "x": 0.0,
+      "y": -7.7,
+      "z": 0.0,
+      "face": 0.0,
+      "way": []
+     }
+    ],
+    "lights": [
+     {
+      "x": 0.0,
+      "y": 6.9,
+      "z": 3.9,
+      "reach": 11.0,
+      "day": true
+     },
+     {
+      "x": 0.0,
+      "y": 8.6,
+      "z": 6.6,
+      "reach": 7.0,
+      "day": true
+     },
+     {
+      "x": 0,
+      "y": -8.0,
+      "z": 1.7,
+      "reach": 6.5,
+      "day": true
+     },
+     {
+      "x": 0.0,
+      "y": -7.45,
+      "z": 2.25,
+      "reach": 7.5,
+      "day": false
+     },
+     {
+      "x": -4.25,
+      "y": 0.0,
+      "z": 2.37,
+      "reach": 8.5,
+      "day": false
+     },
+     {
+      "x": 4.25,
+      "y": 0.0,
+      "z": 2.37,
+      "reach": 8.5,
+      "day": false
+     },
+     {
+      "x": 0.0,
+      "y": -1.65,
+      "z": 2.67,
+      "reach": 8.5,
+      "day": false
+     }
+    ],
+    "use": "abode"
+   },
+   "materials": {
+    "glow_b8402e": 80,
+    "glow_e8d9b4": 120,
+    "glow_ffcf7a": 6,
+    "mm_darkTimber": 443,
+    "mm_redLacquer": 584,
+    "own_caveFloor_57503f": 19,
+    "own_caveSky": 2
+   },
+   "bytes": 997984
+  }
+ ],
+ "mmMaterials": [
+  "glow_b8402e",
+  "glow_e8d9b4",
+  "glow_ffcf7a",
+  "mm_darkTimber",
+  "mm_redLacquer",
+  "own_caveFloor_57503f",
+  "own_caveSky"
+ ],
+ "seconds": {
+  "build": 0.7,
+  "atlasBake": 3.0,
+  "export": 0.5
+ },
+ "sheet": "steamKit_abode",
+ "size": 2048
+}

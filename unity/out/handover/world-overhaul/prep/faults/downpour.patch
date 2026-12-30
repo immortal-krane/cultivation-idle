@@ -1,0 +1,109 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+index df5f2983..d77af3c8 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+@@ -51,6 +51,10 @@ namespace AscendantDao.Game
+         public float Mist { get; private set; }
+         public float Falling { get; private set; }
+         public float Wind { get; private set; }
++        /// <summary>How far rain or blown sand is a violent one, 0 to 1: longer and brighter streaks, and twice as many.</summary>
++        public float Hard { get; private set; }
++        /// <summary>For the checks: what is violent falls as the ordinary does (-softrain), to compare.</summary>
++        [NonSerialized] public bool soft = Route.Flag("-softrain") || old;
+         public float Wet { get; private set; }
+         /// <summary>0 as it is, 1 nothing falls: only what is seen falling, the weather itself goes on.</summary>
+         [NonSerialized] public float stilled;
+@@ -76,18 +80,18 @@ namespace AscendantDao.Game
+         static readonly int FallId = Shader.PropertyToID("_Fall"), WetId = Shader.PropertyToID("_Wet"), WindId = Shader.PropertyToID("_Wind"), BlownId = Shader.PropertyToID("_Blown"), CeilId = Shader.PropertyToID("_Ceil"),
+             LookId = Shader.PropertyToID("_Look"), TintId = Shader.PropertyToID("_Tint"), RainId = Shader.PropertyToID("_RainOnWater"), SmoothId = Shader.PropertyToID("_Smoothness"), BaseId = Shader.PropertyToID("_BaseColor");
+ 
+-        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told; bool arrived = true; // come by no road, and the weather here not told yet
++        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; bool violent; Material second; SaveKeeper keeper; JsonValue told; bool arrived = true; // come by no road, and the weather here not told yet
+ 
+         const float DriftBox = 52f; // Drift.shader's
+         static readonly int DriftId = Shader.PropertyToID("_DriftHow"), DriftTintId = Shader.PropertyToID("_DriftTint");
+-        Material drift; Mesh wisps; Vector2 carried; Vector3 surveyed; static readonly bool still = Route.Flag("-nodrift");
++        Material drift; Mesh wisps; Vector2 carried; Vector3 surveyed; static readonly bool still = Route.Flag("-nodrift"), old = Route.Flag("-oldrain"); // asked once: it fetches the whole command line
+ 
+         void Awake() { var s = Resources.Load<Shader>("Drift"); if (s != null) drift = new Material(s) { name = "Drift" }; Here = this; Hold(Route.Arg("-weather") ?? "clear"); held = Route.Arg("-weather"); }
+ 
+-        /// <summary>Keeps to one kind from now on, already in full: "rain", "violent:rain".</summary>
++        /// <summary>Keeps to one kind from now on, already in full: "light:rain", "rain", "violent:rain".</summary>
+         public void Hold(string kind)
+         {
+-            held = kind; Now = kind.StartsWith("violent:") ? Looks(kind.Substring(8), 1f, true, 0) : Looks(kind, 0.6f, false, 0);
++            held = kind; violent = kind.StartsWith("violent:"); Now = violent ? Looks(kind.Substring(8), 1f, true, 0) : kind.StartsWith("light:") ? Looks(kind.Substring(6), 0.25f, false, 0) : Looks(kind, 0.6f, false, 0);
+             Falling = 0f; Take(1f); Take(1f); Wet = Now.falls == Falls.Rain ? 1f : 0f;
+         }
+ 
+@@ -101,7 +105,7 @@ namespace AscendantDao.Game
+         {
+             if (Here == this) Here = null;
+             Shader.SetGlobalFloat(WetId, 0f); Shader.SetGlobalFloat(RainId, 0f); Wetten(0f); // leave the project's own materials as they were
+-            if (drift != null) Destroy(drift); if (wisps != null) Destroy(wisps); if (ceiling != null) Destroy(ceiling); if (mesh != null) Destroy(mesh);
++            if (second != null) Destroy(second); if (drift != null) Destroy(drift); if (wisps != null) Destroy(wisps); if (ceiling != null) Destroy(ceiling); if (mesh != null) Destroy(mesh);
+         }
+ 
+         // ------------------------------------------------------------------ which weather
+@@ -133,8 +137,8 @@ namespace AscendantDao.Game
+             var engine = keeper.Engine; if (engine == null) return;
+             engine.Under(region, DayClock.Now != null ? DayClock.Now.hour : 12f);
+             var sky = engine.SkyOver(region); if (sky == null || sky == told) return;
+-            told = sky; var violent = sky["violent"];
+-            var look = Looks(sky["kind"].AsString(), (float)sky["strength"].Number, violent != null && violent.Bool, (int)sky["day"].Number);
++            told = sky; var fierce = sky["violent"]; violent = fierce != null && fierce.Bool;
++            var look = Looks(sky["kind"].AsString(), (float)sky["strength"].Number, violent, (int)sky["day"].Number);
+             if (look.kind == "mist" && DayClock.Now != null) look.mist *= Mathf.Lerp(1f, 0.4f, Mathf.InverseLerp(8f, 12f, DayClock.Now.hour) * Mathf.InverseLerp(18f, 14f, DayClock.Now.hour)); // the sun thins it
+             Now = look;
+             if (arrived) { arrived = false; Take(1f); Take(1f); Wet = Now.falls == Falls.Rain && Falling > 0.05f ? 1f : 0f; Settled++; } // as it already was when you came
+@@ -147,6 +151,7 @@ namespace AscendantDao.Game
+             bool change = Now.falls != falling; if (change && Falling < 0.02f) { falling = Now.falls; change = false; Dress(); }
+             Cloud = Mathf.MoveTowards(Cloud, Now.cloud, part); Mist = Mathf.MoveTowards(Mist, Now.mist, part); Wind = Mathf.MoveTowards(Wind, Now.wind, part);
+             Falling = Mathf.MoveTowards(Falling, change || Cloud < Now.cloud * 0.6f ? 0f : Now.fall, part); // the sky closes first
++            float hard = Mathf.MoveTowards(Hard, violent && !soft && (Now.falls == Falls.Rain || Now.falls == Falls.Dust) ? 1f : 0f, part); if (hard != Hard) { Hard = hard; Dress(); }
+         }
+ 
+         /// <summary>Whether something overhead keeps the weather off a place near the player.</summary>
+@@ -178,6 +183,11 @@ namespace AscendantDao.Game
+             fall.SetVector(WindId, gust); fall.SetVector(BlownId, blown); // how far it has been carried: the wind changes, and nothing may jump
+             var p = new RenderParams(fall) { worldBounds = new Bounds(eye.transform.position, Vector3.one * 60f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+             Graphics.RenderMesh(p, mesh, 0, Matrix4x4.identity);
++            if (Hard < 0.01f || falling != Falls.Rain && falling != Falls.Dust) return;
++            // The same streaks once more, half a box aside, as many of them as it is violent.
++            if (second == null) second = new Material(fall) { name = "Fall again" };
++            second.SetFloat(FallId, falls * Hard); second.SetVector(WindId, gust); second.SetVector(BlownId, blown + new Vector3(Box * 0.37f, 0f, Box * 0.61f)); second.SetVector(LookId, fall.GetVector(LookId)); second.SetColor(TintId, fall.GetColor(TintId));
++            p.material = second; Graphics.RenderMesh(p, mesh, 0, Matrix4x4.identity);
+         }
+ 
+         /// <summary>What the wind carries along the ground. mapped: whether the map of what is overhead has been kept up this frame already.</summary>
+@@ -219,7 +229,10 @@ namespace AscendantDao.Game
+                 case Falls.Motes: look = new Vector4(-0.25f, 0.015f, 0.03f, 1.2f); tint = new Color(0.75f, 0.95f, 1f, 0.9f); break; // they drift the wrong way
+                 default: look = new Vector4(11f, 0.006f, 0.34f, 0f); tint = new Color(0.82f, 0.88f, 0.94f, 0.42f); break;
+             }
+-            if (Route.Flag("-oldrain")) { if (falling == Falls.Rain) { look = new Vector4(11f, 0.011f, 0.55f, 0f); tint.a = 0.34f; } else if (falling == Falls.Dust) { look.y = still ? 0.012f : 0.016f; look.z = still ? 0.4f : 0.55f; } } // to compare
++            // A violent one has to read as one in a still picture. Never its speed: the streaks' places are worked out from it, and would jump.
++            if (falling == Falls.Rain) { look.y = Mathf.Lerp(look.y, 0.0075f, Hard); look.z = Mathf.Lerp(look.z, 0.62f, Hard); tint.a = Mathf.Lerp(tint.a, 0.72f, Hard); }
++            else if (falling == Falls.Dust) { look.z = Mathf.Lerp(look.z, 0.42f, Hard); tint.a = Mathf.Lerp(tint.a, 0.52f, Hard); }
++            if (old) { if (falling == Falls.Rain) { look = new Vector4(11f, 0.011f, 0.55f, 0f); tint.a = 0.34f; } else if (falling == Falls.Dust) { look.y = still ? 0.012f : 0.016f; look.z = still ? 0.4f : 0.55f; } } // to compare
+             fall.SetVector(LookId, look); fall.SetColor(TintId, tint);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Rain.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Rain.cs
+index aabacddf..c520eb32 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Rain.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Rain.cs
+@@ -11,11 +11,11 @@ namespace AscendantDao.Game
+         IEnumerator RainRun()
+         {
+             var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); k.clock.hour = 12f; yield return Put(gate.at, gate.facing); var you = w.transform.position; var eye = you + new Vector3(4f, 2.5f, 4f);
+-            foreach (var kind in new[] { "rain", "violent:rain", "violent:dust" })
++            foreach (var kind in new[] { "light:rain", "rain", "violent:rain", "dust", "violent:dust" })
+             {
+-                Weather.Here.Hold(kind); yield return new WaitForSeconds(1.5f); var look = Weather.Here.fall.GetVector("_Look"); Say(look.y <= 0.0101f && look.z <= 0.36f, "rain: " + kind + " falls in streaks " + (look.y * 2000f).ToString("0") + " mm wide and " + (look.z * 100f).ToString("0") + " cm long"); yield return From(eye, you + Vector3.up, "rain-" + kind.Replace(":", "-"));
++                Weather.Here.Hold(kind); yield return new WaitForSeconds(1.5f); var look = Weather.Here.fall.GetVector("_Look"); bool hard = kind.StartsWith("violent:") && !Weather.Here.soft; Say(look.y <= 0.0101f && (hard ? look.z > 0.4f && look.z < 0.7f && Weather.Here.Hard > 0.99f : look.z <= 0.36f && Weather.Here.Hard < 0.01f), "rain: " + kind + " falls in streaks " + (look.y * 2000f).ToString("0") + " mm wide and " + (look.z * 100f).ToString("0") + " cm long"); yield return From(eye, you + Vector3.up, "rain-" + kind.Replace(":", "-")); if (kind.StartsWith("violent:")) { Weather.Here.soft = !Weather.Here.soft; Weather.Here.Hold(kind); yield return new WaitForSeconds(1.5f); yield return From(eye, you + Vector3.up, "rain-" + kind.Replace(":", "-") + "-soft"); yield return From(you + new Vector3(0f, 1.7f, 0f), you + new Vector3(-20f, 1.5f, -12f), "rain-" + kind.Replace(":", "-") + "-soft-far"); Weather.Here.soft = !Weather.Here.soft; Weather.Here.Hold(kind); yield return new WaitForSeconds(1.5f); yield return From(you + new Vector3(0f, 1.7f, 0f), you + new Vector3(-20f, 1.5f, -12f), "rain-" + kind.Replace(":", "-") + "-far"); }
+             }
+-            Weather.Here.Hold("violent:rain"); yield return Cost("the rain itself", off => Weather.Here.stilled = off ? 1f : 0f, eye, you + Vector3.up); Weather.Here.stilled = 0f; Weather.Here.Hold("clear");
++            Weather.Here.Hold("violent:rain"); yield return Cost("the rain itself", off => Weather.Here.stilled = off ? 1f : 0f, eye, you + Vector3.up); Weather.Here.stilled = 0f; foreach (var kind in new[] { "violent:rain", "violent:dust" }) { Weather.Here.Hold(kind); yield return Cost("what makes " + kind + " violent", off => { Weather.Here.soft = off; Weather.Here.Hold(kind); }, eye, you + Vector3.up); Weather.Here.soft = false; } Weather.Here.Hold("clear");
+         }
+     }
+ }

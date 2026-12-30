@@ -1,5 +1,7 @@
 # 8 Mirage Sands: ready to build, 2026-12-21
 
+> **BUILT 2026-12-22, session 22.** What it is now: `../regions/08-mirageSands.md`, top. The rest of this sheet is the plan as it was before the build; do not follow it again.
+
 Plan: `plans/mirageSands.json` (today's plan, edited). Views: `views/mirageSands.txt`, 45.
 **Not built or seen in the game. The dry run was done, with today's code and this plan**, in a private copy. Marks: **seen** = in a picture, **read** = from a report or code, **dry run** = the builder's own layout without Unity, **unproven** = needs the build.
 **Checked in the dry run:** whole outlines of all 422 buildings and structures against each other, the roads and the water: 0 overlaps, 0 on a road, only the ferry pier, which belongs there, in water. Everything set round a place finds room. Every model is in the kit or the house set.
@@ -116,6 +118,9 @@ In `art/blender/steamkit/dunes.py`, `_beds()` paints two of the three beds with 
 - **Ready:** `sameWell`. `noonTomb`: the lair has the id `terror_mirageSands`, as the story asks (dry run).
 - `facesOasis`: ready. Its `lintel` beat already asks within 13 m (read).
 - **Owner's question:** should the Queen's Watcher stand, as her lore says? My recommendation: later, as already answered in decision 17. No story here needs it.
+
+## Hidden finds of its own: made, 2026-12-22
+`sandBones`, `sandChest`, `sandUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
 
 ## Unproven
 Everything in Unity. Most of all: mud-brick beside the tiled town houses at Ninewells, whether the thinner dunes look empty, and the border planting (the dry run has no plants).

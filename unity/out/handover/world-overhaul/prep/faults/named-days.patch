@@ -1,0 +1,228 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs
+new file mode 100644
+index 0000000..fb3be93
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs
+@@ -0,0 +1,99 @@
++// The named people do not stand in one spot from one day to the next. In the morning they are a few steps to one side, by
++// day at their own place, in the late afternoon a few steps to the other, and through the night at their own place again,
++// where they kneel and cultivate. They walk from one to the next; where nobody sees, they are simply there.
++//
++// The two further places are looked for on the ground itself when they come in: level, dry, in plain reach on foot, clear of
++// doors, of everything kept for something and of where the townsfolk walk, and never further than Far from their own. So
++// whoever comes for them finds them where they always were. Where no such place is, they stay. An elder keeps the hours
++// the engine gives them and is not in this; nor is the day's traveller. Off with -nodays.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Folk
++    {
++        const float Far_ = 5.6f, Strolls = 1.15f;
++        static bool Still { get { return still ?? (still = Route.Flag("-nodays")).Value; } } static bool? still;
++
++        /// <summary>One person's day: their own place first, then the morning's and the evening's where there are such.</summary>
++        internal sealed class Day { public readonly Vector3[] at = new Vector3[3]; public readonly float[] yaw = new float[3]; public readonly bool[] has = { true, false, false }; public int spot, looked; public bool walks, via; }
++
++        /// <summary>For the checks: how many places somebody has, which of them they are to be at, and whether they are there.</summary>
++        public static int PlacesOf(Person p) { int n = 0; if (p.day != null) foreach (var h in p.day.has) if (h) n++; return n; }
++        public static bool Walks(Person p) { return p.day != null && p.day.walks; }
++        public static Vector3 OwnPlace(Person p) { return p.day != null ? p.day.at[0] : p.at; }
++
++        static int Due(Day d, float hour) { int k = DayClock.Within(hour, 6f, 9.5f) ? 1 : DayClock.Within(hour, 16f, 20f) ? 2 : 0; return d.has[k] ? k : 0; }
++
++        /// <summary>The ground about their own place has come in: their day is laid out, and they are where the hour has them.</summary>
++        void Begin(Person p)
++        {
++            if (Still || p.kind != "cast" || p.from != p.until) return;
++            if (p.day == null) { p.day = new Day(); p.day.at[0] = p.at; p.day.yaw[0] = p.yaw; }
++            // What was not found is looked for again when they next come in, three times in all; and not while a tile beside them is still on its way: nobody can stand there yet.
++            var d = p.day; var world = TileStreamer.World;
++            if (d.looked < 3 && !(d.has[1] && d.has[2]) && (world == null || world.ReadyRound(d.at[0], Far_ + 3f)))
++            {
++                d.looked++; float first = Mathf.Repeat(d.at[0].x * 7.3f + d.at[0].z * 3.1f, 360f);
++                for (int k = 1; k < 3; k++)
++                    for (int n = 0; n < 36 && !d.has[k]; n++)
++                    {
++                        float turn = first + (n % 12) * 30f, far = Far_ - 0.9f * (n / 12); if (d.has[3 - k] && Mathf.Abs(Mathf.DeltaAngle(turn, d.yaw[3 - k])) < 70f) continue;
++                        Vector3 at; if (!Open(d.at[0], turn, far, out at)) continue;
++                        d.has[k] = true; d.at[k] = at; d.yaw[k] = turn; // looking out, away from where they were
++                    }
++            }
++            p.day.spot = Due(p.day, keeper.clock.hour); p.day.walks = false; p.at = p.day.at[p.day.spot]; p.yaw = p.day.yaw[p.day.spot];
++        }
++
++        /// <summary>Whether one can walk there from their own place in a straight line, and stand there in nobody's way.</summary>
++        static bool Open(Vector3 from, float turn, float far, out Vector3 at)
++        {
++            var way = Quaternion.Euler(0, turn, 0) * Vector3.forward; at = from; RaycastHit hit; const float Step = 0.7f; int steps = Mathf.CeilToInt((far + 0.5f) / Step);
++            for (int i = 1; i <= steps; i++)
++            {
++                float d = Mathf.Min(i * Step, far); var p = from + way * d; p.y = at.y;
++                if (!Physics.Raycast(p + Vector3.up * 1f, Vector3.down, out hit, 2f, Solid, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.85f || Mathf.Abs(hit.point.y - at.y) > 0.3f) return false;
++                bool hot; if (Waters.Over(hit.point, out hot) - hit.point.y > 0.05f) return false;
++                if (Physics.CheckCapsule(hit.point + Vector3.up * 0.6f, hit.point + Vector3.up * 1.5f, 0.42f, Solid, QueryTriggerInteraction.Ignore)) return false;
++                at = hit.point;
++            }
++            if (Mathf.Abs(at.y - from.y) > 0.8f || Wilds.Grown(from, at, 0.45f)) return false;
++            var sites = Sites.Here; if (sites != null) foreach (var s in sites.sites) if (s.kind != "landmark" && s.kind != "hidden" && s.kind != "land" && s.kind != "hunt" && (Flat(s.stand, at) < 2.4f || Flat(s.at, at) < 2.4f)) return false;
++            foreach (var d in Doorway.All) if (d != null && Flat(d.DoorAt, at) < 3f) return false;
++            foreach (var s in Stands) if (Flat(s.Value.at, at) < 1.6f) return false;
++            var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd != null) foreach (var q in crowd.people)
++                for (int k = 0; k < q.path.Length; k++) if (Beside(q.path[k], q.path[(k + 1) % q.path.Length], at) < 1.3f) return false;
++            return true;
++        }
++
++        static float Beside(Vector3 a, Vector3 b, Vector3 p)
++        {
++            a.y = b.y = p.y = 0f; var w = b - a; float t = w.sqrMagnitude > 0.001f ? Mathf.Clamp01(Vector3.Dot(p - a, w) / w.sqrMagnitude) : 0f; return Vector3.Distance(a + w * t, p);
++        }
++
++        /// <summary>On to where the hour has them. True while they walk: they look where they go. Whoever comes up to them on the way is waited for.</summary>
++        bool Stroll(Person p, Vector3 you, float far)
++        {
++            var d = p.day; if (d == null || p.go == null || p.leaving) return false; int due = Due(d, keeper.clock.hour);
++            if (due != d.spot) { d.spot = due; d.walks = true; d.via = due != 0 && Flat(p.at, d.at[0]) > 0.3f; } // from one outer place to the other by their own: only from there is each known to be in reach
++            if (!d.walks || far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f || Time.unscaledTime < p.talks) return false;
++            var to = d.via ? d.at[0] : d.at[d.spot];
++            if (OutOfSight(p.at, you) && OutOfSight(to, you)) { p.at = d.at[d.spot]; d.walks = d.via = false; }
++            else
++            {
++                var next = Vector3.MoveTowards(new Vector3(p.at.x, 0, p.at.z), new Vector3(to.x, 0, to.z), Strolls * Time.deltaTime); next.y = p.at.y; RaycastHit hit;
++                if (Physics.Raycast(next + Vector3.up * 0.9f, Vector3.down, out hit, 1.8f, Solid, QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(p.go.transform)) next.y = Mathf.MoveTowards(p.at.y, hit.point.y, 1.5f * Time.deltaTime);
++                p.at = next; if (Flat(next, to) < 0.02f) { if (d.via) d.via = false; else d.walks = false; }
++            }
++            p.go.transform.position = p.at; p.yaw = d.walks ? Mathf.Atan2(to.x - p.at.x, to.z - p.at.z) * Mathf.Rad2Deg : d.yaw[d.spot]; return d.walks;
++        }
++
++        /// <summary>What they are at when nobody is by: at night the named kneel and cultivate.</summary>
++        string Idle(Person p, float far)
++        {
++            if (p.day != null) { if (far > 7f) p.kneels = DayClock.Within(keeper.clock.hour, 21f, 5.5f); else if (far < 5f) p.kneels = false; if (p.kneels && p.day.spot == 0 && p.figure.Has("Kneel")) return "Kneel"; }
++            return Rest(p.figure);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs.meta
+new file mode 100644
+index 0000000..7672e56
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 8c41d7e2b05f4f3a9a6e2d90b7135ce8
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index 68d8cfc..2fbc642 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -15,7 +15,7 @@ using UnityEngine.UI;
+ namespace AscendantDao.Game
+ {
+     [DefaultExecutionOrder(-53)] // after Acts (-55) and Hunts (-54), before Rig (-50), which asks all three what a key is for
+-    public sealed class Folk : MonoBehaviour
++    public sealed partial class Folk : MonoBehaviour
+     {
+         public static Folk Here { get; private set; }
+ 
+@@ -88,7 +88,7 @@ namespace AscendantDao.Game
+         public sealed class Person
+         {
+             public string kind, id, look; public Vector3 at; public float yaw, from, until;
+-            public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen;
++            public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen, kneels; internal Day day;
+         }
+ 
+         sealed class Thing { public string kind, id; public Person who; public int one = -1; public Transform body; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
+@@ -195,16 +195,16 @@ namespace AscendantDao.Game
+                 p.tryAgain = Time.unscaledTime + 0.7f; Vector3 at;
+                 if (!Footing(p.at, out at)) return; // the ground there is not in yet
+                 if (far < 25f && !OutOfSight(at, you) && Time.unscaledTime > arrived + 6f) return;
+-                p.at = at; p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
++                p.at = at; Begin(p); p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, p.at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
+                 if (p.figure != null) p.figure.BeginLoop(Rest(p.figure), Mathf.Repeat(p.at.x * 0.37f, 1f));
+                 return;
+             }
+             if (far > Hides || !here && OutOfSight(p.at, you)) { Away(p); return; }
+-            if (far > 40f) return;
++            bool walks = Stroll(p, you, far); if (far > 40f && !walks && (p.figure == null || p.figure.TargetClip != "Walk")) return;
+             // They look round at whoever comes up to them, and back to what they were at when left.
+             var d = you - p.go.transform.position; d.y = 0f; bool faces = far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f; float want = faces && d.sqrMagnitude > 0.04f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : p.yaw;
+             p.turned = Mathf.LerpAngle(p.turned, want, 1f - Mathf.Exp(-3.5f * Time.deltaTime)); p.go.transform.rotation = Quaternion.Euler(0, p.turned, 0);
+-            if (p.figure != null && !p.figure.Busy) { string clip = Time.unscaledTime < p.talks && p.figure.Has("Talk") ? "Talk" : Rest(p.figure); if (p.figure.TargetClip != clip) p.figure.Loop(clip, 0.35f); }
++            if (p.figure != null && !p.figure.Busy) { string clip = walks && p.figure.Has("Walk") ? "Walk" : Time.unscaledTime < p.talks && p.figure.Has("Talk") ? "Talk" : Idle(p, far); if (p.figure.TargetClip != clip || clip == "Kneel") p.figure.Loop(clip, 0.35f); }
+             if (cam != null) { bool hide = (cam.transform.position - p.go.transform.position - Vector3.up * 1.2f).sqrMagnitude < 0.9f; if (hide != p.unseen) { p.unseen = hide; foreach (var r in p.skins) if (r != null) r.forceRenderingOff = hide; } } // never the inside of a head
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+index c3847de..a4a5593 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+@@ -30,6 +30,27 @@ namespace AscendantDao.Game
+         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "folk-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
+         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
+ 
++        /// <summary>The named people through a day: by day at their own place; at five in the afternoon they walk a few steps on, in reach and on the ground, and at ten they are back.</summary>
++        IEnumerator Days()
++        {
++            int went = 0, asked = 0; float was = k.clock.hour;
++            foreach (var l in Folk.Lands.Where(l => k.Spot(l, SaveKeeper.Arrival) != null))
++                foreach (var p in Folk.Places(l).ToArray())
++                {
++                    k.clock.hour = 10f; yield return Put(p.Value + new Vector3(6f, 0.3f, 6f), 225f); yield return Until(() => f.Land_ == l && f.People.Any(q => q.id == p.Key && q.go != null), 45f);
++                    var who = f.People.FirstOrDefault(q => q.id == p.Key); if (who == null || who.go == null || who.kind != "cast") continue; asked++; float off = Flat(who.at - p.Value).magnitude;
++                    if (Folk.PlacesOf(who) < 2) { said.Add("LOOK " + p.Key + " has no other place to go to in " + l); continue; }
++                    if (off > 6f) { Say(false, p.Key + " is not at their own place at ten"); continue; }
++                    if (Flat(w.transform.position - who.at).magnitude < 5f) yield return Put(who.at + new Vector3(-6f, 0.3f, 6f), 135f);
++                    var own = Folk.OwnPlace(who); bool legs = false; float end = Time.realtimeSinceStartup + 25f; k.clock.hour = 8f; yield return null; yield return null; bool early = Folk.Walks(who) || Flat(who.at - own).magnitude > 2f; if (!early) k.clock.hour = 17f; yield return null;
++                    while (Time.realtimeSinceStartup < end) { yield return null; if (Folk.Walks(who) && who.go.GetComponentInChildren<Figure>().TargetClip == "Walk") legs = true; if (!Folk.Walks(who) && Flat(who.at - own).magnitude > 1.5f) break; }
++                    float far = Flat(who.at - own).magnitude; RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; yield return Shot("day-" + p.Key);
++                    k.clock.hour = 10f; yield return null; yield return Until(() => !Folk.Walks(who), 25f); float back = Flat(who.at - own).magnitude; bool good = far > 1.5f && far < 6f && on && back < 0.3f; if (good) went++;
++                    Say(good, p.Key + " in " + l + " goes " + far.ToString("0.0") + " m from their own place" + (legs ? " on foot" : " unseen") + (on ? "" : ", not on the ground") + ", and by ten is " + back.ToString("0.0") + " m from it");
++                }
++            k.clock.hour = was; if (asked > 0) Say(went * 2 >= asked, "at least half of the named people have a day: " + went + " of " + asked);
++        }
++
+         /// <summary>The picture, and whether leaves or a wall hide the player in it. What a page covers does not count.</summary>
+         IEnumerator Shows(string what)
+         {
+@@ -178,6 +199,7 @@ namespace AscendantDao.Game
+                     Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shows(p.Key);
+                     if (!handTried && word.Length > 0) yield return SlowHand(() => who.at);
+                 }
++            yield return Days();
+             if (Route.Flag("-pages")) Say(elderPages > 0, "with a cultivator the sects will hear, elders open a page: " + elderPages); // else this run proves no more than the mortal's
+             if (handTried || elderPages == 0) Say(handTried, "a slow hand on the mouse was tried while the view went round"); else said.Add("LOOK every elder in reach opened a page, so the slow hand on the mouse was not tried: the mortal's run does it");
+             // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+index 1b1cda9..9551c12 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+@@ -171,6 +171,28 @@ namespace AscendantDao.Game
+             return false;
+         }
+ 
++        /// <summary>Whether a trunk or a stone of the wilds stands within `room` of a straight way over the ground. Asked of the lists themselves: to a ray they are there only within some metres of the cultivator (Trunks).</summary>
++        public static bool Grown(Vector3 a, Vector3 b, float room)
++        {
++            foreach (var l in Land.All) if (l != null && l.wilds != null && l.wilds.Stands(a, b, room)) return true;
++            return false;
++        }
++
++        bool Stands(Vector3 a, Vector3 b, float room)
++        {
++            if (!items.IsCreated || !starts.IsCreated || apart == null) return false; var mid = (a + b) * 0.5f; var way = b - a; way.y = 0f; float along = way.sqrMagnitude, r = Mathf.Sqrt(along) * 0.5f + room + 6f; // 6: the widest stone
++            for (int k = Mathf.FloorToInt((mid.z - r - z0) / cell); k <= Mathf.FloorToInt((mid.z + r - z0) / cell); k++)
++            {
++                int s, last; if (!Row(k, mid.x, r, out s, out last)) continue;
++                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
++                {
++                    var it = items[i]; float wide = kinds[it.kind].trunk * it.height; if (wide <= 0f || Mathf.Abs(it.at.y - mid.y) > 6f) continue;
++                    var to = it.at - a; to.y = 0f; float t = along > 0f ? Mathf.Clamp01(Vector3.Dot(to, way) / along) : 0f; if ((to - way * t).magnitude < wide + room) return true;
++                }
++            }
++            return false;
++        }
++
+         /// <summary>The squares of one row that lie round a point, first and last.</summary>
+         bool Row(int b, float x, float r, out int from, out int to)
+         {

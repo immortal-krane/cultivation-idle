@@ -2,6 +2,7 @@
 // sky the beat asks for, sits, talks or presses, and says which beats showed. Start it with -stories so seat waits are short.
 //
 //   AscendantDao.exe -savecheck stories -stories -account <dir> -out <dir> [-only <part of a story id>] [-shots]
+//   ... -turns: only this, with lines as long as in play: two tales that speak in the same moment each have their turn.
 //
 // savecheck-stories.txt: PASS when the beat showed ([Stories] beat line), FAIL when it did not, LOOK when the tour could not
 // set the beat up (nobody of the town close by, a person not at their place). It never shows a beat itself.
@@ -69,6 +70,8 @@ namespace AscendantDao.Game
             var st = Stories.Here; string only = Route.Arg("-only"), onLand = Route.Arg("-land");
             if (f == null || st == null || !k.Engine.Folk) { Done(file, "FAIL no folk or no stories in this build"); yield break; }
             said.Add((Stories.Loud ? "PASS" : "FAIL") + " started with -stories");
+            if (Route.Flag("-turns")) { yield return Turns(st); Done(file, null); yield break; }
+            int tried = 0;
             foreach (var story in Stories.Book)
             {
                 if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand) continue;
@@ -78,8 +81,15 @@ namespace AscendantDao.Game
                     yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(story.land) != null && f.Land_ == story.land, 90f);
                 }
                 var land = Land.Of(story.land); if (land == null) { said.Add("LOOK " + story.id + ": " + story.land + " is not in this build"); continue; }
-                foreach (var b in story.beats) yield return Beat(story, b, land, st);
+                tried++; foreach (var b in story.beats) yield return Beat(story, b, land, st);
                 Weather.Here?.Hold("clear"); k.clock.hour = 10f;
+            }
+            if (tried == 0) said.Add("FAIL no story was tried" + (only != null ? ", asked for \"" + only + "\"" : "") + (onLand != null ? ", asked for the land " + onLand : "")); // a LOOK above says so where its land is not in this build
+            yield return InTurn(st);
+            if (Route.Flag("-pages"))
+            {
+                if (elders > 0) said.Add((elderPages > 0 ? "PASS " : "FAIL ") + "with a cultivator in Qi Refining, an elder opened a page " + elderPages + " times of " + elders);
+                if (towns > 0) said.Add("LOOK somebody of the town opened a page " + townPages + " times of " + towns + " (a farmer and the like never have one)");
             }
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
         }
@@ -91,15 +101,14 @@ namespace AscendantDao.Game
         IEnumerator Beat(Stories.Story story, Stories.Beat b, Land land, Stories st)
         {
             string key = story.id + "/" + b.name, how = "";
-            if (b.seat == "the seat in the skull") { said.Add("OFF " + key + ": waits for the seat in the skull (builder change B)"); yield break; }
-            if (b.needs.Length > 0) yield return Make(b.needs, land);
+            if (b.needs.Length > 0) { yield return Make(b.needs, land); var back = Land.Of(story.land); if (back != null) land = back; } // a need in another land goes there and comes home
             Weather.Here?.Hold(b.sky == "wet" ? "rain" : "clear");
             k.clock.hour = b.from >= 0f ? Mathf.Repeat(b.from + 0.2f, 24f) : 10f;
             if (b.found.Length > 0)
             {
                 var s = land.sites.Find(b.found); if (s == null) { said.Add("FAIL " + key + ": no place " + b.found); yield break; }
-                if (b.found == f.Found || Done(b.found)) { yield return Put(s.stand, s.yaw); how = "already found, so not shown again"; said.Add((Showed(st, b) ? "FAIL " : "PASS ") + key + ": " + how); yield break; }
-                yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id;
+                if (b.found == f.Found || Done(b.found)) { yield return Put(s.stand, s.yaw); how = "found on the way here"; } // found in this very run, by a beat before: its line has to come like any other
+                else { yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Uncover("secret|" + s.id); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id; }
             }
             else if (b.hold > 0)
             {
@@ -114,16 +123,29 @@ namespace AscendantDao.Game
                 var face = Quaternion.Euler(0, s.yaw, 0) * Vector3.forward; yield return Put(s.stand - face * 1.4f, s.yaw); yield return Up(() => s.stand, 0.6f, 4f);
                 yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
             }
-            else if (b.spoke.Length > 0) { var talked = new string[1]; yield return Talk(b.spoke, land, talked); how = talked[0]; }
+            else if (b.spoke.Length > 0) { var talked = new string[1]; yield return Talk(b.spoke, land, talked, b.point ? new Vector3(-b.en.x, 0f, -b.en.y) : (Vector3?)null); how = talked[0]; }
             else if (b.cast.Length > 0) { var p = Folk.Places(story.land).FirstOrDefault(q => q.Key == b.cast); yield return Near(p.Value, 0f); how = "stood by " + b.cast; }
-            else if (b.point) { yield return Near(new Vector3(-b.en.x, 0f, -b.en.y), 0f); how = "stood at " + b.en; }
+            else if (b.point)
+            {
+                yield return Near(new Vector3(-b.en.x, 0f, -b.en.y), 0f); how = "stood at " + b.en;
+                if (b.verb.Length > 0) { yield return Until(() => Stories.Speaking, 4f); how += Stories.Speaking ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; yield return Tap(Key.E, 1f); }
+            }
             else if (b.site.Length > 0)
             {
                 var s = land.sites.Find(b.site); if (s == null) { said.Add("FAIL " + key + ": no place " + b.site); yield break; }
-                yield return Put(s.stand, s.yaw); how = "stood at " + s.id;
-                if (b.verb.Length > 0) { yield return Up(() => s.at, 1.2f, 6f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking; yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
+                yield return Put(s.stand, s.yaw); how = "stood at " + s.id; Vector2 onto;
+                if (Onto.TryGetValue(key, out onto)) { yield return Near(new Vector3(-onto.x, 1.35f, -onto.y), s.yaw); how += ", went out by its boards from " + onto; }
+                if (b.dry) // first out into the water, where it must not be asked; then back to the stand on the shore, where it must
+                {
+                    yield return Up(() => s.at, 1.2f, 9f); var wet = w.transform.position; float deep = Waters.Over(wet, out _) - wet.y;
+                    said.Add((deep <= 0.1f ? "LOOK (could not set up) " : Stories.Speaking ? "FAIL " : "PASS ") + key + ": not asked while standing in " + deep.ToString("0.0") + " m of water");
+                    yield return Put(s.stand, s.yaw);
+                }
+                if (b.verb.Length > 0) { if (!b.dry) yield return Up(() => s.at, 1.2f, 9f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
+                    if (!asked && ByAir.Contains(key)) { w.Teleport(s.at + Vector3.up * 12f, s.yaw); w.Fly(); yield return Until(() => Stories.Speaking, 4f); asked = Stories.Speaking; how += ", flown over it"; }
+                    yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
             }
-            yield return Until(() => Showed(st, b), b.found.Length > 0 ? 12f : 25f);
+            yield return Until(() => Showed(st, b), 30f); // the engine's own words are read first
             bool ok = Showed(st, b), unset = b.spoke.Length > 0 && how.StartsWith("nobody") || b.spoke == "towns" && how.EndsWith(": "); said.Add((ok ? "PASS " : unset ? "LOOK (could not set up) " : "FAIL ") + key + ": " + how + " at " + k.clock.hour.ToString("0.0") + (b.sky.Length > 0 ? ", sky " + b.sky : ""));
             if (ok && (b.verb.Length > 0 || b.seat.Length > 0 || b.note.Length > 0)) yield return Shot(story.id + "-" + b.name);
             // Things a story sets out at an hour (the rice bowl, the idol's bowl): with -shots, a picture from the stand and one close, at each hour asked.
@@ -136,9 +158,75 @@ namespace AscendantDao.Game
             if (Acts.Here != null && Acts.Here.At != null) { yield return Tap(Key.E, 1f); } k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
         }
 
+        /// <summary>Once nothing waits any more: every line that began was told to its end, none twice, and each could be seen as long as it asked.</summary>
+        IEnumerator InTurn(Stories st)
+        {
+            yield return Until(() => !st.Busy_, 60f); said.Add(st.Busy_ ? "FAIL lines still wait after a minute, now at " + st.Telling_ : "PASS no line waits any more");
+            var lost = Stories.Book.SelectMany(s => s.beats).Where(b => b.line.Length > 0 && Showed(st, b) && !st.Told_.Any(t => t.key == b.story + "/" + b.name)).Select(b => b.story + "/" + b.name).ToArray();
+            said.Add(lost.Length == 0 ? "PASS every line that began was told to its end" : "FAIL begun and never told to the end: " + string.Join(", ", lost));
+            var twice = st.Told_.GroupBy(t => t.key).Where(g => g.Count() > 1).Select(g => g.Key).ToArray(); var brief = st.Told_.Where(t => t.had < t.asked - 1.1f).Select(t => t.key + " " + t.had.ToString("0.0") + " of " + t.asked.ToString("0.0") + " s").ToArray();
+            said.Add((st.Told_.Count > 0 && twice.Length == 0 ? "PASS " : "FAIL ") + st.Told_.Count + " lines told, none twice" + (twice.Length > 0 ? ", BUT " + string.Join(", ", twice) : ""));
+            said.Add((brief.Length == 0 ? "PASS " : "FAIL ") + "each could be read to its end" + (brief.Length > 0 ? ", BUT " + string.Join(", ", brief) : ""));
+        }
+
+        /// <summary>
+        /// Wei Zhaoyan has two things to say at once to who has met them and laid the Hollow Swordsman down (the save of `story-check.py <name> turns`): the end of
+        /// that tale first, then the unrusted sword. The first is covered by another word, and the listener goes to another land meanwhile.
+        /// </summary>
+        IEnumerator Turns(Stories st)
+        {
+            const string id = "fallenBattlefield", first = "generalStands/laid", second = "unrustedSword/wei", away = "southernWilds"; if (Land.Now == null || Land.Now.id != id) yield return Arrive(id);
+            var land = Land.Of(id); if (land == null) { said.Add("FAIL " + id + " is not there"); yield break; }
+            yield return new WaitForSeconds(6f); var how = new string[1]; yield return Talk("cast|weiZhaoyan", land, how);
+            yield return Until(() => st.Telling_.Length > 0, 20f); said.Add((st.Telling_ == first ? "PASS " : "FAIL ") + "the end of a tale speaks first: " + st.Telling_ + " (" + how[0] + ")");
+            yield return Until(() => st.Waits_(second), 3f); said.Add((st.Waits_(second) ? "PASS " : "FAIL ") + "and the other line waits"); yield return Shot("turns-1");
+            const string other = "A word of the game's own."; k.Hud.Toast(other, 2f); yield return new WaitForSeconds(0.5f); said.Add((k.Hud.Toasted == other ? "PASS " : "FAIL ") + "the game's own word may cover it");
+            yield return Until(() => k.Hud.Toasted.Contains("You laid him down"), 6f); said.Add((k.Hud.Toasted.Contains("You laid him down") ? "PASS " : "FAIL ") + "and then the line comes back"); yield return Shot("turns-2");
+            yield return Arrive(away); yield return Until(() => st.Told_.Any(t => t.key == second), 60f);
+            int a = st.Told_.FindIndex(t => t.key == first), b = st.Told_.FindIndex(t => t.key == second);
+            said.Add((a >= 0 && b > a && st.Told_[b].began >= st.Told_[a].ended ? "PASS " : "FAIL ") + "the second is told after the first has ended, though the listener has walked on: " + string.Join(", ", st.Told_.Select(t => t.key + " in " + t.land)));
+            said.Add((b >= 0 && st.Told_[b].land == away ? "PASS " : "FAIL ") + "and over the border, in " + (b >= 0 ? st.Told_[b].land : "no land")); yield return InTurn(st);
+        }
+
         int Discovered() { return k.Hud.Discoveries; }
         readonly Dictionary<string, bool> known = new Dictionary<string, bool>();
         bool Done(string id) { bool d; return known.TryGetValue(id, out d) && d; }
+
+        /// <summary>Come to only by flying (owner, 2026-12-22: no boardwalk to the wreck). Everything else has to be reached on foot, or it fails.</summary>
+        static readonly HashSet<string> ByAir = new HashSet<string> { "touchNose/night" };
+        /// <summary>
+        /// Where a player steps onto a place that stands in the water, east and north. The check walks in a straight line, and from Pearl Quay's stand on the
+        /// shore (3.6 m beside the boards) that line goes into the harbour; the boards begin at 9205 E, -2115 N, 1.3 m up (from 0 the game would look for ground under them).
+        /// </summary>
+        static readonly Dictionary<string, Vector2> Onto = new Dictionary<string, Vector2> { { "unpaintedBoards/bare", new Vector2(9205f, -2119f) } };
+        /// <summary>What a beat needs that lies in another land, and which.</summary>
+        static readonly Dictionary<string, string> Abroad = new Dictionary<string, string> { { "secret|wildsChest", "southernWilds" } };
+
+        IEnumerator Arrive(string id)
+        {
+            var gate = Array.Find(k.places, q => q.region == id && q.id == SaveKeeper.Arrival); if (gate == null) yield break;
+            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(id) != null && f.Land_ == id, 90f);
+        }
+
+        IEnumerator Elsewhere(string what, string id, string home)
+        {
+            string there; if (!Abroad.TryGetValue(what, out there)) { said.Add("LOOK (could not set up) needs " + what + ", which is not in " + home); yield break; }
+            yield return Arrive(there); var other = Land.Of(there); var s = other != null && other.sites != null ? other.sites.Find(id) : null;
+            if (s == null) said.Add("LOOK (could not set up) " + what + " was not found in " + there);
+            else
+            {
+                yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Uncover(what); yield return Tap(Key.E, 1.5f); bool? done = null;
+                for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside("secret", id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
+                said.Add((done == true ? "PASS " : "LOOK (could not set up) ") + what + " searched in " + there);
+            }
+            yield return Arrive(home); yield return new WaitForSeconds(6f); // Stories asks the engine again every 5 s
+        }
+
+        /// <summary>What a secret asks for before it can be searched (SecondAct.cs), where it asks for anything.</summary>
+        IEnumerator Uncover(string what)
+        {
+            if (SecondAct.Line(what).Length == 0) yield break; yield return Tap(Key.E, 1f); yield return Until(() => SecondAct.Line(what).Length == 0, 7f);
+        }
 
         /// <summary>Brings about what a beat needs, as a player would: walks up to a place, searches a secret, meets a person.</summary>
         IEnumerator Make(string what, Land land)
@@ -147,13 +235,14 @@ namespace AscendantDao.Game
             bool? done = null; k.Engine.Beside(kind, id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 5f);
             if (done == true) yield break;
             if (kind == "cast") { var t = new string[1]; yield return Talk("cast|" + id, land, t); }
-            else { var s = land.sites.Find(id); if (s == null) yield break; yield return Put(s.stand, s.yaw); if (kind == "secret") { yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Tap(Key.E, 1.5f); } }
+            else { var s = land.sites.Find(id); if (s == null) { yield return Elsewhere(what, id, land.id); yield break; } yield return Put(s.stand, s.yaw); if (kind == "secret") { yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Uncover(what); yield return Tap(Key.E, 1.5f); } }
             for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside(kind, id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
             if (done != true) said.Add("LOOK could not bring about " + what + " (" + f.Near_ + ")");
             known[id] = true; k.Hud.CloseAll(); yield return new WaitForSeconds(5.5f); // the stories ask the engine every five seconds
         }
 
-        IEnumerator Talk(string who, Land land, string[] how)
+        int elders, elderPages, towns, townPages; // how often each was spoken to, and how often a page was the answer
+        IEnumerator Talk(string who, Land land, string[] how, Vector3? about = null)
         {
             if (who == "towns")
             {
@@ -162,9 +251,10 @@ namespace AscendantDao.Game
                 var crowd = land.crowd; crowd.SettleAll(); yield return new WaitForSeconds(2f); var tried = new HashSet<int>();
                 // Whoever is free for a word this hour may stand far from where the last beat left the walker, out of drawing range: go to the nearest first.
                 int free = 0, near0 = -1; float best0 = float.MaxValue;
-                for (int i = 0; i < crowd.people.Length; i++) { if (!crowd.Free(i)) continue; free++; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < best0) { best0 = d; near0 = i; } }
+                for (int i = 0; i < crowd.people.Length; i++) { if (!crowd.Free(i)) continue; free++; float d = Flat(crowd.Where(i) - (about ?? w.transform.position)).magnitude; if (d < best0) { best0 = d; near0 = i; } }
                 how[0] = "nobody of the town stood still near by (" + free + " of " + crowd.people.Length + " free this hour)";
-                if (near0 >= 0 && best0 > 30f) { yield return Near(crowd.Where(near0), 0f); yield return new WaitForSeconds(2f); }
+                if (near0 >= 0 && (best0 > 30f || about.HasValue)) // a beat that asks for one village is told there, not wherever the last one ended
+                    { yield return Near(crowd.Where(near0), 0f); yield return new WaitForSeconds(2f); }
                 for (int go = 0; go < 4; go++)
                 {
                     int by = -1; float most = 3600f;
@@ -174,7 +264,7 @@ namespace AscendantDao.Game
                     // The walker goes in a straight line, so a fence or a canal can stop it short (firstBowl: 11.4 m off): set it down beside them and step up again.
                     if (Flat(crowd.Where(by) - w.transform.position).magnitude > 2.2f) { yield return Near(crowd.Where(by) + Vector3.right * 1.4f, 0f); yield return Up(() => crowd.Where(by), 1.6f, 15f); }
                     yield return Until(() => f.Says && f.Near_.StartsWith("towns|"), 3f); bool near = f.Near_.StartsWith("towns|"); float asked = Time.unscaledTime; yield return Tap(Key.E, 1f);
-                    yield return Until(() => f.Spoke.Length > 0, 4f); // the land's first talk can wait on the engine: give the words time, and say how long they took
+                    yield return Until(() => f.Spoke.Length > 0 || f.PageOpen, 4f); if (near) towns++; if (near && f.PageOpen) { townPages++; yield return new WaitForSeconds(1f); how[0] = "spoke with somebody of the town, who opened a page"; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); yield break; } // the land's first talk can wait on the engine: give the words time, and say how long they took
                     how[0] = "spoke with somebody of the town" + (f.Spoke.Length > 0 ? " (words after " + (Time.unscaledTime - asked).ToString("0.0") + " s)" : " (no words: near " + f.Near_ + ", says " + f.Says + ", an act speaking " + (Acts.Here != null && Acts.Here.Says) + ", a hunt speaking " + (Hunts.Here != null && Hunts.Here.Says) + ", menu " + k.Hud.MenuOpen + Why(crowd, by) + ")") + ": " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
                 }
                 yield break;
@@ -188,11 +278,11 @@ namespace AscendantDao.Game
             yield return Up(() => p.at, 1.7f, 8f);
             for (int side = 1; side < 8 && Flat(p.at - w.transform.position).magnitude > 2.5f; side++) // a rail or a tree between: come from another side
             { var from = Quaternion.Euler(0, side * 45f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(p.at + from, Yaw(-from)); if (Flat(w.transform.position - p.at).magnitude > 12f) continue; yield return Up(() => p.at, 1.7f, 8f); }
-            yield return Tap(Key.E, 1.5f);
+            yield return Tap(Key.E, 1.5f); bool elder = who.StartsWith("elder|"), paged = elder && f.PageOf == who; if (elder) elders++; if (paged) elderPages++;
             var intro = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x => x.name == "introduce"); if (intro != null && intro.interactable) { intro.onClick.Invoke(); yield return new WaitForSeconds(1.2f); }
             k.Hud.CloseAll(); yield return new WaitForSeconds(1f);
-            if (f.Spoke.Length == 0) { yield return Tap(Key.E, 1.2f); k.Hud.CloseAll(); }
-            how[0] = "spoke with " + id + ": " + f.Spoke;
+            if (f.Spoke.Length == 0 && !paged) { yield return Tap(Key.E, 1.2f); k.Hud.CloseAll(); }
+            how[0] = "spoke with " + id + (paged ? ", who opened a page" : ": " + f.Spoke);
         }
 
         void Done(string file, string why)

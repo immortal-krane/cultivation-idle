@@ -1,6 +1,10 @@
 # When the owner says they are not playing
 
-> **2026-12-22:** Ember Wastes is finished and `unity/Builds/World` is a good pack (2026-12-21 23:26). **In the project and committed: `shared-homes`, `border-country`, `small-fixes`, `stories`. Do not apply them again.** Not applied: `stories-13-16`, `stories-models`, `model-seats`, the clean-up's patches and those in `faults/`. Items 1, 3a and the first four patches of 3b below are done. Next is 3c, the clean-up of lands 1 to 4.
+> **2026-12-22, 17:00:** lands 6 to 8 are finished (`3c3a390d`); their third build was judged in the lands 9 to 12 pack. `finds`, `shop-keepers` and `stray-crags` are in: do not apply them again.
+
+> **2026-12-22, 07:30:** lands 1 to 4 are finished (`67836a68`); `unity/Builds/World` was a good pack at 05:53. Item 3c is done. The clean-up's three patches and `faults/` 1 to 4 and 6 to 10 are in: do not apply them again. Lands 6 to 8 are being built by their own session.
+>
+> **Earlier on 2026-12-22:** Ember Wastes is finished and `unity/Builds/World` is a good pack (2026-12-21 23:26). **In the project and committed: `shared-homes`, `border-country`, `small-fixes`, `stories`. Do not apply them again.** Not applied: `stories-13-16`, `stories-models`, `model-seats`, the clean-up's patches and those in `faults/`. Items 1, 3a and the first four patches of 3b below are done. Next is 3c, the clean-up of lands 1 to 4.
 
 Written 2026-12-21, 19:50. Goal: as many lands finished as possible by 2026-12-25. Start nothing here until the owner says so.
 
@@ -12,6 +16,7 @@ Written 2026-12-21, 19:50. Goal: as many lands finished as possible by 2026-12-2
    Left for a moment when no other Blender is running: put the redrawn kit pieces in the kit, about 10 seconds each,
    `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set dunes` (then `highland`, `fens`, `isles`, `fallen`), and let Unity import.
    New since: the hollow skull (`fallen`), the drowned town (`fens`) and the wreck's figurehead (`isles`).
+   New 2026-12-22: 48 hidden finds (`finds` set and `finds.patch`, once for all lands: `finds.md`), rooms for five sect halls (a `use` word in sheets 5, 6, 10, 11), marks in the Glass Field (`ember`), Kilnrow's own mine (`caves`, `../regions/04-redDust.md`).
    Do each with its own land. `secretStone` (Soul Valley) needs today's kit rebuilt with `chain.py`.
 3. One session at a time in the Unity editor, each on Opus 5.6, medium effort:
    a. Ember Wastes, `prep/05-emberWastes.md`. Advice: apply the patches and its border and colour changes BEFORE packing. A third land rebuild

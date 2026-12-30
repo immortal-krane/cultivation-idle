@@ -1,0 +1,227 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdShape.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdShape.cs
+index a0634ae..72a6517 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdShape.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdShape.cs
+@@ -15,7 +15,7 @@ namespace AscendantDao.Game
+         static int Add(Points p, Vector3 at, Vector3 folded, Vector3 up, int part, int colour) { p.at.Add(at); p.folded.Add(new Vector4(folded.x, folded.y, folded.z, colour)); p.up.Add(up); p.part.Add(part); return p.at.Count - 1; }
+         static void Face(Points p, int a, int b, int c, int d) { p.tri.Add(a); p.tri.Add(b); p.tri.Add(c); p.tri.Add(a); p.tri.Add(c); p.tri.Add(d); }
+ 
+-        static Points One()
++        static Points One(float span)
+         {
+             var p = new Points(); const int Sides = 8;
+             // The body, ring by ring from the rump to the beak's tip: how far along, how high, how thick.
+@@ -34,6 +34,7 @@ namespace AscendantDao.Game
+                 // A wing: at the shoulder, at the bend and at the tip, the fore edge and the hind one.
+                 Vector3[] open = { new Vector3(0.1f, 0.41f, 0.13f), new Vector3(0.1f, 0.41f, -0.12f), new Vector3(0.42f, 0.43f, 0.16f), new Vector3(0.42f, 0.42f, -0.14f), new Vector3(0.74f, 0.42f, -0.01f), new Vector3(0.7f, 0.42f, -0.12f) };
+                 Vector3[] shut = { new Vector3(0.13f, 0.43f, 0.14f), new Vector3(0.135f, 0.3f, 0.07f), new Vector3(0.155f, 0.415f, -0.08f), new Vector3(0.15f, 0.28f, -0.1f), new Vector3(0.06f, 0.4f, -0.38f), new Vector3(0.07f, 0.355f, -0.36f) };
++                for (int i = 2; i < 6; i++) open[i].x = 0.1f + (open[i].x - 0.1f) * span;
+                 int w = p.at.Count; for (int i = 0; i < 6; i++) Add(p, new Vector3(open[i].x * side, open[i].y, open[i].z), new Vector3(shut[i].x * side, shut[i].y, shut[i].z), Vector3.up, 1, 3);
+                 Face(p, w, w + 1, w + 3, w + 2); Face(p, w + 2, w + 3, w + 5, w + 4);
+                 for (int cross = 0; cross < 2; cross++)
+@@ -45,10 +46,10 @@ namespace AscendantDao.Game
+             return p;
+         }
+ 
+-        /// <summary>As many of them as can be awake, in one mesh: which one a point belongs to is in uv.x, its part in uv.y.</summary>
+-        public static Mesh Many(int count)
++        /// <summary>As many of them as can be awake, in one mesh: which one a point belongs to is in uv.x, its part in uv.y. `span`: how long the wings are against a street bird's (Gulls.cs).</summary>
++        public static Mesh Many(int count, float span = 1f)
+         {
+-            var one = One(); int n = one.at.Count; var at = new List<Vector3>(n * count); var up = new List<Vector3>(n * count); var which = new List<Vector2>(n * count); var folded = new List<Vector4>(n * count); var tri = new List<int>(one.tri.Count * count);
++            var one = One(span); int n = one.at.Count; var at = new List<Vector3>(n * count); var up = new List<Vector3>(n * count); var which = new List<Vector2>(n * count); var folded = new List<Vector4>(n * count); var tri = new List<int>(one.tri.Count * count);
+             for (int i = 0; i < count; i++)
+             {
+                 at.AddRange(one.at); up.AddRange(one.up); folded.AddRange(one.folded); foreach (float part in one.part) which.Add(new Vector2(i, part)); foreach (int t in one.tri) tri.Add(t + i * n);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Gulls.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Gulls.cs
+new file mode 100644
+index 0000000..c5b27aa
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Gulls.cs
+@@ -0,0 +1,118 @@
++// The small gulls of the coast and the isles. By day, in fair weather, one or two handfuls of them wheel over the water near whoever is
++// by the sea: a few beats and a long glide, round and round, and now and then one goes down to the water and up again. They come in from
++// far out and go off the same way at dusk, before rain, or when one has left the shore.
++//
++// They are the little gull, 29 cm from beak to tail, so they keep to what the owner allowed (small birds made by code, none longer than
++// 30 cm, 2026-12-23): the shape of the street's birds (BirdShape.cs) with a gull's long wings. They are no prey, they have no cry yet,
++// and nothing is paid or saved. One draw for all of them. It starts itself; -nogulls plays without them.
++using System;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace AscendantDao.Game
++{
++    public sealed class Gulls : MonoBehaviour
++    {
++        const int Flocks = 2, Each = 6, Most = Flocks * Each; const float Long = 0.29f, Span = 1.9f, Pace = 6.5f, Far = 120f, Way = 9f; // metres, wings against a street bird's, metres a second; where they come from, and in how many seconds
++        static readonly string[] Coat = { "#aeb6bd", "#f4f4f0", "#f6f6f3", "#c3cad0" }; // back, belly, head, wing
++        static readonly int AtId = Shader.PropertyToID("_At"), HowId = Shader.PropertyToID("_How"), CoatsId = Shader.PropertyToID("_Coats");
++
++        struct Bird { public float turn, round, high, own, dips; public int hand; public Vector3 at; public float yaw; public bool on; }
++        sealed class Flock { public bool here, leaves; public Vector3 spot, off; public float near; }
++        readonly Bird[] all = new Bird[Most]; readonly Flock[] flocks = { new Flock(), new Flock() }; readonly Vector4[] ats = new Vector4[Most], hows = new Vector4[Most], coats = new Vector4[Most * 4];
++        Mesh mesh; Material paint; MaterialPropertyBlock block; Rig rig; float look, seek;
++
++        public static Gulls Here { get; private set; }
++        /// <summary>For the checks and for measuring: none at all.</summary>
++        [NonSerialized] public bool none;
++        /// <summary>For the checks: how many are in the air near by, where one of them is, and how often one went down to the water.</summary>
++        public int Flying { get; private set; }
++        public int Dips { get; private set; }
++        public int Room { get { return Most; } }
++        public bool Where(int i, out Vector3 at) { at = all[i].at; return all[i].on && flocks[i / Each].near >= 1f; }
++        public static bool Lives(string land) { return land == "leviathanCoast" || land == "thousandIsles"; }
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null || Route.Flag("-nogulls")) return;
++            var go = new GameObject("Gulls"); DontDestroyOnLoad(go); Here = go.AddComponent<Gulls>();
++        }
++
++        void OnDestroy() { if (Here == this) Here = null; if (mesh != null) Destroy(mesh); if (paint != null) Destroy(paint); }
++
++        bool Welcome()
++        {
++            var clock = DayClock.Now; if (none || clock == null || Underground.Now != null || !Lives(TileStreamer.HereId) || !DayClock.Within(clock.hour, 5.5f, 18.5f)) return false; var sky = Weather.Here;
++            return sky == null || !(sky.Falling > 0.15f && sky.Now.falls == Weather.Falls.Rain) && sky.Wind < 0.75f;
++        }
++
++        void LateUpdate()
++        {
++            bool any = flocks[0].here || flocks[1].here;
++            if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.5f; welcome = Welcome(); }
++            if (!welcome && !any) return; // in every other land, and by night, this is all it costs
++            if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null) return; }
++            var you = rig.walker.transform.position; float dt = Time.deltaTime; if (dt <= 0f && mesh == null) return;
++            if (welcome && Time.unscaledTime >= seek) { seek = Time.unscaledTime + 0.4f; for (int f = 0; f < Flocks; f++) if (!flocks[f].here) { Settle(f, you); break; } }
++
++            int n = 0; var middle = Vector3.zero;
++            for (int f = 0; f < Flocks; f++)
++            {
++                var o = flocks[f]; if (!o.here) continue; if (!welcome || Flat(o.spot, you) > 115f) o.leaves = true;
++                o.near = Mathf.MoveTowards(o.near, o.leaves ? 0f : 1f, dt / Way); if (o.leaves && o.near <= 0f) { o.here = false; for (int i = f * Each; i < f * Each + Each; i++) { all[i].on = false; hows[i] = Vector4.zero; } continue; }
++                float out_ = 1f - o.near; out_ *= out_; // slower as they arrive
++                for (int i = f * Each; i < f * Each + Each; i++) if (all[i].on) { Fly(ref all[i], o, out_, dt, i); n++; middle = o.spot; }
++            }
++            Flying = n; if (n == 0) return; if (mesh == null) Make(); if (paint == null) return;
++            block.SetVectorArray(AtId, ats); block.SetVectorArray(HowId, hows); block.SetVectorArray(CoatsId, coats);
++            Graphics.RenderMesh(new RenderParams(paint) { matProps = block, worldBounds = new Bounds(middle, Vector3.one * 420f), shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false }, mesh, 0, Matrix4x4.identity);
++        }
++        bool welcome;
++
++        void Fly(ref Bird b, Flock o, float out_, float dt, int i)
++        {
++            float t = Time.time; b.turn += b.hand * Pace / b.round * dt; float down = 0f;
++            if (b.dips > 0f)
++            {
++                float s = (t - b.dips) / 5f; if (s >= 1f) b.dips = -(t + 14f + 30f * b.own); else if (s > 0f) down = Mathf.Sin(s * Mathf.PI) * Mathf.Sin(s * Mathf.PI);
++            }
++            else if (t > -b.dips && o.near >= 1f && !o.leaves) { b.dips = t; Dips++; }
++            float high = b.high + 1.2f * Mathf.Sin(t * 0.37f + b.own * 40f);
++            var at = new Vector3(o.spot.x + Mathf.Sin(b.turn) * b.round, o.spot.y + Mathf.Lerp(high, 0.35f, down), o.spot.z + Mathf.Cos(b.turn) * b.round) + o.off * out_;
++            var went = at - b.at; float flat = Mathf.Sqrt(went.x * went.x + went.z * went.z); if (flat > 0.001f && flat < 5f) b.yaw = Mathf.Atan2(went.x, went.z); b.at = at;
++            // A few beats, then a long glide; coming up from the water and on the way in or off they beat all the time.
++            float beats = Mathf.Max(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.7f, Mathf.Sin(t * 0.55f + b.own * 20f))), Mathf.Max(Mathf.Clamp01(out_ * 4f), went.y > 0.01f && down > 0.05f ? 1f : 0f));
++            ats[i] = new Vector4(at.x, at.y, at.z, b.yaw); hows[i] = new Vector4(1f, Mathf.Clamp(-went.y / Mathf.Max(flat, 0.02f), -0.5f, 0.6f) * 0.6f, Long, 0.14f + beats * 0.55f * Mathf.Sin((t * 2.7f + b.own) * Mathf.PI * 2f));
++        }
++
++        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
++
++        /// <summary>One place looked at for a flock that has none: open water near by, with nothing standing in the ring they fly, from the water up.</summary>
++        void Settle(int f, Vector3 you)
++        {
++            var p = you + Quaternion.Euler(0f, UnityEngine.Random.value * 360f, 0f) * Vector3.forward * UnityEngine.Random.Range(18f, 60f); bool hot; float sea = Waters.Over(p, out hot);
++            if (hot || sea < -500f || Mathf.Abs(sea - you.y) > 40f) return; foreach (var x in flocks) if (x.here && Flat(x.spot, p) < 30f) return;
++            const float Least = 7f, Wide = 5f, Top = 17f; RaycastHit hit; int mask = FollowCamera.Solid & ~(1 << 2);
++            for (int k = 0; k < 24; k++)
++            {
++                var q = p + Quaternion.Euler(0f, k * 30f + (k > 11 ? 15f : 0f), 0f) * Vector3.forward * (k > 11 ? Least + Wide : Least); if (Mathf.Abs(Waters.Over(q, out hot) - sea) > 0.4f) return;
++                if (Physics.SphereCast(new Vector3(q.x, sea + Top + 3f, q.z), 1.6f, Vector3.down, out hit, Top + 1.2f, mask, QueryTriggerInteraction.Ignore)) return;
++            }
++            var off = p - you; off.y = 0f; off = Quaternion.Euler(0f, UnityEngine.Random.Range(-50f, 50f), 0f) * off.normalized; var from = new Vector3(p.x, sea + 12f, p.z);
++            if (Physics.Linecast(from, from + off * Far + Vector3.up * 30f, out hit, mask, QueryTriggerInteraction.Ignore)) return;
++            var o = flocks[f]; o.here = true; o.leaves = false; o.near = 0f; o.spot = new Vector3(p.x, sea, p.z); o.off = off * Far + Vector3.up * 30f; int many = UnityEngine.Random.Range(4, Each + 1), hand = UnityEngine.Random.value < 0.5f ? 1 : -1;
++            for (int i = 0; i < Each; i++)
++            {
++                float own = UnityEngine.Random.value; var b = new Bird { on = i < many, own = own, hand = hand, turn = (i + own * 0.6f) * Mathf.PI * 2f / many, round = Least + Wide * UnityEngine.Random.value, high = 7f + (Top - 9f) * UnityEngine.Random.value, dips = -(Time.time + Way + 4f + 24f * own) };
++                b.at = o.spot + o.off; all[f * Each + i] = b; hows[f * Each + i] = Vector4.zero;
++            }
++        }
++
++        void Make()
++        {
++            mesh = BirdShape.Many(Most, Span); block = new MaterialPropertyBlock(); var shader = Resources.Load<Shader>("Birds"); if (shader == null) { Debug.LogWarning("[Gulls] their shader is not in the game"); return; }
++            paint = new Material(shader) { hideFlags = HideFlags.DontSave }; for (int i = 0; i < Most; i++) for (int c = 0; c < 4; c++) { Color k; ColorUtility.TryParseHtmlString(Coat[c], out k); coats[i * 4 + c] = k.linear; }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Gulls.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Gulls.cs.meta
+new file mode 100644
+index 0000000..bba60ab
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Gulls.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 2020073a6c32395d79adf8543cfb9057
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+index 07732b9..c3b7c1b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+@@ -1,10 +1,11 @@
+ // Whether the hidden places do what is told of them, in the packaged game (Wonders.cs and the files beside it):
+ //
+-//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road] [-shots]
++//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls] [-shots]
+ //
+ // One to three minutes a place. savecheck-wonders.txt: PASS or FAIL for each thing a place should do, TIME for the frames with and without it.
+ //   pool  the Pool Without a Reflection: its mirror opens near it and is shut far off; the cultivator is not in it, and would be if they were let
+ //   road  the lights on the funeral road: lit by night, out beside the cultivator and lit again behind them, none by day or in another land
++//   gulls  the small gulls: over open water at the Coast and the Isles by day, in clear air, gone by night, in rain and inland
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+@@ -36,6 +37,7 @@ namespace AscendantDao.Game
+             k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+             if (only == null || only == "pool") yield return Pool();
+             if (only == null || only == "road") yield return Road();
++            if (only == null || only == "gulls") yield return SmallGulls();
+             if (said.Count == 0) Say(false, "there is no place called " + only); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+         }
+ 
+@@ -89,6 +91,34 @@ namespace AscendantDao.Game
+             k.clock.hour = 10f;
+         }
+ 
++        // ---------------------------------------------------------------- the small gulls
++
++        IEnumerator SmallGulls()
++        {
++            var g = Gulls.Here; Say(g != null, "the gulls are in this world"); if (g == null) yield break; var sky = Weather.Here; int mask = FollowCamera.Solid & ~(1 << 2);
++            Func<int> near = () => { int n = 0; Vector3 p; for (int i = 0; i < g.Room; i++) if (g.Where(i, out p)) n++; return n; };
++            foreach (var land in new[] { "leviathanCoast", "thousandIsles" })
++            {
++                string spot = land == "leviathanCoast" ? "tidewatchPier" : "pearlQuay"; Sites.Site s = null; k.clock.hour = 10f; yield return Go(land, spot, x => s = x); if (s == null) { Say(false, spot + " has a place"); continue; }
++                yield return Until(() => near() >= 4, 60f); int seen = near(); Say(seen >= 4, land + ": " + seen + " gulls over the water by day"); if (seen < 4) continue;
++                int before = g.Dips, looked = 0, blocked = 0, under = 0; float end = Time.realtimeSinceStartup + 40f; bool shot = false;
++                while (Time.realtimeSinceStartup < end)
++                {
++                    int first = -1; Vector3 at = default, p;
++                    for (int i = 0; i < g.Room; i++) { if (!g.Where(i, out p)) continue; if (first < 0) { first = i; at = p; } looked++; if (Physics.CheckSphere(p, 0.3f, mask, QueryTriggerInteraction.Ignore)) blocked++; bool hot; if (Waters.Over(p, out hot) > p.y) under++; }
++                    if (!shot && first >= 0) { shot = true; var f = k.rig.follow; f.enabled = false; f.transform.rotation = Quaternion.LookRotation(at - f.transform.position); yield return null; yield return Shot("gulls-" + land); f.enabled = true; }
++                    yield return new WaitForSeconds(0.25f);
++                }
++                Say(looked > 0 && blocked == 0 && under == 0, land + ": looked at " + looked + " times, " + blocked + " in something solid, " + under + " under the water"); Say(g.Dips > before, land + ": " + (g.Dips - before) + " went down to the water in 40 s");
++                if (land != "leviathanCoast") continue;
++                yield return Frames(); float with = middle; g.none = true; yield return Until(() => g.Flying == 0, 20f); Say(g.Flying == 0, "switched off, all fly away"); yield return Frames(); g.none = false;
++                said.Add("TIME with the gulls: middle frame " + with.ToString("0.00") + " ms, " + middle.ToString("0.00") + " ms without");
++                yield return Until(() => near() >= 4, 60f); int here = near(); if (sky != null) sky.Hold("violent:rain"); yield return Until(() => g.Flying == 0, 40f); Say(here >= 4 && g.Flying == 0, "before a downpour " + here + ", in it " + g.Flying); if (sky != null) sky.Hold("clear");
++                yield return Until(() => near() >= 4, 90f); here = near(); k.clock.hour = 22f; yield return Until(() => g.Flying == 0, 20f); Say(here >= 4 && g.Flying == 0, "by day " + here + ", at ten at night " + g.Flying);
++            }
++            k.clock.hour = 10f; var home = Array.Find(k.places, q => q.region == "azureFoothills"); if (home != null) { yield return Put(home.at, home.facing); yield return new WaitForSeconds(15f); Say(g.Flying == 0, "none in the Azure Foothills: " + g.Flying); }
++        }
++
+         /// <summary>What the second eye sees now, a quarter as fine.</summary>
+         IEnumerator Look(StillPool pool, Action<Color[]> seen)
+         {

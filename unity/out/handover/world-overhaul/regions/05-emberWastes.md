@@ -172,3 +172,63 @@ Held by: Hundred Pills Valley (hundredPills). Neighbours (src/data/map.ts): redD
 - "4 with no way round" on the walks set on the finished ground: person 196 and others go home through something.
 
 Status: Reviewed (from reports and plans only; not seen in game)
+
+## The last round (2026-12-23, run n16a)
+Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
+- Stories pass. The Ash Colossus, the First Furnace, the glass crater and the border pairs are right.
+- The restaurant has its inside; seen from outside, not yet sat in.
+- Open: no room was found for 10 shelters. The chest at the First Furnace passes its check but no picture shows it.
+
+## Where it stands, 29 December 2026
+
+**What changed since the last section above:**
+- Ember was built again: four homes became homes and every door in Cinderforge can be reached (TREE 204494bb, d16d6954).
+- A caller opens the city's auction, and two shy cats hide until they trust you (TREE 2c51f90d).
+- The land was judged line by line (TREE 49813d63).
+- A pale flower opens beside whoever stands still (MAIN 70e94c15).
+- The plan on paper: smithies, slag channels, coal bays, a way into the cold furnace (prep/d2/emberWastes.md).
+- The land patch adds burnt ground under the Glass Field and keeps trees off the lava's edge (TREE patches/land-README.md).
+- World-e3 is to give the silent cells a real house, not the city gate, and mend the steps to Twin Basin Baths (TREE docs/world-plan/finish/SECOND-PLAY.md). World-e3 is being built and nobody has seen it.
+- Report numbers are from TREE/unity/out, written in the night of 29 December for the lands of World-e2 (packed 05:14, Sessions/2026-12-29.md). 948 people with a door, 2 without a way home. Things without room: 1 (emberWastes-report.txt). Checks of 29 December: nobody walks into anything; 7 of 198 road walks cut short, mostly the lane to Twin Basin Baths (SECOND-PLAY.md), and 1 of 170 place walks (emberWastes-road-check.txt, -place-check.txt).
+
+**Seen in the game:** (ledger rows marked done; pictures are still pictures, nothing heard)
+- City and villages in pictures made before the new places: unity/out/batch-emberWastes-views-emberWastes/ (L1838 to L1848).
+- City in its crater, glow by night (f2/look2/ember-rim.png, ember-night.png; L1864, L1886).
+- Warm spring with a bench (steam-lore e1/plan-rows emberWastes-5, L1877).
+- Stories pass, five of them (f1/qi-emberWastes.txt.log, F092).
+- Shops close at night and open at noon (f2/lands-noon, lands-midnight; L3122).
+- Expansion places open their pages in World-e2: 121 PASS, 0 FAIL (TREE/unity/out/e2/play-emberWastes-10/places-tour.txt).
+
+**Still open:** (best first)
+- L0062: the land review has not been played
+- L1906: cold furnace under Colossus: look inside
+- F102: furnace and cavern under the Colossus
+- L1873: slag cooling channels, built; take picture
+- L1872: somebody working at the forging yard anvil
+- L1874: more and larger slag heaps
+- L1858: glass growing from dark burnt ground
+- L1881: wider cracks, red and green bushes
+- L1302: road from the air, one view
+- L1849: Hundred Pills Valley close picture
+- L1888: the Valley as an alchemy compound
+- L1224: real fire in the furnaces
+- L1876: nothing scorched on the street houses
+- L1280: longest bridge view faces a wall
+- L1895: disciples tending the fires, by day
+- L1912: pill furnace fragments, owner first
+- L1914: injured smith story not written
+- L1915: who made the two marks
+- L1917: signs of the Widow through vents
+
+Also open for this land, by what closes them (ledger/OPEN-BY-WHAT-CLOSES.md):
+- a run that exists: F097.10
+- close with an expansion row: L3049
+- the owner: L3482 L3680
+
+**Work order:**
+1. Look: furnace, channels, glass ground, lava edge, Valley (L1906, L1873, L1858, L1849, L1888). A look.
+2. Code: the smith at the anvil (L1872). Code.
+3. Land build: the last cut lane, slag heaps, ground cracks, bridge view (L1874, L1881, L1280). A land build.
+4. Look by day for disciples and streets (L1895, L1302). A look.
+5. The owner: furnace fragments, smith, marks, Widow signs (L1912, L1914, L1915, L1917). Owner.
+6. Walk the land review (L0062). The owner.

@@ -47,9 +47,12 @@ namespace AscendantDao.Game
             k.rig.ReturnNear(gate.at, gate.facing); yield return null; yield return Until(() => !k.rig.Holding && Land.Of("azureFoothills") != null, 90f);
             var near = Land.Of("azureFoothills").sites.Find("lowerTerraces"); k.rig.ReturnNear(near.stand, near.yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true;
             yield return Until(() => h.Herd != null && k.Engine.View?["hunt"]?["burst"] != null, 40f); yield return new WaitForSeconds(1f);
-            // It comes back on the way here (2 in 100 a second, and a burst costs 15, once in five seconds: from full it takes some twenty): spent for real, on whatever lives here, until it is too little.
+            // Well clear of the herd while it is spent: this one is too weak to stand among wolves for two minutes, and once driven off there is no hunt to ask about.
+            var herdAt = near.at; var clear = (near.stand - herdAt); clear.y = 0f; if (clear.sqrMagnitude < 1f) clear = Vector3.forward; k.rig.ReturnNear(herdAt + clear.normalized * 42f, near.yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1f);
+            // It comes back as fast as a young one can spend it (1 and 2 in 100 a second; a burst costs 15 in 100, once in five seconds), so the world's time is held while it is spent for real, on whatever lives here, until it is too little.
             Func<bool> spent = () => { var c = k.Engine.View?["hunt"]?["burst"]?["can"]; return c != null && c.Kind == Crossplay.JsonKind.Bool && !c.Bool; };
             if (!w.Drawn) { w.ToggleSword(); yield return Until(() => w.Drawn && !w.figure.Busy, 5f); }
+            k.Engine.still = true;
             for (int i = 0; i < 40 && !spent(); i++)
             {
                 yield return Until(() => h.Herd != null && h.Herd.all.Exists(q => q.Alive && !q.breed.king), 30f); var prey = h.Herd == null ? null : h.Herd.all.Find(q => q.Alive && !q.breed.king); if (prey == null) break;
@@ -66,6 +69,7 @@ namespace AscendantDao.Game
                 Say(w.Drawn && !swung, "a burst without qi does not swing (sword " + (w.Drawn ? "drawn" : "NOT drawn") + ", clip " + w.figure.TargetClip + ")");
             }
 
+            k.Engine.still = false;
             // The Pearl Quay: planks on posts over the sea.
             var quay = new Vector3(-9205f, w.world.CoarseHeight(-9205f, 2136f) + 3f, 2136f); yield return Put(quay);
             Vector3 plank = Vector3.zero, sea = Vector3.zero; float bestPlank = 1e9f, bestSea = 1e9f;

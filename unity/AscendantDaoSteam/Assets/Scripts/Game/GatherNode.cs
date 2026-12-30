@@ -18,7 +18,7 @@ namespace AscendantDao.Game
         /// <summary>The rock, stump or patch of a kept place, or null.</summary>
         public static GatherNode By(Vector3 at)
         {
-            foreach (var n in all) { var d = n.transform.position - at; if (d.x * d.x + d.z * d.z < 1f) return n; }
+            foreach (var n in all) { var d = n.transform.position - at; if (d.x * d.x + d.z * d.z < 1f && d.y * d.y < 400f) return n; } // not the rock that stands straight over a mine
             return null;
         }
 

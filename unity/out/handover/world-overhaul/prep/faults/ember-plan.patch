@@ -1,0 +1,28 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
+@@ -83,11 +83,11 @@
+     {"road": "redDust", "at": [5700, -576], "model": "cinderGate", "why": "the west door of the crater"},
+     {"road": "kunlun", "at": [6062, -60], "model": "cinderGate"},
+     {"road": "mirage", "at": [6078, -1040], "model": "cinderGate", "why": "the top of the south pass"},
+-    {"road": "redDust", "at": [4990, -884], "model": "cinderGate", "why": "the edge of the ash"},
++    {"road": "redDust", "at": [4990, -884], "model": "cinderGateOld", "why": "the edge of the ash"},
+     {"road": "kunlun", "at": [6253, 315], "model": "cinderGate", "why": "the last arch before Kunlun"},
+     {"road": "mirage", "at": [6105, -1954], "model": "cinderGate", "why": "the last arch before the sands"},
+     {"road": "isles", "at": [7169, -2018], "model": "cinderGate", "why": "the last arch before the islands"},
+-    {"road": "rainy", "at": [7589, -341], "model": "cinderGate", "why": "the arch under the Kunlun cliffs"}
++    {"road": "rainy", "at": [7589, -341], "model": "cinderGateOld", "why": "the arch under the Kunlun cliffs"}
+   ],
+   "spires": [
+     {"at": [5750, -1250], "groups": 5, "tall": 0.7, "from": 60, "to": 420},
+@@ -166,7 +166,9 @@
+     {"id": "haltMirage", "name": "the warm stone where the ash meets the sand", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [6100, -1912], "to": 24, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.6, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.4, 5.6]}, {"what": "stoneBench", "at": [5.4, -3.6]}, {"what": "potClay", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.2, -4.6]}, {"what": "waterVat", "at": [-7.8, -2.2]}]},
+     {"id": "haltIsles", "name": "the warm stone on the island road", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [7150, -2011], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.6, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.4, 5.6]}, {"what": "stoneBench", "at": [5.4, -3.6]}, {"what": "potClay", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.2, -4.6]}, {"what": "waterVat", "at": [-7.8, -2.2]}]},
+     {"id": "haltRainy", "name": "the warm stone under the Kunlun cliffs", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [7574, -392], "to": 24, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.6, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.4, 5.6]}, {"what": "stoneBench", "at": [5.4, -3.6]}, {"what": "potClay", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.2, -4.6]}, {"what": "waterVat", "at": [-7.8, -2.2]}]},
+-    {"id": "haltDust", "name": "the warm stone at the edge of the ash", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [4928, -880], "to": 24, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.6, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.4, 5.6]}, {"what": "stoneBench", "at": [5.4, -3.6]}, {"what": "potClay", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.2, -4.6]}, {"what": "waterVat", "at": [-7.8, -2.2]}]}
++    {"id": "haltDust", "name": "the warm stone at the edge of the ash", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [4928, -880], "to": 24, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.6, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.4, 5.6]}, {"what": "stoneBench", "at": [5.4, -3.6]}, {"what": "potClay", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.2, -4.6]}, {"what": "waterVat", "at": [-7.8, -2.2]}]},
++    {"id": "hpCourt", "name": "the court of the Hundred Pills", "model": "pillCourt", "size": [32, 21, 2], "near": [6333, -1637], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 180},
++    {"id": "hpWay", "name": "the way to the Hundred Pills' furnace", "model": "pillWay", "size": [15, 5, 1], "near": [6309, -1630], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 180}
+   ],
+   "hunts": {"scorpionFlats": [5230, -1330], "salamanderVents": [5560, -1640]},
+   "banks": [

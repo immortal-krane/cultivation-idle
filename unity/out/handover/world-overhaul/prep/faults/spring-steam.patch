@@ -1,0 +1,108 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
+index 6c82b27..5645cbb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
+@@ -1,7 +1,7 @@
+ // Smoke over the roofs. A house cooks at dawn, at noon and in the evening, each at a little its own time, and in the snow a low fire is
+ // kept in from waking to sleeping; an inn, a teahouse or an eating house has its stove going while it is open; a kiln or a smelter never stops.
+ // The old houses had no chimney: the smoke finds its way out under the ridge, so a home needs nothing built on it. Where a model has a
+-// chimney, it comes out of that.
++// chimney, it comes out of that. A hot spring steams at any hour, more in the cool of night and morning: white, low and from all over its pool.
+ //
+ // It starts itself. Nothing is saved and nothing depends on it. The forty-eight nearest that burn are drawn (twenty-four on Lighter), in one draw (Resources/Smoke.shader).
+ using System;
+@@ -22,15 +22,20 @@ namespace AscendantDao.Game
+             { "kilnChimney", new[] { new Vector4(0f, 14f, 0f, 16f) } },                                             // landmarks.py, chimney
+             { "smelter", new[] { new Vector4(5.6f, 12f, -2.6f, 14f), new Vector4(-5.2f, 10.1f, -3.4f, 14f) } },     // ember.py, smelter
+         };
++        /// <summary>Where steam leaves a hot spring's pool (frost.py, hot_spring: the water 0.36 m up, some 8 m by 6), and how high it climbs.</summary>
++        const string Spring = "hotSpring";
++        static readonly Vector4[] Pool = { new Vector4(0f, 0.4f, -0.6f, 5f), new Vector4(2.3f, 0.4f, -0.1f, 4f), new Vector4(-2.3f, 0.4f, -1f, 4.4f), new Vector4(0.7f, 0.4f, 1.1f, 3.6f), new Vector4(-0.7f, 0.4f, -2.4f, 4.2f) };
+         static readonly Vector3 Eatery = new Vector3(-4.69f, 9.2f, -3.92f);                                         // eatery.py, chimney
+ 
+-        enum Sort { None, Home, Stove, Works }
++        enum Sort { None, Home, Stove, Works, Spring }
+         struct Mouth { public Vector3 at; public Sort sort; public float own, high; public int seed; }
+         struct Slot { public UnityEngine.Object of; public int nth; public Mouth m; public float now, want; }
+ 
+         public static Hearths Here { get; private set; }
+         /// <summary>For the checks: how many are smoking now.</summary>
+         public int Smoking { get; private set; }
++        /// <summary>For the checks: how many places on hot springs are steaming now; five to a spring.</summary>
++        public int Steaming { get; private set; }
+ 
+         readonly Dictionary<Doorway, Mouth> homes = new Dictionary<Doorway, Mouth>();
+         struct Work { public Transform of; public int nth; public Mouth m; }
+@@ -55,19 +60,19 @@ namespace AscendantDao.Game
+ 
+         void OnDestroy() { SceneManager.sceneLoaded -= Came; if (paint != null) Destroy(paint); if (mesh != null) Destroy(mesh); if (Here == this) Here = null; }
+ 
+-        /// <summary>The works of a tile that has just come in. Only two lands have any, so only their tiles are looked through, once each.</summary>
++        /// <summary>The works of a tile that has just come in. Only three lands have any, so only their tiles are looked through, once each.</summary>
+         void Came(Scene s, LoadSceneMode how)
+         {
+-            if (s.path == null || s.path.IndexOf("/azureFoothills/Tiles/", StringComparison.Ordinal) < 0 && s.path.IndexOf("/emberWastes/Tiles/", StringComparison.Ordinal) < 0) return;
++            if (s.path == null || s.path.IndexOf("/azureFoothills/Tiles/", StringComparison.Ordinal) < 0 && s.path.IndexOf("/emberWastes/Tiles/", StringComparison.Ordinal) < 0 && s.path.IndexOf("/frostpeak/Tiles/", StringComparison.Ordinal) < 0) return;
+             works.RemoveAll(w => w.of == null); roots.Clear(); s.GetRootGameObjects(roots);
+             foreach (var r in roots)
+             {
+                 r.GetComponentsInChildren(true, found);
+                 foreach (var g in found)
+                 {
+-                    Vector4[] open; if (!Chimneys.TryGetValue(g.name, out open)) continue; var t = g.transform;
++                    Vector4[] open; bool spring = g.name == Spring; if (spring) open = Pool; else if (!Chimneys.TryGetValue(g.name, out open)) continue; var t = g.transform;
+                     for (int k = 0; k < open.Length; k++)
+-                        works.Add(new Work { of = t, nth = k, m = new Mouth { at = t.TransformPoint(open[k]), sort = Sort.Works, own = Own(t.position, k), high = open[k].w } });
++                        works.Add(new Work { of = t, nth = k, m = new Mouth { at = t.TransformPoint(open[k]), sort = spring ? Sort.Spring : Sort.Works, own = Own(t.position, k), high = open[k].w } });
+                 }
+             }
+             found.Clear(); roots.Clear();
+@@ -103,7 +108,7 @@ namespace AscendantDao.Game
+ 
+         static float Burns(Mouth m, float hour, bool snow, float from, float until)
+         {
+-            if (m.sort == Sort.Works) return 1f;
++            if (m.sort == Sort.Works) return 1f; if (m.sort == Sort.Spring) return 0.65f - 0.25f * Meal(hour, 8.5f, 18f);
+             float h = hour + (m.seed % 7 - 3) * 0.13f, meal = Mathf.Max(Meal(h, 5.4f, 7.7f), Mathf.Max(Meal(h, 10.9f, 12.4f), Meal(h, 16.6f, 19.5f)));
+             if (m.sort == Sort.Stove) return DayClock.Within(hour, from, until) ? 0.45f + 0.45f * meal : 0f;
+             if (snow) return Mathf.Max(0.75f * meal, 0.35f * Meal(h, 5f, 22.5f));
+@@ -114,14 +119,14 @@ namespace AscendantDao.Game
+         {
+             var cam = Camera.main; if (cam == null) return;
+             if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.9f; Look(cam.transform.position); }
+-            int lit = 0; float dt = Time.deltaTime;
++            int lit = 0, steam = 0; float dt = Time.deltaTime;
+             for (int i = 0; i < Most; i++)
+             {
+                 var s = slots[i]; s.now = Mathf.MoveTowards(s.now, s.of == null ? 0f : s.want, dt * 0.25f); slots[i] = s; if (s.now > 0.01f) lit++;
+-                bool works_ = s.m.sort == Sort.Works; at[i] = new Vector4(s.m.at.x, s.m.at.y, s.m.at.z, s.m.own);
+-                burn[i] = new Vector4(s.now, works_ ? 0.9f : 0.53f, works_ ? 0.75f : 0.05f, s.m.high);
++                bool works_ = s.m.sort == Sort.Works, spring = s.m.sort == Sort.Spring; if (spring && s.now > 0.01f) steam++; at[i] = new Vector4(s.m.at.x, s.m.at.y, s.m.at.z, s.m.own);
++                burn[i] = new Vector4(s.now, works_ ? 0.9f : spring ? 0.7f : 0.53f, works_ ? 0.75f : spring ? 0f : 0.05f, s.m.high);
+             }
+-            Smoking = lit; if (lit == 0 || Underground.Now != null) return;
++            Smoking = lit; Steaming = steam; if (lit == 0 || Underground.Now != null) return;
+             paint.SetVectorArray(MouthId, at); paint.SetVectorArray(BurnId, burn); paint.SetFloat(NowId, Mathf.Repeat(Time.time, 9000f));
+             Graphics.DrawMesh(mesh, Matrix4x4.identity, paint, 0, null, 0, null, false, false);
+         }
+@@ -136,7 +141,7 @@ namespace AscendantDao.Game
+                 Mouth m; if (!homes.TryGetValue(d, out m)) homes[d] = m = Of(d); if (m.sort == Sort.None) continue;
+                 float b = Burns(m, hour, snow, d.from, d.until); if (b > 0f) Put(new Slot { of = d, m = m, want = b }, far);
+             }
+-            foreach (var w in works) { if (w.of == null) continue; float far = (w.m.at - eye).sqrMagnitude; if (far < Far * Far) Put(new Slot { of = w.of, nth = w.nth, m = w.m, want = 1f }, far); }
++            foreach (var w in works) { if (w.of == null) continue; float far = (w.m.at - eye).sqrMagnitude; if (far < Far * Far) Put(new Slot { of = w.of, nth = w.nth, m = w.m, want = Burns(w.m, hour, snow, 0f, 0f) }, far); }
+             for (int i = 0; i < Most; i++)
+             {
+                 int k = 0; while (k < many && !(best[k].of == slots[i].of && best[k].nth == slots[i].nth)) k++;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
+index 1fb555d..0242a7a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
+@@ -64,6 +64,7 @@ namespace AscendantDao.Game
+                     if (back > 0f) said.Add(t[0] + ": the eye stood in something; stepped back " + back.ToString("0") + " m");
+                 }
+                 var ms = new List<float>(); float over = Time.realtimeSinceStartup + 3f; while (Time.realtimeSinceStartup < over) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
++                if (more.TryGetValue("steam", out s)) { int steam = Hearths.Here != null ? Hearths.Here.Steaming : 0; said.Add(t[0] + ": " + (steam >= (int)Number(s) ? "PASS" : "FAIL") + " steam from " + steam + " places of a hot spring, at least " + s + " asked"); }
+                 for (int i = 0; i < burst; i++)
+                 {
+                     string shot = t[0] + (burst > 1 ? "-" + i.ToString("00") : "") + ".png"; float next = Time.realtimeSinceStartup + every; ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot)); yield return null; yield return null;

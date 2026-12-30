@@ -7,7 +7,7 @@ import { SECT_GEAR_BANDS, SECT_GEAR_IDS, SECT_STYLES } from '../../data/sectGear
 import { SUPREME_ARTS } from '../../data/supremeArts';
 import { InheritanceCard } from './TechniquesPage';
 import { FacingWall } from './FacingWall';
-import { MONSTERS, PATHS } from '../../data/combat';
+import { PATHS } from '../../data/combat';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
 import { SKILL_ACTIONS } from '../../data/skills';
@@ -40,6 +40,7 @@ import { QtyBuy } from '../QtyBuy';
 import { Shelves, type Order } from './SettlementPanel';
 import { inKind } from '../itemGroups';
 import { compareItems } from '../../data/itemNames';
+import { missionLabel } from '../missionWords';
 
 export function SectPage() {
   const game = useGame();
@@ -188,21 +189,6 @@ function RankTrial() {
       {said && <span role="status" className="text-sm">{said}</span>}
     </div>
   );
-}
-
-function missionLabel(m: MissionState): string {
-  switch (m.type) {
-    case 'hunt':
-      return `Slay ${m.qty} ${MONSTERS[m.target]?.name}`;
-    case 'gather':
-      return `Gather ${m.qty} ${ITEMS[m.target]?.name}`;
-    case 'deliver':
-      return `Deliver ${m.qty} ${ITEMS[m.target]?.name} (any grade)`;
-    case 'cultivate':
-      return `Cultivate ${fmt(m.qty)} qi`;
-    case 'dungeon':
-      return `Clear the ${DUNGEON_BY_ID[m.target]?.name}`;
-  }
 }
 
 const MISSION_ICON: Record<MissionState['type'], string> = { hunt: '⚔️', gather: '🌿', deliver: '📦', cultivate: '🧘', dungeon: '🏯' };

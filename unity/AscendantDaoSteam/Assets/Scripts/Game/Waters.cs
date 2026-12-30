@@ -16,8 +16,30 @@ namespace AscendantDao.Game
         public bool molten;
 
         static readonly List<Waters> here = new List<Waters>();
-        void OnEnable() { here.Add(this); }
-        void OnDisable() { here.Remove(this); }
+        void OnEnable() { here.Add(this); Turn++; }
+        void OnDisable() { here.Remove(this); Turn++; }
+
+        /// <summary>Another number whenever a tile's water comes or goes (WatersNear.cs).</summary>
+        public static int Turn { get; private set; }
+
+        /// <summary>The tiles whose water lies in a square, without molten rock.</summary>
+        public static void Round(Vector2 corner, float wide, List<Waters> into)
+        {
+            into.Clear(); const float tile = (N - 1) * Step;
+            foreach (var w in here) if (!w.molten && w.corner.x <= corner.x + wide && w.corner.x + tile >= corner.x && w.corner.y <= corner.y + wide && w.corner.y + tile >= corner.y) into.Add(w);
+        }
+
+        /// <summary>The water's height at one of its own points (x and z whole fours), or the least number where none of these tiles has any.</summary>
+        public static float At(List<Waters> tiles, float x, float z)
+        {
+            float best = float.MinValue;
+            foreach (var w in tiles)
+            {
+                int i = Mathf.RoundToInt((x - w.corner.x) / Step), j = Mathf.RoundToInt((z - w.corner.y) / Step); if (i < 0 || j < 0 || i >= N || j >= N) continue;
+                ushort h = w.level[j * N + i]; if (h != Dry) best = Mathf.Max(best, h / 50f - 100f);
+            }
+            return best;
+        }
 
         public static ushort Code(float y) { return (ushort)Mathf.Clamp(Mathf.RoundToInt((y + 100f) * 50f), 1, 65535); }
 
@@ -45,9 +67,12 @@ namespace AscendantDao.Game
         /// <summary>Whether a step from one place to another, both on the ground, goes in too deep. Stepping out always may.</summary>
         public static bool TooDeep(Vector3 from, Vector3 to, float most)
         {
-            if (here.Count == 0) return false;
+            if (here.Count == 0 || Underground.Now != null) return false; // a cave or the hall at home may lie under a sea: the rock keeps it out
             float level = Over(to, out bool hot), deep = level - to.y; if (hot) return deep > -0.05f && !(Over(from, out bool was) - from.y > -0.05f && was && deep <= Over(from, out _) - from.y + 0.002f); // whoever fell in can wade out
-            return deep > most && deep > Over(from, out _) - from.y - 0.002f;
+            return Refused(deep, Over(from, out _) - from.y, most);
         }
+
+        /// <summary>Deeper than one may go, and than one is. Whoever got off a mount out there may also go on as deep as they are: on a flat bed no way is shallower, and they could not take a step. Not much further out, or a bed that sinks by a hair would lead them down.</summary>
+        public static bool Refused(float deep, float now, float most) { return deep > most && deep > now + (now < most + 0.4f ? 0.002f : -0.002f); }
     }
 }

@@ -63,16 +63,54 @@ namespace AscendantDao.EditorTools
             return (bed + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.1f, 0.72f, t - bed))) / 4f;
         }
 
+        /// <summary>
+        /// How far before `at` a floor's rows begin. A row that falls half way between two corners of the ground goes to the even one, and so does the next: every other
+        /// corner was left out, and the ground of the beast camp's perch stood in ridges a metre wide and up to seven high. Such rows begin a hand's breadth later.
+        /// </summary>
+        static float EvenStart(float at, float far) { float f = Mathf.Repeat(at - far, 1f); return Mathf.Abs(f - 0.5f) < 0.02f ? far - 0.06f : far; }
+
+        static readonly List<KeyValuePair<JsonValue, HashSet<int>>> ridged = new List<KeyValuePair<JsonValue, HashSet<int>>>();
+
+        /// <summary>
+        /// The rows that a mound of today missed. Filled in at once, the oasis's shore road ended a metre further on, and sixteen farmhouses of the Sands stood elsewhere:
+        /// so the ground stays as it was until they all stand, and is evened out then, except under them and under the roads.
+        /// </summary>
+        static void RidgesNow()
+        {
+            // A missed row takes the height of the rows beside it: the banks, the paths and the shore have been shaped since, and the mound's own height no longer fits.
+            int filled = 0; var by = new[] { 1, -1, FW, -FW };
+            foreach (var kv in ridged)
+            {
+                var m = kv.Key; var had = kv.Value; var c = U(EN(m["at"])); float far = Num(m, "radius", 20) + Num(m, "ease", 20); var near = feet.FindAll(f => (f.c - c).magnitude < far + 30f);
+                for (int turn = 0; turn < 2; turn++) // rows first, then what lies between two missed rows and two missed columns
+                {
+                    var to = new List<KeyValuePair<int, float>>();
+                    for (float x = -EvenStart(c.x - X0, far); x <= far; x++)
+                        for (float z = -EvenStart(c.y - Z0, far); z <= far; z++)
+                        {
+                            if (new Vector2(x, z).magnitude >= far) continue; int k = Cell(c.x + x, c.y + z); if (had.Contains(k)) continue; float sum = 0f; int n = 0, wet = 0;
+                            foreach (int b in by) if (had.Contains(k + b)) { sum += field[k + b]; n++; if (!float.IsNaN(waterAt[k + b])) wet++; } if (n < 2) continue;
+                            var p = new Vector2(X0 + k % FW, Z0 + k / FW); if (roadAt[k] > 0.2f || near.Exists(f => FootDist(f, p) < 1f)) { had.Add(k); continue; }
+                            to.Add(new KeyValuePair<int, float>(k, sum / n)); if (wet == 0) waterAt[k] = float.NaN; else if (float.IsNaN(waterAt[k])) foreach (int b in by) if (had.Contains(k + b) && !float.IsNaN(waterAt[k + b]) && waterAt[k + b] > sum / n) waterAt[k] = waterAt[k + b];
+                        }
+                    foreach (var q in to) { field[q.Key] = q.Value; had.Add(q.Key); filled++; }
+                }
+            }
+            if (filled > 0) report.Add("  ridges of today's mounds evened out after the houses: " + filled + " m2"); ridged.Clear();
+        }
+
         static void Mounds()
         {
+            ridged.Clear();
             var list = land.plan["mounds"]; if (list == null) return;
             foreach (var m in list.Items)
             {
                 var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease;
+                HashSet<int> had = null; if (EvenStart(c.x - X0, far) != far || EvenStart(c.y - Z0, far) != far) { had = new HashSet<int>(); ridged.Add(new KeyValuePair<JsonValue, HashSet<int>>(m, had)); }
                 for (float x = -far; x <= far; x++)
                     for (float z = -far; z <= far; z++)
                     {
-                        float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z);
+                        float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z); if (had != null) had.Add(k);
                         field[k] = Mathf.Lerp(top, field[k], d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / ease));
                     }
             }
@@ -96,12 +134,16 @@ namespace AscendantDao.EditorTools
                 for (int t = 0; t < 60 && at > 8 && (NearBridge(r.pts[at], 12f) || Vector2.Angle(r.pts[at] - r.pts[at - 5], r.pts[at + 5] - r.pts[at]) > 25f || Doubles(r, at) || Gap(r.pts[at].x, r.pts[at].y) || feet.Exists(f => Vector2.Distance(f.c, r.pts[at]) < Mathf.Max(f.w, f.d) * 0.5f + 10f)); t++) at--; // clear of a bridge's end, of a bend, of the road's next leg up a slope and of any house
                 var d = (r.pts[at + 4] - r.pts[at - 4]).normalized; var p = r.pts[at]; var g = new RoadGate { at = new Vector3(p.x, r.prof[at], p.y), yaw = YawOfDir(d), model = j["model"].AsString() }; gateways.Add(g);
                 // Its feet stand on level ground at the road's height, and nothing else is put there.
-                var side = new Vector2(-d.y, d.x);
-                for (float a = -9.5f; a <= 9.5f; a += 0.5f)
-                    for (float b = -3f; b <= 3f; b += 0.5f)
+                // A gate with a guard room in its tower needs it level under the whole tower and before the door at its back.
+                var side = new Vector2(-d.y, d.x); if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
+                bool room = Deep(kitVars.Find(o => o.name == g.model + "Open")); float wide = room ? 8.6f : 7.5f, along = room ? 7.4f : 3f;
+                for (float a = -wide - 2f; a <= wide + 2f; a += 0.5f)
+                    for (float b = -along; b <= along; b += 0.5f)
                     {
                         var q = p + side * a + d * b; int k = Cell(q.x, q.y); if (!float.IsNaN(waterAt[k]) || roadAt[k] > 0.5f) continue;
-                        field[k] = Mathf.Lerp(g.at.y, field[k], Mathf.SmoothStep(0, 1, Mathf.Max(Mathf.Abs(a) - 7.5f, Mathf.Abs(b) * 0.8f - 1f) / 2f)); used[k] = 1;
+                        float off = Mathf.SmoothStep(0, 1, Mathf.Max(Mathf.Abs(a) - wide, room ? Mathf.Abs(b) - 4.6f : Mathf.Abs(b) * 0.8f - 1f) / (room ? 2.8f : 2f));
+                        if (room && Mathf.Abs(b) > 1.25f) off = Mathf.Max(off, 1f - Mathf.SmoothStep(0, 1, (Mathf.Abs(a) - 2.4f) / 1.4f)); // beside the road it runs into the road's own slope
+                        field[k] = Mathf.Lerp(g.at.y, field[k], off); used[k] = 1;
                     }
                 report.Add("  a gate over " + r.name + " at " + (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N");
             }
@@ -113,7 +155,9 @@ namespace AscendantDao.EditorTools
             foreach (var g in gateways)
             {
                 if (!InTile(new Vector2(g.at.x, g.at.z), a, b)) continue; var v = kitVars.Find(o => o.name == g.model); if (v == null) { report.Add("    no model for a gate: " + g.model); continue; }
-                if (root == null) root = new GameObject("Gates over the roads"); var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
+                if (root == null) root = new GameObject("Gates over the roads");
+                if (Deep(kitVars.Find(o => o.name == g.model + "Open")) && OpenBuilding(root.transform, new KitPick { f = new Foot { c = new Vector2(g.at.x, g.at.z), yaw = g.yaw, w = v.w, d = v.d, cat = "", model = "kit:" + g.model }, v = v, at = g.at, yaw = g.yaw, sx = 1f, sz = 1f })) continue; // the rooms in its towers
+                var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
             }
         }
     }

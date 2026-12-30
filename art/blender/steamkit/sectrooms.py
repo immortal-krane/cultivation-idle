@@ -75,12 +75,20 @@ class Hall:
 
 # -- the great halls of the terraces (about 19 by 8 metres) ---------------------------------------------------------
 
+HEAD = 2.3  # a banner on a pillar ends over a tall man's head
+
+
+def clear(h, under, long_):
+    """How long a banner hung `under` metres below the ceiling may be, so that nobody's view ends at it."""
+    return max(0.7, min(long_, h.top - under - h.z - HEAD))
+
+
 def pillared(h, at=(-4.8, 4.8), back=0.62):
     """Two pillars a side to carry so wide a ceiling, and the sect's banners on them."""
     for x in at:
         for y in (h.f + 2.1, h.f + h.deep * back + 0.8):
             pillar(h.r, h.at(x, y), h.top - h.z)
-            banner(h.r, h.r.at(x, y - 0.34, h.top - 0.35), cloth=BLUE if x < 0 else SLATE)
+            banner(h.r, h.r.at(x, y - 0.34, h.top - 0.35), w=0.5, h=clear(h, 0.35, 2.0), cloth=BLUE if x < 0 else SLATE)
 
 
 def mission(h):
@@ -331,7 +339,7 @@ def throne(h):
     for x in (-13.3, -9.5, -5.7, 5.7, 9.5, 13.3):
         for y in (h.f + 3.3, h.b - 3.3):
             pillar(r, h.at(x, y), h.top - h.z, radius=0.32)
-        banner(r, r.at(x, h.f + 2.8, h.top - 0.4), w=1.0, h=2.9, cloth=BLUE if x < 0 else SLATE)
+        banner(r, r.at(x, h.f + 2.8, h.top - 0.4), w=0.8, h=clear(h, 0.4, 2.9), cloth=BLUE if x < 0 else SLATE)
     rug(r, shift(h.at(0, h.f + 4.2), z=0.016), 3.0, 8.0)
     # The seat, on three steps of white stone.
     for k in range(3):

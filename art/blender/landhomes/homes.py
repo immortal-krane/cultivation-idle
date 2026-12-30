@@ -56,6 +56,7 @@ def _styled(look, style):
     kits.FOOTING = style.get('foot', FOOTING0)
     if not style.get('hm'):
         return look
+    look.gable = look.upper  # as _roof fills it below: the far models' too (kits.py _box_lod2)
     if style.get('straw'):
         look.straw = style['straw']
     if style.get('plinth'):
@@ -176,12 +177,13 @@ def _roof(m, look, w, d, top_z, kind, lod, thatch=False, eave_reach=None, horns=
 
 def _clad(m, look, style, s, x0, x1, y0, y1, z0, z1, gaps, lod, sides='FBLR'):
     _clad0(m, look, style, s, x0, x1, y0, y1, z0, z1, gaps, lod, sides)
-    if style.get('hm') and s == 0 and lod == 0:
+    if style.get('hm') and s == 0 and lod < 2:  # the camera follows the middle model, so a cloth to walk under is in that one too
         spec = CUR['spec'] or {}
         rnd = random.Random(spec.get('seed', 1) + 7)
         B = dict(x0=x0, x1=x1, y0=y0, y1=y1, z0=z0, z1=z1, gaps=gaps, shop='F' not in sides, storeys=spec.get('storeys', 1))
         for name in style.get('extras', ()):
-            EXTRAS[name](m, look, style, B, rnd)
+            if lod == 0 or name == 'awning':
+                EXTRAS[name](m, look, style, B, rnd)
 
 
 def residence(spec, lod=0):
@@ -198,7 +200,7 @@ def shop(spec, lod=0):
             w, d, ph = spec['w'], spec['d'], kits.PLINTH[spec['wealth']] * 0.7
             m = kit.Model(spec['name'] + '_LOD2')
             m.box((-w / 2 - 0.05, -d / 2 - 1.3, 0), (w / 2 + 0.05, d / 2 + 0.2, ph), look.stone, skip=('bottom',))
-            m.box((-w / 2 - 0.1, -d / 2 - 0.1, ph), (w / 2 + 0.1, d / 2 + 0.1, ph + spec['storeys'] * kits.STOREY + 0.66), getattr(look, 'upper', look.wall), skip=('bottom',))
+            kits._far_body(m, look, w + 0.2, d + 0.2, ph, ph + spec['storeys'] * kits.STOREY, over=0.66)
             return m
         return _shop0(spec, lod)
     finally:
@@ -830,11 +832,18 @@ def maker(**base):
     return s
 
 
+# Whose door comes out on the right (the draw is by name): their stair goes to the left, away from it. kits.apart stops a build where this is wrong.
+DOOR_RIGHT = {p + 'TallHouse' for p in ('hmCloud', 'hmFens', 'hmFrost', 'hmIsles', 'hmJungle', 'hmKunlun', 'hmSoul')} | {
+    p + 'ShopTall' for p in ('hmFens', 'hmField', 'hmJungle', 'hmKunlun', 'hmMirage', 'hmWilds')}
+
+
 def rows(prefix, make, table, folk='farmer'):
     """A land's houses as steamkit/watertown.py lists its own: name, kit, w, d, storeys, wealth, roof, its own, its rooms."""
     out = []
     for suffix, roof, kw in table:
         kind, w, d, st, wl, stair, inside_ = SIZES[suffix]
+        if prefix + suffix in DOOR_RIGHT:
+            stair = (-stair[0], stair[1])
         key = 'trade' if kind == 'shop' else 'household'
         out.append((prefix + suffix, kind, w, d, st, wl, roof, make(stair=stair, **kw), [{key: folk if h == 'folk' else h} for h in inside_]))
     return out

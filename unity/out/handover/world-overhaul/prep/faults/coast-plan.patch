@@ -1,0 +1,62 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+@@ -5,14 +5,14 @@
+   "edgeKeep": 96,
+   "afoot": 1,
+   "wayside": "dry",
+-  "border": {"thick": 1, "reach": 160, "along": 60, "trees": 0.4, "stones": 0.4, "boulder": "rock3", "floor": ["bushWild", "plant"], "fade": 120, "mix": [{"kind": "huangshanPine", "share": 3, "height": [5, 9]}, {"kind": "twisted", "share": 2, "height": [5, 7]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}]},
++  "border": {"thick": 1, "reach": 160, "along": 60, "trees": 0.4, "stones": 0.4, "boulder": "rock3", "floor": ["bushWild"], "fade": 120, "mix": [{"kind": "huangshanPine", "share": 3, "height": [5, 9]}, {"kind": "twisted", "share": 2, "height": [5, 7]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}]},
+   "look": {
+-    "grass": "72835a",
++    "grass": "787c5c",
+     "earth": "6d6152",
+     "rock": "4b4c52",
+     "water": "1d5f7e",
+     "sand": "45423f",
+-    "blades": 0.7,
++    "blades": 0.45,
+     "haze": "bfd4de",
+     "hazeBy": 0.35,
+     "near": 0.95,
+@@ -36,7 +36,7 @@
+     {"id": "ribstead", "name": "Ribstead", "kind": "merchant", "at": [10540, 1135], "radius": 46, "height": 8.5, "ease": 50, "why": "the net driers' village, behind the black beach"},
+     {"id": "dewfield", "name": "Dewfield", "kind": "farming", "at": [10150, 1420], "radius": 50, "height": 8, "ease": 55, "why": "level ground between the river and the hills"},
+     {"id": "saltgrass", "name": "Saltgrass", "kind": "riverside", "at": [10405, 1520], "radius": 40, "height": 7.5, "ease": 45, "lookout": [10505, 1405], "why": "by the river's mouth"},
+-    {"id": "stoneshelf", "name": "Stoneshelf", "kind": "mining", "at": [9436, 462], "radius": 42, "height": 42, "ease": 60, "why": "where the Kunlun road comes out of the hills: spirit jade goes down to the ships"},
++    {"id": "stoneshelf", "name": "Stoneshelf", "kind": "mining", "at": [9436, 462], "radius": 42, "height": 42, "ease": 60, "lookout": [9550, 424], "why": "where the Kunlun road comes out of the hills: spirit jade goes down to the ships"},
+     {"id": "gullwatch", "name": "Gullwatch", "kind": "hunter", "at": [9735, -165], "radius": 42, "height": 13, "ease": 60, "why": "on the way to the ferry, over the cliffs"}
+   ],
+   "mounds": [
+@@ -54,6 +54,13 @@
+     {"at": [9772, 522], "radius": 8, "level": 64, "ease": 26, "why": "and the saddle the Kunlun road comes over"},
+     {"at": [9768, 492], "radius": 8, "level": 58, "ease": 26},
+     {"at": [9752, 466], "radius": 8, "level": 52, "ease": 26},
++    {"at": [9593, 444], "radius": 8, "level": 62, "ease": 32, "why": "and the hill over Stoneshelf, laid back so the Kunlun road comes down to the village and not along its eaves"},
++    {"at": [9577, 457], "radius": 8, "level": 58.8, "ease": 32},
++    {"at": [9555, 464], "radius": 8, "level": 55.6, "ease": 32},
++    {"at": [9532, 464], "radius": 8, "level": 52.3, "ease": 32},
++    {"at": [9519, 484], "radius": 8, "level": 49.1, "ease": 32},
++    {"at": [9507, 505], "radius": 8, "level": 45.8, "ease": 32},
++    {"at": [9485, 506], "radius": 8, "level": 42.6, "ease": 32},
+     {"at": [9700, -258], "radius": 12, "level": 6.5, "ease": 26, "why": "the ferry road comes down off Gullwatch's shelf"},
+     {"at": [10185, 85], "radius": 13, "level": 11, "ease": 14, "why": "the north point of the harbour's mouth"},
+     {"at": [10119, 27], "radius": 13, "level": 11, "ease": 14, "why": "and the south"},
+@@ -111,7 +118,7 @@
+     "thin": 0.02,
+     "bamboo": 4,
+     "blossom": 0,
+-    "grove": {"kind": "huangshanPine", "height": [5, 8]}, "lone": {"kind": "twisted", "height": [5, 8]}, "bare": 0.2,
++    "grove": {"kind": "huangshanPine", "height": [5, 8]}, "lone": {"kind": "twisted", "height": [5, 8]}, "bare": 0.5,
+     "swap": [["greenPine", "huangshanPine"], ["greenPineTall", "twistedTall"], ["greenPineDark", "huangshanPine"], ["tallPine", "huangshanPine"], ["bamboo", ""], ["blossom", "twisted"], ["plumBlossom", "huangshanPine"], ["wisteriaBloom", "twisted"], ["redTwisted", "huangshanPine"], ["banyan", "roundLeaf"]],
+     "mix": [
+       {"kind": "huangshanPine", "share": 3.6, "height": [6, 11]},
+@@ -206,7 +213,7 @@
+     {"name": "the plot over the ferry", "at": [9330, -500]}
+   ],
+   "seats": [
+-    {"id": "seatRibs", "name": "the seat facing the bones", "at": [10640, 900], "within": 160, "on": "hill"},
++    {"id": "seatRibs", "name": "the seat facing the bones", "at": [10612, 914], "within": 14, "on": "hill", "face": [10735, 850], "view": 125},
+     {"id": "seatFalls", "name": "the seat by the falls", "at": [9540, 1290], "within": 200, "on": "shore"},
+     {"id": "seatSeaGate", "name": "the seat over the harbour", "at": [10120, 330], "within": 200, "on": "hill"},
+     {"id": "seatPines", "name": "the seat in the cliff pines", "at": [9553, -220], "within": 12, "on": "wood"},

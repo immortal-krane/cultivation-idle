@@ -23,6 +23,10 @@ namespace AscendantDao.Game
 {
     public sealed class SaveCheck : MonoBehaviour
     {
+        /// <summary>`-lighter` and `-calm`: any check with the lighter drawing, or the calm camera, and the player's own choice left as it is.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Chosen() { if (Route.Arg("-savecheck") == null) return; if (Route.Flag("-lighter")) Settings.PresetForTest(1); if (Route.Flag("-calm")) Settings.CalmForTest(); Debug.Log("[Settings] for this check: drawing " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", calm camera " + (Settings.CalmCamera ? "on" : "off")); }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (Route.Arg("-savecheck") != null) new GameObject("Save check").AddComponent<SaveCheck>(); }
 
@@ -220,7 +224,10 @@ namespace AscendantDao.Game
             var file = Path.Combine(dir, "savecheck-" + (Route.Arg("-name") ?? mode) + ".txt");
             var k = FindAnyObjectByType<SaveKeeper>();
             if (mode == "proof" && !ProofTour.Fresh()) { if (k != null) k.enabled = false; File.WriteAllText(file, "failed  it runs only on a new folder made by proof/proof-check.py\n"); Application.Quit(1); yield break; }
+            if (mode == "home" && !HomeTour.Mine()) { if (k != null) k.enabled = false; File.WriteAllText(file, "FAIL it runs only on the save home-save.cjs makes, in a folder named with -account\n"); Application.Quit(1); yield break; }
             if (k == null || k.Session == null) { File.WriteAllText(file, "no save keeper in this scene\n"); Application.Quit(1); yield break; }
+            // A check steers the camera itself: a mouse moved in another window must not turn what the pictures show.
+            if (k.rig.follow != null) k.rig.follow.handsOff = true;
             var w = k.rig.walker;
             float until = Time.realtimeSinceStartup + 60f;
             name = Path.Combine(dir, "savecheck-" + (Route.Arg("-name") ?? mode));
@@ -232,22 +239,41 @@ namespace AscendantDao.Game
             while (k.Engine != null && k.Engine.State != EngineState.Ready && k.Engine.State != EngineState.Failed && Time.realtimeSinceStartup < until) yield return null;
             yield return new WaitForSeconds(0.5f);
             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
+            if (mode == "keep") { yield return gameObject.AddComponent<KeepTour>().Run(k, file); yield break; }
+            if (mode == "home") { yield return gameObject.AddComponent<HomeTour>().Run(k, file); yield break; }
             if (mode == "rooms") { yield return gameObject.AddComponent<RoomTour>().Run(k, file); yield break; }
             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
+            if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }
             if (mode == "folk") { yield return gameObject.AddComponent<FolkTour>().Run(k, file); yield break; }
+            if (mode == "wonders") { yield return gameObject.AddComponent<WonderTour>().Run(k, file); yield break; }
+            if (mode == "doors") { yield return gameObject.AddComponent<DoorTour>().Run(k, file); yield break; }
             if (mode == "faults") { yield return gameObject.AddComponent<FaultTour>().Run(k, file); yield break; }
             if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
+            if (mode == "prints") { yield return gameObject.AddComponent<PrintsTour>().Run(k, file); yield break; }
             if (mode == "acts") { yield return gameObject.AddComponent<ActsTour>().Run(k, file); yield break; }
             if (mode == "proof") { yield return gameObject.AddComponent<ProofTour>().Run(k, file); yield break; }
+            if (mode == "herdlife") { yield return gameObject.AddComponent<HerdLifeTour>().Run(k, file); yield break; }
+            if (mode == "fights") { yield return gameObject.AddComponent<FightTour>().Run(k, file); yield break; }
+            if (mode == "birds") { yield return gameObject.AddComponent<BirdTour>().Run(k, file); yield break; }
+            if (mode == "heat") { yield return gameObject.AddComponent<HeatTour>().Run(k, file); yield break; }
             if (mode == "map") { yield return gameObject.AddComponent<MapTour>().Run(k, file); yield break; }
+            if (mode == "journey") { yield return gameObject.AddComponent<JourneyTour>().Run(k, file); yield break; }
             if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }
             if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }
+            if (mode == "stir") { yield return gameObject.AddComponent<StirTour>().Run(k, file); yield break; }
             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
             if (mode == "under") { yield return gameObject.AddComponent<CavernTour>().Run(k, file); yield break; }
             if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
+            if (mode == "lastlands") { yield return gameObject.AddComponent<LastLandsTour>().Run(k, file); yield break; }
+            if (mode == "smalllife") { yield return gameObject.AddComponent<SmallLifeTour>().Run(k, file); yield break; }
             if (mode == "dao") { yield return Dao(k, file); yield break; }
+            if (mode == "long") { yield return gameObject.AddComponent<LongTour>().Run(k, file); yield break; }
             if (mode == "through") { yield return Through(k, file); yield break; }
             if (mode == "frames") { yield return Frames(k, file); yield break; }
+            if (mode == "sway") { yield return gameObject.AddComponent<SwayTour>().Run(k, file); yield break; }
+            if (mode == "moves") { yield return gameObject.AddComponent<MoveTour>().Run(k, file); yield break; }
+            if (mode == "shelter") { yield return gameObject.AddComponent<ShelterTour>().Run(k, file); yield break; }
+            if (mode == "gaits") { yield return gameObject.AddComponent<GaitTour>().Run(k, file); yield break; }
             var text = "engine " + (k.Engine == null ? "none" : k.Engine.State.ToString()) + "\nshowing " + (k.Cultivation == null ? "nothing" : k.Cultivation.Showing) + "\n" + Life(k);
             if (k.Hud.MenuOpen) { yield return Shot("away"); k.Engine.DismissAway(); k.Hud.CloseAll(); }
             text += "state " + k.Session.State + "\nopened " + At(w.transform.position) + ", facing " + w.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)

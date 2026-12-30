@@ -1,0 +1,440 @@
+== rooms-gate 01:11:33
+exit 0 at 01:12:31
+exceptions in the log: 0
+[quiet 01:12:31] our game ran 57 s, was in front at 292 looks, least memory free 19.0 GB
+pass 2
+== rooms-hillside 01:12:31
+exit 0 at 01:15:54
+exceptions in the log: 0
+LOOK resCommonA at -166 E, -48 N at 20:00: nobody moved
+LOOK resCommonA at -249 E, -151 N at 20:00: nobody moved
+LOOK resCommonA at 189 E, -34 N at 20:00: nobody moved
+LOOK resCommonB at -102 E, -163 N at 20:00: nobody moved
+LOOK resCommonC at -187 E, 301 N at 20:00: nobody moved
+LOOK resCommonC at 22 E, -183 N at 20:00: nobody moved
+LOOK resCommonD at -101 E, 205 N at 20:00: nobody moved
+LOOK resCommonE at -109 E, 35 N at 20:00: nobody moved
+[quiet 01:15:54] our game ran 202 s, was in front at 0 looks, least memory free 18.8 GB
+pass 11
+== rooms-bloodTower 01:15:55
+exit 0 at 01:16:57
+exceptions in the log: 0
+LOOK bloodTower at -2232 E, -3306 N at 20:00: nobody moved
+[quiet 01:16:57] our game ran 61 s, was in front at 0 looks, least memory free 18.8 GB
+pass 1
+== rooms-tidewatch 01:16:57
+exit 0 at 01:18:04
+exceptions in the log: 0
+LOOK resCommonB at 9905 E, 245 N at 20:00: nobody moved
+[quiet 01:18:04] our game ran 66 s, was in front at 0 looks, least memory free 18.0 GB
+pass 4
+== rooms-wilds 01:18:04
+exit 0 at 01:21:49
+exceptions in the log: 0
+LOOK hmWildsCottage at 10522 E, -4794 N at 20:00: nobody moved
+LOOK hmWildsDeepHouse at 10538 E, -4811 N at 20:00: nobody moved
+LOOK hmWildsHall at 10556 E, -4860 N at 20:00: nobody moved
+LOOK hmWildsHouseB at 10548 E, -4826 N at 20:00: nobody moved
+LOOK hmWildsHouseD at 10534 E, -4786 N at 20:00: nobody moved
+LOOK hmWildsHouseF at 10554 E, -4841 N at 20:00: nobody moved
+LOOK hmWildsShopLow at 10520 E, -4815 N at 20:00: nobody moved
+LOOK hmWildsShopLow at 10533 E, -4849 N at 20:00: nobody moved
+FAIL hmWildsTallHouse at 10537 E, -4863 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, against Room/Solid), something between for 0.0 of 4.2 s, a door leaf for 0.0 
+[quiet 01:21:49] our game ran 224 s, was in front at 0 looks, least memory free 18.4 GB
+pass 11
+== rooms-each 01:21:50
+exit 0 at 02:27:58
+exceptions in the log: 0
+LOOK auctionHouse (auction) at -30 E, 57 N at 20:00: nobody moved
+LOOK cabinA at -711 E, 688 N at 20:00: nobody moved
+LOOK cabinA at -730 E, 578 N at 20:00: nobody moved
+LOOK cabinB at -711 E, 608 N at 20:00: nobody moved
+LOOK cabinC at -759 E, 672 N at 20:00: nobody moved
+LOOK cityCornerTower at -230 E, -230 N at 20:00: nobody moved
+LOOK cityWallTower at -138 E, -236 N at 20:00: nobody moved
+FAIL countryStore () at -47 E, -647 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, against countryStoreO
+LOOK drumTower at 0 E, 0 N at 20:00: nobody moved
+LOOK farmHouseA at -1 E, -638 N at 20:00: nobody moved
+LOOK farmHouseA at -32 E, -634 N at 20:00: nobody moved
+LOOK farmHouseB at -106 E, -646 N at 20:00: nobody moved
+LOOK farmHouseB at -11 E, -670 N at 20:00: nobody moved
+LOOK farmHouseC at -105 E, -680 N at 20:00: nobody moved
+LOOK farmHouseC at -125 E, -653 N at 20:00: nobody moved
+LOOK farmHouseD at -107 E, -628 N at 20:00: nobody moved
+LOOK farmHouseE at -118 E, -638 N at 20:00: nobody moved
+LOOK farmHouseE at -492 E, -166 N at 20:00: nobody moved
+LOOK govGreatHall (audience) at 0 E, 176 N at 20:00: nobody moved
+LOOK minerA at 438 E, 510 N at 20:00: nobody moved
+LOOK minerA at 438 E, 549 N at 20:00: nobody moved
+LOOK minerC at 436 E, 494 N at 20:00: nobody moved
+LOOK minerC at 500 E, 546 N at 20:00: nobody moved
+LOOK resCommonA at -166 E, -48 N at 20:00: nobody moved
+LOOK resCommonA at -249 E, -151 N at 20:00: nobody moved
+LOOK resCommonA at 189 E, -34 N at 20:00: nobody moved
+LOOK resCommonB at -102 E, -163 N at 20:00: nobody moved
+LOOK resCommonC at -1004 E, -609 N at 20:00: nobody moved
+LOOK resCommonC at 22 E, -183 N at 20:00: nobody moved
+LOOK resCommonD at -101 E, 205 N at 20:00: nobody moved
+LOOK resCommonE at -109 E, 35 N at 20:00: nobody moved
+LOOK resCommonF at -103 E, -70 N at 20:00: nobody moved
+LOOK resCommonG at -110 E, -70 N at 20:00: nobody moved
+LOOK resCommonG at -117 E, -70 N at 20:00: nobody moved
+LOOK resCommonH at -50 E, 69 N at 20:00: nobody moved
+LOOK resCommonI at -112 E, -87 N at 20:00: nobody moved
+LOOK resCommonI at -177 E, 58 N at 20:00: nobody moved
+LOOK resPoorA at -203 E, -81 N at 20:00: nobody moved
+LOOK resPoorB at -102 E, -40 N at 20:00: nobody moved
+LOOK resPoorC at -1018 E, -626 N at 20:00: nobody moved
+LOOK resRichA at -102 E, 148 N at 20:00: nobody moved
+LOOK resRichA at -173 E, 268 N at 20:00: nobody moved
+LOOK resRichC at -105 E, -202 N at 20:00: nobody moved
+LOOK sectDorm (dorm) at 565 E, 760 N at 20:00: nobody moved
+LOOK sectHall (refectory) at 617 E, 747 N at 20:00: nobody moved
+LOOK sectHallSide (armoury) at 658 E, 707 N at 20:00: nobody moved
+LOOK sectHallSide (infirmary) at 630 E, 609 N at 20:00: nobody moved
+LOOK sectHallSide (meditation) at 574 E, 746 N at 20:00: nobody moved
+LOOK sectHallSide (study) at 589 E, 635 N at 20:00: nobody moved
+LOOK sectHallSide (talismans) at 610 E, 719 N at 20:00: nobody moved
+LOOK shopCommonA at -11 E, 106 N at 20:00: nobody moved
+LOOK shopCommonA at -11 E, 67 N at 20:00: nobody moved
+LOOK shopCommonA at -11 E, 95 N at 20:00: nobody moved
+LOOK shopCommonB at -107 E, 110 N at 20:00: nobody moved
+LOOK shopCommonB at -11 E, -76 N at 20:00: nobody moved
+LOOK shopCommonB at -12 E, -104 N at 20:00: nobody moved
+LOOK shopCommonC at -105 E, -131 N at 20:00: nobody moved
+LOOK shopCommonC at -121 E, 110 N at 20:00: nobody moved
+LOOK shopPoorA at -11 E, -163 N at 20:00: nobody moved
+LOOK shopPoorA at -11 E, 101 N at 20:00: nobody moved
+FAIL shopPoorB at -100 E, -130 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, against sho
+LOOK shopPoorB at -104 E, -111 N at 20:00: nobody moved
+LOOK shopPoorC at -129 E, -23 N at 20:00: nobody moved
+LOOK shopPoorC at -24 E, -55 N at 20:00: nobody moved
+LOOK shopRichA at -12 E, 88 N at 20:00: nobody moved
+LOOK shopRichA at -129 E, -83 N at 20:00: nobody moved
+LOOK shopRichB at -129 E, -69 N at 20:00: nobody moved
+LOOK wardBellTower at 193 E, 177 N at 20:00: nobody moved
+LOOK sectHall (treasury) at 685 E, 896 N at 20:00: nobody moved
+LOOK sectDormGreen (dorm) at 743 E, 951 N at 20:00: nobody moved
+LOOK sectHallSideGreen (quarters) at 754 E, 942 N at 20:00: nobody moved
+LOOK cabinC at -821 E, 655 N at 20:00: nobody moved
+LOOK hmSoulHouseA at -1528 E, 1175 N at 20:00: nobody moved
+LOOK hmSoulHouseF at -1566 E, 1180 N at 20:00: nobody moved
+LOOK hmSoulHouseD at -1588 E, 1177 N at 20:00: nobody moved
+LOOK summitHall (quarters) at 894 E, 1229 N at 20:00: nobody moved
+LOOK summitHall (meditation) at 965 E, 1236 N at 20:00: nobody moved
+LOOK sectHallSideGreen (pills) at 815 E, 928 N at 20:00: nobody moved
+LOOK minerB at 1070 E, 388 N at 20:00: nobody moved
+LOOK waterMill at -2041 E, -1083 N at 20:00: nobody moved
+LOOK wtEarthCottage at -1953 E, -1077 N at 20:00: nobody moved
+FAIL wtLoftHouse at -1981 E, -1238 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, against Room/Solid), something between for 0.0 of 4.2 s, a door leaf for 0.0 s
+LOOK wtShopLow at -1952 E, -1098 N at 20:00: nobody moved
+LOOK wtBoardHouse at -1812 E, -1177 N at 20:00: nobody moved
+LOOK wtBoardHouse at -1958 E, -1132 N at 20:00: nobody moved
+LOOK wtMerchantHall at -1898 E, -1115 N at 20:00: nobody moved
+LOOK wtStoneHouse at -1829 E, -1113 N at 20:00: nobody moved
+FAIL wtLoftHouse at -1961 E, -1225 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, against Room/Solid), something between for 0.0 of 4.2 s, a door leaf for 0.0 s
+LOOK wtShopLow at -1945 E, -1226 N at 20:00: nobody moved
+LOOK wtShopTall at -1910 E, -1227 N at 20:00: nobody moved
+LOOK wtEarthCottage at -1810 E, -1060 N at 20:00: nobody moved
+LOOK wtTallHouse at -1905 E, -1070 N at 20:00: nobody moved
+LOOK wtShopLow at -1903 E, -1082 N at 20:00: nobody moved
+LOOK wtShopTall at -1797 E, -1114 N at 20:00: nobody moved
+LOOK wtShopTall at -1812 E, -1160 N at 20:00: nobody moved
+LOOK wtTallHouse at -1882 E, -1114 N at 20:00: nobody moved
+LOOK wtStoneHouse at -1809 E, -1114 N at 20:00: nobody moved
+LOOK wtReedCottage at -1961 E, -1238 N at 20:00: nobody moved
+LOOK canalMill at -1618 E, -994 N at 20:00: nobody moved
+LOOK wtReedCottage at -1741 E, -1165 N at 20:00: nobody moved
+LOOK hmFrostLongHouse at 361 E, 1738 N at 20:00: nobody moved
+LOOK hmFrostCottage at 651 E, 1945 N at 20:00: nobody moved
+LOOK hmSoulLongHouse at -2429 E, 1713 N at 20:00: nobody moved
+LOOK hmSoulHouseB at -2267 E, 658 N at 20:00: nobody moved
+LOOK hmSoulCottage at -2323 E, 1390 N at 20:00: nobody moved
+LOOK hmSoulShopLow at -2368 E, 847 N at 20:00: nobody moved
+LOOK hmSoulLongHouse at -2380 E, 782 N at 20:00: nobody moved
+LOOK hmFrostHouseA at 810 E, 2066 N at 20:00: nobody moved
+LOOK wtDustHouseB at 1476 E, -494 N at 20:00: nobody moved
+LOOK lakePagoda at -2868 E, -1330 N at 20:00: nobody moved
+LOOK stiltHouseB at -2754 E, -1296 N at 20:00: nobody moved
+LOOK stiltHouseA at -2551 E, -1109 N at 20:00: nobody moved
+LOOK sectHallSide (starHall) at -2661 E, 2294 N at 20:00: nobody moved
+LOOK hmSoulShopLow at -1598 E, 2218 N at 20:00: nobody moved
+LOOK hmFrostHouseD at 1748 E, 2408 N at 20:00: nobody moved
+LOOK hmFrostHouseF at 1743 E, 2428 N at 20:00: nobody moved
+LOOK wtDustHouseA at 1515 E, -541 N at 20:00: nobody moved
+LOOK wtDustHouseA at 1490 E, -530 N at 20:00: nobody moved
+LOOK wtDustLongHouse at 1644 E, -651 N at 20:00: nobody moved
+LOOK wtDustHouseD at 1675 E, -670 N at 20:00: nobody moved
+FAIL wtDustTallHouse at 1683 E, -681 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, against Room/Solid), something between for 0.0 of 4.2 s, a door leaf for 0.0 s
+LOOK wtDustHouseF at 1580 E, -668 N at 20:00: nobody moved
+LOOK wtDustHouseB at 1692 E, -697 N at 20:00: nobody moved
+LOOK wtDustHouseG at 1592 E, -671 N at 20:00: nobody moved
+LOOK wtDustCottage at 1546 E, -674 N at 20:00: nobody moved
+LOOK wtDustCottage at 1709 E, -698 N at 20:00: nobody moved
+LOOK redCornerTower at 2141 E, -973 N at 20:00: nobody moved
+LOOK hmFrostHouseB at 2813 E, 2546 N at 20:00: nobody moved
+LOOK redGate at 2108 E, -1030 N at 20:00: nobody moved
+FAIL crossTower at 2320 E, -1152 N, inside 2: the camera is too near to show the cultivator for 0.3 s, against crossTowerOpen/COL_174, crossTowerOpen_LOD0/Camera shape, crossTowerOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 5, 5, 0; camera nearest 0.3 m (too near to show the cultivator for 0
+LOOK customsHouse at 3205 E, -1087 N at 20:00: nobody moved
+LOOK hmFrostShopTall at 2822 E, 2581 N at 20:00: nobody moved
+LOOK wtDustShopLow at 1363 E, -1627 N at 20:00: nobody moved
+LOOK wtDustShopLow at 2334 E, -1931 N at 20:00: nobody moved
+LOOK wtDustLongHouse at 3555 E, -1038 N at 20:00: nobody moved
+LOOK wtDustDeepHouse at 3499 E, -1064 N at 20:00: nobody moved
+FAIL wtDustTallHouse at 3541 E, -1029 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, against Room/Solid), something between for 0.0 of 4.2 s, a door leaf for 0.0 s
+LOOK wtDustShopLow at 3514 E, -1037 N at 20:00: nobody moved
+LOOK wtDustDeepHouse at 3498 E, -958 N at 20:00: nobody moved
+LOOK wtDustHall at 3479 E, -962 N at 20:00: nobody moved
+[quiet 02:27:58] our game ran 3967 s, was in front at 0 looks, least memory free 17.5 GB
+pass 168
+== life 02:27:58
+exit 0 at 02:32:36
+exceptions in the log: 0
+LOOK standing at -35.75 E, -29.37 N, 41.18 m among 7 who would go home, 90 drawn
+FAIL (new) 3 walked past the waiting mount, 2 through it; the nearest passed 0.0 m from its middle line
+[quiet 02:32:36] our game ran 277 s, was in front at 0 looks, least memory free 18.2 GB
+pass 10
+== gaits 02:32:36
+exit 0 at 02:35:17
+exceptions in the log: 0
+[quiet 02:35:17] our game ran 161 s, was in front at 0 looks, least memory free 18.2 GB
+pass 16
+== doors-folk 02:35:18
+exit 0 at 02:40:26
+exceptions in the log: 0
+[quiet 02:40:26] our game ran 307 s, was in front at 0 looks, least memory free 17.6 GB
+pass 132
+== map 02:40:27
+exit 0 at 02:41:03
+0 wrong of 13
+exceptions in the log: 0
+[quiet 02:41:03] our game ran 36 s, was in front at 0 looks, least memory free 18.2 GB
+pass 16
+== herdlife 02:41:03
+exit 0 at 02:42:51
+exceptions in the log: 0
+LOOK The Lower Terraces: spiritRabbit, greenSerpent, spiritRabbit, greyWolf; 0 places to drink
+LOOK Moonshadow Ridge: rogueCultivator, moonshadowWolfKing, rogueCultivator, rogueCultivator, ironbackBoar; 0 places to drink
+LOOK no ground of this land has water to drink from: try -land willowmere
+[quiet 02:42:50] our game ran 106 s, was in front at 0 looks, least memory free 18.0 GB
+pass 14
+== story-azureFoothills 02:42:51
+exit 0 at 02:43:50
+== azureFoothills 0 wrong of 10
+exceptions in the log: 0
+[quiet 02:43:50] our game ran 58 s, was in front at 0 looks, least memory free 17.9 GB
+pass 10
+== story-blackwindMarsh 02:43:51
+exit 0 at 02:45:24
+== blackwindMarsh 0 wrong of 11
+exceptions in the log: 0
+[quiet 02:45:24] our game ran 92 s, was in front at 0 looks, least memory free 18.3 GB
+pass 11
+== story-leviathanCoast 02:45:24
+exit 0 at 02:48:47
+== leviathanCoast 0 wrong of 27
+exceptions in the log: 0
+[quiet 02:48:47] our game ran 202 s, was in front at 0 looks, least memory free 18.1 GB
+pass 27
+== story-southernWilds 02:48:48
+exit 0 at 02:51:40
+== southernWilds 0 wrong of 20
+exceptions in the log: 0
+[quiet 02:51:40] our game ran 172 s, was in front at 0 looks, least memory free 18.3 GB
+pass 20
+== qi-azureFoothills 02:51:41
+exit 0 at 02:52:54
+== azureFoothills 0 wrong of 10
+exceptions in the log: 0
+[quiet 02:52:54] our game ran 72 s, was in front at 0 looks, least memory free 18.0 GB
+pass 10
+== qi-willowmere 02:52:54
+exit 0 at 02:54:20
+== willowmere 0 wrong of 13
+LOOK somebody of the town opened a page 0 times of 2 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 02:54:20] our game ran 85 s, was in front at 0 looks, least memory free 18.1 GB
+pass 12
+== qi-blackwindMarsh 02:54:21
+exit 0 at 02:55:45
+== blackwindMarsh 0 wrong of 11
+exceptions in the log: 0
+[quiet 02:55:45] our game ran 84 s, was in front at 0 looks, least memory free 18.3 GB
+pass 11
+== qi-leviathanCoast 02:55:46
+exit 0 at 02:59:02
+== leviathanCoast 0 wrong of 28
+LOOK somebody of the town opened a page 1 times of 2 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 02:59:02] our game ran 195 s, was in front at 0 looks, least memory free 18.3 GB
+pass 27
+== qi-kunlun 02:59:03
+exit 0 at 03:01:34
+== kunlun 0 wrong of 19
+LOOK somebody of the town opened a page 0 times of 3 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:01:34] our game ran 150 s, was in front at 0 looks, least memory free 18.4 GB
+pass 18
+== qi-redDust 03:01:34
+exit 0 at 03:03:09
+== redDust 0 wrong of 13
+LOOK somebody of the town opened a page 0 times of 1 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:03:09] our game ran 93 s, was in front at 0 looks, least memory free 18.1 GB
+pass 12
+== qi-venomJungle 03:03:09
+exit 0 at 03:05:45
+== venomJungle 0 wrong of 21
+LOOK somebody of the town opened a page 1 times of 1 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:05:45] our game ran 154 s, was in front at 0 looks, least memory free 18.4 GB
+pass 20
+== qi-emberWastes 03:05:45
+exit 0 at 03:08:49
+== emberWastes 0 wrong of 23
+LOOK somebody of the town opened a page 0 times of 1 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:08:49] our game ran 182 s, was in front at 0 looks, least memory free 18.1 GB
+pass 22
+== qi-thousandIsles 03:08:49
+exit 0 at 03:11:53
+== thousandIsles 0 wrong of 19
+LOOK somebody of the town opened a page 0 times of 3 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:11:53] our game ran 182 s, was in front at 0 looks, least memory free 18.1 GB
+pass 18
+== qi-mirageSands 03:11:53
+exit 0 at 03:15:17
+== mirageSands 0 wrong of 22
+LOOK somebody of the town opened a page 1 times of 4 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:15:17] our game ran 203 s, was in front at 0 looks, least memory free 18.1 GB
+pass 21
+== qi-frostpeak 03:15:17
+exit 0 at 03:18:05
+== frostpeak 0 wrong of 20
+exceptions in the log: 0
+[quiet 03:18:05] our game ran 166 s, was in front at 0 looks, least memory free 18.4 GB
+pass 20
+== qi-soulValley 03:18:05
+exit 0 at 03:21:08
+== soulValley 0 wrong of 20
+exceptions in the log: 0
+[quiet 03:21:08] our game ran 181 s, was in front at 0 looks, least memory free 18.5 GB
+pass 20
+== qi-ghostlightFens 03:21:08
+exit 0 at 03:23:53
+== ghostlightFens 0 wrong of 19
+LOOK somebody of the town opened a page 1 times of 1 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:23:53] our game ran 164 s, was in front at 0 looks, least memory free 18.5 GB
+pass 18
+== qi-fallenBattlefield 03:23:54
+exit 0 at 03:27:52
+== fallenBattlefield 1 wrong of 22
+LOOK could not bring about lair|terror_fallenBattlefield (lair|terror_fallenBattlefield)
+FAIL generalStands/laid: spoke with weiZhaoyan:  at 10.0
+exceptions in the log: 0
+[quiet 03:27:52] our game ran 237 s, was in front at 0 looks, least memory free 18.4 GB
+pass 20
+== qi-cloudpiercer 03:27:52
+exit 0 at 03:30:44
+== cloudpiercer 1 wrong of 17
+LOOK could not bring about lair|terror_cloudpiercer (lair|terror_cloudpiercer)
+FAIL stairBreaker/after: stood at stairFoot at 10.0
+LOOK somebody of the town opened a page 1 times of 1 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:30:44] our game ran 171 s, was in front at 0 looks, least memory free 18.4 GB
+pass 14
+== qi-southernWilds 03:30:44
+exit 0 at 03:33:38
+== southernWilds 0 wrong of 21
+LOOK somebody of the town opened a page 1 times of 3 (a farmer and the like never have one)
+exceptions in the log: 0
+[quiet 03:33:38] our game ran 173 s, was in front at 0 looks, least memory free 18.3 GB
+pass 20
+== walks 03:33:38
+exit 0 at 03:55:42
+[quiet 03:35:18] our game ran 98 s, was in front at 0 looks, least memory free 18.0 GB
+[quiet 03:36:56] our game ran 99 s, was in front at 0 looks, least memory free 18.0 GB
+[quiet 03:38:35] our game ran 99 s, was in front at 0 looks, least memory free 17.9 GB
+[quiet 03:40:13] our game ran 98 s, was in front at 0 looks, least memory free 18.1 GB
+[quiet 03:41:52] our game ran 99 s, was in front at 0 looks, least memory free 18.0 GB
+[quiet 03:43:31] our game ran 99 s, was in front at 0 looks, least memory free 17.7 GB
+[quiet 03:45:11] our game ran 99 s, was in front at 0 looks, least memory free 16.4 GB
+[quiet 03:46:50] our game ran 99 s, was in front at 0 looks, least memory free 16.6 GB
+[quiet 03:48:29] our game ran 99 s, was in front at 0 looks, least memory free 16.7 GB
+[quiet 03:50:09] our game ran 99 s, was in front at 0 looks, least memory free 16.9 GB
+[quiet 03:51:48] our game ran 99 s, was in front at 0 looks, least memory free 16.5 GB
+[quiet 03:53:27] our game ran 98 s, was in front at 0 looks, least memory free 16.1 GB
+[quiet 03:55:07] our game ran 99 s, was in front at 0 looks, least memory free 14.5 GB
+[quiet 03:55:42] our game ran 34 s, was in front at 0 looks, least memory free 15.2 GB
+pass 0
+== shelter 03:55:42
+exit 0 at 03:58:23
+exceptions in the log: 0
+LOOK watching shelter_azureFoothills_0 from -415.92 E, 1459.54 N, 13.53 m, 3 walk there
+[quiet 03:58:23] our game ran 159 s, was in front at 0 looks, least memory free 15.0 GB
+pass 15
+== shelter-redDust 03:58:23
+exit 0 at 04:00:51
+exceptions in the log: 0
+LOOK watching shelter_redDust_10 from 4216.91 E, -1062.60 N, 34.77 m, 3 walk there
+[quiet 04:00:51] our game ran 146 s, was in front at 0 looks, least memory free 15.0 GB
+pass 15
+== shelter-out 04:00:52
+exit 0 at 04:04:51
+exceptions in the log: 0
+LOOK watching shelter_azureFoothills_0 from -415.92 E, 1459.54 N, 13.53 m, 3 walk there
+FAIL (new) in a downpour 0 of 3 are under the roof after 120 s, but nobody was seen to run
+FAIL (new) 0 of 3 stand where no rain falls, 0 in each other
+FAIL (new) one on their feet has time for a word
+FAIL (new) they stay while it lasts
+FAIL (new) come into the rain, one finds them under the roof already
+[quiet 04:04:51] our game ran 238 s, was in front at 0 looks, least memory free 14.8 GB
+pass 9
+== folk 04:04:52
+exit 0 at 04:11:05
+exceptions in the log: 0
+[quiet 04:11:05] our game ran 370 s, was in front at 0 looks, least memory free 12.5 GB
+pass 136
+== weather 04:11:07
+exit 0 at 04:16:53
+exceptions in the log: 0
+0 wrong of 17
+[quiet 04:16:53] our game ran 341 s, was in front at 0 looks, least memory free 10.3 GB
+pass 17
+== acts 04:16:54
+exit 0 at 04:26:08
+1 wrong of 26
+FAIL bench stove_: Making Steamed Spirit Rice, 4 Steamed Spirit Rice, 40 experience, 3 strokes by hand, 3 by itself goes on after they walk away; is not laid down ();
+exceptions in the log: 0
+[quiet 04:26:08] our game ran 553 s, was in front at 0 looks, least memory free 14.4 GB
+pass 27
+== lighter 04:26:10
+exit 0 at 04:29:41
+exceptions in the log: 0
+[quiet 04:29:41] our game ran 210 s, was in front at 0 looks, least memory free 15.4 GB
+pass 0
+== calm 04:29:41
+exit 0 at 04:31:54
+exceptions in the log: 0
+[quiet 04:31:54] our game ran 131 s, was in front at 0 looks, least memory free 15.4 GB
+pass 0
+== hunts 04:32:00
+exit 0 at 04:34:49
+exceptions in the log: 0
+[quiet 04:34:49] our game ran 168 s, was in front at 0 looks, least memory free 14.3 GB
+pass 29
+== den 04:34:55
+exit 0 at 04:38:40
+LOOK the fight: 301 strikes in 148 s, it fell: 5,827 spirit stones, 5 First-Tier Beast Core, 1 Martial Scroll: Hidden Sleeve Knife
+exceptions in the log: 0
+[quiet 04:38:40] our game ran 224 s, was in front at 0 looks, least memory free 15.1 GB
+pass 10
+== perch 04:38:47
+exit 0 at 04:40:01
+exceptions in the log: 0
+[quiet 04:40:01] our game ran 73 s, was in front at 0 looks, least memory free 15.7 GB
+pass 17
+== C2B ROUND DONE 04:40:01

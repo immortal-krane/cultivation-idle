@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_highland.png",
- "atlasSlots": 55,
+ "atlasSlots": 56,
  "materialMakerOverrides": [],
  "materials": {
   "highDressed": [
@@ -73,209 +73,214 @@
    1536,
    256
   ],
-  "tileCap3d4a52": [
+  "stonea6a196_1.6_0.6_0": [
    512,
+   1536,
+   256
+  ],
+  "tileCap3d4a52": [
+   768,
    1536,
    256
   ],
   "highSteel": [
-   768,
+   1024,
    1536,
    256
   ],
   "highIron": [
-   1024,
+   1280,
    1536,
    256
   ],
   "highHorn": [
-   1280,
+   1536,
    1536,
    256
   ],
   "highRope": [
-   1536,
-   1536,
-   256
-  ],
-  "highWorn": [
    1792,
    1536,
    256
-  ],
-  "stonea6a196_1.6_0.6_0": [
-   0,
-   1792,
-   128
   ],
   "tile3d4a52": [
-   128,
+   0,
    1792,
    128
   ],
   "stone98958c_1.1_0.5_0": [
-   256,
+   128,
    1792,
    128
   ],
   "stonededbd1_1.6_0.6_0": [
-   384,
+   256,
    1792,
    128
   ],
   "stonea9a497_1.4_1.4_0": [
-   512,
+   384,
    1792,
    128
   ],
   "roofUnder6f4827": [
-   640,
+   512,
    1792,
    128
   ],
   "timber8f3328Z": [
-   768,
+   640,
    1792,
    128
   ],
   "timber7a6148X": [
-   896,
+   768,
    1792,
    128
   ],
   "timber8f3328Y": [
-   1024,
+   896,
    1792,
    128
   ],
   "timber8f3328X": [
-   1152,
+   1024,
    1792,
    128
   ],
   "timber7a6148Z": [
-   1280,
+   1152,
    1792,
    128
   ],
   "highBronze": [
-   1408,
+   1280,
    1792,
    128
   ],
   "highDark": [
-   1536,
+   1408,
    1792,
    128
   ],
   "timber7a6148Y": [
-   1664,
+   1536,
    1792,
    128
   ],
   "flata9a69c": [
-   1792,
+   1664,
    1792,
    128
   ],
   "roofFascia6f4827": [
-   1920,
+   1792,
    1792,
    128
   ],
   "highHilt": [
+   1920,
+   1792,
+   128
+  ],
+  "kitCloth8f3328": [
    0,
    1920,
    128
   ],
-  "kitCloth8f3328": [
+  "highGrip": [
    128,
    1920,
    128
   ],
-  "highGrip": [
+  "lanternPaperffcf7a": [
    256,
    1920,
    128
   ],
-  "lanternPaperffcf7a": [
+  "timber6f4827X": [
    384,
    1920,
    128
   ],
-  "timber6f4827X": [
+  "kitClothd6c49a": [
    512,
    1920,
    128
   ],
-  "kitClothd6c49a": [
+  "kitClothEdge561f18": [
    640,
    1920,
    128
   ],
-  "kitClothEdge561f18": [
+  "kitCloth3d5f6b": [
    768,
    1920,
    128
   ],
-  "kitCloth3d5f6b": [
+  "kitClothEdge80765c": [
    896,
    1920,
    128
   ],
-  "kitClothEdge80765c": [
+  "kitClothEdge253940": [
    1024,
    1920,
    128
   ],
-  "kitClothEdge253940": [
+  "highWornLip": [
    1152,
    1920,
    128
   ],
-  "highMoss": [
+  "highWorn": [
    1280,
    1920,
    128
   ],
-  "flat3a2a22": [
+  "highMoss": [
    1408,
    1920,
    128
   ],
-  "kitSteel": [
+  "flat3a2a22": [
    1536,
    1920,
    128
   ],
-  "dot2c322a": [
+  "kitSteel": [
    1664,
    1920,
-   64
+   128
   ],
-  "dot8c8a5e": [
-   1728,
-   1920,
-   64
-  ],
-  "dot34434b": [
+  "dot2c322a": [
    1792,
    1920,
    64
   ],
-  "dot8d7442": [
+  "dot8c8a5e": [
    1856,
    1920,
    64
   ],
-  "dot77736a": [
+  "dot34434b": [
    1920,
    1920,
    64
   ],
-  "dot26241f": [
+  "dot8d7442": [
    1984,
    1920,
+   64
+  ],
+  "dot77736a": [
+   1792,
+   1984,
+   64
+  ],
+  "dot26241f": [
+   1856,
+   1984,
    64
   ]
  },
@@ -386,7 +391,7 @@
     "mm_stoneFoundation_98958c": 546,
     "mm_stoneFoundation_a9a497": 48
    },
-   "bytes": 341908
+   "bytes": 341972
   },
   {
    "name": "brokenHall",
@@ -483,8 +488,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 418,
-    "LOD1": 348,
+    "LOD0": 378,
+    "LOD1": 308,
     "LOD2": 138
    },
    "sockets": {
@@ -501,7 +506,7 @@
    "materials": {
     "mm_stoneFoundation_98958c": 96
    },
-   "bytes": 64004
+   "bytes": 64676
   },
   {
    "name": "colonnade",
@@ -759,8 +764,8 @@
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 4.1,
-  "atlasBake": 2.5,
+  "build": 4.0,
+  "atlasBake": 2.2,
   "export": 1.1
  },
  "sheet": "steamKit_highland",

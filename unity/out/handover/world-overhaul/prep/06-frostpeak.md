@@ -1,5 +1,7 @@
 # 6 Frostpeak: ready to build, 2026-12-21
 
+> **BUILT 2026-12-22, session 22.** What it is now: `../regions/06-frostpeak.md`, top. The rest of this sheet is the plan as it was before the build; do not follow it again.
+
 Plan: `plans/frostpeak.json` (today's plan, edited). Views: `views/frostpeak.txt`, 38.
 **Not built or seen in the game. The dry run was done, with today's code and this plan**, in a private copy. Marks: **seen** = in a picture, **read** = from a report or code, **dry run** = the builder's own layout without Unity, **unproven** = needs the build.
 **Checked in the dry run:** whole outlines of all 263 buildings and structures against each other, the roads and the water: 0 overlaps, 0 on a road, only the Bell Under the Ice, which belongs there, in water. Everything set round a place finds room. Every model is in the kit or the house set.
@@ -115,6 +117,9 @@ In the plan, place `bellHall`: change `"use": "lecture"` to `"use": "bellHall"` 
 - **Ready:** `sagesBreath`. `bellRingsOnce`: ready if the story check finds the Bell Under the Ice. It is come to from the shore 64 m off (dry run), the finding was cured in code since, not checked by me.
 - **Owner's yes needed:** the bells chain (C2). My recommendation: yes, after the single stories.
 - **Owner's open question 4:** may the player strike the Bell of Frostpeak? My recommendation: yes, with no reward.
+
+## Hidden finds of its own: made, 2026-12-22
+`frostCairn`, `frostHollow`, `frostUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
 
 ## Unproven
 Everything in Unity. Most of all: slate roofs curing the stains, snowy roofs over Snowmelt's green (it lies at 48 m, snow at 72), dust under snow, and how thick the border planting looks: the dry run has no plants.

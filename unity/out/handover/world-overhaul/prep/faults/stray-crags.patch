@@ -1,0 +1,14 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+@@ -121,6 +121,10 @@
+                 if (ab.Length != 2 || !int.TryParse(ab[0], out a) || !int.TryParse(ab[1], out b) || !theirs.Contains(new Vector2Int(a, b))) continue;
+                 r.gameObject.SetActive(false);
+             }
++            // Its crags and needles too: they stand beside the woods, not in them, and were left hanging over a neighbour's roofs.
++            var rocks = land.transform.Find("Spires"); if (rocks == null) return;
++            foreach (Transform s in rocks)
++                if (theirs.Contains(new Vector2Int(Mathf.FloorToInt(s.position.x / TileSize), Mathf.FloorToInt(s.position.z / TileSize)))) s.gameObject.SetActive(false);
+         }
+ 
+         void OnDisable()

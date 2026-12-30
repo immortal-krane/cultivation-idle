@@ -1,0 +1,372 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BeastSheet.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BeastSheet.cs
+new file mode 100644
+index 00000000..42b629fc
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BeastSheet.cs
+@@ -0,0 +1,33 @@
++// Every kind of beast alone in a close picture, on level ground beside the cultivator (-only beastsheet -shots). It proves that each has a
++// body, stands on the ground and moves its limbs; how it looks is for whoever judges the pictures.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void BeastSheetPart() { More["beastsheet"] = t => t.BeastSheetRun(); }
++
++        static readonly string[] Kinds = ("abyssalLeviathan ancientTusker ashenCultivator banditCaptain blackwaterCrocKing blackwindPython bloodMoonDisciple bogCorpse brokenSwordPatriarch canopyWeaver cliffApe cloudCrane coralCrab corpseSpider counterfeitImmortal demonicElder duneWurm dustJackal emberScorpion failedAscendant fallenGeneral fenLight flameWisp frostWolf frostWyrm ghostKing glassScorpion godCorpse godbloodWraith goldenCarpKing greenSerpent greyWolf guCentipede highlandVulture hollowArmor iceWraith ironbackBoar islePirate isleTurtle jungleShaman lanternKeeper marshToad mirageFox mireLeech moonshadowWolfKing paddyCrab paleBride pearlDiver reefShark revenantSoldier roadBandit rogueCultivator ruinSentinel salamanderKing sandQueen sandViper scorchGolem shadowTiger snowLeopard soulMoth spiritRabbit stairGatekeeper stonehornRam terror_azureFoothills terror_blackwindMarsh terror_cloudpiercer terror_emberWastes terror_fallenBattlefield terror_frostpeak terror_ghostlightFens terror_kunlun terror_leviathanCoast terror_mirageSands terror_redDust terror_soulValley terror_southernWilds terror_thousandIsles terror_venomJungle terror_willowmere thunderEagle tideSerpent tollKing tombGuardian unquietDisciple venomFrog venomMother wailingGhost walkingElder walkingScarecrow waterBuffalo whiteStag willowGoose yetiElder").Split(' ');
++
++        IEnumerator BeastSheetRun()
++        {
++            Weather.Here.Hold("clear"); k.clock.hour = 10f; var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "beastsheet: no arrival in the Foothills"); yield break; }
++            yield return Put(gate.at, gate.facing); Vector3 from, to; if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "beastsheet: no level way of 24 m near the gate"); yield break; }
++            if (Hunts.Here != null) Hunts.Here.Quiet_(true); var way = (to - from).normalized; float yaw = Quaternion.LookRotation(way).eulerAngles.y; yield return Put(from + Vector3.up * 0.1f, yaw); var side = Vector3.Cross(Vector3.up, way); int shown = 0;
++            foreach (var id in Kinds)
++            {
++                var asked = Resources.LoadAsync<GameObject>("Monsters/" + id); yield return asked; var made = asked.asset as GameObject; if (made == null) { Say(false, "beastsheet: " + id + " has no body in this pack"); continue; }
++                // Two metres beside the cultivator, side on, so that its size can be told.
++                var b = made.GetComponent<Beast>(); if (b == null) { Say(false, "beastsheet: " + id + " is no beast"); continue; } float wide = Mathf.Max(b.deep, b.tall), off = 2f + b.deep * 0.5f; var at = from + way * off;
++                var go = Instantiate(made, at, Quaternion.LookRotation(side)); var parts = go.GetComponentsInChildren<Renderer>(); yield return new WaitForSeconds(1.2f);
++                var box = new Bounds(at, Vector3.zero); bool first = true; foreach (var r in parts) if (r.enabled && r.gameObject.activeInHierarchy && !(r is ParticleSystemRenderer)) { if (first) { box = r.bounds; first = false; } else box.Encapsulate(r.bounds); }
++                if (first) Say(false, "beastsheet: " + id + " has nothing to be seen"); else { shown++; said.Add("LOOK beastsheet: " + id + ", " + b.tall.ToString("0.0") + " m high and " + b.deep.ToString("0.0") + " m long, its lowest point " + (box.min.y - at.y).ToString("0.00") + " m over the ground"); }
++                float back = Mathf.Max(3.2f, wide * 1.25f + 1.5f); var mid = from + way * (off * 0.6f) + Vector3.up * Mathf.Max(0.7f, b.tall * 0.5f + b.hover); yield return From(mid + side * back + way * back * 0.35f + Vector3.up * (0.4f + b.tall * 0.25f), mid, "beastsheet-" + id);
++                Destroy(go); yield return null;
++            }
++            if (Hunts.Here != null) Hunts.Here.Quiet_(false); Say(shown == Kinds.Length, "beastsheet: " + shown + " of " + Kinds.Length + " kinds stood for their picture"); yield return Resources.UnloadUnusedAssets();
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BeastSheet.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BeastSheet.cs.meta
+new file mode 100644
+index 00000000..cb7c53eb
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BeastSheet.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 1260412e083fc639b7c05d57216e7db6
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BodyWays.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BodyWays.cs
+new file mode 100644
+index 00000000..c09a7f0b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BodyWays.cs
+@@ -0,0 +1,41 @@
++// The body where nobody tried it (-only bodyways -shots): turning on the spot and at a run, standing across and along a slope, sliding along a
++// steep bank, and the look at a stair, a porch and a trunk. Numbers for what can be measured; the rest are pictures to judge.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void BodyWaysPart() { More["bodyways"] = t => t.BodyWaysRun(); }
++
++        IEnumerator BodyWaysRun()
++        {
++            Weather.Here.Hold("clear"); k.clock.hour = 10f; var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "bodyways: no arrival"); yield break; } yield return Put(gate.at, gate.facing);
++            Vector3 from, to; if (!GaitTour.Level(w.transform.position, 14f, out from, out to)) { Say(false, "bodyways: no level way near the gate"); yield break; } var way = (to - from).normalized; float yaw = Quaternion.LookRotation(way).eulerAngles.y;
++            // On the spot: asked to go the other way, how far do they swing out, and how long until they go there?
++            yield return Put(from + way * 6f + Vector3.up * 0.05f, yaw); var at = w.transform.position; w.steerTo = at - way * 5f; float began = Time.time, faced = -1f, out_ = 0f; var side = Vector3.Cross(Vector3.up, way);
++            while (Time.time - began < 2f) { yield return null; var d = w.transform.position - at; out_ = Mathf.Max(out_, Mathf.Abs(Vector3.Dot(d, side))); if (faced < 0f && Mathf.Abs(Mathf.DeltaAngle(w.transform.eulerAngles.y, yaw + 180f)) < 12f) faced = Time.time - began; } w.steerTo = null;
++            Say(faced >= 0f && faced < 0.8f && out_ < 0.7f, "bodyways: turned right about in " + faced.ToString("0.00") + " s, " + out_.ToString("0.00") + " m out of the line");
++            // At a run, to and fro three times: they never go anywhere but where they are led.
++            yield return Put(from + Vector3.up * 0.05f, yaw); w.steerRun = true; float astray = 0f, slow = 0f; for (int i = 0; i < 6; i++) { var end = i % 2 == 0 ? from + way * 9f : from + way * 1f; w.steerTo = end; float t = Time.time; yield return Until(() => { var d = w.transform.position - end; d.y = 0f; return d.magnitude < 0.8f; }, 5f); slow = Mathf.Max(slow, Time.time - t); astray = Mathf.Max(astray, Mathf.Abs(Vector3.Dot(w.transform.position - from, side))); if (i == 2) yield return Shot("bodyways-turn-run"); }
++            w.steerTo = null; w.steerRun = false; Say(astray < 1.2f && slow < 4f, "bodyways: six turns at a run, " + astray.ToString("0.0") + " m astray at the most, the slowest length " + slow.ToString("0.0") + " s"); yield return new WaitForSeconds(0.6f);
++            // On a slope: both feet near the ground, standing across it and up it.
++            RaycastHit hit; if (!Leaning(w.transform.position, 18f, 28f, out hit)) said.Add("LOOK bodyways: no slope of 18 to 28 degrees near the gate"); else
++            {
++                float up = Quaternion.LookRotation(Vector3.ProjectOnPlane(-hit.normal, Vector3.up)).eulerAngles.y; var spot = hit.point; var land = hit.collider; float lean = Vector3.Angle(hit.normal, Vector3.up); var toes = new[] { Figure.Find(w.figure.transform, "LeftToeBase"), Figure.Find(w.figure.transform, "RightToeBase") };
++                foreach (var turn in new[] { ("across", 90f), ("up", 0f) })
++                {
++                    yield return Put(spot + Vector3.up * 0.1f, up + turn.Item2); var began2 = w.transform.position; yield return new WaitForSeconds(1.5f); float slid = Vector3.Distance(began2, w.transform.position), high = -9f, low = 9f; foreach (var toe in toes) if (toe != null && land.Raycast(new Ray(toe.position + Vector3.up * 2f, Vector3.down), out hit, 6f)) { high = Mathf.Max(high, toe.position.y - hit.point.y); low = Mathf.Min(low, toe.position.y - hit.point.y); }
++                    Say(slid < 0.05f, "bodyways: standing " + turn.Item1 + " a slope of " + lean.ToString("0") + " degrees they slide " + slid.ToString("0.00") + " m"); said.Add("LOOK bodyways: " + turn.Item1 + " the slope their toes are " + low.ToString("0.00") + " and " + high.ToString("0.00") + " m over the ground"); k.rig.follow.yaw = up + 90f; k.rig.follow.pitch = 6f; yield return new WaitForSeconds(0.8f); yield return Shot("bodyways-slope-" + turn.Item1);
++                }
++            }
++            // Slantwise against a bank too steep to climb: they go along it and are not held.
++            if (!Leaning(w.transform.position, 52f, 75f, out hit)) said.Add("LOOK bodyways: no steep bank near by"); else
++            {
++                var into = Vector3.ProjectOnPlane(-hit.normal, Vector3.up).normalized; var foot = hit.point - into * 3f; RaycastHit g; if (Under(foot, out g)) foot = g.point; yield return Put(foot + Vector3.up * 0.2f, Quaternion.LookRotation(into).eulerAngles.y); at = w.transform.position; var slant = Quaternion.Euler(0f, 55f, 0f) * into; float t = Time.time; float still = 0f; var last = at;
++                while (Time.time - t < 4f) { w.steerTo = w.transform.position + slant * 6f; yield return null; if ((w.transform.position - last).magnitude < 0.2f * Time.deltaTime) still += Time.deltaTime; last = w.transform.position; } w.steerTo = null; Say(still < 1.5f, "bodyways: slantwise along a steep bank they went " + Vector3.Distance(at, w.transform.position).ToString("0.0") + " m in 4 s and were held for " + still.ToString("0.0") + " s"); yield return Shot("bodyways-bank");
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BodyWays.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BodyWays.cs.meta
+new file mode 100644
+index 00000000..ee1c8ae3
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.BodyWays.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5a4db21cc4b529bbba28d2ad01587b14
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FerryRide.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FerryRide.cs
+new file mode 100644
+index 00000000..cea7d276
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FerryRide.cs
+@@ -0,0 +1,34 @@
++// One boat ridden from shore to shore (-only ferryride -shots): the boat lies there, is seen to leave with them aboard, and they stand on the
++// other landing. Then the same way back, with the use key pressed at once, as one who has seen it before. Pictures a second apart as it leaves.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void FerryRidePart() { More["ferryride"] = t => t.FerryRideRun(); }
++
++        IEnumerator FerryRideRun()
++        {
++            Weather.Here.Hold("clear"); k.clock.hour = 10f; var near = System.Array.Find(k.places, q => q.region == "leviathanCoast" && !q.underground); if (near == null) { Say(false, "ferryride: no place on the Coast"); yield break; }
++            yield return Put(near.at, near.facing); var pier = EN(9116f, 1f, -745f); yield return Put(pier, 20f); yield return Until(() => Ferry.All.Count > 0, 30f); Ferry one = null; foreach (var f in Ferry.All) if (one == null || (f.transform.position - pier).sqrMagnitude < (one.transform.position - pier).sqrMagnitude) one = f;
++            if (one == null) { Say(false, "ferryride: no landing near the Isles' pier on the Coast"); yield break; }
++            for (int way = 0; way < 2; way++)
++            {
++                string from = one.id, there = one.to, what = way == 0 ? "out" : "back"; Vector3 start = one.transform.position; yield return Put(start + Vector3.up * 0.1f, one.transform.eulerAngles.y + 180f); yield return Until(() => Ferry.Near != null, 12f);
++                if (Ferry.Near == null) { Say(false, "ferryride " + what + ": nothing to sail from at the landing " + from); yield break; }
++                yield return Until(() => GameObject.Find("Ferry boat") != null, 25f); bool lies = GameObject.Find("Ferry boat") != null; yield return Shot("ferryride-" + what + "-lies"); float began = Time.realtimeSinceStartup, moved = 0f; Ferry.Board(); int n = 0; float next = 0.6f;
++                while (Ferry.Sailing && Time.realtimeSinceStartup - began < 120f)
++                {
++                    var d = w.transform.position - start; d.y = 0f; if (d.magnitude < 60f) moved = Mathf.Max(moved, d.magnitude);
++                    if (way == 0 && shots && n < 4 && Time.realtimeSinceStartup - began > next) { ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, "lastlands-ferryride-leaves-" + n++ + ".png")); next += 0.9f; }
++                    yield return null;
++                }
++                float took = Time.realtimeSinceStartup - began; yield return Until(() => !k.rig.Holding && w.enabled && !w.frozen, 60f); yield return new WaitForSeconds(1.5f); one = Ferry.All.Find(f => f.id == there); float off = one == null ? 999f : Vector3.Distance(one.transform.position, w.transform.position);
++                Say(lies && moved > 5f, "ferryride " + what + ": a boat lay at " + from + (lies ? "" : ": NOT") + " and carried them " + moved.ToString("0.0") + " m before the picture faded"); Say(off < 4f, "ferryride " + what + ": they stand at " + there + ", " + off.ToString("0.0") + " m from its landing, after " + took.ToString("0") + " s"); yield return Shot("ferryride-" + what + "-arrives");
++                if (one == null || off >= 4f) yield break;
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FerryRide.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FerryRide.cs.meta
+new file mode 100644
+index 00000000..890d47ae
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FerryRide.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 090ab4433614231d959a4d7a3a718537
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Followed.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Followed.cs
+new file mode 100644
+index 00000000..8bab3611
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Followed.cs
+@@ -0,0 +1,42 @@
++// People at their work, each looked for by what they do and then watched for some seconds (-only followed -shots); one of them by the hour from
++// before dawn to midnight; and a town left at ten and come back to at eight in the evening. It proves who is where and that they move; whether
++// it looks like work is for whoever judges the pictures.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void FollowedPart() { More["followed"] = t => t.FollowedRun(); }
++
++        IEnumerator FollowedRun()
++        {
++            Weather.Here.Hold("clear");
++            foreach (var a in new[] { ("azureFoothills", Crowd.Act.Lift, "", "goods", 10f), ("redDust", Crowd.Act.Lift, "", "ore", 10f), ("redDust", Crowd.Act.Guard, "", "stores", 10f), ("willowmere", Crowd.Act.Walk, "farmer", "farmer", 9f), ("azureFoothills", Crowd.Act.Meditate, "", "meditates", 9f), ("azureFoothills", Crowd.Act.Spar, "", "spars", 9f), ("emberWastes", Crowd.Act.Crouch, "disciple", "fire", 10f) })
++            {
++                k.clock.hour = a.Item5; yield return Off(a.Item1); var land = Land.Of(a.Item1); var crowd = land != null ? land.crowd : null; if (crowd == null || crowd.people == null) { Say(false, "followed " + a.Item4 + ": no people in " + a.Item1); continue; }
++                int seen = 0, tried = 0; for (int i = 0; i < crowd.people.Length && seen < 2 && tried < 6; i++)
++                {
++                    var p = crowd.people[i]; if (p.act != a.Item2 || a.Item3.Length > 0 && !crowd.looks[p.look].name.StartsWith(a.Item3) || crowd.Doing(i) != "Work") continue; tried++; var at = crowd.Where(i); yield return Put(at + Quaternion.Euler(0f, p.yaw + 35f, 0f) * Vector3.forward * 7f + Vector3.up * 0.3f, p.yaw + 215f); yield return Until(() => crowd.Shown(i) != null, 12f);
++                    var body = crowd.Shown(i); if (body == null) continue; seen++; var hand = Figure.Find(body, "RightHand"); var start = body.position; float went = 0f, stirred = 0f; Vector3 last = hand != null ? body.InverseTransformPoint(hand.position) : Vector3.zero, first = last;
++                    for (int s = 0; s < 5; s++) { for (float end = Time.time + 1f; Time.time < end;) { yield return null; if (crowd.Shown(i) == null) break; went = Mathf.Max(went, Vector3.Distance(start, body.position)); if (hand != null) stirred = Mathf.Max(stirred, Vector3.Distance(first, body.InverseTransformPoint(hand.position))); } if (crowd.Shown(i) == null) break; yield return From(body.position + Quaternion.Euler(0f, body.eulerAngles.y + 40f, 0f) * Vector3.forward * 4.5f + Vector3.up * 1.9f, body.position + Vector3.up * 1f, "followed-" + a.Item4 + "-" + seen + "-" + s); }
++                    said.Add("LOOK followed " + a.Item4 + ": " + crowd.looks[p.look].name + " (" + p.act + ") at " + SaveCheck.At(start) + ", went " + went.ToString("0.0") + " m, the hand moved " + stirred.ToString("0.00") + " m");
++                }
++                Say(seen > 0, "followed " + a.Item4 + ": " + seen + " found at it in " + a.Item1 + (seen > 0 ? "" : " at " + a.Item5 + " o'clock"));
++            }
++            // One day of one person with a door of their own, and what a whole town is at by the hour.
++            yield return Off("azureFoothills"); var town = Land.Of("azureFoothills") != null ? Land.Of("azureFoothills").crowd : null; if (town == null) yield break; int one = -1; for (int i = 0; i < town.people.Length && one < 0; i++) if (town.people[i].act == Crowd.Act.Keep && town.Shelters(i) && town.people[i].from != town.people[i].until) one = i;
++            if (one < 0) Say(false, "followed: nobody with a door and hours of their own"); else
++            {
++                string day = ""; bool home = false, work = false; yield return Put(town.people[one].path != null && town.people[one].path.Length > 0 ? town.people[one].path[0] + Vector3.up * 0.3f : town.Where(one) + Vector3.up * 0.3f, 0f);
++                for (float h = 4f; h < 24f; h += 1f) { k.clock.hour = h; town.SettleAll(); yield return new WaitForSeconds(1.2f); string does = town.Doing(one); day += (day == "" ? "" : ", ") + h + " " + does; home |= does == "Home"; work |= does == "Work"; if ((h == 5f || h == 8f || h == 13f || h == 20f || h == 23f) && town.Shown(one) != null) { var b = town.Shown(one); yield return From(b.position + b.forward * 5f + Vector3.up * 1.9f, b.position + Vector3.up, "followed-day-" + h); } }
++                Say(home && work, "followed: one day of a " + town.looks[town.people[one].look].name + ": " + day);
++            }
++            k.clock.hour = 10f; yield return Off("azureFoothills"); int ten = town != null ? town.Count("Work") : 0; yield return Shot("followed-town-10"); yield return Off("frostpeak"); k.clock.hour = 20f; yield return Off("azureFoothills"); town = Land.Of("azureFoothills") != null ? Land.Of("azureFoothills").crowd : null; int eight = town != null ? town.Count("Work") : 0, indoors = town != null ? town.Count("Home") : 0; yield return Shot("followed-town-20");
++            Say(ten > 0 && indoors > 0 && eight < ten, "followed: at ten " + ten + " are at work; left, and come back at eight in the evening, " + eight + " are, and " + indoors + " are at home");
++        }
++
++        IEnumerator Off(string land) { var p = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival) ?? System.Array.Find(k.places, q => q.region == land && !q.underground); if (p == null) yield break; yield return Put(p.at, p.facing); yield return Until(() => Land.Of(land) != null && Land.Of(land).crowd != null, 40f); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Followed.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Followed.cs.meta
+new file mode 100644
+index 00000000..270c9cb2
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Followed.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 95886e44674c28216168716b8299b108
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountWays.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountWays.cs
+new file mode 100644
+index 00000000..e526095b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountWays.cs
+@@ -0,0 +1,60 @@
++// The mount where nobody tried it (-only mountways -shots): called over a bridge, ridden over the same bridge, called at a mine's mouth,
++// left standing on a slope, and ridden through snow for its prints.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void MountWaysPart() { More["mountways"] = t => t.MountWaysRun(); }
++
++        static bool Under(Vector3 p, out RaycastHit hit) { return Physics.Raycast(p + Vector3.up * 2.2f, Vector3.down, out hit, 6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); }
++        /// <summary>Steered along these points for so long at the most; how far short of the last one they came.</summary>
++        IEnumerator Along(Vector3[] way, bool run, float seconds, System.Action<float> left)
++        {
++            float end = Time.realtimeSinceStartup + seconds; w.steerRun = run; foreach (var p in way) while (Time.realtimeSinceStartup < end) { var d = p - w.transform.position; d.y = 0f; if (d.magnitude < 1.8f) break; w.steerTo = new Vector3(p.x, w.transform.position.y, p.z); k.rig.follow.yaw = Quaternion.LookRotation(d).eulerAngles.y; yield return null; }
++            w.steerTo = null; w.steerRun = false; var o = way[way.Length - 1] - w.transform.position; o.y = 0f; left(o.magnitude);
++        }
++        /// <summary>Ground of the land itself that leans so many degrees, near a point.</summary>
++        static bool Leaning(Vector3 near, float least, float most, out RaycastHit found)
++        {
++            for (float r = 6f; r <= 150f; r += 6f) for (int a = 0; a < 24; a++) if (Physics.Raycast(near + Quaternion.Euler(0f, a * 15f, 0f) * Vector3.forward * r + Vector3.up * 60f, Vector3.down, out found, 120f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && found.collider is TerrainCollider) { bool hot; float lean = Vector3.Angle(found.normal, Vector3.up); if (lean >= least && lean <= most && Waters.Over(found.point, out hot) < found.point.y - 0.3f) return true; }
++            found = default(RaycastHit); return false;
++        }
++
++        IEnumerator MountWaysRun()
++        {
++            var m = Mount.Here; if (m == null) { said.Add("LOOK mountways: no mount on this save"); yield break; } Weather.Here.Hold("clear"); k.clock.hour = 10f; float short_ = 0f;
++            // The bridge of the Millrace road in Willowmere, from one bank to the other.
++            Vector3[] over = { EN(-1614.2f, 8f, -940.3f), EN(-1609.7f, 8f, -931.4f), EN(-1604.7f, 8f, -925.5f), EN(-1600.6f, 8f, -921.4f), EN(-1591.2f, 8f, -923.6f) }; float on = Quaternion.LookRotation(over[2] - over[0]).eulerAngles.y;
++            var home = System.Array.Find(k.places, q => q.region == "willowmere" && !q.underground); if (home != null) yield return Put(home.at, home.facing); yield return Put(over[4], on + 180f); RaycastHit hit; if (m.Ridden) m.Leave(); yield return null;
++            if (!Under(over[0], out hit)) Say(false, "mountways: no ground at the far bank"); else
++            {
++                m.transform.SetPositionAndRotation(hit.point, Quaternion.Euler(0f, on, 0f)); int fetched = m.Fetched; yield return new WaitForSeconds(0.8f); m.Call(); float low = 99f, end = Time.realtimeSinceStartup + 30f, wet = 0f; bool shot = false; k.rig.follow.yaw = on + 180f;
++                while (m.Coming && Time.realtimeSinceStartup < end) { bool hot; low = Mathf.Min(low, m.transform.position.y); if (Waters.Over(m.transform.position, out hot) > m.transform.position.y + 0.3f) wet += Time.deltaTime; if (!shot && (m.transform.position - over[2]).magnitude < 5f) { shot = true; if (shots) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, "lastlands-mountways-bridge-called.png")); } yield return null; }
++                float off = Vector3.Distance(m.transform.position, w.transform.position); Say(off < 7f && !m.Coming, "mountways: called over the bridge it came to " + off.ToString("0.0") + " m, " + (m.Fetched > fetched ? "set down behind them" : "on its own feet") + ", in the water " + wet.ToString("0.0") + " s");
++                m.transform.position = w.transform.position + Quaternion.Euler(0f, on + 90f, 0f) * Vector3.forward * 1.4f; yield return null; m.Ride(w); yield return Until(() => w.riding != null, 3f); yield return new WaitForSeconds(1.2f); var back = (Vector3[])over.Clone(); System.Array.Reverse(back);
++                StartCoroutine(Along(back, false, 40f, f => short_ = f)); yield return new WaitForSeconds(2.2f); yield return Shot("mountways-bridge-ridden"); yield return Until(() => w.steerTo == null, 40f); Say(w.riding != null && short_ < 2.5f, "mountways: ridden back over the bridge, " + short_.ToString("0.0") + " m short of the other bank"); if (m.Ridden) m.Leave(); yield return new WaitForSeconds(1f);
++            }
++            // A mine's mouth: it comes to the mouth and no farther.
++            var mine = System.Array.Find(k.places, q => q.underground && q.region == "azureFoothills"); Underground u = null; if (mine != null) { yield return Put(mine.at, mine.facing); u = Nearest(mine.centre); }
++            if (u == null) said.Add("LOOK mountways: no mine to call it at"); else
++            {
++                yield return Before(u); m.transform.SetPositionAndRotation(u.transform.TransformPoint(new Vector3(3f, 0.1f, 18f)), Quaternion.identity); if (Under(m.transform.position, out hit)) m.transform.position = hit.point; yield return Put(u.transform.TransformPoint(new Vector3(0f, 0.3f, 3.2f)), u.transform.eulerAngles.y); m.Call(); yield return Until(() => !m.Coming, 26f); yield return new WaitForSeconds(1f);
++                float inside = u.transform.InverseTransformPoint(m.transform.position).z; Say(!m.Coming && inside > -1f && Underground.Now == null, "mountways: called at a mine's mouth it stands " + inside.ToString("0.0") + " m before it, " + Vector3.Distance(m.transform.position, w.transform.position).ToString("0.0") + " m from them"); k.rig.follow.yaw = Beings.Yaw(m.transform.position - w.transform.position); yield return new WaitForSeconds(0.8f); yield return Shot("mountways-mouth");
++            }
++            // On a slope: called there, and left there.
++            var seat = System.Array.Find(k.places, q => q.region == "frostpeak" && !q.underground); if (seat == null) { said.Add("LOOK mountways: no place in Frostpeak"); yield break; } yield return Put(seat.at, seat.facing);
++            if (!Leaning(w.transform.position, 17f, 26f, out hit)) said.Add("LOOK mountways: no slope of 17 to 26 degrees near " + seat.title); else
++            {
++                yield return Put(hit.point + Vector3.up * 0.1f, 0f); m.transform.position = w.transform.position + hit.normal * 0.1f + Vector3.Cross(hit.normal, Vector3.forward).normalized * 6f; if (Under(m.transform.position, out hit)) m.transform.position = hit.point; m.Call(); yield return Until(() => !m.Coming, 20f); yield return new WaitForSeconds(2f); bool ground = Under(m.transform.position, out hit); float gap = ground ? m.transform.position.y - hit.point.y : 99f;
++                Say(ground && Mathf.Abs(gap) < 0.12f, "mountways: on a slope of " + Vector3.Angle(hit.normal, Vector3.up).ToString("0") + " degrees it stands " + gap.ToString("0.00") + " m over the ground"); k.rig.follow.yaw = Beings.Yaw(m.transform.position - w.transform.position); yield return new WaitForSeconds(0.8f); yield return Shot("mountways-slope");
++            }
++            // Snow far from water: ten metres ridden, then looked back along them.
++            Vector3 a, b; var snow = EN(3500f, 0f, 2400f); snow.y = w.world.CoarseHeight(snow.x, snow.z) + 1f; yield return Put(snow, 0f); if (!GaitTour.Level(w.transform.position, 12f, out a, out b)) { a = w.transform.position; b = a + Vector3.forward * 12f; }
++            yield return Put(a + Vector3.up * 0.1f, Quaternion.LookRotation(b - a).eulerAngles.y); m.transform.position = w.transform.position + Vector3.Cross(Vector3.up, (b - a).normalized) * 1.4f; yield return null; m.Ride(w); yield return Until(() => w.riding != null, 3f); yield return new WaitForSeconds(1f); yield return Along(new[] { b }, false, 14f, f => short_ = f);
++            k.rig.follow.yaw = Beings.Yaw(a - b); k.rig.follow.pitch = 30f; yield return new WaitForSeconds(1f); said.Add("LOOK mountways: ridden " + (Vector3.Distance(a, w.transform.position)).ToString("0") + " m through snow; its prints are in mountways-snow"); yield return Shot("mountways-snow"); if (m.Ridden) m.Leave(); yield return new WaitForSeconds(0.8f);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountWays.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountWays.cs.meta
+new file mode 100644
+index 00000000..88a29f02
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MountWays.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 8f73d26e7062426f9ad77d049840382a
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SwordWays.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SwordWays.cs
+new file mode 100644
+index 00000000..6eab6555
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SwordWays.cs
+@@ -0,0 +1,34 @@
++// The sword where nobody looked (-only swordways -shots): coming down on sand, snow, a marsh's bank and stone, a turn along a cliff, and how
++// fast one still is over a town's roofs. The landing is counted; how each ground answers is for whoever judges the pictures.
++using System.Collections;
++using UnityEngine;
++using UnityEngine.InputSystem;
++using UnityEngine.InputSystem.LowLevel;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void SwordWaysPart() { More["swordways"] = t => t.SwordWaysRun(); }
++
++        static void Held(params Key[] keys) { InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(keys)); }
++
++        IEnumerator SwordWaysRun()
++        {
++            var sword = w.GetComponent<SwordFlight>(); if (sword == null) { Say(false, "swordways: nobody flies here"); yield break; } Keys(); k.Hud.CloseAll(); Weather.Here.Hold("clear"); k.clock.hour = 10f; k.rig.follow.handsOff = true;
++            foreach (var g in new[] { ("sand", EN(5000f, 0f, -2900f)), ("snow", EN(3500f, 0f, 2400f)), ("marsh", EN(-1525f, 0f, -2512f)), ("stone", EN(7985f, 0f, 1010f)) })
++            {
++                var at = g.Item2; at.y = w.world.CoarseHeight(at.x, at.z) + 1f; yield return Put(at, 0f); at = w.transform.position; int puffs = sword.Puffs, downs = w.Touchdowns; w.Teleport(at + Vector3.up * 9f, 0f); w.Fly(); w.Fly(); yield return Until(() => !w.Flying, 14f); yield return new WaitForSeconds(0.12f); yield return Shot("swordways-" + g.Item1);
++                Say(!w.Flying && w.Touchdowns == downs + 1 && sword.Puffs == puffs + 1, "swordways: on " + g.Item1 + " they come down once and the ground answers " + (sword.Puffs - puffs) + " time(s)"); yield return new WaitForSeconds(1f);
++            }
++            // Along Cloudpiercer's cliff: a turn held for three seconds, a picture each.
++            var cliff = EN(7978f, 0f, 2862f); cliff.y = w.world.CoarseHeight(cliff.x, cliff.z) + 1f; yield return Put(cliff, 84f); w.Fly(); Held(Key.Space); yield return Until(() => w.transform.position.y > cliff.y + 45f, 15f); Held(Key.W, Key.LeftShift); yield return new WaitForSeconds(2.5f); float was = w.transform.eulerAngles.y, lean = 0f;
++            for (int i = 0; i < 3; i++) { for (float end = Time.time + 0.9f; Time.time < end;) { k.rig.follow.yaw += 45f * Time.deltaTime; if (w.figure != null) lean = Mathf.Max(lean, Mathf.Abs(Mathf.DeltaAngle(0f, w.figure.transform.eulerAngles.z))); yield return null; } if (shots) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, "lastlands-swordways-bank-" + i + ".png")); }
++            Say(w.Flying, "swordways: a turn of " + Mathf.Abs(Mathf.DeltaAngle(was, w.transform.eulerAngles.y)).ToString("0") + " degrees along the cliff at " + w.Flight.magnitude.ToString("0") + " m/s, leaning up to " + lean.ToString("0") + " degrees"); Held(); if (w.Flying) w.Fly(); yield return Until(() => !w.Flying, 25f);
++            // Towards Maplecrown from outside its wall, keys held all the way: how fast over the wall and over its middle.
++            var out_ = EN(2320f, 0f, -1640f); out_.y = w.world.CoarseHeight(out_.x, out_.z) + 1f; yield return Put(out_, 180f + 180f); w.Fly(); Held(Key.Space); yield return Until(() => w.transform.position.y > out_.y + 40f, 15f); k.rig.follow.yaw = Beings.Yaw(EN(2320f, 0f, -1152f) - w.transform.position); Held(Key.W, Key.LeftShift); float gate = 0f, middle_ = 0f, till = Time.realtimeSinceStartup + 50f;
++            while (Time.realtimeSinceStartup < till && w.Flying) { var d = EN(2320f, 0f, -1152f) - w.transform.position; d.y = 0f; if (gate == 0f && d.magnitude < 255f) { gate = w.Flight.magnitude; if (shots) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, "lastlands-swordways-town.png")); } if (d.magnitude < 20f) { middle_ = w.Flight.magnitude; break; } yield return null; } Held();
++            Say(gate > 0f && middle_ > 0f, "swordways: over the city's wall at " + gate.ToString("0") + " m/s and over its middle at " + middle_.ToString("0") + " m/s, the keys held"); if (w.Flying) w.Fly(); yield return Until(() => !w.Flying, 25f); k.rig.follow.handsOff = false;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SwordWays.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SwordWays.cs.meta
+new file mode 100644
+index 00000000..8d1c4120
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SwordWays.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 348ad57d4df6b71a2619faf3aa64f2e6
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoadTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoadTour.cs
+index 9d6278f3..8b375eda 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoadTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoadTour.cs
+@@ -1,6 +1,7 @@
+ // Runs along a road in the packaged game, there and back, as a player would: over a border between two regions, say.
+ //
+ //   AscendantDao.exe -savecheck road -route <file of "name|east,north;..."> -only <name> [-from <i>] [-until <i>] -account <dir> -out <dir>
++//       [-every <metres>: a picture each so many] [-hour <h>] [-afoot: at a walk] [-oneway]
+ //
+ // savecheck-road.txt says where it stuck, fell or stood waiting for the ground, which regions it went through, and the
+ // slowest pictures on the way.
+@@ -28,18 +29,18 @@ namespace AscendantDao.Game
+             }
+             if (pts.Count < 2) { File.WriteAllText(file, "FAIL no such road\n"); Application.Quit(); yield break; }
+             int from = Route.Arg("-from") == null ? 0 : int.Parse(Route.Arg("-from")), to = Route.Arg("-until") == null ? pts.Count - 1 : Mathf.Min(pts.Count - 1, int.Parse(Route.Arg("-until"))); pts = pts.GetRange(from, to - from + 1);
+-            k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker; int shot = 0;
+-            for (int way = 0; way < 2; way++)
++            k.Hud.CloseAll(); k.clock.running = false; float every = Route.Arg("-every") == null ? 0f : F(Route.Arg("-every")); k.clock.hour = Route.Arg("-hour") == null ? 10f : F(Route.Arg("-hour")); var w = k.rig.walker; int shot = 0;
++            for (int way = 0; way < (Route.Flag("-oneway") ? 1 : 2); way++)
+             {
+-                int under = 0, looks = 0; float deepest = 0f; var where = Vector3.zero;
++                int under = 0, looks = 0, film = 0; float deepest = 0f; var where = Vector3.zero;
+                 if (way == 1) pts.Reverse();
+                 var first = pts[0]; first.y = world.CoarseHeight(first.x, first.z); k.rig.ReturnNear(first, Quaternion.LookRotation(pts[1] - pts[0]).eulerAngles.y); yield return null;
+                 float end = Time.realtimeSinceStartup + 90f; while ((k.rig.Holding || Land.Now == null) && Time.realtimeSinceStartup < end) yield return null;
+-                yield return new WaitForSeconds(3f); w.enabled = true; w.steerRun = true;
++                yield return new WaitForSeconds(3f); w.enabled = true; w.steerRun = !Route.Flag("-afoot");
+                 string land = null; float run = 0, held = 0, slow = 0, began = Time.realtimeSinceStartup; int stuck = 0; var frames = new List<float>(); var last = w.transform.position;
+                 for (int i = 1; i < pts.Count; i++)
+                 {
+-                    float limit = Time.time + Vector3.Distance(pts[i], pts[i - 1]) / 2f + 4f;
++                    float limit = Time.time + Vector3.Distance(pts[i], pts[i - 1]) / (w.steerRun ? 2f : 1f) + 4f;
+                     while (Time.time < limit)
+                     {
+                         var p = w.transform.position; if (new Vector2(p.x - pts[i].x, p.z - pts[i].z).magnitude < 1.6f) break;
+@@ -51,6 +52,7 @@ namespace AscendantDao.Game
+                             var eye = Camera.main.transform.position; looks++; int found = Physics.RaycastNonAlloc(eye + Vector3.up * 80f, Vector3.down, over, 80f, FollowCamera.Solid, QueryTriggerInteraction.Ignore); // without garbage: this run measures frames too
+                             for (int n = 0; n < found; n++) if (over[n].collider is TerrainCollider) { under++; if (over[n].point.y - eye.y > deepest) { deepest = over[n].point.y - eye.y; where = eye; } break; }
+                         } frames.Add(dt); slow = Mathf.Max(slow, dt); if (k.rig.Holding || !world.Ready) held += dt; run += Vector3.Distance(w.transform.position, last); last = w.transform.position;
++                        if (every > 0f && run >= film * every) ScreenCapture.CaptureScreenshot(Path.Combine(dir, "road-" + only + "-" + way + "-" + (film++ * every).ToString("0000", CultureInfo.InvariantCulture) + "m.png"));
+                         if (Land.Now != null && Land.Now.id != land)
+                         {
+                             land = Land.Now.id; said.Add("into " + land + " at " + N(-last.x) + " E, " + N(-last.z) + " N, " + N(last.y) + " m");

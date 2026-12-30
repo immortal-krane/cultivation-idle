@@ -1,0 +1,77 @@
+def bodice(s, M):
+    """coat and sleeves are one settled cloth, cut apart: his open over two crossed ivory collars, hers crossed left over right with one ivory collar inside"""
+    c, f = s.c, s.f; V, J = s.V, f.J; y = s.y(V); names = list(s.names); sl = np.array(c['sleeve'], float); arm = {}; wa = np.zeros(len(V)); wl, cf = c['waist'], c['cuff']; ylast = c['hole'][-1][0]
+    for p in ('Left', 'Right'): k = [i for i, n in enumerate(names) if n.startswith(p) and n[len(p):].startswith(('Arm', 'ForeArm', 'Hand'))]; arm[p] = s.W[:, k].sum(1); wa += arm[p]
+    hole = lambda yy: np.interp(yy, [q[0] for q in c['hole']], [q[1] for q in c['hole']]); on = np.where(y > ylast, ss(.4, .6, wa), ss(-.030, .008, np.abs(V[:, 0]) - np.abs(s.X(hole(y) + c['ax']))))
+    for p in arm: arm[p] = arm[p] * on
+    wa = wa * on; keep = (y > 76) & ((y < wl + 13) | (wa > .5)); th = np.arctan2(V[:, 0], -(V[:, 1] - s.section(c['torso'], y)[1])); T = ring(s, c['torso'], np.clip(y, 92, 210), th, 2.5); T[:, 2] = V[:, 2]; w = ss(102, 126, y)[:, None]; N = s.N; B = V + N * .007 + np.array([0, 0, 1.]) * ((.0185 if s.male else .0085) * ss(.15, .7, N[:, 2]) * ss(88, 96, y))[:, None]; B = B * (1 - w) + T * w; t_all = np.full(len(V), -1.); phi = np.zeros(len(V))
+    for p in ('Left', 'Right'):
+        a, b, h = J[p + 'Arm'], J[p + 'ForeArm'], J[p + 'Hand']; m = arm[p] > .02; Q = V[m]; u1, u2 = b - a, h - b; l1, l2 = np.linalg.norm(u1), np.linalg.norm(u2); u1 /= l1; u2 /= l2; t1 = (Q - a) @ u1 / l1; t2 = (Q - b) @ u2 / l2; t = np.where(t1 < 1, t1, 1 + np.maximum(t2, 0)); bl = ss(.9, 1.1, t)[:, None]; ax = np.where(t1[:, None] < 1, a + np.outer(t1 * l1, u1), b + np.outer(np.maximum(t2, 0) * l2, u2)) + core(s, p, t); u = u1 * (1 - bl) + u2 * bl; u /= np.linalg.norm(u, axis=1, keepdims=True); d = Q - ax; d -= u * (d * u).sum(1, keepdims=True); d /= np.linalg.norm(d, axis=1, keepdims=True).clip(1e-9)
+        sx = 1 if p == 'Left' else -1; e1 = np.array([sx, 0, 0]) - u * (u[:, :1] * sx); e1 /= np.linalg.norm(e1, axis=1, keepdims=True); e2 = np.cross(u, e1) * sx; ph = np.arctan2((d * e2).sum(1), (d * e1).sum(1)); r = pc(sl, t)[:, 0] / 1000; el = np.exp(-((t - .98) / .24) ** 2); r += el * (.0022 * np.sin(t * 19 + 1.2 * np.sin(ph + .5) + .5 * np.sin(2 * ph + 2) + (0 if sx > 0 else 1.3)) + .001 * np.sin(t * 33 + 2.2 * np.sin(ph - 1)))
+        A = ax + d * r[:, None]; k = ss(.25, .85, arm[p][m])[:, None]; B[m] = B[m] * (1 - k) + A * k; t_all[m] = np.where(arm[p][m] > .2, t, -1); phi[m] = ph
+    use = keep & (t_all < cf + .10); F = s.F[use[s.F].all(1)]; u, F = np.unique(F, return_inverse=True); F = F.reshape(-1, 3); X = B[u]; yy = y[u]; w = 1 - ss(.35, .6, t_all[u]); X = relax(X, F, 40, .5, w); X = relax(X, F, 6)
+    X0, F0, u0 = X, F, u; X, F, I_, B_ = even(X, F, .0065); mix = lambda v: (v[I_].T * B_.T).sum(-2).T if v.ndim == 1 else (v[I_] * B_[..., None]).sum(1); yy = mix(yy); W = mix(s.W[u0]); wa_ = mix(wa[u0]); t_ = t_all[u0]; t_ = np.where((t_[I_] < 0).any(1), t_[I_].max(1), mix(t_)); ph_ = phi[u0]; ph_ = np.arctan2(mix(np.sin(ph_)), mix(np.cos(ph_)))
+    for _ in range(4): X = X + relax(s.out(X, .0085) - X, F, 6)
+    X = s.out(X, .0075); arm_ = np.where(s.y(X) > ylast, (wa_ > .5) * 1., ss(-.010, .040, np.abs(X[:, 0]) - np.abs(s.X(hole(s.y(X)) + c['ax'])))); pin = np.full(len(X), .03); pin = np.maximum(pin, ss(wl - 5, wl + 1, yy) * (arm_ < .3)); pin = np.maximum(pin, ss(cf - .14, cf - .04, t_) * (arm_ > .9)); pin = np.maximum(pin, (1 - ss(96, 106, yy)) * (arm_ < .5))
+    h0, h1, hp, tk = cf, 0., .3, 1.06; rimd = h0 + h1 * (1 - np.cos(ph_ - hp)) / 2 - t_; rimk = np.exp(-(rimd / .16) ** 2) * (arm_ > .9); pin = np.maximum(pin, .8 * rimk)
+    t0 = BVHTree.FromPolygons([Vector(v) for v in X], F.tolist()); fr = X[:, 1] < s.Y(c['neck']); band_near = np.full(len(X), 9.)
+    for q_ in (c['coat'], flip(s, c['coat'])): A_, _ = lay(s, q_, t0); near = np.sqrt(((X[:, None, ::2] - A_[None, ::6, ::2]) ** 2).sum(-1)).min(1); band_near = np.minimum(band_near, np.where(fr, near / (c['band'] * s.mm), 9.)); pin = np.maximum(pin, .85 * (1 - ss(1.0, 2.2, near / (c['band'] * s.mm))) * fr * (arm_ < .5))
+    tor = 1 - arm_; R = X * [1, 1, 1.01]; R[:, :2] *= (1 + .034 * tor * ss(104, wl - 26, yy))[:, None]
+    for p in ('Left', 'Right'): a, h = J[p + 'Arm'], J[p + 'Hand']; ua = h - a; Ln = np.linalg.norm(ua); ua /= Ln; q = (X - a) @ ua / Ln; dd = X - a - np.outer(q * Ln, ua); m = arm_ * (X[:, 0] * a[0] > 0); R += (np.outer(np.clip(q - .26, 0, .40) * Ln * .30, ua) + dd * .03 * (1 - ss(.6, .8, q))[:, None]) * m[:, None]
+    Xd = X; X = drape(X, F, pin, [(s.V, s.F, .004)], rest=R, frames=34, bend=.35); D_ = X - Xd; D_ = D_ - .9 * relax(D_, F, 160); so = relax(D_, F, 22); low = ss(wl - 24, wl - 6, yy); fa = np.where(arm_ > .5, (.95 if s.male else .5) * ss(.35, .7, t_) * (1 - .8 * ss(1.35, 1.65, t_)), .10 + (.45 if s.male else .08) * low)[:, None]; fa = relax(np.repeat(fa, 3, 1), F, 30); X = Xd + so * (.30 + .70 * fa) + (D_ - so) * (.05 + .95 * fa); X = X + (.62 if s.male else .42) * long_folds(s, X, F, yy, arm_ * (1 - ss(1.3, 1.6, t_)), t_, ph_, wl) * ss(1.2, 3.4, band_near)[:, None]
+    if not s.male:      # the coat falls straight from the bust to the sash, it does not cup it
+        a_ = np.arctan2(X[:, 0], -(X[:, 1] - s.section(c['torso'], np.clip(s.y(X), 96, 200))[1])); y_ = np.clip(s.y(X), 96, 200); T_ = ring(s, c['torso'], y_, a_, 2.55); m_ = s.section(c['torso'], y_)[1]; r0_ = np.hypot(X[:, 0], X[:, 1] - m_); r1_ = np.hypot(T_[:, 0], T_[:, 1] - m_); g_ = np.maximum(r1_ - r0_, 0) * ss(116, 128, y_) * (1 - ss(wl - 3, wl + 2, y_)) * (1 - arm_) * ss(-.1, .35, np.cos(a_)); g_ = relax(np.repeat(g_[:, None], 3, 1), F, 12)[:, 0]; d_ = np.c_[X[:, 0], X[:, 1] - m_] / r0_[:, None].clip(1e-6); X[:, :2] += d_ * g_[:, None]
+    X = X + relax(s.out(X, .0045) - X, F, 2); n = vnorm(X, F); d = ((X - relax(X, F, 40)) * n).sum(1); d -= np.median(d); dirt = np.clip(-d / .012, 0, .6); worn = np.clip(d / .009, 0, 1) ** 1.3 * .35; th = np.arctan2(X[:, 0], -(X[:, 1] - s.section(c['torso'], np.clip(s.y(X), 96, 200))[1])); tree = BVHTree.FromPolygons([Vector(v) for v in X], F.tolist()); s.coat_tree = tree; yx = s.y(X)
+    X = X + (relax(X, F, 60) - X) * (.85 * rimk)[:, None]; n = vnorm(X, F); tu = tk + .22 * (1 - np.cos(ph_ - .15)) / 2; X = X + n * (.0085 * np.exp(-(np.clip(tu - t_, 0, 9) / .10) ** 2) * ss(-.030, .006, tu - t_) * (arm_ > .9) * ss(-1.2, .3, np.cos(ph_ - .15)))[:, None]; n = vnorm(X, F); tree = BVHTree.FromPolygons([Vector(v) for v in X], F.tolist()); s.coat_tree = tree
+    def both(key): A_, B_ = lay(s, c[key], tree), lay(s, flip(s, c[key]), tree); return A_, B_
+    (PL, NL), (PR, NR) = both('coat'); (RL, ML), (RR, MR) = both('robe'); (PT, NT), (PU, NU) = both('shirt')
+    def toward(P, N, d): S = side(P, N, 1); return S * np.sign((S[60:160] * d).sum())
+    SL, SR = toward(PL, NL, [1, 0, -.3]), toward(PR, NR, [-1, 0, -.3]); TL, TR = toward(RL, ML, [1, 0, -.6]), toward(RR, MR, [-1, 0, -.6]); ST, SU = toward(PT, NT, [1, 0, -.6]), toward(PU, NU, [-1, 0, -.6]); bk = (np.cos(th) < .1) & (yx > 101); gf = np.where(X[:, 0] > 0, signed(X, PL, SL), signed(X, PR, SR)); wide = (np.abs(X[:, 0]) > .085) & (yx > wl - 45); print('SIDE', s.sex, 'side points given back to the coat', int((wide & (gf < 0)).sum())); gf = np.where(wide, np.abs(gf).clip(.02), gf); G_ = [gf] + [signed(X, a, b) for a, b in ((RL, TL), (RR, TR), (PT, ST), (PU, SU))]; [g_.__setitem__(bk, .05) for g_ in G_]
+    gh = np.abs(s.X(hole(yx) + c['ax'])) - np.abs(X[:, 0]); gh = np.where(yx > ylast, np.where(wa_ > .5, -.05, .05), gh); edge = np.exp(-(gh / .006) ** 2); per = 2 * math.pi * .155; nw = W.shape[1]; k = 3 + nw; gc = h0 + h1 * (1 - np.cos(ph_ - hp)) / 2 - t_; s.sleeve_ = (h0, h1, hp)
+    A = np.c_[X, W, th / (2 * math.pi) * per, X[:, 2], ph_ * .062, t_ * .27, np.stack(G_, 1), gh, edge, dirt, worn, np.cos(th), np.sin(ph_), np.cos(ph_), t_, gc]; C = {q: i + 4 for i, q in enumerate(('gf', 'rt', 'ru', 'gt', 'gu', 'gh', 'edge', 'dirt', 'worn', 'cos', 'sph', 'cph', 't', 'gc'))}; g = lambda a, q: a[:, k + C[q]]; mm = s.mm
+    def piece(name, cuts, sleeve, mat, move=None, thick=.0024, calm=0, inner=False):
+        a, fc = A, F
+        if calm: a = a.copy(); a[:, :3] = relax(a[:, :3], fc, calm)
+        for q in cuts: a, fc = clip(a, fc, q(a))
+        P = a[:, :3]; nn = vnorm(P, fc); shd = np.clip(g(a, 'edge') * .35 * (not inner) + g(a, 'dirt'), 0, 1)
+        if move is not None: P = move(a, P, nn, fc)
+        o = s.add(name, P, fc, a[:, k + 2 * sleeve:k + 2 * sleeve + 2], mat, a[:, 3:k], thick, 0 if inner else 1, dict(shade=shd, worn=g(a, 'worn'))); q = a[fc]
+        if inner: return o
+        if not sleeve: flat(o, np.where(q[:, :, k + C['cos']].mean(1) > 0, 1, 2), P[:, 2])
+        else: z = np.arctan2(q[:, :, k + C['sph']].mean(1), q[:, :, k + C['cph']].mean(1)); flat(o, np.where(np.abs(z) > 1.57, np.sign(z), 0), -g(a, 't'))
+        return o
+    def cap(a, P, nn, fc): return P + nn * (.0040 - .0075 * ss(wl - 3, wl + 1.5, s.y(P)))[:, None]
+    def sunk(d):
+        def mv(a, P, nn, fc): Q = P + nn * d; return Q + relax(s.out(Q, .0014) - Q, fc, 1)
+        return mv
+    lowc = lambda a: a[:, 2] - s.Z(wl + 6); body = lambda a: g(a, 'gh') + .004
+    piece('coat_body', [lambda a: g(a, 'gf'), lambda a: g(a, 'gh') + .006, lowc], 0, M['silk'], cap, .0030); s.vest_tree = tree_of(s.parts['coat_body']); piece('coat_sleeves', [lambda a: -g(a, 'gh') + .006, lambda a: np.where(g(a, 't') > .5, g(a, 'gc'), .5)], 1, M['silk']); s.sleeve_tree = tree_of(s.parts['coat_sleeves'])
+    near = lambda a: .013 - g(a, 'gf'); fronty = lambda a: g(a, 'cos') + .10; seen = lambda a: .026 - np.maximum(g(a, 'rt'), g(a, 'ru'))
+    if s.male: piece('robe_under', [lambda a: g(a, 'ru'), near, fronty, lowc], 0, M['brocade'], sunk(-.0034), .0014, 12, True); piece('robe_front', [lambda a: g(a, 'rt'), near, fronty, lowc], 0, M['brocade'], sunk(-.0014), .0014, 12, True)
+    piece('shirt_under', [lambda a: g(a, 'gu'), seen, fronty, lowc], 0, M['ivory'], sunk(-.0100), .0012, 26, True); piece('shirt_front', [lambda a: g(a, 'gt'), seen, fronty, lowc], 0, M['ivory'], sunk(-.0082), .0012, 26, True)
+    edge_ = lambda Q, n_, v_, up: (lambda i: (lambda a_, z: Q[:, a_] * (1 - z) + Q[:, min(a_ + 1, Q.shape[1] - 1)] * z + n_[:, a_] * up)(int(i), i - int(i)))((v_ + 1) / 2 * (Q.shape[1] - 1))
+    # his lapel: plain dark silk between two gold cords; hers is the wide embroidered collar below
+    L = []; em = []
+    if s.male:
+        Q, n_ = strip(s, 'coat_band', three(0, 0, (PR, PL), (NR, NL), (SR, SL)), c['band'] * mm, .0050, .0030, M['band'], tree, .0085); L += [tube(edge_(Q, n_, v_, .0020), r_, 7) for v_, r_ in ((-.93, .0015), (.94, .0011))]
+    pth = three(0, 0, (RR, RL), (MR, ML), (TR, TL)); q_ = np.arange(len(pth[0])) - (len(RR) - 1); ov = ss(-.10, .15, q_ / len(RR)); dn, up = ((-.0022, .0004) if s.male else (.0050, .0076)); Q, n_ = strip(s, 'robe_band', pth, c['rband'] * mm, dn * (1 - ov) + up * ov, .0026, M['brocadeband' if s.male else 'band2'], tree, .0046 if s.male else .0085, tuck=True, cut=slice(None) if s.male else slice(int(.36 * len(RR)), None)); m_ = len(Q) // 2; nr_ = len(Q) - len(RL)
+    L += [tube(edge_(Q, n_, v_, .0015), r_, 7) for v_, r_ in (((-.95, .0009), (-.28, .0006), (.95, .0010)) if s.male else ((-.95, .0014), (.95, .0014), (.80, .0007)))]
+    if not s.male: em += vine(Q, n_, (3, int(nr_ * .82)), .62, .040, .9, mm, scroll) + vine(Q[::-1], n_[::-1], (int(len(RL) * .10), int(len(RL) * .92)), .62, .040, .9, mm, scroll)
+    V_, F_, U_ = join(L); s.add('coat_trim', V_, F_, U_, M['trim'], None, 0); (em and cords(s, 'emb_robe', em, M['satin']))
+    pth = three(0, 0, (PU, PT), (NU, NT), (SU, ST)); q_ = np.arange(len(pth[0])) - (len(PU) - 1); ov = ss(-.10, .15, q_ / len(PU)); strip(s, 'shirt_band', pth, c['shband'] * mm, -.0082 * (1 - ov) - .0058 * ov, .0022, M['ivoryband'], tree, .0020, roll=.0014, tuck=False, cut=slice(20, -4))
+    zz = np.linspace(s.Z(103), s.Z(wl - 1), 90); P_ = [s.vest_tree.ray_cast(Vector((0, .6, z_)), Vector((0, -1, 0)))[0] for z_ in zz]; V_, F_, U_ = tube(np.array([v for v in P_ if v is not None]), .0010, 6); s.add('coat_seams', V_, F_, U_, M['silkplain'], None, 0, 1)
+    # gold cords: down the chest beside the lapel, round each armhole, up the sleeve
+    tr = []; hit = lambda x, y, d=(0, 1, 0), t_=None: (t_ or s.vest_tree).ray_cast(Vector((x, -d[1], s.Z(y))), Vector(d))
+    if 'seamline' in c:
+        q = trace(c['seamline'], 14)
+        for sx in (1, -1):
+            for off_ in (0, 1.6): h_ = [hit(sx * (a_ - c['ax'] + off_) * mm, b_) for a_, b_ in q]; P_ = np.array([np.array(h[0]) + np.array([0, -.0012, 0]) for h in h_ if h[0]]); [(P_.__setitem__(slice(1, -1), (P_[:-2] + 2 * P_[1:-1] + P_[2:]) / 4)) for _ in range(6)]; tr.append(tube(P_, .0010 if off_ else .0014, 7))
+    pv = s.parts['coat_sleeves'].data; q = np.empty(len(pv.vertices) * 3); pv.vertices.foreach_get('co', q); q = q.reshape(-1, 3); f_ = np.array([p_.vertices[:] for p_ in pv.polygons]); e_, n2 = np.unique(np.sort(np.concatenate([f_[:, [0, 1]], f_[:, [1, 2]], f_[:, [2, 0]]]), 1), axis=0, return_counts=True); rim = np.unique(e_[n2 == 1])
+    for sx in (1, -1):
+        r_ = q[rim]; r_ = r_[(r_[:, 0] * sx > 0) & (np.abs(np.abs(r_[:, 0]) - np.abs(s.X(hole(s.y(r_)) + c['ax']))) < .012) & (s.y(r_) < ylast + 14)]; m2 = r_.mean(0); an = np.arctan2(r_[:, 2] - m2[2], r_[:, 1] - m2[1]); g_ = np.linspace(-math.pi, math.pi, 73)[:-1]; w_ = np.exp(-((an[None] - g_[:, None] + math.pi) % (2 * math.pi) - math.pi) ** 2 / .004); P_ = (w_ @ r_) / w_.sum(1, keepdims=True).clip(1e-9); P_ = P_[w_.sum(1) > .5]
+        for _ in range(3): P_ = (np.roll(P_, 1, 0) + 2 * P_ + np.roll(P_, -1, 0)) / 4
+        P_ = resample(np.r_[P_, P_[:1]], .004); P_ = np.array([(lambda h: np.array(h[0]) + np.array(h[1]) * .0016)(tree.find_nearest(Vector(v))) for v in P_]); tr.append(tube(P_, .0015, 8))
+    for p in ('Left', 'Right') if s.male else ():      # gold cords that run down the sleeve and turn back over the elbow
+        for sg in (1, -1):
+            for pts, w_ in (([(.62, 1.0), (.76, .86), (.90, .62), (1.02, .30), (1.12, .12)], .0011), ([(.80, .80), (.77, .52), (.83, .30), (.90, .34)], .0009), ([(.92, .60), (.98, .86), (1.08, 1.0), (1.18, .9)], .0009)): q_ = trace([(a_ * 100, b_ * 40) for a_, b_ in pts], 16); O_, N_, _ = armpt(s, p, q_[:, 0] / 100, sg * q_[:, 1] / 40, s.sleeve_tree); P_ = O_ + N_ * .0012; [P_.__setitem__(slice(1, -1), (P_[:-2] + 2 * P_[1:-1] + P_[2:]) / 4) for _ in range(5)]; tr.append(tube(P_, w_, 7))
+    V_, F_, U_ = join(tr); s.add('coat_trim_seams', V_, F_, U_, M['trim'], None, 0)

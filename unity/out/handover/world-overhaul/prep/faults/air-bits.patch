@@ -1,0 +1,142 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs
+new file mode 100644
+index 0000000..394c629
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs
+@@ -0,0 +1,76 @@
++// Small things in the air. Under trees a leaf or two comes down, more in a wind, in the colours of the land; after rain the crowns drip for as long as
++// the ground is wet; and over a forge that is being worked sparks go up. Only by those who stand there, never under a roof or below.
++// It starts itself; nothing is saved. -noairbits leaves it out.
++using System;
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class AirBits : MonoBehaviour
++    {
++        static readonly Dictionary<string, string[]> Leaves = new Dictionary<string, string[]>
++        {
++            { "azureFoothills", new[] { "#8a9a4a", "#b08a3a" } }, { "willowmere", new[] { "#9aa858", "#c0b060" } }, { "soulValley", new[] { "#8f86a8", "#b9a8c4" } }, { "kunlun", new[] { "#8f8a5a", "#6f7a4c" } },
++            { "cloudpiercer", new[] { "#7a8a58", "#a89a5a" } }, { "venomJungle", new[] { "#5f7a3a", "#8a7a34" } }, { "ghostlightFens", new[] { "#6f7450", "#8a7a50" } }, { "blackwindMarsh", new[] { "#6a7048", "#80704a" } }, { "southernWilds", new[] { "#5f7038", "#7a5a2c" } },
++        };
++
++        HandBits leaves, drops; float look, leaf, drip, spark; bool crown, wet, lit; Vector3 mouth, foot; string forge = "", forgeIn = ""; float forgeAt; Walker walker;
++
++        public static AirBits Here { get; private set; }
++        /// <summary>For the checks: how many times leaves, drips and sparks were let go, and a way to have none.</summary>
++        public int Fell { get; private set; }
++        public int Dripped { get; private set; }
++        public int Sparked { get; private set; }
++        [NonSerialized] public bool none;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null) return;
++            var go = new GameObject("Bits in the air"); DontDestroyOnLoad(go); Here = go.AddComponent<AirBits>(); Here.none = Route.Flag("-noairbits");
++        }
++
++        void OnDestroy() { if (leaves != null) leaves.Forget(); if (drops != null) drops.Forget(); if (Here == this) Here = null; }
++
++        void Update()
++        {
++            float now = Time.time; if (now >= look) { look = now + 0.6f; Look(); }
++            if (!crown && !lit) return; if (leaves == null) { leaves = new HandBits(); drops = new HandBits(); }
++            float wind = Weather.Here != null ? Weather.Here.FeltWind : 0.1f;
++            if (crown && now >= leaf)
++            {
++                leaf = now + Mathf.Lerp(4.5f, 1.6f, wind); string[] hue; if (Leaves.TryGetValue(TileStreamer.HereId ?? "", out hue))
++                {
++                    float turn = UnityEngine.Random.value * 6.283f; var at = foot + new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * 4f; var blow = new Vector3(0.8f, 0f, 0.6f) * (0.2f + 2.2f * wind);
++                    leaves.Throw(HandBits.Sort.Petals, at - blow * 2f + Vector3.up * 5.5f, blow + Vector3.down * 1.05f, 6f, 0.05f + 0.16f * wind, 0.075f, 8f, HandMesh.Ink(hue[0]), HandMesh.Ink(hue[1]), foot.y); Fell++;
++                }
++            }
++            if (crown && wet && now >= drip)
++            {
++                drip = now + 0.22f; float turn = UnityEngine.Random.value * 6.283f, far = 1.5f + 5f * UnityEngine.Random.value;
++                drops.Throw(HandBits.Sort.Drops, foot + new Vector3(Mathf.Sin(turn) * far, 4.5f, Mathf.Cos(turn) * far), Vector3.down * 0.3f, 0f, 0.03f, 0.014f, 1.6f, new Color(0.8f, 0.88f, 0.94f, 0f), new Color(0.8f, 0.88f, 0.94f, 0f), foot.y); Dripped++;
++            }
++            if (lit && now >= spark) { spark = now + UnityEngine.Random.Range(0.8f, 2.2f); leaves.Throw(HandBits.Sort.Embers, mouth, Vector3.up * 0.9f, 0.45f, 0.14f, 0.012f, 2.2f, new Color(2.4f, 1.1f, 0.3f, 1f), new Color(2f, 0.6f, 0.15f, 1f), mouth.y - 1f); Sparked++; }
++        }
++
++        void LateUpdate() { if (leaves == null) return; leaves.Draw(0); drops.Draw(0); }
++
++        void Look()
++        {
++            crown = lit = false; if (walker == null) walker = FindAnyObjectByType<Walker>(); var land = Land.Now; if (none || walker == null || land == null || Underground.Now != null || walker.Flying) return; var you = walker.transform.position; var sky = Weather.Here;
++            if (land.wilds != null && Leaves.ContainsKey(land.id) && !(sky != null && sky.Sheltered(you)))
++            {
++                int over = 0; for (int i = 0; i < 6 && over == 0; i++) { var p = you + (i == 0 ? Vector3.zero : Quaternion.Euler(0f, i * 72f, 0f) * Vector3.forward * 3.5f); for (float h = 3f; h < 13f && over == 0; h += 2.5f) if (land.wilds.InCrown(p + Vector3.up * h)) over++; }
++                crown = over > 0; foot = you; wet = sky != null && sky.Wet > 0.35f && sky.Falling < 0.05f && !LandColours.Snowy(you);
++            }
++            if (land.sites == null || DayClock.Now == null || !DayClock.Within(DayClock.Now.hour, 6f, 17f)) return;
++            foreach (var s in land.sites.sites)
++            {
++                if (s.look != "forging" || (s.at - you).sqrMagnitude > 40f * 40f) continue;
++                string id = s.id; if (forge != id || forgeIn != land.id) { if (Time.time < forgeAt) return; forgeAt = Time.time + 5f; var f = HandSpots.ForgeOf(s); if (!f.real) return; forge = id; forgeIn = land.id; mouth = f.mouth; }
++                lit = true; return;
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs.meta
+new file mode 100644
+index 0000000..60a0344
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 417befa3b289320f608fc204978440da
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs
+new file mode 100644
+index 0000000..5befdeb
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs
+@@ -0,0 +1,24 @@
++// Small things in the air (AirBits.cs): leaves under trees and none on the open road, drips after rain and not in it, sparks over a worked forge and none at night.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AirPart() { More["air"] = t => t.AirRun(); }
++
++        IEnumerator AirRun()
++        {
++            var a = AirBits.Here; if (a == null) { Say(false, "air: nothing flies in this world"); yield break; }
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); Weather.Here.Hold("clear"); k.clock.hour = 10f; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 30f); var land = Land.Of("azureFoothills");
++            Vector3 under = Vector3.zero; bool found = false; foreach (var s in land.sites.sites) { if (found) break; if (s.kind != "hunt" && s.kind != "seat" && s.kind != "wood") continue; for (int i = 0; i < 40 && !found; i++) { var p = s.stand + Quaternion.Euler(0f, i * 47f, 0f) * Vector3.forward * (2f + i * 0.9f); for (float h = 3f; h < 11f && !found; h += 2f) if (land.wilds.InCrown(p + Vector3.up * h)) { found = true; under = p; } } }
++            if (!found) { Say(false, "air: no tree to stand under was found"); yield break; }
++            yield return Put(under, 0f); int was = a.Fell, dry = a.Dripped; yield return new WaitForSeconds(12f); Say(a.Fell > was && a.Dripped == dry, "air: leaves came down " + (a.Fell - was) + " times in 12 s under a tree, and nothing dripped"); yield return Shot("air-leaves");
++            Weather.Here.Hold("rain"); yield return new WaitForSeconds(3f); dry = a.Dripped; yield return new WaitForSeconds(3f); bool inRain = a.Dripped > dry; dry = a.Dripped; Weather.Here.Hold("clear"); Weather.Here.WetForTest(1f); yield return new WaitForSeconds(3f); Say(!inRain && a.Dripped > dry, "air: the crowns drip after the rain (" + (a.Dripped - dry) + ") and not in it"); yield return Shot("air-drips");
++            Sites.Site f = null; foreach (var s in land.sites.sites) if (s.look == "forging") f = s; if (f == null) { Say(false, "air: no forge in the Foothills"); yield break; }
++            yield return Put(f.stand, f.yaw); was = a.Sparked; yield return new WaitForSeconds(9f); int day = a.Sparked - was; yield return Shot("air-sparks"); k.clock.hour = 22f; yield return new WaitForSeconds(1.5f); was = a.Sparked; yield return new WaitForSeconds(6f); Say(day > 0 && a.Sparked == was, "air: sparks went up " + day + " times by day and " + (a.Sparked - was) + " at ten at night");
++            k.clock.hour = 10f; yield return Put(under, 0f); yield return Cost("leaves in the air", off => a.none = off, under + new Vector3(6f, 3f, 6f), under + Vector3.up);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs.meta
+new file mode 100644
+index 0000000..8baad1b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: e1d87b9372b374a2eb78dd78a0ae985b
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+index a663b70..df5f298 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+@@ -91,6 +91,9 @@ namespace AscendantDao.Game
+             Falling = 0f; Take(1f); Take(1f); Wet = Now.falls == Falls.Rain ? 1f : 0f;
+         }
+ 
++        /// <summary>For the checks: as wet as that from now, to dry as it would.</summary>
++        public void WetForTest(float wet) { Wet = wet; }
++
+         /// <summary>For the checks: held no longer. What the engine says comes on softly, as over a border.</summary>
+         public void Let() { held = null; told = null; arrived = false; }
+ 

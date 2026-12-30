@@ -284,6 +284,14 @@ namespace AscendantDao.EditorTools
                 if (root == null) { root = new GameObject("Street props"); root.isStatic = true; }
                 var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false); if (d.scale != 1f) go.transform.localScale *= d.scale;
                 if (d.v.name.StartsWith("node_")) { foreach (var c in go.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false; go.AddComponent<AscendantDao.Game.GatherNode>(); }
+                if (d.v.name.StartsWith("find_"))
+                {
+                    // As it lay, and the same once searched: the second is shown when the engine says so (SecretFind.cs).
+                    var after = PropVariant(d.v.name + "Open"); var both = new GameObject(d.v.name); both.transform.SetParent(root.transform, false); both.transform.position = go.transform.position; go.transform.SetParent(both.transform, true);
+                    var find = both.AddComponent<AscendantDao.Game.SecretFind>(); find.id = d.v.name.Substring(5); find.whole = go;
+                    if (after != null) { find.searched = KitStreet.Place(both.transform, after, kitMat, d.at, d.yaw, false); if (d.scale != 1f) find.searched.transform.localScale *= d.scale; find.searched.SetActive(false); } else find.enabled = false;
+                    foreach (var c in both.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false;
+                }
                 Steam(root.transform, d);
                 if (!d.v.name.StartsWith("goods")) continue;
                 // Crates, barrels and jars: solid to everyone.
@@ -301,7 +309,7 @@ namespace AscendantDao.EditorTools
                 if (root == null) { root = new GameObject("Street props"); root.isStatic = true; }
                 var go = new GameObject("Lantern string " + n++); go.transform.SetParent(root.transform, false); go.isStatic = true;
                 var rs = new List<Renderer>();
-                float span = Vector3.Distance(s.a, s.b), sag = 0.12f * span;
+                float span = Vector3.Distance(s.a, s.b), sag = Mathf.Min(0.12f * span, 0.35f); // hung at 3 m: a wide street's lanterns still pass over a head
                 System.Func<float, Vector3> at = t => Vector3.Lerp(s.a, s.b, t) + Vector3.down * (sag * 4f * t * (1f - t));
                 rs.Add(RopeMesh(go.transform, at, rope ?? kitMat, "Lantern string " + a + " " + b + " " + n));
                 int count = Mathf.Clamp(Mathf.RoundToInt(span / 1.4f) - 1, 2, 7);

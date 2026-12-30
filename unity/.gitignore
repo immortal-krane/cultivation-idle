@@ -1,4 +1,8 @@
 # The Unity prototype keeps its own ignore rules, apart from the website's.
+# Bought textures and everything made from them: their licence bans sharing the files, and this repo is public.
+# Never stage anything from here by force. tools/turf.mjs asks git for this rule before it writes.
+AscendantDaoSteam/Assets/World/Bought/
+AscendantDaoSteam/Assets/World/Bought.meta
 # Unity's generated folders
 AscendantDaoSteam/[Ll]ibrary/
 AscendantDaoSteam/[Tt]emp/
@@ -24,6 +28,8 @@ AscendantDaoSteam/Assets/StreamingAssets/engine.meta
 # The .NET test runner's output
 Core.Tests/bin/
 Core.Tests/obj/
+# The Park Service's recordings: public domain, not CC0, so not kept in git until the owner says so (prep/home-and-sound)
+AscendantDaoSteam/Assets/Sounds/Resources/Sounds/nps-*
 # Windows builds, logs and benchmark output
 Builds/
 out/

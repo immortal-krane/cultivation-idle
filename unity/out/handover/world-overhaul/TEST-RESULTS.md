@@ -2,6 +2,206 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-27, round F: packs F1 of 26 Dec 17:49 and F2 of 27 Dec 05:20 (Claude Opus 5.6)
+F1 is the code of `527c168b`, F2 that of `e771dc52`: 2,359 scenes, 3,165 joined meshes, 0 errors, none torn. Save version 170. Not deployed. All judgements, with who saw what: `unity/out/overhaul/f1/JUDGED.md` and `f2/JUDGED.md`. Many runs had the expansion's Unity beside them; the costs had not.
+- **F1, the whole round:** stories, tales of the slain terrors in 16 lands (110/2, both known), thirteen lairs (182/7, known kinds), 1,079 places, folk 154/0, moves 48/0, doors 53/0, journey 40/0, rooms 347/10 (the camera too near for a moment). Nothing new wrong.
+- **F2, what F1 does not have:** a bush or a trunk before the player is no longer cut open, violent rain and dust storms read as such, buttons have room round their words. Weather 18/0, moves 48/0, gaits 16/0, shelter 15/0, doors 53/0, map 31/0, last lands 78/4 (three known; a low bush at 95% where 96 is asked, whole by eye). War camps 77/0, divers' huts 18/3.
+- **The camera in small rooms:** the new turn and rise bring nothing: 34 of 46 doors fail with them, 33 on F1; over all kinds of room 17 against 10. They come off in the next pack.
+- **Costs in quiet**, F2 and F1 by turns, 29 places, three runs each: 4.59 and 4.62 ms; no place more than 0.1 slower. Violent rain 0.1 to 0.2 ms at the most.
+- **A crash, on F1:** once, 27 Dec 12:08, right after a far jump. The jump was made 160 times more on F1 and F2 without one.
+- **Pictures:** F1's 1,365 and F2's usual ones first seen by a sub-agent, the flagged ones by me; the 1,267 of the ledger's picture run by the prep session for Frostpeak, on sheets, some large. Nothing stops F2.
+- **Not checked:** sounds; anything by hand; the map with a gamepad; walking and turning in a small room for its cost; herds close by (no beast in the four pictures); six places of the acts, whose pictures are F1's (enchanting -656 -706, formations -591 -637 and -683 -791, talismans -608 -716 and -646 -709, stove -631 -743).
+
+## 2026-12-26, part E1 and its mends E1b, packs of 25 Dec 17:46 and 26 Dec 12:29 (Claude Opus 5.6)
+E1 from `752ff86a` (kept as `Builds/World-e1`), E1b from `55e1668d` (in `Builds/World`): 2,359 scenes, 0 errors, whole. Only code differs, the data file is the same byte for byte, so E1's judgements of lands and models hold for E1b. Not deployed. All judgements, with who saw what: `unity/out/overhaul/e1/JUDGED.md`. Most runs from 12:33 on had the expansion's Unity beside them.
+- **The usual round on E1:** no exception. Home hall 94/0, sites 1,094/0, folk 154/0, moves 48/0, doors 59/0, journey 40/0, doors with townspeople 150/0. Rooms: the camera too near in 8 houses, 7 of them D1's. Acts: one FAIL as on D1, the check's own walk away from a stove.
+- **Stories:** 361 lines pass. The 38 that failed waited for a slain terror; played again on E1b with it slain first: **all of them pass in 16 lands**, among them `generalStands/laid` and `stairBreaker/after`, which had never passed. Two others fail there, rightly: they are told while the terror lives, and passed so before.
+- **Lairs, 15 lands:** no fault of the game left. The five long terrors strike or give up at somebody on a block; none leaves a safe place to hit it from.
+- **Kunlun's terror** could never be met. On E1b it comes in its yard, falls (264 strikes, 155 s), is paid once and stays dead.
+- **Venom by hand** 0.5 to 0.42% a time: about 30% of vitality a minute net before, 6 to 8 now (worked out from the engine, not felt by a person).
+- **Shop lanterns at 20:00:** 24.0 and 9.1 before, 2.4 to 8.0 now (9 allowed). Asking a light takes at most 0.09 ms; once 0.18 beside the other Unity.
+- **Frame times** (29 places, three runs each by turns, nobody at the PC): 4.69 ms against D1's 4.71; no place more than 0.1 slower. Shadows cost 0.09 to 0.59 ms in 28 views.
+- **Seen by me, before and after** (`e1/before-after/`): the stream in Soul Valley's mine, the sky at the home hall's door at three hours, Kunlun's pillar. Most other pictures were first seen by a sub-agent.
+- **Not checked:** sounds; anything by hand; a home with a lantern by its door; the steam in the `steam-low` view (its place shows none); pictures of the slain tales (none were taken).
+
+## 2026-12-25, part D1, the big round of small changes, pack of 06:06 (Claude Opus 5.6)
+Packed from `92cd65bc`: 4,362 MB, 0 errors, whole. Pushed up to `de50611d`, not deployed. Kept as `Builds/World-d1`. Results in `unity/out/overhaul/d1/`; what each draft showed and what went back is in `prep/D1-LIST.md`, not repeated here.
+- **The usual round** (07:50 to 11:28) and hunts, keep once more: no exception. Two stories fail as known (`generalStands/laid`, `stairBreaker/after`). Doors with townspeople: one FAIL, Shang Yinniang stays 4.5 m off. Rooms: the camera too near in 6 houses, all among C2b's 8. Sites 1 wrong of 1,094. Lairs 1 wrong of 54, and the terrors' fights in 15 lands were not proven by it, because the check's save opened a page; with the mended save `keep` has 0 wrong of 16.
+- **Two hours** (14:01 to 16:01, nothing beside it): 89 stays in 16 lands, nothing thrown, +31 MB an hour in the middle land, a picture takes 1.02 times as long at the end (worst Venom Jungle, 1.64). 5 stays did not reach their cave. No houses, fights or talk in it.
+- **Frame times** (`d1/ft-table.txt`; the same 29 places, by turns, three runs each, a cold one thrown away, nobody at the PC): 4.63 ms against C2b's 4.54; 99 of 100 pictures under 5.68 against 5.49. 0.4 to 0.5 ms slower by the middle run at the Soul Valley arrival, Mirage's lamp, the Battlefield's rest and the Wilds' watch, most of it gone in the third turn. One picture of 59 ms at the Soul Valley arrival, in one run of three.
+- **Forest edge** (`d1/e-*`, in the woods and flying over them, three runs each): the same as C2b to 0.1 ms, with and without the ground paint, with and without the new way of finding trees. A third place, `edge-run`, ended inside a house and shows nothing about woods.
+- **Each costly draft:** the mirror pool 1.1 ms, at the pool only (limit about 2). Drifting sand 0.0 over 15 places. Boats, gulls, funeral lights, falling stars, cloud banks, pool lights 0.1 or less. Lamps and heat: the two timings with them differ as much as with and without. A hunting ground with and without its small ones: the same. Benches have no switch, so only the comparison with C2b counts for them.
+- **Not checked:** sounds; anything by hand; what D1-LIST names as "proves nothing yet".
+
+## 2026-12-25, parts C1, the doors, C2 and the twenty mends together, pack C2b of 00:49 (Claude Opus 5.6)
+How one moves; the doors (trade, requests, teahouse, sects); three lands built again; shelters, animals, water; twenty mends (`407d7868` to `5d45cde7`) and the Keeper of Legacies (`b95fbb35`). Packed from `c912a064`: 4,361 MB, 0 errors, 3,164 joined meshes, none torn. Not deployed. Results in `unity/out/overhaul/c2b/` (a run is `<name>.txt.log`); what C2 itself showed is in `unity/out/overhaul/c2/`. No other game ran beside any check, and no exception stood in any run's log.
+**This settles C1's unfinished list below**, but for the parts named under "Not checked".
+- **Movement** (`moves`) 42 pass, 0 fail, five of the mends among them. With the new movement off (`moves-plain2`) every new line fails, as it must. Not tried: sliding along a bank, slowing low over a full street.
+- **Doors** (`doors`) 46 pass, 1 FAIL "a guard stands in the town": the check, which stares at the empty place. With the check mended (`doors3`, a copy of the pack in which only two checks differ) 53 pass, 0 fail, and a quick second press no longer answers the next page. With townspeople (`doors-folk`) 132 pass, 0 fail.
+- **Rooms** (`rooms-gate`, `-hillside`, `-bloodTower`, `-tidewatch`, `-wilds`, `-each`: a door of every kind) 197 pass, 8 FAIL, all of one kind: the camera is too near to show the cultivator for 0.2 to 0.6 s. The line is stricter than it was (0.15 s). Where an older run can be compared it is no worse: country store 1.1 s before, now 0.2; tall dust house 0.6 to 0.7, now 0.6; cross tower 0.3 both. See `KNOWN-ISSUES.md`.
+- **Town life** (`life`) 10 pass, 1 FAIL: of five people two walked through the waiting mount. Better is drafted for D1 (`round-the-mount-2`).
+- **Animals** (`herdlife`) 14, and in the Fens (`herdlife-toads`) 7 with one FAIL that is no fault, since nothing there lies down. In the Foothills a rabbit lies asleep at eleven at night. **No animal will be seen drinking:** the grounds with water in reach hold only swimmers and people (`c2/water-probe.txt`).
+- **Shelters** 15 in the Foothills and 15 in Red Dust. `shelter-out` is the counter-check with the shelters switched off: its five new lines fail, as they must.
+- **Stories:** 20 runs, four lands as a mortal and all 16 at Qi Refining. Two FAIL, `generalStands/laid` and `stairBreaker/after`, which wait for a slain terror; both came on C1's pack with the terror slain first.
+- **People** 136, **weather** 17, **gaits** 16, **map** 13 of 13, **older saves** 9, **fights** 29, **the terror's lair** 10, **its perch** 17: all pass. **Walks** in Willowmere and Kunlun, towns and borders: clear both ways.
+- **Crafts** 25 of 26: the same stove as since B3a. One "goes on after they walk away"; read, not proven: the tester is stopped by the kitchen's own walls and never gets away.
+- **Lighter picture and calm view:** two view runs, written as numbers and pictures.
+- **Frame times** (`c2b/ft.txt`; 29 places, a window of 1600 by 900 on the main PC, nobody at it and nothing else working, against `World-b3b` by turns, three runs each, one cold run thrown away): 4.64 ms on average against 4.58; 99 of 100 pictures under 5.70 against 5.55. Steadily slower by 0.3 ms: Pearl Quay in the Isles, the arrival in Soul Valley, the saddle in Cloudpiercer. Worst single frame about 33 ms against 31. No slower PC was tried. The doorway camera was not timed indoors by itself.
+- **Seen by me, on sheets:** doors, movement, life, animals, shelters, map, fights, lair, people, weather, every fifth picture of rooms and crafts; water, lava and ice at full size. The lava's and the ice falls' fine zigzags are gone. **No sub-agent looked at C2b's pictures.**
+- **Not checked:** sounds; anything by hand; mounting in a lane between two houses; "What is yours" closed with Tab; the map's filters at large text; the words of a sect that submits, and an error on a page (tests only, not seen in the game); the mines again (30 pass on C1's pack, their code unchanged since).
+
+## 2026-12-24, part C1, how one moves, run c1, pack of 14:29 (Claude Opus 5.6). NOT FINISHED
+Walking and camera, flying, the called mount, shelters, ore, the thin sword, far water. 0 errors, 3,154 joined meshes, whole. Not pushed, not deployed. The doors are not in this pack. Results in `unity/out/overhaul/c1/`.
+- **Movement** 35 pass, 0 fail. With the new movement off (`-plainmoves`) every new line fails, as it must. Not tried: sliding along a bank (none within 230 m of the start), slowing low over a full street.
+- **Flying** (`fly`) writes values, not PASS or FAIL, and takes no pictures; judged by me: up to 142.7 m, no drift while hovering, 468 m along, landed on its feet, rides afterwards, nothing in the log.
+- **Shelters** in the Foothills and Red Dust: 14 pass and one FAIL each, "0.93 m under the ground". A fault of the new check, not of the game: the sitter is set 0.04 m under the floor, the solid bench and rail reach 0.89 m over it, and the check stops leaving a sitter out as soon as they begin to get up. No picture of that moment. With the shelters off (`-stayout`) every new line fails, as it must.
+- **Mines and caves** 30 pass; the shared mine is set up in 56 ms, the others in 0.2 to 28 ms (210 to 290 in the first ore draft). **Gaits** 16 of 16. **Older saves** 9 of 9.
+- **Fights** 27 pass, one FAIL: "the use key draws the sword beside an animal". A second wolf struck at that moment, and a flinch blocks the key, as before C1. To be played again. The terror's lair 10, its perch 17, the feel of the blows 13, all pass.
+- **Town life** 10, **weather** 17, **people** 136, all pass. **Crafts** 25 of 26, the same stove as since B2.
+- **Rooms:** 291 pass, none failed, in and around Cloudrest, by the alphabet from the auction house to `resCommonE`. I stopped that run myself: it had been started through all 967 doors. One door of every kind, and the later lands' houses, are still to be walked.
+- **Stories:** 13 lands, 225 lines, none wrong. The Battlefield 20 and Cloudpiercer 14 pass, one FAIL each (`generalStands/laid`, `stairBreaker/after`), the lines that wait for a slain terror, as in B3b. To be played again with it slain.
+- **Far water,** 17 pictures seen by me: right from low down and over the Fens from 110 m, two spots still wrong from 200 m up; see `KNOWN-ISSUES.md`.
+- **Seen by me:** movement, shelters, ore, sword and water, on sheets, the doubtful ones at full size. The waiting mount's tail lies on the ground; where it joins the body somebody stood before it.
+- **Still to do:** the Wilds' stories, the two lines with the terror slain, border and town walks of four lands, the rooms above, two view runs, the fight again, frame times, a sub-agent's look at the pictures.
+- **No other game ran beside any check so far.** The run was cut at 17:38, before the owner's game.
+- **Not checked:** sounds. Nothing played by hand.
+
+## 2026-12-24, parts B3b and B3c, the last lands, run b3b, pack of 08:54 (Claude Opus 5.6)
+Soul Valley, Ghostlight Fens, the Battlefield, Cloudpiercer, the Leviathan Coast, the Southern Wilds, and Frostpeak again, with their insides, all lands joined. 4,359 MB, 0 errors, whole. Not deployed. Results in `unity/out/overhaul/b3b/`, notes in its `to-record.md`.
+**This pack still holds two drafts that are out of the code again:** the ore set into the rock and the ink beside the sword's edge. Its caves and sword pictures are not those of the code in main.
+- **The new insides, walked in the game:** 21 walks, all pass but one line. At a cottage in the Wilds (10522 E, 4794 S) the test could not mount: its horse stood by a neighbour's door, where the game lets nobody ride. By design.
+- **Mines and caves** 15 of 15, the Buried Court too. **Gaits** 16 of 16. **People** 135 of 135. **Older saves** 9 of 9. **Crafts** 25 of 26, the same stove as in B2.
+- **Fights** 27 pass, one FAIL: "15% of the serpent in view". The serpent stands straight behind the player, whose body hides it, in a wood with no door near. The same picture had 22% in B3a, before the doors' code. The spot, not the code.
+- **Kept places** in the game: 477 in the seven lands, 0 wrong. **Walks** in the editor: 1,034 lone ways and 738 roads, 0 cut short.
+- **Stories:** Soul Valley 19, Fens 18, Coast 27, Wilds 20, Frostpeak 19, none wrong. The Battlefield 20 and Cloudpiercer 14 pass, one FAIL each (`generalStands/laid`, `stairBreaker/after`): these lines wait for the land's terror to be slain, and this check cannot fight. Played again with the terror slain first by the engine's own blows (`story-check.py b3b-slain slain ...`), both lines come; the lines that belong to a living terror then stay away, as they should, which that run calls a FAIL. 0 exceptions in every run.
+- **Seen by me, on sheets:** the rooms of all great buildings and about half the houses, 37 views, all 284 land pictures, 48 of stories, every sixth of the 203 craft pictures. **Seen by a sub-agent:** 74 land pictures at full size, 21 findings, none that stops play.
+- **Frame times** (`b3b/ft.txt`; 29 places, a window of 1600 by 900 on the main PC, nothing else running, the packs by turns, three runs each compared, one cold run thrown away): 4.50 ms on average against 4.41 in B3a's pack and 4.43 in `World-b1b` (one run). No place's middle time is over 6.5 ms. Steadily slower by some 0.3 to 0.5 ms: flying over the first town, the market by night and from the west, the sect gate. Without the thick grass 4.46. The worst single frame is about 30 ms, in the old pack too. This settles the times left open since B2. No slower PC was tried.
+- **Counter-check:** with the see-through door leaves off (`-leaves`) three house types of Soul Valley fail, the player hidden for 0.6 to 1.3 s, as they must. In that run one could also walk into a cottage at 23:00 (1211 W, 2242 N); see `KNOWN-ISSUES.md`.
+- **Not checked:** sounds. Nothing played by hand.
+
+## 2026-12-24, part B3a, five more lands, run b3a, pack of 04:33 (Claude Opus 5.6)
+Venom Jungle, Mirage Sands, Thousand Isles, Ember Wastes and Red Dust built again with their insides, all lands joined. 4,359 MB, 0 errors, whole. Not deployed. Results in `unity/out/overhaul/b3a/`, notes in its `findings.md`.
+- **The new insides, walked in the game:** the Mother Tree's hall and three flights, the Sun Pagoda, the Pearl Palace, the pirate hulk, the lake and peak pagodas, the Furnace Palace, all six Cinder Gates, the inns, the houses of Mirage, the Isles and Red Dust: all pass. The three ward bell towers pass now. The Mother Tree's four small rooms were not walked (the test refused them by a rule of its own); the editor walked all six places there. The divers' house was not reached: that run began in the water.
+- One cottage in the Isles failed "shut at 23:00": somebody stood by its door, which waits for people by design.
+- **Mines and caves:** 15 places, 1 called wrong: at the Buried Court the test set the player into the wall behind the clerk. The court is sound; the test is mended.
+- **Fights** 27 pass, one picture called "22% in view": the serpent is plainly to be seen beside a bush. **People** 136 of 136. **Older saves** 9 of 9. **Crafts** 25 of 26, the same stove as in B2.
+- **Stories:** Venom 19, Mirage 21, Isles 18, Ember 21, Red Dust 12, none wrong. 0 exceptions.
+- **Seen by me:** 130 pictures of rooms, 158 views, 53 of people, 70 of mines, on sheets. **Seen by a sub-agent:** nine sheets and 76 pictures at full size, 12 findings. One can stop play for a moment: an open door leaf hides the player in small houses. Mended for the next pack.
+- **Not checked:** frame times (they come with the last pack's, all four packs by turns). Sounds. Nothing played by hand.
+
+## 2026-12-24, part B2, five early lands, run b2, pack of 21:56 on the 23rd (Claude Opus 5.6)
+Azure, Willowmere, Blackwind, Frostpeak and Kunlun built again with their insides, all lands joined. Pushed, not deployed. Results in `unity/out/overhaul/b2/`, notes in its `findings.md`.
+- **The new insides, walked in the game:** all pass but two. The three ward bell towers stop the walker 0.5 m short, at the clerk's stool. Riding up to the cloud pagoda's door stops 5.1 m short.
+- **Mines and caves:** 28 of 28. With the old water 10 of them fail, as they must.
+- **Weather** 17 of 17, none falls indoors. **Fights** 28 of 28; without the see-through leaves the one in the wood fails, as it must. **People** 136 of 136, the tiger never stands in anybody. **Older saves** 9 of 9.
+- **Stories:** Azure 10, Willowmere 12, Blackwind 11, Frostpeak 19, Kunlun 18, all pass. Walks over all borders clear. Azure's 75 kept places 0 wrong. 0 exceptions.
+- **Crafts:** 25 of 26. At the teahouse stove the test's walker backed into the stool behind it and so never left the stove. That is the test's way out, not the player's. A first run with the wrong save ("16 wrong") counts for nothing.
+- **Seen by me:** some 400 pictures on sheets, the doubtful ones at full size. **Seen by a sub-agent:** all 24 sheets and 46 pictures at full size, 20 findings, none that stops one playing.
+- **Not checked:** frame times against the pack before (with B3a's). The story pictures of four lands were overwritten and not seen. Sounds. Nothing played by hand.
+
+## 2026-12-23, part B1, Red Dust and its insides, run b1, packs of 12:36 and 14:27 (Claude Opus 5.6)
+Red Dust built three times (the last at 13:23), all lands joined, three new caverns. Save version 170. Pushed, not deployed. Results in `unity/out/overhaul/b1/`. The good pack is the second: 4,310 MB, 0 errors.
+- **Unity:** borders 386 edges, 0 over 2 cm. 728 people, 0 stuck, 0 without a way home, worst 0.17 m off the ground. Ways 278, 0 cut short. The view is blocked in 21 of 21,152 looks.
+- **The great insides, walked in the game:** the Tower of Six Roads (16 flights, up and down, from both rooms), Red Gate (9 flights), the caravanserai, the customs house and the corner tower: 0 wrong. **In the first pack nobody could come down the tower's long stair;** its opening was made longer, and it passes now. Both town gates pass with their new steps.
+- **Red Dust's 30 houses that "Check the insides" calls WRONG:** the player walked all 30 in A5's pack (in, to one place or up the stair, out). 27 are fine. **Three are broken: the tall dust houses at 1683 -681, 3541 -1029 and 3545 -1015, whose stair stops the player about 1.5 m up.** Old, not from this part. Not walked: every bed and seat.
+- Kept places 0 wrong of 74. Walks to the neighbours and through the town clear. Stories 0 wrong of 12. Fights 24 PASS with and without the window through leaves. Named people 100 PASS. Mines and caves 14 of 14, each naming its ore (first pack). Older saves 9, steps 16 (feet on the flying sword's blade to 0.0 cm). 0 exceptions.
+- **A check that was worthless until now:** "the picture shows it" (from `window-through-leaves`) called everybody hidden, always. The haze lay over its own test pictures. Mended after the pack and tried with the new code in a copy of it: the player 98 to 100% seen in all eight pictures. It has not yet been tried on somebody truly hidden. It also stopped for good when a beast left with its herd; mended likewise.
+- **The clouds:** one can fly into them, they wrap Frostpeak's tops, and Cloudpiercer's sea of cloud is as it was in A5's pack. **On a fair day some are dark like smoke** (Frostpeak by day, and toward the morning sun). Lightened once, not enough; a stronger mend is in the code, in no pack yet.
+- **Frame times: not settled.** The owner's bakes came and went in every run, and even A5's old pack ran about 1 ms slower than this morning. Four turns of seven places, this pack against A5's, the best of each: +0.2 ms in the middle, worst +0.8 (Thousand Isles, the palace), 2.8 to 6.7 ms. The clouds by themselves about 0.1 ms. To be measured again in peace.
+- `-autotest -lighter` has not worked since the prototype's route went out of the game (A5's pack fails the same way), so **no pack before this one has been checked with the lighter drawing**. Any `-savecheck` now takes `-lighter` and `-calm`. Tried with the new code in a copy of this pack, 20 places each: nothing wrong to be seen with the lighter drawing (mostly 0.5 to 2 ms faster; one turn) nor with the calm camera.
+- Pictures **seen by me**: the great rooms, gates, 27 views of Red Dust, the mines, smoke with and without, clouds, fights, the flying sword. **Seen by sub-agents, blind**: 31 of mines, 15 of smoke, 26 of Red Dust, 3 of stories; then 46 of clouds, 12 of the great rooms, 13 of the gates. What they found: `KNOWN-ISSUES.md`.
+- **The drawn sword (`thin-blade`): not proven where it was wrong, seen edge-on.** With its side to the viewer the blade is whole in the second pack, one unbroken light blade (`hunts-nowindow2/hunts-art.png`, `hunts-burst.png`). No second-pack picture shows it edge-on. The first pack's does (`gaits/gaits-female-way-back-0.png`): the row of squares is gone, but the ink beside the thin line is broken into dashes.
+- **The feet on the flying sword (`feet-on-sword`): not proven in the second pack**, which has no picture of flight. In the first pack both boots of both players stand on the blade (`gaits/gaits-male-flight-3.png`, `gaits-female-flight-3.png`; 0.0 cm off).
+- **The ores in the mines (`mine-ore`): not proven in the second pack**, which has no picture inside a mine. In the first pack the colours are right: starsilver pale (`under/under-cloudpiercer-mine-1-ore.png`), sun gold yellow (`under-mirageSands-mine-1-ore.png`), black iron dark on a pale bed (`under-fallenBattlefield-mine-1-ore.png`). The lumps still have no ink round them and look stuck on the wall.
+- **The three above, seen again in B2's pack (23 December, 21:56; `unity/out/overhaul/b2/`), looked at 24 December:**
+  - **The drawn sword, edge-on: still wrong.** The blade is one light line, but the ink beside it is still in dashes, on both players (`gaits/gaits-female-way-back-0.png`, `gaits-male-way-back-0.png`). From its flat side it is right (`-way-back-7`). Mend drafted: `prep/faults/blade-line.patch`, a pack only.
+  - **The feet on the flying sword: proven.** Both boots of both players stand on the blade in all 16 pictures (`gaits/gaits-male-flight-0` to `-7`, `gaits-female-flight-0` to `-7`).
+  - **The ores: the colours are proven, the lumps still look stuck on.** Each mine shows its own ore, but the beds stand off the wall like slabs and no line runs round anything (`under/under-cloudpiercer-mine-1-ore.png`, `-2-ore`, `under-frostpeak-mine-1-ore.png`, `under-mirageSands-mine-2-ore.png`). Mend drafted: `prep/faults/ore-in-the-rock.patch`, a pack only.
+- **The two mends for these, seen in the pack of 24 December, 08:54 (`unity/out/overhaul/b3b/`):**
+  - **`blade-line`: not good, and out again (`3ca0fd80`).** Edge-on the dark line is still in dashes, much as in B2 (`gaits/gaits-female-way-back-0.png`, `gaits-male-way-back-0.png`). The flying sword is not harmed. The fault stays open.
+  - **`ore-in-the-rock`, first draft: the look is good.** The ore lies in the rock in all nine mines that have it (41 pictures; the other four of the 45 are Ramstone and Kilnrow, which it does not touch). Two small flaws: a few flat lumps lie bare, with no bed (`under/under-mine-3-ore.png`, above the middle), and on a few small lumps the dark line lies over the ore (`under-soulValley-mine-1-ore.png`; `under-mine-4-ore.png`, right). Flicker cannot be told from single pictures. This draft is out again for its cost; the third draft is not yet seen in the game.
+- Not played by hand, not heard. The pictures of 53 named people were looked at on a sheet: often the player stands before the person spoken to (`seen-when-speaking`, B2). Not tried: going up and down a granary by hand.
+
+## 2026-12-23, part A5 of the next round, run a5, pack of 08:25 (Claude Opus 5.6)
+No land rebuilt. Commits `a496af34` to `61502f50`, pushed, not deployed; save version 170. Results in `unity/out/overhaul/a5/`. Pack 4,297 MB, 0 errors, joined meshes: torn none.
+- **Lines on bare ground gone**: 18 views with and without (`ink-new`, `ink-old`), 6 of hills (`hills-new`, `hills-old`). Outlines of houses, trees, rocks and people stay. Far hills look the same; at walking height a bare hill loses its thin rim against the sky. Walks over ice, paving, Ember's street and four borders: no flicker in the still pictures. The owner has been sent both sets.
+- **The three faults of part A are proven mended**: named people 91 PASS (Gao Bai too); Thousand Isles 18 of 18, the bare boards on Pearl Quay too; the feel of a blow 13 PASS, 0 FAIL, against Greymane (a blow answered in the middle of a step aside did not come up, so that is untried).
+- Stories of five lands 96 PASS, the Battlefield's 11 PASS (lines in turn). Crafts 10, small life 10, birds 9, hunts 24, people and danger 10, older saves 9, under the ground 28. 0 FAIL, 0 exceptions.
+- Frame times, 29 points, two runs against part A's pack: +0.02 ms in the middle, worst rise 0.4 ms (market stalls), worst single frame 30.8.
+- Pictures **seen by me**, on sheets: lines, flicker, hills, the caravan's round heaps, small life, birds, hunts and a part of the feel. A sub-agent looked at parts A and A5 later: `prep/SECOND-LOOK-A1-A5.md`.
+- The sounds: 711 recordings play without an error, **nobody has listened to them**. Not played by hand.
+
+## 2026-12-23, part A of the next round, run a1, pack of 06:27 (Claude Opus 5.6)
+No land rebuilt. Commits `afc05d8d` to `83b74d6c`, pushed, not deployed; save version 170. Results in `unity/out/overhaul/a1/`. Pack 4,293 MB, 0 errors, joined meshes: torn none.
+- Small life 10 PASS, birds 9, older saves 9, people and danger 10, weather 15, hunts 24, den 10, perch 15, steps 14, crafts in other lands 10, under the ground 28. 0 exceptions.
+- Stories of Frostpeak, Leviathan Coast, the Fens, Red Dust and Venom Jungle: 0 wrong.
+- **Named people: 1 FAIL, a real fault of this pack.** Gao Bai in Ember could not be spoken to: the new furnace beside them took the line. Mended in the code, in no pack yet.
+- **Thousand Isles: 1 FAIL, a real fault, older than this pack.** On Pearl Quay the screen says "Look at the bare boards" but the key took the boat. Mended in the code, in no pack yet.
+- **The feel of a blow: 8 PASS, 5 FAIL, not proven.** The check fought beasts that fall in one or two blows and had 2 and 0 blows to judge by. It now fights Greymane; to be run on the next pack.
+- Frame times, 29 points twice (`frames1`, `frames2`): the second run is 0 to 0.2 ms over the last round's (Soul's plum street 0.6), 2.9 to 6.0 ms, worst frame 30.9. The first run had other work beside it. 37 more points in `pics.log`: 2.3 to 6.4 ms, worst 35.5 over Cloudrest at dusk.
+- Pictures **seen by me**, on contact sheets, some at full size: small life, birds, weather (33), people and danger, rain in three towns before and after, smoke, the noon tomb at six hours, ten boat landings, the jungle's giants, the crafts, the stories, the steps of the female player, fights and den, and ten mines before and after. **The Mother Tree is whole close under her deck.** No sub-agent has looked at any of them.
+- Not seen: a beast of the "Lift" kind drawing back (it stands hidden behind the player in the picture); the male player's steps up close.
+- Not played by hand, not heard.
+
+## 2026-12-23, the last round, ten lands, run n16a, pack of 01:46 (Claude Opus 5.6)
+Thousand Isles, Venom Jungle, Soul Valley, Leviathan Coast, Ember Wastes, Fallen Battlefield, Southern Wilds, Mirage Sands, Ghostlight Fens and Cloudpiercer built again. Save version 170, no change of shape. Pushed, not deployed. Results in `unity/out/overhaul/n16a/`.
+- Unity: borders 386 edges, 0 over 2 cm. In the ten lands 0 people walk into something and 0 roads are cut short. Insides: 78 rooms newly reached; Azure 12 of 1,027 buildings still wrong. Rice water flat. Pack 4,293 MB, 0 errors.
+- Kept places: **658, 0 wrong**, Tidewatch Pier and the piers among them.
+- **Stories, 11 lands: 165 PASS, 4 not.** None was a fault of the story; what became of the four is in "The four steps" below.
+- Hidden finds, caves and the rest: faults 4 PASS, folk 91, hunts 24, den 10, under the ground 28, older saves 9, shared names 15, map 16. 0 FAIL, 0 exceptions.
+- Perch 8 PASS, but **Greymane never came to somebody on a perch**, so nothing was tried with it. The wolf and the serpent do give up and go home whole.
+- Walks: 46 over the borders and through the towns, all clear both ways. In the ten towns 0 people without a way home, worst 0.25 m off the ground.
+- **The four steps, each played again on the same pack, all now proven:** `tamerSouthLan/lan` (the save has found the tamer's box); `unpaintedBoards/bare` (one stands on Pearl Quay and is offered "Look at the bare boards", seen by me; the check's own walk misses the quay until `faults/story-check-quay` is packed); `generalStands/laid` and `stairBreaker/after` (`n16c-general`, `n16c-stair`: the terror is first beaten by the engine's own blows, 17 and 11, with a cultivator made strong for it). This proves the steps after the kill. It proves neither the feel of those fights nor that one can find the lair.
+- Frame times, nothing else running, 29 points twice (`n16a/frames1`, `frames2`), 1600x900, High, median ms: Azure air-valley 4.3 and 3.8, air-evening 3.6 and 3.5, sect-gate 4.3 and 4.4, market 5.0 to 5.9, market at night 5.0; the ten lands 2.8 to 5.8 (Ember arrival the heaviest). 99% under 7.2. Worst single frame 30.7 (market stalls).
+- Pictures **seen by me**: 393 of the ten lands, 42 of finds, 25 of caves, 79 of folk, hunts and the den. **Seen by sub-agents**, blind: the 393. They found small faults that I had passed over (`KNOWN-ISSUES.md`).
+- Also seen by me: 77 pictures of the stories, which showed **the Mother Tree still torn** (`KNOWN-ISSUES.md`), and Pearl Quay.
+- Seen by nobody: Ember's chest and Mirage's urn (the camera stood in the landmark; both pass the kept-places check).
+- Not played by hand, not heard.
+
+## 2026-12-22, lands 9 to 12, run n12a, pack of 15:52 (Claude Opus 5.6)
+Build commit `fb6b1ee7`, pushed, not deployed; save version 170, shape unchanged. Order: Leviathan, Soul Valley, Venom, Isles. Results in `unity/out/overhaul/n12a/`.
+- Unity: borders 386 edges, 0 over 2 cm. Village, way, place and road checks 0 faults, 0 cut short. The view is blocked in 2, 3, 3, 4 looks. Pack 4224 MB, 0 errors.
+- Kept places: **1 wrong of 62**, 0 of 71, 0 of 76, 0 of 51. 14 walks clear both ways. 0 exceptions in every run.
+- **FAIL: Tidewatch Pier**, 3 of 3 in this pack (the run and two more): asked to stand on the pier, the game puts the character in the water beside it, 35.0 m off. Older builds passed. Cause not known. Its picture: `n12a/pier/`.
+- **Stories: 58 PASS, 5 FAIL** (2 wrong of 20, 0 of 15, 1 of 15, 2 of 14). `blankPlanks/pier` and `/dusk` follow from the pier. `unpaintedBoards/bare` and `touchNose/night` were never offered at the Pearl Quay and the wreck. `tamerSouthLan/lan` needs a find in the Southern Wilds; whether the check or the story is at fault is not known.
+- Folk 89 PASS. Hunts 24. Den 10. Under the ground 28. Faults 4, the burst without qi among them. Shared names 15. Map 16. 0 FAIL in all of these.
+- Pictures **seen by me** at full size: 154 of the lands, 24 of the hidden finds, 12 of the people met (`n12a/SEEN-BY-ME.md`). **Seen by sub-agents**, blind: the first 178 (`n12a/SEEN-BY-SUBAGENTS.md`); another session looked too (`SECOND-LOOK-9-12.md`).
+- Not looked at: the pictures of the den, the caves, the stories, night and weather, and of the hunts. Frame times were taken while Unity was at work and do not count. Not played by hand, not heard.
+
+## 2026-12-22, the third build of lands 6 to 8 in the lands 9 to 12 pack (15:52), run by that session, judged by session 22 (Claude Opus 5.6)
+- Kept places: 0 wrong of 75, 64, 66. Faults check 4 PASS, the burst without qi among them. Folk 89 PASS, 0 FAIL. 0 errors in the logs of these runs.
+- Pictures **seen by me** at full size: all 43 (18 of what changed, 18 of the hidden finds, 4 of Azure, 3 of the sect). What they show is at the top of `KNOWN-ISSUES.md`. No sub-agent has looked at them.
+- Two mends did nothing or missed: the rice terraces (compared side by side with the second build) and the stele's marker stone (looked up in the built scenes).
+- Not run again on this pack: the stories and the walks of lands 6 to 8. They passed on the second build, and no kept place moved since.
+
+## 2026-12-22 twenty-second session, lands 6 to 8, runs g6a and g6b, two packs, then a third build (Claude Opus 5.6)
+Commit `3c3a390d`, pushed, not deployed; save version 170, shape unchanged by this work. **Game numbers are from the second build and pack. Unity numbers are from the third build, which is in no pack yet.** Order: Frostpeak, Kunlun, Mirage.
+- Third build, Unity: built in 9.7, 6.6, 6.6 min, joined 4.0, checks 11. Borders 386 edges, 0 over 2 cm, worst 1.0 cm. Roads 162, 106, 112 and lone places 168, 132, 140 walked, 0 cut short. Walks 562, 499, 729, 0 touch a thing. In every town and village 0 walk into something, 0 without a way home, 0 more than 30 cm off the ground (worst 0.21 m).
+- Kept places, second against third build: 75, 64, 66, none moved, gone or new. Dry run and build agree.
+- Read in the built files: Frostpeak's house material uses `Snowy.shader` and its tiles use that material; no empty materials in Kunlun or Mirage. Trees out 34, 17, 12,921 (were 28, 13, 12,916). Path stones 1, 3, 5.
+- Second pack 11:22:39, 31 min. Game, one at a time: kept places 0 wrong of 75, 64, 66. 19 walks clear. Folk 89 PASS. Hunts 24. Den 10. Caves 28. Stories 45 in the three lands. Shared names 15, map 16. 0 exceptions, 0 FAIL but one.
+- **1 FAIL: the burst without qi** (faults check, 3 PASS): nothing was tried, the save had qi enough. A fault of the check, changed since, not proven.
+- First pack (10:11): the same numbers but stories 44 PASS 1 FAIL (`sameWell/ferry`) and the same burst FAIL. The story one was a fault of the check and passes now.
+- Pictures of the second pack, **seen by me** at full size: all 125 of the lands (39, 41, 45) and 16 of night and weather. **Seen by a sub-agent** who did not know the plan: the same 125; each called its land close but not ready, and named the faults mended in the third build. 18 pictures of hidden finds missed their subject.
+- Not checked: the third build in the packaged game; the hidden finds; played by hand; heard.
+
+## 2026-12-22 twenty-first session, lands 1 to 4 run x1, two packs (Claude Opus 5.6)
+Commit `67836a68`, pushed, not deployed; save version 169 (from the web release), shape unchanged by this work. Every number is from the final build and pack, from logs, unless marked "first". Final pack 05:53:41, 4128 MB, 1799 s, 0 errors. First pack 03:29:12, 4127 MB, 1632 s, 0 errors.
+- Azure was rebuilt for the final pack; Red Dust, Blackwind and Willowmere are the builds of the first.
+- Kept places against the version before: 74, 69, 75, 65, none moved, none gone, none new. (The first four-land build moved 77: one land's woods settings carried into the next. Mended in `LandBuild.cs`, `Take`.)
+- Borders 386 edges, 0 over 2 cm, worst 1.0 cm. Lone places 150, 172, 170, 134 walked, 0 cut short. Roads 128, 80, 144, 138, 0 cut short. (Order: Red Dust, Blackwind, Azure, Willowmere.)
+- Walks touching a thing: 0 in all four. No way home: Azure 1, others 0. Walk into something: Cloudrest 1 of 1012, Reed Landing 1. More than 30 cm off the ground: Cloudrest 1 (0.31 m).
+- Border country, trees, boulders, small things: Red Dust 193, 47, 662; Blackwind 242, 53, 918; Azure 126, 20, 336; Willowmere 129, 11, 465.
+- Saves: a made-up version 168 and a version 169 cultivator each open, are walked, save as 169 and open again where they were left. 0 exceptions.
+- Game, one at a time: kept places 0 wrong of 74, 69, 75, 65. Twenty walks clear both ways. Folk 89 PASS 0 FAIL. Hunts 24, caves 28, shared names 15, map 16, perch 15 PASS, each 0 FAIL. Stories 0 wrong of 6, 8, 7, 7, 17 (with Ember). 0 exceptions.
+- **Greymane's den: 6 runs of 6 passed**, 10 PASS each; home in 9 to 16 s, and he fell in 116 to 150 s.
+- Azure's landing: walked from the bank onto the planks and back as one trip, twice, 0 stuck. The first form of this check **FAILED** on the way back: it set the player down on the riverbed under the planks, a fault of the check.
+- Faults check: 3 PASS, **1 FAIL**: the burst without qi was not tried, because the qi came back faster than the check spent it. Not proven in the game.
+- First pack only: 1 den run of 1 FAILED (Greymane, mended since); one caves run 1 FAIL (Hermit's Empty Cave, 4.5 m from its mouth), the next two 0; one walk crashed at its start and passed when run again.
+- Frame times, median ms: sect-gate 4.3, night on the sect road 4.1 to 4.4, night from the air 3.1; the 53 land views 2.4 to 5.5. Taken while Unity was building another land.
+- `npm test -- src/steam/folk.test.ts src/steam/roundtrip.test.ts src/steam/places.test.ts` on the merged code: 46 of 47. The one that failed ("the first pill", an uncommitted draft of another session) passes 2 times in 3: a brew can spoil.
+- Pictures: `unity/out/overhaul/x1/f/land` (53), sheets `x1/z1.jpg`, `z2.jpg`, fights `z3.jpg`, night `s-night.jpg`. Seen by me at sheet size. Not played by hand, not heard.
+
 ## 2026-12-22 twentieth session, Ember Wastes run w1, third rebuild (Claude Opus 5.6)
 Commit: see `SESSION-HANDOVER.md`. Not deployed; save version 168, shape unchanged. Every number is from the final build, from logs. Pack done 2026-12-21 23:26:55, 4127 MB, 1767 s, 0 errors.
 - Patches `shared-homes`, `border-country`, `small-fixes`, `stories`: applied, compiled, 0 errors. Red Dust dry run before and after: every output file the same.

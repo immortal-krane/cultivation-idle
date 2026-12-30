@@ -2,8 +2,9 @@
 // Away from snow it draws as Lit does. The properties and the other passes are Lit's; the forward pass is made from
 // URP's Lit.shader without what this game never uses (parallax, detail maps, lightmaps, decals). If URP is upgraded, compare the two.
 // Two of Lit's own numbers that nothing else here uses: _Parallax 1 says that the picture's alpha marks where snow may lie,
-// _ClearCoatMask 1 that this is a plant, whose leaves have two sides. _ClearCoatSmoothness: how far they stir in the wind, metres;
+// _ClearCoatMask 1 that this is a plant, whose leaves have two sides; 2 a bush, which the window through leaves takes whole or not at all. _ClearCoatSmoothness: how far they stir in the wind, metres;
 // over 0.1 for a tree of one piece, where only what is away from the trunk moves.
+// _DetailAlbedoMap's tiling and offset, for a tree that bends as a whole (Breeze.hlsl, Lean): its model's height, -, how far, where its foot is (FoothillsPlants.cs).
 // _DetailAlbedoMapScale 2 that its model's corners have colours of their own.
 Shader "AscendantDao/Snowy"
 {
@@ -163,25 +164,25 @@ Shader "AscendantDao/Snowy"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "LandTint.hlsl"
-            #include "Breeze.hlsl"
+            #include "Stir.hlsl"
+            #include "Through.hlsl"
 
-            // URP's own LitPassVertex, with a leaf moved by the wind first: the whole bough a little, each leaf a little more.
-            Varyings StirVertex(Attributes input)
+            // URP's own LitPassVertex, with the plant moved by the wind first (Stir.hlsl).
+            // `still`: where it would be in no wind, for the snow, which must not run over it.
+            Varyings StirVertex(Attributes input, out float3 still)
             {
-                if (_ClearCoatMask > 0.5 && _ClearCoatSmoothness > 0.0001)
+                if (_ClearCoatMask > 1.5)
                 {
                     UNITY_SETUP_INSTANCE_ID(input);
-                    float3 p = TransformObjectToWorld(input.positionOS.xyz); float gust = Gust(p.xz), t = _Time.y;
-                    if (_ClearCoatSmoothness > 0.1) gust *= smoothstep(0.7, 3.0, distance(p.xz, TransformObjectToWorld(float3(0, 0, 0)).xz));
-                    float bough = gust * (0.55 + 0.45 * sin(t * 1.3 + dot(p.xz, float2(0.31, 0.27)))), flutter = sin(t * 5.1 + dot(p, float3(2.3, 3.1, 1.9))) * gust;
-                    p += float3(_Breeze.x, -0.18, _Breeze.y) * (bough * 2.2 + flutter * 0.45) * _ClearCoatSmoothness * (0.35 + 2 * _Breeze.z);
-                    input.positionOS.xyz = TransformWorldToObject(p);
+                    float3 foot = TransformObjectToWorld(float3(0, 0, 0)); float top = TransformObjectToWorld(float3(0, 1.35, 0)).y; // every bush here is one shape: 1.35 high over its middle, 0.95 round it
+                    input.positionOS.xyz *= Bush(foot, top, (top - foot.y) * 0.7);
                 }
+                UNITY_SETUP_INSTANCE_ID(input); still = TransformObjectToWorld(input.positionOS.xyz); input.positionOS.xyz = Stirred(input.positionOS.xyz);
                 return LitPassVertex(input);
             }
 
-            struct SnowVaryings { Varyings lit; half3 tint : COLOR0; };
-            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); return o; }
+            struct SnowVaryings { Varyings lit; half3 tint : COLOR0; float3 still : COLOR1; float through : SV_ClipDistance0; }; // cut by the card itself, not in the fragment: what is hidden is still thrown out early
+            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input, o.still); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); bool bark = _ClearCoatSmoothness < 0.0001 && _DetailAlbedoMapScale > 1.5 && _CutBark < 0.5; /* bark apart from its leaves; a tree of one piece has its crown in the same material, and opens as ever */ o.through = _ClearCoatMask > 0.5 ? bark ? Lens(o.lit.positionWS) : Through(o.lit.positionWS) : 1; return o; }
 
             // URP's own LitPassFragment, with snow laid on the surface before it is lit.
             half4 SnowFragment(SnowVaryings i, bool front : SV_IsFrontFace) : SV_Target
@@ -196,7 +197,7 @@ Shader "AscendantDao/Snowy"
                 if (_ClearCoatMask > 0.5 && !front) input.normalWS = -input.normalWS; // a leaf has two sides
                 InputData data; InitializeInputData(input, surface.normalTS, data);
                 // Only where the picture's alpha says it may lie, if the material asks for that (_Parallax 1): the roofs of a house, not its tables.
-                half white = (_ClearCoatMask > 0.5 ? LandSnowPads(input.positionWS, data.normalWS, 0.5, 1.5, 0.5) : LandSnowPads(input.positionWS, data.normalWS, 0.5, 0.35, 0.52)) * lerp(1, surface.alpha, _Parallax) * 0.96;
+                half white = (_ClearCoatMask > 0.5 ? LandSnowPads(i.still, data.normalWS, 0.5, 1.5, 0.5) : LandSnowPads(input.positionWS, data.normalWS, 0.5, 0.35, lerp(0.52, 0.94, saturate((surface.alpha - 0.75) * 5) * _Parallax))) * lerp(1, saturate(surface.alpha * 2), _Parallax) * 0.96; // near 1: reed, which carries it whole
                 surface.albedo = lerp(surface.albedo, SnowWhite, white); surface.smoothness = lerp(surface.smoothness, 0.12, white); surface.metallic *= 1 - white; surface.occlusion = lerp(surface.occlusion, 1, white * 0.7);
                 InitializeBakedGIData(input, data);
                 half4 color = UniversalFragmentPBR(data, surface); if (AnyIsNaN(color.rgb) || AnyIsInf(color.rgb)) color.rgb = surface.albedo * 0.5;
@@ -204,8 +205,69 @@ Shader "AscendantDao/Snowy"
             }
             ENDHLSL
         }
-        UsePass "Universal Render Pipeline/Lit/SHADOWCASTER"
-        UsePass "Universal Render Pipeline/Lit/DEPTHONLY"
-        UsePass "Universal Render Pipeline/Lit/DEPTHNORMALS"
+        // Lit's own, bent and stirred as what is seen; with -stilltrees neither, as Lit's were. Left out of Lit's: DOTS, _PARALLAXMAP, the detail maps (their
+        // slot is ours), rendering layers, and _WRITE_SMOOTHNESS, which _SCREEN_SPACE_REFLECTION would want of the normals if it is ever turned on.
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On Cull[_Cull] ZTest LEqual ColorMask 0
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment ShadowPassFragment
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            #include "Stir.hlsl"
+            Varyings Vert(Attributes input) { UNITY_SETUP_INSTANCE_ID(input); [branch] if (_StillTrees < 0.5) input.positionOS.xyz = Stirred(input.positionOS.xyz); return ShadowPassVertex(input); }
+            ENDHLSL
+        }
+        // Lit's own, bent and stirred as what is seen.
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On Cull[_Cull] ColorMask R
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment DepthOnlyFragment
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #include "Stir.hlsl"
+            Varyings Vert(Attributes input) { UNITY_SETUP_INSTANCE_ID(input); [branch] if (_StillTrees < 0.5) input.position.xyz = Stirred(input.position.xyz); return DepthOnlyVertex(input); }
+            ENDHLSL
+        }
+        // Lit's own, bent and stirred as what is seen.
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On Cull[_Cull]
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment DepthNormalsFragment
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #pragma shader_feature_local _NORMALMAP
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "Stir.hlsl"
+            Varyings Vert(Attributes input) { UNITY_SETUP_INSTANCE_ID(input); [branch] if (_StillTrees < 0.5) input.positionOS.xyz = Stirred(input.positionOS.xyz); return DepthNormalsVertex(input); }
+            ENDHLSL
+        }
     }
 }

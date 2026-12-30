@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as steam from './engine';
 import { HOME, homeOf, STAGE_WORDS, type Came, type Near } from './folk';
+import { steamWords } from './words';
 import { LANDMARKS, SECRET_BY_ID, SECRETS } from '../data/explore';
 import { HIDDEN_PLACES } from '../data/hiddenPlaces';
 import { HUNTING_GROUNDS } from '../data/hunt';
@@ -194,10 +195,16 @@ describe('the people, landmarks and secrets of the Steam world', () => {
     const t = TERROR_BY_REGION.azureFoothills;
     open();
     expect(near('lair', 'terror_azureFoothills').line).toBe(t.name);
+    expect(near('lair', 'terror_azureFoothills').there).toBe(false);
     expect(speak('lair', 'terror_azureFoothills').page!.text).toEqual([t.tale, STAGE_WORDS.rumoured]);
+    open((s) => {
+      s.wilds!.terrors.azureFoothills = { tracks: 45, slain: true };
+    });
+    expect(near('lair', 'terror_azureFoothills').there).toBe(false);
     open((s) => {
       s.wilds!.terrors.azureFoothills = { tracks: 45 };
     });
+    expect(near('lair', 'terror_azureFoothills').there).toBe(true);
     const doing = state().action;
     const page = speak('lair', 'terror_azureFoothills').page!;
     expect(page.text[1]).toBe(STAGE_WORDS.lair);
@@ -287,8 +294,8 @@ describe('the people, landmarks and secrets of the Steam world', () => {
     open();
     for (const land of LANDS) {
       const heard = new Set(Array.from({ length: 40 }, (_, i) => speak('towns', `${land}|farmer|${i}`).says));
-      for (const l of TOWN_LINES[land]) expect(heard).toContain(`“${l}”`);
-      for (const x of SECRETS.filter((q) => q.regionId === land)) expect(heard).toContain(`“${x.hint}”`);
+      for (const l of TOWN_LINES[land]) expect(heard).toContain(`“${steamWords(l)}”`);
+      for (const x of SECRETS.filter((q) => q.regionId === land)) expect(heard).toContain(`“${steamWords(x.hint)}”`);
     }
     expect(speak('towns', 'azureFoothills|guard|0').says).toContain('“');
   });

@@ -45,9 +45,13 @@ namespace AscendantDao.Game
             public string verb = "", ask = "";
             /// <summary>Presses of the use key at this secret that are answered with `line` before the search goes through.</summary>
             public int hold;
+            /// <summary>`dry`: only with their feet out of the water. `alone`: the beast at their side goes off behind them while they sit there.</summary>
+            public bool dry, alone;
             /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
             public string who = "", line = "", note = "";
-            internal string key, story, land;
+            /// <summary>A thing in a cavern (Stories.Below.cs): where, in the cavern's own frame.</summary>
+            internal Vector3 cave;
+            internal string key, story, land; internal int place;
         }
 
         public sealed class Story { public string id, land, title; public Beat[] beats; }
@@ -55,10 +59,18 @@ namespace AscendantDao.Game
         public static Stories Here { get; private set; }
         /// <summary>For the checks (-stories): every beat is written to the log as it shows, and the seat waits are short.</summary>
         public static bool Loud;
+        /// <summary>For the checks (-stories without -turns): each line stands only a moment, but still has its turn.</summary>
+        public static bool Hurry;
         /// <summary>A story is asking the use key now; Folk leaves the foot of the screen to it (see INTEGRATE.md, Folk.Tell).</summary>
         public static bool Speaking { get { return Here != null && Here.asking != null; } }
         /// <summary>For the checks: the beats shown in this sitting.</summary>
         public IEnumerable<string> Shown_ { get { return shown; } }
+        /// <summary>For the checks (kept only with -stories): each line told to its end, in which land and when it began and ended, and how long of the time it asked for it could be read.</summary>
+        public sealed class Told { public string key, land; public float began, ended, asked, had; }
+        public readonly List<Told> Told_ = new List<Told>();
+        public string Telling_ { get { return telling != null ? telling.beat.key : ""; } }
+        public bool Busy_ { get { return telling != null || cut.Count > 0 || due.Count > 0; } }
+        public bool Waits_(string key) { foreach (var d in due) if (d.Value.key == key) return true; return false; }
 
         readonly HashSet<string> shown = new HashSet<string>();
         readonly Dictionary<string, bool> done = new Dictionary<string, bool>();
@@ -68,24 +80,29 @@ namespace AscendantDao.Game
         readonly Dictionary<string, Story> byId = new Dictionary<string, Story>();
         string land = "", lastFound = "", seatAt = "", lastNear = ""; float look, poll, seatSince; Beat asking;
 
+        /// <summary>A line at the head of the screen, and the seconds it must still be seen.</summary>
+        sealed class Turn { public Beat beat; public string words; public float asked, left, had, began; }
+        Turn telling; readonly List<Turn> cut = new List<Turn>(); // cut short by a line the player asked for: they come back after it
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
             if (Application.isBatchMode || Here != null) return;
             var go = new GameObject("Stories"); DontDestroyOnLoad(go); Here = go.AddComponent<Stories>();
-            Loud = Route.Flag("-stories");
+            Loud = Route.Flag("-stories"); Hurry = Loud && !Route.Flag("-turns");
         }
 
         void Awake()
         {
+            NameCaves();
             foreach (var s in Book)
             {
                 byId[s.id] = s;
-                foreach (var b in s.beats) { b.story = s.id; b.land = s.land; b.key = s.id + "/" + b.name; }
+                for (int i = 0; i < s.beats.Length; i++) { var b = s.beats[i]; b.story = s.id; b.land = s.land; b.key = s.id + "/" + b.name; b.place = i; }
             }
         }
 
-        void OnDestroy() { LetSights(); if (Here == this) Here = null; }
+        void OnDestroy() { Companion.Waits = false; LetSights(); if (Here == this) Here = null; }
 
         static float Reading(string s) { return Mathf.Clamp(2.5f + s.Length * 0.055f, 4f, 18f); } // as Folk.Reading
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
@@ -98,18 +115,19 @@ namespace AscendantDao.Game
             var now = Land.Now; string id = now != null ? now.id : "";
             if (id != land)
             {
-                Quiet(keeper); LetSights(); land = id; poll = 0f; done.Clear(); here.Clear(); due.Clear();
+                Quiet(keeper); LetSights(); land = id; poll = 0f; done.Clear(); here.Clear();
+                if (id.Length > 0) due.RemoveAll(d => d.Value.land != id && d.Value.found.Length == 0 && d.Value.spoke.Length == 0); // a find and what somebody said are still told; a line about where one stands comes again there
                 foreach (var s in Book) if (s.land == land) here.AddRange(s.beats);
             }
+            Pour(keeper);
             if (land.Length == 0) return;
             float hour = keeper.clock != null ? keeper.clock.hour : 10f;
             Sights(hour);
-            if (here.Count == 0) return;
+            if (here.Count == 0 && below.Length == 0 && Underground.Now == null) return;
 
             if (folk.Found != lastFound) { lastFound = folk.Found; poll = 0f; foreach (var b in here) if (b.found.Length > 0 && b.found == lastFound) Later(b, 6.5f); } // after the engine's own words and the Discovered moment
             if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + 5f; Ask(keeper.Engine); }
             if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.25f; Look(folk, keeper, hour); }
-            Pour(keeper);
         }
 
         void LateUpdate()
@@ -143,6 +161,7 @@ namespace AscendantDao.Game
             var you = rig.walker.transform.position; var sites = Sites.Here;
             var acts = Acts.Here; var sitting = acts != null && acts.At != null && acts.At.kind == "seat" ? acts.At.name ?? "" : "";
             if (sitting != seatAt) { seatAt = sitting; seatSince = Time.unscaledTime; }
+            Companion.Waits = sitting.Length > 0 && here.Exists(b => b.alone && string.Equals(sitting, b.seat, StringComparison.OrdinalIgnoreCase) && (shown.Contains(b.key) || !Done(b.unless)));
             Beat ask = null; if (folk.Near_.Length > 0) lastNear = folk.Near_; else if (!folk.PageOpen && folk.Spoke.Length == 0) lastNear = ""; // Folk forgets who is beside while their page is open
             foreach (var b in here)
             {
@@ -151,21 +170,25 @@ namespace AscendantDao.Game
                 if (b.after.Length > 0 && !shown.Contains(b.story + "/" + b.after)) continue;
                 if (b.from >= 0f && !DayClock.Within(hour, b.from, b.until)) continue;
                 if (!Sky(b.sky)) continue;
+                if (b.dry && Waters.Over(you, out _) - you.y > 0.1f) continue;
                 if (b.seat.Length > 0 && (!string.Equals(seatAt, b.seat, StringComparison.OrdinalIgnoreCase) || Time.unscaledTime - seatSince < (Loud ? 1f : b.sat))) continue;
                 bool anywhere = b.seat.Length > 0 || b.spoke.Length > 0 && b.site.Length == 0 && b.cast.Length == 0 && !b.point; // a seat is found by Acts, a talk by Folk: wherever they are
                 Vector3 at; if (!anywhere && (!Where(b, sites, out at) || Flat(at, you) > b.within)) continue;
                 if (b.spoke.Length > 0)
                 {
-                    string near = folk.Near_.Length > 0 ? folk.Near_ : lastNear; bool them = b.spoke == "towns" ? near.StartsWith("towns|" + land + "|", StringComparison.Ordinal) : near == b.spoke;
-                    bool page = b.spoke.StartsWith("cast|", StringComparison.Ordinal) && folk.PageOpen; // a named person answers with a page, not a line
-                    if (!them || folk.Spoke.Length == 0 && !page) continue;
+                    // Many answer with a page, not a line: a named person, an elder who will hear them, whoever keeps a stall, a gate or an inn. It is theirs, not one's own bag opened beside them.
+                    bool page = Theirs(b.spoke, folk.PageOf);
+                    if (!page && (folk.Spoke.Length == 0 || !Theirs(b.spoke, folk.Near_.Length > 0 ? folk.Near_ : lastNear))) continue;
                     Later(b, page ? 1f : Reading(folk.Spoke)); continue; // theirs first, then this (Pour waits while the page is open)
                 }
                 if (b.verb.Length > 0) { if (ask == null) ask = b; continue; }
                 Later(b, 0f);
             }
+            ask = Below(rig, you) ?? ask; // underground, what is before them there
             if (ask != asking) { if (asking != null && ask == null) keeper.Hud.Say(null, null, false); asking = ask; }
         }
+
+        bool Theirs(string spoke, string who) { return spoke == "towns" ? who.StartsWith("towns|" + land + "|", StringComparison.Ordinal) : who == spoke; }
 
         bool Waiting(Beat b) { foreach (var d in due) if (d.Value == b) return true; return false; }
 
@@ -185,30 +208,57 @@ namespace AscendantDao.Game
             return b.seat.Length > 0; // a seat is found by Acts, wherever it is
         }
 
-        void Later(Beat b, float wait) { due.Add(new KeyValuePair<float, Beat>(Time.unscaledTime + wait, b)); }
+        void Later(Beat b, float wait) { if (!shown.Contains(b.key) && !Waiting(b)) due.Add(new KeyValuePair<float, Beat>(Time.unscaledTime + wait, b)); }
 
+        /// <summary>One line at a time, each until it could be read. A word of the game's own may cover one (it can be urgent): the line comes back after it.</summary>
         void Pour(SaveKeeper keeper)
         {
-            if (due.Count == 0 || keeper.Hud.MenuOpen) return;
-            for (int i = 0; i < due.Count; i++)
+            var hud = keeper.Hud; if (hud.MenuOpen || Bare.On) return; // nothing is read behind a page, nor on a cleared screen
+            string on = hud.Toasted;
+            if (telling != null)
             {
-                if (Time.unscaledTime < due[i].Key) continue;
-                var b = due[i].Value; due.RemoveAt(i); Show(keeper, b); return; // one at a time: the next waits a frame, and its own time
+                if (on == telling.words) { telling.left -= Time.unscaledDeltaTime; telling.had += Time.unscaledDeltaTime; if (telling.left <= 0f) Over(keeper); return; }
+                if (on.Length > 0) return;
+                if (telling.left > 1f) { telling.left = Mathf.Max(telling.left, 3f); hud.Toast(telling.words, telling.left); return; }
+                Over(keeper); return;
             }
+            if (on.Length > 0) return;
+            if (cut.Count > 0) { telling = cut[cut.Count - 1]; cut.RemoveAt(cut.Count - 1); return; }
+            int best = -1;
+            for (int i = 0; i < due.Count; i++)
+                if (Time.unscaledTime >= due[i].Key && !Earlier(due[i].Value) && (best < 0 || Weight(due[i].Value) < Weight(due[best].Value))) best = i;
+            if (best < 0) return;
+            var b = due[best].Value; due.RemoveAt(best); Show(keeper, b);
         }
+
+        /// <summary>Which of those waiting goes first: a tale's end, then what a find is, then what somebody says, then the rest; of a kind, who waits longest.</summary>
+        static int Weight(Beat b) { return b.note.Length > 0 ? 0 : b.found.Length > 0 ? 1 : b.who.Length > 0 ? 2 : 3; }
+
+        /// <summary>A tale is told in its own order: an earlier line of it still waits.</summary>
+        bool Earlier(Beat b) { foreach (var d in due) if (d.Value.story == b.story && d.Value.place < b.place) return true; return false; }
 
         void Show(SaveKeeper keeper, Beat b)
         {
             if (!shown.Add(b.key)) return;
-            float wait = 0f;
-            if (b.line.Length > 0) { string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; keeper.Hud.Toast(words, Reading(words)); wait = Reading(words); }
-            if (b.note.Length > 0) { Story s; if (byId.TryGetValue(b.story, out s)) { if (wait > 0f) StartCoroutine(Note(keeper, b.note, s.title, wait)); else keeper.Hud.Discovered(b.note, s.title); } }
             Debug.Log("[Stories] beat " + b.key + (Loud ? " at " + (keeper.clock != null ? keeper.clock.hour.ToString("0.00") : "?") : ""));
+            if (b.line.Length == 0) { Named(keeper, b); return; }
+            string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; float asks = Hurry ? 1.2f : Reading(words);
+            telling = new Turn { beat = b, words = words, asked = asks, left = asks, began = Time.unscaledTime }; keeper.Hud.Toast(words, asks);
         }
 
-        static System.Collections.IEnumerator Note(SaveKeeper keeper, string over, string title, float wait) { yield return new WaitForSecondsRealtime(wait); keeper.Hud.Discovered(over, title); }
+        /// <summary>A line has been read: the name of its tale, if it was the last, and room for the next.</summary>
+        void Over(SaveKeeper keeper)
+        {
+            var t = telling; if (t.beat.note.Length > 0 && keeper.Hud.DiscoveryUp) return; // one name across the screen at a time as well
+            telling = null; Named(keeper, t.beat);
+            if (!Loud) return;
+            Told_.Add(new Told { key = t.beat.key, land = land, began = t.began, ended = Time.unscaledTime, asked = t.asked, had = t.had });
+            Debug.Log("[Stories] read " + t.beat.key + " " + t.had.ToString("0.0") + " of " + t.asked.ToString("0.0") + " s");
+        }
 
-        void Quiet(SaveKeeper keeper) { if (asking != null && keeper != null) keeper.Hud.Say(null, null, false); asking = null; }
+        void Named(SaveKeeper keeper, Beat b) { Story s; if (b.note.Length > 0 && byId.TryGetValue(b.story, out s)) keeper.Hud.Discovered(b.note, s.title); }
+
+        void Quiet(SaveKeeper keeper) { Companion.Waits = false; if (asking != null && keeper != null) keeper.Hud.Say(null, null, false); asking = null; }
 
         // ------------------------------------------------------------ the use key
 
@@ -218,7 +268,7 @@ namespace AscendantDao.Game
         bool Use()
         {
             var folk = Folk.Here; if (folk == null || folk.keeper == null) return false;
-            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); Show(folk.keeper, b); return true; }
+            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
             if (!folk.Says) return false;
             string near = folk.Near_;
             foreach (var b in here)
@@ -237,7 +287,7 @@ namespace AscendantDao.Game
         /// <summary>By the id of the kept place, as Wonders.ByPlace: made when the player is within its reach, let go when away.</summary>
         static readonly Dictionary<string, Func<Wonders.Wonder>> SightBy = new Dictionary<string, Func<Wonders.Wonder>>
         {
-            { "riceMother", () => new RiceBowl() }, { "coiledIdol", () => new VenomBowl() }, { "sunkenShrine", () => new ShrineBell() },
+            { "riceMother", () => new RiceBowl() }, { "coiledIdol", () => new VenomBowl() }, { "sunkenShrine", () => new ShrineBell() }, { "deadKingsDial", () => new DialStone() },
         };
 
         readonly Dictionary<string, Wonders.Wonder> sights = new Dictionary<string, Wonders.Wonder>();
@@ -274,6 +324,33 @@ namespace AscendantDao.Game
             var p = w.at + f * ahead + right * side; RaycastHit hit;
             if (Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) p.y = hit.point.y; else p.y = w.at.y;
             return p;
+        }
+
+        // ---- The stone in the shadow (Mirage Sands): one slab of the sundial's floor is loose. Lifted at noon it stands open, with three marks under it, until one has gone away.
+        sealed class DialStone : Wonders.Wonder
+        {
+            Transform slab; Quaternion flat; float up;
+            public override float Reach { get { return 90f; } }
+            public override void Begin()
+            {
+                if (TileStreamer.World == null || !TileStreamer.World.ReadyRound(at, 20f)) throw new Exception("its ground is not in"); // asked again in a moment
+                var p = Unity(DialStoneAt); p.y = at.y; p.y = Floor(p, 2.5f); var inward = new Vector3(at.x - p.x, 0f, at.z - p.z).normalized; flat = Quaternion.LookRotation(inward);
+                slab = Thing("loose stone", HandMesh.Get("story-dial-stone", h => h.Box(new Vector3(0f, 0.08f, 0.45f), new Vector3(1.2f, 0.08f, 0.9f), HandMesh.Ink("#cbb78f"))), p - inward * 0.45f, new Color(0f, 0f, 0f)); slab.rotation = flat;
+                Thing("under the stone", HandMesh.Get("story-dial-marks", Marks), p - inward * 0.45f, new Color(0f, 0f, 0f)).rotation = flat;
+            }
+            static void Marks(HandMesh h)
+            {
+                var gold = HandMesh.Ink("#c9973f"); h.Box(new Vector3(0f, 0.025f, 0.45f), new Vector3(1.06f, 0.02f, 0.76f), HandMesh.Ink("#4a3f33"));
+                h.Turned(new Vector3(-0.34f, 0.034f, 0.45f), gold, 12, new Vector2(0.09f, 0f), new Vector2(0.09f, 0.006f), new Vector2(0f, 0.006f));
+                h.Box(new Vector3(0f, 0.037f, 0.45f), new Vector3(0.36f, 0.006f, 0.03f), gold);
+                foreach (float x in new[] { 0.27f, 0.41f }) h.Box(new Vector3(x, 0.037f, 0.45f), new Vector3(0.03f, 0.006f, 0.24f), gold);
+                h.Box(new Vector3(0.34f, 0.037f, 0.56f), new Vector3(0.17f, 0.006f, 0.03f), gold);
+            }
+            public override void Tick(float dt, float near, float hour)
+            {
+                bool open = Here != null && Here.shown.Contains("noonTomb/stone"); if (up == (open ? 1f : 0f)) return;
+                up = Mathf.MoveTowards(up, open ? 1f : 0f, dt * 0.8f); slab.rotation = flat * Quaternion.Euler(-68f * Mathf.SmoothStep(0f, 1f, up), 0f, 0f);
+            }
         }
 
         // ---- The first bowl (Willowmere): at first light a bowl of rice at the Rice Mother's feet; before and after, none.

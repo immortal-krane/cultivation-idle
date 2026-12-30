@@ -1,6 +1,6 @@
 {
   "land": "southernWilds",
-  "town": {"name": "Redcord Watch", "at": [9030, -4912], "reach": 112, "arrive": [9030, -4830], "facing": 180},
+  "town": {"name": "Redcord Watch", "at": [9030, -4912], "reach": 112, "arrive": [8993, -4904], "facing": 105},
   "about": "Southern Wilds (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): the oldest wood there is, on a high cape with the sea round three sides of it. Its giants have gold leaves and roots like hills, red cord is strung between them to say how far people may go, and one stockaded watch keeps the cord mended.",
   "edgeKeep": 96,
   "afoot": 1,
@@ -214,6 +214,7 @@
     {"name": "the plot at Reedmere", "at": [8130, -6420]},
     {"name": "the plot above the beach", "at": [10440, -4900]}
   ],
+  "finds": {"wildsBones": {"at": [9316, -6104], "within": 60}},
   "seats": [
     {"id": "seatElder", "name": "the seat before the Elder", "at": [9580, -5150], "within": 70, "on": "field", "face": [9560, -5236]},
     {"id": "seatCape", "name": "the seat with the sea on three sides", "at": [10500, -5300], "within": 340, "on": "hill"},

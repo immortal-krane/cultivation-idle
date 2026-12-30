@@ -17,13 +17,21 @@ namespace AscendantDao.Game
         static readonly List<Sites.Site> none = new List<Sites.Site>();
         readonly List<Sites.Site> sites = new List<Sites.Site>();
         static Fields here; float next;
+        static readonly int ClearId = Shader.PropertyToID("_GrassClear");
 
         /// <summary>The beds that are there now, each a place to work at.</summary>
         public static List<Sites.Site> Sites { get { return here != null ? here.sites : none; } }
 
         void Awake() { here = this; }
         void OnDestroy() { Clear(); if (here == this) here = null; }
-        void Clear() { foreach (var b in beds) if (b.all != null) Destroy(b.all); beds.Clear(); sites.Clear(); }
+        void Clear() { foreach (var b in beds) if (b.all != null) Destroy(b.all); beds.Clear(); sites.Clear(); Shader.SetGlobalVector(ClearId, Vector4.zero); }
+
+        /// <summary>The wild grass is kept off the beds and off where one kneels at them (Shaders/Grass.shader).</summary>
+        void Weed()
+        {
+            var all = new Bounds(sites[0].at, Vector3.zero); foreach (var s in sites) { all.Encapsulate(s.at); all.Encapsulate(s.stand); }
+            var half = all.extents; half.y = 0f; Shader.SetGlobalVector(ClearId, new Vector4(all.center.x, all.center.z, half.magnitude + 0.9f, 0f));
+        }
 
         /// <summary>Called by Acts each frame: what the engine says of the fields, who stands where, and what they are at.</summary>
         public void Tell(AscendantDao.Crossplay.JsonValue fields, Vector3 from, Sites.Site at, HandWork hands)
@@ -65,7 +73,7 @@ namespace AscendantDao.Game
             var crop = new GameObject("Crop"); crop.transform.SetParent(go.transform, false); crop.transform.localPosition = Vector3.up * FieldBed.High; var mesh = crop.AddComponent<MeshFilter>(); crop.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint; crop.SetActive(false);
             Vector3 stand = floor - ahead * FieldBed.Reach; Vector3 f; if (HandWork.Floor(stand, out f)) stand = f;
             var site = new Sites.Site { id = "field_" + Where + "_" + i, kind = "bench", look = "farming", name = "your field", at = floor, stand = stand, yaw = plot.yaw, room = 1f, way = new Vector3[0] };
-            beds.Add(new Bed { site = site, all = go, crop = crop.transform, mesh = mesh }); sites.Add(site); return true;
+            beds.Add(new Bed { site = site, all = go, crop = crop.transform, mesh = mesh }); sites.Add(site); Weed(); return true;
         }
     }
 }

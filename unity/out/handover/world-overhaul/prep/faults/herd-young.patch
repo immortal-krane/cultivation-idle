@@ -1,0 +1,253 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
+index 6aed787..5d1d416 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
+@@ -56,7 +56,7 @@ namespace AscendantDao.Game
+         {
+             if (Dull || q.breed.king || q.wary || q.beast.plan == Beast.Plan.Bones || q.beast.way == Beast.Way.Keeps) return false;
+             float r = Random.value; bool grazes = q.beast.way == Beast.Way.Grazes, lies = LiesDown(q.beast);
+-            if (lies && Night && (wish == Doing.Sleeps || r < (grazes ? 0.6f : 0.2f))) { Take(q, Doing.Sleeps, 50f + 80f * Random.value); return true; }
++            if (lies && Abed(q) && (wish == Doing.Sleeps || wish == Doing.Nothing && r < (grazes || Nightly(q) ? 0.6f : 0.2f))) { Take(q, Doing.Sleeps, 50f + 80f * Random.value); return true; }
+             if (lies && banks.Count > 0 && (wish == Doing.Drinks || Time.time > nextDrink && r < (Thirsty ? 0.5f : 0.15f)))
+             {
+                 // One bank at a time: finding a way there takes many looks at the ground. The next is for whoever wants to drink next.
+@@ -107,17 +107,17 @@ namespace AscendantDao.Game
+                     if (q.timer <= 0f) { Idle(q, 0f); return true; }
+                     Face(q, q.from, dt); return true;
+                 case Doing.Sleeps:
+-                    if (q.timer <= 0f) { if (Night && Random.value < 0.85f) q.timer = 50f + 80f * Random.value; else { Idle(q, 1.5f); return true; } }
++                    if (q.timer <= 0f) { if (Abed(q) && Random.value < 0.85f) q.timer = 50f + 80f * Random.value; else { Idle(q, 1.5f); return true; } }
+                     q.beast.Low(1f); q.beast.Travel(0f, false); return true;
+             }
+             return false;
+         }
+ 
+         /// <summary>Away from a place as fast as it goes, and never off its ground: the same run as from you.</summary>
+-        void Away(Quarry q, Vector3 from, float dt)
++        void Away(Quarry q, Vector3 from, float dt, float pace = Flee)
+         {
+             var off = q.At - from; off.y = 0f; if (off.sqrMagnitude < 0.0001f) off = q.beast.transform.forward; var to = q.At + off.normalized * 3f; var out_ = to - q.home; out_.y = 0f; float far = out_.magnitude, most = rules.radius + 6f;
+-            if (far > most) to = q.home + out_ * (most / far); to.y = q.At.y; Step(q, to, Flee, dt);
++            if (far > most) to = q.home + out_ * (most / far); to.y = q.At.y; Step(q, to, pace, dt);
+         }
+ 
+         static void Bolt(Quarry q, Vector3 from, float time) { Rouse(q); q.from = from; Take(q, Doing.Bolts, time); }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Young.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Young.cs
+new file mode 100644
+index 0000000..3d965f3
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Young.cs
+@@ -0,0 +1,80 @@
++// Three more things of a ground's animals while nobody fights them (Herd.Life.cs): some kinds are about by night and lie down by
++// day; a grown one keeps a small one behind it and stands between it and you; and one far weaker than you walks out of your way.
++//
++// Looks alone. How many can be hunted, from how far off they come for you or run, how fast, what they take and leave: all as
++// before. The small one is not among those one can hunt (Herd.all): no blow finds it and none comes from it, it is worth
++// nothing, and it runs off when the grown one falls. Off with -plainherd, to compare with and without.
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Herd
++    {
++        const float Small = 0.5f, Minds = 7f, GivesFor = 3.5f, GivesAgain = 25f, GivesPace = 1.2f, Bears = 0.4f;
++        /// <summary>The engine's word for one below six tenths of your strength (src/ui/powerTone.ts).</summary>
++        internal const string FarWeaker = "far weaker than you";
++        static readonly HashSet<string> nightly = new HashSet<string> { "dustJackal", "mirageFox", "corpseSpider", "canopyWeaver", "shadowTiger", "guCentipede", "sandViper", "emberScorpion", "glassScorpion" };
++        static readonly HashSet<string> bearers = new HashSet<string> { "ironbackBoar", "stonehornRam", "ancientTusker" };
++
++        static bool Plain { get { if (!plainAsked) { plainAsked = true; plain = Route.Flag("-plainherd"); } return plain || Dull; } }
++        static bool plainAsked, plain;
++        /// <summary>For the check: the next grown one that may have a small one has it.</summary>
++        internal static bool wishYoung;
++
++        Quarry young, grown; bool leads; // the small one, whose it is, and whether it is on its way to its place just now
++        internal Quarry Young { get { return young; } }
++        internal Quarry Grown { get { return grown; } }
++
++        internal static bool Nightly(Quarry q) { return !Plain && nightly.Contains(q.breed.id); }
++        /// <summary>The hours this one lies down in.</summary>
++        static bool Abed(Quarry q) { return Nightly(q) ? Hour >= 7f && Hour < 18f : Night; }
++
++        // ------------------------------------------------------------ the small one
++
++        /// <summary>It comes with the grown one, in the same moment and place, which nobody sees (Come).</summary>
++        void Bear(Quarry q)
++        {
++            if (Plain || young != null || q.breed.king || !bearers.Contains(q.breed.id) || !wishYoung && Random.value > Bears) return;
++            Vector3 at, up; if (!Within(q.beast, q.At, 4f, out at, out up)) return;
++            var y = new Quarry { uid = "", breed = q.breed, home = ground.at, room = q.room, yaw = q.yaw, goal = at }; y.beast = Object.Instantiate(q.breed.Made, at, Quaternion.Euler(0f, q.yaw, 0f), root);
++            var b = y.beast; b.name += " small"; b.transform.localScale *= Small; b.tall *= Small; b.half *= Small; b.deep *= Small; Breeze.Walks(b.transform, b.half + 0.3f);
++            young = y; grown = q; leads = false;
++        }
++
++        void Lose() { if (young == null) return; if (young.beast != null) { Breeze.Leaves(young.beast.transform); Object.Destroy(young.beast.gameObject); } young = grown = null; }
++
++        void Follow(float dt, Vector3? you)
++        {
++            if (young == null) return; var y = young; if (y.beast == null) { young = grown = null; return; }
++            // Alone: away from where it happened, and gone once nobody sees it.
++            if (!grown.Alive) { if (!Seen(y.At, y.beast.tall)) { Lose(); return; } Away(y, you ?? last ?? grown.At, dt); return; }
++            var g = grown; float beside = g.beast.half + y.beast.half + 0.7f, behind = (g.beast.deep + y.beast.deep) * 0.5f + 0.4f; Vector3 way; bool shelters = false;
++            if (you.HasValue && Flat(you.Value, g.At) < rules.aggro + Minds + 8f) { way = g.At - you.Value; way.y = 0f; shelters = way.sqrMagnitude > 0.01f; way = way.normalized; }
++            else { var t = g.beast.transform; way = t.right * 0.9f - t.forward * 0.4f; way.y = 0f; way = way.normalized; behind = beside; }
++            float far = Flat(y.At, g.At);
++            if (far > 18f && !Seen(y.At, y.beast.tall) && !Seen(g.At, g.beast.tall)) { Vector3 at, up; if (Within(y.beast, g.At, 4f, out at, out up)) { y.beast.transform.position = at; return; } } // it lost its way, and nobody looks
++            // Round the grown one, not through it.
++            var to = g.At + way * behind; var from = y.At - g.At; from.y = 0f; float turn = Vector3.SignedAngle(from, way, Vector3.up); if (Mathf.Abs(turn) > 60f && far < behind + 2.5f) to = g.At + Quaternion.Euler(0f, Mathf.Sign(turn) * 50f, 0f) * from.normalized * Mathf.Max(beside, behind);
++            to.y = y.At.y; float left = Flat(y.At, to); if (left > (shelters ? 0.6f : 1.6f)) leads = true; else if (left < 0.25f) leads = false;
++            if (leads && Step(y, to, left > 4f ? Chase : shelters ? 2.6f : Roam, dt) > 0f) return;
++            leads = false; if (shelters) Face(y, you.Value, dt); else y.beast.Travel(0f, g.feeds); if (g.doing == Doing.Sleeps && !shelters) y.beast.Low(1f); else y.beast.Low(0f);
++        }
++
++        // ------------------------------------------------------------ you, not yet near enough for it to come or run
++
++        /// <summary>What it does about you from further off than it fights or flees from. False: nothing.</summary>
++        bool Minded(Quarry q, Vector3 you, float toYou, float dt)
++        {
++            if (Plain || q.breed.king || q.provoked || q.doing == Doing.Bolts) return false; float minds = (q.breed.shy ? 7f : rules.aggro) + Minds;
++            if (young != null && q == grown && toYou < minds) { if (q.doing != Doing.Nothing) Rouse(q); Stay(q); Face(q, you, dt); return true; }
++            if (q.doing == Doing.Sleeps || q.beast.way == Beast.Way.Keeps || q.beast.plan == Beast.Plan.Bones || q.breed.strength != FarWeaker) return false;
++            // Slower than anybody walks, for a moment, and not again for a while: whoever wants it has it as soon as ever.
++            if (Time.time >= q.givesTill) { if (toYou >= minds || Time.time < q.givesNext) return false; q.givesTill = Time.time + GivesFor; q.givesNext = Time.time + GivesAgain; if (q.doing != Doing.Nothing) Rouse(q); }
++            Stay(q); Away(q, you, dt, GivesPace); return true;
++        }
++
++        /// <summary>Whatever it was on its way to, it begins again from here.</summary>
++        static void Stay(Quarry q) { q.goal = q.At; q.timer = 2f; q.feeds = false; }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Young.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Young.cs.meta
+new file mode 100644
+index 0000000..4634963
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Young.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 7c1e5a90d2b84f36a9e3f0c86d17b452
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+index ab66a27..2a85ae6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+@@ -27,7 +27,7 @@ namespace AscendantDao.Game
+         public float Baffled { get { return lost; } }
+         public bool LetsBe { get { return wary; } }
+         internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary; internal Vector3 was, gaveAt;
+-        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill; // what it is at while nobody hunts it (Herd.Life.cs)
++        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill, givesTill, givesNext; // what it is at while nobody hunts it (Herd.Life.cs)
+         /// <summary>Asleep, or creeping up on something: it has nothing to say (SoundBeasts.cs).</summary>
+         public bool Hushed { get { return mode == Mode.Roam && (doing == Herd.Doing.Sleeps || doing == Herd.Doing.Creeps); } }
+         public Vector3 At { get { return beast.transform.position; } }
+@@ -78,7 +78,7 @@ namespace AscendantDao.Game
+             foreach (var b in breeds) b.coming = Resources.LoadAsync<GameObject>("Monsters/" + b.id);
+         }
+ 
+-        public void Leave() { foreach (var q in all) if (q.beast != null) Breeze.Leaves(q.beast.transform); all.Clear(); if (root != null) UnityEngine.Object.Destroy(root.gameObject); root = null; }
++        public void Leave() { foreach (var q in all) if (q.beast != null) Breeze.Leaves(q.beast.transform); Lose(); all.Clear(); if (root != null) UnityEngine.Object.Destroy(root.gameObject); root = null; }
+ 
+         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+         static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+@@ -255,7 +255,7 @@ namespace AscendantDao.Game
+             }
+             var q = new Quarry { uid = (next++).ToString(), breed = b, home = middle, room = room, yaw = UnityEngine.Random.value * 360f, goal = at, timer = UnityEngine.Random.value * 2f };
+             q.beast = UnityEngine.Object.Instantiate(made, at, Quaternion.Euler(0, q.yaw, 0), root); if (q.beast.hover <= 0f) Breeze.Walks(q.beast.transform, q.beast.half + 0.3f);
+-            all.Add(q); return q;
++            all.Add(q); Bear(q); return q;
+         }
+ 
+         /// <summary>Whether something that size at a place would be seen by them now: before the lens, near enough to notice, and nothing solid between.</summary>
+@@ -360,6 +360,7 @@ namespace AscendantDao.Game
+                 }
+                 One(q, dt, you);
+             }
++            if (!held) Follow(dt, you); else if (young != null && young.beast != null) young.beast.Travel(0f, false);
+         }
+ 
+         void One(Quarry q, float dt, Vector3? you)
+@@ -374,6 +375,7 @@ namespace AscendantDao.Game
+                 case Quarry.Mode.Roam:
+                     if (hunts && !q.wary && toYou < rules.aggro && Flat(yours, q.home) < rules.radius + 12f) { q.mode = Quarry.Mode.Chase; Fresh(q); q.timer = Alert; q.beast.Alert(); break; }
+                     if (!hunts && toYou < 7f) { q.mode = Quarry.Mode.Flee; break; }
++                    if (you.HasValue && Minded(q, yours, toYou, dt)) break;
+                     if (q.doing != Doing.Nothing && Lives(q, dt)) break;
+                     if (q.timer > 0f) { q.beast.Travel(0f, q.feeds); break; }
+                     // There, or no way there, or long enough about it.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
+index c967ee9..119fc0f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
+@@ -1,7 +1,8 @@
+ // How a ground's animals live while nobody hunts them, in the packaged game (Herd.Life.cs):
+ //
+ //   AscendantDao.exe -savecheck herdlife -testcultivator -account <dir> -out <dir> [-land willowmere] [-shots]
+-//   the same with -dullherd: they only wander and graze. Then the lines marked (new) must say FAIL, or this check sees nothing.
++//   the same with -plainherd: no small ones, none about by night alone, none gives way. The lines marked (young), (night) and (way) must say FAIL.
++//   The same with -dullherd: they only wander and graze. Then the lines marked (new) must say FAIL, or this check sees nothing.
+ //
+ // Eight to fifteen minutes. savecheck-herdlife.txt: PASS, FAIL, LOOK (it could not be tried here, or a picture has to judge) or TIME. A hunter creeps up, rushes and gives up,
+ // and nothing is wounded by it; they drink where there is water; some sleep, and wake to you from as far off as by day;
+@@ -62,6 +63,54 @@ namespace AscendantDao.Game
+             yield return Put(to, s.at); yield return Until(() => h.Herd != null && h.Herd.ground.id == s.id && h.Herd.all.Count(q => !q.breed.king) >= 4 && h.Herd.Looked, 40f); yield return new WaitForSeconds(1f);
+         }
+ 
++        /// <summary>The small one, those about by night, and those that give way (Herd.Young.cs). Southern Wilds has all three on one ground: -land southernWilds.</summary>
++        IEnumerator Newer(Land land, NamedPlace gate)
++        {
++            Sites.Site mother = null, late = null, any = null; string[] bears = { "ironbackBoar", "stonehornRam", "ancientTusker" }, nights = { "dustJackal", "mirageFox", "corpseSpider", "canopyWeaver", "shadowTiger", "guCentipede", "sandViper", "emberScorpion", "glassScorpion" };
++            foreach (var s in land.sites.sites.Where(s => s.kind == "hunt")) { yield return By(s); if (h.Herd == null) continue; if (h.Herd.breeds.Exists(b => !b.king && bears.Contains(b.id))) mother = s; if (h.Herd.breeds.Exists(b => !b.king && nights.Contains(b.id))) late = s; if (h.Herd.breeds.Exists(b => !b.king && b.Made != null && b.Made.plan != Beast.Plan.Bones && b.Made.way != Beast.Way.Keeps)) any = s; }
++            bool may = h.Refused.Length == 0;
++
++            if (mother == null) said.Add("LOOK (young) no kind of this land has small ones: try -land southernWilds");
++            else
++            {
++                Herd.wishYoung = true; for (int i = 0; i < 8; i++) { yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(mother); if (h.Herd != null && (h.Herd.Young != null || Route.Flag("-plainherd") && h.Herd.all.Exists(q => bears.Contains(q.breed.id)))) break; }
++                Herd.wishYoung = false; var y = h.Herd != null ? h.Herd.Young : null; var g = y != null ? h.Herd.Grown : null; Say(y != null, "(young) " + mother.name + ": " + (y != null ? "a " + g.breed.id + " has a small one" : "no small one came"));
++                if (y != null)
++                {
++                    Say(!h.Herd.all.Contains(y) && h.Herd.all.Count(q => q.Alive && !q.breed.king) == 4, "it is not one of the four that are hunted"); Watch(); yield return new WaitForSeconds(40f); Say(y.beast != null && Flat(y.At, g.At) < 12f, "after forty seconds it is " + (y.beast != null ? Flat(y.At, g.At).ToString("0.0") + " m from the grown one" : "gone")); Told("with a small one");
++                    if (!may) said.Add("LOOK (young) this cultivator may not hunt here: what it does before you was not tried");
++                    else
++                    {
++                        float edge = h.Herd.rules.aggro - Herd.Bodies + 3f, end = Time.realtimeSinceStartup + 60f; while (Time.realtimeSinceStartup < end && g.Alive && g.mode == Quarry.Mode.Roam && g.Edge(w.transform.position) > edge) { w.steerTo = g.At; w.steerRun = false; yield return null; } w.steerTo = null; yield return new WaitForSeconds(5f);
++                        var a = w.transform.position - g.At; var b = y.At - g.At; a.y = b.y = 0f; float turn = Vector3.Angle(a, b); k.rig.follow.yaw = Mathf.Atan2(-a.x, -a.z) * Mathf.Rad2Deg; yield return Shot("5-between");
++                        if (g.mode != Quarry.Mode.Roam) said.Add("LOOK (young) another matter came between: the grown one is at " + g.mode); else Say(turn > 120f && Vector3.Angle(g.beast.transform.forward, a) < 40f, "(young) it stands between: the small one is " + turn.ToString("0") + " degrees round from you");
++                        g.part = 0f; h.Herd.Fell(g); yield return new WaitForSeconds(2f); k.rig.follow.yaw += 180f; yield return Until(() => h.Herd == null || h.Herd.Young == null, 40f); Say(h.Herd == null || h.Herd.Young == null, "the grown one down, the small one runs off and is gone once out of sight");
++                    }
++                }
++            }
++
++            if (late == null) said.Add("LOOK (night) no kind of this land is about by night alone: try -land southernWilds or redDust");
++            else
++            {
++                k.clock.hour = 12f; for (int i = 0; i < 8; i++) { yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(late); if (h.Herd != null && h.Herd.all.Exists(q => nights.Contains(q.breed.id))) break; }
++                bool One(Quarry q) => Lying(q) && nights.Contains(q.breed.id); Herd.wish = Herd.Doing.Sleeps; yield return Until(() => h.Herd != null && h.Herd.all.Exists(One), 120f); var one = h.Herd != null ? h.Herd.all.Find(One) : null; Say(one != null, "(night) at noon " + (one != null ? "a " + one.breed.id + " lies asleep" : "none of the night kinds lies down"));
++                if (one != null) { var d = one.At - w.transform.position; k.rig.follow.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; yield return new WaitForSeconds(3f); yield return Shot("6-asleep-at-noon"); }
++                k.clock.hour = 23f; yield return new WaitForSeconds(140f); Say(h.Herd != null && !h.Herd.all.Exists(One), "(night) at eleven at night none of the night kinds lies down"); Herd.wish = Herd.Doing.Nothing; k.clock.hour = 12f;
++            }
++
++            if (any == null || !may) said.Add("LOOK (way) nobody here to give way, or this cultivator may not hunt here");
++            else
++            {
++                yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(any); Quarry it = null; if (h.Herd != null) it = h.Herd.all.Where(q => q.Alive && !q.breed.king && q != h.Herd.Grown && q.beast.plan != Beast.Plan.Bones && q.beast.way != Beast.Way.Keeps && q.doing != Herd.Doing.Sleeps).OrderBy(q => Flat(q.At, w.transform.position)).FirstOrDefault();
++                if (it == null) said.Add("LOOK (way) none of the four at " + any.name + " is a kind that gives way");
++                else
++                {
++                    float gave = 0f, met = -1f, end = Time.realtimeSinceStartup + 60f, limit = it.breed.shy ? 7f : h.Herd.rules.aggro; while (Time.realtimeSinceStartup < end && it.Alive && met < 0f) { it.breed.strength = Herd.FarWeaker; if (Time.time < it.givesTill) gave += Time.deltaTime; if (it.mode != Quarry.Mode.Roam) met = it.Edge(w.transform.position) + Herd.Bodies; w.steerTo = it.At; w.steerRun = false; yield return null; }
++                    w.steerTo = null; Say(gave > 0.5f, "(way) a " + it.breed.id + " far weaker than you walked out of your way for " + gave.ToString("0.0") + " s"); Say(met > limit - 0.8f && met < limit + 0.3f, "walked after, it minded you at " + met.ToString("0.0") + " m, as ever (" + limit.ToString("0.0") + ")");
++                }
++            }
++        }
++
+         public IEnumerator Run(SaveKeeper keeper, string file)
+         {
+             k = keeper; w = k.rig.walker; h = Hunts.Here; dir = Path.GetDirectoryName(file); shots = Route.Flag("-shots"); yield return Until(() => k.Living && !k.rig.Holding, 120f);
+@@ -123,6 +172,8 @@ namespace AscendantDao.Game
+             else if (asleep != null) said.Add("LOOK this cultivator may not hunt here: waking not tried");
+             Herd.wish = Herd.Doing.Nothing; k.clock.hour = 12f;
+ 
++            yield return Newer(land, gate);
++
+             // One struck: the others start. The wound is only told to the herd here; whether a blow lands is the hunts check's to prove.
+             yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(ground);
+             if (h.Herd != null && h.Herd.all.Count(q => q.Alive && !q.breed.king) > 1)

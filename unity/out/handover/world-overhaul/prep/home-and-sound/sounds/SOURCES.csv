@@ -1,0 +1,737 @@
+recording,from file,seconds from,seconds to,author,licence,page
+pick-0.wav,mining-sample/mining_1.ogg,0.08,1.00,jordan4ibanez,CC0,https://opengameart.org/content/mining-sample
+pick-1.wav,mining-sample/mining_1.ogg,2.05,3.15,jordan4ibanez,CC0,https://opengameart.org/content/mining-sample
+pick-2.wav,mining-sample/mining_1.ogg,4.05,5.05,jordan4ibanez,CC0,https://opengameart.org/content/mining-sample
+pick-3.wav,mining-sample/mining_1.ogg,5.05,6.00,jordan4ibanez,CC0,https://opengameart.org/content/mining-sample
+pick-4.wav,mining-sample/mining_1.ogg,6.05,7.20,jordan4ibanez,CC0,https://opengameart.org/content/mining-sample
+pick-5.wav,mining-sample/mining_1.ogg,8.05,9.00,jordan4ibanez,CC0,https://opengameart.org/content/mining-sample
+pick-6.wav,mining-sample/mining_1.ogg,10.05,11.30,jordan4ibanez,CC0,https://opengameart.org/content/mining-sample
+pick-7.wav,mining-sample/mining_1.ogg,12.05,12.75,jordan4ibanez,CC0,https://opengameart.org/content/mining-sample
+rock.wav,breaking-rock/rock_break_0.ogg,0,0.44,themightyglider,CC0,https://opengameart.org/content/breaking-rock
+rp-stones_01.wav,80-cc0-rpg-sfx/x/stones_01.ogg,0,0.68,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-stones_04.wav,80-cc0-rpg-sfx/x/stones_04.ogg,0,0.38,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+cm-explosion_crunch_002.wav,150-combat-sound-effects/x/03_explosions_destruction__explosion_crunch_002_48kHz_16bit_1.26s_e0852ce0_s04.wav,0,1.26,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+axe-0.wav,woodcutting/woodcutting_0.ogg,0,1.08,fvcalderan,CC0,https://opengameart.org/content/woodcutting
+mw-wood_hit_07.wav,100-cc0-metal-and-wood-sfx/x/wood_hit_07.ogg,0,0.29,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_hit_09.wav,100-cc0-metal-and-wood-sfx/x/wood_hit_09.ogg,0,0.26,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_hammer_01.wav,100-cc0-metal-and-wood-sfx/x/wood_hammer_01.ogg,0,0.31,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_breaking_01.wav,100-cc0-metal-and-wood-sfx/x/wood_breaking_01.ogg,0,0.50,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_breaking_02.wav,100-cc0-metal-and-wood-sfx/x/wood_breaking_02.ogg,0,0.57,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+fell-0.wav,tree-chop-fall-thud/chop-tree-fall.ogg,0,0.70,kheetor,CC0,https://opengameart.org/content/tree-chop-fall-thud
+mw-wood_falling_01.wav,100-cc0-metal-and-wood-sfx/x/wood_falling_01.ogg,0,0.64,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+rp-blade_01.wav,80-cc0-rpg-sfx/x/blade_01.ogg,0,0.29,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-blade_02.wav,80-cc0-rpg-sfx/x/blade_02.ogg,0,0.31,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-blade_03.wav,80-cc0-rpg-sfx/x/blade_03.ogg,0,0.40,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+mw-tools_07.wav,100-cc0-metal-and-wood-sfx/x/tools_07.ogg,0,0.39,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+ru-01.wav,20-rustles-dry-leaves/x/rustle/rustle01.flac,0.17,1.58,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-05.wav,20-rustles-dry-leaves/x/rustle/rustle05.flac,0.03,0.99,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-08.wav,20-rustles-dry-leaves/x/rustle/rustle08.flac,0.01,1.86,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-10.wav,20-rustles-dry-leaves/x/rustle/rustle10.flac,0,0.42,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-12.wav,20-rustles-dry-leaves/x/rustle/rustle12.flac,0,0.77,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-16.wav,20-rustles-dry-leaves/x/rustle/rustle16.flac,0.19,0.81,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-18.wav,20-rustles-dry-leaves/x/rustle/rustle18.flac,0.11,0.65,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-20.wav,20-rustles-dry-leaves/x/rustle/rustle20.flac,0,0.96,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+forger.wav,hammer-on-anvil/forger_0.ogg,0.05,2.35,themightyglider,CC0,https://opengameart.org/content/hammer-on-anvil
+smith.wav,blacksmiths-hammer/blacksmithhammer.wav,0,0.50,VishwaJai,CC0,https://opengameart.org/content/blacksmiths-hammer
+cm-Impact_01.wav,150-combat-sound-effects/x/01_combat_melee__Impact_01_s01.wav,0,0.24,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sc-4.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.4.ogg,0.01,0.42,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+s2-air_01.wav,100-cc0-sfx-2/x/sfx100v2_air_01.ogg,0,2.64,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+s2-air_02.wav,100-cc0-sfx-2/x/sfx100v2_air_02.ogg,0,1.11,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+s1-plop_01.wav,100-cc0-sfx/x/plop_01.ogg,0,0.21,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-plop_02.wav,100-cc0-sfx/x/plop_02.ogg,0.07,0.31,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+wt-splash_09.wav,40-cc0-water-splash-slime-sfx/x/splash_09.ogg,0,0.24,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-splash_10.wav,40-cc0-water-splash-slime-sfx/x/splash_10.ogg,0,0.23,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-splash_08.wav,40-cc0-water-splash-slime-sfx/x/splash_08.ogg,0,0.64,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-splash_11.wav,40-cc0-water-splash-slime-sfx/x/splash_11.ogg,0,1.13,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+fsplash.wav,fisheefects/x/splash.wav,0,1.08,You're Perfect Studio,CC0,https://opengameart.org/content/fisheefects
+ws-04.wav,6-short-water-splashes/x/ezwa-water_splash/water_splash-04.flac,0,0.38,ezwa,CC0,https://opengameart.org/content/6-short-water-splashes
+flame.wav,catching-fire/flame_0.ogg,0,0.45,themightyglider,CC0,https://opengameart.org/content/catching-fire
+s2-air_03.wav,100-cc0-sfx-2/x/sfx100v2_air_03.ogg,0,0.28,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+reel-0.wav,fisheefects/x/reel.wav,0.5,1.30,You're Perfect Studio,CC0,https://opengameart.org/content/fisheefects
+reel-1.wav,fisheefects/x/reel.wav,2.5,3.40,You're Perfect Studio,CC0,https://opengameart.org/content/fisheefects
+reel-2.wav,fisheefects/x/reel.wav,4.5,5.20,You're Perfect Studio,CC0,https://opengameart.org/content/fisheefects
+rp-item_wood_01.wav,80-cc0-rpg-sfx/x/item_wood_01.ogg,0,0.54,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_wood_02.wav,80-cc0-rpg-sfx/x/item_wood_02.ogg,0,0.26,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_wood_03.wav,80-cc0-rpg-sfx/x/item_wood_03.ogg,0,0.33,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+mw-wood_hit_04.wav,100-cc0-metal-and-wood-sfx/x/wood_hit_04.ogg,0,0.30,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_hit_05.wav,100-cc0-metal-and-wood-sfx/x/wood_hit_05.ogg,0.01,0.31,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+rp-item_gem_04.wav,80-cc0-rpg-sfx/x/item_gem_04.ogg,0,0.59,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+bd-2.wav,bell-dingschimes/bell_ding2.wav,0.05,0.83,PWL,CC0,https://opengameart.org/content/bell-dingschimes
+bd-3.wav,bell-dingschimes/bell_ding3.wav,0.03,1.54,PWL,CC0,https://opengameart.org/content/bell-dingschimes
+s1-pot_01.wav,100-cc0-sfx/x/pot_01.ogg,0,0.41,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-pot_02.wav,100-cc0-sfx/x/pot_02.ogg,0.01,0.63,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-dishes_02.wav,100-cc0-sfx/x/dishes_02.ogg,0.01,0.50,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+cu-fork_on_dish_01.wav,cutlery-sounds/fork_on_dish_01.ogg,0,0.26,TinyWorlds,CC0,https://opengameart.org/content/cutlery-sounds
+wt-bubble_01.wav,40-cc0-water-splash-slime-sfx/x/bubble_01.ogg,0.01,0.70,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-bubble_02.wav,40-cc0-water-splash-slime-sfx/x/bubble_02.ogg,0.01,0.36,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+bub-single1.wav,bubble-sound-effects/bubbles-single1.wav,0,0.32,BMacZero,CC0,https://opengameart.org/content/bubble-sound-effects
+s1-paper_01.wav,100-cc0-sfx/x/paper_01.ogg,0.01,0.42,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-paper_02.wav,100-cc0-sfx/x/paper_02.ogg,0.01,0.55,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-paper_04.wav,100-cc0-sfx/x/paper_04.ogg,0.03,0.61,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+bk-3.wav,10-book-page-flips/x/book_flip.3.ogg,0.15,1.09,StarNinjas,CC0,https://opengameart.org/content/10-book-page-flips
+bk-6.wav,10-book-page-flips/x/book_flip.6.ogg,0.09,0.70,StarNinjas,CC0,https://opengameart.org/content/10-book-page-flips
+rp-book_01.wav,80-cc0-rpg-sfx/x/book_01.ogg,0.01,0.72,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_stone_02.wav,80-cc0-rpg-sfx/x/item_stone_02.ogg,0,0.26,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_stone_03.wav,80-cc0-rpg-sfx/x/item_stone_03.ogg,0,0.39,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_stone_04.wav,80-cc0-rpg-sfx/x/item_stone_04.ogg,0,0.30,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_stone_01.wav,80-cc0-rpg-sfx/x/item_stone_01.ogg,0.13,0.64,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+s2-stones_02.wav,100-cc0-sfx-2/x/sfx100v2_stones_02.ogg,0,0.29,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+rp-item_gem_01.wav,80-cc0-rpg-sfx/x/item_gem_01.ogg,0,0.25,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-metal_01.wav,80-cc0-rpg-sfx/x/metal_01.ogg,0.01,0.58,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-metal_02.wav,80-cc0-rpg-sfx/x/metal_02.ogg,0,0.56,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+mw-hammer_04.wav,100-cc0-metal-and-wood-sfx/x/hammer_04.ogg,0,0.26,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_squeak_01.wav,100-cc0-metal-and-wood-sfx/x/wood_squeak_01.ogg,0.05,0.48,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_squeak_02.wav,100-cc0-metal-and-wood-sfx/x/wood_squeak_02.ogg,0.01,0.39,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_hit_01.wav,100-cc0-metal-and-wood-sfx/x/wood_hit_01.ogg,0,0.30,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_hit_03.wav,100-cc0-metal-and-wood-sfx/x/wood_hit_03.ogg,0,0.32,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-hammer_03.wav,100-cc0-metal-and-wood-sfx/x/hammer_03.ogg,0,0.23,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+wt-slime_10.wav,40-cc0-water-splash-slime-sfx/x/slime_10.ogg,0.05,0.56,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-slime_16.wav,40-cc0-water-splash-slime-sfx/x/slime_16.ogg,0,0.32,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+sl-3.wav,10-slimewater-monsterwater/x/slime.3.ogg,0.07,0.57,StarNinjas,CC0,https://opengameart.org/content/10-slimewater-monsterwater
+rp-item_gem_02.wav,80-cc0-rpg-sfx/x/item_gem_02.ogg,0,0.20,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_gem_03.wav,80-cc0-rpg-sfx/x/item_gem_03.ogg,0,0.29,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+bo-3.wav,bones-rattle/x/3.ogg,0,0.12,congusbongus,CC0,https://opengameart.org/content/bones-rattle
+ru-03.wav,20-rustles-dry-leaves/x/rustle/rustle03.flac,0.05,2.33,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-07.wav,20-rustles-dry-leaves/x/rustle/rustle07.flac,0,2.29,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-13.wav,20-rustles-dry-leaves/x/rustle/rustle13.flac,0.15,1.64,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-19.wav,20-rustles-dry-leaves/x/rustle/rustle19.flac,0.17,0.87,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+dig.wav,digging-underground/dig_underground_1.mp3,0.13,2.40,Almitory,CC0,https://opengameart.org/content/digging-underground
+s2-stones_01.wav,100-cc0-sfx-2/x/sfx100v2_stones_01.ogg,0,0.49,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+s2-stones_03.wav,100-cc0-sfx-2/x/sfx100v2_stones_03.ogg,0,0.53,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+ri-sword-unsheathe.wav,rpg-sound-pack/x/RPG Sound Pack__battle__sword-unsheathe.wav,0,0.51,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+ri-sword-unsheathe2.wav,rpg-sound-pack/x/RPG Sound Pack__battle__sword-unsheathe2.wav,0,0.37,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+ri-sword-unsheathe3.wav,rpg-sound-pack/x/RPG Sound Pack__battle__sword-unsheathe3.wav,0,0.48,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+ri-sword-unsheathe5.wav,rpg-sound-pack/x/RPG Sound Pack__battle__sword-unsheathe5.wav,0.01,0.42,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+rp-metal_03.wav,80-cc0-rpg-sfx/x/metal_03.ogg,0,0.43,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+mw-metal_close_01.wav,100-cc0-metal-and-wood-sfx/x/metal_close_01.ogg,0.03,0.44,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+sw-1.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.1.ogg,0.11,0.68,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sw-2.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.2.ogg,0.21,0.67,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sw-3.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.3.ogg,0.01,0.52,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sw-4.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.4.ogg,0.01,0.47,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sw-5.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.5.ogg,0.17,0.77,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sw-6.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.6.ogg,0,0.48,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sw-7.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.7.ogg,0.11,0.73,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sw-8.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.8.ogg,0.19,0.87,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+cm-impact_punch_medium_000.wav,150-combat-sound-effects/x/01_combat_melee__impact_punch_medium_000_48kHz_16bit_0.36s_bd322da3_s02.wav,0,0.35,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+cm-impact_punch_medium_002.wav,150-combat-sound-effects/x/01_combat_melee__impact_punch_medium_002_48kHz_16bit_0.42s_212c5895_s02.wav,0,0.38,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+cm-impact_punch_medium_004.wav,150-combat-sound-effects/x/01_combat_melee__impact_punch_medium_004_48kHz_16bit_0.44s_0fa50bbe_s02.wav,0,0.38,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Wind_Spell_Impact_1.wav,150-combat-sound-effects/x/04_magic_spells__Wind Spell Impact 1_s07.wav,0.23,2.42,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Wind_Spell_Impact_3.wav,150-combat-sound-effects/x/04_magic_spells__Wind Spell Impact 3_s07.wav,0.03,2.63,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Wind_Spell_Impact_2.wav,150-combat-sound-effects/x/04_magic_spells__Wind Spell Impact 2_s07.wav,0.31,2.42,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+s2-footstep_wet_01.wav,100-cc0-sfx-2/x/sfx100v2_footstep_wet_01.ogg,0,0.28,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+s2-footstep_wet_02.wav,100-cc0-sfx-2/x/sfx100v2_footstep_wet_02.ogg,0.01,0.40,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+s2-footstep_wet_03.wav,100-cc0-sfx-2/x/sfx100v2_footstep_wet_03.ogg,0,0.39,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+ws-02.wav,6-short-water-splashes/x/ezwa-water_splash/water_splash-02.flac,0,0.42,ezwa,CC0,https://opengameart.org/content/6-short-water-splashes
+wt-splash_14.wav,40-cc0-water-splash-slime-sfx/x/splash_14.ogg,0,0.51,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-splash_15.wav,40-cc0-water-splash-slime-sfx/x/splash_15.ogg,0,0.48,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+s1-gong_01.wav,100-cc0-sfx/x/gong_01.ogg,0,1.42,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+sp-Healing_Spell_Impact_3.wav,150-combat-sound-effects/x/04_magic_spells__Healing Spell Impact 3_s08.wav,0.51,1.75,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+thunder-0.wav,100-cc0-sfx-2/x/sfx100v2_thunder_01.ogg,0.6,4.60,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx-2
+s1-gong_02.wav,100-cc0-sfx/x/gong_02.ogg,0,0.69,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+cavein-0.wav,cave-in/cave_in_-_starninjas_0.ogg,0.2,4.10,StarNinjas,CC0,https://opengameart.org/content/cave-in
+bk-1.wav,10-book-page-flips/x/book_flip.1.ogg,0.23,0.75,StarNinjas,CC0,https://opengameart.org/content/10-book-page-flips
+bk-2.wav,10-book-page-flips/x/book_flip.2.ogg,0.29,1.11,StarNinjas,CC0,https://opengameart.org/content/10-book-page-flips
+bk-5.wav,10-book-page-flips/x/book_flip.5.ogg,0.19,0.81,StarNinjas,CC0,https://opengameart.org/content/10-book-page-flips
+bk-7.wav,10-book-page-flips/x/book_flip.7.ogg,0.17,0.90,StarNinjas,CC0,https://opengameart.org/content/10-book-page-flips
+bk-9.wav,10-book-page-flips/x/book_flip.9.ogg,0.17,1.00,StarNinjas,CC0,https://opengameart.org/content/10-book-page-flips
+rp-book_04.wav,80-cc0-rpg-sfx/x/book_04.ogg,0,1.13,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+mapopen.wav,opening-and-closing-a-map-sounds/snd_use_map.wav,0.09,1.17,Spring Spring,CC0,https://opengameart.org/content/opening-and-closing-a-map-sounds
+mapshut.wav,opening-and-closing-a-map-sounds/snd_close_map.wav,0.13,1.62,Spring Spring,CC0,https://opengameart.org/content/opening-and-closing-a-map-sounds
+rp-item_coins_01.wav,80-cc0-rpg-sfx/x/item_coins_01.ogg,0,0.41,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_coins_02.wav,80-cc0-rpg-sfx/x/item_coins_02.ogg,0,0.62,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-item_coins_03.wav,80-cc0-rpg-sfx/x/item_coins_03.ogg,0,0.48,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+coin-1.wav,coin-sounds/coinsounds011015_0.ogg,6.4,8.15,syncopika,CC0,https://opengameart.org/content/coin-sounds
+coin-3.wav,coin-sounds/coinsounds011015_0.ogg,12.55,13.15,syncopika,CC0,https://opengameart.org/content/coin-sounds
+coin-4.wav,coin-sounds/coinsounds011015_0.ogg,13.2,13.90,syncopika,CC0,https://opengameart.org/content/coin-sounds
+ri-coin2.wav,rpg-sound-pack/x/RPG Sound Pack__inventory__coin2.wav,0,1.00,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+cr-1.wav,7-eating-crunches/x/crunch.1.ogg,0.53,1.23,StarNinjas,CC0,https://opengameart.org/content/7-eating-crunches
+cr-2.wav,7-eating-crunches/x/crunch.2.ogg,0.37,0.94,StarNinjas,CC0,https://opengameart.org/content/7-eating-crunches
+cr-4.wav,7-eating-crunches/x/crunch.4.ogg,0.09,0.66,StarNinjas,CC0,https://opengameart.org/content/7-eating-crunches
+cr-5.wav,7-eating-crunches/x/crunch.5.ogg,0.27,0.79,StarNinjas,CC0,https://opengameart.org/content/7-eating-crunches
+cr-7.wav,7-eating-crunches/x/crunch.7.ogg,0.13,0.86,StarNinjas,CC0,https://opengameart.org/content/7-eating-crunches
+c1-eat_01.wav,80-cc0-creature-sfx/x/eat_01.ogg,0,0.58,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+li-swallow-01.wav,liquid-bottle-drink-set/x/qubodup-bottle-and-drink-sounds/swallow-01.flac,0,0.32,qubodup,CC0,https://opengameart.org/content/liquid-bottle-drink-set
+li-swallow-04.wav,liquid-bottle-drink-set/x/qubodup-bottle-and-drink-sounds/swallow-04.flac,0,0.48,qubodup,CC0,https://opengameart.org/content/liquid-bottle-drink-set
+li-swallow-05.wav,liquid-bottle-drink-set/x/qubodup-bottle-and-drink-sounds/swallow-05.flac,0.09,0.97,qubodup,CC0,https://opengameart.org/content/liquid-bottle-drink-set
+li-bottle-open-03.wav,liquid-bottle-drink-set/x/qubodup-bottle-and-drink-sounds/bottle-open-03.flac,0.23,1.08,qubodup,CC0,https://opengameart.org/content/liquid-bottle-drink-set
+ri-cloth.wav,rpg-sound-pack/x/RPG Sound Pack__inventory__cloth.wav,0,0.46,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+ri-cloth-heavy.wav,rpg-sound-pack/x/RPG Sound Pack__inventory__cloth-heavy.wav,0,0.41,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+chest.wav,open-chest-sfx/open chest_0.wav,0,1.94,Oiboo,CC0,https://opengameart.org/content/open-chest-sfx
+mw-lock_open_01.wav,100-cc0-metal-and-wood-sfx/x/lock_open_01.ogg,0.01,0.74,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+rp-lock_01.wav,80-cc0-rpg-sfx/x/lock_01.ogg,0.01,0.41,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+s1-door_01.wav,100-cc0-sfx/x/door_01.ogg,0.03,2.78,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-door_02.wav,100-cc0-sfx/x/door_02.ogg,0.03,2.64,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+mw-door_open_01.wav,100-cc0-metal-and-wood-sfx/x/door_open_01.ogg,0,0.40,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+creak-0.wav,creaky-door-hinge-spooky/creaky_door_hinge.wav,0.1,3.30,w.forster.1@gmail.com,CC0,https://opengameart.org/content/creaky-door-hinge-spooky
+s1-door_close_01.wav,100-cc0-sfx/x/door_close_01.ogg,0.01,0.47,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-door_close_02.wav,100-cc0-sfx/x/door_close_02.ogg,0.01,0.77,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-door_close_03.wav,100-cc0-sfx/x/door_close_03.ogg,0,0.42,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-door_close_04.wav,100-cc0-sfx/x/door_close_04.ogg,0.01,0.42,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+mw-wood_close_01.wav,100-cc0-metal-and-wood-sfx/x/wood_close_01.ogg,0,0.38,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+sp-Fire_Spell_Impact_1.wav,150-combat-sound-effects/x/04_magic_spells__Fire Spell Impact 1_s06.wav,0.45,1.69,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Fire_Spell_Impact_3.wav,150-combat-sound-effects/x/04_magic_spells__Fire Spell Impact 3_s06.wav,0.03,1.84,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Fire_Spell_Impact_5.wav,150-combat-sound-effects/x/04_magic_spells__Fire Spell Impact 5_s06.wav,0.09,1.44,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Ice_Spell_Impact_1.wav,150-combat-sound-effects/x/04_magic_spells__Ice Spell Impact 1_s06.wav,0.09,2.14,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Ice_Spell_Impact_4.wav,150-combat-sound-effects/x/04_magic_spells__Ice Spell Impact 4_s06.wav,0.11,1.19,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+coldsnap.wav,ice-spells/x/coldsnap.wav,0,0.67,bart,CC0,https://opengameart.org/content/ice-spells
+ic-LedasLuzta4.wav,ice-breakingshattering/x/IceShatters__LedasLuzta4.ogg,0.03,0.84,IgnasD,CC0,https://opengameart.org/content/ice-breakingshattering
+sp-Water_Spell_Impact_1.wav,150-combat-sound-effects/x/04_magic_spells__Water Spell Impact 1_s06.wav,0.15,1.93,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Water_Spell_Impact_2.wav,150-combat-sound-effects/x/04_magic_spells__Water Spell Impact 2_s06.wav,0.35,1.97,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Water_Spell_Impact_3.wav,150-combat-sound-effects/x/04_magic_spells__Water Spell Impact 3_s06.wav,0.25,1.71,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Plant_Spell_Impact_1.wav,150-combat-sound-effects/x/04_magic_spells__Plant Spell Impact 1_s07.wav,0.17,1.87,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Plant_Spell_Impact_3.wav,150-combat-sound-effects/x/04_magic_spells__Plant Spell Impact 3_s07.wav,0.23,1.82,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Plant_Spell_Impact_5.wav,150-combat-sound-effects/x/04_magic_spells__Plant Spell Impact 5_s07.wav,0.23,1.99,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Earth_Spell_Impact_1.wav,150-combat-sound-effects/x/04_magic_spells__Earth Spell Impact 1_s07.wav,0.07,1.99,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Earth_Spell_Impact_3.wav,150-combat-sound-effects/x/04_magic_spells__Earth Spell Impact 3_s07.wav,0,2.29,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+earth3.wav,earth-element-magic-spell/Earth Element Magic Spell_3.ogg,0.03,1.89,qubodup,CC0,https://opengameart.org/content/earth-element-magic-spell
+sc-1.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.1.ogg,0.13,0.64,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sc-6.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.6.ogg,0.17,0.49,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sc-9.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.9.ogg,0.13,0.64,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sw-9.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.9.ogg,0.49,1.33,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sp-Lightning_Spell_Impact_1.wav,150-combat-sound-effects/x/04_magic_spells__Lightning Spell Impact 1_s06.wav,0.11,2.71,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Lightning_Spell_Impact_3.wav,150-combat-sound-effects/x/04_magic_spells__Lightning Spell Impact 3_s06.wav,0.09,2.69,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+zap-1.wav,spell-sounds/electricspell.ogg,4.9,6.40,HaelDB,CC0,https://opengameart.org/content/spell-sounds
+sp-Wind_Spell_Impact_4.wav,150-combat-sound-effects/x/04_magic_spells__Wind Spell Impact 4_s07.wav,0.67,2.29,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sp-Wind_Spell_Impact_5.wav,150-combat-sound-effects/x/04_magic_spells__Wind Spell Impact 5_s07.wav,0.13,1.75,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+dk-01.wav,3-dark-magic-spells/x/dark_magic/fout-01.flac,0,2.60,qubodup,CC0,https://opengameart.org/content/3-dark-magic-spells
+dk-02.wav,3-dark-magic-spells/x/dark_magic/fout-02.flac,0,1.19,qubodup,CC0,https://opengameart.org/content/3-dark-magic-spells
+dk-03.wav,3-dark-magic-spells/x/dark_magic/fout-03.flac,0.07,2.67,qubodup,CC0,https://opengameart.org/content/3-dark-magic-spells
+cure-1.wav,cure-magic/x/Cure1.wav,0,0.85,Someoneman,CC0,https://opengameart.org/content/cure-magic
+cure-4.wav,cure-magic/x/Cure4.wav,0,0.97,Someoneman,CC0,https://opengameart.org/content/cure-magic
+cure-7.wav,cure-magic/x/Cure7.wav,0,1.51,Someoneman,CC0,https://opengameart.org/content/cure-magic
+ri-magic1.wav,rpg-sound-pack/x/RPG Sound Pack__battle__magic1.wav,0.01,0.88,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+sw-10.wav,20-sword-sound-effects-attacks-and-clashes/x/sword - StarNinjas__sword.10.ogg,0.15,0.99,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+cm-impact_punch_medium_001.wav,150-combat-sound-effects/x/01_combat_melee__impact_punch_medium_001_48kHz_16bit_0.35s_bfeb7339_s02.wav,0,0.32,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+cm-impact_punch_medium_003.wav,150-combat-sound-effects/x/01_combat_melee__impact_punch_medium_003_48kHz_16bit_0.36s_a434f34d_s02.wav,0,0.35,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+sl-1.wav,10-slimewater-monsterwater/x/slime.1.ogg,0,0.26,StarNinjas,CC0,https://opengameart.org/content/10-slimewater-monsterwater
+bub1-0.wav,swamp-environment-audio/x/bubbling_1.ogg,1.4,5.90,LokiF,CC0,https://opengameart.org/content/swamp-environment-audio
+rp-chain_01.wav,80-cc0-rpg-sfx/x/chain_01.ogg,0,0.51,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c1-cute_01.wav,80-cc0-creature-sfx/x/cute_01.ogg,0,0.39,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-cute_02.wav,80-cc0-creature-sfx/x/cute_02.ogg,0,0.46,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-cute_03.wav,80-cc0-creature-sfx/x/cute_03.ogg,0,0.61,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-cute_04.wav,80-cc0-creature-sfx/x/cute_04.ogg,0,0.51,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-cute_05.wav,80-cc0-creature-sfx/x/cute_05.ogg,0,0.51,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-cute_06.wav,80-cc0-creature-sfx/x/cute_06.ogg,0.01,0.44,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+an-Growl_1.wav,animal-or-beast-sounds/x/Beast or Animal/Growl 1.wav,0.13,2.95,pauliuw,CC0,https://opengameart.org/content/animal-or-beast-sounds
+sn5-0.wav,monster-snarls/monster-snarl-5.ogg,0.3,1.60,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn5-1.wav,monster-snarls/monster-snarl-5.ogg,2,3.50,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-0.wav,monster-snarls/monster-snarl-attack.ogg,0.05,1.25,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-1.wav,monster-snarls/monster-snarl-attack.ogg,1.6,2.85,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+c1-barking_02.wav,80-cc0-creature-sfx/x/barking_02.ogg,0.01,0.36,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-howl.wav,80-cc0-creature-sfx/x/howl.ogg,0,0.72,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-monster_14.wav,80-cc0-creture-sfx-2/x/monster_14.ogg,0.07,0.52,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c1-monster_02.wav,80-cc0-creature-sfx/x/monster_02.ogg,0.07,0.58,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-attack_03.wav,80-cc0-creture-sfx-2/x/attack_03.ogg,0.09,0.51,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+rp-creature_monster_02.wav,80-cc0-rpg-sfx/x/creature_monster_02.ogg,0.01,0.24,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c1-spit_01.wav,80-cc0-creature-sfx/x/spit_01.ogg,0.01,0.49,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-die_04.wav,80-cc0-creture-sfx-2/x/die_04.ogg,0,0.77,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+boar.wav,boar-0/boar_0.ogg,0,0.52,fvcalderan,CC0,https://opengameart.org/content/boar-0
+c1-grunt_05.wav,80-cc0-creature-sfx/x/grunt_05.ogg,0.09,0.65,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-grunt_04.wav,80-cc0-creature-sfx/x/grunt_04.ogg,0,0.61,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+ba-Squeal.wav,baby-animals-sounds-pack/x/Squeal.ogg,0,1.20,Technopeasant,CC0,https://opengameart.org/content/baby-animals-sounds-pack
+c1-hurt_01.wav,80-cc0-creature-sfx/x/hurt_01.ogg,0,0.49,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-monster_10.wav,80-cc0-creture-sfx-2/x/monster_10.ogg,0,0.49,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c1-cough_01.wav,80-cc0-creature-sfx/x/cough_01.ogg,0.01,0.43,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-grunt_03.wav,80-cc0-creature-sfx/x/grunt_03.ogg,0.11,0.67,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-human_01.wav,80-cc0-creture-sfx-2/x/human_01.ogg,0.03,0.62,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+zs-humanYell1.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__humanYell1.wav,0,0.46,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+ss-01.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-01.flac,0.11,0.45,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-06.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-06.flac,0.05,0.52,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-04.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-04.flac,0.05,0.58,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-02.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-02.flac,0.09,0.36,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-09.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-09.flac,0.05,0.53,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+zs-humanDeath1.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__humanDeath1.wav,0,0.74,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+an-Growl.wav,animal-or-beast-sounds/x/Beast or Animal/Growl.wav,0.03,2.75,pauliuw,CC0,https://opengameart.org/content/animal-or-beast-sounds
+wolf6.wav,wolf-monster-sound/wolf_monster_6.mp3,0.03,1.55,CaveboyTup,CC0,https://opengameart.org/content/wolf-monster-sound
+sna-2.wav,monster-snarls/monster-snarl-attack.ogg,3.4,4.20,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-3.wav,monster-snarls/monster-snarl-attack.ogg,5.15,6.00,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+be-wolfman.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__misc__wolfman.wav,0,0.41,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+sn3-0.wav,monster-snarls/monsters-snarls-3_0.ogg,0.25,2.05,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+c1-bug_01.wav,80-cc0-creature-sfx/x/bug_01.ogg,0.05,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-bug_02.wav,80-cc0-creature-sfx/x/bug_02.ogg,0,0.57,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-bug_03.wav,80-cc0-creature-sfx/x/bug_03.ogg,0,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-bug_04.wav,80-cc0-creature-sfx/x/bug_04.ogg,0.01,0.45,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-bug_11.wav,80-cc0-creture-sfx-2/x/bug_11.ogg,0,0.30,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-misc_20.wav,80-cc0-creture-sfx-2/x/misc_20.ogg,0,0.36,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-misc_17.wav,80-cc0-creture-sfx-2/x/misc_17.ogg,0,0.45,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-misc_22.wav,80-cc0-creture-sfx-2/x/misc_22.ogg,0,0.33,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+ba-Peeps.wav,baby-animals-sounds-pack/x/Peeps.ogg,0.03,0.70,Technopeasant,CC0,https://opengameart.org/content/baby-animals-sounds-pack
+c2-monster_13.wav,80-cc0-creture-sfx-2/x/monster_13.ogg,0.07,0.70,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+ba-Moo.wav,baby-animals-sounds-pack/x/Moo.ogg,0.21,1.57,Technopeasant,CC0,https://opengameart.org/content/baby-animals-sounds-pack
+yak.wav,yak-imitation/yak_0.ogg,0.03,0.54,AntumDeluge,CC0,https://opengameart.org/content/yak-imitation
+c2-grunt_07.wav,80-cc0-creture-sfx-2/x/grunt_07.ogg,0,0.78,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-grunt_09.wav,80-cc0-creture-sfx-2/x/grunt_09.ogg,0.01,0.63,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-grunt_06.wav,80-cc0-creture-sfx-2/x/grunt_06.ogg,0.03,0.63,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+ru-02.wav,20-rustles-dry-leaves/x/rustle/rustle02.flac,0,0.85,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+ru-11.wav,20-rustles-dry-leaves/x/rustle/rustle11.flac,0.01,1.12,qubodup,CC0,https://opengameart.org/content/20-rustles-dry-leaves
+mw-wood_cracking_02.wav,100-cc0-metal-and-wood-sfx/x/wood_cracking_02.ogg,0,0.25,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_cracking_04.wav,100-cc0-metal-and-wood-sfx/x/wood_cracking_04.ogg,0,0.25,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_hit_02.wav,100-cc0-metal-and-wood-sfx/x/wood_hit_02.ogg,0,0.35,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_falling_06.wav,100-cc0-metal-and-wood-sfx/x/wood_falling_06.ogg,0,0.65,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_cracking_01.wav,100-cc0-metal-and-wood-sfx/x/wood_cracking_01.ogg,0,0.18,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_cracking_03.wav,100-cc0-metal-and-wood-sfx/x/wood_cracking_03.ogg,0,0.31,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_falling_05.wav,100-cc0-metal-and-wood-sfx/x/wood_falling_05.ogg,0,0.68,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+wt-splash_01.wav,40-cc0-water-splash-slime-sfx/x/splash_01.ogg,0.03,0.52,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+m2-13.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-13.wav,0,0.54,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+m2-7.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-7.wav,0,0.45,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+wt-slime_09.wav,40-cc0-water-splash-slime-sfx/x/slime_09.ogg,0.03,0.65,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-splash_05.wav,40-cc0-water-splash-slime-sfx/x/splash_05.ogg,0,0.99,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+c1-burp_01.wav,80-cc0-creature-sfx/x/burp_01.ogg,0,0.69,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-burp_02.wav,80-cc0-creature-sfx/x/burp_02.ogg,0.05,0.82,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-spit_02.wav,80-cc0-creature-sfx/x/spit_02.ogg,0.03,0.69,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-burble_01.wav,80-cc0-creature-sfx/x/burble_01.ogg,0.07,0.99,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-breath_02.wav,80-cc0-creture-sfx-2/x/breath_02.ogg,0,0.36,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c1-monster_01.wav,80-cc0-creature-sfx/x/monster_01.ogg,0.03,0.81,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-monster_16.wav,80-cc0-creture-sfx-2/x/monster_16.ogg,0.03,0.72,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-misc_16.wav,80-cc0-creture-sfx-2/x/misc_16.ogg,0.07,0.53,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-monster_17.wav,80-cc0-creture-sfx-2/x/monster_17.ogg,0.01,0.87,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-bug_05.wav,80-cc0-creture-sfx-2/x/bug_05.ogg,0,0.33,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-bug_07.wav,80-cc0-creture-sfx-2/x/bug_07.ogg,0,0.46,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-bug_06.wav,80-cc0-creture-sfx-2/x/bug_06.ogg,0.01,0.42,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-attack_04.wav,80-cc0-creture-sfx-2/x/attack_04.ogg,0.03,0.92,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-bug_08.wav,80-cc0-creture-sfx-2/x/bug_08.ogg,0,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-bug_10.wav,80-cc0-creture-sfx-2/x/bug_10.ogg,0,0.38,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c1-cough_02.wav,80-cc0-creature-sfx/x/cough_02.ogg,0,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-nose.wav,80-cc0-creature-sfx/x/nose.ogg,0,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-human_02.wav,80-cc0-creture-sfx-2/x/human_02.ogg,0.07,0.69,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+zs-humanYell3.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__humanYell3.wav,0,0.27,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+ss-03.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-03.flac,0.11,0.54,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-08.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-08.flac,0.11,0.41,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-07.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-07.flac,0.07,0.49,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-05.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-05.flac,0.07,0.69,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-12.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-12.flac,0.09,0.38,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+zs-humanDeath2.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__humanDeath2.wav,0,0.85,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+mb-Beast_Growl_4.wav,monster-or-beast-sounds/x/Monsters or Beasts/Beast Growl 4.wav,0,3.25,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+c1-monster_04.wav,80-cc0-creature-sfx/x/monster_04.ogg,0.19,1.28,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+gm-1.wav,16-monster-growls/x/monster.1.ogg,0.05,0.53,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+gm-3.wav,16-monster-growls/x/monster.3.ogg,0.03,0.74,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+m2-2.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-2.wav,0.01,0.42,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+rp-creature_roar_02.wav,80-cc0-rpg-sfx/x/creature_roar_02.ogg,0.07,0.88,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c2-bug_09.wav,80-cc0-creture-sfx-2/x/bug_09.ogg,0,0.30,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-bug_12.wav,80-cc0-creture-sfx-2/x/bug_12.ogg,0,0.30,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-bug_13.wav,80-cc0-creture-sfx-2/x/bug_13.ogg,0,0.28,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+rp-creature_misc_04.wav,80-cc0-rpg-sfx/x/creature_misc_04.ogg,0.01,0.44,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-creature_misc_06.wav,80-cc0-rpg-sfx/x/creature_misc_06.ogg,0.07,0.42,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-spell_fire_01.wav,80-cc0-rpg-sfx/x/spell_fire_01.ogg,0,1.06,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-spell_fire_03.wav,80-cc0-rpg-sfx/x/spell_fire_03.ogg,0,1.93,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-spell_fire_04.wav,80-cc0-rpg-sfx/x/spell_fire_04.ogg,0.03,1.59,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-spell_fire_05.wav,80-cc0-rpg-sfx/x/spell_fire_05.ogg,0.03,1.24,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-spell_fire_06.wav,80-cc0-rpg-sfx/x/spell_fire_06.ogg,0,1.00,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-spell_fire_02.wav,80-cc0-rpg-sfx/x/spell_fire_02.ogg,0,0.97,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-stones_02.wav,80-cc0-rpg-sfx/x/stones_02.ogg,0.11,0.78,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-stones_03.wav,80-cc0-rpg-sfx/x/stones_03.ogg,0,0.92,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+cm-explosion_crunch_004.wav,150-combat-sound-effects/x/03_explosions_destruction__explosion_crunch_004_48kHz_16bit_1.98s_b6838d5c_s04.wav,0,1.98,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+cm-explosion_crunch_001.wav,150-combat-sound-effects/x/03_explosions_destruction__explosion_crunch_001_48kHz_16bit_1.36s_5803a7f0_s04.wav,0,1.36,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+c1-cough_03.wav,80-cc0-creature-sfx/x/cough_03.ogg,0.01,0.84,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-grunt_02.wav,80-cc0-creature-sfx/x/grunt_02.ogg,0.01,0.53,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-human_04.wav,80-cc0-creture-sfx-2/x/human_04.ogg,0.01,0.66,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+zs-humanYell5.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__humanYell5.wav,0,0.46,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+ss-14.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-14.flac,0.15,0.60,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-11.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-11.flac,0.03,0.33,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-13.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-13.flac,0.11,0.54,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-10.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-10.flac,0.05,0.73,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+ss-15.wav,15-vocal-male-strainhurtpainjump-sounds/x/slightscream-15.flac,0.09,0.79,qubodup,CC0,https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+c2-die_02.wav,80-cc0-creture-sfx-2/x/die_02.ogg,0,0.61,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+mb-Beast_Growl_1.wav,monster-or-beast-sounds/x/Monsters or Beasts/Beast Growl 1.wav,0.01,1.00,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+c2-roar_05.wav,80-cc0-creture-sfx-2/x/roar_05.ogg,0.13,1.13,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+gm-10.wav,16-monster-growls/x/monster.10.ogg,0.03,0.92,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+gm-5.wav,16-monster-growls/x/monster.5.ogg,0.17,0.93,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+m2-4.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-4.wav,0.05,0.58,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+c2-roar_06.wav,80-cc0-creture-sfx-2/x/roar_06.ogg,0.01,0.95,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+an-Growl_2.wav,animal-or-beast-sounds/x/Beast or Animal/Growl 2.wav,0.11,2.89,pauliuw,CC0,https://opengameart.org/content/animal-or-beast-sounds
+sn5-2.wav,monster-snarls/monster-snarl-5.ogg,4,5.70,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn5-3.wav,monster-snarls/monster-snarl-5.ogg,6.25,8.05,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-4.wav,monster-snarls/monster-snarl-attack.ogg,6.7,7.70,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-5.wav,monster-snarls/monster-snarl-attack.ogg,8.7,9.85,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+c1-barking_01.wav,80-cc0-creature-sfx/x/barking_01.ogg,0.01,0.40,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+sn3-3.wav,monster-snarls/monsters-snarls-3_0.ogg,9.4,11.10,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+caw.wav,crow-caw/crow_caw.wav,0,0.55,zeroisnotnull,CC0,https://opengameart.org/content/crow-caw
+c2-monster_19.wav,80-cc0-creture-sfx-2/x/monster_19.ogg,0.01,1.25,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+mb-Pixie.wav,monster-or-beast-sounds/x/Monsters or Beasts/Pixie.wav,0,0.99,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+mb-Dieing_pixie.wav,monster-or-beast-sounds/x/Monsters or Beasts/Dieing pixie.wav,0,1.37,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+c1-scream_01.wav,80-cc0-creature-sfx/x/scream_01.ogg,0,0.96,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+gv-01.wav,ghost-monster-voice-moaning-growling/x/qubodup-GhostMoans__wav__qubodup-GhostMoan01.wav,0.05,3.02,qubodup,CC0,https://opengameart.org/content/ghost-monster-voice-moaning-growling
+gv-05.wav,ghost-monster-voice-moaning-growling/x/qubodup-GhostMoans__wav__qubodup-GhostMoan05.wav,0.15,1.73,qubodup,CC0,https://opengameart.org/content/ghost-monster-voice-moaning-growling
+icesp.wav,ice-spells/x/ice.wav,0.03,0.79,bart,CC0,https://opengameart.org/content/ice-spells
+ic-LedasLuzta2.wav,ice-breakingshattering/x/IceShatters__LedasLuzta2.ogg,0.05,0.40,IgnasD,CC0,https://opengameart.org/content/ice-breakingshattering
+ic-LedasLuzta.wav,ice-breakingshattering/x/IceShatters__LedasLuzta.ogg,0,0.59,IgnasD,CC0,https://opengameart.org/content/ice-breakingshattering
+freeze.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 1__freeze.wav,0.05,0.61,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+be-giant1.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__giant__giant1.wav,0.03,0.65,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-giant3.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__giant__giant3.wav,0.01,0.62,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-giant2.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__giant__giant2.wav,0,0.93,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-giant4.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__giant__giant4.wav,0.03,0.54,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-giant5.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__giant__giant5.wav,0.01,0.71,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+c2-roar_04.wav,80-cc0-creture-sfx-2/x/roar_04.ogg,0.01,0.85,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+mb-Beast_Growl_5.wav,monster-or-beast-sounds/x/Monsters or Beasts/Beast Growl 5.wav,0,2.72,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+mb-Beast_Growl_3.wav,monster-or-beast-sounds/x/Monsters or Beasts/Beast Growl 3.wav,0,2.77,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+mb-Beast_Growl_2.wav,monster-or-beast-sounds/x/Monsters or Beasts/Beast Growl 2.wav,0,2.28,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+m2-14.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-14.wav,0.01,0.59,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+c2-monster_20.wav,80-cc0-creture-sfx-2/x/monster_20.ogg,0.05,1.19,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+wt-slime_03.wav,40-cc0-water-splash-slime-sfx/x/slime_03.ogg,0.05,0.57,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-slime_08.wav,40-cc0-water-splash-slime-sfx/x/slime_08.ogg,0,0.53,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+gm-7.wav,16-monster-growls/x/monster.7.ogg,0.29,1.07,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+gm-11.wav,16-monster-growls/x/monster.11.ogg,0.25,1.63,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+gm-16.wav,16-monster-growls/x/monster.16.ogg,0.29,1.20,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+wt-slime_14.wav,40-cc0-water-splash-slime-sfx/x/slime_14.ogg,0,0.45,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+gm-8.wav,16-monster-growls/x/monster.8.ogg,0.23,1.66,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+moan-0.wav,background-voices/x/Moaning Beast.mp3,2,4.50,pauliuw,CC0,https://opengameart.org/content/background-voices
+moan-2.wav,background-voices/x/Moaning Beast.mp3,11.6,13.30,pauliuw,CC0,https://opengameart.org/content/background-voices
+moan-3.wav,background-voices/x/Moaning Beast.mp3,13.4,16.80,pauliuw,CC0,https://opengameart.org/content/background-voices
+m2-1.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-1.wav,0,1.00,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+m2-5.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-5.wav,0.01,0.42,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+m2-11.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-11.wav,0.05,0.51,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+moan-6.wav,background-voices/x/Moaning Beast.mp3,31,33.40,pauliuw,CC0,https://opengameart.org/content/background-voices
+gv-02.wav,ghost-monster-voice-moaning-growling/x/qubodup-GhostMoans__wav__qubodup-GhostMoan02.wav,0.17,4.80,qubodup,CC0,https://opengameart.org/content/ghost-monster-voice-moaning-growling
+gms-0.wav,ghostmonster-sounds/Ghostmonster sounds_0.mp3,0.1,1.90,iletzy,CC0,https://opengameart.org/content/ghostmonster-sounds
+mb-Spirit_Shout.wav,monster-or-beast-sounds/x/Monsters or Beasts/Spirit Shout.wav,0,1.31,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+kid-1.wav,monster-or-beast-sounds/x/Monsters or Beasts/Children Spirit Sounds.wav,1.4,2.00,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+gms-1.wav,ghostmonster-sounds/Ghostmonster sounds_0.mp3,3.3,5.65,iletzy,CC0,https://opengameart.org/content/ghostmonster-sounds
+ins-2.wav,insect-sounds/x/insect2.ogg,0,0.63,fvcalderan,CC0,https://opengameart.org/content/insect-sounds
+ins-4.wav,insect-sounds/x/insect4.ogg,0,0.36,fvcalderan,CC0,https://opengameart.org/content/insect-sounds
+c1-misc_06.wav,80-cc0-creature-sfx/x/misc_06.ogg,0,0.46,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-misc_07.wav,80-cc0-creature-sfx/x/misc_07.ogg,0.05,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+ins-5.wav,insect-sounds/x/insect5.ogg,0,0.50,fvcalderan,CC0,https://opengameart.org/content/insect-sounds
+rp-chain_02.wav,80-cc0-rpg-sfx/x/chain_02.ogg,0,0.46,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+ri-chainmail2.wav,rpg-sound-pack/x/RPG Sound Pack__inventory__chainmail2.wav,0,0.53,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+mw-metal_hit_02.wav,100-cc0-metal-and-wood-sfx/x/metal_hit_02.ogg,0,0.35,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+rp-chain_03.wav,80-cc0-rpg-sfx/x/chain_03.ogg,0,0.88,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+mw-metal_falling_01.wav,100-cc0-metal-and-wood-sfx/x/metal_falling_01.ogg,0.07,1.79,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+gv-03.wav,ghost-monster-voice-moaning-growling/x/qubodup-GhostMoans__wav__qubodup-GhostMoan03.wav,0.01,5.04,qubodup,CC0,https://opengameart.org/content/ghost-monster-voice-moaning-growling
+gv-04.wav,ghost-monster-voice-moaning-growling/x/qubodup-GhostMoans__wav__qubodup-GhostMoan04.wav,0.21,4.54,qubodup,CC0,https://opengameart.org/content/ghost-monster-voice-moaning-growling
+be-shade13.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade13.wav,0.01,1.04,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-shade12.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade12.wav,0.07,1.26,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-shade11.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade11.wav,0.11,0.89,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+gms-2.wav,ghostmonster-sounds/Ghostmonster sounds_0.mp3,6.2,8.50,iletzy,CC0,https://opengameart.org/content/ghostmonster-sounds
+bc-frog.wav,birdcricketfrog-and-mosquito-sounds/x/birdsCrickets__frog.wav,0.03,0.29,Aj_,CC0,https://opengameart.org/content/birdcricketfrog-and-mosquito-sounds
+c1-burble_02.wav,80-cc0-creature-sfx/x/burble_02.ogg,0.01,0.79,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-spit_03.wav,80-cc0-creature-sfx/x/spit_03.ogg,0,0.32,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+sl-4.wav,10-slimewater-monsterwater/x/slime.4.ogg,0.05,0.49,StarNinjas,CC0,https://opengameart.org/content/10-slimewater-monsterwater
+sl-7.wav,10-slimewater-monsterwater/x/slime.7.ogg,0.05,0.55,StarNinjas,CC0,https://opengameart.org/content/10-slimewater-monsterwater
+hopp-0.wav,grasshopper/x/grasshopper.ogg,0,2.50,AntumDeluge,CC0,https://opengameart.org/content/grasshopper
+ins-1.wav,insect-sounds/x/insect1.ogg,0,0.39,fvcalderan,CC0,https://opengameart.org/content/insect-sounds
+rp-creature_misc_08.wav,80-cc0-rpg-sfx/x/creature_misc_08.ogg,0,0.40,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-creature_misc_07.wav,80-cc0-rpg-sfx/x/creature_misc_07.ogg,0,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c2-misc_14.wav,80-cc0-creture-sfx-2/x/misc_14.ogg,0,0.48,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+rp-creature_misc_03.wav,80-cc0-rpg-sfx/x/creature_misc_03.ogg,0,0.64,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c2-monster_18.wav,80-cc0-creture-sfx-2/x/monster_18.ogg,0.01,0.60,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+be-bite-small2.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__beetle__bite-small2.wav,0,0.35,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-bite-small3.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__beetle__bite-small3.wav,0,0.52,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+rp-creature_slime_03.wav,80-cc0-rpg-sfx/x/creature_slime_03.ogg,0,0.48,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c1-scream_02.wav,80-cc0-creature-sfx/x/scream_02.ogg,0,0.96,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+zs-zombieYell2.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell2.wav,0,0.41,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieYell3.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell3.wav,0,0.51,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieYell1.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell1.wav,0,0.38,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieYell4.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell4.wav,0,0.46,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieYell10.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell10.wav,0,0.40,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieYell6.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell6.wav,0,0.27,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieDeath1.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieDeath1.wav,0,0.64,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+be-shade8.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade8.wav,0.03,1.64,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-shade9.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade9.wav,0.05,1.48,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-shade1.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade1.wav,0.03,0.53,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-shade2.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade2.wav,0.05,0.55,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-shade3.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade3.wav,0.09,0.59,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-shade7.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__shade__shade7.wav,0.01,1.15,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+skel1.wav,skeletonsfxshortpack/skeleton1sfx_0.wav,0.11,3.69,Colodical,CC0,https://opengameart.org/content/skeletonsfxshortpack
+zs-zombieYell8.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell8.wav,0,0.48,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+m2-15.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-15.wav,0.01,0.50,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+m2-16.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-16.wav,0.03,0.54,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+zs-zombieYell7.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell7.wav,0,0.40,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieDeath3.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieDeath3.wav,0,0.72,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+moan-1.wav,background-voices/x/Moaning Beast.mp3,5.9,10.00,pauliuw,CC0,https://opengameart.org/content/background-voices
+an-Voice_3.wav,animal-or-beast-sounds/x/Beast or Animal/Voice 3.wav,0,3.95,pauliuw,CC0,https://opengameart.org/content/animal-or-beast-sounds
+trr-4.wav,big-scary-troll-sounds/troll-roars_0.ogg,7,8.80,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+m2-17.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-17.wav,0.01,0.35,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+moan-7.wav,background-voices/x/Moaning Beast.mp3,35.5,38.10,pauliuw,CC0,https://opengameart.org/content/background-voices
+c2-weird_08.wav,80-cc0-creture-sfx-2/x/weird_08.ogg,0,0.38,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+ba-Bark.wav,baby-animals-sounds-pack/x/Bark.ogg,0,0.23,Technopeasant,CC0,https://opengameart.org/content/baby-animals-sounds-pack
+m1-1.wav,monster-sound-pack-volume-1/x/Monster-Sounds-Volume-2__Monster-1.wav,0.01,0.75,Ogrebane,CC0,https://opengameart.org/content/monster-sound-pack-volume-1
+m1-3.wav,monster-sound-pack-volume-1/x/Monster-Sounds-Volume-2__Monster-3.wav,0.07,0.69,Ogrebane,CC0,https://opengameart.org/content/monster-sound-pack-volume-1
+m1-4.wav,monster-sound-pack-volume-1/x/Monster-Sounds-Volume-2__Monster-4.wav,0.03,0.37,Ogrebane,CC0,https://opengameart.org/content/monster-sound-pack-volume-1
+c2-weird_07.wav,80-cc0-creture-sfx-2/x/weird_07.ogg,0,0.42,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c1-breath.wav,80-cc0-creature-sfx/x/breath.ogg,0,0.56,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+rp-creature_slime_04.wav,80-cc0-rpg-sfx/x/creature_slime_04.ogg,0,0.62,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-creature_monster_01.wav,80-cc0-rpg-sfx/x/creature_monster_01.ogg,0,0.26,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c2-misc_21.wav,80-cc0-creture-sfx-2/x/misc_21.ogg,0.01,0.36,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+sheep.wav,sheep-baa/sheep_baa_0.ogg,0.09,0.87,AntumDeluge,CC0,https://opengameart.org/content/sheep-baa
+ba-Baa.wav,baby-animals-sounds-pack/x/Baa.ogg,0.01,1.00,Technopeasant,CC0,https://opengameart.org/content/baby-animals-sounds-pack
+c1-misc_02.wav,80-cc0-creature-sfx/x/misc_02.ogg,0.07,0.38,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-misc_05.wav,80-cc0-creature-sfx/x/misc_05.ogg,0.13,0.79,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+ba-Bleat.wav,baby-animals-sounds-pack/x/Bleat.ogg,0.11,0.96,Technopeasant,CC0,https://opengameart.org/content/baby-animals-sounds-pack
+c2-misc_11.wav,80-cc0-creture-sfx-2/x/misc_11.ogg,0.01,0.72,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+cm-explosion_crunch_003.wav,150-combat-sound-effects/x/03_explosions_destruction__explosion_crunch_003_48kHz_16bit_1.55s_4b973e9c_s04.wav,0,1.55,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+cm-explosion_crunch_000.wav,150-combat-sound-effects/x/03_explosions_destruction__explosion_crunch_000_48kHz_16bit_0.78s_e875be4e_s04.wav,0,0.78,untamedpixels,CC0,https://opengameart.org/content/150-combat-sound-effects
+crow.wav,crow/crow_0.ogg,0,0.60,fvcalderan,CC0,https://opengameart.org/content/crow
+c1-roar_03.wav,80-cc0-creature-sfx/x/roar_03.ogg,0.01,0.46,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-hurt_02.wav,80-cc0-creature-sfx/x/hurt_02.ogg,0,0.48,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-die_01.wav,80-cc0-creture-sfx-2/x/die_01.ogg,0,0.47,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+crows-0.wav,crows-singing/Crows.ogg,1.65,2.70,IgnasD,CC0,https://opengameart.org/content/crows-singing
+s1-glass_01.wav,100-cc0-sfx/x/glass_01.ogg,0,0.38,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+ins-0.wav,insect-sounds/x/insect0.ogg,0,0.77,fvcalderan,CC0,https://opengameart.org/content/insect-sounds
+s1-glass_03.wav,100-cc0-sfx/x/glass_03.ogg,0.01,0.39,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+s1-glass_04.wav,100-cc0-sfx/x/glass_04.ogg,0.05,0.56,rubberduck,CC0,https://opengameart.org/content/100-cc0-sfx
+ins-3.wav,insect-sounds/x/insect3.ogg,0,0.44,fvcalderan,CC0,https://opengameart.org/content/insect-sounds
+ic-LedasLuzta5.wav,ice-breakingshattering/x/IceShatters__LedasLuzta5.ogg,0.07,0.84,IgnasD,CC0,https://opengameart.org/content/ice-breakingshattering
+c1-misc_08.wav,80-cc0-creature-sfx/x/misc_08.ogg,0.07,0.50,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+cat-mewfood.wav,cat-purr-meow/cat_mewfood.wav,0.03,1.13,Kerzoven,CC0,https://opengameart.org/content/cat-purr-meow
+m1-5.wav,monster-sound-pack-volume-1/x/Monster-Sounds-Volume-2__Monster-5.wav,0.01,0.45,Ogrebane,CC0,https://opengameart.org/content/monster-sound-pack-volume-1
+m1-7.wav,monster-sound-pack-volume-1/x/Monster-Sounds-Volume-2__Monster-7.wav,0.01,0.37,Ogrebane,CC0,https://opengameart.org/content/monster-sound-pack-volume-1
+cat-softmew.wav,cat-purr-meow/cat_softmew.wav,0.37,2.48,Kerzoven,CC0,https://opengameart.org/content/cat-purr-meow
+ba-Meow.wav,baby-animals-sounds-pack/x/Meow.ogg,0.03,0.93,Technopeasant,CC0,https://opengameart.org/content/baby-animals-sounds-pack
+c2-monster_08.wav,80-cc0-creture-sfx-2/x/monster_08.ogg,0,0.48,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+rp-creature_roar_03.wav,80-cc0-rpg-sfx/x/creature_roar_03.ogg,0.01,0.96,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-creature_roar_01.wav,80-cc0-rpg-sfx/x/creature_roar_01.ogg,0.03,0.64,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c1-hurt_05.wav,80-cc0-creature-sfx/x/hurt_05.ogg,0,0.45,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+rp-creature_die_01.wav,80-cc0-rpg-sfx/x/creature_die_01.ogg,0.11,1.00,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+zs-zombieYell5.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell5.wav,0,0.49,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieYell9.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieYell9.wav,0,0.42,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+m2-3.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-3.wav,0.07,0.50,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+m2-8.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-8.wav,0,0.32,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+zs-zombieDeath2.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieDeath2.wav,0,0.63,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-zombieDeath4.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__zombieDeath4.wav,0.01,0.77,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+rp-creature_misc_05.wav,80-cc0-rpg-sfx/x/creature_misc_05.ogg,0,0.60,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+c2-alien_07.wav,80-cc0-creture-sfx-2/x/alien_07.ogg,0,0.54,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c1-alien_01.wav,80-cc0-creature-sfx/x/alien_01.ogg,0.07,0.69,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-alien_02.wav,80-cc0-creature-sfx/x/alien_02.ogg,0.13,0.75,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-alien_03.wav,80-cc0-creature-sfx/x/alien_03.ogg,0.09,0.83,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-alien_08.wav,80-cc0-creture-sfx-2/x/alien_08.ogg,0,0.65,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+wt-splash_02.wav,40-cc0-water-splash-slime-sfx/x/splash_02.ogg,0,0.72,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+bigsplash.wav,ocean-splash/cannon_miss_0.ogg,0,1.65,Thimras,CC0,https://opengameart.org/content/ocean-splash
+gm-13.wav,16-monster-growls/x/monster.13.ogg,0.15,0.83,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+gm-14.wav,16-monster-growls/x/monster.14.ogg,0.07,0.64,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+wt-slime_15.wav,40-cc0-water-splash-slime-sfx/x/slime_15.ogg,0,0.50,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+wt-splash_07.wav,40-cc0-water-splash-slime-sfx/x/splash_07.ogg,0,1.26,rubberduck,CC0,https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+c1-snore.wav,80-cc0-creature-sfx/x/snore.ogg,0.03,0.44,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-monster_06.wav,80-cc0-creature-sfx/x/monster_06.ogg,0.05,0.81,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-monster_12.wav,80-cc0-creture-sfx-2/x/monster_12.ogg,0,0.61,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+m2-10.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-10.wav,0,0.36,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+c1-monster_07.wav,80-cc0-creature-sfx/x/monster_07.ogg,0.31,1.12,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+kid-2.wav,monster-or-beast-sounds/x/Monsters or Beasts/Children Spirit Sounds.wav,2.8,3.50,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+kid-0.wav,monster-or-beast-sounds/x/Monsters or Beasts/Children Spirit Sounds.wav,0.05,0.90,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+c2-weird_06.wav,80-cc0-creture-sfx-2/x/weird_06.ogg,0.01,0.82,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c1-weird_02.wav,80-cc0-creature-sfx/x/weird_02.ogg,0,0.46,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+kid-3.wav,monster-or-beast-sounds/x/Monsters or Beasts/Children Spirit Sounds.wav,5.8,6.88,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+c2-slime_01.wav,80-cc0-creture-sfx-2/x/slime_01.ogg,0,0.54,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-slime_02.wav,80-cc0-creture-sfx-2/x/slime_02.ogg,0,0.53,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-slime_03.wav,80-cc0-creture-sfx-2/x/slime_03.ogg,0.01,0.45,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-slime_04.wav,80-cc0-creture-sfx-2/x/slime_04.ogg,0.01,0.54,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+rp-creature_slime_01.wav,80-cc0-rpg-sfx/x/creature_slime_01.ogg,0.01,0.67,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+rp-creature_slime_02.wav,80-cc0-rpg-sfx/x/creature_slime_02.ogg,0.01,0.60,rubberduck,CC0,https://opengameart.org/content/80-cc0-rpg-sfx
+hum-3.wav,ghostly-humming/ghostly_humming.ogg,19.6,22.50,Nocturnal_Vanguard,CC0,https://opengameart.org/content/ghostly-humming
+hum-4.wav,ghostly-humming/ghostly_humming.ogg,22.9,25.60,Nocturnal_Vanguard,CC0,https://opengameart.org/content/ghostly-humming
+fem-3.wav,female-hurt-grunts-groans/female_hurt_grunts_groans_1.ogg,4.9,6.10,Nocturnal_Vanguard,CC0,https://opengameart.org/content/female-hurt-grunts-groans
+fv-1__attack1.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 1__attack1.wav,0,0.37,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-1__attack2.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 1__attack2.wav,0.01,0.41,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-1__damaged2.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 1__damaged2.wav,0,0.38,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-1__damaged3.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 1__damaged3.wav,0,0.32,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fem-5.wav,female-hurt-grunts-groans/female_hurt_grunts_groans_1.ogg,9.35,10.30,Nocturnal_Vanguard,CC0,https://opengameart.org/content/female-hurt-grunts-groans
+an-Voice_1.wav,animal-or-beast-sounds/x/Beast or Animal/Voice 1.wav,0,0.63,pauliuw,CC0,https://opengameart.org/content/animal-or-beast-sounds
+an-Voice_2.wav,animal-or-beast-sounds/x/Beast or Animal/Voice 2.wav,0,0.69,pauliuw,CC0,https://opengameart.org/content/animal-or-beast-sounds
+c2-monster_15.wav,80-cc0-creture-sfx-2/x/monster_15.ogg,0,0.40,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+gms-4.wav,ghostmonster-sounds/Ghostmonster sounds_0.mp3,12.7,15.05,iletzy,CC0,https://opengameart.org/content/ghostmonster-sounds
+c1-weird_01.wav,80-cc0-creature-sfx/x/weird_01.ogg,0.09,0.55,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-misc_12.wav,80-cc0-creture-sfx-2/x/misc_12.ogg,0.01,0.31,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-weird_09.wav,80-cc0-creture-sfx-2/x/weird_09.ogg,0.03,0.33,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-misc_19.wav,80-cc0-creture-sfx-2/x/misc_19.ogg,0,0.30,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-misc_15.wav,80-cc0-creture-sfx-2/x/misc_15.ogg,0.05,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+cat-purrsleepy_loop.wav,cat-purr-meow/cat_purrsleepy_loop.wav,0,5.02,Kerzoven,CC0,https://opengameart.org/content/cat-purr-meow
+sn5-4.wav,monster-snarls/monster-snarl-5.ogg,8.85,10.25,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn5-5.wav,monster-snarls/monster-snarl-5.ogg,10.95,12.35,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-6.wav,monster-snarls/monster-snarl-attack.ogg,10.5,11.80,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-7.wav,monster-snarls/monster-snarl-attack.ogg,12.6,13.90,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn5-8.wav,monster-snarls/monster-snarl-5.ogg,17,18.55,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn3-5.wav,monster-snarls/monsters-snarls-3_0.ogg,15.5,17.30,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+c1-troll_01.wav,80-cc0-creature-sfx/x/troll_01.ogg,0,0.57,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-troll_03.wav,80-cc0-creature-sfx/x/troll_03.ogg,0,0.42,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+be-ogre1.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__ogre__ogre1.wav,0.01,0.40,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-ogre3.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__ogre__ogre3.wav,0,0.58,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+be-ogre5.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__ogre__ogre5.wav,0,0.34,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+c1-troll_02.wav,80-cc0-creature-sfx/x/troll_02.ogg,0.13,0.73,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-misc_09.wav,80-cc0-creature-sfx/x/misc_09.ogg,0.03,0.65,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+ba-Whinny.wav,baby-animals-sounds-pack/x/Whinny.ogg,0.15,1.61,Technopeasant,CC0,https://opengameart.org/content/baby-animals-sounds-pack
+trr-3.wav,big-scary-troll-sounds/troll-roars_0.ogg,5.3,6.40,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+c1-weird_05.wav,80-cc0-creature-sfx/x/weird_05.ogg,0.11,0.60,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-monster_09.wav,80-cc0-creture-sfx-2/x/monster_09.ogg,0,0.55,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+sn5-6.wav,monster-snarls/monster-snarl-5.ogg,13.05,14.40,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn5-7.wav,monster-snarls/monster-snarl-5.ogg,15,16.60,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-8.wav,monster-snarls/monster-snarl-attack.ogg,14.2,15.65,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sna-9.wav,monster-snarls/monster-snarl-attack.ogg,16.5,17.65,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn2-0.wav,monster-snarls/monster-snarls-2_0.ogg,0.25,2.20,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn3-1.wav,monster-snarls/monsters-snarls-3_0.ogg,2.9,5.20,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+mw-wood_falling_03.wav,100-cc0-metal-and-wood-sfx/x/wood_falling_03.ogg,0,0.46,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+mw-wood_falling_04.wav,100-cc0-metal-and-wood-sfx/x/wood_falling_04.ogg,0,0.36,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+fell-1.wav,tree-chop-fall-thud/chop-tree-fall.ogg,1.5,2.60,kheetor,CC0,https://opengameart.org/content/tree-chop-fall-thud
+camel2-1.wav,camel-groan/x/ogg__camel_02.ogg,4.25,6.90,AntumDeluge,CC0,https://opengameart.org/content/camel-groan
+c2-misc_18.wav,80-cc0-creture-sfx-2/x/misc_18.ogg,0,0.45,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c1-grunt_01.wav,80-cc0-creature-sfx/x/grunt_01.ogg,0.03,0.93,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-hurt_04.wav,80-cc0-creature-sfx/x/hurt_04.ogg,0,0.35,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+camel2-0.wav,camel-groan/x/ogg__camel_02.ogg,0.1,4.25,AntumDeluge,CC0,https://opengameart.org/content/camel-groan
+sn0-0.wav,monster-snarls/monster-snarls_0.ogg,0.1,3.60,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn0-1.wav,monster-snarls/monster-snarls_0.ogg,4.9,8.75,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn3-2.wav,monster-snarls/monsters-snarls-3_0.ogg,6.1,8.70,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn3-4.wav,monster-snarls/monsters-snarls-3_0.ogg,12.05,14.95,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn2-1.wav,monster-snarls/monster-snarls-2_0.ogg,2.2,4.20,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+sn0-2.wav,monster-snarls/monster-snarls_0.ogg,9.65,12.70,Darsycho,CC0,https://opengameart.org/content/monster-snarls
+bgb-1.wav,swamp-environment-audio/x/beast_2.ogg,5,6.30,LokiF,CC0,https://opengameart.org/content/swamp-environment-audio
+bgb-2.wav,swamp-environment-audio/x/beast_2.ogg,9.2,10.10,LokiF,CC0,https://opengameart.org/content/swamp-environment-audio
+bgb-0.wav,swamp-environment-audio/x/beast_2.ogg,1.4,3.70,LokiF,CC0,https://opengameart.org/content/swamp-environment-audio
+m2-6.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-6.wav,0.03,0.37,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+m2-12.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-12.wav,0,0.50,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+c2-misc_10.wav,80-cc0-creture-sfx-2/x/misc_10.ogg,0,0.59,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+bgb-3.wav,swamp-environment-audio/x/beast_2.ogg,11,12.40,LokiF,CC0,https://opengameart.org/content/swamp-environment-audio
+bear-1.wav,bear-growls/x/ogg__bear_01.ogg,0.03,1.07,AntumDeluge,CC0,https://opengameart.org/content/bear-growls
+bear-2.wav,bear-growls/x/ogg__bear_02.ogg,0.03,1.19,AntumDeluge,CC0,https://opengameart.org/content/bear-growls
+mb-Yucky_Beast_4.wav,monster-or-beast-sounds/x/Monsters or Beasts/Yucky Beast 4.wav,0,0.69,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+mb-Yucky_Beast_6.wav,monster-or-beast-sounds/x/Monsters or Beasts/Yucky Beast 6.wav,0,0.95,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+mb-Yucky_Beast_5.wav,monster-or-beast-sounds/x/Monsters or Beasts/Yucky Beast 5.wav,0,0.78,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+tri-3.wav,big-scary-troll-sounds/troll-idle-noises_0.ogg,8.7,12.35,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+lau-1.wav,do-you-remember-laughter/ogalaughter_2.ogg,2.7,4.30,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+lau-4.wav,do-you-remember-laughter/ogalaughter_2.ogg,9.8,12.50,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+zs-humanYell2.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__humanYell2.wav,0.01,0.52,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+zs-humanYell4.wav,zombie-skeleton-monster-voice-effects/x/Voice Effects Zombie-Skeleton-Monster Human Male__humanYell4.wav,0,0.50,ArcadeParty,CC0,https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+c1-hurt_03.wav,80-cc0-creature-sfx/x/hurt_03.ogg,0,0.40,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-die_03.wav,80-cc0-creture-sfx-2/x/die_03.ogg,0.01,0.63,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+bga-0.wav,swamp-environment-audio/x/beast_1.ogg,0.7,4.30,LokiF,CC0,https://opengameart.org/content/swamp-environment-audio
+sfx.wav,monster-sfx/x/Monster SFX.wav,0,2.90,marcelofg55,CC0,https://opengameart.org/content/monster-sfx
+gm-6.wav,16-monster-growls/x/monster.6.ogg,0.27,1.08,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+gm-15.wav,16-monster-growls/x/monster.15.ogg,0.19,0.99,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+gm-4.wav,16-monster-growls/x/monster.4.ogg,0.01,0.77,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+bga-2.wav,swamp-environment-audio/x/beast_1.ogg,16.6,20.40,LokiF,CC0,https://opengameart.org/content/swamp-environment-audio
+tri-0.wav,big-scary-troll-sounds/troll-idle-noises_0.ogg,0.2,3.60,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+trr-0.wav,big-scary-troll-sounds/troll-roars_0.ogg,0,1.05,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+trr-1.wav,big-scary-troll-sounds/troll-roars_0.ogg,1.8,3.00,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+trr-2.wav,big-scary-troll-sounds/troll-roars_0.ogg,3.5,4.55,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+trr-5.wav,big-scary-troll-sounds/troll-roars_0.ogg,9.3,10.20,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+roar.wav,cc0-deep-monster-roar/monster_roar.wav,0.13,5.16,trazzz123,CC0,https://opengameart.org/content/cc0-deep-monster-roar
+ghostbreath.wav,ghost-breath/ghostbreath.flac,0.11,3.42,qubodup,CC0,https://opengameart.org/content/ghost-breath
+sc-10.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.10.ogg,0.17,0.55,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sc-2.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.2.ogg,0,0.40,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sc-3.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.3.ogg,0.07,0.48,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sc-5.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.5.ogg,0.09,0.39,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sc-7.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.7.ogg,0.09,0.44,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sc-8.wav,20-sword-sound-effects-attacks-and-clashes/x/sword_clash.8.ogg,0.11,0.46,StarNinjas,CC0,https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+mb-Yucky_Beast_2.wav,monster-or-beast-sounds/x/Monsters or Beasts/Yucky Beast 2.wav,0,0.60,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+alienshort.wav,insect-or-alien-scream-short/insectoralienshort_0.flac,0.07,0.65,qubodup,CC0,https://opengameart.org/content/insect-or-alien-scream-short
+gm-2.wav,16-monster-growls/x/monster.2.ogg,0.03,0.75,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+gm-12.wav,16-monster-growls/x/monster.12.ogg,0.29,0.82,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+mb-Yucky_Beast_3.wav,monster-or-beast-sounds/x/Monsters or Beasts/Yucky Beast 3.wav,0,0.78,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+gm-9.wav,16-monster-growls/x/monster.9.ogg,0.17,1.24,StarNinjas,CC0,https://opengameart.org/content/16-monster-growls
+moan-5.wav,background-voices/x/Moaning Beast.mp3,22.4,27.00,pauliuw,CC0,https://opengameart.org/content/background-voices
+moan-9.wav,background-voices/x/Moaning Beast.mp3,43.9,49.40,pauliuw,CC0,https://opengameart.org/content/background-voices
+moan-4.wav,background-voices/x/Moaning Beast.mp3,17.8,20.60,pauliuw,CC0,https://opengameart.org/content/background-voices
+moan-8.wav,background-voices/x/Moaning Beast.mp3,38.7,42.00,pauliuw,CC0,https://opengameart.org/content/background-voices
+dem-3.wav,monster-or-beast-sounds/x/Monsters or Beasts/Demon Call.wav,10.3,13.70,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+gms-5.wav,ghostmonster-sounds/Ghostmonster sounds_0.mp3,15.7,20.10,iletzy,CC0,https://opengameart.org/content/ghostmonster-sounds
+gms-3.wav,ghostmonster-sounds/Ghostmonster sounds_0.mp3,9.8,12.50,iletzy,CC0,https://opengameart.org/content/ghostmonster-sounds
+dem1-0.wav,monster-or-beast-sounds/x/Monsters or Beasts/Demon Call One Voice.wav,1.2,2.85,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+dem1-2.wav,monster-or-beast-sounds/x/Monsters or Beasts/Demon Call One Voice.wav,6.7,8.30,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+dem1-1.wav,monster-or-beast-sounds/x/Monsters or Beasts/Demon Call One Voice.wav,3.6,6.60,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+dem1-3.wav,monster-or-beast-sounds/x/Monsters or Beasts/Demon Call One Voice.wav,8.6,12.00,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+c2-alien_09.wav,80-cc0-creture-sfx-2/x/alien_09.ogg,0,0.60,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-alien_10.wav,80-cc0-creture-sfx-2/x/alien_10.ogg,0,0.61,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+c2-alien_11.wav,80-cc0-creture-sfx-2/x/alien_11.ogg,0,0.31,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+be-bite-small.wav,rpg-sound-pack/x/RPG Sound Pack__NPC__beetle__bite-small.wav,0,0.38,artisticdude,CC0,https://opengameart.org/content/rpg-sound-pack
+c1-alien_04.wav,80-cc0-creature-sfx/x/alien_04.ogg,0.07,0.72,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-alien_05.wav,80-cc0-creature-sfx/x/alien_05.ogg,0.01,0.45,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-alien_12.wav,80-cc0-creture-sfx-2/x/alien_12.ogg,0,0.44,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+silent.wav,silent-beast-growls4/silent_beast_growl.mp3,0,2.64,pauliuw,CC0,https://opengameart.org/content/silent-beast-growls4
+sil-2.wav,silent-beast-growls4/silent_beast_growl_2.mp3,0,1.85,pauliuw,CC0,https://opengameart.org/content/silent-beast-growls4
+sil-1.wav,silent-beast-growls4/silent_beast_growl_1.mp3,0,1.01,pauliuw,CC0,https://opengameart.org/content/silent-beast-growls4
+m2-9.wav,monster-sound-effects-2/x/monster_sfx_pack_2__monster-9.wav,0.01,0.52,Ogrebane,CC0,https://opengameart.org/content/monster-sound-effects-2
+sil-3.wav,silent-beast-growls4/silent_beast_growl_3.mp3,0,1.27,pauliuw,CC0,https://opengameart.org/content/silent-beast-growls4
+hum-0.wav,ghostly-humming/ghostly_humming.ogg,0.4,4.90,Nocturnal_Vanguard,CC0,https://opengameart.org/content/ghostly-humming
+hum-1.wav,ghostly-humming/ghostly_humming.ogg,5.3,10.00,Nocturnal_Vanguard,CC0,https://opengameart.org/content/ghostly-humming
+hum-6.wav,ghostly-humming/ghostly_humming.ogg,33.3,37.00,Nocturnal_Vanguard,CC0,https://opengameart.org/content/ghostly-humming
+fem-6.wav,female-hurt-grunts-groans/female_hurt_grunts_groans_1.ogg,11.6,12.55,Nocturnal_Vanguard,CC0,https://opengameart.org/content/female-hurt-grunts-groans
+fv-2__attack1.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 2__attack1.wav,0.01,0.38,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-2__attack3.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 2__attack3.wav,0.01,0.34,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-2__damaged2.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 2__damaged2.wav,0,0.33,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-2__damaged3.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 2__damaged3.wav,0,0.38,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+hum-5.wav,ghostly-humming/ghostly_humming.ogg,26.1,32.10,Nocturnal_Vanguard,CC0,https://opengameart.org/content/ghostly-humming
+drum-0.wav,horde-war-drums-loop/horde_war_drums_by_william_hector.wav,0,1.25,William Hector,CC0,https://opengameart.org/content/horde-war-drums-loop
+drum-1.wav,horde-war-drums-loop/horde_war_drums_by_william_hector.wav,1.25,5.20,William Hector,CC0,https://opengameart.org/content/horde-war-drums-loop
+dem-0.wav,monster-or-beast-sounds/x/Monsters or Beasts/Demon Call.wav,1.3,4.20,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+mw-metal_hit_04.wav,100-cc0-metal-and-wood-sfx/x/metal_hit_04.ogg,0,0.32,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+dem-2.wav,monster-or-beast-sounds/x/Monsters or Beasts/Demon Call.wav,6.95,10.30,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+tra-3.wav,big-scary-troll-sounds/scrapped-troll-sounds.ogg,5.7,7.75,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+tra-4.wav,big-scary-troll-sounds/scrapped-troll-sounds.ogg,8.1,9.40,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+tra-0.wav,big-scary-troll-sounds/scrapped-troll-sounds.ogg,0,1.35,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+tra-2.wav,big-scary-troll-sounds/scrapped-troll-sounds.ogg,4.05,5.45,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+tri-6.wav,big-scary-troll-sounds/troll-idle-noises_0.ogg,21.6,22.60,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+tra-1.wav,big-scary-troll-sounds/scrapped-troll-sounds.ogg,1.6,3.85,Darsycho,CC0,https://opengameart.org/content/big-scary-troll-sounds
+camel1.wav,camel-groan/x/ogg__camel_01.ogg,0.05,3.34,AntumDeluge,CC0,https://opengameart.org/content/camel-groan
+an-Voice.wav,animal-or-beast-sounds/x/Beast or Animal/Voice.wav,0.05,1.42,pauliuw,CC0,https://opengameart.org/content/animal-or-beast-sounds
+c1-roar_02.wav,80-cc0-creature-sfx/x/roar_02.ogg,0.05,0.78,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c2-grunt_08.wav,80-cc0-creture-sfx-2/x/grunt_08.ogg,0.05,0.57,rubberduck,CC0,https://opengameart.org/content/80-cc0-creture-sfx-2
+mb-Dieing_Beast.wav,monster-or-beast-sounds/x/Monsters or Beasts/Dieing Beast.wav,0,1.41,pauliuw,CC0,https://opengameart.org/content/monster-or-beast-sounds
+c1-ooh.wav,80-cc0-creature-sfx/x/ooh.ogg,0.07,0.53,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+lau-5.wav,do-you-remember-laughter/ogalaughter_2.ogg,13.55,14.40,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+lau-0.wav,do-you-remember-laughter/ogalaughter_2.ogg,0.55,1.60,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+fv-1__healed2.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 1__healed2.wav,0.09,0.80,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-2__healed2.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 2__healed2.wav,0.01,0.54,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-3__healed1.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 3__healed1.wav,0.01,0.65,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+lau-8.wav,do-you-remember-laughter/ogalaughter_2.ogg,20.9,21.90,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+lau-9.wav,do-you-remember-laughter/ogalaughter_2.ogg,22.5,23.60,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+fv-1__healed1.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 1__healed1.wav,0.03,0.67,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-2__healed1.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 2__healed1.wav,0.01,0.47,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+lau-6.wav,do-you-remember-laughter/ogalaughter_2.ogg,15.35,17.20,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+cough-0.wav,old-man-cough/old-man-cough_0.ogg,0,2.35,AntumDeluge,CC0,https://opengameart.org/content/old-man-cough
+cough-1.wav,old-man-cough/old-man-cough_0.ogg,2.4,5.40,AntumDeluge,CC0,https://opengameart.org/content/old-man-cough
+fv-3__healed3.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 3__healed3.wav,0.03,0.61,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+fv-1__healed3.wav,female-rpg-voice-starter-pack/x/RPG Voice Starter Pack__Type 1__healed3.wav,0,0.80,cicifyre,CC0,https://opengameart.org/content/female-rpg-voice-starter-pack
+c1-cute_09.wav,80-cc0-creature-sfx/x/cute_09.ogg,0.01,0.60,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-cute_08.wav,80-cc0-creature-sfx/x/cute_08.ogg,0.01,0.38,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+tiny-laugh.wav,tiny-creatures-sounds/laugh.ogg,0.17,1.73,fvcalderan,CC0,https://opengameart.org/content/tiny-creatures-sounds
+lau-2.wav,do-you-remember-laughter/ogalaughter_2.ogg,5.15,7.30,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+c1-cute_07.wav,80-cc0-creature-sfx/x/cute_07.ogg,0.01,0.29,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+c1-cute_10.wav,80-cc0-creature-sfx/x/cute_10.ogg,0.01,0.48,rubberduck,CC0,https://opengameart.org/content/80-cc0-creature-sfx
+lau-10.wav,do-you-remember-laughter/ogalaughter_2.ogg,23.65,25.40,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+lau-7.wav,do-you-remember-laughter/ogalaughter_2.ogg,18.4,20.10,Supergeek,CC0,https://opengameart.org/content/do-you-remember-laughter
+loop-crowd.wav,crowd-shoutingspeaking-ambience/crowd_shouting_0.ogg,1,19.00,StarNinjas,CC0,https://opengameart.org/content/crowd-shoutingspeaking-ambience
+loop-surf.wav,cc0-nature-rain-water-ambiences-11-long-field-recordings--52-min/x/AustralWaves_CC0_Ambience_Pack__05_Ocean_Surf_Chuburna.mp3,60,78.00,yorgen,CC0,https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min
+drip-0.wav,dripping-water-loop/atmosbasement.mp3_.flac,1.1,1.85,Independent.nu,CC0,https://opengameart.org/content/dripping-water-loop
+drip-1.wav,dripping-water-loop/atmosbasement.mp3_.flac,2.2,2.95,Independent.nu,CC0,https://opengameart.org/content/dripping-water-loop
+drip-2.wav,dripping-water-loop/atmosbasement.mp3_.flac,8.2,8.95,Independent.nu,CC0,https://opengameart.org/content/dripping-water-loop
+drip-3.wav,dripping-water-loop/atmosbasement.mp3_.flac,18.6,19.35,Independent.nu,CC0,https://opengameart.org/content/dripping-water-loop
+mw-metal_hit_01.wav,100-cc0-metal-and-wood-sfx/x/metal_hit_01.ogg,0,0.27,rubberduck,CC0,https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+nps-ice.wav,nps/yell-YellowstoneLakeSings.mp3,2.4,8.40,NPS/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YellowstoneLakeSings.mp3
+nps-rumble.wav,nps/yell-YELLBlackSandPool20150323T11ms01.mp3,20.4,26.40,NPS/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLBlackSandPool20150323T11ms01.mp3
+nps-bullfrog.wav,nps/nri-PigFrogEvergladesNP.mp3,1.16,2.08,NPS,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-PigFrogEvergladesNP.mp3
+nps-dawn.wav,nps/yell-YELLDawnChorus.mp3,16,34.00,NPS/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLDawnChorus.mp3
+nps-thrush.wav,nps/nri-HermitThrushYOSE.mp3,2,7.70,NPS,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-HermitThrushYOSE.mp3
+bird-0.wav,ambient-bird-sounds/birds-isaiah658_0.ogg,7.7,13.70,isaiah658,CC0,https://opengameart.org/content/ambient-bird-sounds
+bird-1.wav,ambient-bird-sounds/birds-isaiah658_0.ogg,15.3,17.40,isaiah658,CC0,https://opengameart.org/content/ambient-bird-sounds
+nps-pond.wav,nps/yell-YELLLakeSoundscape20160914T03ms.mp3,54,60.00,NPS & MSU Acoustic Atlas/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLLakeSoundscape20160914T03ms.mp3
+nps-landing.wav,nps/yell-YELLLakeSoundscape20160914T06ms.mp3,118.4,124.40,NPS & MSU Acoustic Atlas/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLLakeSoundscape20160914T06ms.mp3
+nps-geese.wav,nps/yell-YELLCAGE20160914T04ms.mp3,9.2,15.20,NPS & MSU Acoustic Atlas/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLCAGE20160914T04ms.mp3
+nps-hens.wav,nps/nri-ChickensMIMA.mp3,0.7,5.30,NPS,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-ChickensMIMA.mp3
+loop-river-night.wav,cc0-nature-rain-water-ambiences-11-long-field-recordings--52-min/x/AustralWaves_CC0_Ambience_Pack__09_Night_River_Crickets_Frogs.mp3,60,78.00,yorgen,CC0,https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min
+nps-frogs.wav,nps/yell-ChorusFrogs.mp3,25.2,40.60,NPS/Neal Herbert,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-ChorusFrogs.mp3
+nps-wagon.wav,nps/yell-YELLhorsebackriders20150616T06.mp3,12,18.00,NPS & MSU Acoustic Atlas/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLhorsebackriders20150616T06.mp3
+horse-0.wav,horse-trotting/Trot.ogg,4.2,8.40,EZduzziteh,CC0,https://opengameart.org/content/horse-trotting
+nps-steam.wav,nps/yell-NorrisPorcelainBasinFumerole.mp3,10,28.00,NPS/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-NorrisPorcelainBasinFumerole.mp3
+nps-mud.wav,nps/yell-FountainPaintPot.mp3,80,98.00,NPS/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-FountainPaintPot.mp3
+nps-wolves.wav,nps/yell-YELLWolves20160111T20ms2.mp3,127.2,133.20,NPS & MSU Acoustic Atlas/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLWolves20160111T20ms2.mp3
+nps-eagle.wav,nps/yell-YELLBAEA20160912T07ms.mp3,49.2,52.60,NPS & MSU Acoustic Atlas/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLBAEA20160912T07ms.mp3
+nps-clash.wav,nps/nri-BighornSheepRammingHeadsZION.mp3,9.9,13.35,NPS,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-BighornSheepRammingHeadsZION.mp3
+nps-gulls.wav,nps/588a7add-3839-4eb9-86f1-66cfd867224a.mp3,0.3,4.60,NPS (its page has no credit line),Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/audiovideo/588a7add-3839-4eb9-86f1-66cfd867224a.mp3
+nps-whale.wav,nps/nri-HumpbackGLBA.mp3,5.2,9.80,NPS,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-HumpbackGLBA.mp3
+nps-loon.wav,nps/yell-YELLCOLO20160913T18ms.mp3,83,88.30,NPS & MSU Acoustic Atlas/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLCOLO20160913T18ms.mp3
+loop-dread.wav,4-atmospheric-ghostly-loops/x/atmosmoody/atmoseerie04.mp3.flac,1,18.40,Independent.nu,CC0,https://opengameart.org/content/4-atmospheric-ghostly-loops
+loop-jungle-night.wav,cc0-nature-rain-water-ambiences-11-long-field-recordings--52-min/x/AustralWaves_CC0_Ambience_Pack__04_Rainforest_Night_Guatemala.mp3,60,78.00,yorgen,CC0,https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min
+nps-growl.wav,nps/nri-AlligatorEVER1.mp3,17,19.80,NPS,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-AlligatorEVER1.mp3
+bc-bird2.wav,birdcricketfrog-and-mosquito-sounds/x/birdsCrickets__bird2.wav,0,0.43,Aj_,CC0,https://opengameart.org/content/birdcricketfrog-and-mosquito-sounds
+bird-2.wav,ambient-bird-sounds/birds-isaiah658_0.ogg,24.7,28.00,isaiah658,CC0,https://opengameart.org/content/ambient-bird-sounds
+nps-raven.wav,nps/yell-RavenBlackSandBasin.mp3,7.5,12.85,NPS/David Restivo,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-RavenBlackSandBasin.mp3
+crows-1.wav,crows-singing/Crows.ogg,4.2,6.70,IgnasD,CC0,https://opengameart.org/content/crows-singing
+crows-2.wav,crows-singing/Crows.ogg,8.1,9.30,IgnasD,CC0,https://opengameart.org/content/crows-singing
+nps-ghost.wav,nps/yell-Snipe.mp3,221.2,225.00,NPS/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-Snipe.mp3
+nps-cranes.wav,nps/yell-YELLFLBCSACR20075171.mp3,18,23.90,NPS/Shan Burson,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLFLBCSACR20075171.mp3
+nps-highwind.wav,nps/yell-YELLCabinSoundsWind20160912T032.mp3,2.8,20.80,NPS & MSU Acoustic Atlas/Jennifer Jerrett,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLCabinSoundsWind20160912T032.mp3
+loop-forest.wav,cc0-nature-rain-water-ambiences-11-long-field-recordings--52-min/x/AustralWaves_CC0_Ambience_Pack__08_Autumn_Forest_Morasko.mp3,40,58.00,yorgen,CC0,https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min
+nps-bellow.wav,nps/yell-YELLMM8K2005918Bison.mp3,52.2,54.45,NPS/Shan Burson,Public domain (U.S. National Park Service),https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLMM8K2005918Bison.mp3
+loop-seacave.wav,cc0-nature-rain-water-ambiences-11-long-field-recordings--52-min/x/AustralWaves_CC0_Ambience_Pack__06_Cavern_Waves_Pico.mp3,40,58.00,yorgen,CC0,https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min
+loop-drip.wav,dripping-water-loop/atmosbasement.mp3_.flac,0.5,18.20,Independent.nu,CC0,https://opengameart.org/content/dripping-water-loop
+flapL-0.wav,large-wings-flap/x/wings_flap_large.ogg,0,0.55,AntumDeluge,CC0,https://opengameart.org/content/large-wings-flap
+flapL-1.wav,large-wings-flap/x/wings_flap_large.ogg,1,1.60,AntumDeluge,CC0,https://opengameart.org/content/large-wings-flap
+flapL-2.wav,large-wings-flap/x/wings_flap_large.ogg,2.05,2.65,AntumDeluge,CC0,https://opengameart.org/content/large-wings-flap
+flap.wav,dragon-flap-0/dragonflap.wav,0.11,1.70,VishwaJai,CC0,https://opengameart.org/content/dragon-flap-0

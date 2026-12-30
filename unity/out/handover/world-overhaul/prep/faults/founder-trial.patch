@@ -1,0 +1,149 @@
+diff --git a/src/steam/doorArts.test.ts b/src/steam/doorArts.test.ts
+index 307c0fd..68681b6 100644
+--- a/src/steam/doorArts.test.ts
++++ b/src/steam/doorArts.test.ts
+@@ -103,6 +103,14 @@ describe('the manual and the arts in the Steam world', () => {
+     expect(speak().notes).toEqual([`${UNLOCK_BY_KEY.combat.requirement} before you choose your own arts.`]);
+   });
+ 
++  it('says inheritance arts cannot be learned here yet, from the realm the first opens at', () => {
++    const line = 'Inheritance arts cannot be learned here yet.';
++    open((s) => void (s.player.realm = 4));
++    expect(speak().notes).not.toContain(line);
++    open((s) => void (s.player.realm = 5));
++    expect(speak().notes).toContain(line);
++  });
++
+   it('changes the manual only after asking, for the tenth of the stage the website takes, once', () => {
+     const next = MANUAL_LIST.find((m) => m.element === 'water')!.id;
+     open((s) => {
+diff --git a/src/steam/doorArts.ts b/src/steam/doorArts.ts
+index c8543bc..3a3bfcc 100644
+--- a/src/steam/doorArts.ts
++++ b/src/steam/doorArts.ts
+@@ -15,6 +15,7 @@ import { itemName } from '../data/itemNames';
+ import { MANUAL_LIST, MANUALS } from '../data/manuals';
+ import { REALMS, realmTitle } from '../data/realms';
+ import { ELEMENT_INFO } from '../data/roots';
++import { SUPREME_ARTS } from '../data/supremeArts';
+ import { ROLE_ORDER, ROLES, roleOf, type TechniqueRole } from '../data/techniqueFamilies';
+ import { howToAwaken } from '../data/techniqueSources';
+ import type { CultivationManualDef, PathId, TechniqueDef } from '../data/types';
+@@ -47,6 +48,9 @@ import { button, came, chronicled, LONG, plain, type Button, type Came, type Pag
+ 
+ const open = (s: GameState): boolean => isUnlocked(s, 'techniques');
+ 
++/** The realm the first inheritance art opens at. Their trials are on the website's page and have none here yet. */
++const HEIR_REALM = Math.min(...SUPREME_ARTS.map((a) => a.realm));
++
+ export function artsHome(g: Game): Page {
+   const s = g.state;
+   const page: Page = { title: 'Your manual and your arts', sub: '', text: [], notes: [], buttons: [] };
+@@ -60,6 +64,7 @@ export function artsHome(g: Game): Page {
+   const wrong = weaponMismatch(s);
+   page.sub = `${path.name}, level ${pathLevel(s, path.id)} of ${REALMS[s.player.realm].skillCap}`;
+   if (wrong) page.notes.push(`You are holding ${wrong.held}. ${wrong.pathName} is fought with ${wrong.wants}. Until you change weapon, the path’s bonuses fall to ${pct(MISMATCH_POTENCY)} of their strength.`);
++  if (s.player.realm >= HEIR_REALM) page.notes.push('Inheritance arts cannot be learned here yet.');
+   page.buttons.push(
+     button('manual', `Manual: ${MANUALS[s.player.manual]?.name ?? 'none'}`, MANUALS[s.player.manual] ? suits(s, s.player.manual) : ''),
+     ...Array.from({ length: beltSize(s) }, (_, i) => {
+diff --git a/src/steam/doorOwnSect.test.ts b/src/steam/doorOwnSect.test.ts
+index f2e1920..bd96cc9 100644
+--- a/src/steam/doorOwnSect.test.ts
++++ b/src/steam/doorOwnSect.test.ts
+@@ -404,6 +404,16 @@ describe('the old sects', () => {
+     nothing(`named:${A}:tribute`);
+   });
+ 
++  it('promises no founder’s trial for a sect’s submission, while there is no page for one', () => {
++    lead((s) => void (s.ownSect.relations[A] = stands({ suing: true, regard: -20 })));
++    const term = words(answer(`term:${A}:submit`).page!);
++    lead((s) => void (s.ownSect.submitted = [A]));
++    for (const said of [term, words(answer(`sect:${A}`).page!)]) {
++      expect(said).toContain('library and gear');
++      expect(said).not.toContain('trial');
++    }
++  });
++
+   it('calls one elite a month from a sect that submitted, and only the one shown', () => {
+     lead((s) => void (s.ownSect.submitted = [A]));
+     const who = eliteCandidates(state(), A)[1];
+diff --git a/src/steam/doorOwnSect.ts b/src/steam/doorOwnSect.ts
+index 7c1b929..d8375fd 100644
+--- a/src/steam/doorOwnSect.ts
++++ b/src/steam/doorOwnSect.ts
+@@ -904,7 +904,7 @@ function sectPage(g: Game, x: SectDef): Page {
+     title: x.name, sub: `${r.pact === 'ally' ? 'Allied. ' : r.pact === 'war' ? 'At war. ' : ''}${regardLabel(r.regard)} (${Math.round(r.regard)})`, text: r.suing ? ['Beaten, they sue for peace. Name your terms.'] : [],
+     notes: [
+       ...(r.pact === 'war' ? [`${r.wins} of ${count(WINS_FOR_PEACE, 'strike')} won. Then they sue for peace.`] : [`Their regard settles at ${regardBase(s, x.id)}.`]),
+-      ...(under ? [`They have submitted to your sect. They pay ${stones(submittedTribute(s))} a month, teach yours something of what they know (${gives(x.modifiers.map((m) => ({ key: m.key, value: m.value * SUBMITTED_SHARE })))}), and their founder’s trial, library and gear are open to you.`] : []),
++      ...(under ? [`They have submitted to your sect. They pay ${stones(submittedTribute(s))} a month, teach yours something of what they know (${gives(x.modifiers.map((m) => ({ key: m.key, value: m.value * SUBMITTED_SHARE })))}), and their library and gear are open to you.`] : []),
+     ],
+     buttons: [
+       ...(r.suing ? TERMS.map((t) => button(`term:${x.id}:${t}`, LABEL[t], termsBlocker(s, x.id, t) ?? '', !termsBlocker(s, x.id, t))) : r.pact === 'war' ? [
+@@ -943,7 +943,7 @@ function termPage(g: Game, x: SectDef, term: PeaceTerm): Page {
+     tribute: `They pay ${stones(peaceTribute(s))}, once.`,
+     disciples: `Up to ${TERMS_DISCIPLES} of their disciples come over to your sect, as many as it has room for. They will not be glad of it at first.`,
+     vein: vein ? `They give up ${vein.name}. It pays ${stones(vein.stonesPerDay)} a day while you hold it.` : '',
+-    submit: `They submit to your sect: ${stones(submittedTribute(s))} a month, something of what they know, an elite disciple to call each month, and their founder’s trial, library and gear.`,
++    submit: `They submit to your sect: ${stones(submittedTribute(s))} a month, something of what they know, an elite disciple to call each month, and their library and gear.`,
+   };
+   return { title: 'Name this term?', sub: x.name, text: [TEXT[term]], notes: ['One term, and the war is over. The others are gone.'], buttons: [back(`sect:${x.id}`, 'Think on it'), button(`named:${x.id}:${term}`, 'Name it')] };
+ }
+diff --git a/src/steam/doorSect.ts b/src/steam/doorSect.ts
+index c985e62..f46a0c5 100644
+--- a/src/steam/doorSect.ts
++++ b/src/steam/doorSect.ts
+@@ -3,13 +3,15 @@
+ // (ui/pages/SectPage.tsx), as pages. Every rule, reward and price is the engine's (engine/systems/sect.ts).
+ import { compareItems, itemName } from '../data/itemNames';
+ import { ITEMS } from '../data/items';
+-import { ALIGNMENT_INFO, entranceRank, LEAVE_SECT_KARMA, MISSION_REROLL_COST, MISSION_SLOTS, SECT_RANKS, type ShopEntry } from '../data/sects';
++import { ALIGNMENT_INFO, entranceRank, MISSION_REROLL_COST, MISSION_SLOTS, SECT_RANKS, type ShopEntry } from '../data/sects';
+ import { ELDER_BY_ID } from '../data/sectElders';
+ import type { Game } from '../engine/game';
+ import { amount } from '../engine/numText';
+ import type { GameState, MissionState } from '../engine/state';
++import { leavingCosts } from '../engine/systems/foundationsClanSect';
+ import { tideContributionMult } from '../engine/systems/heavensWill';
+ import { itemCount } from '../engine/systems/inventory';
++import { deedOutlookLine } from '../engine/systems/natures';
+ import {
+   awaitingAcceptance, currentSect, joinRequirements, leavesWithBlessing, missionLocked, missionProgress, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, promotionGains, promotionRequirements,
+   RANK_TRIAL_SHARE, rankTrialBlocker, rankTrialJudge, rerollKeeps, sectModifierSource, shopCost, shopRank, stipendAmount, treasuryEntries,
+@@ -126,12 +128,11 @@ const examPage = (door: SectDoor): Page => ({
+ 
+ function leavePage(g: Game, door: SectDoor): Page {
+   const blessed = leavesWithBlessing(g.state);
++  const minds = blessed ? null : deedOutlookLine(g.state, 'betray');
+   return {
+     title: 'Leave the sect', sub: door.sect.name,
+-    text: [blessed
+-      ? `Leave the ${door.sect.name} with its blessing? You lose your contribution here, and cannot come back to it.`
+-      : `Leave the ${door.sect.name}? You lose all contribution, ${-LEAVE_SECT_KARMA} karma, and can never return.`],
+-    notes: [contribution(g.state)], buttons: [button('home', 'Stay'), button('gone', 'Leave the sect')],
++    text: [`Leave the ${door.sect.name}${blessed ? ' with its blessing' : ''}?`, `Leaving costs ${leavingCosts(g.state).join('; ')}.`],
++    notes: minds ? [minds] : [], buttons: [button('home', 'Stay'), button('gone', 'Leave the sect')],
+   };
+ }
+ 
+diff --git a/src/steam/doors.test.ts b/src/steam/doors.test.ts
+index 892d768..b27fc92 100644
+--- a/src/steam/doors.test.ts
++++ b/src/steam/doors.test.ts
+@@ -10,6 +10,7 @@ import { doctorFee } from '../data/aroundFights';
+ import { UNLOCKS } from '../data/unlocks';
+ import { upgradeRaw } from '../engine/save';
+ import type { GameState } from '../engine/state';
++import { leavingCosts } from '../engine/systems/foundationsClanSect';
+ import { boardFor } from '../engine/systems/wilds';
+ 
+ // The doors of the Steam world: a counter, a kitchen, a teahouse, the request board and a sect's hall, pressed as the client
+@@ -293,6 +294,7 @@ describe('the doors of the Steam world', () => {
+   it('lets a disciple go only after asking, and shuts the gate behind them', () => {
+     disciple(() => {});
+     const leave = answer('elder', HEAD, 'leave').page!;
++    for (const cost of leavingCosts(state())) expect(leave.text.join(' ')).toContain(cost);
+     expect(state().sect.id).toBe('azureCloud');
+     const gone = answer('elder', HEAD, press(leave, 'gone').id);
+     expect(state().sect.id).toBeNull();

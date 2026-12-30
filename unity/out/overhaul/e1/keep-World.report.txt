@@ -1,0 +1,328 @@
+PASS azureFoothills-fight: in the middle of the fight with Greymane, the Wolf Who Waits: it stands at 0.71, they at 0.996 (33 strikes, 22 s)
+NOTE azureFoothills-fight: left at 787.41 E, 673.19 N, 41.63 m
+PASS azureFoothills-fight: no page opened by itself in the middle of a fight
+NOTE azureFoothills-fight: closed
+PASS azureFoothills: closed in the middle, the save counts no kill
+PASS azureFoothills: and nothing was paid for it
+FAIL azureFoothills: the wound is in the save: 3080 of 3080
+PASS azureFoothills-again: the save says where they were
+PASS azureFoothills-again: they stand where they were: 0.0 m from it, in azureFoothills (where they left off)
+PASS azureFoothills-again: nothing holds them
+PASS azureFoothills-again: and their feet carry them: 2.6 m
+PASS azureFoothills-again: and nobody was driven off by the closing
+PASS azureFoothills-again: Greymane, the Wolf Who Waits is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS azureFoothills-again: Greymane, the Wolf Who Waits falls: 5,889 spirit stones, 4 First-Tier Beast Core, 2 Second-Tier Beast Core, 1 Wolf King Fang Charm, 1 Scroll: Jade River Circulation (117 strikes, 66 s)
+PASS azureFoothills-again: no page opened by itself in the middle of a fight
+NOTE azureFoothills-again: closed
+PASS azureFoothills: closed just after its fall, the save has it, once
+PASS azureFoothills: and its bounty: 5889 stones
+PASS azureFoothills-after: it does not come back: It is dead.
+NOTE azureFoothills-after: closed
+PASS azureFoothills: opened again it is counted no second time
+PASS azureFoothills: and paid no second time: 0 stones more
+PASS willowmere-fight: in the middle of the fight with Mud-Jaw, Eater of Ferries: it stands at 0.80, they at 0.981 (54 strikes, 31 s)
+NOTE willowmere-fight: left at -2454.23 E, -1048.88 N, 2.06 m
+PASS willowmere-fight: no page opened by itself in the middle of a fight
+NOTE willowmere-fight: closed
+PASS willowmere: closed in the middle, the save counts no kill
+PASS willowmere: and nothing was paid for it
+PASS willowmere: the wound is in the save: 1349 of 1375
+PASS willowmere-again: the save says where they were
+PASS willowmere-again: they stand where they were: 0.0 m from it, in willowmere (where they left off)
+PASS willowmere-again: nothing holds them
+PASS willowmere-again: and their feet carry them: 2.6 m
+PASS willowmere-again: and nobody was driven off by the closing
+PASS willowmere-again: Mud-Jaw, Eater of Ferries is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS willowmere-again: Mud-Jaw, Eater of Ferries falls: 5,649 spirit stones, 5 First-Tier Beast Core, 1 Koi Scale Amulet (258 strikes, 128 s)
+PASS willowmere-again: no page opened by itself in the middle of a fight
+NOTE willowmere-again: closed
+PASS willowmere: closed just after its fall, the save has it, once
+PASS willowmere: and its bounty: 5649 stones
+PASS willowmere-after: it does not come back: It is dead.
+NOTE willowmere-after: closed
+PASS willowmere: opened again it is counted no second time
+PASS willowmere: and paid no second time: 0 stones more
+PASS blackwindMarsh-fight: in the middle of the fight with Old Sunken-Eye: it stands at 0.80, they at 0.998 (53 strikes, 38 s)
+NOTE blackwindMarsh-fight: left at -2514.23 E, -3934.52 N, -0.98 m
+PASS blackwindMarsh-fight: no page opened by itself in the middle of a fight
+NOTE blackwindMarsh-fight: closed
+PASS blackwindMarsh: closed in the middle, the save counts no kill
+PASS blackwindMarsh: and nothing was paid for it
+PASS blackwindMarsh: the wound is in the save: 10796 of 10815
+PASS blackwindMarsh-again: the save says where they were
+PASS blackwindMarsh-again: they stand where they were: 0.0 m from it, in blackwindMarsh (where they left off)
+PASS blackwindMarsh-again: nothing holds them
+PASS blackwindMarsh-again: and their feet carry them: 2.6 m
+PASS blackwindMarsh-again: and nobody was driven off by the closing
+PASS blackwindMarsh-again: Old Sunken-Eye is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS blackwindMarsh-again: Old Sunken-Eye falls: 26,665 spirit stones, 3 Second-Tier Beast Core (261 strikes, 186 s)
+PASS blackwindMarsh-again: no page opened by itself in the middle of a fight
+NOTE blackwindMarsh-again: closed
+PASS blackwindMarsh: closed just after its fall, the save has it, once
+PASS blackwindMarsh: and its bounty: 26665 stones
+PASS blackwindMarsh-after: it does not come back: It is dead.
+NOTE blackwindMarsh-after: closed
+PASS blackwindMarsh: opened again it is counted no second time
+PASS blackwindMarsh: and paid no second time: 0 stones more
+PASS redDust-fight: in the middle of the fight with Red Ledger, the Bandit Lord: it stands at 0.50, they at 0.994 (170 strikes, 118 s)
+NOTE redDust-fight: left at 3520.75 E, -1986.38 N, 32.88 m
+PASS redDust-fight: no page opened by itself in the middle of a fight
+NOTE redDust-fight: closed
+PASS redDust: closed in the middle, the save counts no kill
+PASS redDust: and nothing was paid for it
+PASS redDust: the wound is in the save: 11429 of 11501
+PASS redDust-again: the save says where they were
+PASS redDust-again: they stand where they were: 0.0 m from it, in redDust (where they left off)
+PASS redDust-again: nothing holds them
+PASS redDust-again: and their feet carry them: 2.6 m
+PASS redDust-again: and nobody was driven off by the closing
+PASS redDust-again: Red Ledger, the Bandit Lord is whole again: 1.00 of it left after the first blow, where the last fight had it under 0.80
+PASS redDust-again: Red Ledger, the Bandit Lord falls: 26,107 spirit stones, 3 Second-Tier Beast Core (328 strikes, 164 s)
+PASS redDust-again: no page opened by itself in the middle of a fight
+NOTE redDust-again: closed
+PASS redDust: closed just after its fall, the save has it, once
+PASS redDust: and its bounty: 26107 stones
+PASS redDust-after: it does not come back: It is dead.
+NOTE redDust-after: closed
+PASS redDust: opened again it is counted no second time
+PASS redDust: and paid no second time: 0 stones more
+PASS emberWastes-fight: in the middle of the fight with The Cinder Widow: it stands at 0.49, they at 1.000 (108 strikes, 160 s)
+NOTE emberWastes-fight: left at 7034.64 E, -1682.51 N, 7.74 m
+PASS emberWastes-fight: no page opened by itself in the middle of a fight
+NOTE emberWastes-fight: closed
+PASS emberWastes: closed in the middle, the save counts no kill
+PASS emberWastes: and nothing was paid for it
+PASS emberWastes: the wound is in the save: 57002 of 57021
+PASS emberWastes-again: the save says where they were
+PASS emberWastes-again: they stand where they were: 0.0 m from it, in emberWastes (where they left off)
+PASS emberWastes-again: nothing holds them
+PASS emberWastes-again: and their feet carry them: 2.6 m
+PASS emberWastes-again: and nobody was driven off by the closing
+PASS emberWastes-again: The Cinder Widow is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS emberWastes-again: The Cinder Widow falls: 168,410 spirit stones, 2 Third-Tier Beast Core, 2 Scroll: Nine Suns Scripture, 1 Salamander Flame, 1 Scroll: Four Seasons Renewal Scripture, 1 Scroll: Sword-Spine Tempering (234 strikes, 117 s)
+PASS emberWastes-again: no page opened by itself in the middle of a fight
+NOTE emberWastes-again: closed
+PASS emberWastes: closed just after its fall, the save has it, once
+PASS emberWastes: and its bounty: 168410 stones
+PASS emberWastes-after: it does not come back: It is dead.
+NOTE emberWastes-after: closed
+PASS emberWastes: opened again it is counted no second time
+PASS emberWastes: and paid no second time: 0 stones more
+PASS frostpeak-fight: in the middle of the fight with Whitefang of the High Pass: it stands at 0.80, they at 1.000 (20 strikes, 14 s)
+NOTE frostpeak-fight: left at 3036.85 E, 2686.89 N, 185.69 m
+PASS frostpeak-fight: no page opened by itself in the middle of a fight
+NOTE frostpeak-fight: closed
+PASS frostpeak: closed in the middle, the save counts no kill
+PASS frostpeak: and nothing was paid for it
+FAIL frostpeak: the wound is in the save: 316697 of 316697
+PASS frostpeak-again: the save says where they were
+PASS frostpeak-again: they stand where they were: 0.0 m from it, in frostpeak (where they left off)
+PASS frostpeak-again: nothing holds them
+PASS frostpeak-again: and their feet carry them: 1.5 m
+PASS frostpeak-again: and nobody was driven off by the closing
+PASS frostpeak-again: Whitefang of the High Pass is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS frostpeak-again: Whitefang of the High Pass falls: 195,246 spirit stones, 1 Sealed Key, 2 Fourth-Tier Beast Core, 1 Heart-Calming Pill, 2 Martial Scroll: Seven Steps Hidden Formation, 1 Martial Scroll: Deep River Crushing Sphere (99 strikes, 50 s)
+PASS frostpeak-again: no page opened by itself in the middle of a fight
+NOTE frostpeak-again: closed
+PASS frostpeak: closed just after its fall, the save has it, once
+PASS frostpeak: and its bounty: 195246 stones
+PASS frostpeak-after: it does not come back: It is dead.
+NOTE frostpeak-after: closed
+PASS frostpeak: opened again it is counted no second time
+PASS frostpeak: and paid no second time: 0 stones more
+FAIL kunlun-fight: in the middle of the fight with The Broken Sword Patriarch: it stands at 1.00, they at 1.000 (0 strikes, 600 s)
+NOTE kunlun-fight: left at 8068.73 E, 1043.19 N, 203.03 m
+NOTE kunlun-fight: closed
+PASS mirageSands-fight: in the middle of the fight with The Thirst That Walks: it stands at 0.50, they at 0.997 (95 strikes, 241 s)
+NOTE mirageSands-fight: left at 5412.51 E, -3410.13 N, 36.62 m
+PASS mirageSands-fight: no page opened by itself in the middle of a fight
+NOTE mirageSands-fight: closed
+PASS mirageSands: closed in the middle, the save counts no kill
+PASS mirageSands: and nothing was paid for it
+PASS mirageSands: the wound is in the save: 58657 of 58827
+PASS mirageSands-again: the save says where they were
+PASS mirageSands-again: they stand where they were: 0.0 m from it, in mirageSands (where they left off)
+PASS mirageSands-again: nothing holds them
+PASS mirageSands-again: and their feet carry them: 2.6 m
+PASS mirageSands-again: and nobody was driven off by the closing
+PASS mirageSands-again: The Thirst That Walks is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS mirageSands-again: The Thirst That Walks falls: 168,870 spirit stones, 2 Third-Tier Beast Core, 1 Golden Essence Ore (191 strikes, 98 s)
+PASS mirageSands-again: no page opened by itself in the middle of a fight
+NOTE mirageSands-again: closed
+PASS mirageSands: closed just after its fall, the save has it, once
+PASS mirageSands: and its bounty: 168870 stones
+PASS mirageSands-after: it does not come back: It is dead.
+NOTE mirageSands-after: closed
+PASS mirageSands: opened again it is counted no second time
+PASS mirageSands: and paid no second time: 0 stones more
+PASS leviathanCoast-fight: in the middle of the fight with The Tide That Remembers: it stands at 0.79, they at 0.998 (29 strikes, 17 s)
+NOTE leviathanCoast-fight: left at 10802.87 E, 906.08 N, 1.54 m
+PASS leviathanCoast-fight: no page opened by itself in the middle of a fight
+NOTE leviathanCoast-fight: closed
+PASS leviathanCoast: closed in the middle, the save counts no kill
+PASS leviathanCoast: and nothing was paid for it
+PASS leviathanCoast: the wound is in the save: 1556777 of 1600000
+PASS leviathanCoast-again: the save says where they were
+PASS leviathanCoast-again: they stand where they were: 0.0 m from it, in leviathanCoast (where they left off)
+PASS leviathanCoast-again: nothing holds them
+PASS leviathanCoast-again: and their feet carry them: 2.6 m
+PASS leviathanCoast-again: and nobody was driven off by the closing
+PASS leviathanCoast-again: The Tide That Remembers is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS leviathanCoast-again: The Tide That Remembers falls: 950,426 spirit stones, 5 Fourth-Tier Beast Core (152 strikes, 76 s)
+PASS leviathanCoast-again: no page opened by itself in the middle of a fight
+NOTE leviathanCoast-again: closed
+PASS leviathanCoast: closed just after its fall, the save has it, once
+PASS leviathanCoast: and its bounty: 950426 stones
+PASS leviathanCoast-after: it does not come back: It is dead.
+NOTE leviathanCoast-after: closed
+PASS leviathanCoast: opened again it is counted no second time
+PASS leviathanCoast: and paid no second time: 0 stones more
+PASS soulValley-fight: in the middle of the fight with The Weeping Magistrate: it stands at 0.49, they at 0.996 (109 strikes, 91 s)
+NOTE soulValley-fight: left at -3162.52 E, 2138.40 N, 58.90 m
+PASS soulValley-fight: no page opened by itself in the middle of a fight
+NOTE soulValley-fight: closed
+PASS soulValley: closed in the middle, the save counts no kill
+PASS soulValley: and nothing was paid for it
+PASS soulValley: the wound is in the save: 15768 of 15834
+PASS soulValley-again: the save says where they were
+PASS soulValley-again: they stand where they were: 0.0 m from it, in soulValley (where they left off)
+PASS soulValley-again: nothing holds them
+PASS soulValley-again: and their feet carry them: 2.6 m
+PASS soulValley-again: and nobody was driven off by the closing
+PASS soulValley-again: The Weeping Magistrate is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS soulValley-again: The Weeping Magistrate falls: 27,685 spirit stones, 8 Soul Essence (235 strikes, 118 s)
+PASS soulValley-again: no page opened by itself in the middle of a fight
+NOTE soulValley-again: closed
+PASS soulValley: closed just after its fall, the save has it, once
+PASS soulValley: and its bounty: 27685 stones
+PASS soulValley-after: it does not come back: It is dead.
+NOTE soulValley-after: closed
+PASS soulValley: opened again it is counted no second time
+PASS soulValley: and paid no second time: 0 stones more
+PASS venomJungle-fight: in the middle of the fight with Nine-Sting Grandmother: it stands at 0.80, they at 0.993 (47 strikes, 27 s)
+NOTE venomJungle-fight: left at 7146.16 E, -5033.88 N, 66.04 m
+PASS venomJungle-fight: no page opened by itself in the middle of a fight
+NOTE venomJungle-fight: closed
+PASS venomJungle: closed in the middle, the save counts no kill
+PASS venomJungle: and nothing was paid for it
+PASS venomJungle: the wound is in the save: 41572 of 41615
+PASS venomJungle-again: the save says where they were
+PASS venomJungle-again: they stand where they were: 0.0 m from it, in venomJungle (where they left off)
+PASS venomJungle-again: nothing holds them
+PASS venomJungle-again: and their feet carry them: 2.6 m
+PASS venomJungle-again: and nobody was driven off by the closing
+PASS venomJungle-again: Nine-Sting Grandmother is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS venomJungle-again: Nine-Sting Grandmother falls: 167,305 spirit stones, 2 Third-Tier Beast Core, 1 Martial Scroll: Iron Wall Calligraphy (247 strikes, 129 s)
+PASS venomJungle-again: no page opened by itself in the middle of a fight
+NOTE venomJungle-again: closed
+PASS venomJungle: closed just after its fall, the save has it, once
+PASS venomJungle: and its bounty: 167305 stones
+PASS venomJungle-after: it does not come back: It is dead.
+NOTE venomJungle-after: closed
+PASS venomJungle: opened again it is counted no second time
+PASS venomJungle: and paid no second time: 0 stones more
+PASS thousandIsles-fight: in the middle of the fight with Grandfather Reef: it stands at 0.80, they at 0.777 (162 strikes, 83 s)
+NOTE thousandIsles-fight: left at 9146.46 E, -3024.84 N, 0.44 m
+PASS thousandIsles-fight: no page opened by itself in the middle of a fight
+NOTE thousandIsles-fight: closed
+PASS thousandIsles: closed in the middle, the save counts no kill
+PASS thousandIsles: and nothing was paid for it
+PASS thousandIsles: the wound is in the save: 40152 of 51653
+PASS thousandIsles-again: the save says where they were
+PASS thousandIsles-again: they stand where they were: 0.0 m from it, in thousandIsles (where they left off)
+PASS thousandIsles-again: nothing holds them
+PASS thousandIsles-again: and their feet carry them: 2.6 m
+PASS thousandIsles-again: and nobody was driven off by the closing
+PASS thousandIsles-again: Grandfather Reef is whole again: 1.00 of it left after the first blow, where the last fight had it under 0.80
+LOOK thousandIsles-again: Grandfather Reef drove them off (743 strikes, 367 s): the step was not proved
+PASS thousandIsles-again: no page opened by itself in the middle of a fight
+NOTE thousandIsles-again: closed
+PASS ghostlightFens-fight: in the middle of the fight with The Bride of the Lanterns: it stands at 0.55, they at 0.997 (117 strikes, 62 s)
+NOTE ghostlightFens-fight: left at -912.24 E, -6446.63 N, 3.24 m
+PASS ghostlightFens-fight: no page opened by itself in the middle of a fight
+NOTE ghostlightFens-fight: closed
+PASS ghostlightFens: closed in the middle, the save counts no kill
+PASS ghostlightFens: and nothing was paid for it
+PASS ghostlightFens: the wound is in the save: 56206 of 56247
+PASS ghostlightFens-again: the save says where they were
+PASS ghostlightFens-again: they stand where they were: 0.0 m from it, in ghostlightFens (where they left off)
+PASS ghostlightFens-again: nothing holds them
+PASS ghostlightFens-again: and their feet carry them: 2.6 m
+PASS ghostlightFens-again: and nobody was driven off by the closing
+PASS ghostlightFens-again: The Bride of the Lanterns is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS ghostlightFens-again: The Bride of the Lanterns falls: 172,296 spirit stones, 2 Third-Tier Beast Core, 10 Soul Essence, 2 Heart-Calming Pill (252 strikes, 128 s)
+PASS ghostlightFens-again: no page opened by itself in the middle of a fight
+NOTE ghostlightFens-again: closed
+PASS ghostlightFens: closed just after its fall, the save has it, once
+PASS ghostlightFens: and its bounty: 172296 stones
+PASS ghostlightFens-after: it does not come back: It is dead.
+NOTE ghostlightFens-after: closed
+PASS ghostlightFens: opened again it is counted no second time
+PASS ghostlightFens: and paid no second time: 0 stones more
+PASS fallenBattlefield-fight: in the middle of the fight with The General Who Would Not Lie Down: it stands at 0.50, they at 0.997 (124 strikes, 140 s)
+NOTE fallenBattlefield-fight: left at 3718.36 E, -3193.96 N, 66.04 m
+PASS fallenBattlefield-fight: no page opened by itself in the middle of a fight
+NOTE fallenBattlefield-fight: closed
+PASS fallenBattlefield: closed in the middle, the save counts no kill
+PASS fallenBattlefield: and nothing was paid for it
+PASS fallenBattlefield: the wound is in the save: 315681 of 316697
+PASS fallenBattlefield-again: the save says where they were
+PASS fallenBattlefield-again: they stand where they were: 0.0 m from it, in fallenBattlefield (where they left off)
+PASS fallenBattlefield-again: nothing holds them
+PASS fallenBattlefield-again: and their feet carry them: 2.6 m
+PASS fallenBattlefield-again: and nobody was driven off by the closing
+PASS fallenBattlefield-again: The General Who Would Not Lie Down is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS fallenBattlefield-again: The General Who Would Not Lie Down falls: 860,627 spirit stones (260 strikes, 146 s)
+PASS fallenBattlefield-again: no page opened by itself in the middle of a fight
+NOTE fallenBattlefield-again: closed
+PASS fallenBattlefield: closed just after its fall, the save has it, once
+PASS fallenBattlefield: and its bounty: 860627 stones
+PASS fallenBattlefield-after: it does not come back: It is dead.
+NOTE fallenBattlefield-after: closed
+PASS fallenBattlefield: opened again it is counted no second time
+PASS fallenBattlefield: and paid no second time: 0 stones more
+PASS cloudpiercer-fight: in the middle of the fight with The Stair-Breaker: it stands at 0.79, they at 0.993 (83 strikes, 48 s)
+NOTE cloudpiercer-fight: left at 8456.36 E, 3184.62 N, 230.04 m
+PASS cloudpiercer-fight: no page opened by itself in the middle of a fight
+NOTE cloudpiercer-fight: closed
+PASS cloudpiercer: closed in the middle, the save counts no kill
+PASS cloudpiercer: and nothing was paid for it
+PASS cloudpiercer: the wound is in the save: 284580 of 286459
+PASS cloudpiercer-again: the save says where they were
+PASS cloudpiercer-again: they stand where they were: 0.0 m from it, in cloudpiercer (where they left off)
+PASS cloudpiercer-again: nothing holds them
+PASS cloudpiercer-again: and their feet carry them: 2.6 m
+PASS cloudpiercer-again: and nobody was driven off by the closing
+PASS cloudpiercer-again: The Stair-Breaker is whole again: 1.00 of it left after the first blow, where the last fight had it under 0.80
+PASS cloudpiercer-again: The Stair-Breaker falls: 881,889 spirit stones, 1 Fourth-Tier Beast Core, 5 Thunder Crystal, 1 Star Iron Sword (467 strikes, 308 s)
+PASS cloudpiercer-again: no page opened by itself in the middle of a fight
+NOTE cloudpiercer-again: closed
+PASS cloudpiercer: closed just after its fall, the save has it, once
+PASS cloudpiercer: and its bounty: 881889 stones
+PASS cloudpiercer-after: it does not come back: It is dead.
+NOTE cloudpiercer-after: closed
+PASS cloudpiercer: opened again it is counted no second time
+PASS cloudpiercer: and paid no second time: 0 stones more
+PASS southernWilds-fight: in the middle of the fight with Antler-Crown, the Old Wood’s Anger: it stands at 0.80, they at 0.820 (131 strikes, 76 s)
+NOTE southernWilds-fight: left at 7772.36 E, -4981.76 N, 46.04 m
+PASS southernWilds-fight: no page opened by itself in the middle of a fight
+NOTE southernWilds-fight: closed
+PASS southernWilds: closed in the middle, the save counts no kill
+PASS southernWilds: and nothing was paid for it
+PASS southernWilds: the wound is in the save: 323463 of 394616
+PASS southernWilds-again: the save says where they were
+PASS southernWilds-again: they stand where they were: 0.0 m from it, in southernWilds (where they left off)
+PASS southernWilds-again: nothing holds them
+PASS southernWilds-again: and their feet carry them: 2.6 m
+PASS southernWilds-again: and nobody was driven off by the closing
+PASS southernWilds-again: Antler-Crown, the Old Wood’s Anger is whole again: 1.00 of it left after the first blow, where the last fight had it under 0.80
+PASS southernWilds-again: Antler-Crown, the Old Wood’s Anger falls: 970,589 spirit stones, 5 Fourth-Tier Beast Core, 8 Jade Ginseng (643 strikes, 333 s)
+PASS southernWilds-again: no page opened by itself in the middle of a fight
+NOTE southernWilds-again: closed
+PASS southernWilds: closed just after its fall, the save has it, once
+PASS southernWilds: and its bounty: 970589 stones
+PASS southernWilds-after: it does not come back: It is dead.
+NOTE southernWilds-after: closed
+PASS southernWilds: opened again it is counted no second time
+PASS southernWilds: and paid no second time: 0 stones more
+3 wrong of 265

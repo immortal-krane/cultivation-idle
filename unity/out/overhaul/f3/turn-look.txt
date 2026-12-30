@@ -1,0 +1,16 @@
+# What was built again on 27 December, at eye height. name how east north up yaw pitch far [hour]
+mother eye 4427 -5644 1.7 248 -8 0 hour=10
+hollow eye 7140 -5060 1.7 80 0 0 hour=10
+elder eye 9566 -5202 1.7 190 -10 0 hour=10
+watcher eye 8264 -4670 1.7 300 -10 0 hour=10
+watcher-near eye 8243 -4658 1.7 300 -8 0 hour=10
+hoard eye 9570 -5204 1.7 197 10 0 hour=10
+jar-mirage eye 7468 -3145 1.7 18 10 0 hour=10
+sword eye 2043 -3145 1.7 54 10 0 hour=10
+forge-night eye 685 1070 1.7 0 2 0 hour=22
+forge-night-near eye 687 1077 1.7 0 4 0 hour=22
+oasis eye 6484 -3371 14 180 10 0 hour=10
+oasis-far eye 6424 -3441 6 90 4 0 hour=10
+mirage-south eye 7300 -4000 6 180 2 0 hour=10
+shelter-rain eye 6841 -5126 1.7 0 4 0 hour=10
+shelter-marsh eye -609 -3270 1.7 0 4 0 hour=10

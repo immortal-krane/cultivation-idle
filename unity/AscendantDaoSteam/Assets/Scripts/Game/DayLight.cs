@@ -59,11 +59,18 @@ namespace AscendantDao.Game
         float shown = -1f, shownHour = -1f, shownDeep, shownCloud, shownMist, nextLook;
         ColorAdjustments exposure;
         Light[] pool;
-        float under; // how far down in a sea of cloud the eye is (CloudSea.cs)
+        float under; // how far down in a sea of cloud the eye is, or into a cloud in the sky (CloudSea.cs, SkyClouds.cs)
+        /// <summary>A flash of lightning, 0 none to 1: more light from all over, for as long as it is set (Thunder.cs).</summary>
+        [NonSerialized] public float flash; float shownFlash;
         float Thick { get { return Mathf.Max(mist, under * 0.9f); } }
         readonly List<Vector4> chosen = new List<Vector4>(16); // place and weight
         Vector4[] held;
         bool[] used;
+        float[] part; // of its strength, for a light that hangs by a wall
+        bool[] gone; // no longer where it belongs: it goes out, and its lantern gets one in the right place
+        bool[] doubt; // its wall was not there at the last ask: perhaps only a door that somebody opened
+        int again; // the light whose place is asked next
+        float nextAgain;
 
         void Awake()
         {
@@ -72,9 +79,30 @@ namespace AscendantDao.Game
             Apply(evening);
         }
 
+        Material openSea;
+
+        /// <summary>
+        /// The open sea belongs to no land, so none brings its evening colours in (Land.cs), and it shone like noon beside the lands' own water
+        /// all night. It is given the same here, on a material of its own, so the one in the project is never written to.
+        /// </summary>
+        void Start()
+        {
+            var at = GameObject.Find("Sea"); var r = at != null ? at.GetComponent<MeshRenderer>() : null;
+            if (r == null || r.sharedMaterial == null || r.sharedMaterial.shader.name != "AscendantDao/Water") return;
+            openSea = r.material; Color a = openSea.GetColor("_Shallow"), b = openSea.GetColor("_Deep"); // the evening's as in FoothillsLight.cs WaterSwatches
+            Take(new[]
+            {
+                new Swatch { material = openSea, property = "_Shallow", day = a, evening = new Color(a.r * 0.28f, a.g * 0.3f, a.b * 0.42f, a.a) },
+                new Swatch { material = openSea, property = "_Deep", day = b, evening = new Color(b.r * 0.28f, b.g * 0.3f, b.b * 0.42f, b.a) },
+                new Swatch { material = openSea, property = "_Sky", day = openSea.GetColor("_Sky"), evening = new Color(0.34f, 0.33f, 0.44f) }
+            });
+        }
+
         void OnDestroy()
         {
+            if (openSea != null) Destroy(openSea);
 #if UNITY_EDITOR
+            Shader.SetGlobalVector(NightId, Vector4.zero);
             if (shown > 0f) Apply(0f); // leave the project's own materials as they were
 #endif
         }
@@ -82,9 +110,9 @@ namespace AscendantDao.Game
         void Update()
         {
             Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime));
-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist)) Apply(evening);
+            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || flash != shownFlash) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
-            under = Mathf.Lerp(under, CloudSea.Depth(focus.position), 1f - Mathf.Exp(-3f * Time.deltaTime));
+            under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
             if (Time.time >= nextLook) { nextLook = Time.time + 0.2f; Choose(focus.position + focus.forward * 8f); }
             Light(1f - Mathf.Exp(-5f * Time.deltaTime));
@@ -124,7 +152,7 @@ namespace AscendantDao.Game
         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
         public void Apply(float t)
         {
-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land;
+            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash;
             float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
             if (sun != null)
             {
@@ -137,10 +165,12 @@ namespace AscendantDao.Game
             var haze = Dull(Color.Lerp(now.haze, own, land.haze.a), Mathf.Max(cloud, mist)); haze = Color.Lerp(haze, new Color(air.r, air.g, air.b, haze.a) * Mathf.Clamp01(haze.g * 1.35f), air.a * Mathf.Sqrt(mist));
             RenderSettings.ambientSkyColor = Color.Lerp(Dull(now.skyShade, cloud) * Mathf.Lerp(1f, 1.18f, cloud), /* the light comes from all over instead */ DeepShade, deep);
             RenderSettings.ambientEquatorColor = Color.Lerp(Dull(now.wallShade, cloud) * Mathf.Lerp(1f, 1.1f, cloud), DeepShade, deep);
+            if (flash > 0f) { var light = new Color(0.62f, 0.68f, 0.82f) * (flash * (1f - deep)); RenderSettings.ambientSkyColor += light; RenderSettings.ambientEquatorColor += light * 0.7f; haze = Color.Lerp(haze, new Color(0.72f, 0.76f, 0.86f, haze.a), flash * 0.5f); }
             RenderSettings.ambientGroundColor = Color.Lerp(now.groundShade, DeepShade * 0.8f, deep);
             RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
             RenderSettings.fogStartDistance = Mathf.Lerp(now.hazeFrom * land.near * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
             RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep);
+            Shader.SetGlobalVector(NightId, NightEye * (Dark(now) * (1f - deep))); Shader.SetGlobalFloat(WaterHourId, Mathf.Max(t, deep));
             Mist(now, haze);
             if (sky != null)
             {
@@ -161,6 +191,17 @@ namespace AscendantDao.Game
         }
 
         static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
+
+        /// <summary>
+        /// By night the light in the shade is a fortieth of white, and dark cloth or fur gives back a twelfth of that: people and
+        /// beasts were black shapes before bright snow. This much is added to them alone (Shaders/Shade.hlsl), already linear.
+        /// </summary>
+        static readonly int NightId = Shader.PropertyToID("_Night");
+        /// <summary>How far the water has turned to its evening colours, for the water painted on the far land (Shaders/FarLand.shader).</summary>
+        static readonly int WaterHourId = Shader.PropertyToID("_WaterHour");
+        static readonly Vector4 NightEye = new Vector4(0.045f, 0.055f, 0.085f, 0f);
+        /// <summary>0 while the shade is as light as by day, 1 in the dead of night.</summary>
+        internal static float Dark(Look now) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.19f, Bright(now.wallShade))); }
 
         /// <summary>The mist in the low ground and the colour of far hills (Shaders/Air.shader). None underground.</summary>
         void Mist(Look now, Color haze)
@@ -197,7 +238,7 @@ namespace AscendantDao.Game
         {
             if (pool == null)
             {
-                pool = new Light[most]; held = new Vector4[most]; used = new bool[most];
+                pool = new Light[most]; held = new Vector4[most]; used = new bool[most]; part = new float[most]; gone = new bool[most]; doubt = new bool[most];
                 for (int i = 0; i < most; i++)
                 {
                     var l = new GameObject("Lantern light " + i, typeof(Light)).GetComponent<Light>();
@@ -207,12 +248,13 @@ namespace AscendantDao.Game
                     pool[i] = l;
                 }
             }
+            Again();
             for (int k = 0; k < most; k++) used[k] = false;
             for (int i = 0; i < pool.Length; i++)
             {
-                int k = pool[i].intensity > 0f ? chosen.IndexOf(held[i]) : -1;
+                int k = pool[i].intensity > 0f && !gone[i] ? chosen.IndexOf(held[i]) : -1;
                 if (k >= 0) used[k] = true;
-                float now = Mathf.Lerp(pool[i].intensity, k >= 0 ? Full(held[i]) : 0f, ease);
+                float now = Mathf.Lerp(pool[i].intensity, k >= 0 ? Full(held[i]) * part[i] : 0f, ease);
                 pool[i].intensity = k < 0 && now < 0.05f ? 0f : now;
             }
             int next = 0;
@@ -223,19 +265,99 @@ namespace AscendantDao.Game
                     while (next < chosen.Count && used[next]) next++;
                     if (next < chosen.Count)
                     {
-                        used[next] = true;
+                        used[next] = true; gone[i] = doubt[i] = false;
                         held[i] = chosen[next];
-                        pool[i].transform.position = held[i];
-                        pool[i].range = range;
-                        pool[i].intensity = Mathf.Max(0.06f, Full(held[i]) * ease);
+                        bool low; pool[i].transform.position = OffTheWall(OffTheGround(held[i], out low), Bunch(held[i]), out part[i]);
+                        pool[i].range = low ? range * 1.5f : range;
+                        pool[i].intensity = Mathf.Max(0.06f, Full(held[i]) * part[i] * ease);
                     }
                 }
                 pool[i].enabled = pool[i].intensity > 0f;
             }
         }
 
+        /// <summary>
+        /// Walls come and go: a shop puts up its boards in the evening, after the lantern beside them was lit, and the land round a lantern may still be
+        /// coming in. So the lights are asked in turn where they would go now, all of them in two seconds. If that is elsewhere it fades out there and comes on
+        /// where it belongs, at once when a wall has come and at the second ask when one has gone; if it only is to give more or less, it does so where it is.
+        /// </summary>
+        void Again()
+        {
+            if (Time.time < nextAgain) return; nextAgain = Time.time + 0.067f; long from = System.Diagnostics.Stopwatch.GetTimestamp();
+            int i = again = (again + 1) % pool.Length; if (pool[i].intensity <= 0f || gone[i]) return;
+            bool low; float share; var at = OffTheWall(OffTheGround(held[i], out low), Bunch(held[i]), out share);
+            Vector3 now = pool[i].transform.position, l = held[i];
+            if ((at - now).sqrMagnitude <= 0.0225f) { part[i] = share; doubt[i] = false; }
+            else if (doubt[i] || (at - l).sqrMagnitude > (now - l).sqrMagnitude) { gone[i] = true; doubt[i] = false; Replaced++; }
+            else doubt[i] = true;
+            AskedMs = Mathf.Max(AskedMs, (float)((System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency));
+        }
+
+        /// <summary>For the checks: how many lights have been put elsewhere, and the longest that asking one has taken.</summary>
+        public int Replaced { get; private set; }
+        public float AskedMs { get; set; }
+
+        /// <summary>
+        /// Where a lantern's light goes. A quarter of a metre under the paper is right for one that hangs, but the embers of a camp's fire lie on the
+        /// ground, so theirs was under it and lit nothing but the stones round it: such a light stands over its fire, and reaches further. Only a light
+        /// that lies under something is moved: the look goes no lower than the light itself, so a stone lantern's or glowing ore's stays where it is.
+        /// </summary>
+        static Vector3 OffTheGround(Vector3 at, out bool low)
+        {
+            RaycastHit hit; low = Physics.Raycast(at + Vector3.up * 0.35f, Vector3.down, out hit, 0.35f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
+            return low ? new Vector3(at.x, hit.point.y + 0.9f, at.z) : at;
+        }
+
+        const float OffWall = 1f, OnWall = 3.5f; // metres a light keeps from a wall, and the most of it a wall is to get
+        const int Walls = FollowCamera.Solid & ~(1 << 2);
+
+        /// <summary>
+        /// A lantern by a door hangs a hand's breadth from the wall, and light grows with the square of nearness: the wall burned white, brighter
+        /// than the paper itself. Its light stands a metre out from the wall instead, and gives no more than the wall can take. A post is no wall:
+        /// what is hit must be as broad as the lantern is.
+        /// </summary>
+        static bool Wall(Vector3 at, float turned, float far, out RaycastHit hit)
+        {
+            var way = new Vector3(Mathf.Sin(turned), 0, Mathf.Cos(turned)); if (!Physics.Raycast(at, way, out hit, far, Walls, QueryTriggerInteraction.Ignore) || hit.collider is CharacterController) return false; // nor is whoever rides past
+            var n = hit.normal; n.y = 0f; if (n.sqrMagnitude < 0.25f) return false; n.Normalize(); var side = new Vector3(n.z, 0, -n.x) * 0.35f; float deep = hit.distance + 0.3f; RaycastHit by;
+            return Physics.Raycast(at + side, -n, out by, deep, Walls, QueryTriggerInteraction.Ignore) && Physics.Raycast(at - side, -n, out by, deep, Walls, QueryTriggerInteraction.Ignore);
+        }
+
+        Vector3 OffTheWall(Vector3 at, float bunch, out float share)
+        {
+            share = 1f; float least = 1.3f; var away = Vector3.zero; RaycastHit hit;
+            for (int k = 0; k < 16; k++) if (Wall(at, k * Mathf.PI * 0.125f, least, out hit)) { least = hit.distance; away = hit.normal; away.y = 0f; away.Normalize(); }
+            if (least >= OffWall) { if (least < 1.3f) share = Mathf.Min(1f, 8f * least * least / (strength * bunch)); return at; } // far enough; only a few hung together gave a wall there twice what one does
+            // In a narrow lane half way between its walls; and what it gives is reckoned from the nearest wall where it ends up, which in a corner is another.
+            float go = OffWall - least; if (Wall(at, Mathf.Atan2(away.x, away.z), 2f * OffWall - least, out hit)) go = Mathf.Max(0f, (hit.distance - least) * 0.5f);
+            at += away * go; least = OffWall; for (int k = 0; k < 16; k++) if (Wall(at, k * Mathf.PI * 0.125f, least, out hit)) least = hit.distance;
+            share = Mathf.Min(1f, OnWall * least * least / strength); return at;
+        }
+
+        /// <summary>For the checks: the most that any wall within twelve metres of there gets from one lantern (its strength over the square of the distance).</summary>
+        public float Glare(Vector3 near)
+        {
+            float most_ = 0f; RaycastHit hit; if (pool == null) return 0f; GlareBy = "";
+            for (int i = 0; i < pool.Length; i++)
+            {
+                var l = pool[i];
+                if (l == null || !l.enabled || (l.transform.position - near).sqrMagnitude > 144f) continue;
+                for (int k = 0; k < 16; k++) if (Wall(l.transform.position, k * Mathf.PI * 0.125f, 2f, out hit))
+                {
+                    float gets = l.intensity / Mathf.Max(0.0025f, hit.distance * hit.distance); if (gets <= most_) continue;
+                    most_ = gets; bool low; float afresh; var at = OffTheWall(OffTheGround(held[i], out low), Bunch(held[i]), out afresh);
+                    GlareBy = "lantern " + (Vector3)held[i] + " of " + held[i].w + ", light " + l.transform.position + " gives " + l.intensity + " (part " + part[i] + "), " + hit.distance + " m from " + hit.collider.name + " of " + (hit.collider.transform.parent != null ? hit.collider.transform.parent.name : "nothing") + ", look " + k + " of 16; placed afresh it would stand at " + at + ", part " + afresh;
+                }
+            }
+            return most_;
+        }
+
+        /// <summary>Which lantern and which wall that was, and where its light would stand if it were placed now.</summary>
+        public string GlareBy { get; private set; } = "";
+
         /// <summary>A lantern's full strength now: more for a few hung together.</summary>
-        float Full(Vector4 l) { return strength * evening * Mathf.Sqrt(Mathf.Min(l.w, 4f)); }
+        float Full(Vector4 l) { return strength * evening * Bunch(l); }
+        static float Bunch(Vector4 l) { return Mathf.Sqrt(Mathf.Min(l.w, 4f)); }
 
         /// <summary>The lanterns' lights at once round a place, for pictures in the editor.</summary>
         public void LightAt(Transform eye)

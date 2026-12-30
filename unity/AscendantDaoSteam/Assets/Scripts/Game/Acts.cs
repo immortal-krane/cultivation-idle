@@ -49,7 +49,7 @@ namespace AscendantDao.Game
         public HandWork Hands { get { return hands; } }
 
         void Awake() { Here = this; hands = gameObject.AddComponent<HandWork>(); fields = gameObject.AddComponent<Fields>(); }
-        void OnDestroy() { if (Here == this) Here = null; bare.Clear(); }
+        void OnDestroy() { if (Here == this) Here = null; bare.Clear(); stationsOf = null; stationSites = new Sites.Site[0]; }
 
         static string S(JsonValue v, string key) { return v?[key]?.AsString() ?? ""; }
         static bool B(JsonValue v, string key) { var x = v?[key]; return x != null && x.Kind == JsonKind.Bool && x.Bool; }
@@ -111,6 +111,8 @@ namespace AscendantDao.Game
                     float r = Reach(s, p); if (r < most) { most = r; best = s; }
                 }
             var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
+            if (Underground.Now != null) { foreach (var s in Below(Underground.Now)) { float r = Reach(s, p); if (r < most) { most = r; best = s; } } return best; } // the land's own places are far overhead
+            foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most && !Someone(p, Flat(s.stand, p))) { most = r; best = s; } }
             // Indoors: the stove of a teahouse or an inn, and in the sect's halls what nobody sits at.
             foreach (var d in Doorway.All)
             {
@@ -119,6 +121,71 @@ namespace AscendantDao.Game
                 float r = Reach(s, p); if (r < most) { most = r; best = s; }
             }
             return best;
+        }
+
+        /// <summary>Whether somebody one can speak to is nearer than that. Gao Bai stands 2.4 m before the Hundred Pills' furnace, and its line hid them.</summary>
+        static bool Someone(Vector3 p, float than)
+        {
+            var f = Folk.Here; if (f == null) return false; than = Mathf.Min(than, 2.7f);
+            for (int i = 0; i < f.People.Count; i++) if (f.People[i].go != null && Flat(f.People[i].at, p) < than) return true;
+            return false;
+        }
+
+        Underground belowOf; readonly List<Sites.Site> below_ = new List<Sites.Site>();
+        /// <summary>What is done in a cave: sitting down, on the mat or the stone by the pool (caverns.py, "meditate"), and in a land's mine its seams.</summary>
+        List<Sites.Site> Below(Underground u)
+        {
+            if (u == belowOf || u.Plan == null) { if (u != belowOf) below_.Clear(); return below_; } belowOf = u; below_.Clear();
+            foreach (var q in u.Plan.places)
+            {
+                if (q.act == "ore") { var vein = Seam(u, q); if (vein != null) below_.Add(vein); continue; }
+                if (q.act != "meditate" || !string.IsNullOrEmpty(q.look) || below_.Exists(o => o.kind == "seat")) continue;
+                var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing);
+                below_.Add(new Sites.Site { id = "seat_" + u.room.Substring(u.room.LastIndexOf('/') + 1), kind = "seat", look = "", name = u.title, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] });
+            }
+            return below_;
+        }
+
+        /// <summary>
+        /// A seam in the wall of a mine. It is no vein of its own: it is one of the land's own veins of that ore come up to from below, and goes by that one's id. So the
+        /// engine counts the two as one: the same level, time and yield, and what comes away in the hand first is had once in three days, up there or down here.
+        /// Every seam of one ore is the same vein. Null where the land has no such vein, where the mine is no land's mine, or where a miner stands at it.
+        /// </summary>
+        static Sites.Site Seam(Underground u, RoomPlan.Place q)
+        {
+            string ore = u.Ore(q); var here = Sites.Here; if (ore == null || here == null || Array.Exists(u.Plan.places, o => o.look == "miner" && Flat(o.at, q.at) < 0.9f)) return null;
+            var vein = Array.Find(here.sites, s => s.kind == "ore" && s.look == ore); if (vein == null) return null;
+            var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing); face.y = 0f; face.Normalize(); RaycastHit wall;
+            if (!Physics.Raycast(stand + Vector3.up * 1.1f, face, out wall, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return null;
+            var from = wall.point - face; from.y = stand.y; // a pick's length from the rock
+            return new Sites.Site { id = vein.id, kind = "ore", look = ore, name = u.title, stand = from, at = wall.point, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] };
+        }
+
+        /// <summary>Named places of the lands beyond the Foothills that are a craft's own ground: the craft, and where one stands for it from the
+        /// middle of the place: metres out front, metres to the side (its own right as it looks out), metres up. The Foothills' own are kept places (FoothillsSites.cs, Benches).</summary>
+        struct Station { public string land, place, craft; public float ahead, side, up; public Station(string land, string place, string craft, float ahead, float side = 0f, float up = 0f) { this.land = land; this.place = place; this.craft = craft; this.ahead = ahead; this.side = side; this.up = up; } }
+        static readonly Station[] stations =
+        {
+            new Station("emberWastes", "hpFurnace", "alchemy", 8f), // before the great furnace of the Hundred Pills, as before the Foothills' own
+            new Station("emberWastes", "smelterSlagfoot", "forging", 7.2f, -4.6f), // beside the runs of slag, on the side away from the still
+            new Station("venomJungle", "mbYard", "beastTaming", 8f), // before the gateway of the kennels
+            new Station("soulValley", "nsTerrace", "divination", 4.4f, 0f, 1.4f), // up on the terrace, before the bronze sphere
+            new Station("frostpeak", "westTerrace", "divination", 4.4f, 0f, 1.4f), new Station("frostpeak", "eastTerrace", "divination", 4.4f, 0f, 1.4f)
+        };
+        static string stationsOf; static Sites.Site[] stationSites = new Sites.Site[0];
+
+        /// <summary>The stations of one land, from where its named places stand.</summary>
+        public static Sites.Site[] Stations(SaveKeeper keeper, string land)
+        {
+            if (land == stationsOf) return stationSites;
+            var list = new List<Sites.Site>();
+            foreach (var q in stations)
+            {
+                if (q.land != land) continue; var p = keeper.Spot(q.land, q.place); if (p == null) continue;
+                var front = p.at - p.centre; front.y = 0f; front.Normalize(); var stand = p.centre + front * q.ahead + Vector3.Cross(Vector3.up, front) * q.side + Vector3.up * q.up;
+                list.Add(new Sites.Site { id = "bench_" + q.craft + "_" + q.place, kind = "bench", look = q.craft, name = p.title, stand = stand, at = stand, yaw = Mathf.Atan2(-front.x, -front.z) * Mathf.Rad2Deg, room = 3f, way = new Vector3[0] });
+            }
+            stationsOf = land; return stationSites = list.ToArray();
         }
 
         /// <summary>The place to work in a room, or null. Its people keep theirs, so it is worked out from where they are (sectrooms.py): a desk
@@ -138,11 +205,13 @@ namespace AscendantDao.Game
                 { if (q.act == "sit" && q.look == "elder") { craft = "formations"; name = "the array desk"; at = q.at + q.facing * 1.3f; facing = -q.facing; } }
                 else if (d.use == "armoury") // across the table the blades are laid out on
                 { if (q.act == "stand" && q.look == "sword") { craft = "enchanting"; name = "the glyph table"; at = q.at + q.facing * 1.5f; facing = -q.facing; } }
+                else if (d.use == "starHall") // the Nine Star hall's map table: its disciple reads at one end, the other is free
+                { if (q.act == "stand" && q.look == "disciple") { craft = "formations"; name = "the star map's table"; at = new Vector3(-q.at.x, q.at.y, q.at.z); facing = -q.facing; } }
                 if (craft != null) break;
             }
             if (craft == null) return null;
             var stand = d.transform.TransformPoint(at); // a mirrored house mirrors this with it
-            var face = d.transform.TransformDirection(Vector3.Scale(facing, new Vector3(Mathf.Sign(d.transform.localScale.x), 1, 1)));
+            var face = d.transform.TransformDirection(Vector3.Scale(facing, new Vector3(Mathf.Sign(d.transform.lossyScale.x), 1, 1)));
             return new Sites.Site { id = (craft == "cuisine" ? "stove_" : "desk_" + craft + "_") + Mathf.RoundToInt(stand.x) + "_" + Mathf.RoundToInt(stand.z), kind = "bench", look = craft, name = name, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] };
         }
 
@@ -241,6 +310,24 @@ namespace AscendantDao.Game
 
         string wasGot, wasNote, wasKey, below = ""; bool wasHeld;
 
+        Sites.Site grounded; string groundSays = ""; float groundNext;
+        /// <summary>What ground a seat stands on, in words: the same that the motes show once one sits (QiSigns.cs). It says nothing of what that is worth, for a sitting is worth the same anywhere.</summary>
+        string GroundOf(Sites.Site s)
+        {
+            if (s == grounded && Time.time < groundNext) return groundSays; grounded = s; groundNext = Time.time + 3f; // the land round it may still be on its way
+            switch (QiSigns.Ground(s.stand))
+            {
+                case "fire": groundSays = "Fire runs under this ground"; break;
+                case "snow": groundSays = "The cold comes down here from above"; break;
+                case "spirits": groundSays = "The dead are not far from here"; break;
+                case "water": groundSays = "Water lies close by"; break;
+                case "height": groundSays = "Nothing stands between here and the wind"; break;
+                case "stone": groundSays = "Deep stone, and no wind at all"; break;
+                default: groundSays = ""; break;
+            }
+            return groundSays;
+        }
+
         void Tell(Sites.Site by)
         {
             var t = Told(by);
@@ -265,7 +352,7 @@ namespace AscendantDao.Game
                 }
                 under = at.kind == "seat" ? "Walk away and it pauses" : below;
             }
-            else { key = true; line = S(t, "press"); under = S(t, "note"); }
+            else { key = true; line = S(t, "press"); under = S(t, "note"); if (by != null && by.kind == "seat" && under.Length == 0) under = GroundOf(by); }
             said = true;
             keeper.Hud.Say(line, under, key);
         }

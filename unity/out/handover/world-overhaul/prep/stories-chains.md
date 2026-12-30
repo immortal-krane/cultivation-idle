@@ -1,11 +1,14 @@
-# stories-queue.patch and stories-chains.patch
+# stories-queue.patch (in the game), stories-chains.patch and stories-chains-check.patch
 
-Written 2026-12-22, after the owner said yes to chains C2 and C3. **Do not apply `stories-chains` until the single stories have passed their check.**
+Written 2026-12-22, after the owner said yes to chains C2 and C3. **Cut again 2026-12-23** for today's files. C4 is not agreed and is not in it.
 Side stories only; nothing of the main story.
 
-**Order:** `stories-13-16`, `stories-models`, `stories-queue`, `stories-chains`, one after another. `stories-queue` also goes on by itself, at any time. `stories-chains` needs `stories-13-16` first.
+**To put in, for part A, group 7:** `stories-chains`, then `stories-chains-check`, both with plain `git apply` from the repo's root (the second is for `stories/story-check.py`, which git does not keep, so `--index` refuses it). `stories-13-16`, `stories-models` and `stories-queue` are already in the game: do not put them on again.
+The old cut stopped fitting because the line before `bellsTide` was mended since. The words, hours and distances of the five entries are the same as before, letter for letter.
 
-**Checked:** all four go onto today's files in a copy, and the game code compiles with Unity's own compiler, 0 errors. **Not checked:** nothing was played.
+**The single stories passed first**, as asked: Frostpeak 0 wrong of 14, Leviathan 0 of 20, Fens 0 of 13 (run `n16a`, 23 December), Red Dust 0 of 7 (`x1f`, 22 December).
+
+**Checked on the new cut:** both go on today's files, and no patch in part A touches either file. The game's code compiles with it, 0 errors. The packed engine opens the check's throwaway save in all four lands and says "done" to the far-off finds in it, and "not done" without them. **Not checked:** nothing was played.
 
 ## stories-queue: a line waits for the one before it (`Stories.cs`)
 **Read in the code, not seen:** when two story lines are due at once, the second replaces the first one frame later. The first is never read, and does not come back until the next sitting. The drafts say such lines wait for each other; they do not.
@@ -24,7 +27,7 @@ In the story check the wait is 1 second, so the check hardly slows.
 
 They pay nothing.
 
-The patch also changes `stories/story-check.py` (git-ignored). The tour can only make finds in the land it stands in, so the throwaway save of these four lands starts with the far-off finds.
+`stories-chains-check.patch` changes `stories/story-check.py` (git-ignored). The tour can only make finds in the land it stands in, so the throwaway save of these four lands starts with the far-off finds.
 
 ## How to check after a build
 `python stories/story-check.py chains frostpeak leviathanCoast ghostlightFens redDust`, from `unity/out/handover`. Six beats should PASS: `bellsFrost/lake`, `bellsTide/tide`, `bellsFen/shrine`, `ledgerDebtHarbour/du` and `/shang`, `ledgerDebtWell/well`. The older stories there must still pass.

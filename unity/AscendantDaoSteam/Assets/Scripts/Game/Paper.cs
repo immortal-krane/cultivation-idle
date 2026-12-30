@@ -10,7 +10,11 @@ namespace AscendantDao.Game
     public static class Paper
     {
         // On paper.
-        public static readonly Color Sheet = new Color(0.905f, 0.865f, 0.775f), Ink = new Color(0.125f, 0.105f, 0.095f), Faded = new Color(0.335f, 0.285f, 0.235f);
+        public static readonly Color Sheet = new Color(0.905f, 0.865f, 0.775f), Ink = new Color(0.125f, 0.105f, 0.095f), Worn = new Color(0.335f, 0.285f, 0.235f);
+        /// <summary>As it was, to compare (-faint): grey words in the worn ink, and nothing behind the line of keys.</summary>
+        public static readonly bool Faint = Route.Flag("-faint");
+        /// <summary>The quieter words. The worn ink they had measured 3.3 to 3.7 to 1 in the pictures, its thin letters paler still than the ink; it is left for buttons that are off and for the signs on the map.</summary>
+        public static readonly Color Faded = Faint ? Worn : new Color(0.188f, 0.157f, 0.130f);
         public static readonly Color Cinnabar = new Color(0.575f, 0.155f, 0.105f), Jade = new Color(0.165f, 0.415f, 0.345f), Field = new Color(0.835f, 0.785f, 0.680f), Trough = new Color(0.760f, 0.705f, 0.600f);
         // Over the world.
         public static readonly Color Pale = new Color(0.96f, 0.93f, 0.86f), Dim = new Color(0.84f, 0.80f, 0.72f), Gold = new Color(0.92f, 0.77f, 0.46f), Wash = new Color(0.055f, 0.050f, 0.050f, 0.80f);
@@ -81,8 +85,19 @@ namespace AscendantDao.Game
     {
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
-            base.DoStateTransition(state, instant); var t = GetComponentInChildren<Text>(true); if (t == null) return;
-            t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal ? Paper.Ink : Paper.Pale;
+            base.DoStateTransition(state, instant); foreach (var t in GetComponentsInChildren<Text>(true)) // the small print under the name too
+            t.color = state == SelectionState.Disabled ? Paper.Worn : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
+        }
+
+        /// <summary>As it was, to compare: red under the pointer and red in hand (-twored).</summary>
+        public static readonly bool Two = Route.Flag("-twored");
+
+        /// <summary>A pointer that moves onto it takes the hand along, so that one button is red and not two. One that only lies there while a list moves under it does not, and nobody is taken out of a line they are typing.</summary>
+        public override void OnPointerEnter(UnityEngine.EventSystems.PointerEventData how)
+        {
+            base.OnPointerEnter(how); var all = UnityEngine.EventSystems.EventSystem.current; if (all == null || Two || how.delta.sqrMagnitude < 0.01f || !IsInteractable() || all.alreadySelecting) return;
+            var from = how.position - how.delta; if (from.x < 0f || from.y < 0f) return; // let go as a page opens, the pointer jumps in from outside the picture: nobody moved it
+            var now = all.currentSelectedGameObject; if (now == gameObject || now != null && now.GetComponent<InputField>() != null) return; all.SetSelectedGameObject(gameObject);
         }
     }
 }

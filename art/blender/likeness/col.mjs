@@ -1,0 +1,5 @@
+// node col.mjs <sheet> <render prefix>: mean linear colour of the same patches in drawing and model
+import sharp from 'sharp'
+const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},[P,D]=process.argv.slice(2)
+const f=async(p,x,y,w,h)=>{const {data}=await sharp(p).removeAlpha().extract({left:Math.round(x),top:Math.round(y),width:Math.round(w),height:Math.round(h)}).raw().toBuffer({resolveWithObject:true});let m=[0,0,0],n=data.length/3,q=0,l=0;for(let i=0;i<n;i++){let g=0;for(let c=0;c<3;c++){const v=lin(data[i*3+c]);m[c]+=v/n;g+=v/3}l+=g/n;q+=g*g/n}return m.map(v=>v.toFixed(4)).join(' ')+' spread '+(Math.sqrt(Math.max(0,q-l*l))/l).toFixed(2)}
+for(const [n,x,y,w,h] of [['chest',222,115,16,35],['skirt',214,225,16,60],['upper back',235,640,40,40],['skirt back',225,740,50,60],['sleeve',192,130,12,14],['trousers',212,385,16,22],['ivory',250,240,8,60],['boot',206,440,10,14],['hair',246,36,18,6]]){const b=y>512,k=(await sharp(`${D}_front.png`).metadata()).width/512;console.log(n.padEnd(11),'drawing',await f(P,x,y,w,h),'| model',await f(`${D}_${b?'back':'front'}.png`,x*k,(b?y-512:y)*k,w*k,h*k))}

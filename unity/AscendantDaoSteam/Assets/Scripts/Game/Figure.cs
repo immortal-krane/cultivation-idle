@@ -24,6 +24,9 @@ namespace AscendantDao.Game
         int once = -1;
         bool hold;
         int resume = -1;
+        /// <summary>The one-shot playing is only a way back to rest, which anything may break off, and how long it takes to leave.</summary>
+        float leave;
+        int next = -1; float nextLeave, nextSpeed;
 
         public bool Has(string name) { return index.ContainsKey(name); }
 
@@ -87,7 +90,8 @@ namespace AscendantDao.Game
         void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
 
         /// <summary>Loop a clip, blending from what was playing.</summary>
-        public void Loop(string name, float blend = 0.2f, float speed = 1f)
+        /// <param name="inStep">Take up the stride where the last clip has it: a walk becomes a run on the same foot.</param>
+        public void Loop(string name, float blend = 0.2f, float speed = 1f, bool inStep = false)
         {
             int i;
             if (!index.TryGetValue(name, out i)) return;
@@ -99,7 +103,7 @@ namespace AscendantDao.Game
                 return;
             }
             if (i == target) { mixer.GetInput(i).SetSpeed(speed); return; }
-            if (weight[i] == 0) mixer.GetInput(i).SetTime(0);
+            if (weight[i] == 0) mixer.GetInput(i).SetTime(inStep && target >= 0 ? Through(clips[target].name) * clips[i].length : 0);
             target = i;
             fade = blend;
             mixer.GetInput(i).SetSpeed(speed);
@@ -110,16 +114,39 @@ namespace AscendantDao.Game
         {
             int i;
             if (!index.TryGetValue(name, out i)) return false;
+            GoOn();
             if (once < 0) resume = target >= 0 ? target :
                 index.TryGetValue("Idle", out int idle) ? idle :
                 index.TryGetValue("Stand", out int stand) ? stand : i;
-            once = i; hold = false;
+            once = i; hold = false; leave = 0f; next = -1;
             target = i;
             fade = Mathf.Min(blend, clips[i].length * .45f);
             var p = mixer.GetInput(i);
             p.SetTime(0);
             p.SetSpeed(speed);
             return true;
+        }
+
+        /// <summary>A way back to rest: played once, but the body is free all the while (Busy is false), and Yield breaks it off.</summary>
+        public bool Settle(string name, float blend, float leaving, float speed = 1f)
+        {
+            if (!Once(name, blend, speed)) return false;
+            leave = leaving; return true;
+        }
+
+        /// <summary>After the clip just begun, if they rest and nothing else is asked for: the way back from it.</summary>
+        public void Then(string name, float leaving, float speed = 1f)
+        {
+            int i; if (once < 0 || !index.TryGetValue(name, out i)) return;
+            next = i; nextLeave = leaving; nextSpeed = speed;
+        }
+
+        public bool Settling { get { return once >= 0 && leave > 0f; } }
+        /// <summary>They have somewhere to go: no more of the way back.</summary>
+        public void Yield()
+        {
+            if (!Settling) return;
+            once = -1; target = resume; fade = 0.18f; leave = 0f;
         }
 
         /// <summary>The clip just begun stays at its end: one who has fallen does not get up again.</summary>
@@ -129,7 +156,7 @@ namespace AscendantDao.Game
         public void BeginLoop(string name, float phase)
         {
             if (!index.TryGetValue(name, out int i)) return;
-            once = resume = -1;
+            GoOn(); once = resume = next = -1; leave = 0f;
             target = i;
             fade = 0;
             for (int k = 0; k < weight.Length; k++)
@@ -147,10 +174,34 @@ namespace AscendantDao.Game
             return Mathf.Repeat((float)mixer.GetInput(i).GetTime() / Mathf.Max(0.01f, clips[i].length), 1f);
         }
 
-        public bool Busy { get { return once >= 0; } }
+        public bool Busy { get { return once >= 0 && leave <= 0f; } }
         internal string TargetClip => target < 0 ? null : clips[target].name;
 
-        void Update() => Blend(Time.deltaTime);
+        float halt, owed; bool halted, quick;
+        /// <summary>
+        /// The whole figure stops for a blink, as a blade does when it bites, and the rest of the motion goes quicker until it is
+        /// where it would have been: a burst or an art waits for its end, and is not to wait longer. A new motion begun
+        /// meanwhile ends all of it.
+        /// </summary>
+        public void Halt(float seconds)
+        {
+            if (!graph.IsValid() || seconds <= 0f) return;
+            halt = Mathf.Max(halt, seconds); if (!halted) { halted = true; mixer.SetSpeed(0); }
+        }
+        public bool Halted { get { return halted; } }
+        void GoOn() { owed = 0f; if (!halted && !quick) return; halted = quick = false; halt = 0f; mixer.SetSpeed(1); }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (halted) { halt -= dt; if (halt > 0f) { owed += dt; return; } halted = false; halt = 0f; quick = true; }
+            if (quick && dt > 0f)
+            {
+                float more = Mathf.Min(owed, dt * 0.75f); owed -= more; mixer.SetSpeed(1f + more / dt); // to the frame: neither short nor over
+                if (more <= 0f) { quick = false; mixer.SetSpeed(1); }
+            }
+            Blend(dt);
+        }
 
         internal void SampleBlend(float seconds)
         {
@@ -163,10 +214,13 @@ namespace AscendantDao.Game
         void Blend(float seconds)
         {
             if (hold && once >= 0) { var last = mixer.GetInput(once); if (last.GetTime() >= clips[once].length - 0.06f) last.SetSpeed(0); }
-            else if (once >= 0 && mixer.GetInput(once).GetTime() >= clips[once].length - fade)
+            else if (once >= 0 && mixer.GetInput(once).GetTime() >= clips[once].length - Mathf.Max(fade, leave))
             {
-                once = -1;
+                int then = resume >= 0 && clips[resume].name == "Idle" ? next : -1;
+                if (leave > 0f) fade = leave;
+                once = next = -1; leave = 0f;
                 target = resume;
+                if (then >= 0) Settle(clips[then].name, 0.05f, nextLeave, nextSpeed);
             }
             float step = fade <= 0 ? 1 : seconds / fade;
             float total = 0;

@@ -143,7 +143,11 @@ namespace AscendantDao.EditorTools
         /// <summary>The version of a building with a real doorway: FoothillsRooms.cs puts it in its closed one's place.</summary>
         internal static bool Opens(Variant v) { return v.name.EndsWith("Open"); }
 
-        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; }
+        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; /* a great building's ways in, rooms and hallways (GreatInsides.cs) */ public KitInside[] insides; }
+        /// <summary>One inside of a great building: its room model's number, its hours (none: always open), its boxes from wall to wall (they overlap where one walks from one to the next), its ways in; or, `joined`, where a neighbour's hallway comes in.</summary>
+        [System.Serializable] internal sealed class KitInside { public int room; public string kind, use; public float from, until; public bool joined; public KitBox[] within; public KitWay[] doors; public KitWay entry; }
+        /// <summary>`face`: which way it opens, 0 the front, 90 the drawing's +x side, 180 the back, 270 its -x side. `step`: how far out one stands before it.</summary>
+        [System.Serializable] internal sealed class KitWay { public float x, y, z, w, h, face, step; public string leaf; }
         [System.Serializable] internal sealed class KitBox { public float x0, y0, z0, x1, y1, z1; }
         [System.Serializable] internal sealed class KitSpot { public string act, look; public float x, y, z, face; public float[] way; }
         [System.Serializable] internal sealed class KitLight { public float x, y, z, reach; /* not a lamp: the sky's own light */ public bool day; }
@@ -170,7 +174,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The atlas again at a quarter size, black but for the paper in its window and lantern pictures.</summary>
         internal static Texture2D WindowGlow(string atlas, string list, string path)
         {
-            if (!File.Exists(atlas) || !File.Exists(list)) return null;
+            if (!File.Exists(atlas) || !File.Exists(list)) return null; path = path.Replace("Glow.png", "Glow3.png"); // 3: the poor houses' barred windows glow as well, in every colour of wood (hmBars and the colour, homes.py), so the older pictures are not used again
             if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) < File.GetLastWriteTimeUtc(atlas))
             {
                 var src = new Texture2D(2, 2, TextureFormat.RGB24, false);
@@ -178,7 +182,7 @@ namespace AscendantDao.EditorTools
                 const int step = 4; int n = src.width / step;
                 var from = src.GetPixels32(); var to = new Color32[n * n];
                 for (int i = 0; i < to.Length; i++) to[i] = new Color32(0, 0, 0, 255);
-                foreach (System.Text.RegularExpressions.Match hit in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(list), "\"(kitLattice|kitLatticeRich|lanternPaper\\w+)\":\\s*\\[\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)"))
+                foreach (System.Text.RegularExpressions.Match hit in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(list), "\"(kitLattice|kitLatticeRich|kitBars|hmBars\\w+|lanternPaper\\w+)\":\\s*\\[\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)"))
                 {
                     int x0 = int.Parse(hit.Groups[2].Value), y0 = int.Parse(hit.Groups[3].Value), size = int.Parse(hit.Groups[4].Value);
                     for (int y = y0; y < y0 + size; y += step)
@@ -187,6 +191,7 @@ namespace AscendantDao.EditorTools
                             int r = 0, g = 0, b = 0;
                             for (int v = 0; v < step; v++) for (int u = 0; u < step; u++) { var c = from[(y + v) * src.width + x + u]; r += c.r; g += c.g; b += c.b; }
                             r /= step * step; g /= step * step; b /= step * step;
+                            if (hit.Groups[1].Value.Contains("Bars")) { float gap = 0.62f * (1f - Mathf.InverseLerp(48f, 72f, Mathf.Max(r, g))); to[y / step * n + x / step] = new Color32((byte)(230f * gap), (byte)(196f * gap), (byte)(140f * gap), 255); continue; } // a poor house has no paper: a small light in the dark behind the bars
                             float paper = Mathf.InverseLerp(90f, 170f, Mathf.Max(r, g)); // the wood between stays dark
                             to[y / step * n + x / step] = new Color32((byte)(r * paper), (byte)(g * paper), (byte)(b * paper), 255);
                         }
@@ -266,6 +271,11 @@ namespace AscendantDao.EditorTools
                 for (int i = 0; i < own.Length; i++) mats[i] = (own[i] != null && Resolve != null ? Resolve(own[i].name) : null) ?? mat;
                 r.sharedMaterials = mats;
                 c.gameObject.isStatic = true;
+                // Past 65,535 points the pack joins a mesh with short point numbers and draws its last parts between the wrong points (the
+                // Mother Tree's timbers, 2026-12-23; long numbers in the model did not help). Such a one stands by itself.
+                var shape = c.GetComponent<MeshFilter>();
+                if (shape != null && shape.sharedMesh != null && shape.sharedMesh.vertexCount > 65535)
+                    GameObjectUtility.SetStaticEditorFlags(c.gameObject, GameObjectUtility.GetStaticEditorFlags(c.gameObject) & ~StaticEditorFlags.BatchingStatic);
                 int k = c.name.EndsWith("_LOD0") ? 0 : c.name.EndsWith("_LOD1") ? 1 : c.name.EndsWith("_LOD2") ? 2 : -1;
                 if (k < 0 && v.kit == "prop") k = 0; // a prop is one model, and its file names it without the LOD
                 if (k < 0) continue;

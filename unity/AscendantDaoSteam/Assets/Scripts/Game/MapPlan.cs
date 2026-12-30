@@ -48,8 +48,31 @@ namespace AscendantDao.Game
         /// <summary>The middle of the screen (metres), metres a dot covers, and the screen's size in dots.</summary>
         public float east, north, scale = 9f, width = 1920, height = 1080;
 
-        readonly float[] box = new float[4 * 640];
-        int boxes;
+        readonly float[] box = new float[4 * 640], kept = new float[4 * 4];
+        int boxes, keeps;
+
+        /// <summary>Where words and buttons of the screen itself lie, in dots from its middle: no name goes under them.</summary>
+        public void KeepNone() { keeps = 0; }
+        public void Keep(float x0, float y0, float x1, float y1) { if (keeps == 4) return; int k = keeps++ * 4; kept[k] = x0; kept[k + 1] = y0; kept[k + 2] = x1; kept[k + 3] = y1; }
+
+        bool Under(float x0, float y0, float x1, float y1)
+        {
+            for (int k = 0; k < keeps * 4; k += 4) if (x0 < kept[k + 2] && x1 > kept[k] && y0 < kept[k + 3] && y1 > kept[k + 1]) return true;
+            return false;
+        }
+
+        /// <summary>A mark under a button or the help cannot be read or pressed: it is not drawn, and comes out as the map is moved.</summary>
+        bool Covered(MapMark m) { return Under(m.x - 9f, m.y - 9f, m.x + 9f, m.y + 9f); }
+
+        /// <summary>For the check: marks and names under the screen's own words. The place picked out is shown wherever it lies.</summary>
+        public int Hidden(MapLand[] lands, MapMark[] marks)
+        {
+            int n = 0; float t = NameTall * 0.5f - 1f;
+            foreach (var m in marks) if (m.shown && !m.chosen && Covered(m)) n++;
+            foreach (var m in marks) if (m.shown && m.named && !m.chosen) { float x = m.align < 0 ? m.nameX : m.align > 0 ? m.nameX - m.wide : m.nameX - m.wide * 0.5f; if (Under(x, m.nameY - t, x + m.wide, m.nameY + t)) n++; }
+            foreach (var l in lands) if (l.shown && Under(l.x - l.wide * 0.5f, l.y - LandTall * 0.5f + 1f, l.x + l.wide * 0.5f, l.y + LandTall * 0.5f - 1f)) n++;
+            return n;
+        }
 
         bool Free(float x0, float y0, float x1, float y1)
         {
@@ -79,13 +102,13 @@ namespace AscendantDao.Game
         /// <summary>Puts every mark and name in its place. (youX, youY): where the cultivator's own mark stands, kept clear.</summary>
         public void Lay(MapLand[] lands, MapMark[] marks, float youX, float youY)
         {
-            boxes = 0;
+            boxes = 0; for (int k = 0; k < keeps * 4; k += 4) Take(kept[k], kept[k + 1], kept[k + 2], kept[k + 3]);
             Take(youX - 17, youY - 17, youX + 17, youY + 17);
             // The marks themselves first: a name may go anywhere but over one of them.
             foreach (var m in marks)
             {
                 m.x = X(m.east); m.y = Y(m.north); m.named = false;
-                m.shown = m.state != MarkState.Unknown && (m.chosen || scale <= MarkFrom(m.kind)) && On(m.x, m.y, 20);
+                m.shown = m.state != MarkState.Unknown && (m.chosen || scale <= MarkFrom(m.kind) && !Covered(m)) && On(m.x, m.y, 20);
                 if (m.shown) Take(m.x - 10, m.y - 10, m.x + 10, m.y + 10);
             }
             // Then the names, the ones that matter most first: the one picked out, the lands, towns, villages, places.

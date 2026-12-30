@@ -7,7 +7,7 @@ Plan: `prep/plans/cloudpiercer.json` (today's plan, edited). Views: `prep/views/
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
-**First, once for the whole group:** add the two lines from `prep/SCHEDULE.md` ("First") to `batch/harness/ready.py`, or every dry run stops with "not whole in the kit".
+**The dry run's own fix is in:** `batch/harness/ready.py` already has the two lines from `prep/SCHEDULE.md` ("First"). Do not add them again.
 
 From the repo root:
 ```bash
@@ -132,8 +132,14 @@ Group C of `prep/SCHEDULE.md`: lands 13 to 16, one join and one pack, about 1 h 
 ## For the owner
 Nothing here blocks the build. One question is **open and left as it is**: The Climber Without the Stair. The bones lie at (8926, 1598), 1.4 km south of the stair, where the old draft said "west of the stair". **My recommendation: leave the bones and keep the changed lines, which are what the patch has typed.** If the bones should move to the cliff instead, put the drafted lines back (`stories-13-16.md`).
 
+## Hidden finds of its own: made, 2026-12-22
+`peakBones`, `peakCairn`, `peakUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 - That the cloud is in view from the moved pavilion.
 - That `longStair` and `wide` are free of smears today: they have not been taken again since the fix.
 - That anybody stands at the foot of the stair for The Stair-Breaker's Foot.
 - `cupAtStair` (already in the game) asks 4.0 m, and one stands exactly 4.0 m from the middle. If it fails, give it 5 m.
+
+## Dry run of the plan as it is now, 2026-12-22 15:42
+By the session that builds the land, with all patches in the project (**do not apply any**). Newer than every count above: passes as it was: 58 kept places, the pavilion over the east cloud at 110 m and 3%, all halts clear of the roads. Not built yet.

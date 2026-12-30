@@ -782,6 +782,7 @@ namespace AscendantDao.EditorTools
                         float y = Hat(p.x, p.y); if (far < 99f && !OwnsRound(p, 12f) || y - Hat(c.x, c.y) > far * (r - rad * 0.8f)) continue;
                         if (y > bestY) { bestY = y; best = p; }
                     }
+                if (st["lookout"] != null) { best = U(EN(st["lookout"])); bestY = Hat(best.x, best.y); } // the plan names the place: the highest ground may be over a river
                 if (bestY == float.MinValue) continue;
                 var from = c + (best - c).normalized * rad * 0.8f;
                 roads.Add(new Road { id = st["id"].AsString() + "Trail", name = "the trail from " + st["name"].AsString() + " to its lookout", kind = "trail", width = 1.6f, grade = 0.25f, pts = Route(from, best, 0.25f, false) });
@@ -915,8 +916,10 @@ namespace AscendantDao.EditorTools
 
         static void Pads()
         {
+            var bare = land.plan["atStreet"] != null ? (float[])field.Clone() : null;
             foreach (var l in lots) Level(l);
             foreach (var f in feet) if (f.lot == null && !f.fixedY) Level(f);
+            if (bare != null) AtStreet(bare); // LandStreets.cs
             foreach (var f in feet) if (f.lot != null) f.y = f.lot.y;
             foreach (var f in fences) if (f.lot != null) f.y = f.lot.y;
             GovernorsRamp();
@@ -1041,7 +1044,7 @@ namespace AscendantDao.EditorTools
                 }
             if (pieces.Count == 0) { Solids(null, solids); return; } // only a bridge's unseen deck: still something to stand on
             var cache = new Dictionary<Mesh, KeyValuePair<Vector3[], Vector3[]>>(); var triCache = new Dictionary<Mesh, int[]>();
-            var mats = new List<string>(); var verts = new List<Vector3>(); var norms = new List<Vector3>(); var tris = new List<List<int>>();
+            var mats = new List<string>(); var verts = new List<Vector3>(); var norms = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<List<int>>();
             foreach (var p in pieces)
             {
                 int mi = mats.IndexOf(p.mat);
@@ -1049,21 +1052,29 @@ namespace AscendantDao.EditorTools
                 KeyValuePair<Vector3[], Vector3[]> vn;
                 if (!cache.TryGetValue(p.mesh, out vn)) { vn = new KeyValuePair<Vector3[], Vector3[]>(p.mesh.vertices, p.mesh.normals); cache[p.mesh] = vn; triCache[p.mesh] = p.mesh.triangles; }
                 var nm = p.m.inverse.transpose; int b0 = verts.Count;
-                for (int i = 0; i < vn.Key.Length; i++) { verts.Add(p.m.MultiplyPoint3x4(vn.Key[i])); norms.Add(nm.MultiplyVector(vn.Value[i]).normalized); }
+                var size = p.m.lossyScale;
+                for (int i = 0; i < vn.Key.Length; i++) { verts.Add(p.m.MultiplyPoint3x4(vn.Key[i])); norms.Add(nm.MultiplyVector(vn.Value[i]).normalized); uvs.Add(Courses(Vector3.Scale(vn.Key[i], size), vn.Value[i])); }
                 foreach (var t in triCache[p.mesh]) tris[mi].Add(b0 + t);
             }
             var mesh = new Mesh { name = "Layout " + a + "_" + b, indexFormat = IndexFormat.UInt32 };
-            mesh.SetVertices(verts); mesh.SetNormals(norms); mesh.subMeshCount = mats.Count;
+            mesh.SetVertices(verts); mesh.SetNormals(norms); mesh.SetUVs(0, uvs); mesh.subMeshCount = mats.Count;
             for (int i = 0; i < mats.Count; i++) mesh.SetTriangles(tris[i], i);
-            mesh.RecalculateBounds();
+            mesh.RecalculateTangents(); mesh.RecalculateBounds();
             AssetDatabase.CreateAsset(mesh, Out + "Tiles/Layout " + a + "_" + b + ".asset");
             var go = new GameObject("Layout (temporary)", typeof(MeshFilter), typeof(MeshRenderer));
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            var ms = new Material[mats.Count]; for (int i = 0; i < mats.Count; i++) ms[i] = layoutMats[mats[i]];
+            var ms = new Material[mats.Count]; for (int i = 0; i < mats.Count; i++) ms[i] = (mats[i] == "stone" ? KitMaterial("mm_stoneFoundation") : null) ?? layoutMats[mats[i]]; // footings and steps in the houses' own stone
             go.GetComponent<MeshRenderer>().sharedMaterials = ms;
             go.isStatic = true;
             ForCamera(go.transform, mesh); // roofs, gatehouses and wall caps
             Solids(go.transform, solids);
+        }
+
+        /// <summary>Where a point of a block's face lies on the stone's picture, two metres to a side: courses level, joints upright.</summary>
+        static Vector2 Courses(Vector3 at, Vector3 face)
+        {
+            face = new Vector3(Mathf.Abs(face.x), Mathf.Abs(face.y), Mathf.Abs(face.z));
+            return (face.y > 0.7f ? new Vector2(at.x, at.z) : face.x > face.z ? new Vector2(at.z, at.y) : new Vector2(at.x, at.y)) * 0.5f;
         }
 
         static void Solids(Transform under, List<Beam> solids)

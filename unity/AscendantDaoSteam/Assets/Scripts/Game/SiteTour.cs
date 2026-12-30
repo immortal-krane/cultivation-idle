@@ -33,6 +33,7 @@ namespace AscendantDao.Game
                 var land = Land.Of(l.id); if (land == null || land.sites == null) { said.Add("FAIL no kept places in " + l.id); continue; }
                 yield return Round(k, land.sites, dir, only, shots, said);
             }
+            if (!said.Exists(l => l.StartsWith("PASS") || l.StartsWith("FAIL"))) said.Add("FAIL no kept place was tried: " + (asked != null && !System.Array.Exists(world.lands, l => l.id == asked) ? "no land is called " + asked : "none" + (only != null ? " has \"" + only + "\" in its name" : "") + " in " + (asked ?? "any land")));
             foreach (var line in said) if (line.StartsWith("FAIL")) bad++;
             File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }
@@ -58,7 +59,7 @@ namespace AscendantDao.Game
 
         static IEnumerator Round(SaveKeeper k, Sites here, string dir, string only, bool shots, List<string> said)
         {
-            var w = k.rig.walker;
+            var w = k.rig.walker; var signs = new List<string>(); int seats = 0; var qi = w.GetComponent<QiSigns>();
             foreach (var s in here.sites)
             {
                 if (only != null && !s.id.Contains(only)) continue;
@@ -72,8 +73,17 @@ namespace AscendantDao.Game
                 if (off > 1.5f) fault += " moved " + N(off) + " m aside;"; if (Mathf.Abs(p.y - at.y) > 1.2f) fault += " stands " + N(p.y - at.y) + " m from the ground written down;";
                 if (here.Nearest(s.kind, s.stand, 2f) != s) fault += " another of its kind is nearer;";
                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "site-" + s.id + ".png")); yield return new WaitForSeconds(0.4f); }
-                said.Add((fault == "" ? "PASS " : "FAIL ") + s.kind + " " + s.id + fault);
+                string note = "";
+                if (s.kind == "seat")
+                {
+                    string ground = QiSigns.Ground(s.stand); seats++; if (!signs.Contains(ground)) signs.Add(ground); note = "; the qi comes as on " + (ground == "" ? "any ground" : ground);
+                    if (shots && qi != null) { w.Teleport(s.stand + Vector3.up * 0.05f, s.yaw); qi.Always = true; k.rig.follow.yaw = s.yaw + 150f; yield return new WaitForSeconds(8f); ScreenCapture.CaptureScreenshot(Path.Combine(dir, "site-" + s.id + "-signs.png")); yield return new WaitForSeconds(0.4f); qi.Always = false; }
+                }
+                said.Add((fault == "" ? "PASS " : "FAIL ") + s.kind + " " + s.id + fault + note);
             }
+            // In the Foothills there are a summit, a river and a bamboo wood to sit at: they must not all feel like one.
+            if (only == null && here.region == "azureFoothills") said.Add((signs.Count >= 3 ? "PASS " : "FAIL ") + "the " + seats + " seats have " + signs.Count + " kinds of ground: " + string.Join(", ", signs.ConvertAll(g => g == "" ? "any" : g)));
+            else if (only == null) said.Add("LOOK the " + seats + " seats have " + signs.Count + " kinds of ground: " + string.Join(", ", signs.ConvertAll(g => g == "" ? "any" : g)));
         }
     }
 }

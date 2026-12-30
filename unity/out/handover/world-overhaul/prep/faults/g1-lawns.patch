@@ -1,0 +1,35 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/LandTint.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/LandTint.hlsl
+--- a/unity/AscendantDaoSteam/Assets/Shaders/LandTint.hlsl
++++ b/unity/AscendantDaoSteam/Assets/Shaders/LandTint.hlsl
+@@ -32,2 +32,4 @@ float3 LandLawn(float3 grass, float3 p)
+ }
++// A land without a colour of its own for its grass (Azure, Willowmere) keeps the Foothills': its lawns by that green, the one Moss.hlsl knows too.
++float3 LandOwnLawn(float3 p) { return LandLawn(float3(0.133, 0.231, 0.050), p); }
+ // Red country runs on in one red for a kilometre (the Battlefield): here dry straw and grey ash lie in it in patches of some thirty to
+@@ -47,3 +49,4 @@ float3 LandGround(float3 albedo, float4 splat, float3 p)
+     float4 g = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), p); float green = splat.r + splat.g, all = green + splat.a;
+-    if (g.a < 0.004 || all < 0.01) return albedo;
++    if (all < 0.01) return albedo;
++    float3 own = albedo; [branch] if (g.a < 0.996) own *= lerp(1, LandOwnLawn(p), saturate(green)); if (g.a < 0.004) return own;
+     float4 e = LandColour(TEXTURE2D_ARGS(_LandEarth, sampler_LinearClamp), p);
+@@ -51,3 +54,3 @@ float3 LandGround(float3 albedo, float4 splat, float3 p)
+     g.rgb *= LandPatch(g.rgb, p);
+-    return lerp(albedo, (g.rgb * (splat.r + splat.g * 1.12) + e.rgb * splat.a) / all * grain, g.a);
++    return lerp(own, (g.rgb * (splat.r + splat.g * 1.12) + e.rgb * splat.a) / all * grain, g.a);
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Grass.shader b/unity/AscendantDaoSteam/Assets/Shaders/Grass.shader
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Grass.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Grass.shader
+@@ -78,3 +78,3 @@ Shader "AscendantDao/Grass"
+                 float broad = BreezeNoise(root.xz * 0.11 + 7) - 0.5;
+-                half3 c = lerp(_BaseColor.rgb, lent.rgb * _Bright, lent.a);
++                half3 c = lerp(_BaseColor.rgb * (lent.a < 0.996 ? LandOwnLawn(root) : 1), lent.rgb * _Bright, lent.a);
+                 c *= 1 + broad * 0.22 + (own - 0.5) * 0.2; c = lerp(c, c * half3(1.22, 1.06, 0.72), saturate(broad * 1.6)); // a drier patch here and there
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/FarLand.shader b/unity/AscendantDaoSteam/Assets/Shaders/FarLand.shader
+--- a/unity/AscendantDaoSteam/Assets/Shaders/FarLand.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/FarLand.shader
+@@ -89,3 +89,3 @@ Shader "AscendantDao/FarLand"
+                 float4 grass = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), p);
+-                float3 c = i.c.rgb * lerp(1, LandPatch(grass.rgb, p), grass.a) * (0.9 + 0.2 * mid) * (0.95 + 0.1 * fine);
++                float3 c = i.c.rgb * lerp(LandOwnLawn(p), LandPatch(grass.rgb, p), grass.a) * (0.9 + 0.2 * mid) * (0.95 + 0.1 * fine);
+                 // Woods: dark between the crowns, thinning with the slope and toward the snow.

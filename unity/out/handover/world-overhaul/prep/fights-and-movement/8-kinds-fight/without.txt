@@ -1,0 +1,9 @@
+
+PASS one alone takes as much in a minute as today: furthest off 0.0% ()
+PASS so do four together: furthest off 0.0% ()
+PASS every way can be run out of, with 0.1 s to spare or more: least 0.18
+PASS none is out of reach of a blade with its step in (3.5 m) for more than 15% of the time: tollKing 1%
+PASS every kind that lives in the 16 lands is in the table: 93
+FAIL (new) the kinds fight in different ways: 1
+FAIL (new) no more than two of a herd draw back at once: 4
+FAIL

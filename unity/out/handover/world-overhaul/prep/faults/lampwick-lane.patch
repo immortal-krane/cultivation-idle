@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+index 8a331166..80146625 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+@@ -234,7 +234,7 @@
+   "walks": [
+     {"id": "hallWalk", "name": "the hall walk", "points": [[-2178, -5118], [-2210, -5114], [-2254, -5116]], "deck": 1.6, "wide": 3.4},
+     {"id": "northWalk", "name": "the north lane of Lampwick", "points": [[-2180, -5088], [-2214, -5074], [-2258, -5070], [-2300, -5080], [-2319, -5104]], "deck": 1.6},
+-    {"id": "southWalk", "name": "the south lane of Lampwick", "points": [[-2176, -5150], [-2214, -5162], [-2254, -5176], [-2290, -5172], [-2314, -5150], [-2319, -5116]], "deck": 1.6},
++    {"id": "southWalk", "name": "the south lane of Lampwick", "points": [[-2176, -5146.5], [-2186, -5148.5], [-2214, -5162], [-2254, -5176], [-2290, -5172], [-2314, -5150], [-2319, -5116]], "deck": 1.6},
+     {"id": "treeWalk", "name": "the walk to the lantern tree", "points": [[-2300, -5074], [-2348, -5030], [-2440, -4990], [-2560, -4960], [-2660, -4890], [-2780, -4880], [-2900, -4830], [-3012, -4806]], "deck": 1.6},
+     {"id": "shrineWalk", "name": "the long walk to the shrine", "points": [[-2340, -5112], [-2430, -5140], [-2520, -5110], [-2630, -5170], [-2740, -5200], [-2840, -5270], [-2930, -5330], [-2990, -5400], [-3018, -5410]], "deck": 1.6, "ends": [1.6, 1.0]},
+     {"id": "ringEast", "name": "the white causeway, its east side", "points": [[-3018, -5410], [-3002, -5450], [-3020, -5494], [-3064, -5520], [-3092, -5526]], "deck": 1.0, "of": "causeway"},

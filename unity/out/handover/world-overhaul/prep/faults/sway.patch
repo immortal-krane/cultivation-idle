@@ -1,0 +1,388 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/Sway.shader b/unity/AscendantDaoSteam/Assets/Resources/Sway.shader
+new file mode 100644
+index 0000000..37db440
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/Sway.shader
+@@ -0,0 +1,136 @@
++// What hangs in a street and swings in the wind: strung lanterns, the lantern on its post, a shop's banner. Put on by Sway.cs over the
++// piece's own material while somebody is near, so everything else is lit as URP's Lit does. Whatever is below the hook leans with the wind
++// (Breeze.hlsl) and swings back, the more the lower it hangs; its shadow goes with it.
++// _DetailAlbedoMap_ST, which nothing here uses for its own purpose, says how: the way it swings (x, z), the hook's height, and how loose
++// it hangs: under nought it is cloth, which ripples as well.
++Shader "AscendantDao/Sway"
++{
++    Properties
++    {
++        _WorkflowMode("WorkflowMode", Float) = 1.0
++        [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
++        [MainColor] _BaseColor("Color", Color) = (1,1,1,1)
++        _Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
++        _Smoothness("Smoothness", Range(0.0, 1.0)) = 0.5
++        _SmoothnessTextureChannel("Smoothness texture channel", Float) = 0
++        _Metallic("Metallic", Range(0.0, 1.0)) = 0.0
++        _MetallicGlossMap("Metallic", 2D) = "white" {}
++        _SpecColor("Specular", Color) = (0.2, 0.2, 0.2)
++        _SpecGlossMap("Specular", 2D) = "white" {}
++        _BumpScale("Scale", Float) = 1.0
++        _BumpMap("Normal Map", 2D) = "bump" {}
++        _Parallax("Scale", Float) = 0
++        _OcclusionStrength("Strength", Range(0.0, 1.0)) = 1.0
++        _OcclusionMap("Occlusion", 2D) = "white" {}
++        [HDR] _EmissionColor("Color", Color) = (0,0,0)
++        _EmissionMap("Emission", 2D) = "white" {}
++        _DetailAlbedoMapScale("Scale", Float) = 1.0
++        _DetailAlbedoMap("Its tiling and offset: how it hangs", 2D) = "linearGrey" {}
++        _DetailNormalMapScale("Scale", Float) = 1.0
++        [HideInInspector] _ClearCoatMask("_ClearCoatMask", Float) = 0.0
++        [HideInInspector] _ClearCoatSmoothness("_ClearCoatSmoothness", Float) = 0.0
++        _Cull("__cull", Float) = 2.0
++    }
++    HLSLINCLUDE
++    #define _NORMALMAP 1
++    #define _EMISSION 1
++    #define _OCCLUSIONMAP 1
++    #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
++    #include "Assets/Shaders/Breeze.hlsl"
++    float3 Swung(float3 at)
++    {
++        float3 p = TransformObjectToWorld(at); float4 how = _DetailAlbedoMap_ST; float loose = abs(how.w), drop = max(0, how.z - p.y);
++        float near = smoothstep(33, 26, distance(p, _WorldSpaceCameraPos)); // at rest before it is let go
++        if (loose < 0.0001 || drop <= 0) return at;
++        float t = _Time.y, gust = Gust(p.xz), own = dot(p.xz, float2(0.23, 0.31)); bool cloth = how.w < 0;
++        float lean = gust * 0.9 + 0.5 * sin(t * (cloth ? 1.9 : 3.1) + own) * (0.35 + gust); if (cloth) lean += 0.22 * sin(t * 4.3 - drop * 2.6 + own) * (0.3 + gust);
++        p.xz += how.xy * lean * loose * drop * (0.35 + 2 * _Breeze.z) * near; return TransformWorldToObject(p);
++    }
++    ENDHLSL
++    SubShader
++    {
++        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "IgnoreProjector" = "True" }
++        LOD 300
++        Pass
++        {
++            Name "ForwardLit"
++            Tags { "LightMode" = "UniversalForward" }
++            Cull [_Cull]
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #pragma multi_compile_local_fragment _ _METALLICSPECGLOSSMAP
++            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
++            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
++            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
++            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
++            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
++            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
++            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
++            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
++            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
++            #pragma multi_compile _ LOD_FADE_CROSSFADE
++            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
++            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
++            Varyings Vert(Attributes a) { a.positionOS.xyz = Swung(a.positionOS.xyz); return LitPassVertex(a); }
++            half4 Frag(Varyings i) : SV_Target
++            {
++                SurfaceData surface; InitializeStandardLitSurfaceData(i.uv, surface);
++                #ifdef LOD_FADE_CROSSFADE
++                    LODFadeCrossFade(i.positionCS);
++                #endif
++                InputData data; InitializeInputData(i, surface.normalTS, data); InitializeBakedGIData(i, data);
++                half4 colour = UniversalFragmentPBR(data, surface); return half4(MixFog(colour.rgb, data.fogCoord), 1);
++            }
++            ENDHLSL
++        }
++        Pass
++        {
++            Name "ShadowCaster"
++            Tags { "LightMode" = "ShadowCaster" }
++            ZWrite On ZTest LEqual ColorMask 0 Cull [_Cull]
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
++            Varyings Vert(Attributes a) { a.positionOS.xyz = Swung(a.positionOS.xyz); return ShadowPassVertex(a); }
++            half4 Frag(Varyings i) : SV_Target { return 0; }
++            ENDHLSL
++        }
++        Pass
++        {
++            Name "DepthOnly"
++            Tags { "LightMode" = "DepthOnly" }
++            ZWrite On ColorMask R Cull [_Cull]
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #pragma multi_compile _ LOD_FADE_CROSSFADE
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
++            Varyings Vert(Attributes a) { a.position.xyz = Swung(a.position.xyz); return DepthOnlyVertex(a); }
++            half4 Frag(Varyings i) : SV_Target { return DepthOnlyFragment(i); }
++            ENDHLSL
++        }
++        Pass
++        {
++            Name "DepthNormals"
++            Tags { "LightMode" = "DepthNormals" }
++            ZWrite On Cull [_Cull]
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #pragma multi_compile _ LOD_FADE_CROSSFADE
++            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
++            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
++            Varyings Vert(Attributes a) { a.positionOS.xyz = Swung(a.positionOS.xyz); return DepthNormalsVertex(a); }
++            void Frag(Varyings i, out half4 normal : SV_Target0) { DepthNormalsFragment(i, normal); }
++            ENDHLSL
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+index d4aec72..460e457 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+@@ -259,6 +259,7 @@ namespace AscendantDao.Game
+             if (mode == "dao") { yield return Dao(k, file); yield break; }
+             if (mode == "through") { yield return Through(k, file); yield break; }
+             if (mode == "frames") { yield return Frames(k, file); yield break; }
++            if (mode == "sway") { yield return gameObject.AddComponent<SwayTour>().Run(k, file); yield break; }
+             if (mode == "moves") { yield return gameObject.AddComponent<MoveTour>().Run(k, file); yield break; }
+             if (mode == "shelter") { yield return gameObject.AddComponent<ShelterTour>().Run(k, file); yield break; }
+             if (mode == "gaits") { yield return gameObject.AddComponent<GaitTour>().Run(k, file); yield break; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Sway.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Sway.cs
+new file mode 100644
+index 0000000..0b6cd75
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Sway.cs
+@@ -0,0 +1,138 @@
++// The strung lanterns, the lantern on its post and the shop's banner swing in the wind (Resources/Sway.shader; the wind is Breeze.cs).
++//
++// The world builder joins what stands still, so nothing can be moved: while somebody is near, the hanging parts of a piece wear a copy of
++// their own material that swings them on the graphics card, and get their own back when they are left behind. By then they hang at rest, so
++// the change is not seen. What does not hang (the post, the pole) is never touched, nor is a piece whose hanging parts wear another shader
++// (the snowy lands' kit). It starts itself and keeps nothing. -nosway plays without it.
++using System;
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.SceneManagement;
++
++namespace AscendantDao.Game
++{
++    public sealed class Sway : MonoBehaviour
++    {
++        const float On = 35f, Off = 38f; // at 33 m they are at rest in the shader
++        const int Most = 40, AtOnce = 3;
++        /// <summary>The hook's height over the post's or the pole's foot (art/blender/steamkit/kits.py).</summary>
++        const float PostHook = 2.52f, BannerBar = 4.5f;
++
++        public sealed class Piece
++        {
++            public Renderer drawn; public Vector3 at; public Vector4 how; internal Material[] own, worn; public bool[] hangs; public bool on;
++            public Material Own(int i) { return own[i]; }
++            public Material Worn(int i) { return worn != null ? worn[i] : null; }
++        }
++
++        static readonly int HangsId = Shader.PropertyToID("_DetailAlbedoMap"), GlowId = Shader.PropertyToID("_EmissionColor");
++        static readonly List<Renderer> found = new List<Renderer>();
++
++        public static Sway Here { get; private set; }
++        /// <summary>For the checks: all that could swing in the lands about, how many do, and a way to have none.</summary>
++        public readonly List<Piece> all = new List<Piece>();
++        public int Swinging { get; private set; }
++        public int Copies { get { return made.Count; } }
++        [NonSerialized] public bool none;
++
++        readonly Dictionary<Material, Stack<Material>> spare = new Dictionary<Material, Stack<Material>>(); readonly List<Material> made = new List<Material>();
++        Shader shader; Camera eye; Vector3 wind; float look; bool gone;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null || Route.Flag("-nosway")) return;
++            var go = new GameObject("Sway"); DontDestroyOnLoad(go); Here = go.AddComponent<Sway>();
++        }
++
++        void Awake()
++        {
++            shader = Resources.Load<Shader>("Sway"); if (shader == null || !shader.isSupported) { Debug.LogWarning("[Sway] its shader does not run here: everything hangs still"); enabled = false; return; }
++            SceneManager.sceneLoaded += Came; SceneManager.sceneUnloaded += Went;
++            for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (s.isLoaded) Came(s, LoadSceneMode.Additive); }
++        }
++
++        void OnDestroy()
++        {
++            SceneManager.sceneLoaded -= Came; SceneManager.sceneUnloaded -= Went; if (Here == this) Here = null;
++            foreach (var p in all) if (p.on) Let(p); foreach (var m in made) Destroy(m);
++        }
++
++        void Went(Scene s) { gone = true; }
++
++        void Came(Scene s, LoadSceneMode how)
++        {
++            var air = FindAnyObjectByType<Breeze>(); wind = Quaternion.Euler(0f, air != null ? air.toward : 53f, 0f) * Vector3.forward;
++            foreach (var root in s.GetRootGameObjects())
++            {
++                if (root.name != "Street props") continue;
++                foreach (Transform t in root.transform)
++                {
++                    int kind = t.name.StartsWith("Lantern string", StringComparison.Ordinal) ? 0 : t.name.StartsWith("postLantern", StringComparison.Ordinal) ? 1 : t.name.StartsWith("banner", StringComparison.Ordinal) ? 2 : -1; if (kind < 0) continue;
++                    t.GetComponentsInChildren(true, found); foreach (var r in found) Add(kind, t, r);
++                }
++            }
++            found.Clear();
++        }
++
++        void Add(int kind, Transform t, Renderer r)
++        {
++            var own = r.sharedMaterials; var hangs = new bool[own.Length]; bool any = false; var box = r.bounds;
++            for (int i = 0; i < own.Length; i++)
++            {
++                var m = own[i]; if (m == null) return; string n = m.name;
++                bool post = n.IndexOf("Timber", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("stone", StringComparison.OrdinalIgnoreCase) >= 0;
++                hangs[i] = kind == 0 || (kind == 1 ? !post : n.IndexOf("canopyFabric", StringComparison.OrdinalIgnoreCase) >= 0); any |= hangs[i];
++                if (hangs[i] && m.shader.name != "Universal Render Pipeline/Lit") return; // a lantern's cap may not part from its paper
++            }
++            if (!any) return;
++            var way = new Vector2(wind.x, wind.z); float hook = t.position.y + PostHook, loose = 0.075f;
++            if (kind == 0) hook = box.max.y; // the higher end of its rope
++            else if (kind == 2) { var out_ = t.right; if (Vector3.Dot(out_, wind) < 0f) out_ = -out_; way = new Vector2(out_.x, out_.z); hook = t.position.y + BannerBar; loose = -0.055f; } // cloth goes only the way it faces
++            all.Add(new Piece { drawn = r, at = box.center, how = new Vector4(way.x, way.y, hook, loose), own = own, hangs = hangs });
++        }
++
++        void Update()
++        {
++            if (Time.unscaledTime < look) return; look = Time.unscaledTime + 0.2f; if (eye == null) { eye = Camera.main; if (eye == null) return; }
++            if (gone) { gone = false; for (int i = all.Count - 1; i >= 0; i--) if (all[i].drawn == null) { if (all[i].on) Back(all[i]); all.RemoveAt(i); } }
++            var from = eye.transform.position; int put = 0; bool down = none || Underground.Now != null;
++            for (int i = 0; i < all.Count; i++)
++            {
++                var p = all[i]; if (p.drawn == null) { gone = true; continue; }
++                float far = (p.at - from).sqrMagnitude;
++                if (p.on) { if (down || far > Off * Off) Let(p); else Glow(p); }
++                else if (!down && far < On * On && Swinging < Most && put < AtOnce) { Take(p); put++; }
++            }
++        }
++
++        void Take(Piece p)
++        {
++            if (p.worn == null) p.worn = new Material[p.own.Length];
++            for (int i = 0; i < p.own.Length; i++)
++            {
++                if (!p.hangs[i]) { p.worn[i] = p.own[i]; continue; }
++                Stack<Material> rest; Material m; if (spare.TryGetValue(p.own[i], out rest) && rest.Count > 0) m = rest.Pop(); else { m = new Material(p.own[i]) { name = p.own[i].name + " (sways)", shader = shader }; made.Add(m); }
++                m.SetTextureScale(HangsId, new Vector2(p.how.x, p.how.y)); m.SetTextureOffset(HangsId, new Vector2(p.how.z, p.how.w)); p.worn[i] = m;
++            }
++            p.on = true; Swinging++; Glow(p); p.drawn.sharedMaterials = p.worn;
++        }
++
++        /// <summary>By evening the paper glows more (DayLight.cs turns its own material up): so does the copy.</summary>
++        static void Glow(Piece p)
++        {
++            for (int i = 0; i < p.own.Length; i++) if (p.hangs[i]) p.worn[i].SetColor(GlowId, p.own[i].IsKeywordEnabled("_EMISSION") ? p.own[i].GetColor(GlowId) : Color.black);
++        }
++
++        void Let(Piece p) { if (p.drawn != null) p.drawn.sharedMaterials = p.own; Back(p); }
++
++        void Back(Piece p)
++        {
++            for (int i = 0; i < p.own.Length; i++)
++            {
++                if (!p.hangs[i]) continue; Stack<Material> rest; if (!spare.TryGetValue(p.own[i], out rest)) spare[p.own[i]] = rest = new Stack<Material>(); rest.Push(p.worn[i]);
++            }
++            p.on = false; Swinging--;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwayTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwayTour.cs
+new file mode 100644
+index 0000000..15cc546
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwayTour.cs
+@@ -0,0 +1,84 @@
++// Whether what hangs in the streets swings, in the packaged game (Sway.cs):
++//
++//   AscendantDao.exe -savecheck sway -account <dir> -out <dir> [-shots] [-only <land>]
++//
++// Two to four minutes. savecheck-sway.txt: PASS or FAIL that strung lanterns, post lanterns and banners near the player swing and the far ones
++// do not, that only their hanging parts were changed, that the paper glows as the rest does by evening, that everything gets its own
++// material back, and that a second turn makes no new copies; TIME for the frames with and without. How it looks is for the pictures: each is taken twice, 0.7 s apart.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.IO;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class SwayTour : MonoBehaviour
++    {
++        SaveKeeper k; Walker w; string dir; bool shots; readonly List<string> said = new List<string>(); float middle;
++
++        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
++        static string N(float x) { return x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); }
++        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
++        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "sway-" + what + ".png")); yield return new WaitForSeconds(0.7f); }
++        IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1.5f); }
++        IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
++
++        static int Kind(Sway.Piece p) { return p.how.w < 0f ? 2 : p.drawn.name == "Lanterns and rope" ? 0 : 1; }
++
++        IEnumerator Near(Sway.Piece p, string what)
++        {
++            if (!shots) yield break; var follow = k.rig.follow; var to = p.at; int mask = FollowCamera.Solid & ~(1 << 2);
++            for (int c = 0; c < 8; c++)
++            {
++                var eye = to + Quaternion.Euler(0f, c * 45f, 0f) * Vector3.forward * 4.5f + Vector3.down * 0.6f; if (Physics.Linecast(to, eye, mask, QueryTriggerInteraction.Ignore) || Physics.CheckSphere(eye, 0.3f, mask, QueryTriggerInteraction.Ignore)) continue;
++                follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(0.6f); yield return Shot(what + "-1"); yield return Shot(what + "-2"); follow.enabled = true; yield break;
++            }
++            said.Add("LOOK no clear view of " + what);
++        }
++
++        public IEnumerator Run(SaveKeeper keeper, string file)
++        {
++            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0; string land = Route.Arg("-only") ?? "azureFoothills";
++            var sway = Sway.Here; k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 11f; if (Weather.Here != null) Weather.Here.Hold("clear");
++            Say(sway != null && sway.enabled, "what hangs can swing in this world, and its shader runs on this machine"); if (sway == null || !sway.enabled) { End(file); yield break; }
++
++            // Where strung lanterns, a post and a banner hang near each other: the pieces of the land say so themselves.
++            var to = Array.Find(k.places, q => q.region == land); if (to == null) { Say(false, land + " has a place to arrive at"); End(file); yield break; }
++            yield return Put(to.at, to.facing); yield return Until(() => sway.all.Count > 0, 20f); Sway.Piece best = null; int most = 0;
++            foreach (var p in sway.all) { if (p.drawn == null) continue; int kinds = 0, many = 0; foreach (var q in sway.all) if (q.drawn != null && (q.at - p.at).sqrMagnitude < 400f) { kinds |= 1 << Kind(q); many++; } int worth = (kinds & 1) * 100 + (kinds >> 1 & 1) * 100 + (kinds >> 2 & 1) * 100 + many; if (worth > most) { most = worth; best = p; } }
++            if (best == null) { Say(false, land + ": something hangs in its streets, " + sway.all.Count + " pieces found"); End(file); yield break; }
++            yield return Put(best.at + Vector3.down * 2.5f, 0f); yield return new WaitForSeconds(6f);
++
++            var eye = Camera.main.transform.position; int near = 0, still = 0, far = 0, wrong = 0, unlit = 0; var each = new int[3]; var seen = new Sway.Piece[3];
++            Action look = () =>
++            {
++                near = still = far = wrong = unlit = 0; each[0] = each[1] = each[2] = 0; eye = Camera.main.transform.position;
++                foreach (var p in sway.all)
++                {
++                    if (p.drawn == null) continue; float d = Vector3.Distance(p.at, eye); var now = p.drawn.sharedMaterials;
++                    if (p.on) { near++; each[Kind(p)]++; if (seen[Kind(p)] == null || d < Vector3.Distance(seen[Kind(p)].at, eye)) seen[Kind(p)] = p; if (d > 39f) far++; } else if (d < 34f) still++;
++                    for (int i = 0; i < now.Length; i++)
++                    {
++                        bool ours = now[i].shader.name == "AscendantDao/Sway"; if (ours != (p.on && p.hangs[i]) || !ours && now[i] != p.Own(i)) wrong++;
++                        if (ours && p.Own(i).IsKeywordEnabled("_EMISSION")) { Color a = now[i].GetColor("_EmissionColor"), b = p.Own(i).GetColor("_EmissionColor"); if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 0.02f) unlit++; }
++                    }
++                }
++            };
++            look(); Say(near > 0 && (still == 0 || near >= 40) && far == 0, land + ": " + near + " pieces swing (" + each[0] + " strings, " + each[1] + " post lanterns, " + each[2] + " banners), " + still + " near ones hang still, " + far + " swing far off");
++            Say(wrong == 0, "only what hangs was changed: " + wrong + " parts wear the wrong thing");
++            if (each[0] == 0 || each[1] == 0 || each[2] == 0) said.Add("LOOK not all three kinds hang near this place");
++            string[] names = { "string", "post", "banner" }; for (int i = 0; i < 3; i++) if (seen[i] != null) yield return Near(seen[i], "1-" + names[i] + "-calm");
++            if (Weather.Here != null) { Weather.Here.Hold("storm"); yield return new WaitForSeconds(12f); for (int i = 0; i < 3; i++) if (seen[i] != null) yield return Near(seen[i], "2-" + names[i] + "-storm"); Weather.Here.Hold("clear"); yield return new WaitForSeconds(6f); }
++            k.clock.hour = 20.5f; yield return new WaitForSeconds(4f); look(); Say(near > 0 && unlit == 0, "at half past eight the swinging paper glows as the rest does: " + unlit + " parts do not"); yield return Shot("3-evening"); k.clock.hour = 11f; yield return new WaitForSeconds(3f);
++
++            QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Frames(); float with = middle; int copies = sway.Copies;
++            sway.none = true; yield return Until(() => sway.Swinging == 0, 5f); yield return new WaitForSeconds(0.5f); look(); Say(sway.Swinging == 0 && wrong == 0, "let go, everything has its own material back: " + wrong + " parts do not"); yield return Shot("4-without"); yield return Frames(); float without = middle;
++            sway.none = false; yield return new WaitForSeconds(5f); look(); Say(near > 0 && sway.Copies <= copies + 2, "taken up again: " + near + " swing, " + (sway.Copies - copies) + " new copies made"); yield return Frames();
++            said.Add("TIME middle frame " + N(with) + " ms with them swinging, " + N(without) + " ms without, " + N(middle) + " ms with them again");
++            End(file);
++        }
++
++        void End(string file) { File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
++    }
++}

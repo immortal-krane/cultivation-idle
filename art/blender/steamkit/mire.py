@@ -134,7 +134,7 @@ def boardwalk(spec, lod=0):
         if spec.get('lamp'):
             m.lathe([(0.07, 0.9), (0.055, 2.75)], post['Z'], n=6, smooth=False, M=Matrix.Translation((w + 0.02, 0, 0)))
             m.strut((w + 0.02, 0, 2.6), (w - 0.5, 0, 2.6), 0.06, 0.06, wood['X'])
-            P.lantern(m, (w - 0.45, 0, 2.2), r=0.2, paper=kits.LANTERN_RED if spec['rail'] == LACQUER else kits.LANTERN_CREAM)
+            P.lantern(m, (w - 0.45, 0, 2.58), r=0.2, paper=kits.LANTERN_RED if spec['rail'] == LACQUER else kits.LANTERN_CREAM)
     return L._out(m, cols, 3.0 if spec.get('lamp') else 1.2)
 
 
@@ -310,9 +310,9 @@ def blood_hall(spec, lod=0):
         lo, hi = (-3.2, -5.4 - 0.36 * (k + 1), z), (3.2, -5.4 - 0.36 * k, f - 0.2 * k - 0.16)
         m.box(lo, hi, S.dressed, skip=('bottom',))
         cols.append((lo, hi))
-    n = 8  # the stair down to the water
+    n = 12  # the stair down to the water: steps of a foot's height
     for k in range(n):
-        lo, hi = (-2.8, -9.0 - 0.5 * (k + 1), LOW if k % 3 == 2 else z - 0.3 * (k + 1) - 0.2), (2.8, -9.0 - 0.5 * k, z - 0.3 * (k + 1) + 0.05)
+        lo, hi = (-2.8, -9.0 - 4.0 * (k + 1) / n, LOW if k % 4 == 3 else z - 0.2 * (k + 1) - 0.25), (2.8, -9.0 - 4.0 * k / n, z - 0.2 * (k + 1))
         m.box(lo, hi, P.planked(DECK, 0.3))
         cols.append((lo, hi))
     half, cy = (11.4, 7.0), 2.6

@@ -1,7 +1,7 @@
 # 9 Leviathan Coast: ready to build, 2026-12-21
 
 Plan: `prep/plans/leviathanCoast.json` (today's plan, edited). Views: `prep/views/leviathanCoast.txt`, 41.
-**Dry run without Unity, 2026-12-22 01:05**, this plan except two seats moved since (`seatNorth`, `seatFerry`). Those two are **not measured yet**.
+**Dry run without Unity, 2026-12-22 05:02**, with all six seats found. **The plan changed after that run** (`78f8b92e`, 12-22 11:47): other pieces at the four halts, and trees kept clear of both harbour towers and the Tide Bell. The counts below are measured on the plan before that, and **expected** for this one. Checked by script on the ground of that run: nothing set round a place in this newest plan is on a road, in water or in a house.
 **Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 **Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** two pairs touch, by 0.8 m at most, near 9807 E, 362 N in Tidewatch. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
@@ -28,7 +28,7 @@ python batch/spans.py work leviathanCoast --force
 4. **The second report should say** (measured, unless marked):
    - Roads 25, bridges 5, the same as the first run. Tidewatch Harbour 93 of 96, Ribstead 18 of 18, Dewfield 18 of 18, Saltgrass 13 of 13, Stoneshelf 12 of 14, Gullwatch 13 of 13, countryside 12 of 12. The two missing at Stoneshelf gave their room to a new shop front. In all 186 footprints (was 188).
    - `a gate over` 6 times (was 4). New: Cloudpiercer 9802,1509 and south 8085,-379; the Kunlun one now at 9270,557. The 4 halts have a line each.
-   - Kept places: 3 fish, 10 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 7 meeting, 6 ore, 6 seat, 3 secret, 10 shelter, 8 wood: 64, was 66. The last run had 5 seats; the sixth is `seatNorth`, moved since (**expected**). Two rain shelters go because the halts have roofs: a roof is 44 m away on average (was 45) and 154 m at most (was 166).
+   - Kept places: 3 fish, 10 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 7 meeting, 6 ore, 6 seat, 3 secret, 10 shelter, 8 wood: 64, was 66. The sixth seat is `seatNorth`, at 10701 E, 1372 N; `seatFerry` is at 9160 E, -375 N. Two rain shelters go because the halts have roofs: a roof is 44 m away on average (was 45) and 154 m at most (was 166).
    - In **Unity's** report, not the dry run (expected): `ferns, low plants and flowers kept off bare ground: N`, with N over 0.
    - In **Unity's** report, not the dry run (expected): `models used` names `hmCoast…`. Town houses (`resCommon`, `resRich`) stay in Tidewatch only. No `no kit model fits`, no `with no model`.
    - Steepest on the paths: beach tower 28% (was 35), Sea Gate pavilion 32% (was 35), ridge pagoda 25% (was 34), slip 16% (was 12). The Saltgrass lookout trail is still 35%.
@@ -58,7 +58,7 @@ python batch/chain.py before leviathanCoast
 | `b-cloud`, `b-kunlun`, `b-south` and their `-back` | a rib arch square over the road, both feet on the ground; the halt near it; trees and stones, not bare lawn |
 | `ferry-halt` | the halt by the ferry road, not on it |
 | `slip`, `towerBeach`, `pagoda`, `seaPavilion`, `drownedGate`, `bell` | things stand round each, none in the way or in the air |
-| `salt-trail` | the trail runs over the low mound without a step |
+| `salt-trail` | the lookout stands on the rise over the black beach, on the village's own side of the river (the old trail waded the river's mouth on four little bridges and stuck at one) |
 | `country1` to `country3` | farms in the set; roadsides with stones and benches, no flowers |
 
 ## Faults
@@ -87,7 +87,7 @@ Good, leave alone: arrival, pier, waterfall, sea stacks, the bones.
 - **Border country:** a `border` entry (pines, stones, scrub; ground fades over 120 m).
 - **Halts:** `haltCloud`, `haltKunlun`, `haltSouth`, `haltFerry`, added last in `places` so earlier places keep their dice. Only props that bring no person.
 - **Paths:** beach tower (35%), Sea Gate pavilion (35%) and ridge pagoda (34%) get `grade` 0.24, the shipwright's slip 0.16. All four were found.
-- **Saltgrass lookout trail**, cut short at 10581 E, 1663 N: a small mound raises its footing there. Unproven; if it still stops, the trail needs a code change.
+- **Saltgrass lookout trail**, cut short at 10581 E, 1663 N: the mound did not cure it: the bridge's end stopped short of the bank. The plan now names the lookout, on the village's own side of the river (`"lookout"` on the site).
 - **Moved off paths and slopes:** a lamp, bench, rock and pine by the ridge pagoda, the beach tower's tent, the waystones at `haltCloud` and `haltFerry`, and `haltFerry`'s baskets. They would have been left out without a word, or hung over a drop.
 - **Seats held in place:** `seatFerry` where it stands today (9161, -372). `seatNorth` moves from 10559,1570 to 10696,1375, 74 m from the slip: the slip's path now runs over the old spot.
 
@@ -108,6 +108,9 @@ Nothing to do: step 5 builds the `coast` set, and the letters are in it. Look at
 
 ## Sharing a pack
 Nothing stops it. The arches and planting at the Kunlun and Cloudpiercer borders are only whole once those two lands are built with their own `border` entry.
+
+## Hidden finds of its own: made, 2026-12-22
+`coastBones`, `coastChest`, `coastUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
 
 ## Unproven
 Everything in Unity. Most of all: the lookout trail, 21 Tidewatch houses that are stretched to fit their plots, and the gentler paths.

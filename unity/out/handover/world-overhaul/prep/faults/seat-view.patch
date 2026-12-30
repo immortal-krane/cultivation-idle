@@ -1,0 +1,21 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+@@ -9,7 +9,7 @@
+ //              `over` is how far its middle is out from the shore, `rides` how high its foot is over the water
+ //   "isles"    { id, name, model, size, near, radius, keeps, walk }: an island made in a lake, a building on it and a stone walk
+ //              out to it; with walk false, a thing frozen into the lake's own ice
+-//   "seats"    quiet places to sit: { id, name, at, within, on }, where `on` is "shore", "hill", "wood" or "field"; "face": [east, north] is what one sits down to look at
++//   "seats"    quiet places to sit: { id, name, at, within, on }, where `on` is "shore", "hill", "wood" or "field"; "face": [east, north] is what one sits down to look at, "view" how many metres of trees are kept out of the way (50, or 9 in a wood)
+ //   "climb"    how far from a road a secret of the heights may lie, in metres
+ //   "hunts"    the website's hunting grounds, by id; "banks" and "plots" { name, at }; "mines" where the ore is thickest
+ //
+@@ -243,7 +243,7 @@
+             var list = land.plan["seats"]; if (list == null) return;
+             foreach (var j in list.Items)
+             {
+-                string on = j["on"].AsString(); float view = on == "wood" ? 9f : 50f; System.Func<Vector2, Vector2> front = on == "shore" ? (System.Func<Vector2, Vector2>)(p => ToWater(p, 14f)) : on == "wood" ? (System.Func<Vector2, Vector2>)Down : BestOutlook;
++                string on = j["on"].AsString(); float view = Num(j, "view", on == "wood" ? 9f : 50f); System.Func<Vector2, Vector2> front = on == "shore" ? (System.Func<Vector2, Vector2>)(p => ToWater(p, 14f)) : on == "wood" ? (System.Func<Vector2, Vector2>)Down : BestOutlook;
+                 bool faces = j["face"] != null; if (faces) { var to = U(EN(j["face"])); front = p => (to - p).normalized; }
+                 seat(Reserve(rnd, "seat", j["id"].AsString(), j["name"].AsString(), "", room, new Rule { near = U(EN(j["at"])), within = Num(j, "within", 300), tries = 9000, front = front, score = (p, k) =>
+                 {

@@ -1,0 +1,72 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+index 1dc7745e..1f828e42 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -208,6 +208,19 @@ namespace AscendantDao.EditorTools
+             return false;
+         }
+ 
++        /// <summary>More steps down to a street, from `foot` metres out before `front`, where the building's own end at `y`; none where the street lies less than `least` below.</summary>
++        static bool StepsDown(Vector2 front, Vector2 n, float yaw, float y, float foot, float wide, float least)
++        {
++            float before = y; bool more = false;
++            for (int i = 0; i < 12; i++)
++            {
++                float top = y + 0.02f - i * 0.18f; var q = front + n * (foot + 0.15f + i * 0.3f); float low = Hat(q.x, q.y); if (i == 0) { var q1 = front + n * (foot + 0.45f); low = Mathf.Min(low, Hat(q1.x, q1.y)); }
++                if (before - low < least) break;
++                more = true; before = top; beams.Add(new Beam { c = new Vector3(q.x, (top + low - 0.4f) * 0.5f, q.y), rot = Quaternion.Euler(0, yaw, 0), size = new Vector3(wide, top - low + 0.4f, 0.32f), mat = "stone" });
++            }
++            return more;
++        }
++
+         /// <summary>
+         /// The ground before each door one can go in at is level with the house. Where that is a street, which keeps its slope,
+         /// a house that would lie below it is raised on a foundation instead.
+@@ -248,14 +261,17 @@ namespace AscendantDao.EditorTools
+                     }
+                 if (did) eased++;
+                 // And where the street runs lower, more steps go down to it from the house's own.
+-                float before = y, foot = k.v == null ? walk + 1.2f : k.v.kit == "shop" ? walk + (k.v.wealth == 2 ? 0.3f : 0f) : k.v.wealth == 2 ? 1.5f : 1.1f; bool more = false;
+-                for (int i = 0; i < 12; i++)
+-                {
+-                    float top = y + 0.02f - i * 0.18f; var q = front + n * (foot + 0.15f + i * 0.3f); float low = Hat(q.x, q.y); if (i == 0) { var q1 = front + n * (foot + 0.45f); low = Mathf.Min(low, Hat(q1.x, q1.y)); }
+-                    if (before - low < 0.17f) break;
+-                    more = true; before = top; beams.Add(new Beam { c = new Vector3(q.x, (top + low - 0.4f) * 0.5f, q.y), rot = Quaternion.Euler(0, k.yaw, 0), size = new Vector3(k.v != null && k.v.kit == "shop" ? 2.4f : 1.8f, top - low + 0.4f, 0.32f), mat = "stone" });
+-                }
+-                if (more) stepped++;
++                float foot = k.v == null ? walk + 1.2f : k.v.kit == "shop" ? walk + (k.v.wealth == 2 ? 0.3f : 0f) : k.v.wealth == 2 ? 1.5f : 1.1f;
++                if (StepsDown(front, n, k.yaw, y, foot, k.v != null && k.v.kit == "shop" ? 2.4f : 1.8f, 0.17f)) stepped++;
++            }
++            // A courtyard's gate is let be where it stands, but its floor and steps are solid (kits.py, gate_cols), and the lowest is 0.15 m up: a street
++            // lower than that by more than a hand's breadth would shut it.
++            int gated = 0;
++            foreach (var k in kitPicks)
++            {
++                if (k.v == null || k.v.kit != "gate") continue;
++                float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw);
++                if (StepsDown(k.f.c + n * hd, n, k.yaw, k.at.y, (k.v.wealth == 2 ? 1.55f : 0.95f) * k.sz, 2.2f, 0.13f)) gated++;
+             }
+             // No ground comes up through a floor (it is drawn a metre at a time, so a metre round each house counts too).
+             int lowered = 0;
+@@ -272,7 +288,7 @@ namespace AscendantDao.EditorTools
+                     }
+                 if (did) lowered++;
+             }
+-            report.Add("    doorsteps: the ground before " + eased + " doors levelled, " + raised + " houses raised to their street, " + stepped + " given more steps down to it, " + gates + " gateways made in yard walls, " + lowered + " houses with the ground under them lowered");
++            report.Add("    doorsteps: the ground before " + eased + " doors levelled, " + raised + " houses raised to their street, " + stepped + " given more steps down to it, " + gates + " gateways made in yard walls, " + lowered + " houses with the ground under them lowered, " + gated + " courtyard gates given steps down to their street");
+             FromTheStreets();
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+index 87cbe37b..52fb0458 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+@@ -106,7 +106,7 @@ namespace AscendantDao.EditorTools
+             System.Func<float, float, Vector3> at = (fwd, y) => { var p = c + n * fwd; return new Vector3(p.x, y, p.y); };
+             System.Func<float, Vector3> ground = fwd => { var p = c + n * fwd; return new Vector3(p.x, Hat(p.x, p.y), p.y); };
+             var d = new Door { foot = k.f, shop = k.v.kit == "shop" };
+-            if (k.v.kit == "gate") { d.step = ground(hd + 0.7f); d.inside = new[] { at(hd, floor), at(-hd, floor), ground(-hd - 1.2f) }; }
++            if (k.v.kit == "gate") { d.step = ground(hd + 0.7f); d.inside = new[] { at(hd, floor), at((k.v.wealth == 2 ? 0.85f : 0.25f) * k.sz - hd, floor), ground(-hd - 0.45f) }; } // down the steps let into the back of its floor
+             else if (d.shop) { d.step = ground(hd + walk + 0.4f); d.inside = new[] { at(hd + walk - 0.35f, floor), at(hd + 0.2f, floor), at(hd - 2.4f, floor) }; }
+             else { d.step = ground(hd + 0.9f); d.inside = new[] { at(hd + 0.3f, floor), at(hd - 0.15f, floor) }; }
+             return d;

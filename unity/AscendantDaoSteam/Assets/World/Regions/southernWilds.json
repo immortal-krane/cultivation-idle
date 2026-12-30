@@ -1,11 +1,13 @@
 {
   "land": "southernWilds",
-  "town": {"name": "Redcord Watch", "at": [9030, -4912], "reach": 112, "arrive": [9030, -4830], "facing": 180},
+  "town": {"name": "Redcord Watch", "at": [9030, -4912], "reach": 112, "arrive": [8993, -4904], "facing": 105},
   "about": "Southern Wilds (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): the oldest wood there is, on a high cape with the sea round three sides of it. Its giants have gold leaves and roots like hills, red cord is strung between them to say how far people may go, and one stockaded watch keeps the cord mended.",
   "edgeKeep": 96,
   "afoot": 1,
+  "wayside": "green",
+  "border": {"thick": 0.9, "reach": 150, "trees": 0.5, "stones": 0.2, "boulder": "mossyBoulder", "floor": ["fern", "plant", "bushGreen"], "fade": 160, "mix": [{"kind": "roundLeaf", "share": 2.4, "height": [7, 11]}, {"kind": "banyan", "share": 1.4, "height": [9, 14]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}], "with": {"mirageSands": {"trees": 0.35, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "plant", "rock1"], "mix": [{"kind": "datePalm", "share": 3, "height": [6, 10]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}]}}},
   "look": {
-    "grass": "527f38",
+    "grass": "577a40",
     "earth": "735b3c",
     "rock": "7c8274",
     "water": "2aa6a0",
@@ -16,10 +18,19 @@
     "near": 0.65,
     "far": 0.75,
     "patches": [
-      {"at": [9560, -5230], "half": [330, 260], "grass": "a0a03c", "earth": "7f6538", "rock": "8a8568", "blades": 0.85, "thin": 0.02, "mix": [{"kind": "banyan", "share": 2, "height": [13, 19]}, {"kind": "roundLeafTall", "share": 2, "height": [11, 16]}, {"kind": "blossom", "share": 1, "height": [5, 8]}], "why": "gold leaves lie here all the year"},
-      {"at": [8200, -6550], "half": [1250, 330], "grass": "93ad58", "earth": "857650", "rock": "80826e", "blades": 1.0, "thin": 0.12, "mix": [{"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "datePalm", "share": 1.5, "height": [7, 11]}, {"kind": "willow", "share": 1.5, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.5, "height": [6, 9]}], "why": "the reed flats"},
-      {"at": [10500, -4650], "half": [330, 700], "grass": "8fb05a", "earth": "c0a878", "rock": "8b8978", "blades": 0.8, "thin": 0.02, "mix": [{"kind": "seaPalm", "share": 4, "height": [7, 12]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "blossom", "share": 1.5, "height": [5, 7]}], "why": "the coast"},
-      {"at": [8600, -3700], "half": [620, 330], "grass": "94a550", "earth": "b3925f", "rock": "8d8066", "blades": 0.75, "thin": 0.03, "mix": [{"kind": "datePalm", "share": 2, "height": [7, 11]}, {"kind": "roundLeaf", "share": 2, "height": [6, 10]}, {"kind": "seaPalm", "share": 1.5, "height": [7, 11]}], "why": "the sands run out into palms"}
+      {"at": [9560, -5230], "half": [330, 260], "grass": "99904a", "earth": "7f6538", "rock": "8a8568", "blades": 0.85, "thin": 0.02, "mix": [{"kind": "banyan", "share": 2, "height": [13, 19]}, {"kind": "roundLeafTall", "share": 2, "height": [11, 16]}], "why": "gold leaves lie here all the year"},
+      {"at": [8200, -6550], "half": [1250, 330], "grass": "859758", "earth": "857650", "rock": "80826e", "blades": 1.0, "thin": 0.12, "mix": [{"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "datePalm", "share": 1.5, "height": [7, 11]}, {"kind": "willow", "share": 1.5, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.5, "height": [6, 9]}], "why": "the reed flats"},
+      {"at": [10500, -4650], "half": [330, 700], "grass": "8a9a5c", "earth": "c0a878", "rock": "8b8978", "blades": 0.8, "thin": 0.02, "mix": [{"kind": "seaPalm", "share": 4, "height": [7, 12]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}], "why": "the coast"},
+      {"at": [8600, -3700], "half": [620, 330], "grass": "979a56", "earth": "b3925f", "rock": "8d8066", "blades": 0.75, "thin": 0.03, "mix": [{"kind": "datePalm", "share": 2, "height": [7, 11]}, {"kind": "roundLeaf", "share": 2, "height": [6, 10]}, {"kind": "seaPalm", "share": 1.5, "height": [7, 11]}], "why": "the sands run out into palms"},
+      {"at": [7840, -3960], "half": [290, 260], "grass": "a09c5c", "earth": "b8975f", "blades": 0.65, "thin": 0.05, "mix": [{"kind": "datePalm", "share": 2.4, "height": [7, 11]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "roundLeaf", "share": 1.6, "height": [6, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 8]}], "why": "the desert road comes in: dry grass and palms"},
+      {"at": [9030, -4912], "half": [118, 112], "grass": "78793f", "earth": "7d6242", "blades": 0.4, "thin": 0.2, "why": "Redcord Watch: trodden ground inside the stockade"},
+      {"at": [10560, -4830], "half": [80, 75], "grass": "8f905a", "earth": "b79d70", "blades": 0.4, "thin": 0.1, "why": "Cordhaven: sand between the houses"},
+      {"at": [8200, -6480], "half": [100, 90], "grass": "828a52", "earth": "7c6a47", "blades": 0.5, "thin": 0.12, "why": "Reedmere"},
+      {"at": [9585, -5150], "half": [80, 75], "grass": "9a8f48", "earth": "806740", "blades": 0.7, "thin": 0.4, "why": "a clearing from the road to the Elder, so she is seen"},
+      {"at": [7825, -4952], "half": [65, 55], "grass": "63723c", "earth": "6d5739", "blades": 0.6, "thin": 0.4, "why": "a clearing round the eldest stump"},
+      {"at": [8078, -5562], "half": [45, 38], "grass": "63763f", "earth": "6d5739", "blades": 0.7, "thin": 0.4, "why": "a clearing before the Beast Ancestor's Idol"},
+      {"at": [8203, -4634], "half": [48, 42], "grass": "6a783f", "earth": "6f5a3a", "blades": 0.7, "thin": 0.35, "why": "a clearing before the watcher's tree"},
+      {"at": [9112, -5232], "half": [60, 38], "grass": "5f763d", "earth": "70593a", "blades": 0.75, "thin": 0.35, "why": "the trail opens at the last red cord"}
     ]
   },
   "hills": {"jag": 5, "ridge": 6, "from": 40, "full": 160, "scale": 190},
@@ -95,11 +106,11 @@
     "lookout": 0.2,
     "kitDistrict": {"from": [8935, -5005], "to": [9125, -4820], "buildings": "everywhere", "why": "the watch"},
     "towns": [
-      {"site": "redcordWatch", "count": 44, "streets": 4, "form": "cluster"},
-      {"site": "cordhaven", "count": 12, "streets": 2, "form": "bank"},
-      {"site": "reedmere", "count": 18, "streets": 2, "form": "line"}
+      {"site": "redcordWatch", "count": 44, "streets": 4, "form": "cluster", "style": "homesWilds", "mud": 0.35, "things": ["hideRack", "chopBlock", "firewood", "outdoorWeaponRack", "waterVat", "goodsJars"], "trees": ["trees/roundLeaf", "trees/fanPalm"]},
+      {"site": "cordhaven", "count": 12, "streets": 2, "form": "bank", "style": "homesWilds", "mud": 0.25, "things": ["netRack", "fishRack", "goodsJars", "goodsBaskets", "waterVat", "firewood"], "trees": ["trees/seaPalm", "trees/fanPalm"]},
+      {"site": "reedmere", "count": 18, "streets": 2, "form": "line", "style": "homesWilds", "mud": 0.4, "things": ["hayStack", "goodsBaskets", "handCart", "waterVat", "fishRack", "firewood"], "trees": ["trees/roundLeaf", "trees/fanPalm"]}
     ],
-    "countryside": 5
+    "countryside": 5, "farmsteads": "homesWilds"
   },
   "waterside": [
     {"models": ["stiltHouseA", "stiltHouseB"], "near": [8180, -6600], "to": 220, "count": 5, "apart": 16, "over": 5}
@@ -109,11 +120,13 @@
   "gates": [
     {"road": "mirage", "at": [9030.0, -4818.0], "model": "stockadeGate", "why": "the north gate"},
     {"road": "harbour", "at": [9122.6, -4928.3], "model": "stockadeGate", "why": "the sea gate"},
-    {"road": "hollow", "at": [9030.0, -5006.0], "model": "stockadeGate", "why": "the gate that is shut at dusk"}
+    {"road": "hollow", "at": [9030.0, -5006.0], "model": "stockadeGate", "why": "the gate that is shut at dusk"},
+    {"road": "mirage", "at": [7722, -3965], "model": "stockadeGate", "why": "the border with the Mirage Sands: the hunters' outer gate"}
   ],
   "woods": {
     "thin": -0.14,
-    "bamboo": 1,
+    "grove": {"kind": "fanPalm", "height": [2.5, 4.5]},
+    "bamboo": 1, "blossom": 0, "swap": [["greenPine", "roundLeafTall"], ["greenPineTall", "roundLeafTall"], ["greenPineDark", "roundLeaf"], ["tallPine", "roundLeafTall"], ["huangshanPine", "roundLeaf"], ["bamboo", "fanPalm"], ["blossom", "fanPalm"], ["plumBlossom", "fanPalm"]],
     "mix": [
       {"kind": "jungleGiant", "share": 2.6, "height": [24, 36]},
       {"kind": "banyan", "share": 2.4, "height": [12, 19]},
@@ -133,21 +146,21 @@
   "mines": [[8540, -5180]],
   "mineName": "the old amber pits",
   "places": [
-    {"id": "elderOfTrees", "name": "the Elder of All Trees", "model": "elderOfTrees", "size": [80, 44, 54], "near": [9560, -5236], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "elderOfTrees", "clear": 4, "path": 260},
+    {"id": "elderOfTrees", "name": "the Elder of All Trees", "model": "elderOfTrees", "size": [80, 44, 54], "near": [9560, -5236], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "elderOfTrees", "clear": 4, "path": 260, "about": [{"what": "stoneLantern", "at": [-7, 26]}, {"what": "stoneLantern", "at": [7, 26]}, {"what": "goodsJars", "at": [10, 25]}, {"what": "goodsBaskets", "at": [-10, 25.4]}, {"what": "stoneBench", "at": [15, 27], "turn": 180}]},
     {"id": "stoneRing", "name": "the ring in the Giants' Hollow", "model": "stoneRing", "size": [24, 24, 6], "near": [9676, -5938], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 270, "clear": 5, "path": 160},
-    {"id": "eldestStump", "name": "the stump of the eldest tree", "model": "eldestStump", "size": [36, 36, 18], "near": [7795, -4965], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 60, "keeps": "terror_southernWilds", "clear": 6},
+    {"id": "eldestStump", "name": "the stump of the eldest tree", "model": "eldestStump", "size": [36, 36, 18], "near": [7795, -4965], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 60, "keeps": "terror_southernWilds", "clear": 6, "about": [{"what": "nature/mossyBoulder", "at": [-21, 8], "size": 1.6}, {"what": "nature/mossyBoulder", "at": [20, 11], "size": 1.3}, {"what": "stoneLantern", "at": [-6, 21]}, {"what": "goodsJars", "at": [6, 21]}]},
     {"id": "watchersTree", "name": "the Watcher's Platform", "model": "watchersTree", "size": [28, 34, 28], "near": [8230, -4650], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 120, "keeps": "hpWatchersPlatform", "clear": 4, "path": 160},
-    {"id": "lastRedCord", "name": "the Last Red Cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9120, -5330], "to": 130, "rise": 3, "on": "level", "facing": 0, "keeps": "lastRedCord", "clear": 4, "path": 260},
-    {"id": "beastIdol", "name": "the Beast Ancestor's Idol", "model": "beastIdol", "size": [12, 11, 18], "near": [8080, -5560], "to": 45, "rise": 4, "on": "level", "facing": 280, "keeps": "beastAncestorIdol", "clear": 8, "path": 400},
+    {"id": "lastRedCord", "name": "the Last Red Cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9120, -5330], "to": 130, "rise": 3, "on": "level", "facing": 0, "keeps": "lastRedCord", "clear": 4, "path": 260, "grade": 0.24},
+    {"id": "beastIdol", "name": "the Beast Ancestor's Idol", "model": "beastIdol", "size": [12, 11, 18], "near": [8080, -5560], "to": 45, "rise": 4, "on": "level", "facing": 280, "keeps": "beastAncestorIdol", "clear": 8, "path": 400, "grade": 0.24, "about": [{"what": "goodsBaskets", "at": [-3, 7.6]}, {"what": "goodsJars", "at": [3.4, 7.8]}, {"what": "stoneLantern", "at": [-6.6, 6.8]}, {"what": "stoneLantern", "at": [6.6, 6.8]}, {"what": "nature/mossyBoulder", "at": [-9, -3], "size": 1.2}]},
     {"id": "cordA", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9330, -4900], "to": 130, "rise": 3, "on": "level", "facing": 200, "clear": 3},
     {"id": "cordB", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9820, -5120], "to": 130, "rise": 3, "on": "level", "facing": 240, "clear": 3},
     {"id": "cordC", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [8840, -3900], "to": 130, "rise": 3, "on": "level", "facing": 180, "clear": 3},
     {"id": "cordD", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9180, -6420], "to": 130, "rise": 3, "on": "level", "facing": 10, "clear": 3},
-    {"id": "northPavilion", "name": "the pavilion over the north sea", "model": "sectPavilion", "size": [6, 6, 5], "near": [9500, -4080], "to": 150, "rise": 5, "on": "level", "facing": 30, "clear": 3, "path": 260},
-    {"id": "bayPavilion", "name": "the pavilion on the north bay", "model": "soulPavilion", "size": [6, 7, 5], "near": [10090, -4480], "to": 150, "rise": 5, "on": "level", "facing": 30, "clear": 3, "path": 260},
-    {"id": "southPavilion", "name": "the pavilion under the cape", "model": "soulPavilion", "size": [6, 7, 5], "near": [8960, -6460], "to": 150, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260},
-    {"id": "gorgePavilion", "name": "the pavilion over the gorge", "model": "soulPavilion", "size": [6, 7, 5], "near": [8760, -4760], "to": 160, "rise": 4, "on": "hill", "clear": 3, "path": 600},
-    {"id": "capePavilion", "name": "the pavilion on the cape", "model": "sectPavilion", "size": [6, 6, 5], "near": [10480, -5180], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 600},
+    {"id": "northPavilion", "name": "the pavilion over the north sea", "model": "sectPavilion", "size": [6, 6, 5], "near": [9500, -4080], "to": 150, "rise": 5, "on": "level", "facing": 30, "clear": 3, "path": 260, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 4.8]}, {"what": "trees/fanPalm", "at": [-6.6, -4], "height": 3.5}, {"what": "nature/rock3", "at": [6, -5], "size": 1}]},
+    {"id": "bayPavilion", "name": "the pavilion on the north bay", "model": "soulPavilion", "size": [6, 7, 5], "near": [10090, -4480], "to": 150, "rise": 5, "on": "level", "facing": 30, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "hideRack", "at": [-6.6, 2]}, {"what": "trees/fanPalm", "at": [6.8, -4.6], "height": 3.5}]},
+    {"id": "southPavilion", "name": "the pavilion under the cape", "model": "soulPavilion", "size": [6, 7, 5], "near": [8960, -6460], "to": 150, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [-4.4, 5.4]}, {"what": "fishRack", "at": [-6.8, 2]}, {"what": "trees/fanPalm", "at": [-7.2, -5], "height": 3.5}]},
+    {"id": "gorgePavilion", "name": "the pavilion over the gorge", "model": "soulPavilion", "size": [6, 7, 5], "near": [8760, -4760], "to": 160, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "nature/mossyBoulder", "at": [-6.4, -4.6], "size": 1.2}]},
+    {"id": "capePavilion", "name": "the pavilion on the cape", "model": "sectPavilion", "size": [6, 6, 5], "near": [10480, -5180], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 4.8]}, {"what": "nature/rock3", "at": [6, -4.6], "size": 1.1}]},
     {"id": "stockade1", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9048.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 11.25, "clear": 0},
     {"id": "stockade2", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9059.7, -4824.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 18.75, "clear": 0},
     {"id": "stockade3", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9070.9, -4829.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 26.25, "clear": 0},
@@ -187,7 +200,8 @@
     {"id": "stockade37", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8978.7, -4835.2], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 326.25, "clear": 0},
     {"id": "stockade38", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8989.1, -4829.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 333.75, "clear": 0},
     {"id": "stockade39", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9000.3, -4824.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 341.25, "clear": 0},
-    {"id": "stockade40", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9012.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 348.75, "clear": 0}
+    {"id": "stockade40", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9012.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 348.75, "clear": 0},
+    {"id": "haltMirage", "name": "the hunters' halt where the sand ends", "model": "waysideShrine", "size": [5, 5, 4], "near": [7768, -3994], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-3.4, 5.4]}, {"what": "hideRack", "at": [7.6, -1.6], "turn": 80}, {"what": "outdoorWeaponRack", "at": [-6.4, -3]}, {"what": "waterVat", "at": [5.4, -4.6]}, {"what": "campFire", "at": [-5.4, 3.6]}, {"what": "trees/fanPalm", "at": [-9.6, -6], "height": 3.6}, {"what": "trees/datePalm", "at": [9.8, -6], "height": 8}]}
   ],
   "hunts": {"huntersTrails": [9130, -5480], "giantsHollow": [9620, -5890]},
   "banks": [
@@ -200,11 +214,12 @@
     {"name": "the plot at Reedmere", "at": [8130, -6420]},
     {"name": "the plot above the beach", "at": [10440, -4900]}
   ],
+  "finds": {"wildsBones": {"at": [9316, -6104], "within": 60}},
   "seats": [
-    {"id": "seatElder", "name": "the seat before the Elder", "at": [9480, -5140], "within": 200, "on": "wood"},
+    {"id": "seatElder", "name": "the seat before the Elder", "at": [9580, -5150], "within": 70, "on": "field", "face": [9560, -5236]},
     {"id": "seatCape", "name": "the seat with the sea on three sides", "at": [10500, -5300], "within": 340, "on": "hill"},
     {"id": "seatGorge", "name": "the seat over the gorge", "at": [8790, -5020], "within": 200, "on": "hill"},
-    {"id": "seatReeds", "name": "the seat in the reeds", "at": [8060, -6440], "within": 240, "on": "shore"},
+    {"id": "seatReeds", "name": "the seat in the reeds", "at": [7908, -6453], "within": 12, "on": "shore"},
     {"id": "seatHollow", "name": "the seat above the Giants' Hollow", "at": [9470, -5830], "within": 240, "on": "hill"},
     {"id": "seatPalms", "name": "the seat under the beach palms", "at": [10600, -4640], "within": 300, "on": "wood"}
   ],

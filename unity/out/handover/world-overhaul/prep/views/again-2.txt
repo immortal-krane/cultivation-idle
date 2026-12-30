@@ -1,0 +1,13 @@
+# The second repeat, for the next pack. For -savecheck views -views <this file>
+# name how east north up yaw pitch far [hour]
+# F258.1 L2833: under the roof on the watcher's deck: the bow with its string against the post, stool and book beside it
+deck-a eye 8226.5 -4654.5 10.6 329 20 0 hour=10
+deck-b eye 8222.5 -4653.0 10.4 68 20 0 hour=10
+# L2465: a diver from the side is by hand; L1385: a wet rock is by hand
+# The second PC's three picture faults of G2, on the lands built anew
+# the fens' boardwalk by day: on dry ground it has no rail on purpose; the boards must lie on the mud and not under it
+fen-walk-day stand -2745.0 -4882.0 0 110 10 6 hour=10
+fen-walk-run run -2745.0 -4882.0 0 110 10 6 hour=10 burst=8 every=0.8
+# the lower fall in the Foothills, closer: bands across it, the lip, the gaps (fall-threads.patch)
+fall-close eye 582.4 685.0 3 352 0 0 hour=10 burst=6 every=0.3
+# the hanging garden: hid-garden stood on its roof; garden-front of again.txt is the right view

@@ -17,7 +17,11 @@ from mathutils import Matrix
 
 import cityrooms
 import country
+import eatery
+import granary
 import halls
+import homes
+import insides
 import kit
 import kits
 import lodging
@@ -182,6 +186,8 @@ def home(spec, sockets, r, plaster):
     """A hall with the family's table and altar; behind it a kitchen on the door's side and a bedroom on the other.
     Where there is an upstairs the bedrooms are there, and the room behind the hall is for the household's work."""
     w, d, who = spec['w'], spec['d'], spec['household']
+    if who in homes.PLANS:
+        return homes.PLANS[who](spec, sockets, r, plaster)
     X, y0, y1 = w / 2 - IN, -d / 2 + IN, d / 2 - IN
     z = sockets['storeys'][0]
     top = z + kits.STOREY
@@ -202,7 +208,7 @@ def home(spec, sockets, r, plaster):
     # The hall: the table on the side away from the door.
     inner = -s * X + s * (1.3 if well else 0.0)
     tx = -s * 2.1 if middle else (inner + dx - s * 0.75) / 2
-    ty = y0 + (yp - y0) * 0.45
+    ty = y0 + (yp - y0) * (0.5 if well else 0.45)  # with a stair, room to pass between the table and the altar, on a plot squeezed to 0.88 of the depth too
     T = r.at(tx, ty, z)
     lamp(r, tx, ty, top - 0.2, drop=0.55, reach=6.5)
     rug(r, shift(T, z=0.016), 2.4, 2.4)
@@ -341,6 +347,16 @@ def shop(spec, sockets, r, plaster):
     chest(r, r.at(s * (X - 0.28), yq + 1.6, z2, -90 * s))
     altar(r, r.at(s * (X - 0.25), yq + 3.2, z2, -90 * s))
     lamp(r, g2 - s * 0.2, yq + 2.2, t2 - 0.2, drop=0.5, reach=4.5)
+    # .. and what a family keeps up there: the shop's accounts along the back wall, stores by the rail, a mat to kneel on
+    rug(r, r.at(s * (X - 1.0), yq + 3.2, z2, 90), 1.3, 0.75)
+    stores(r, r.at((hx1 if s > 0 else hx0) + s * 0.38, hy0 + 1.7, z2, 90 * s), w=1.1)
+    if y1 - yq > 4.9:
+        books(r, r.at(s * (X - 0.72), y1 - 0.2, z2), w=1.1)
+        desk(r, r.at(s * (X - 2.3), y1 - 0.36, z2, 180))
+        r.spots.pop()  # nobody is sent up to it: who lives here has a place already
+        lamp(r, s * (X - 1.9), y1 - 1.0, t2 - 0.2, drop=0.5, reach=4.5)
+    else:
+        pot(r, r.at(s * (X - 0.35), y1 - 0.35, z2))
 
 
 def room(spec):
@@ -449,9 +465,9 @@ def tea_room(spec):
     r.solid(M, (-cw / 2, -0.33, 0), (cw / 2, 0.33, 1.0))
     for k in range(3):
         tea_things(r, shift(M, -1.5 + k * 1.1, 0.05), h=1.0, cups=2)
-    wares(r, M, 1.15, cw / 2, 0.05, 1.0, 'pottery', room=0.4)
+    wares(r, M, 1.15, cw / 2, 0.05, 1.0, 'tea', room=0.34)
     for a in (-1.45, 0, 1.45):
-        rack(r, r.at(cx + a, Y - 0.24, fl), 1.35, 'pottery', h=2.3, levels=5)
+        rack(r, r.at(cx + a, Y - 0.24, fl), 1.35, 'tea', h=2.3, levels=5)
     r.spot('keep', r.at(0, 0, fl), cx + 0.3, Y - 0.85, 0, way=way + [(1.0, 0.4), (1.0, Y - 0.8)], look='teaMaster')
     stove(r, r.at(2.3, Y - 0.5, fl), w=1.0, way=way + [(1.0, 0.4)])
     # Tables on both sides of the way in.
@@ -501,7 +517,7 @@ def leaf(spec, lod=0):
 
 
 def inside(spec, lod=0):
-    r = {'tea': tea_room, 'inn': lodging.inn_room, 'sect': sectrooms.room, 'city': lambda s: sectrooms.room(s, cityrooms.PLANS)}.get(spec['room'], room)(spec)
+    r = {'tea': tea_room, 'inn': lodging.inn_room, 'granary': granary.room, 'restaurant': eatery.room, 'house': lambda s: insides.of(s).room(s), 'sect': sectrooms.room, 'city': lambda s: sectrooms.room(s, cityrooms.PLANS)}.get(spec['room'], room)(spec)
     boxes = [dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), c)) for c in r.cols]
     use = spec.get('plan') or (spec.get('household') if spec.get('household') in ('guard', 'hall', 'office') else '')  # what the building is for, where that is not a home or a shop
     return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use}
@@ -512,8 +528,8 @@ def inside(spec, lod=0):
 #   the closed building it opens, its size, storeys, wealth and roof as build.py has them; the stair's side and how
 #   far from the front it starts; and the rooms: one building takes one of them and keeps it
 OPEN = [
-    ('resCommonI', 'res', 6.5, 8.2, 1, 1, 'hip', {}, [{'household': 'weaver'}, {'household': 'scholar'}]),
-    ('resCommonF', 'res', 8.4, 9.0, 1, 1, 'hip', {}, [{'household': 'weaver'}]),
+    ('resCommonI', 'res', 6.5, 8.2, 1, 1, 'hip', {}, [{'household': 'weaver'}, {'household': 'scholar'}, {'household': 'elders'}, {'household': 'kin'}]),
+    ('resCommonF', 'res', 8.4, 9.0, 1, 1, 'hip', {}, [{'household': 'weaver'}, {'household': 'elders'}, {'household': 'kin'}]),
     ('resCommonG', 'res', 8.2, 9.0, 2, 1, 'gable', {'stair': 1, 'stairFrom': 0.95}, [{'household': 'scholar'}, {'household': 'weaver'}]),
     ('resCommonE', 'res', 4.4, 4.3, 1, 1, 'gable', {}, [{'household': 'family'}]),
     ('resPoorC', 'res', 6.0, 4.6, 1, 0, None, {}, [{'household': 'family'}]),
@@ -558,4 +574,4 @@ def variants():
         ('leaf', 'leafDouble', 0.9, 0.1, 1, 1, {'leaf': 'lattice', 'h': 2.5}),
         ('leaf', 'leafHall', 1.0, 0.1, 1, 2, {'leaf': 'lattice', 'h': 3.0}),  # a great hall's: Unity fits it to each doorway
         ('leaf', 'leafTea', 1.476, 0.1, 1, 1, {'leaf': 'lattice', 'h': 3.075}),
-    ]
+    ] + granary.variants() + eatery.variants() + insides.opened(None) + insides.rooms()

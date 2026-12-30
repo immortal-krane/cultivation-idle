@@ -9,7 +9,9 @@ export const said: string[] = [];
 const say = (...a: unknown[]) => {
   if (said.length < 200) said.push(a.map((x) => (x instanceof Error ? (x.stack ?? x.message) : String(x))).join(' '));
 };
-g.console ??= { log: say, info: say, warn: say, error: say, debug: () => {} };
+// V8 has a console of its own that says nothing to anybody, so there being one is no reason to keep it: a bare engine is told by
+// what else it lacks. The website and the tests keep theirs.
+if (!g.console || !g.performance) g.console = { log: say, info: say, warn: say, error: say, debug: () => {} };
 g.performance ??= { now: () => Date.now() };
 g.structuredClone ??= (v: unknown) => JSON.parse(JSON.stringify(v));
 // The save goes to the account through the host, never here: the main save written to storage is let go,

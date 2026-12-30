@@ -67,9 +67,9 @@ Shader "AscendantDao/Fall"
                     p = eye + (frac((q - eye) / Box) - 0.5) * Box + float3(0, slow ? 1.5 : 4, 0);
                     float roof = Ceiling(p.xz); if (p.y < roof) return o;
                     float3 to = p - eye; float d = length(to); float3 along = normalize(v), across = normalize(cross(along, to));
-                    float wide = max(_Look.y, d * 0.0011); // never thinner than a pixel or so, only fainter
-                    p += across * corner.x * wide * 2 + -along * corner.y * _Look.z; p.y = max(p.y, roof);
-                    alpha = saturate((d - 0.8) / 1.2) * saturate(slow ? (8.5 - d) / 3 : (16 - d) / 6) * _Look.y / wide;
+                    bool streak = _Look.z > 4 * _Look.y; float one = streak ? 0.6 + 0.8 * frac(own * 57.3) : 1, thin = _Look.y * one, wide = max(thin, d * 0.0011); // each a little its own; never thinner than a pixel or so, only fainter
+                    p += across * corner.x * wide * 2 + -along * corner.y * _Look.z * one; p.y = max(p.y, roof);
+                    alpha = saturate(streak ? (d - 1) / 3.5 : (d - 0.8) / 1.2) * saturate(slow ? (8.5 - d) / 3 : (16 - d) / 6) * thin / wide;
                 }
                 o.cs = TransformWorldToHClip(p); o.uv = float4(a.corner.xy * 2 - 1, a.corner.z, _Look.z / _Look.y);
                 Light sun = GetMainLight(); half3 lit = _Tint.rgb * (SampleSH(half3(0, 1, 0)) * 0.9 + sun.color * 0.25 + 0.04);

@@ -1,0 +1,201 @@
+# PLAN-AGAIN: made by plan-again.mjs, do not edit. For -savecheck views -views <this file>. Points are reckoned from the plans, none was tried.
+# name how east north up yaw pitch far [hour]
+# == blackwindMarsh
+# L1706: herbs drying at Rushlight: herbTrays, goodsBaskets
+blackwindMarsh-near-1a-0 eye -1002.0 -2744.0 2.4 0 9 0 hour=11
+blackwindMarsh-near-1a-120 eye -1008.9 -2732.0 2.4 120 9 0 hour=11
+blackwindMarsh-near-1a-240 eye -995.1 -2732.0 2.4 240 9 0 hour=11
+blackwindMarsh-near-1b-0 eye -998.0 -2754.0 2.4 0 9 0 hour=11
+blackwindMarsh-near-1b-120 eye -1004.9 -2742.0 2.4 120 9 0 hour=11
+blackwindMarsh-near-1b-240 eye -991.1 -2742.0 2.4 240 9 0 hour=11
+# L1737: before Old Sunken-Eye: trapBroken, ropeIntoWater
+blackwindMarsh-near-2a-0 eye -2408.0 -3778.0 2.4 0 9 0 hour=11
+blackwindMarsh-near-2a-120 eye -2414.9 -3766.0 2.4 120 9 0 hour=11
+blackwindMarsh-near-2a-240 eye -2401.1 -3766.0 2.4 240 9 0 hour=11
+blackwindMarsh-near-2b-0 eye -2400.0 -3769.0 2.4 0 9 0 hour=11
+blackwindMarsh-near-2b-120 eye -2406.9 -3757.0 2.4 120 9 0 hour=11
+blackwindMarsh-near-2b-240 eye -2393.1 -3757.0 2.4 240 9 0 hour=11
+# L1737: the empty pen at Eelgrass: stockPen, eelTrap
+blackwindMarsh-near-3a-0 eye -1482.0 -3932.0 2.4 0 9 0 hour=11
+blackwindMarsh-near-3a-120 eye -1488.9 -3920.0 2.4 120 9 0 hour=11
+blackwindMarsh-near-3a-240 eye -1475.1 -3920.0 2.4 240 9 0 hour=11
+blackwindMarsh-near-3b-0 eye -1490.5 -3870.0 2.4 0 9 0 hour=11
+blackwindMarsh-near-3b-120 eye -1497.4 -3858.0 2.4 120 9 0 hour=11
+blackwindMarsh-near-3b-240 eye -1483.6 -3858.0 2.4 240 9 0 hour=11
+# L1726: the way behind the reeds: plaitedReeds
+blackwindMarsh-near-4a-0 eye -2358.0 -3614.0 2.4 0 9 0 hour=11
+blackwindMarsh-near-4a-120 eye -2364.9 -3602.0 2.4 120 9 0 hour=11
+blackwindMarsh-near-4a-240 eye -2351.1 -3602.0 2.4 240 9 0 hour=11
+# == foothills
+# L1507: smiths' lanes: smithyFront, waterVat
+foothills-near-1a-0 eye -200.7 -99.0 2.4 0 9 0 hour=11
+foothills-near-1a-120 eye -207.6 -87.0 2.4 120 9 0 hour=11
+foothills-near-1a-240 eye -193.8 -87.0 2.4 240 9 0 hour=11
+foothills-near-1b-0 eye -226.7 -58.5 2.4 0 9 0 hour=11
+foothills-near-1b-120 eye -233.6 -46.5 2.4 120 9 0 hour=11
+foothills-near-1b-240 eye -219.8 -46.5 2.4 240 9 0 hour=11
+# L1506: herb lane: herbTrays, goodsJars
+foothills-near-2a-0 eye 31.9 63.7 2.4 0 9 0 hour=11
+foothills-near-2a-120 eye 25.0 75.7 2.4 120 9 0 hour=11
+foothills-near-2a-240 eye 38.8 75.7 2.4 240 9 0 hour=11
+foothills-near-2b-0 eye 131.5 50.2 2.4 0 9 0 hour=11
+foothills-near-2b-120 eye 124.6 62.2 2.4 120 9 0 hour=11
+foothills-near-2b-240 eye 138.4 62.2 2.4 240 9 0 hour=11
+# L1551: the cave behind the fall: fallMouth
+foothills-near-3a-0 eye 709.0 656.0 2.4 0 9 0 hour=11
+foothills-near-3a-120 eye 702.1 668.0 2.4 120 9 0 hour=11
+foothills-near-3a-240 eye 715.9 668.0 2.4 240 9 0 hour=11
+# L1515: auction porch: lotsBoard, stoneLantern
+foothills-near-4a-0 eye -19.5 38.6 2.4 0 9 0 hour=11
+foothills-near-4a-120 eye -26.4 50.6 2.4 120 9 0 hour=11
+foothills-near-4a-240 eye -12.6 50.6 2.4 240 9 0 hour=11
+foothills-near-4b-0 eye -34.5 38.5 2.4 0 9 0 hour=11
+foothills-near-4b-120 eye -41.4 50.5 2.4 120 9 0 hour=11
+foothills-near-4b-240 eye -27.6 50.5 2.4 240 9 0 hour=11
+# L1489: inside the gates: stoneBench, goodsCartSacks
+foothills-near-5a-0 eye 214.0 0.6 2.4 0 9 0 hour=11
+foothills-near-5a-120 eye 207.1 12.6 2.4 120 9 0 hour=11
+foothills-near-5a-240 eye 220.9 12.6 2.4 240 9 0 hour=11
+foothills-near-5b-0 eye 225.0 -16.0 2.4 0 9 0 hour=11
+foothills-near-5b-120 eye 218.1 -4.0 2.4 120 9 0 hour=11
+foothills-near-5b-240 eye 231.9 -4.0 2.4 240 9 0 hour=11
+# L1534: east bank: stage, roadShrine
+foothills-near-6a-0 eye 270.5 -54.0 2.4 0 9 0 hour=11
+foothills-near-6a-120 eye 263.6 -42.0 2.4 120 9 0 hour=11
+foothills-near-6a-240 eye 277.4 -42.0 2.4 240 9 0 hour=11
+foothills-near-6b-0 eye 260.4 -90.0 2.4 0 9 0 hour=11
+foothills-near-6b-120 eye 253.5 -78.0 2.4 120 9 0 hour=11
+foothills-near-6b-240 eye 267.3 -78.0 2.4 240 9 0 hour=11
+# L1559: what to follow: secretCairn, rootRingA
+foothills-near-7a-0 eye -374.9 -395.8 2.4 0 9 0 hour=11
+foothills-near-7a-120 eye -381.8 -383.8 2.4 120 9 0 hour=11
+foothills-near-7a-240 eye -368.0 -383.8 2.4 240 9 0 hour=11
+foothills-near-7b-0 eye 656.3 840.0 2.4 0 9 0 hour=11
+foothills-near-7b-120 eye 649.4 852.0 2.4 120 9 0 hour=11
+foothills-near-7b-240 eye 663.2 852.0 2.4 240 9 0 hour=11
+# L1556: the way to Greymane: secretBones, trunkShort
+foothills-near-8a-0 eye 728.5 570.5 2.4 0 9 0 hour=11
+foothills-near-8a-120 eye 721.6 582.5 2.4 120 9 0 hour=11
+foothills-near-8a-240 eye 735.4 582.5 2.4 240 9 0 hour=11
+foothills-near-8b-0 eye 740.0 576.6 2.4 0 9 0 hour=11
+foothills-near-8b-120 eye 733.1 588.6 2.4 120 9 0 hour=11
+foothills-near-8b-240 eye 746.9 588.6 2.4 240 9 0 hour=11
+# L1555: those who did not come back: courierBag, walkingSticks
+foothills-near-9a-0 eye 708.7 586.2 2.4 0 9 0 hour=11
+foothills-near-9a-120 eye 701.8 598.2 2.4 120 9 0 hour=11
+foothills-near-9a-240 eye 715.6 598.2 2.4 240 9 0 hour=11
+foothills-near-9b-0 eye 765.4 624.2 2.4 0 9 0 hour=11
+foothills-near-9b-120 eye 758.5 636.2 2.4 120 9 0 hour=11
+foothills-near-9b-240 eye 772.3 636.2 2.4 240 9 0 hour=11
+# == frostpeak
+# L1949.2 L1962: snow blown against the north and east walls: snowDriftA
+frostpeak-near-1a-0 eye 4118.5 2818.8 2.4 0 9 0 hour=11
+frostpeak-near-1a-120 eye 4111.6 2830.8 2.4 120 9 0 hour=11
+frostpeak-near-1a-240 eye 4125.4 2830.8 2.4 240 9 0 hour=11
+# L1969: houses dressed for the winter: frostDressD, frostDressA
+frostpeak-near-2a-0 eye 1723.3 2412.7 2.4 0 9 0 hour=11
+frostpeak-near-2a-120 eye 1716.4 2424.7 2.4 120 9 0 hour=11
+frostpeak-near-2a-240 eye 1730.2 2424.7 2.4 240 9 0 hour=11
+frostpeak-near-2b-0 eye 1693.8 2407.3 2.4 0 9 0 hour=11
+frostpeak-near-2b-120 eye 1686.9 2419.3 2.4 120 9 0 hour=11
+frostpeak-near-2b-240 eye 1700.7 2419.3 2.4 240 9 0 hour=11
+# L1966: an arch of old ice over the frozen river: iceArch
+frostpeak-near-3a-0 eye 4275.0 2605.0 2.4 0 9 0 hour=11
+frostpeak-near-3a-120 eye 4268.1 2617.0 2.4 120 9 0 hour=11
+frostpeak-near-3a-240 eye 4281.9 2617.0 2.4 240 9 0 hour=11
+# == leviathanCoast
+# L2216: a sail being mended at Tidewatch: sailFrame
+leviathanCoast-near-1a-0 eye 9928.0 288.5 2.4 0 9 0 hour=11
+leviathanCoast-near-1a-120 eye 9921.1 300.5 2.4 120 9 0 hour=11
+leviathanCoast-near-1a-240 eye 9934.9 300.5 2.4 240 9 0 hour=11
+# L2223: shells grown in the Sea Gate: barnaclesA, barnaclesB
+leviathanCoast-near-2a-0 eye 10153.6 53.2 2.4 0 9 0 hour=11
+leviathanCoast-near-2a-120 eye 10146.7 65.2 2.4 120 9 0 hour=11
+leviathanCoast-near-2a-240 eye 10160.5 65.2 2.4 240 9 0 hour=11
+leviathanCoast-near-2b-0 eye 10155.2 51.4 2.4 0 9 0 hour=11
+leviathanCoast-near-2b-120 eye 10148.2 63.4 2.4 120 9 0 hour=11
+leviathanCoast-near-2b-240 eye 10162.1 63.4 2.4 240 9 0 hour=11
+# == mirageSands
+# L2149: lost on the way: walnutBell, cartWheelRoll
+mirageSands-near-1a-0 eye 5383.8 -2488.2 2.4 0 9 0 hour=11
+mirageSands-near-1a-120 eye 5376.9 -2476.2 2.4 120 9 0 hour=11
+mirageSands-near-1a-240 eye 5390.7 -2476.2 2.4 240 9 0 hour=11
+mirageSands-near-1b-0 eye 5216.9 -2580.9 2.4 0 9 0 hour=11
+mirageSands-near-1b-120 eye 5210.0 -2568.9 2.4 120 9 0 hour=11
+mirageSands-near-1b-240 eye 5223.8 -2568.9 2.4 240 9 0 hour=11
+# L1446: houses the sun has bleached: wtBleachedHouse, wtBleachedCottage
+mirageSands-near-2a-0 eye 5991.9 -2268.3 2.4 0 9 0 hour=11
+mirageSands-near-2a-120 eye 5985.0 -2256.3 2.4 120 9 0 hour=11
+mirageSands-near-2a-240 eye 5998.8 -2256.3 2.4 240 9 0 hour=11
+mirageSands-near-2b-0 eye 7996.0 -2809.7 2.4 0 9 0 hour=11
+mirageSands-near-2b-120 eye 7989.1 -2797.7 2.4 120 9 0 hour=11
+mirageSands-near-2b-240 eye 8002.9 -2797.7 2.4 240 9 0 hour=11
+# L2149: a bridle in the sand: bridleInSand
+mirageSands-near-3a-0 eye 5297.8 -2535.9 2.4 0 9 0 hour=11
+mirageSands-near-3a-120 eye 5290.9 -2523.9 2.4 120 9 0 hour=11
+mirageSands-near-3a-240 eye 5304.7 -2523.9 2.4 240 9 0 hour=11
+# == redDust
+# L1788: money changers: moneyFront
+redDust-near-1a-0 eye 2135.8 -1045.0 2.4 0 9 0 hour=11
+redDust-near-1a-120 eye 2128.9 -1033.0 2.4 120 9 0 hour=11
+redDust-near-1a-240 eye 2142.7 -1033.0 2.4 240 9 0 hour=11
+# L1796: the night bazaar: stallM, stallN
+redDust-near-2a-0 eye 2207.4 -1103.1 2.4 0 9 0 hour=20
+redDust-near-2a-120 eye 2200.5 -1091.1 2.4 120 9 0 hour=20
+redDust-near-2a-240 eye 2214.3 -1091.1 2.4 240 9 0 hour=20
+redDust-near-2b-0 eye 2221.3 -1094.9 2.4 0 9 0 hour=20
+redDust-near-2b-120 eye 2214.4 -1082.9 2.4 120 9 0 hour=20
+redDust-near-2b-240 eye 2228.2 -1082.9 2.4 240 9 0 hour=20
+# L1801: auction porch: lotsBoard, goodsCartSacks
+redDust-near-3a-0 eye 2370.0 -1087.0 2.4 0 9 0 hour=11
+redDust-near-3a-120 eye 2363.1 -1075.0 2.4 120 9 0 hour=11
+redDust-near-3a-240 eye 2376.9 -1075.0 2.4 240 9 0 hour=11
+redDust-near-3b-0 eye 2375.0 -1088.0 2.4 0 9 0 hour=11
+redDust-near-3b-120 eye 2368.1 -1076.0 2.4 120 9 0 hour=11
+redDust-near-3b-240 eye 2381.9 -1076.0 2.4 240 9 0 hour=11
+# == soulValley
+# L2308: a bowl by the door at dusk: onionBowl, emptyChair
+soulValley-near-1a-0 eye -2566.4 1893.9 2.4 0 9 0 hour=20
+soulValley-near-1a-120 eye -2573.3 1905.9 2.4 120 9 0 hour=20
+soulValley-near-1a-240 eye -2559.5 1905.9 2.4 240 9 0 hour=20
+soulValley-near-1b-0 eye -2627.0 1925.4 2.4 0 9 0 hour=20
+soulValley-near-1b-120 eye -2633.9 1937.4 2.4 120 9 0 hour=20
+soulValley-near-1b-240 eye -2620.1 1937.4 2.4 240 9 0 hour=20
+# == thousandIsles
+# L2223: shells grown on Pearl Quay: barnaclesA, barnaclesB
+thousandIsles-near-1a-0 eye 9208.2 -2138.0 2.4 0 9 0 hour=11
+thousandIsles-near-1a-120 eye 9201.3 -2126.0 2.4 120 9 0 hour=11
+thousandIsles-near-1a-240 eye 9215.1 -2126.0 2.4 240 9 0 hour=11
+thousandIsles-near-1b-0 eye 9208.2 -2140.4 2.4 0 9 0 hour=11
+thousandIsles-near-1b-120 eye 9201.3 -2128.4 2.4 120 9 0 hour=11
+thousandIsles-near-1b-240 eye 9215.1 -2128.4 2.4 240 9 0 hour=11
+# == venomJungle
+# L1418 L2392: fires and lamps in the tamers' camp: postLanternCream, beastFireBasket
+venomJungle-near-1a-0 eye 4814.6 -5395.3 2.4 0 9 0 hour=20
+venomJungle-near-1a-120 eye 4807.7 -5383.3 2.4 120 9 0 hour=20
+venomJungle-near-1a-240 eye 4821.5 -5383.3 2.4 240 9 0 hour=20
+venomJungle-near-1b-0 eye 4837.5 -5412.7 2.4 0 9 0 hour=20
+venomJungle-near-1b-120 eye 4830.6 -5400.7 2.4 120 9 0 hour=20
+venomJungle-near-1b-240 eye 4844.4 -5400.7 2.4 240 9 0 hour=20
+# L1418: lamps in the smaller villages: beastFireBasket
+venomJungle-near-2a-0 eye 6164.4 -5212.0 2.4 0 9 0 hour=20
+venomJungle-near-2a-120 eye 6157.5 -5200.0 2.4 120 9 0 hour=20
+venomJungle-near-2a-240 eye 6171.3 -5200.0 2.4 240 9 0 hour=20
+# L2419: what is left on the way to the hollow tree: clothTornRed, secretBones
+venomJungle-near-3a-0 eye 6996.0 -5083.0 2.4 0 9 0 hour=11
+venomJungle-near-3a-120 eye 6989.1 -5071.0 2.4 120 9 0 hour=11
+venomJungle-near-3a-240 eye 7002.9 -5071.0 2.4 240 9 0 hour=11
+venomJungle-near-3b-0 eye 7024.0 -5075.0 2.4 0 9 0 hour=11
+venomJungle-near-3b-120 eye 7017.1 -5063.0 2.4 120 9 0 hour=11
+venomJungle-near-3b-240 eye 7030.9 -5063.0 2.4 240 9 0 hour=11
+# L2384: orchids that look like something else: orchidSpider, orchidMask
+venomJungle-near-4a-0 eye 4653.6 -5848.0 2.4 0 9 0 hour=11
+venomJungle-near-4a-120 eye 4646.7 -5836.0 2.4 120 9 0 hour=11
+venomJungle-near-4a-240 eye 4660.5 -5836.0 2.4 240 9 0 hour=11
+venomJungle-near-4b-0 eye 4696.2 -6077.0 2.4 0 9 0 hour=11
+venomJungle-near-4b-120 eye 4689.3 -6065.0 2.4 120 9 0 hour=11
+venomJungle-near-4b-240 eye 4703.1 -6065.0 2.4 240 9 0 hour=11
+# L2368: the hollow tree's crown: hollowTreeCrown
+venomJungle-near-5a-0 eye 7154.0 -5066.0 2.4 0 9 0 hour=11
+venomJungle-near-5a-120 eye 7147.1 -5054.0 2.4 120 9 0 hour=11
+venomJungle-near-5a-240 eye 7160.9 -5054.0 2.4 240 9 0 hour=11

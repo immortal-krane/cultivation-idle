@@ -9,13 +9,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
-import { LINE_CORE_PURITY, lineCoreSpecies } from '../../data/lineCores';
-import { feedEachWith, feedGrowth, foodsToLevel, waitingEggLine } from '../../engine/systems/beasts';
+import { foodsToLevel, waitingEggLine } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
-import { CROSS_SHARE, CROSS_TAMING_LEVEL, LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, HUNT_KILL_SEC, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
+import { CROSS_SHARE, CROSS_TAMING_LEVEL, LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, HUNT_KILL_SEC, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { byBloodPurity } from '../listSearch';
+import { foodsFor, purityPerFeed } from '../beastFood';
 import { compareItems, itemName } from '../../data/itemNames';
 import { MAX_WORKERS, PUPPET_BY_ITEM, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP, type PuppetDef } from '../../data/puppets';
 import { senseTier } from '../../data/sense';
@@ -28,7 +28,6 @@ import {
   beastModifiers,
   companionPower,
   companionSlotCount,
-  feedValue,
   incubatorCount,
   bindBlocker,
   bindCandidates,
@@ -465,14 +464,8 @@ function CompanionSlot({ index }: { index: number }) {
  * food's worth, or all you hold, with the food it will use said before you press. Nothing past the
  * limit is eaten (systems/beasts.ts feeds one at a time).
  */
-/** The blood purity one of this food gives this beast: a core of its own line most, another line's none (systems/beasts.ts feedBeast). */
 /** How many foods lead the chooser, the best for this beast, before the rest. */
 const BEST_FOODS = 5;
-
-function purityPerFeed(food: string, species: string): number {
-  const line = lineCoreSpecies(food);
-  return line ? (line === species ? LINE_CORE_PURITY : 0) : (CORE_PURITY[food] ?? 0);
-}
 
 function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; level: number; cap: number }) {
   const game = useGame();
@@ -578,14 +571,7 @@ function FoodSelect({ uid, value, onPick }: { uid: number; value: string; onPick
 
 /** Its favourite first, then the rest by what each gives it. */
 function foodOptions(s: GameState, beast: BeastInstance): ReactNode {
-  const capped = beastLevel(s, beast) >= beastLevelCap(s);
-  const liked = LIKED_DISH[beast.species];
-  const growth = feedGrowth(s);
-  const purity = (id: string) => purityPerFeed(id, beast.species);
-  const each = (id: string) => feedEachWith(growth, id, beast.species);
-  const foods = Object.keys(s.bank)
-    .filter((id) => s.bank[id] > 0 && feedValue(id) > 0)
-    .sort((a, b) => (capped ? Number(purity(b) > 0) - Number(purity(a) > 0) : 0) || Number(b === liked) - Number(a === liked) || each(b) - each(a));
+  const { capped, liked, foods, each, purity } = foodsFor(s, beast);
   const option = (id: string) => (
     <option key={id} value={id}>
       {id === liked ? '★ ' : ''}

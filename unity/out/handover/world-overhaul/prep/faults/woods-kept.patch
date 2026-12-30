@@ -1,0 +1,206 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+index d381ded..8fe1d91 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+@@ -41,13 +41,13 @@ namespace AscendantDao.Game
+             End(file);
+         }
+ 
+-        void End(string file) { Press(); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
++        void End(string file) { Press(); if (Wilds.Proving) Say(Wilds.Proved > 100 && Wilds.ProvedMost > 0 && Wilds.Wrong == 0, "the trees near by are the same as counted afresh: " + Wilds.Proved + " pictures, up to " + Wilds.ProvedMost + " trees and stones, " + Wilds.Wrong + " of them wrong"); Wilds.Proving = false; File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
+ 
+         // ------------------------------------------------------------ on foot
+ 
+         IEnumerator Steps()
+         {
+-            yield return Stand(); var at = w.transform.position; float began = Time.time, full = -1f, most = 0f; var last = at; Press(Key.W, Key.LeftShift);
++            Wilds.Proving = true; yield return Stand(); var at = w.transform.position; float began = Time.time, full = -1f, most = 0f; var last = at; Press(Key.W, Key.LeftShift);
+             // The key is heard a frame or so after it is pressed: the time runs from the first movement.
+             yield return Until(() => Flat(w.transform.position - at) > 0.002f, 2f); began = Time.time - Time.deltaTime; last = at; bool first = true; float leap = 0f;
+             for (float end = Time.time + 1f; Time.time < end;)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/TileStreamer.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/TileStreamer.cs
+index fefe1ce..d4a4d0d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/TileStreamer.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/TileStreamer.cs
+@@ -112,12 +112,16 @@ namespace AscendantDao.Game
+             Hearts(p);
+         }
+ 
++        float[] nearest;
++
+         void Hearts(Vector3 p)
+         {
++            // Once over all the tiles, and not once for every land.
++            if (nearest == null || nearest.Length != lands.Length) nearest = new float[lands.Length]; for (int i = 0; i < nearest.Length; i++) nearest[i] = float.MaxValue;
++            if (nearest.Length > 0) foreach (var t in tiles) nearest[t.land] = Mathf.Min(nearest[t.land], Distance(t, p));
+             for (int i = 0; i < lands.Length; i++)
+             {
+-                var l = lands[i]; float d = float.MaxValue;
+-                foreach (var t in tiles) if (t.land == i) d = Mathf.Min(d, Distance(t, p));
++                var l = lands[i]; float d = nearest[i];
+                 if (l.state == 0 && d < heartRadius)
+                 {
+                     l.state = 1; l.coming = Open(l.scene);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+index a03e3d3..1b1cda9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+@@ -51,7 +51,14 @@ namespace AscendantDao.Game
+         int held;
+         int cols, rows;
+         float x0, z0, cell, maxNear, nearScale = 1f;
+-        Matrix4x4[][] batch;
++        /// <summary>One plant or stone near enough to be drawn as a model before the eye has gone `Step` metres; `laid`: where its pieces' places begin, -1 until it is first seen.</summary>
++        struct Close { public Vector3 at, mid; public float height, yaw, rad, reach; public byte kind; public bool stone; public int laid; }
++        /// <summary>The list is gathered anew only when the eye has gone this far. Asking half a wood afresh for every picture was most of what a forest cost here.</summary>
++        const float Step = 8f;
++        /// <summary>-wildseach: gathered for every picture, as it was before, to compare the times.</summary>
++        static readonly bool Each = Array.IndexOf(Environment.GetCommandLineArgs(), "-wildseach") >= 0;
++        Close[] close = new Close[4096]; int closes; Matrix4x4[] places = new Matrix4x4[8192]; int laids; Vector3 from = new Vector3(0, -9999, 0); float fromScale;
++        int[][] batch; // of each kind, which of `close` this picture has
+         int[] count;
+         static readonly Matrix4x4[] part = new Matrix4x4[500];
+         readonly Plane[] planes = new Plane[6];
+@@ -93,8 +100,8 @@ namespace AscendantDao.Game
+                     int c = b * cols + a; apart[c] = skip; if (!skip) held += starts[c + 1] - starts[c];
+                 }
+             }
+-            batch = new Matrix4x4[kinds.Length][]; count = new int[kinds.Length]; maxNear = 0;
+-            for (int k = 0; k < kinds.Length; k++) { batch[k] = new Matrix4x4[256]; maxNear = Mathf.Max(maxNear, kinds[k].near); }
++            from.y = -9999f; batch = new int[kinds.Length][]; count = new int[kinds.Length]; maxNear = 0;
++            for (int k = 0; k < kinds.Length; k++) { batch[k] = new int[256]; maxNear = Mathf.Max(maxNear, kinds[k].near); }
+             trunks = new CapsuleCollider[48];
+             for (int i = 0; i < trunks.Length; i++)
+             {
+@@ -131,7 +138,7 @@ namespace AscendantDao.Game
+         {
+             if (trunks != null) foreach (var t in trunks) if (t != null) Destroy(t.gameObject);
+             trunks = null; trunksAt = new Vector3(0, -9999, 0);
+-            items = default; starts = default; held = 0; // the file may go from under them now
++            closes = laids = 0; from.y = -9999f; items = default; starts = default; held = 0; // the file may go from under them now
+         }
+ 
+         /// <summary>Tells the pictures where the real models begin. Out of play there are only pictures.</summary>
+@@ -188,43 +195,93 @@ namespace AscendantDao.Game
+             }
+             for (int k = 0; k < count.Length; k++) count[k] = 0;
+             float far = maxNear * nearScale; Drawn = 0;
++            if (Each || fromScale != nearScale || (eye - from).sqrMagnitude > Step * Step) Gather(eye);
++            for (int i = 0; i < closes; i++)
++            {
++                if (!Seen(ref close[i], eye)) continue;
++                if (close[i].laid < 0) Lay(ref close[i]);
++                int k = close[i].kind; var list = batch[k]; if (count[k] == list.Length) { Array.Resize(ref list, list.Length * 2); batch[k] = list; }
++                list[count[k]++] = i; Drawn++;
++            }
++            if (Proving) Prove(eye, far);
++            var all = new Bounds(eye, Vector3.one * (far * 2.5f + 1f));
++            for (int k = 0; k < kinds.Length; k++)
++            {
++                var pieces = kinds[k].pieces;
++                for (int q = 0; q < pieces.Length; q++)
++                    for (int first = 0; first < count[k]; first += part.Length)
++                    {
++                        int n = Mathf.Min(part.Length, count[k] - first); var list = batch[k];
++                        for (int i = 0; i < n; i++) part[i] = places[close[list[first + i]].laid + q];
++                        Draw(pieces[q], n, all, cam);
++                    }
++            }
++            if (Show >= 0 && Show < kinds.Length) // the bench's parade: a row of one kind before the camera
++            {
++                var f = cam.transform.forward; f.y = 0; f.Normalize(); count[Show] += 7;
++                foreach (var pc in kinds[Show].pieces)
++                {
++                    for (int i = 0; i < 7; i++) part[i] = Matrix4x4.TRS(eye + f * 9f + cam.transform.right * (i - 3) * 2.5f - Vector3.up * 2f, Quaternion.Euler(0, i * 50f, 0), Vector3.one * 3f) * pc.place;
++                    Draw(pc, 7, all, cam);
++                }
++            }
++            Trunks();
++        }
++
++        static void Draw(Piece pc, int n, Bounds all, Camera cam)
++        {
++            for (int s = 0; s < pc.mats.Length; s++)
++                Graphics.RenderMeshInstanced(new RenderParams(pc.mats[s]) { worldBounds = all, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off, camera = cam }, pc.mesh, s, part, n);
++        }
++
++        /// <summary>All that may be near enough until the eye has gone on by `Step`, whichever way it looks.</summary>
++        void Gather(Vector3 eye)
++        {
++            from = eye; fromScale = nearScale; closes = laids = 0; float more = Each ? 0f : Step, far = maxNear * nearScale + more; if (nearScale <= 0f) return;
+             for (int b = Mathf.FloorToInt((eye.z - far - z0) / cell); b <= Mathf.FloorToInt((eye.z + far - z0) / cell); b++)
+             {
+-                int c, last;
+-                if (!Row(b, eye.x, far, out c, out last)) continue;
++                int c, last; if (!Row(b, eye.x, far, out c, out last)) continue;
+                 for (; c <= last; c++) for (int i = starts[c], end = apart[c] ? i : starts[c + 1]; i < end; i++)
+                 {
+-                    var it = items[i]; var kd = kinds[it.kind];
+-                    float dx = it.at.x - eye.x, dy = it.at.y - eye.y, dz = it.at.z - eye.z, near = kd.near * nearScale;
+-                    if (dx * dx + dy * dy + dz * dz >= near * near) continue;
+-                    var mid = new Vector3(it.at.x, it.at.y + it.height * 0.5f, it.at.z); float rad = kd.reach * it.height; bool seen = true;
+-                    for (int p = 0; p < 6 && seen; p++) seen = planes[p].GetDistanceToPoint(mid) > -rad;
+-                    if (!seen) continue;
+-                    // With the camera inside a crown nothing else would be seen: that tree is left out.
+-                    if (!kd.stone && it.height > 3f && -dy > it.height * 0.2f && -dy < it.height && dx * dx + dz * dz < rad * rad * 0.16f) continue;
+-                    var arr = batch[it.kind];
+-                    if (count[it.kind] == arr.Length) { Array.Resize(ref arr, arr.Length * 2); batch[it.kind] = arr; }
+-                    arr[count[it.kind]++] = Matrix4x4.TRS(it.at, Quaternion.Euler(0, it.yaw, 0), new Vector3(it.height, it.height, it.height));
+-                    Drawn++;
++                    var it = items[i]; var kd = kinds[it.kind]; float near = kd.near * nearScale, reach = near + more; if ((it.at - eye).sqrMagnitude >= reach * reach) continue;
++                    if (closes == close.Length) Array.Resize(ref close, closes * 2);
++                    close[closes++] = new Close { at = it.at, mid = new Vector3(it.at.x, it.at.y + it.height * 0.5f, it.at.z), height = it.height, yaw = it.yaw, rad = kd.reach * it.height, reach = near * near, kind = it.kind, stone = kd.stone, laid = -1 };
+                 }
+             }
+-            if (Show >= 0 && Show < kinds.Length) // the bench's parade: a row of one kind before the camera
+-                for (int i = 0; i < 7; i++)
++        }
++
++        /// <summary>Near enough for its model, and in the picture.</summary>
++        bool Seen(ref Close it, Vector3 eye)
++        {
++            float dx = it.at.x - eye.x, dy = it.at.y - eye.y, dz = it.at.z - eye.z; if (dx * dx + dy * dy + dz * dz >= it.reach) return false;
++            for (int p = 0; p < 6; p++) if (planes[p].GetDistanceToPoint(it.mid) <= -it.rad) return false;
++            // With the camera inside a crown nothing else would be seen: that tree is left out.
++            return it.stone || it.height <= 3f || -dy <= it.height * 0.2f || -dy >= it.height || dx * dx + dz * dz >= it.rad * it.rad * 0.16f;
++        }
++
++        void Lay(ref Close it)
++        {
++            var pieces = kinds[it.kind].pieces; while (laids + pieces.Length > places.Length) Array.Resize(ref places, places.Length * 2);
++            it.laid = laids; var place = Matrix4x4.TRS(it.at, Quaternion.Euler(0, it.yaw, 0), new Vector3(it.height, it.height, it.height)); foreach (var pc in pieces) places[laids++] = place * pc.place;
++        }
++
++        /// <summary>For the checks: every picture's trees are counted once more out of the whole list. How many pictures, how many trees at most, and in how many pictures one was missing or too many.</summary>
++        public static bool Proving; public static int Proved, ProvedMost, Wrong;
++        void Prove(Vector3 eye, float far)
++        {
++            int n = 0; float sum = 0f, mine = 0f;
++            for (int b = Mathf.FloorToInt((eye.z - far - z0) / cell); b <= Mathf.FloorToInt((eye.z + far - z0) / cell); b++)
++            {
++                int c, last; if (!Row(b, eye.x, far, out c, out last)) continue;
++                for (; c <= last; c++) for (int i = starts[c], end = apart[c] ? i : starts[c + 1]; i < end; i++)
+                 {
+-                    var f = cam.transform.forward; f.y = 0; f.Normalize(); var at = eye + f * 9f + cam.transform.right * (i - 3) * 2.5f - Vector3.up * 2f;
+-                    batch[Show][count[Show]++] = Matrix4x4.TRS(at, Quaternion.Euler(0, i * 50f, 0), Vector3.one * 3f);
++                    var it = items[i]; var kd = kinds[it.kind]; float near = kd.near * nearScale;
++                    var one = new Close { at = it.at, mid = new Vector3(it.at.x, it.at.y + it.height * 0.5f, it.at.z), height = it.height, rad = kd.reach * it.height, reach = near * near, stone = kd.stone };
++                    if (Seen(ref one, eye)) { n++; sum += it.at.x - eye.x + (it.at.z - eye.z) * 3f + it.height; }
+                 }
+-            var all = new Bounds(eye, Vector3.one * (far * 2.5f + 1f));
+-            for (int k = 0; k < kinds.Length; k++)
+-                foreach (var pc in kinds[k].pieces)
+-                    for (int from = 0; from < count[k]; from += part.Length)
+-                    {
+-                        int n = Mathf.Min(part.Length, count[k] - from);
+-                        for (int i = 0; i < n; i++) part[i] = batch[k][from + i] * pc.place;
+-                        for (int s = 0; s < pc.mats.Length; s++)
+-                            Graphics.RenderMeshInstanced(new RenderParams(pc.mats[s]) { worldBounds = all, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off, camera = cam }, pc.mesh, s, part, n);
+-                    }
+-            Trunks();
++            }
++            for (int k = 0; k < kinds.Length; k++) for (int i = 0; i < count[k]; i++) { var it = close[batch[k][i]]; mine += it.at.x - eye.x + (it.at.z - eye.z) * 3f + it.height; }
++            Proved++; ProvedMost = Mathf.Max(ProvedMost, n); if (n != Drawn || Mathf.Abs(sum - mine) > 0.5f + n * 0.01f) Wrong++;
+         }
+ 
+         /// <summary>The nearest trunks and stones, made solid, as the cultivator moves.</summary>

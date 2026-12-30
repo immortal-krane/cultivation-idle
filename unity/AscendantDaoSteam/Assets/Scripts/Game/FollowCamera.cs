@@ -32,13 +32,20 @@ namespace AscendantDao.Game
         [System.NonSerialized] public bool handsOff;
         /// <summary>In a room: the camera comes in close and looks down a little, so it stays inside the walls.</summary>
         [HideInInspector] public bool indoors;
-        /// <summary>For those whom a moving view makes ill: in flight the picture keeps its width and does not lead.</summary>
+        /// <summary>For those whom a moving view makes ill: in flight the picture keeps its width and does not lead, and it does not go round to whoever speaks.</summary>
         [HideInInspector] public bool calm;
         float inside, held = -1f, aloft, raised, wide;
         Vector3 ahead;
         Walker flier;
         Camera lens;
         bool hidden;
+        /// <summary>How often they have gone from the picture because the view was too near (for the checks).</summary>
+        public int Vanished { get; private set; }
+        Vector3 nudge;
+        /// <summary>A blow felt in the picture: it gives a few centimetres that way and is back in a fifth of a second. Not in the calm setting.</summary>
+        public void Nudge(Vector3 push) { if (!calm) nudge = Vector3.ClampMagnitude(nudge + push, 0.12f); }
+        /// <summary>How far the picture is pushed now (for the checks).</summary>
+        public float Nudged { get { return nudge.magnitude; } }
         readonly List<Renderer> skins = new List<Renderer>();
         static readonly RaycastHit[] hits = new RaycastHit[32];
 
@@ -93,28 +100,142 @@ namespace AscendantDao.Game
             return s.x > 0.5f || s.z > 0.5f;
         }
 
+        /// <summary>What the hand asks of the view in this picture. A mouse says how far it has come since the last; a stick how far over it is held, which is worth more the longer the picture took: as much as ever at 60 a second.</summary>
+        public static Vector2 Held(Vector2 read, bool stick, float seconds) { return stick ? read * (60f * Mathf.Min(seconds, 0.05f)) : read; }
+
         void LateUpdate()
         {
             if (target == null) return;
             if (controls != null && controls.World.enabled && !handsOff)
             {
-                var look = controls.Look.ReadValue<Vector2>() * sensitivity;
+                var by = controls.Look.activeControl; var hand = Held(controls.Look.ReadValue<Vector2>(), by != null && by.device is UnityEngine.InputSystem.Gamepad, Time.unscaledDeltaTime); var look = hand * sensitivity; if (aside > 0f && hold.Moves(hand)) aside = judge = 0f;
                 yaw += look.x;
                 pitch = Mathf.Clamp(pitch + (invertY ? look.y : -look.y), -10f, 70f);
                 distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - controls.ZoomHold.ReadValue<float>() * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
             }
             yaw += autoTurn * Time.deltaTime;
+            StepAside();
             inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
-            InFlight(ref focus, ref dist, ref tilt);
+            StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt); tilt -= Mathf.Min(Stoop(focus, dist, tilt), Mathf.Max(0f, tilt - Lowest)); // what is left of a stoop never adds to a view that has come down by itself
+            if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
             var rot = Quaternion.Euler(tilt, yaw, 0);
             var back = rot * Vector3.back;
             float free = Clear(focus, back, dist, target);
             // In at once, so nothing is ever seen from inside; back out gently, so a row of stalls does not pump the view.
             held = held < 0f || free < held ? free : Mathf.Lerp(held, free, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
+            if (!late && held < free && held < TooNear) held = Mathf.Min(Mathf.Min(free, TooNear), held + (calm ? 2f : 4f) * Time.deltaTime); // out of their hair at once: the last of so slow an ease left them undrawn long after there was room
             transform.SetPositionAndRotation(focus + back * held, rot);
             Hide(held < (hidden ? 1.05f : 0.9f));
+            Window(); DoorLeaves.Tick(transform.position, target.position);
+        }
+
+        // ------------------------------------------------------------ through a low door
+
+        /// <summary>Nearer than this the cultivator fills the picture, and a little nearer still they are not drawn.</summary>
+        const float TooNear = 1.3f, Lowest = -16f;
+        float low, lowTo, lowAgain, lowLook; Vector3 stoodAt; bool askedStoop, upright, late;
+        /// <summary>How far the view has come down to look in through a door, degrees (for the checks).</summary>
+        public float Stooped { get { return low; } }
+
+        /// <summary>
+        /// Looking down over the shoulder, the view meets the lintel of a low door, or a tent's own roof, while they go through under
+        /// it: it was pushed up against them, and they were not drawn. By a door and in a house it comes down as far as it must to
+        /// look through the opening, and a step before they are there. Where that does not help it stays as it was. `-upright` leaves it
+        /// out, for the check; `-lateview` looks ahead as before: not up a stair, not at a shop's door, and slowly back out.
+        /// </summary>
+        float Stoop(Vector3 focus, float dist, float tilt)
+        {
+            if (!askedStoop) { askedStoop = true; upright = Route.Flag("-upright"); late = Route.Flag("-lateview"); }
+            float dt = Time.deltaTime; if (upright || dt <= 0f) return low;
+            if (Time.time >= lowLook)
+            {
+                float since = Mathf.Max(dt, Time.time - lowLook + 0.06f); lowLook = Time.time + 0.06f;
+                var on = (target.position - stoodAt) / since; stoodAt = target.position; float climb = Climb(since); on.y = late || climb > 1.2f * new Vector2(on.x, on.z).magnitude ? 0f : climb; /* up steps to a door they are soon higher, right under its eaves; steeper than any stair is no walk */ on = on.sqrMagnitude > 400f ? Vector3.zero : Vector3.ClampMagnitude(on * 0.4f, 1f);
+                float want = 0f;
+                if ((flier == null || !flier.Flying) && Doorway.By(target.position, !late))
+                {
+                    float best = Least(focus, on, tilt, dist), first = best;
+                    for (float t = tilt - 4f; best < TooNear; t -= 4f)
+                    {
+                        t = Mathf.Max(t, Lowest); float free = Least(focus, on, t, dist); if (free > best + 0.05f) { best = free; want = tilt - t; }
+                        if (t <= Lowest) break;
+                    }
+                    if (best < TooNear && best < first + 0.4f) want = 0f; // a wall at their back: no tilt helps
+                }
+                if (want >= lowTo) { lowTo = want; lowAgain = Time.time + 0.25f; } else if (Time.time >= lowAgain) lowTo = want;
+            }
+            low = lowTo > low ? Mathf.MoveTowards(low, lowTo, 70f * dt) : Mathf.Lerp(low, lowTo, 1f - Mathf.Exp(-3f * dt)); if (low < 0.01f && lowTo <= 0f) low = 0f;
+            return low;
+        }
+
+        float stoodY, climbed;
+        /// <summary>How fast they climb, metres a second: only where this look and the last both went up, and then the lesser. A doorstep is taken in one look and is no stair: the view would bow at every door.</summary>
+        float Climb(float since)
+        {
+            float now = (target.position.y - stoodY) / since, was = climbed; stoodY = target.position.y; climbed = now;
+            return now > 0f && was > 0f ? Mathf.Min(now, was) : 0f;
+        }
+
+        /// <summary>The room for the view at that tilt, here and where they will be in a moment, whichever is less.</summary>
+        float Least(Vector3 focus, Vector3 on, float tilt, float dist)
+        {
+            var back = Quaternion.Euler(tilt, yaw, 0) * Vector3.back; float free = Clear(focus, back, dist, target);
+            return on == Vector3.zero || free < TooNear ? free : Mathf.Min(free, Clear(focus + on, back, dist, target));
+        }
+
+        // ------------------------------------------------------------ the window through leaves (Shaders/Through.hlsl)
+
+        static readonly int ThroughEye = Shader.PropertyToID("_ThroughEye"), ThroughTo = Shader.PropertyToID("_ThroughTo"), ThroughLow = Shader.PropertyToID("_ThroughLow");
+        readonly Vector4[] windows = new Vector4[2];
+        Vector4 lows;
+        float opened, wideAt;
+        static bool walled, askedWalled;
+
+        void OnDisable() { Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
+
+        /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
+        void Window()
+        {
+            foe = Nearest(target.position); // before the way out: the view stands back by it too (StandOff)
+            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); Shader.SetGlobalFloat("_CutBark", Route.Flag("-cutbark") ? 1f : 0f); Shader.SetGlobalFloat("_CutBush", Route.Flag("-cutbush") ? 1f : 0f); }
+            if (walled) return;
+            var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
+            opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);
+            if (foe != null) { var at = foe.At; float tall = foe.beast.tall; windows[1] = new Vector4(at.x, at.y + tall * 0.5f, at.z, 0f); lows.y = at.y + Mathf.Min(0.6f, tall * 0.4f); wideAt = Mathf.Clamp(foe.beast.half + tall * 0.5f + 0.4f, 1.2f, 3f); }
+            windows[1].w = opened * wideAt;
+            var eye = transform.position; Shader.SetGlobalVectorArray(ThroughTo, windows); Shader.SetGlobalVector(ThroughLow, lows); Shader.SetGlobalVector(ThroughEye, new Vector4(eye.x, eye.y, eye.z, 1f));
+        }
+
+        float off; Quarry foe, greatest;
+        /// <summary>For the checks: beasts to be seen as if they were on them, the nearest first.</summary>
+        [System.NonSerialized] public Quarry[] pretend;
+        /// <summary>How much further back the view stands now for a great beast, metres.</summary>
+        public float StoodOff { get { return off; } }
+
+        /// <summary>Before a beast much greater than they are the view stands back until it can be seen whole, 3 m at the most. Never for a common one, in a room, or in the calm setting.</summary>
+        void StandOff(ref float dist)
+        {
+            float want = 0f;
+            if (greatest != null && greatest.beast != null && !calm && !indoors && !Walker.Plain)
+            {
+                var b = greatest.beast; float great = Mathf.InverseLerp(1.6f, 2.4f, Size(b));
+                want = great * Mathf.Clamp(3.2f + 1.6f * b.tall + b.half - dist, 0f, 3f);
+            }
+            off = Mathf.Lerp(off, want, 1f - Mathf.Exp(-1.8f * Time.deltaTime)); if (off < 0.005f && want <= 0f) off = 0f; dist += off;
+        }
+
+        static float Size(Beast b) { return Mathf.Max(b.tall, b.deep * 0.5f); }
+
+        /// <summary>The nearest beast that is on them, within 12 m; and the greatest of those (`greatest`), so that the view does not go in and out as a pack and its king take turns at being nearest.</summary>
+        Quarry Nearest(Vector3 feet)
+        {
+            greatest = null;
+            if (pretend != null) { foreach (var q in pretend) if (greatest == null || Size(q.beast) > Size(greatest.beast)) greatest = q; return pretend[0]; }
+            Quarry one = null; float near = 12f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null;
+            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < 12f && (greatest == null || Size(q.beast) > Size(greatest.beast))) greatest = q; if (d < near) { near = d; one = q; } }
+            return one;
         }
 
         /// <summary>
@@ -139,12 +260,63 @@ namespace AscendantDao.Game
             if (aloft <= 0f) { ahead = Vector3.zero; raised = 0f; if (lens != null) lens.fieldOfView = wide; }
         }
 
+        // ------------------------------------------------------------ whoever they speak with
+
+        const float Beside = 36f;
+        Transform speaker; Vector3 stood; float asideTo, aside, turn, judge; readonly Hold hold = new Hold();
+        /// <summary>The view is going round to somebody just now.</summary>
+        public bool Turning { get { return aside > 0f; } }
+
+        /// <summary>
+        /// Whether the hand wants the view: how far it has come from where it was when the turn began, before the sensitivity
+        /// and however many frames that took. 0.6 is 12 counts of the mouse, half a millimetre or less: a slow hand is there in a
+        /// moment, and a knock that shakes it by a few counts is not. The stick is there with its first push.
+        /// </summary>
+        public sealed class Hold
+        {
+            Vector2 moved;
+            public void Begin() { moved = Vector2.zero; }
+            public bool Moves(Vector2 by) { moved += by; return moved.sqrMagnitude >= 0.36f; }
+        }
+
+        /// <summary>For the checks: words had with somebody, and how many of them with the cultivator's back before their face although there was room to see past it.</summary>
+        [System.NonSerialized] public int talks, hid, noRoom;
+
+        /// <summary>
+        /// Walked straight up to, somebody stands right behind the cultivator's back. When they speak the view goes round, once,
+        /// to the side with more room, until both can be seen. A hand on the mouse or the stick stops it, however slow, and so do a step and a beast that attacks, and it stays where it is afterwards.
+        /// </summary>
+        void StepAside()
+        {
+            var who = Folk.Here != null ? Folk.Here.Speaker : null; bool fight = (who != speaker || aside > 0f || judge > 0f) && Hunts.Here != null && Hunts.Here.Threatened;
+            if (fight) aside = judge = 0f; // the view is theirs while a beast is on them
+            if (who != speaker)
+            {
+                speaker = who; aside = 0f; judge = 0f; if (who == null || calm || fight) return;
+                talks++; judge = Time.unscaledTime + 1.1f; float off = Off(); if (Mathf.Abs(off) >= Beside - 4f) return;
+                var focus = target.position + Vector3.up * height; float line = yaw - off, want = indoors ? Mathf.Min(distance, 3.4f) : distance;
+                float right = Clear(focus, Quaternion.Euler(pitch, line + Beside, 0) * Vector3.back, want, target) + (off > 0f ? 0.8f : 0f), left = Clear(focus, Quaternion.Euler(pitch, line - Beside, 0) * Vector3.back, want, target) + (off < 0f ? 0.8f : 0f);
+                if (Mathf.Max(right, left) < 1.8f) { noRoom++; judge = 0f; return; } // against a wall on both sides: better behind them than in their hair
+                asideTo = line + (right >= left ? Beside : -Beside); aside = 1f; turn = 0f; hold.Begin(); stood = target.position;
+            }
+            if (aside > 0f && speaker != null)
+            {
+                if ((target.position - stood).sqrMagnitude > 0.16f) { aside = judge = 0f; return; } // they walk on: their way is not bent
+                yaw = Mathf.SmoothDampAngle(yaw, asideTo, ref turn, 0.28f, 200f, Time.unscaledDeltaTime); // a page may hold the clock
+                if (Mathf.Abs(Mathf.DeltaAngle(yaw, asideTo)) < 0.2f) aside = 0f;
+            }
+            if (judge > 0f && Time.unscaledTime > judge) { judge = 0f; if (speaker != null && (speaker.position - target.position).sqrMagnitude < 16f && Mathf.Abs(Off()) < 25f) hid++; }
+        }
+
+        /// <summary>How far the view is off the line from them to whoever speaks, degrees.</summary>
+        float Off() { var d = speaker.position - target.position; return Mathf.DeltaAngle(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, yaw); }
+
         void Hide(bool on)
         {
             if (on == hidden) return;
-            hidden = on;
-            target.GetComponentsInChildren(true, skins);
-            foreach (var r in skins) r.forceRenderingOff = on;
+            hidden = on; if (on) Vanished++;
+            if (on) target.GetComponentsInChildren(true, skins); // shown again are those that were hidden: a mount they have left since is no longer under them
+            foreach (var r in skins) if (r != null) r.forceRenderingOff = on;
         }
     }
 }

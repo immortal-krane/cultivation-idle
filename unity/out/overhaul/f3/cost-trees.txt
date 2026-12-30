@@ -1,0 +1,4 @@
+edge-woods-calm   eye -365 -240 1.7 200 2 0 hour=8 wind=0.1
+edge-woods-gale   eye -365 -240 1.7 200 2 0 hour=8 wind=1
+edge-east-gale    eye 534 -455 3 270 0 0 hour=10 wind=1
+edge-willow-gale  eye -2148 -1098 5 338 -3 0 hour=10 wind=1

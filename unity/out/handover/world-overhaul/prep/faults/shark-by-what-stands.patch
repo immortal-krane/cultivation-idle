@@ -1,0 +1,49 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -234,3 +234,3 @@ namespace AscendantDao.EditorTools
+         {
+-            const float Reach = 20f, Furthest = 150f, Planks = 30f, Shore = 6f, NearShore = 3f, NearPlanks = 22f, Far = 320f; string[] hows = { "", ", its middle nearer the shore", ", further away", ", NEARER THE PLANKS: whoever walks them can be attacked there" }; float[] fromHouse = null, fromLane = null;
++            const float Reach = 20f, Furthest = 150f, Planks = 30f, Shore = 6f, NearShore = 3f, NearPlanks = 22f, Far = 320f; string[] hows = { "", ", its middle nearer the shore", ", further away", ", NEARER THE PLANKS: whoever walks them can be attacked there" }; float[] fromHouse = null, fromLane = null, fromPlank = null;
+             foreach (var s in keptPlaces.FindAll(q => q.kind == "hunt" && System.Array.IndexOf(q.look.Split(','), "reefShark") >= 0))
+@@ -241,4 +241,4 @@ namespace AscendantDao.EditorTools
+                 int place = keptPlaces.IndexOf(s); keptPlaces.RemoveAt(place); var ways = new List<KeyValuePair<float, Vector2>>[4]; for (int i = 0; i < 4; i++) ways[i] = new List<KeyValuePair<float, Vector2>>(); // not in its own way
+-                if (fromHouse == null) { var plank = PlankCells(); fromHouse = Away(k => used[k] != 0 && !plank[k]); fromLane = Away(k => roadAt[k] > 0.15f && !plank[k]); }
+-                int dry = 0, wet = 0; var fell = new SortedDictionary<string, int>();
++                if (fromHouse == null) { var plank = PlankCells(); var stands = StandingCells(); fromPlank = Away(k => plank[k]); fromHouse = Away(k => stands[k] && !plank[k]); fromLane = Away(k => roadAt[k] > 0.15f && !plank[k]); }
++                int dry = 0, wet = 0; var fell = new SortedDictionary<string, int>(); float most = -1f; string nearly = "";
+                 for (float x = -Far; x <= Far; x += 3f) for (float z = -Far; z <= Far; z += 3f)
+@@ -246,6 +246,10 @@ namespace AscendantDao.EditorTools
+                         var p = s.at + new Vector2(x, z); float d = Vector2.Distance(p, s.at); if (d > Far || InCity(p) || p.x < X0 + 50f || p.y < Z0 + 50f || p.x > X0 + FW - 50f || p.y > Z0 + FH - 50f || !OwnsRound(p, s.room)) continue;
+-                        int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k])) continue; bool far = d > Furthest; if (!far) dry++; float planks = Mathf.Min(fromRoad[k], fromBuilt[k]);
++                        int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k])) continue; bool far = d > Furthest; if (!far) dry++; float planks = fromPlank[k];
+                         string why = fromWater[k] < NearShore ? "the shore within 3 m" : fromLane[k] < 45f ? "a road within 45 m" : fromHouse[k] < 48f ? "something built within 48 m" : planks < (far ? Planks : NearPlanks) ? "a boardwalk within " + (far ? Planks : NearPlanks).ToString("0") + " m" : shun[k] ? "shut ground" : Kept(p, 2.3f) ? "another place's clearing or way" : Rise(p, 20f) > 11f ? "too steep" : !Apart(p, s.room, "hunt") ? "too near another place" : null;
+                         if (far && why != null || !SeaBy(p, b, Reach, out off, out deep)) continue; if (!far) wet++;
+-                        if (why != null) { int n; fell.TryGetValue(why, out n); fell[why] = n + 1; continue; }
++                        if (why != null)
++                        {
++                            int n; fell.TryGetValue(why, out n); fell[why] = n + 1; float least = Mathf.Min(Mathf.Min(fromLane[k], fromHouse[k]), Mathf.Min(planks + 15f, fromWater[k] * 7f)); if (least <= most) continue; most = least; // the one that failed by the least, for whoever reads the report
++                            nearly = (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N fell for " + why + ": a road " + fromLane[k].ToString("0") + " m off, a house " + fromHouse[k].ToString("0") + ", planks " + planks.ToString("0") + ", the shore " + fromWater[k].ToString("0"); continue;
++                        }
+                         ways[far ? 2 : planks < Planks ? 3 : fromWater[k] < Shore ? 1 : 0].Add(new KeyValuePair<float, Vector2>(d + (deep >= swims + 0.08f ? 0f : deep >= swims ? 1000f : 2000f), p)); // a hand's breadth to spare first, then just enough, then what covers its belly
+@@ -253,3 +257,3 @@ namespace AscendantDao.EditorTools
+                 var told = new List<string>(); foreach (var f in fell) told.Add(f.Value + " for " + f.Key); report.Add("  " + s.name + ": of " + dry + " dry spots within " + Furthest.ToString("0") + " m, " + wet + " have water a shark can lie in within " + Reach.ToString("0") + " m; of those " + ways[0].Count + " would do, " + ways[1].Count + " more with the middle 3 to 6 m from the shore, " + ways[2].Count + " from 150 to 320 m away, and " + ways[3].Count + " more with planks 22 to 30 m off" + (told.Count > 0 ? ", and fell " + string.Join(", ", told) : ""));
+-                foreach (var w in ways) w.Sort((l, r) => l.Key.CompareTo(r.Key)); string how = "", spareHow = ""; float had = steepest; List<Vector2> way = null, spare = null; Vector2 at = s.at, front = s.front, spareAt = at, spareFront = front; var tried = new List<Vector2>();
++                if (ways[0].Count + ways[1].Count == 0 && most > 0f) report.Add("    the nearest to good: " + nearly); foreach (var w in ways) w.Sort((l, r) => l.Key.CompareTo(r.Key)); string how = "", spareHow = ""; float had = steepest; List<Vector2> way = null, spare = null; Vector2 at = s.at, front = s.front, spareAt = at, spareFront = front; var tried = new List<Vector2>();
+                 foreach (bool lies in new[] { false, true }) for (int nth = 0; nth < 4; nth++) foreach (float climb in new[] { 0.56f, 0.62f }) // every spot it can swim by, on the steeper way too, before one where it would lie on the bed
+@@ -271,2 +275,15 @@ namespace AscendantDao.EditorTools
+ 
++        /// <summary>What really stands: houses, walls and fences by their footprints, the city, and the fields (2 and 3 in `used`) with their rails. `used` is 1 also where ground is only cleared, dug or kept free: this ground marks its own middle (Keep), and by the lagoon of the Isles
++        /// that refused every spot: 25 of them keep all the distances from what stands there (counted on the land as built, 28 December).</summary>
++        static bool[] StandingCells()
++        {
++            var on = new bool[FW * FH]; for (int k = 0; k < on.Length; k++) on[k] = used[k] == 2 || used[k] == 3 || railAt[k] || InCity(new Vector2(X0 + k % FW, Z0 + k / FW));
++            foreach (var list in new[] { feet, walls, fences }) foreach (var f in list)
++                {
++                    Vector2 ex = Ax(f.yaw), ez = Az(f.yaw); int na = Mathf.Max(1, Mathf.CeilToInt(f.d / 0.7f)), nb = Mathf.Max(1, Mathf.CeilToInt(f.w / 0.7f)); // as Corners lays them
++                    for (int i = 0; i <= na; i++) for (int j = 0; j <= nb; j++) { var q = f.c + ex * (f.d * (i / (float)na - 0.5f)) + ez * (f.w * (j / (float)nb - 0.5f)); on[Cell(q.x, q.y)] = true; }
++                }
++            return on;
++        }
++
+         /// <summary>Where the boardwalks lie: the cells that Boardwalks (LandMarsh.cs) marks as road and as built, and a hand's breadth round them.</summary>

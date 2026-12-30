@@ -47,6 +47,7 @@ namespace AscendantDao.Game
                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "weather-" + told + ".png")); yield return new WaitForSeconds(0.4f); }
                 bool falls = sky.Now.falls != Weather.Falls.Nothing;
                 if (falls && sky.Falling < 0.1f) fault += " nothing falls;"; if (falls && sky.Sheltered(w.transform.position)) fault += " the open counts as sheltered;";
+                if (sky.Drifting > 0.5f != (sky.Now.falls == Weather.Falls.Dust)) fault += " drifting " + sky.Drifting.ToString("0.00") + ";";
                 if (sky.Wet > 0.5f != (sky.Now.falls == Weather.Falls.Rain)) fault += " wet " + sky.Wet.ToString("0.0") + ";";
                 if (falls)
                 {
@@ -59,6 +60,19 @@ namespace AscendantDao.Game
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir, "weather-" + told + "-far.png")); yield return new WaitForSeconds(0.4f);
                 }
                 if (fault != "") bad++; said.Add((fault == "" ? "PASS " : "FAIL ") + kind + ", " + fps.ToString("0") + " frames a second, " + (clear > 0f ? (1000f / fps - 1000f / clear).ToString("0.0") : "?") + " ms more than clear" + fault);
+            }
+            if (only != null && !System.Array.Exists(Kinds, o => o.Contains(only))) { bad++; said.Add("FAIL no weather has \"" + only + "\" in its name; there are " + string.Join(", ", Kinds)); }
+            // Last, that the old weather is left behind by a jump, and only by a jump. By itself it goes softly; the same snow is gone at once in another land.
+            var there = k.Spot("redDust", SaveKeeper.Arrival);
+            if (only == null && there != null)
+            {
+                k.clock.hour = 10f; yield return Stand(k, open, yaw + 90f); sky.Hold("violent:snow"); sky.Let(); yield return new WaitForSeconds(2f);
+                bool soft = sky.Told != null && sky.Told != "snow" && sky.Falling > 0.8f; if (!soft) bad++; said.Add((soft ? "PASS " : "FAIL ") + "without a jump: the engine says " + (sky.Told ?? "nothing") + ", and " + sky.Falling.ToString("0.00") + " of the snow still falls after 2 s");
+                int before = sky.Settled; yield return Stand(k, there.at, there.facing); yield return null; yield return null; // as long as an array's curtain stays shut
+                bool gone = TileStreamer.HereId == "redDust" && sky.Settled == before + 1 && sky.Told == sky.Now.kind && sky.Now.falls != Weather.Falls.Snow && Mathf.Abs(sky.Falling - sky.Now.fall) < 0.05f && Mathf.Abs(sky.Cloud - sky.Now.cloud) < 0.05f && Mathf.Abs(sky.Mist - sky.Now.mist) < 0.05f; if (!gone) bad++;
+                said.Add((gone ? "PASS " : "FAIL ") + "after a jump to " + (TileStreamer.HereId ?? "nowhere") + ": the engine says " + (sky.Told ?? "nothing") + ", falling " + sky.Falling.ToString("0.00") + " of " + sky.Now.fall.ToString("0.00") + ", cloud " + sky.Cloud.ToString("0.00") + " of " + sky.Now.cloud.ToString("0.00"));
+                sky.Hold("clear"); yield return new WaitForSeconds(1f); bool blows = sky.Drifting > 0.1f && sky.Drifting < 0.5f; if (!blows) bad++; said.Add((blows ? "PASS " : "FAIL ") + "on a clear day in Red Dust a little sand is carried along the ground: " + sky.Drifting.ToString("0.00"));
+                if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "weather-jump.png")); yield return new WaitForSeconds(0.4f); }
             }
             File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }

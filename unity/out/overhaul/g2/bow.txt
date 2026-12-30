@@ -1,0 +1,5 @@
+# the two who bow: first look away, since they come only unseen; then from three sides, a breath of 17 s long
+bow-away   eye 9209 -2144 2 334 5 0 hour=5.6
+bow-back   eye 9207 -2141 2.2 154 6 0 hour=5.6 burst=8 every=2.4
+bow-left   eye 9213 -2146 2 200 6 0 hour=5.6 burst=4 every=4
+bow-right  eye 9205 -2149 2 110 6 0 hour=5.6 burst=4 every=4

@@ -22,6 +22,7 @@ import random
 
 from mathutils import Matrix, Vector
 
+import jars
 import kit
 import parts as P
 
@@ -150,17 +151,31 @@ def _feet(m, look, xs, ys, z):
             P.foot(m, x, y, z - 0.01, look.stone_dark, size=0.2, height=0.22)
 
 
+def _far_body(m, look, w, d, z0, top_z, over=0):
+    """The body of a far model: one block of wall, or two where the storeys above the first have a wall of their own (`_styled`'s `upper`);
+    `over`: how far the low wall round a flat roof goes on above them."""
+    upper, above = getattr(look, 'upper', look.wall), round((top_z - z0) / STOREY) - 1
+    if upper is look.wall or above < 1:
+        m.box((-w / 2, -d / 2, z0), (w / 2, d / 2, top_z + over), look.wall, skip=('bottom',))
+        return
+    z1 = top_z - above * STOREY
+    m.box((-w / 2, -d / 2, z0), (w / 2, d / 2, z1), look.wall, skip=('bottom', 'top'))
+    m.box((-w / 2, -d / 2, z1), (w / 2, d / 2, top_z), upper, skip=('bottom', 'top') if over else ('bottom',))
+    if over:
+        m.box((-w / 2, -d / 2, top_z), (w / 2, d / 2, top_z + over), getattr(look, 'gable', look.wall), skip=('bottom',))
+
+
 def _box_lod2(name, w, d, top_z, ph, roof_rise, look):
     """The far model: the body and a roof prism, a few dozen triangles."""
     m = kit.Model(name)
     m.box((-w / 2 - 0.35, -d / 2 - 0.35, 0), (w / 2 + 0.35, d / 2 + 0.35, ph), look.stone, skip=('bottom',))
-    m.box((-w / 2, -d / 2, ph), (w / 2, d / 2, top_z), look.wall, skip=('bottom',))
+    _far_body(m, look, w, d, ph, top_z)
     tile = look.roof(1)['tile']
     rx, ry = w / 2 + 0.6, d / 2 + 0.8
     z0, z1 = top_z, top_z + roof_rise
     v = [(-rx, -ry, z0), (rx, -ry, z0), (rx, 0, z1), (-rx, 0, z1), (-rx, ry, z0), (rx, ry, z0)]
     m.add(v, [(0, 1, 2, 3), (3, 2, 5, 4)], tile, smooth=False, hint=(0, 0, 1))
-    m.add(v, [(0, 3, 4), (1, 5, 2)], look.wall, smooth=False, hint=lambda c: c * 1)
+    m.add(v, [(0, 3, 4), (1, 5, 2)], getattr(look, 'gable', look.wall), smooth=False, hint=lambda c: c * 1)
     m.add([(-rx, -ry, z0), (rx, -ry, z0), (rx, ry, z0), (-rx, ry, z0)], [(0, 1, 2, 3)], look.roof(1)['under'], smooth=False, hint=(0, 0, -1))
     return m
 
@@ -202,6 +217,11 @@ def stairwell(spec):
     from_ = spec['stairFrom'] - d / 2
     x = side * (w / 2 - 0.22)
     return (min(x, x - side * STAIR_W), max(x, x - side * STAIR_W), from_, from_ + STAIR_RUN)
+
+
+def apart(spec, well, door_x):
+    """A room is laid out with its stair on the side away from the door (rooms.py): on the door's own side the table stands in the way up."""
+    assert not well or door_x * spec['stair'] <= 0, f"{spec['name']}: its stair is on the door's side; turn the sign of its 'stair'"
 
 
 def under_steps(x0, x1, y0, ph):
@@ -295,12 +315,12 @@ def _logs(m, x0, x1, y0, y1, z0, z1, holes=()):
 def _thatched_lod2(name, w, d, top_z, look):
     """The far model of a thatched house: the body under two straw slopes."""
     m = kit.Model(name)
-    m.box((-w / 2, -d / 2, 0), (w / 2, d / 2, top_z), look.wall, skip=('bottom',))
+    _far_body(m, look, w, d, 0, top_z)
     th, rx, ry = look.roof(1, True), w / 2 + 0.5, d / 2 + 1.1
     z0, z1 = top_z - 0.5, top_z + 0.5 * ry + 0.35
     v = [(-rx, -ry, z0), (rx, -ry, z0), (rx - 0.6, 0, z1), (-rx + 0.6, 0, z1), (-rx, ry, z0), (rx, ry, z0)]
     m.add(v, [(0, 1, 2, 3), (3, 2, 5, 4)], th['tile'], smooth=False, hint=(0, 0, 1))
-    m.add(v, [(0, 3, 4), (1, 5, 2)], look.wall, smooth=False, hint=lambda c: c * 1)
+    m.add(v, [(0, 3, 4), (1, 5, 2)], getattr(look, 'gable', look.wall), smooth=False, hint=lambda c: c * 1)
     return m
 
 
@@ -396,12 +416,12 @@ def residence(spec, lod=0):
     if walls:
         look.tile, look.straw = DARK_TILE, OLD_THATCH
         look.wall = {'stone': P.stone(0.6, 0.3, hexcol='#8a857a'), 'log': P.timber(LOG)['X'], 'plaster': P.flat(P.PLASTER)}.get(walls, look.wall)
-    if lod == 2 and thatch and (walls or style):
+    if lod == 2 and thatch:
         return _thatched_lod2(name, w, d, top_z, look)
     if lod == 2 and spec.get('roof') == 'flat':  # the far model of a flat-roofed house: its plinth and one block of wall
         m = kit.Model(name)
         m.box((-w / 2 - 0.35, -d / 2 - 0.35, 0), (w / 2 + 0.35, d / 2 + 0.35, ph), look.stone, skip=('bottom',))
-        m.box((-w / 2 - 0.1, -d / 2 - 0.1, ph), (w / 2 + 0.1, d / 2 + 0.1, top_z + 0.66), look.wall, skip=('bottom',))
+        _far_body(m, look, w + 0.2, d + 0.2, ph, top_z, over=0.66)
         return m
     if lod == 2:
         return _box_lod2(name, w, d, top_z, ph, 0.5 * (d / 2 + 0.8) + 0.25, look)
@@ -412,6 +432,7 @@ def residence(spec, lod=0):
     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
     door_bay = nx // 2 if nx % 2 else rnd.choice((nx // 2 - 1, nx // 2))
     door_x = x0 + bx * (door_bay + 0.5)
+    apart(spec, well, door_x)
     double = wealth == 2 or (wealth == 1 and bx > 3.2 and rnd.random() < 0.5)
     door_w, door_h = (1.8, 2.5) if double else (1.1, 2.3)
     _plinth(m, look, w, d, ph, door_x, door_w)
@@ -491,12 +512,15 @@ FRUIT = ('#a8483a', '#c27a3a', '#8a9a48', '#c9a24a', '#7a3a4a')
 DYES = ('#7a3b34', '#3f5873', '#5d6b4a', '#a8864a', '#6b4a6b', '#c9bfa4')
 
 
-def _goods(m, rnd, x0, x1, y, z, wares='mixed'):
+def _goods(m, rnd, x0, x1, y, z, wares='mixed', clear=None):
     """Wares on a counter or a floor. 'mixed': jars, baskets, sacks, crates, barrels; 'produce': baskets heaped
     with fruit and greens; 'pottery': jars and bowls of several glazes; 'cloth': folded bolts in dyed colours;
-    'herbs': baskets and tied bundles of dried herbs."""
-    x = x0 + 0.3
+    'herbs': baskets and tied bundles of dried herbs. `clear`: nothing stands within 0.6 m of this x, so that whoever
+    keeps the counter is seen; what would have is still drawn by lot, on a model thrown away, so nothing else changes."""
+    x, shown = x0 + 0.3, m
+    unseen = kit.Model('unseen') if clear is not None else None
     while x < x1 - 0.3:
+        m = unseen if clear is not None and abs(x - clear) < 0.6 else shown
         if wares == 'produce':
             P.basket(m, (x, y, z), r=0.24, h=0.22, hexcol=rnd.choice(('#b88f4f', '#a6824a')))
             col = P.flat(rnd.choice(FRUIT))
@@ -594,12 +618,13 @@ def shop(spec, lod=0):
     # Counter across the front, with the way in at one side (a full-width door is the shop itself).
     gap = 1.2
     side = rnd.choice((-1, 1))
+    apart(spec, well, side)
     cx0, cx1 = (x0 + 0.2, x1 - gap) if side > 0 else (x0 + gap, x1 - 0.2)
     m.box((cx0, y0 + 0.25, ph), (cx1, y0 + 0.75, ph + 0.9), look.wood['X'], skip=('bottom',))
     m.box((cx0 - 0.04, y0 + 0.2, ph + 0.9), (cx1 + 0.04, y0 + 0.8, ph + 0.96), look.frame['X'])
     sockets['doors'].append({'x': round((x1 - gap / 2) if side > 0 else (x0 + gap / 2), 3), 'y': round(y0, 3), 'z': round(ph, 3), 'w': gap, 'h': 2.6})
     if lod == 0:
-        _goods(m, rnd, cx0, cx1, y0 + 0.5, ph + 0.96)
+        _goods(m, rnd, cx0, cx1, y0 + 0.5, ph + 0.96, clear=-side * 0.4)  # where rooms.py stands the keeper
         # Shelves of wares along the back wall.
         for k in range(3):
             zz = ph + 0.5 + k * 0.7
@@ -740,6 +765,10 @@ def _wall_side(m, S, look, h, spans, deck, lod):
         if lod < 2:  # the arch's jamb and the stone its ring springs from
             a, b = sorted((s * (span + 0.02), s * jamb))
             m.box((a, -h - 0.18, 0.45), (b, -h, spring - 0.2), S.base, skip=('bottom',))
+            for k in range(3 if lod == 0 else 0):  # the ring's pale stones go on down the jamb between its dark ones, to the ground
+                z = 0.45 + (spring - 0.65) * (k + 0.5) / 3
+                x0, x1 = sorted((s * (span + 0.02), s * (span + 0.5)))
+                m.box((x0, -h - 0.2, z), (x1, -h - 0.1, z + (spring - 0.65) / 6), S.dressed)
             m.box((min(a, b) - (0.07 if s > 0 else 0.05), -h - 0.23, spring - 0.2), (max(a, b) + (0.05 if s > 0 else 0.07), -h, spring), S.dressed)
     # the bands under the parapet, and the brackets between them
     for z0, z1, o, mat in ((deck - 1.2, deck - 1.02, 0.1, S.dressed), (deck - 0.85, deck - 0.68, 0.2, S.dressed), (deck - 0.42, deck - 0.25, 0.26, S.dressed)):
@@ -888,6 +917,23 @@ def gate_base(spec, lod=0):
 
 # -- the courtyard gate ------------------------------------------------------------------------------
 
+def gate_steps(w, d, wealth, door_w=1.8):
+    """The steps down into the yard from a gatehouse's floor, let into the back of it so that it takes no more ground: (x, inner y, outer y, boxes)."""
+    ph, x, out = PLINTH[wealth], door_w / 2 + 0.2, d / 2 + 0.35
+    n = max(1, math.ceil(ph / 0.16) - 1)
+    return x, out - 0.3 * n, out, [((-x, out - 0.3 * (n - k), 0), (x, out - 0.3 * (n - 1 - k), ph - (k + 1) * ph / (n + 1))) for k in range(n)]
+
+
+def gate_cols(w, d, wealth, door_w=1.8):
+    """What stops one at a gatehouse and what holds one up: its side walls and the wall either side of the doors, its floor, and the steps before and behind."""
+    ph, (x, a, b, back) = PLINTH[wealth], gate_steps(w, d, wealth, door_w)
+    top, hw, front, n = ph + STOREY, w / 2, -d / 2 - 0.35, len(back)
+    walls = [((min(s * hw, s * (hw - 0.3)), -d / 2, 0), (max(s * hw, s * (hw - 0.3)), d / 2, top)) for s in (-1, 1)]
+    walls += [((min(s * 0.9, s * hw), -0.25, 0), (max(s * 0.9, s * hw), 0.05, top)) for s in (-1, 1)]
+    floor = [((-hw - 0.35, front, 0), (hw + 0.35, a, ph)), ((-hw - 0.35, a, 0), (-x, b, ph)), ((x, a, 0), (hw + 0.35, b, ph))]
+    return walls + floor + back + [((-x, front - 0.3 * (k + 1), 0), (x, front - 0.3 * k, ph - (k + 1) * ph / (n + 1))) for k in range(n)]
+
+
 def gatehouse(spec, lod=0):
     """A courtyard home's gate: a roofed entry in the compound wall, plastered side walls in a timber frame,
     the double doors set halfway in and standing open to the courtyard, steps to the street, drum stones
@@ -904,7 +950,14 @@ def gatehouse(spec, lod=0):
     m = kit.Model(name)
     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
     door_w, door_h = 1.8, 2.5
-    _plinth(m, look, w, d, ph, 0.0, door_w)
+    x, a, b, back = gate_steps(w, d, wealth, door_w)
+    for lo, hi in (((x0 - 0.35, y0 - 0.35), (x1 + 0.35, a)), ((x0 - 0.35, a), (-x, b)), ((x, a), (x1 + 0.35, b))):  # its floor, open at the back for the steps to the yard
+        m.box((*lo, 0), (*hi, ph - 0.07), look.stone, skip=('bottom',))
+    for lo, hi in (((x0 - 0.41, y0 - 0.41), (x1 + 0.41, a)), ((x0 - 0.41, a), (-x, b + 0.06)), ((x, a), (x1 + 0.41, b + 0.06))):
+        m.box((*lo, ph - 0.07), (*hi, ph), look.stone_dark, skip=('bottom',))
+    P.steps(m, 0.0, y0 - 0.35, door_w + 0.4, len(back), ph, look.stone, run=0.3, cheeks=look.stone_dark if wealth == 2 else None)
+    for lo, hi in back:
+        m.box(lo, hi, look.stone, skip=('bottom',))
     # The side walls, the posts at the four corners, a beam round the top: open front and back, the passage between.
     P.shell(m, x0, x1, y0, y1, ph, top_z, look.wall, look.frame, open_sides='FB', post=0.15 + 0.02 * wealth,
             round_posts=wealth > 0, beam=0.24, sill=lod == 0)
@@ -1019,8 +1072,8 @@ def _goods_pile(m, spec):
         P.barrel(m, wood['Z'], iron, r=0.32, h=0.8, M=Matrix.Translation((0.42, 0.1, 0)))
         P.basket(m, (0.2, -0.5, 0), r=0.26, h=0.3)
     else:  # jars
-        for x, y, s in ((-0.35, 0, 1.0), (0.25, 0.1, 0.85), (0.0, -0.45, 0.7)):
-            P.jar(m, (x, y, 0), scale=s, lid=rnd.choice(('#a83a2a', '#c2b28a', '#5f6e7a')))
+        for k, (x, y, s) in enumerate(((-0.35, 0, 1.0), (0.25, 0.1, 0.85), (0.0, -0.45, 0.7))):  # a round one, one high in the shoulder, a low one
+            jars.jar(m, (x, y, 0), s * (1, 1.1, 1)[k], ('#5a2f24', '#4c5a52', '#8a5a3c')[k], rnd.choice(('#a83a2a', '#c2b28a', '#5f6e7a')), shape=k)
         P.basket(m, (0.55, -0.35, 0), r=0.22, h=0.26)
 
 

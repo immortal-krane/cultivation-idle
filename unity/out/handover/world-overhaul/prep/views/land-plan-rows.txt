@@ -1,0 +1,390 @@
+# LAND-PLAN-ROWS: made by land-plan-rows.mjs, do not edit. For -savecheck views -views <this file>. Points are reckoned from the plans, none was tried.
+# A thing that is missing in the picture: look for it under "NO ROOM FOR" in the land's build report first.
+# name how east north up yaw pitch far [hour]
+# == blackwindMarsh
+# L1770 L1301: by the long roads: sheaves
+blackwindMarsh-1-30 eye -1160.0 -2855.5 4.1 30 10 0 hour=11
+blackwindMarsh-1-210 eye -1147.0 -2833.0 4.1 210 10 0 hour=11
+# L1706: herbs drying at Rushlight: herbTrays, goodsBaskets
+blackwindMarsh-2-30 eye -1016.2 -2759.4 5.3 30 10 0 hour=11
+blackwindMarsh-2-210 eye -989.2 -2712.6 5.3 210 10 0 hour=11
+# L1704: cages by the gates: cageWicker
+blackwindMarsh-3-30 eye -1154.5 -2747.7 4.1 30 10 0 hour=11
+blackwindMarsh-3-210 eye -1141.5 -2725.1 4.1 210 10 0 hour=11
+# L1688: a rest on the Long Boardwalk: stoneBench
+blackwindMarsh-4-30 eye -2357.1 -3287.9 4.1 30 10 0 hour=11
+blackwindMarsh-4-210 eye -2344.1 -3265.3 4.1 210 10 0 hour=11
+# L1688: bays on the Long Boardwalk: walkBay
+blackwindMarsh-5-30 eye -2157.7 -3301.9 4.1 30 10 0 hour=11
+blackwindMarsh-5-210 eye -2144.7 -3279.3 4.1 210 10 0 hour=11
+# L1707: drowned stones by the shrine: wallStumpA, gatePostStump
+blackwindMarsh-6-30 eye -2300.7 -3630.4 4.8 30 10 0 hour=11
+blackwindMarsh-6-210 eye -2278.7 -3592.3 4.8 210 10 0 hour=11
+# L1708: wrecks in the reeds: wreckBow
+blackwindMarsh-7-30 eye -944.5 -3395.3 4.1 30 10 0 hour=11
+blackwindMarsh-7-210 eye -931.5 -3372.7 4.1 210 10 0 hour=11
+# L1684: trunks in the water: trunkLong
+blackwindMarsh-8-30 eye -1989.5 -3363.3 4.1 30 10 0 hour=11
+blackwindMarsh-8-210 eye -1976.5 -3340.7 4.1 210 10 0 hour=11
+# L1737: before Old Sunken-Eye: trapBroken, ropeIntoWater, postBitten
+blackwindMarsh-9-30 eye -2419.1 -3783.6 5.3 30 10 0 hour=11
+blackwindMarsh-9-210 eye -2391.6 -3736.0 5.3 210 10 0 hour=11
+# L1737: the empty pen at Eelgrass: stockPen
+blackwindMarsh-10-30 eye -1488.5 -3935.3 4.1 30 10 0 hour=11
+blackwindMarsh-10-210 eye -1475.5 -3912.7 4.1 210 10 0 hour=11
+# L1726: the way behind the reeds: plaitedReeds
+blackwindMarsh-11-30 eye -2368.4 -3624.5 4.4 30 10 0 hour=11
+blackwindMarsh-11-210 eye -2351.6 -3595.5 4.4 210 10 0 hour=11
+# == emberWastes
+# L1871: coal by the smelters: coalBay
+emberWastes-1-30 eye 5796.5 -613.3 4.1 30 10 0 hour=11
+emberWastes-1-210 eye 5809.5 -590.7 4.1 210 10 0 hour=11
+# L1874: slag heaps: slagHeap
+emberWastes-2-30 eye 5038.9 -900.8 5.9 30 10 0 hour=11
+emberWastes-2-210 eye 5073.8 -840.5 5.9 210 10 0 hour=11
+# L1872: open smithies: smithyFront
+emberWastes-3-30 eye 6109.2 -622.4 4.1 30 10 0 hour=11
+emberWastes-3-210 eye 6122.2 -599.8 4.1 210 10 0 hour=11
+# L1869: the lift at the rim: basketLiftHead
+emberWastes-4-30 eye 6173.5 -727.3 4.1 30 10 0 hour=11
+emberWastes-4-210 eye 6186.5 -704.7 4.1 210 10 0 hour=11
+# L4820: the warm spring by Cooling Ford: hotSpring, stoneBench, washHooks
+emberWastes-5-30 eye 4635.0 162.6 4.9 30 10 0 hour=11
+emberWastes-5-210 eye 4657.3 201.2 4.9 210 10 0 hour=11
+# L1860: where the ash ends, toward Kunlun: trunkBurnt, ashDrift
+emberWastes-6-30 eye 6140.5 79.0 6.2 30 10 0 hour=11
+emberWastes-6-210 eye 6178.5 144.8 6.2 210 10 0 hour=11
+# L1860: where the ash ends, by Cooling Ford: trunkBurnt, ashDrift
+emberWastes-7-30 eye 4566.8 187.6 6.2 30 10 0 hour=11
+emberWastes-7-210 eye 4604.8 253.4 6.2 210 10 0 hour=11
+# L1856: burnt ground by the roads: trunkBurnt, ashDrift
+emberWastes-8-30 eye 6765.7 -1819.8 4.1 30 10 0 hour=11
+emberWastes-8-210 eye 6778.7 -1797.2 4.1 210 10 0 hour=11
+# L1770 L1301: by the long roads: roadShrine, stoneBench
+emberWastes-9-30 eye 6777.9 -865.2 4.1 30 10 0 hour=11
+emberWastes-9-210 eye 6790.9 -842.7 4.1 210 10 0 hour=11
+# == foothills
+# L1507: smiths' lanes: smithyFront, goodsBaskets, goodsBarrels, goodsCrates
+foothills-1-30 eye -198.7 -98.5 6.2 30 10 0 hour=11
+foothills-1-210 eye -160.7 -32.7 6.2 210 10 0 hour=11
+# L1506: herb lane: herbTrays
+foothills-2-30 eye 30.5 31.5 6.2 30 10 0 hour=11
+foothills-2-210 eye 68.5 97.3 6.2 210 10 0 hour=11
+# L1509: tea lane by the Lotus Pond: teaAwning, stoneTable
+foothills-3-30 eye 141.8 -154.7 4.8 30 10 0 hour=11
+foothills-3-210 eye 163.2 -117.7 4.8 210 10 0 hour=11
+# L1530: night stalls by Lantern Row: stallN, stallO, stallB, stallA, stallM
+foothills-4-30 eye 48.9 -77.0 6.2 30 10 0 hour=20
+foothills-4-210 eye 86.9 -11.2 6.2 210 10 0 hour=20
+# L1551: the cave behind the fall: fallMouth
+foothills-5-30 eye 702.5 652.7 4.1 30 10 0 hour=11
+foothills-5-210 eye 715.5 675.3 4.1 210 10 0 hour=11
+# L1515: auction porch: lotsBoard, goodsCartSacks, goodsCartPots, goodsCrates, stoneLantern
+foothills-6-30 eye -46.5 16.8 5.8 30 10 0 hour=11
+foothills-6-210 eye -12.6 75.5 5.8 210 10 0 hour=11
+# L1532: yards behind the market: wardWell, stoneBench, potBlue
+foothills-7-30 eye 51.7 -63.8 4.2 30 10 0 hour=11
+foothills-7-210 eye 66.0 -38.9 4.2 210 10 0 hour=11
+# L1489: inside the gates: stoneBench, goodsCartSacks, goodsCartPots, waterTrough
+foothills-8-30 eye 210.8 -34.6 6.2 30 10 0 hour=11
+foothills-8-210 eye 248.8 31.2 6.2 210 10 0 hour=11
+# L1534: east bank: stage, fishRack
+foothills-9-30 eye 265.1 -61.3 4.2 30 10 0 hour=11
+foothills-9-210 eye 279.9 -35.7 4.2 210 10 0 hour=11
+# L1510: river homes: stage, washHooks, stoneBench
+foothills-10-30 eye -557.5 -189.1 4.3 30 10 0 hour=11
+foothills-10-210 eye -541.6 -161.6 4.3 210 10 0 hour=11
+# L1559: what to follow: secretCairn
+foothills-11-30 eye -381.4 -399.1 4.1 30 10 0 hour=11
+foothills-11-210 eye -368.4 -376.5 4.1 210 10 0 hour=11
+# L1556: the way to Greymane: secretBones, trunkShort
+foothills-12-30 eye 724.4 564.4 4.6 30 10 0 hour=11
+foothills-12-210 eye 744.1 598.7 4.6 210 10 0 hour=11
+# L1555: those who did not come back: courierBag
+foothills-13-30 eye 702.2 582.9 4.1 30 10 0 hour=11
+foothills-13-210 eye 715.2 605.5 4.1 210 10 0 hour=11
+# == frostpeak
+# L2005 L1973: before Whitefang's den: rubbleHeap
+frostpeak-1-30 eye 2985.6 2649.4 5.4 30 10 0 hour=11
+frostpeak-1-210 eye 3014.2 2699.0 5.4 210 10 0 hour=11
+# L1990.2: where the way to the Frozen Sage leaves the road: secretCairn
+frostpeak-2-30 eye 2481.2 2539.7 4.5 30 10 0 hour=11
+frostpeak-2-210 eye 2499.4 2571.2 4.5 210 10 0 hour=11
+# L1975: a slide by the Wolf Pass: snowBlocks, trunkLong, trunkShort, stumpOld
+frostpeak-3-30 eye 2657.8 2555.8 5.3 30 10 0 hour=11
+frostpeak-3-210 eye 2685.8 2604.4 5.3 210 10 0 hour=11
+# L1971: fires to stand at: campFire, stoneBench, woodPile
+frostpeak-4-30 eye 4059.9 2818.8 4.1 30 10 0 hour=11
+frostpeak-4-210 eye 4072.9 2841.4 4.1 210 10 0 hour=11
+# L1978 F114: the smithy at Coldforge: smithyFront, anvil, waterVat, goodsCrates, woodPile
+frostpeak-5-30 eye 2818.5 2552.9 4.7 30 10 0 hour=11
+frostpeak-5-210 eye 2838.6 2587.7 4.7 210 10 0 hour=11
+# L1978 F114: the jade yard at Coldforge: cutBlocks, oreHeap, oreCart, snowBlocks
+frostpeak-6-30 eye 2751.9 2552.5 4.9 30 10 0 hour=11
+frostpeak-6-210 eye 2774.8 2592.1 4.9 210 10 0 hour=11
+# L1360: where Pinewatch cuts its wood: stumpFresh, stumpOld, trunkLong, woodPile
+frostpeak-7-30 eye 1621.5 2358.1 5.4 30 10 0 hour=11
+frostpeak-7-210 eye 1650.5 2408.3 5.4 210 10 0 hour=11
+# L1949.2 L1962: snow blown against the north and east walls: snowDriftA
+frostpeak-8-30 eye 4027.4 2764.7 6.2 30 10 0 hour=11
+frostpeak-8-210 eye 4065.4 2830.5 6.2 210 10 0 hour=11
+# L1214.2: the way up to the bell: stoneLantern
+frostpeak-9-30 eye 4177.9 2935.8 4.2 30 10 0 hour=11
+frostpeak-9-210 eye 4192.0 2960.2 4.2 210 10 0 hour=11
+# L1964 L1969 L1976: houses dressed for the winter: frostDressD
+frostpeak-10-30 eye 1716.8 2409.4 4.1 30 10 0 hour=11
+frostpeak-10-210 eye 1729.8 2432.0 4.1 210 10 0 hour=11
+# L1966: an arch of old ice over the frozen river: iceArch
+frostpeak-11-30 eye 4268.5 2601.7 4.1 30 10 0 hour=11
+frostpeak-11-210 eye 4281.5 2624.3 4.1 210 10 0 hour=11
+# L1978: jade blocks in the yard at Coldforge: jadeBlocks
+frostpeak-12-30 eye 2751.3 2551.5 4.6 30 10 0 hour=11
+frostpeak-12-210 eye 2770.8 2585.3 4.6 210 10 0 hour=11
+# L1975: trees the slide brought down: treeSnapped, treeBlownDown
+frostpeak-13-30 eye 2658.6 2554.9 5.9 30 10 0 hour=11
+frostpeak-13-210 eye 2693.4 2615.2 5.9 210 10 0 hour=11
+# == kunlun
+# L2035 L2059: the paved way from the gate to the hall: pavingBroken
+kunlun-1-30 eye 7974.5 1013.2 6.2 30 10 0 hour=11
+kunlun-1-210 eye 8012.5 1079.1 6.2 210 10 0 hour=11
+# L2035 L2059: the outer wall in stumps: wallStumpA, wallStumpB, gatePostStump
+kunlun-2-30 eye 7953.9 943.5 6.2 30 10 0 hour=11
+kunlun-2-210 eye 7991.9 1009.2 6.2 210 10 0 hour=11
+# L2046 L2033: pillars down across the sect road: pillarDrums
+kunlun-3-30 eye 7965.5 971.7 4.1 30 10 0 hour=11
+kunlun-3-210 eye 7978.5 994.3 4.1 210 10 0 hour=11
+# L2037: what was too big to carry: pillarBaseGiant
+kunlun-4-30 eye 7953.5 1060.7 4.1 30 10 0 hour=11
+kunlun-4-210 eye 7966.5 1083.3 4.1 210 10 0 hour=11
+# L2053: statues thrown and sunk: statueFallen
+kunlun-5-30 eye 7997.5 1029.7 4.1 30 10 0 hour=11
+kunlun-5-210 eye 8010.5 1052.3 4.1 210 10 0 hour=11
+# L2082: the ring before the Broken Hall: pillarBroken, pillarDrums
+kunlun-6-30 eye 7977.9 1031.9 6.0 30 10 0 hour=11
+kunlun-6-210 eye 8013.7 1094.0 6.0 210 10 0 hour=11
+# L2050: rusted blades: bladeRackRusted, bladesInGround
+kunlun-7-30 eye 7918.0 1016.9 5.6 30 10 0 hour=11
+kunlun-7-210 eye 7949.3 1071.1 5.6 210 10 0 hour=11
+# L2033: rubble round each ruin: rubbleHeap, pavingBroken
+kunlun-8-30 eye 8247.9 997.3 5.2 30 10 0 hour=11
+kunlun-8-210 eye 8274.3 1043.1 5.2 210 10 0 hour=11
+# L5448: posts in pairs on the gate stair: gatePostStump
+kunlun-9-30 eye 7962.4 897.5 5.9 30 10 0 hour=11
+kunlun-9-210 eye 7997.6 958.5 5.9 210 10 0 hour=11
+# L2048 L2057 L2077: the broken stair and the terrace of names: gateStairBroken, nameNiches, nameStone
+kunlun-10-30 eye 8033.0 1078.1 6.0 30 10 0 hour=11
+kunlun-10-210 eye 8069.2 1140.7 6.0 210 10 0 hour=11
+# L2055: names by the swords: nameNiches
+kunlun-11-30 eye 7665.5 1015.7 4.1 30 10 0 hour=11
+kunlun-11-210 eye 7678.5 1038.3 4.1 210 10 0 hour=11
+# L2056: cuts through rock: boulderSplit
+kunlun-12-30 eye 7951.9 825.4 4.1 30 10 0 hour=11
+kunlun-12-210 eye 7964.9 848.0 4.1 210 10 0 hour=11
+# L2071: the plank walk behind the bell: cliffWalk
+kunlun-13-30 eye 7887.5 1094.2 4.1 30 10 0 hour=11
+kunlun-13-210 eye 7900.5 1116.8 4.1 210 10 0 hour=11
+# == leviathanCoast
+# L2198 L1386 L2225: what the tide leaves on the black sand: tideLine, tidePool
+leviathanCoast-1-30 eye 10787.0 804.4 6.2 30 10 0 hour=11
+leviathanCoast-1-210 eye 10825.0 870.2 6.2 210 10 0 hour=11
+# L2224: rock pools by the stacks: tidePool
+leviathanCoast-2-30 eye 10771.5 996.3 5.1 30 10 0 hour=11
+leviathanCoast-2-210 eye 10796.5 1039.7 5.1 210 10 0 hour=11
+# L2250: three old hulls: wreckRibs
+leviathanCoast-3-30 eye 10779.5 912.7 4.1 30 10 0 hour=11
+leviathanCoast-3-210 eye 10792.5 935.3 4.1 210 10 0 hour=11
+# L2212 L2198: the bone carver's yard: hmCoastShed, goodsMat, secretBones, netRack, weedLine, crabPot
+leviathanCoast-4-30 eye 10687.6 839.3 5.6 30 10 0 hour=11
+leviathanCoast-4-210 eye 10719.2 894.0 5.6 210 10 0 hour=11
+# L2221: a roof on the open sand: roadShelter, campFire, driftwoodB
+leviathanCoast-5-30 eye 10756.8 739.1 4.3 30 10 0 hour=11
+leviathanCoast-5-210 eye 10772.5 766.2 4.3 210 10 0 hour=11
+# L2249: a hull in the Drowning Reach: wreckBow, goodsCrates, driftwoodA
+leviathanCoast-6-30 eye 10666.0 547.2 4.5 30 10 0 hour=11
+leviathanCoast-6-210 eye 10684.4 579.1 4.5 210 10 0 hour=11
+# L2249 L1386: a plank on the Tide Flats: tideLine
+leviathanCoast-7-30 eye 10777.0 1098.7 4.1 30 10 0 hour=11
+leviathanCoast-7-210 eye 10790.0 1121.3 4.1 210 10 0 hour=11
+# L2218: salt works under Saltgrass: saltPan, saltHeaps
+leviathanCoast-8-30 eye 10444.1 1551.3 6.2 30 10 0 hour=11
+leviathanCoast-8-210 eye 10482.1 1617.1 6.2 210 10 0 hour=11
+# L2225: weed on the lines at Ribstead: weedLine
+leviathanCoast-9-30 eye 10568.5 1108.7 4.1 30 10 0 hour=11
+leviathanCoast-9-210 eye 10581.5 1131.3 4.1 210 10 0 hour=11
+# L2220: bales nobody declared: goodsCrates, goodsBarrels, goodsJars, netRack
+leviathanCoast-10-30 eye 10546.2 421.2 4.3 30 10 0 hour=11
+leviathanCoast-10-210 eye 10561.8 448.3 4.3 210 10 0 hour=11
+# L1386: shore by the ferry: tideLine, driftwoodA
+leviathanCoast-11-30 eye 9152.7 -750.7 6.2 30 10 0 hour=11
+leviathanCoast-11-210 eye 9190.7 -684.9 6.2 210 10 0 hour=11
+# L2210: huts of bone and hide by the ribs: boneHut
+leviathanCoast-12-30 eye 10747.2 834.0 5.2 30 10 0 hour=11
+leviathanCoast-12-210 eye 10773.8 880.0 5.2 210 10 0 hour=11
+# L2198 L2228: bones the sand has half taken back: bonesSunkA
+leviathanCoast-13-30 eye 10761.5 868.7 4.1 30 10 0 hour=11
+leviathanCoast-13-210 eye 10774.5 891.3 4.1 210 10 0 hour=11
+# L2212: the carver's bench: boneBench
+leviathanCoast-14-30 eye 10700.0 846.7 4.1 30 10 0 hour=11
+leviathanCoast-14-210 eye 10713.0 869.3 4.1 210 10 0 hour=11
+# L2216: a sail being mended at Tidewatch: sailFrame
+leviathanCoast-15-30 eye 9920.4 280.3 4.1 30 10 0 hour=11
+leviathanCoast-15-210 eye 9933.4 302.9 4.1 210 10 0 hour=11
+# L2213: a raft that lifts what the sea keeps: salvageRaft
+leviathanCoast-16-30 eye 10687.5 524.7 4.1 30 10 0 hour=11
+leviathanCoast-16-210 eye 10700.5 547.3 4.1 210 10 0 hour=11
+# L2223: shells grown in the Sea Gate: barnaclesA, barnaclesB
+leviathanCoast-17-30 eye 10142.5 39.0 4.6 30 10 0 hour=11
+leviathanCoast-17-210 eye 10161.5 71.9 4.6 210 10 0 hour=11
+# L2228: sand and stain at the leviathan's ribs: ribSands
+leviathanCoast-18-30 eye 10728.5 838.7 4.1 30 10 0 hour=11
+leviathanCoast-18-210 eye 10741.5 861.3 4.1 210 10 0 hour=11
+# == mirageSands
+# L2129: cloths over the streets of Ninewells: streetShade
+mirageSands-1-30 eye 6478.2 -3856.7 4.5 30 10 0 hour=11
+mirageSands-1-210 eye 6495.7 -3826.4 4.5 210 10 0 hour=11
+# L2147: the carts of the Caravan That Arrived: cartBroken, cartOverturned, cartHalfSunk, goodsBaskets, goodsCrates, cartWheelRoll
+mirageSands-2-30 eye 5020.7 -2678.7 6.0 30 10 0 hour=11
+mirageSands-2-210 eye 5056.7 -2616.3 6.0 210 10 0 hour=11
+# L2149: lost on the way: walnutBell
+mirageSands-3-30 eye 5377.3 -2491.5 4.1 30 10 0 hour=11
+mirageSands-3-210 eye 5390.3 -2468.9 4.1 210 10 0 hour=11
+# L2166: four stones to the shut valley: wayMark
+mirageSands-4-30 eye 4977.5 -2723.3 4.1 30 10 0 hour=11
+mirageSands-4-210 eye 4990.5 -2700.7 4.1 210 10 0 hour=11
+# L2166: in the shut valley: trees/datePalm, goodsBaskets, stoneBench
+mirageSands-5-30 eye 4670.5 -2898.1 4.9 30 10 0 hour=11
+mirageSands-5-210 eye 4692.9 -2859.3 4.9 210 10 0 hour=11
+# L2114: wall tops of the city under the sand: wallStumpA, wallStumpB, gatePostStump, pavingBroken, pillarBroken
+mirageSands-6-30 eye 5929.4 -3107.9 4.7 30 10 0 hour=11
+mirageSands-6-210 eye 5950.1 -3072.1 4.7 210 10 0 hour=11
+# L2112: loose stones in groups at the dune feet: nature/rock2, nature/rock1, nature/rock3
+mirageSands-7-30 eye 6224.8 -3229.4 4.1 30 10 0 hour=11
+mirageSands-7-210 eye 6238.4 -3205.8 4.1 210 10 0 hour=11
+# L2127: salt by the Saltferry shore: saltHeaps, brineTubPan
+mirageSands-8-30 eye 8028.7 -2825.0 4.2 30 10 0 hour=11
+mirageSands-8-210 eye 8043.2 -2800.0 4.2 210 10 0 hour=11
+# L1446: houses the sun has bleached: wtBleachedHouse
+mirageSands-9-30 eye 5985.4 -2271.6 4.1 30 10 0 hour=11
+mirageSands-9-210 eye 5998.4 -2249.0 4.1 210 10 0 hour=11
+# L2126: stones in the dry bed: nature/rock1, nature/rock2, driftwoodA, rootRingA
+mirageSands-10-30 eye 6621.8 -3439.7 6.2 30 10 0 hour=11
+mirageSands-10-210 eye 6659.8 -3373.9 6.2 210 10 0 hour=11
+# L2114: roof ridges standing out of the sand: ridgeSandA, ridgeSandB
+mirageSands-11-30 eye 5937.4 -3113.3 4.5 30 10 0 hour=11
+mirageSands-11-210 eye 5955.0 -3082.7 4.5 210 10 0 hour=11
+# L2132: a domed water store in each village: waterDome
+mirageSands-12-30 eye 6303.2 -3577.7 4.1 30 10 0 hour=11
+mirageSands-12-210 eye 6316.2 -3555.1 4.1 210 10 0 hour=11
+# L2135: mud watchtowers: mudTower
+mirageSands-13-30 eye 6016.8 -2222.1 4.1 30 10 0 hour=11
+mirageSands-13-210 eye 6029.8 -2199.5 4.1 210 10 0 hour=11
+# L2127: salt pans and their shed: saltPan, saltShed
+mirageSands-14-30 eye 8022.0 -2832.8 4.7 30 10 0 hour=11
+mirageSands-14-210 eye 8042.6 -2797.1 4.7 210 10 0 hour=11
+# L2149: a bridle in the sand: bridleInSand
+mirageSands-15-30 eye 5291.3 -2539.2 4.1 30 10 0 hour=11
+mirageSands-15-210 eye 5304.3 -2516.6 4.1 210 10 0 hour=11
+# L2130: pillared walks in the caravan yards: yardWalk
+mirageSands-16-30 eye 6193.6 -3462.7 4.1 30 10 0 hour=11
+mirageSands-16-210 eye 6206.6 -3440.1 4.1 210 10 0 hour=11
+# == redDust
+# L1780: the six gates, each with its trade: tradePostGrain, goodsCartSacks, sheaves
+redDust-1-30 eye 2072.9 -1031.7 4.7 30 10 0 hour=11
+redDust-1-210 eye 2093.6 -995.8 4.7 210 10 0 hour=11
+# L1788: money changers: moneyFront
+redDust-2-30 eye 2126.7 -1046.8 4.1 30 10 0 hour=11
+redDust-2-210 eye 2139.7 -1024.2 4.1 210 10 0 hour=11
+# L1796: the night bazaar: stallM, stallN, stallH, stallB, stallJ
+redDust-3-30 eye 2189.8 -1122.3 6.2 30 10 0 hour=20
+redDust-3-210 eye 2227.8 -1056.5 6.2 210 10 0 hour=20
+# L1801: auction porch: lotsBoard, goodsCartSacks, goodsCrates, goodsCartPots
+redDust-4-30 eye 2362.8 -1095.0 4.5 30 10 0 hour=11
+redDust-4-210 eye 2380.7 -1064.0 4.5 210 10 0 hour=11
+# L1785: warehouses by the west gates: loadingRamp, goodsCrates, goodsCartSacks, petitionTable
+redDust-5-30 eye 2106.4 -1076.3 4.8 30 10 0 hour=11
+redDust-5-210 eye 2128.5 -1038.0 4.8 210 10 0 hour=11
+# L1770 L2129: cloths over the lanes: streetShade
+redDust-6-30 eye 2188.5 -1174.5 4.1 30 10 0 hour=11
+redDust-6-210 eye 2201.5 -1151.9 4.1 210 10 0 hour=11
+# L1826: the stronghold at the gutted tower: palisade, campFire, campTentB, goodsCartSacks, cartBroken, bannerRed
+redDust-7-30 eye 3490.6 -2024.4 6.2 30 10 0 hour=11
+redDust-7-210 eye 3528.6 -1958.5 6.2 210 10 0 hour=11
+# L1770 L1301: cinnabar, on the Blackwind road: cartBroken, oreHeapRed
+redDust-8-30 eye 1631.6 -1508.0 4.1 30 10 0 hour=11
+redDust-8-210 eye 1644.6 -1485.5 4.1 210 10 0 hour=11
+# L1770 L1301: salt, on the Ember road: goodsCartSacks, waterTrough
+redDust-9-30 eye 2821.4 -1223.2 4.1 30 10 0 hour=11
+redDust-9-210 eye 2834.4 -1200.6 4.1 210 10 0 hour=11
+# L1770 L1301: ore, on the Frostpeak road: oreCart, oreHeap
+redDust-10-30 eye 2489.3 -325.6 4.1 30 10 0 hour=11
+redDust-10-210 eye 2502.3 -303.0 4.1 210 10 0 hour=11
+# L1770 L1301: cloth, on the Kunlun road: goodsRackWarm, stoneBench
+redDust-11-30 eye 3562.7 -572.8 4.1 30 10 0 hour=11
+redDust-11-210 eye 3575.7 -550.3 4.1 210 10 0 hour=11
+# L1770 L1301: grain, on the Foothills road: goodsCartSacks, sheaves
+redDust-12-30 eye 1405.8 -426.7 4.1 30 10 0 hour=11
+redDust-12-210 eye 1418.8 -404.1 4.1 210 10 0 hour=11
+# L1770 L1301: brick, on the Battlefield road: brickStack
+redDust-13-30 eye 2358.1 -2210.6 4.1 30 10 0 hour=11
+redDust-13-210 eye 2371.1 -2188.0 4.1 210 10 0 hour=11
+# L1770 L1301: the old salt road: gatePostStump, secretBones
+redDust-14-30 eye 3116.8 -1606.1 4.1 30 10 0 hour=11
+redDust-14-210 eye 3129.8 -1583.5 4.1 210 10 0 hour=11
+# L5375: stones under the Kunlun bridge: rubbleHeap
+redDust-15-30 eye 3813.9 -375.4 4.1 30 10 0 hour=11
+redDust-15-210 eye 3827.5 -351.9 4.1 210 10 0 hour=11
+# == soulValley
+# L2286: stones at the roadside for what stands off it: gatePostStump, wayMark
+soulValley-1-30 eye -2684.8 1955.4 4.4 30 10 0 hour=11
+soulValley-1-210 eye -2667.5 1985.4 4.4 210 10 0 hour=11
+# L2308: a bowl by the door at dusk: onionBowl, emptyChair
+soulValley-2-30 eye -2645.6 1898.0 6.0 30 10 0 hour=11
+soulValley-2-210 eye -2609.5 1960.5 6.0 210 10 0 hour=11
+# == thousandIsles
+# L2454 L2470: the pirates' lookout: watchTower, campFire, goodsJars
+thousandIsles-1-30 eye 8415.3 -2708.1 4.4 30 10 0 hour=11
+thousandIsles-1-210 eye 8432.4 -2678.4 4.4 210 10 0 hour=11
+# L2450: Netmend's net yard: longTable, netRack, stoneBench, boatBench, goodsBaskets
+thousandIsles-2-30 eye 8838.1 -2015.0 4.6 30 10 0 hour=11
+thousandIsles-2-210 eye 8857.8 -1980.9 4.6 210 10 0 hour=11
+# L2469: a wreck one can wade to: wreckBow, wreckStern, wreckRibs, goodsCrates, driftwoodA
+thousandIsles-3-30 eye 9521.4 -2290.2 6.1 30 10 0 hour=11
+thousandIsles-3-210 eye 9558.6 -2225.8 6.1 210 10 0 hour=11
+# L1386: what the sea leaves on the beaches: tideLine, driftwoodB
+thousandIsles-4-30 eye 9501.4 -2288.4 5.9 30 10 0 hour=11
+thousandIsles-4-210 eye 9536.5 -2227.5 5.9 210 10 0 hour=11
+# L2224: pools in the reef flats: tidePool
+thousandIsles-5-30 eye 9477.5 -2285.5 4.1 30 10 0 hour=11
+thousandIsles-5-210 eye 9490.5 -2262.9 4.1 210 10 0 hour=11
+# L2223: shells grown on Pearl Quay: barnaclesA, barnaclesB
+thousandIsles-6-30 eye 9195.3 -2153.8 4.7 30 10 0 hour=11
+thousandIsles-6-210 eye 9215.6 -2118.7 4.7 210 10 0 hour=11
+# == venomJungle
+# L1359: fallen trunks by the jungle roads: trunkLong
+venomJungle-1-30 eye 4640.1 -5792.2 4.1 30 10 0 hour=11
+venomJungle-1-210 eye 4653.1 -5769.6 4.1 210 10 0 hour=11
+# L1418 L2392: fires and lamps in the tamers' camp: postLanternCream, campFire
+venomJungle-2-30 eye 4793.0 -5420.9 6.2 30 10 0 hour=11
+venomJungle-2-210 eye 4831.0 -5355.1 6.2 210 10 0 hour=11
+# L1418: lamps in the smaller villages: beastFireBasket
+venomJungle-3-30 eye 6157.9 -5215.3 4.1 30 10 0 hour=11
+venomJungle-3-210 eye 6170.9 -5192.7 4.1 210 10 0 hour=11
+# L2419: what is left on the way to the hollow tree: secretBones, lanternFallen
+venomJungle-4-30 eye 7021.2 -5094.7 5.3 30 10 0 hour=11
+venomJungle-4-210 eye 7048.8 -5047.1 5.3 210 10 0 hour=11
+# L2384: orchids that look like something else: orchidSpider
+venomJungle-5-30 eye 4647.1 -5851.3 4.1 30 10 0 hour=11
+venomJungle-5-210 eye 4660.1 -5828.7 4.1 210 10 0 hour=11
+# L2368: the hollow tree's crown: hollowTreeCrown
+venomJungle-6-30 eye 7147.5 -5069.3 4.1 30 10 0 hour=11
+venomJungle-6-210 eye 7160.5 -5046.7 4.1 210 10 0 hour=11
+# == willowmere
+# L1630: stages on the river: stage, netRack
+willowmere-1-30 eye -1521.2 -877.5 4.2 30 10 0 hour=11
+willowmere-1-210 eye -1507.0 -853.0 4.2 210 10 0 hour=11
+# L1630: stages on the lake: stage, fishRack
+willowmere-2-30 eye -2816.1 -1449.3 4.2 30 10 0 hour=11
+willowmere-2-210 eye -2801.5 -1424.1 4.2 210 10 0 hour=11
+# L1651: before Mud-Jaw: barrowOar
+willowmere-3-30 eye -2257.4 -977.9 4.1 30 10 0 hour=11
+willowmere-3-210 eye -2244.4 -955.3 4.1 210 10 0 hour=11

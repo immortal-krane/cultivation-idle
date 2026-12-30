@@ -1,0 +1,71 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Lairs.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Lairs.cs
+index 51f3a20..efa8339 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Lairs.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Lairs.cs
+@@ -16,7 +16,10 @@ namespace AscendantDao.Game
+             yield return Put(den.stand, den.yaw); yield return Until(() => h.Known, 20f); Say(h.Known, "lair: the engine says how it is with the terror here" + (h.Known ? h.Dead ? ": dead" : ": alive" : ""));
+             h.pretend = false; yield return new WaitForSeconds(2.5f); Say(LairKeeper.Quiet(den.at) && !h.Laid, "lair: while it lives small life keeps away and no stones lie there"); Say(!LairKeeper.Quiet(den.at + Vector3.right * 90f), "lair: 90 m off they come as ever");
+             var b = Birds.Here; int near = 0; float end = Time.realtimeSinceStartup + 25f; while (Time.realtimeSinceStartup < end) { if (b != null) for (int i = 0; i < b.Room; i++) { Vector3 at; if (b.Stands(i, out at)) near++; } yield return new WaitForSeconds(0.5f); } Say(near == 0, "lair: no bird stood by it in 25 s (" + near + ")");
+-            h.pretend = true; k.rig.follow.yaw += 180f; yield return new WaitForSeconds(3f); if (!h.Laid) { k.rig.follow.yaw += 90f; yield return new WaitForSeconds(3f); }
++            h.pretend = true; yield return Until(() => h.Spot != Vector3.zero && Vector3.Distance(h.Spot, den.stand) < 13f, 6f); var eyes = k.rig.follow; eyes.enabled = false; var stood = den.stand + Vector3.up * 1.6f; var aside = h.Spot - den.stand; aside.y = 0f;
++            // The view hangs behind them, so a turn on the spot may still show the place 3.5 m off: the eye itself looks at it, then away.
++            if (!h.Laid) { eyes.transform.SetPositionAndRotation(stood, Quaternion.LookRotation(h.Spot - stood)); yield return new WaitForSeconds(3f); Say(!h.Laid, "lair: no stones are laid while one looks at the place"); } else said.Add("LOOK lair: the stones lay there before one could look at the place, so whether they are seen to appear was not tried");
++            eyes.transform.SetPositionAndRotation(stood, Quaternion.LookRotation(-aside)); yield return new WaitForSeconds(3f); eyes.enabled = true;
+             Say(h.Laid && Vector3.Distance(h.Spot, den.stand) < 13f, "lair: once it is dead stones lie " + Vector3.Distance(h.Spot, den.stand).ToString("0.0") + " m from where one stands before it"); if (h.Laid) yield return From(h.Spot + (den.stand - h.Spot).normalized * 3.2f + Vector3.up * 1.5f, h.Spot + Vector3.up * 0.4f, "lair-stones");
+             h.pretend = null;
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs
+index fe1557a..5581f69 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs
+@@ -14,7 +14,10 @@ namespace AscendantDao.Game
+             foreach (var land in new[] { "soulValley", "ghostlightFens", "venomJungle" })
+             {
+                 var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "mist: no place in " + land); continue; } k.clock.hour = 12f; yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(6f); float noon = Shader.GetGlobalVector(id).w;
+-                k.clock.hour = 5.5f; yield return new WaitForSeconds(8f); float dawn = Shader.GetGlobalVector(id).w; yield return Shot("mist-" + land); LandMist.None = true; yield return new WaitForSeconds(8f); float plain = Shader.GetGlobalVector(id).w; yield return Shot("mist-" + land + "-without"); LandMist.None = false;
++                // Mist lies in the low ground, thickest from 190 m off: a second picture from over the lowest site of the land, away from the town.
++                Vector3? open = null; var look = Vector3.zero; var here = Land.Of(land); if (here != null && here.sites != null) { Sites.Site low = null; foreach (var s in here.sites.sites) if ((s.stand - gate.at).sqrMagnitude > 40000f && (low == null || s.stand.y < low.stand.y)) low = s; if (low != null) { yield return Put(low.stand, low.yaw); yield return new WaitForSeconds(3f); var on = low.stand - gate.at; on.y = 0f; open = low.stand + Vector3.up * 22f; look = low.stand + on.normalized * 320f; said.Add("mist: " + land + " from over " + low.id + ", " + low.stand.y.ToString("0") + " m high (the town " + gate.at.y.ToString("0") + "), looking to where the ground is " + k.rig.streamer.CoarseHeight(look.x, look.z).ToString("0")); } }
++                if (!open.HasValue) said.Add("LOOK mist: no site away from the town of " + land);
++                k.clock.hour = 5.5f; yield return new WaitForSeconds(8f); float dawn = Shader.GetGlobalVector(id).w; yield return Shot("mist-" + land); if (open.HasValue) yield return From(open.Value, look, "mist-open-" + land); LandMist.None = true; yield return new WaitForSeconds(8f); float plain = Shader.GetGlobalVector(id).w; yield return Shot("mist-" + land + "-without"); if (open.HasValue) yield return From(open.Value, look, "mist-open-" + land + "-without"); LandMist.None = false;
+                 Say(dawn > plain + 0.4f && noon < 0.6f, "mist: " + land + " " + noon.ToString("0.00") + " at noon, " + dawn.ToString("0.00") + " at half past five, " + plain.ToString("0.00") + " without");
+             }
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+index 325703a..90825fc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -21,6 +21,8 @@ namespace AscendantDao.Game
+         static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
+         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+ 
++        float rose, bent; // how far the view had gone up or down while it was too near, degrees
++
+         /// <summary>How close the camera came to the cultivator, and how long something solid stood between them.</summary>
+         void LateUpdate()
+         {
+@@ -28,7 +30,7 @@ namespace AscendantDao.Game
+             var eye = Camera.main.transform.position; var head = w.transform.position + Vector3.up * 1.5f;
+             nearest = Mathf.Min(nearest, Vector3.Distance(eye, head)); if (Vector3.Distance(eye, head) < 0.9f)
+             {
+-                hid += Time.deltaTime;
++                hid += Time.deltaTime; rose = Mathf.Max(rose, k.rig.follow.Risen); bent = Mathf.Max(bent, k.rig.follow.Stooped);
+                 foreach (var c in Physics.OverlapSphere(eye, 0.45f, ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(w.transform)) { string by = (c.transform.parent ? c.transform.parent.name + "/" : "") + c.name; if (!against.Contains(by)) against.Add(by); }
+             } looked += Time.deltaTime;
+             RaycastHit h; if (Physics.Linecast(head, eye, out h, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && h.collider.gameObject != w.gameObject) blocked += Time.deltaTime;
+@@ -194,14 +196,14 @@ namespace AscendantDao.Game
+                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
+                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
+                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
+-                nearest = 99f; blocked = looked = hid = leafed = 0f; against.Clear(); string fault = null;
++                nearest = 99f; blocked = looked = hid = leafed = rose = bent = 0f; against.Clear(); string fault = null;
+                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) { fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + " for " + q.ToString("0.00") + ", against " + Near(); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-stopped"); } }
+                 yield return new WaitForSeconds(0.6f);
+                 if (fault == null && !d.Occupied) fault = "not counted as inside";
+                 if (fault == null && Doorway.Hall != null) { float heard = Time.time + 2f; while (Time.time < heard && (Echoes.Here == null || Echoes.Here.Rings <= 0.05f)) yield return null; if (Echoes.Here == null || Echoes.Here.Rings <= 0.05f) fault = "a great hall with no echo"; }
+                 if (fault == null && !d.Great && Echoes.Here != null && Echoes.Here.Rings > 0.05f) fault = "it echoes in a small house";
+                 if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
+-                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
++                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + (hid > 0f ? "; the view was then up by " + N(rose) + " and down by " + N(bent) + " degrees" : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
+                 yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in");
+                 Household.Waited = 0f;
+                 if (shots) { k.clock.hour = 20f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in-dusk"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }

@@ -1,0 +1,16 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Cave.shader b/unity/AscendantDaoSteam/Assets/Shaders/Cave.shader
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Cave.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Cave.shader
+@@ -63,9 +63,9 @@
+                     float a = (Face(p + side * e, bend).x - h.x) / e, b = (Face(p + up * e, bend).x - h.x) / e;
+                     n = normalize(n - (side * clamp(a, -1.6, 1.6) + up * clamp(b, -1.6, 1.6)) * (_Floor > 0.5 ? 0.55 : 0.42) * near);
+                 }
+-                // Water comes down a wall in streaks, and lies about a floor in patches.
+-                float2 across = float2(dot(p.xz, normalize(float2(n0.z, -n0.x) + 1e-4)), p.y);
+-                float streak = RockNoise(float3(across.x * 1.1, across.y * 0.13, broad * 2)), pool = RockNoise(p * float3(0.42, 0.2, 0.42) + 19.1);
++                // Water comes down a wall in streaks, and lies about a floor in patches. By the place alone, never by the way the wall faces: this far
++                // from the world's middle the least turn of the wall would slide the streaks by metres, and rule it with fine lines.
++                float streak = RockNoise(float3(p.x * 1.1, p.y * 0.13, p.z * 1.1 + broad * 2)), pool = RockNoise(p * float3(0.42, 0.2, 0.42) + 19.1);
+                 float wet = _Damp * lerp(smoothstep(0.52, 0.74, streak), smoothstep(0.5, 0.7, pool), _Floor);
+                 float moss = _Moss * (1 - _Floor) * smoothstep(0.45, 0.75, broad * 0.6 + mid * 0.25 + n0.y * 0.45 + wet * 0.15);
+ 

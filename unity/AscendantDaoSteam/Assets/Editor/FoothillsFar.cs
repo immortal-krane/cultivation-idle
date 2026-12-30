@@ -60,7 +60,7 @@ namespace AscendantDao.EditorTools
             float y = RoughAt(x, z), way = Soft(x, z, k => (flags[k] & 15) != 0 ? 1f : 0f); // rivers, lakes, fords and passes keep their shape
             float steep = Step01(0.15f, 0.7f, FarSlope(x, z)) * Step01(0f, 220f, o) * (1 - way) * Step01(20f, 150f, Shore(x, z, out _));
             if (steep > 0) y += steep * ((20f + 62f * Step01(60f, 300f, y)) * (Ridged(x / 190f + 7.7f, z / 190f + 2.3f, 4) - 0.62f) * 2f + (5f + 11f * Step01(60f, 300f, y)) * (Ridged(x / 47f + 1.9f, z / 47f - 4.1f, 2) - 0.6f) * 2f);
-            return Mathf.Max(y, -40f);
+            return Mathf.Max(PastEdge(x, z, y), -40f);
         }
 
         static FarPoint FarPointAt(float x, float z, float e)
@@ -69,7 +69,7 @@ namespace AscendantDao.EditorTools
             f.n = new Vector3(FarAt(x - e, z) - FarAt(x + e, z), 2 * e, FarAt(x, z - e) - FarAt(x, z + e)).normalized;
             float o = Outside(x, z), mi = ox - x / step, mj = oy + z / step;
             int ti = Mathf.Clamp(Mathf.RoundToInt(mi), 0, W - 1), tj = Mathf.Clamp(Mathf.RoundToInt(mj), 0, H - 1);
-            var t = farTint[(H - 1 - tj) * W + ti];
+            var t = farTint[(H - 1 - Mathf.Max(tj, RimSand)) * W + Mathf.Max(ti, RimSand)]; // the map's own northern and western edge is painted as a beach, though no sea is there
             ColorUtility.TryParseHtmlString(LayerColours[0], out var grass); ColorUtility.TryParseHtmlString(LayerColours[1], out var meadow); ColorUtility.TryParseHtmlString(LayerColours[3], out var earth);
             grass = Lent(0, grass, x, z); meadow = Lent(0, meadow, x, z, 1.12f); earth = Lent(1, earth, x, z);
             if (o <= 0 && field != null)
@@ -91,7 +91,7 @@ namespace AscendantDao.EditorTools
             f.c = Color.Lerp(f.c, new Color(0.46f, 0.55f, 0.40f), frost * 0.45f * Step01(60f, 400f, o));
             float wood = Mathf.Max(WoodNoise(new Vector2(x, z)), 0.8f * Step01(0.25f, 0.5f, FarSlope(x, z))) * Step01(WildRing * 0.45f, WildRing * 1.05f, o);
             // Sand, the Highlands' bare rock, lava, ash and water keep the rough world's own colour.
-            bool water = (flags[tj * W + ti] & 3) != 0, ash = Mathf.Max(t.r, Mathf.Max(t.g, t.b)) < 0.36f && t.r >= t.b, bare = t.r >= t.g && t.r - t.b > 0.15f;
+            bool water = (flags[tj * W + ti] & 3) != 0 && (y < 0.3f || PastRim(x, z, out _, out _) <= 0f), ash = Mathf.Max(t.r, Mathf.Max(t.g, t.b)) < 0.36f && t.r >= t.b, bare = t.r >= t.g && t.r - t.b > 0.15f;
             if (water || ash || bare || y < 0.6f) { f.c = water ? FarWater : t; wood = 0; if (ash) dark = 1f; }
             f.c.a = wood; f.land = new Vector2(line, dark);
             return f;
@@ -174,7 +174,7 @@ namespace AscendantDao.EditorTools
             for (float z = Mathf.Floor(wz0 / P) * P; z < wz1; z += P) for (float x = Mathf.Floor(wx0 / P) * P; x < wx1; x += P) put(x, z, P);
             report.Add("Far land: " + tiles.Count + " built tiles, " + pieces + " pieces for the rest of the world, " + tris.ToString("N0") + " triangles in all (" + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s)");
 
-            PutSea(root);
+            PutBeyond(farRoot, mat, dir); PutSea(root);
             farSteep = null; farTint = null; builtTiles = null; worldCoarse = null;
         }
 

@@ -153,6 +153,7 @@ namespace AscendantDao.Game
             var gate = k.Spot(Home, SaveKeeper.Arrival); if (gate == null) { Say(false, "the Foothills are not in this build"); End(); yield break; }
             yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(Home) != null, 90f); var land = Land.Of(Home); if (land == null || land.sites == null) { Say(false, "the Foothills never came in"); End(); yield break; }
             yield return Garbage("standing at the gate"); Memory("at the start"); yield return Border(gate.at);
+            if (only != null && Array.IndexOf(new[] { "work", "hunt", "folk", "map", "journey" }, only) < 0) Say(false, "no part is called " + only + "; there are work, hunt, folk, map, journey");
             if (only == null || only == "work") yield return Work();
             if (only == null || only == "hunt") yield return Hunt();
             if (only == null || only == "folk") yield return Talk(gate);

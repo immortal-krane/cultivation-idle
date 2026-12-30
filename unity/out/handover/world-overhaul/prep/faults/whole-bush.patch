@@ -1,0 +1,248 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+index 024c0aa..1c800ae 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+@@ -59,6 +59,7 @@ namespace AscendantDao.EditorTools
+             }
+             if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
+             Snowy(m); if (model == "trees/willow") m.SetFloat("_ClearCoatSmoothness", 0.16f); // its streamers swing, its trunk does not (Snowy.shader)
++            if (model.StartsWith("nature/bush")) m.SetFloat("_ClearCoatMask", 2f); // goes whole before the player, never cut open (Through.hlsl, Bush)
+             m.SetFloat("_DetailAlbedoMapScale", painted ? 2f : 1f); // a plant coloured corner by corner: the shader reads those colours
+             EditorUtility.SetDirty(m);
+             return m;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+index 6872911..920177a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+@@ -210,7 +210,7 @@ namespace AscendantDao.Game
+         void Window()
+         {
+             foe = Nearest(target.position); // before the way out: the view stands back by it too (StandOff)
+-            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); Shader.SetGlobalFloat("_CutBark", Route.Flag("-cutbark") ? 1f : 0f); }
++            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); Shader.SetGlobalFloat("_CutBark", Route.Flag("-cutbark") ? 1f : 0f); Shader.SetGlobalFloat("_CutBush", Route.Flag("-cutbush") ? 1f : 0f); }
+             if (walled) return;
+             var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
+             opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bush.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bush.cs
+new file mode 100644
+index 0000000..5b55661
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bush.cs
+@@ -0,0 +1,65 @@
++// A bush is never cut open by the window through leaves (Through.hlsl, Bush): one that hides the player goes whole, one that stands aside or low stays whole.
++// A real bush is set before the player and the picture taken with it and without it, with no window and with one: how much of what it covered is still the bush?
++using System.Collections;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void BushPart() { More["bush"] = t => t.BushRun(); }
++
++        Color32[] wholePicture; float keptOf; int coveredBy;
++        IEnumerator Picture() { yield return new WaitForSecondsRealtime(0.25f); yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); wholePicture = t.GetPixels32(); Destroy(t); }
++        static bool Differs(Color32 a, Color32 b) { return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 24; }
++
++        /// <summary>The share of the bush that is still drawn with the window open: 1 whole, 0 gone, between them cut.</summary>
++        IEnumerator Kept(GameObject bush, Vector4 window)
++        {
++            int at = Shader.PropertyToID("_ThroughEye"); Shader.SetGlobalVector(at, Vector4.zero); bush.SetActive(false); yield return Picture(); var bare = wholePicture; bush.SetActive(true); yield return Picture(); var stands = wholePicture;
++            Shader.SetGlobalVector(at, window); yield return Picture(); var open = wholePicture; bush.SetActive(false); yield return Picture(); var openBare = wholePicture; bush.SetActive(true);
++            coveredBy = 0; int kept = 0; for (int i = 0; i < bare.Length; i++) if (Differs(bare[i], stands[i])) { coveredBy++; if (Differs(open[i], openBare[i])) kept++; } keptOf = kept / Mathf.Max(1f, coveredBy);
++        }
++
++        IEnumerator BushRun()
++        {
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); Weather.Here.Hold("clear"); k.clock.hour = 11f; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 30f);
++            var land = Land.Of("azureFoothills"); var kind = System.Array.Find(land.wilds.kinds, x => x.name == "nature/bushGreen"); if (kind == null) { Say(false, "bush: the wilds have no green bush"); yield break; }
++            // The card is only asked about the green one below; that every other bush is marked as one is read here.
++            int marked = 0; string not = ""; System.Action<string, Material[]> mark = (of, mats) => { foreach (var m in mats) { marked++; if ((m == null || !m.HasProperty("_ClearCoatMask") || m.GetFloat("_ClearCoatMask") < 1.5f) && !not.Contains(of)) not += " " + of + (m != null ? " (" + m.name + ")" : ""); } };
++            foreach (var x in land.wilds.kinds) if (x.name.StartsWith("nature/bush")) foreach (var pc in x.pieces) mark(x.name, pc.mats); int wild = marked;
++            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (r.transform.parent != null && r.transform.parent.name.StartsWith("bush") && r.transform.parent.parent != null && r.transform.parent.parent.name == "Plants") mark(r.transform.parent.name, r.sharedMaterials);
++            if (marked == wild) said.Add("LOOK bush: no garden bush stood in the tiles that were in, so only the wild ones were read"); Say(wild > 0 && not.Length == 0, "bush: every bush is marked as one, " + wild + " materials in the wilds and " + (marked - wild) + " in the town" + (not.Length > 0 ? "; not so:" + not : ""));
++            const float Back = 4.2f, Before = 1.7f; int mask = FollowCamera.Solid & ~(1 << 2); Vector3 feet = Vector3.zero, fwd = Vector3.zero, side = Vector3.zero, ahead = Vector3.zero, beside = Vector3.zero; bool stood = false;
++            System.Func<Vector3, Vector3?> ground = p => { RaycastHit g; return Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out g, 12f, mask, QueryTriggerInteraction.Ignore) && g.collider is TerrainCollider && Mathf.Abs(g.point.y - feet.y) < 0.3f ? g.point : (Vector3?)null; };
++            foreach (var s in land.sites.sites)
++            {
++                if (stood) break; if (s.kind != "hunt" && s.kind != "wood" && s.kind != "seat") continue; yield return Put(s.stand, s.yaw); yield return new WaitForSeconds(1f); feet = w.transform.position;
++                for (int a = 0; a < 360 && !stood; a += 30)
++                {
++                    fwd = Quaternion.Euler(0f, a, 0f) * Vector3.forward; side = new Vector3(fwd.z, 0f, -fwd.x); var one = ground(feet - fwd * Before); var two = ground(feet - fwd * Before + side * 2.1f); var eyeAt = ground(feet - fwd * Back);
++                    if (one == null || two == null || eyeAt == null || Physics.Linecast(feet - fwd * Back + Vector3.up * 2.3f, feet - fwd * 0.6f + Vector3.up * 1.2f, mask, QueryTriggerInteraction.Ignore) || Wilds.Grown(feet - fwd * Back, feet - fwd * 0.6f, 1f)) continue; ahead = one.Value; beside = two.Value; stood = true;
++                }
++            }
++            if (!stood) { Say(false, "bush: no level, open ground was found to set one on"); yield break; }
++            var bush = new GameObject("Bush for the check"); foreach (var pc in kind.pieces)
++            {
++                var g = new GameObject("mesh", typeof(MeshFilter), typeof(MeshRenderer)); g.transform.SetParent(bush.transform, false); g.transform.localPosition = pc.place.GetColumn(3); g.transform.localRotation = pc.place.rotation; g.transform.localScale = pc.place.lossyScale;
++                g.GetComponent<MeshFilter>().sharedMesh = pc.mesh; var r = g.GetComponent<MeshRenderer>(); r.sharedMaterials = pc.mats; r.shadowCastingMode = ShadowCastingMode.Off; // its shadow stays, as a cut tree's does, and is not what is asked
++            }
++            var eye = feet - fwd * Back + Vector3.up * 2.3f; var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(feet + Vector3.up * 1f - eye)); int old = Shader.PropertyToID("_CutBush"); float was = Shader.GetGlobalFloat(old);
++            Shader.SetGlobalVectorArray("_ThroughTo", new[] { new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f), Vector4.zero }); Shader.SetGlobalVector("_ThroughLow", new Vector4(feet.y + 0.9f, 0f, 0f, 0f)); var window = new Vector4(eye.x, eye.y, eye.z, 1f); yield return new WaitForSeconds(2f); Time.timeScale = 0f; // no leaf stirs between two pictures
++            bool half = false; foreach (var c in new[] { new { what = "before", at = ahead, tall = 1.9f, whole = false }, new { what = "beside", at = beside, tall = 1.9f, whole = true }, new { what = "low", at = ahead, tall = 0.8f, whole = true } })
++            {
++                bush.transform.position = c.at; bush.transform.localScale = Vector3.one * c.tall; Shader.SetGlobalFloat(old, 0f); yield return Kept(bush, window); float now = keptOf; int dots = coveredBy; Shader.SetGlobalVector(Shader.PropertyToID("_ThroughEye"), window); yield return Look("bush-" + c.what);
++                Shader.SetGlobalFloat(old, 1f); yield return Kept(bush, window); float then = keptOf; Shader.SetGlobalVector(Shader.PropertyToID("_ThroughEye"), window); yield return Look("bush-" + c.what + "-cut"); half |= then > 0.05f && then < 0.95f;
++                Say(dots > 2000 && (c.whole ? now > 0.95f : now < 0.03f), "bush: " + c.what + " the player, " + c.tall.ToString("0.0") + " m tall, it is " + (c.whole ? "whole" : "gone") + ": " + (now * 100f).ToString("0") + "% of it drawn, the old way " + (then * 100f).ToString("0") + "% (" + dots + " dots)");
++            }
++            Time.timeScale = 1f; Shader.SetGlobalFloat(old, was); Destroy(bush); follow.enabled = true; Say(half, "bush: the old way cuts at least one of them, so the check can tell");
++        }
++
++        /// <summary>A picture while the world stands still.</summary>
++        IEnumerator Look(string what) { if (!shots) yield break; yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, "lastlands-" + what + ".png")); yield return new WaitForSecondsRealtime(0.5f); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bush.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bush.cs.meta
+new file mode 100644
+index 0000000..c7b71ce
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bush.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: e74cd3fbbdc6849eda63ab93930427e3
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader b/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
+index fcbdc61..36dd2e4 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
+@@ -2,7 +2,7 @@
+ // Away from snow it draws as Lit does. The properties and the other passes are Lit's; the forward pass is made from
+ // URP's Lit.shader without what this game never uses (parallax, detail maps, lightmaps, decals). If URP is upgraded, compare the two.
+ // Two of Lit's own numbers that nothing else here uses: _Parallax 1 says that the picture's alpha marks where snow may lie,
+-// _ClearCoatMask 1 that this is a plant, whose leaves have two sides. _ClearCoatSmoothness: how far they stir in the wind, metres;
++// _ClearCoatMask 1 that this is a plant, whose leaves have two sides; 2 a bush, which the window through leaves takes whole or not at all. _ClearCoatSmoothness: how far they stir in the wind, metres;
+ // over 0.1 for a tree of one piece, where only what is away from the trunk moves.
+ // _DetailAlbedoMapScale 2 that its model's corners have colours of their own.
+ Shader "AscendantDao/Snowy"
+@@ -169,6 +169,12 @@ Shader "AscendantDao/Snowy"
+             // URP's own LitPassVertex, with a leaf moved by the wind first: the whole bough a little, each leaf a little more.
+             Varyings StirVertex(Attributes input)
+             {
++                if (_ClearCoatMask > 1.5)
++                {
++                    UNITY_SETUP_INSTANCE_ID(input);
++                    float3 foot = TransformObjectToWorld(float3(0, 0, 0)); float top = TransformObjectToWorld(float3(0, 1.35, 0)).y; // every bush here is one shape: 1.35 high over its middle, 0.95 round it
++                    input.positionOS.xyz *= Bush(foot, top, (top - foot.y) * 0.7);
++                }
+                 if (_ClearCoatMask > 0.5 && _ClearCoatSmoothness > 0.0001)
+                 {
+                     UNITY_SETUP_INSTANCE_ID(input);
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl
+index ae31146..cc2c835 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl
+@@ -7,6 +7,26 @@ float4 _ThroughEye;   // where the eye is, and whether there is a window at all
+ float4 _ThroughTo[2]; // the middle of who is to be seen, and how wide the window is there, metres (0: nobody)
+ float4 _ThroughLow;   // what grows lower than this (x for the first, y for the second) stays: grass and bushes at their feet
+ float _CutBark;       // 1: bark is cut open like leaves, as it was (-cutbark)
++float _CutBush;       // 1: bushes are cut open too, as they were (-cutbush)
++static bool Settled = false; // this corner's plant has been judged as a whole (Bush), and is not cut
++
++// How much of a bush is left, 1 all of it, 0 nothing: the same for all its corners, so it is never seen cut open. It draws in to its foot over
++// a quarter of a metre, and is gone where it would hide whoever is to be seen from the knees up; low or aside it stays. A window that is only opening takes
++// it little by little. `wide`: half its width.
++float Bush(float3 foot, float top, float wide)
++{
++    if (_ThroughEye.w < 0.5 || _CutBush > 0.5) return 1;
++    Settled = true; float3 eye = _ThroughEye.xyz; float keep = distance(eye, float3(foot.x, (foot.y + top) * 0.5, foot.z)) - wide - 0.5; // in the lens itself
++    for (int i = 0; i < 2; i++)
++    {
++        float4 to = _ThroughTo[i]; if (to.w <= 0) continue;
++        float2 way = to.xz - eye.xz, e = foot.xz - eye.xz; float far = max(length(way), 0.01); way /= far;
++        float along = dot(e, way), aside = abs(e.x * way.y - e.y * way.x), part = saturate(along / far);
++        float beside = aside - lerp(0.3, to.w * 0.4, part) - wide * 0.85 + 1.5 * saturate(1 - to.w), below = lerp(eye.y, _ThroughLow[i] - 0.3, part) - top;
++        keep = min(keep, max(max(beside, below), max(along - (far - 0.35), -along)));
++    }
++    return saturate(1 + keep * 4);
++}
+ 
+ // Bark is not cut open: a trunk with a hole in it looks torn, and one thick enough to hide anybody brings the camera in by its own shape.
+ // Only what would stand in the lens itself is left out.
+@@ -15,7 +35,7 @@ float Lens(float3 p) { return _ThroughEye.w < 0.5 ? 1 : length(p - _ThroughEye.x
+ // Over 0: drawn. Under 0: in the window. In metres, about, so it can be handed from corner to corner.
+ float Through(float3 p)
+ {
+-    if (_ThroughEye.w < 0.5) return 1;
++    if (_ThroughEye.w < 0.5 || Settled) return 1;
+     float3 e = p - _ThroughEye.xyz; float keep = length(e) - 1.1;
+     for (int i = 0; i < 2; i++)
+     {
+diff --git a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bush Leaves_TwistedTree.mat b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bush Leaves_TwistedTree.mat
+index c311570..b75813b 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bush Leaves_TwistedTree.mat	
++++ b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bush Leaves_TwistedTree.mat	
+@@ -151,7 +151,7 @@ Material:
+     - _BlendModePreserveSpecular: 0
+     - _BumpScale: 1
+     - _CastShadows: 1
+-    - _ClearCoatMask: 1
++    - _ClearCoatMask: 2
+     - _ClearCoatSmoothness: 0.05
+     - _Cull: 0
+     - _Cutoff: 0.2
+diff --git a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushFlowers Flowers.mat b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushFlowers Flowers.mat
+index 59f714a..6ca909e 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushFlowers Flowers.mat	
++++ b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushFlowers Flowers.mat	
+@@ -138,7 +138,7 @@ Material:
+     - _BlendModePreserveSpecular: 0
+     - _BumpScale: 1
+     - _CastShadows: 1
+-    - _ClearCoatMask: 1
++    - _ClearCoatMask: 2
+     - _ClearCoatSmoothness: 0.05
+     - _Cull: 0
+     - _Cutoff: 0.2
+diff --git a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushFlowers Leaves_NormalTree.mat b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushFlowers Leaves_NormalTree.mat
+index 6e1f511..d856d12 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushFlowers Leaves_NormalTree.mat	
++++ b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushFlowers Leaves_NormalTree.mat	
+@@ -151,7 +151,7 @@ Material:
+     - _BlendModePreserveSpecular: 0
+     - _BumpScale: 1
+     - _CastShadows: 1
+-    - _ClearCoatMask: 1
++    - _ClearCoatMask: 2
+     - _ClearCoatSmoothness: 0.05
+     - _Cull: 0
+     - _Cutoff: 0.2
+diff --git a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushGreen Leaves_TwistedTree.mat b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushGreen Leaves_TwistedTree.mat
+index 5903c91..1d4ab57 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushGreen Leaves_TwistedTree.mat	
++++ b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushGreen Leaves_TwistedTree.mat	
+@@ -138,7 +138,7 @@ Material:
+     - _BlendModePreserveSpecular: 0
+     - _BumpScale: 1
+     - _CastShadows: 1
+-    - _ClearCoatMask: 1
++    - _ClearCoatMask: 2
+     - _ClearCoatSmoothness: 0.05
+     - _Cull: 0
+     - _Cutoff: 0.2
+diff --git a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushWild Flowers.mat b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushWild Flowers.mat
+index 902d1cb..618eba9 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushWild Flowers.mat	
++++ b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushWild Flowers.mat	
+@@ -138,7 +138,7 @@ Material:
+     - _BlendModePreserveSpecular: 0
+     - _BumpScale: 1
+     - _CastShadows: 1
+-    - _ClearCoatMask: 1
++    - _ClearCoatMask: 2
+     - _ClearCoatSmoothness: 0.05
+     - _Cull: 0
+     - _Cutoff: 0.2
+diff --git a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushWild Leaves_NormalTree.mat b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushWild Leaves_NormalTree.mat
+index 3580d19..51cd241 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushWild Leaves_NormalTree.mat	
++++ b/unity/AscendantDaoSteam/Assets/World/Materials/Plants/bushWild Leaves_NormalTree.mat	
+@@ -151,7 +151,7 @@ Material:
+     - _BlendModePreserveSpecular: 0
+     - _BumpScale: 1
+     - _CastShadows: 1
+-    - _ClearCoatMask: 1
++    - _ClearCoatMask: 2
+     - _ClearCoatSmoothness: 0.05
+     - _Cull: 0
+     - _Cutoff: 0.2

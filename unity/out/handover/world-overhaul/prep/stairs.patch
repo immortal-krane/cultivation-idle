@@ -1,0 +1,172 @@
+diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
+index eb6beea3..11e5f493 100644
+--- a/art/blender/steamkit/build.py
++++ b/art/blender/steamkit/build.py
+@@ -421,11 +421,8 @@ for kind, spec, objs, sockets, tris in built:
+         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(rooms.structure(spec, sockets, kind))]
+     elif kind == 'stall':
+         cols = [col_box('COL_0', (-w / 2, -d / 2, 0), (w / 2, -d / 2 + 1.0, 0.86))]
+-    elif kind == 'gate':  # the passage stays open: only the side walls stop you
+-        top = kits.PLINTH[spec['wealth']] + kits.STOREY
+-        cols = [col_box(f'COL_{i}', (min(sx * w / 2, sx * (w / 2 - 0.3)), -d / 2, 0), (max(sx * w / 2, sx * (w / 2 - 0.3)), d / 2, top))
+-                for i, sx in enumerate((-1, 1))]
+-        cols += [col_box(f'COL_{2 + i}', (min(sx * 0.9, sx * w / 2), -0.25, 0), (max(sx * 0.9, sx * w / 2), 0.05, top)) for i, sx in enumerate((-1, 1))]
++    elif kind == 'gate':  # the passage stays open: its walls stop you, its floor and steps hold you up
++        cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(kits.gate_cols(w, d, spec['wealth']))]
+     else:
+         ph = kits.PLINTH[spec['wealth']] * (0.7 if kind == 'shop' else 1)
+         top = ph + spec['storeys'] * kits.STOREY
+diff --git a/art/blender/steamkit/ember.py b/art/blender/steamkit/ember.py
+index 785f0c5c..b1ce9062 100644
+--- a/art/blender/steamkit/ember.py
++++ b/art/blender/steamkit/ember.py
+@@ -341,6 +341,7 @@ def first_furnace(spec, lod=0):
+             cols.append(((-abs(c) * r * 0.98, -s * r * 0.98, lo), (abs(c) * r * 0.98, s * r * 0.98, hi)))
+     frost._flight(m, S, cols, -10.9, 0, 0.9, 4.0)
+     frost._flight(m, S, cols, -8.5, 0.9, 1.8, 3.4)
++    cols += [((-2.0, -10.9, 0.3), (2.0, -10.5, 0.9)), ((-1.7, -8.5, 1.2), (1.7, -8.2, 1.8))]  # the round's edge, which the boxes above fall short of
+     z = 1.8
+     for k in range(3):  # legs like a beast's, with claws
+         a = math.radians(90 + 120 * k)
+diff --git a/art/blender/steamkit/frost.py b/art/blender/steamkit/frost.py
+index 681e52b0..6721b345 100644
+--- a/art/blender/steamkit/frost.py
++++ b/art/blender/steamkit/frost.py
+@@ -33,22 +33,27 @@ def _ice():
+     return P.flat(ICE, name='frostIce', bands=True)
+ 
+ 
+-def _flight(m, S, cols, y, z0, z1, width, rise=0.2, run=0.34):
+-    """Steps down toward the front, from height z1 at y to z0, between sloping cheeks."""
++def _flight(m, S, cols, y, z0, z1, width, rise=0.2, run=0.34, bare=0):
++    """Steps down toward the front, from height z1 at y to z0, between sloping cheeks. `bare`: so many of the lowest steps have no
++    cheeks, and one can turn off them to either side."""
+     n = max(1, round((z1 - z0) / rise))
+     for k in range(1, n):
+         box = ((-width / 2, y - run * k, z0 - 0.6), (width / 2, y - run * (k - 1) + 0.02, z1 - (z1 - z0) / n * k))
+         m.box(*box, S.dressed, skip=('bottom',))
+         cols.append(box)
+     long = run * (n - 1)
++    past, low = 0.5, z0 + 0.35  # how far the cheeks reach past the last step, and how high they end
++    if bare:
++        low = z1 + 0.35 - (z1 - z0) * (long - run * bare) / (long + 0.5)
++        long, past = long - run * bare, 0
+     for s in (-1, 1):
+         x0, x1 = sorted((s * width / 2, s * (width / 2 + 0.45)))
+-        v = [(x, yy, z) for x in (x0, x1) for yy, z in ((y, z0 - 0.6), (y - long - 0.5, z0 - 0.6), (y - long - 0.5, z0 + 0.35), (y, z1 + 0.35))]
++        v = [(x, yy, z) for x in (x0, x1) for yy, z in ((y, z0 - 0.6), (y - long - past, z0 - 0.6), (y - long - past, low), (y, z1 + 0.35))]
+         mid = sum((Vector(p) for p in v), Vector()) / 8
+         m.add(v, [(0, 1, 2, 3), (4, 5, 6, 7), (2, 3, 7, 6), (1, 2, 6, 5)], S.dressed, smooth=False, hint=lambda c, o=mid: c - o)
+         for k in range(4):
+-            a, b = y - long * k / 4, y - long * (k + 1) / 4 - (0.5 if k == 3 else 0)
+-            cols.append(((x0, b, z0 - 0.6), (x1, a, z1 + 0.35 - (z1 - z0) * k / 4)))
++            a, b = y - long * k / 4, y - long * (k + 1) / 4 - (past if k == 3 else 0)
++            cols.append(((x0, b, z0 - 0.6), (x1, a, z1 + 0.35 - ((z1 + 0.35 - low) if bare else (z1 - z0)) * k / 4)))
+ 
+ 
+ def _icicles(m, rnd, a, b, n, longest, mat):
+@@ -97,7 +102,7 @@ def bell_temple(spec, lod=0):
+         m.box((-a - 0.18, -a - 0.18, hi - 0.3), (a + 0.18, a + 0.18, hi), S.dressed)
+         cols.append(((-a, -a, lo), (a, a, hi)))
+     _flight(m, S, cols, -a1, 0, z1, 5.0)
+-    _flight(m, S, cols, -a2, z1, z2, 4.0, run=0.27)
++    _flight(m, S, cols, -a2, z1, z2, 4.0, run=0.27, bare=4)  # so that one can step off onto the lower terrace
+     for a, z, gap in ((a1 - 0.3, z1, 3.1), (a2 - 0.3, z2, 2.6)):  # rails round both, open at the stairs
+         for p, q in (((-a, -a), (-gap, -a)), ((gap, -a), (a, -a)), ((a, -a), (a, a)), ((a, a), (-a, a)), ((-a, a), (-a, -a))):
+             if lod < 2:
+@@ -160,8 +165,9 @@ def bell_temple(spec, lod=0):
+     cols[boxes:] = [(tuple(grown(a)), tuple(grown(b))) for a, b in cols[boxes:]]
+     end = grown((0, 0, end)).z
+     if lod < 2:
+-        L._censer(m, (0, -a1 + 1.7, z1), 1.0)
+-        cols.append(((-0.8, -a1 + 1.0, z1), (0.8, -a1 + 2.4, z1 + 1.6)))
++        for x in (-4.8, 4.8):  # either side of the stair, not on it
++            L._censer(m, (x, -a1 + 2.8, z1), 1.0)
++            cols.append(((x - 0.8, -a1 + 2.1, z1), (x + 0.8, -a1 + 3.5, z1 + 1.6)))
+         for x0, x1 in ((-a1, -3.4), (3.4, a1)):
+             _icicles(m, rnd, (x0, -a1 - 0.19, z1 - 0.3), (x1, -a1 - 0.19, z1 - 0.3), 16 if lod == 0 else 7, 0.9, _ice())
+     return L._out(m, cols, end + 1.0)
+diff --git a/art/blender/steamkit/kits.py b/art/blender/steamkit/kits.py
+index afe8322c..8f4f35fb 100644
+--- a/art/blender/steamkit/kits.py
++++ b/art/blender/steamkit/kits.py
+@@ -891,6 +891,23 @@ def gate_base(spec, lod=0):
+ 
+ # -- the courtyard gate ------------------------------------------------------------------------------
+ 
++def gate_steps(w, d, wealth, door_w=1.8):
++    """The steps down into the yard from a gatehouse's floor, let into the back of it so that it takes no more ground: (x, inner y, outer y, boxes)."""
++    ph, x, out = PLINTH[wealth], door_w / 2 + 0.2, d / 2 + 0.35
++    n = max(1, math.ceil(ph / 0.16) - 1)
++    return x, out - 0.3 * n, out, [((-x, out - 0.3 * (n - k), 0), (x, out - 0.3 * (n - 1 - k), ph - (k + 1) * ph / (n + 1))) for k in range(n)]
++
++
++def gate_cols(w, d, wealth, door_w=1.8):
++    """What stops one at a gatehouse and what holds one up: its side walls and the wall either side of the doors, its floor, and the steps before and behind."""
++    ph, (x, a, b, back) = PLINTH[wealth], gate_steps(w, d, wealth, door_w)
++    top, hw, front, n = ph + STOREY, w / 2, -d / 2 - 0.35, len(back)
++    walls = [((min(s * hw, s * (hw - 0.3)), -d / 2, 0), (max(s * hw, s * (hw - 0.3)), d / 2, top)) for s in (-1, 1)]
++    walls += [((min(s * 0.9, s * hw), -0.25, 0), (max(s * 0.9, s * hw), 0.05, top)) for s in (-1, 1)]
++    floor = [((-hw - 0.35, front, 0), (hw + 0.35, a, ph)), ((-hw - 0.35, a, 0), (-x, b, ph)), ((x, a, 0), (hw + 0.35, b, ph))]
++    return walls + floor + back + [((-x, front - 0.3 * (k + 1), 0), (x, front - 0.3 * k, ph - (k + 1) * ph / (n + 1))) for k in range(n)]
++
++
+ def gatehouse(spec, lod=0):
+     """A courtyard home's gate: a roofed entry in the compound wall, plastered side walls in a timber frame,
+     the double doors set halfway in and standing open to the courtyard, steps to the street, drum stones
+@@ -907,7 +924,14 @@ def gatehouse(spec, lod=0):
+     m = kit.Model(name)
+     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
+     door_w, door_h = 1.8, 2.5
+-    _plinth(m, look, w, d, ph, 0.0, door_w)
++    x, a, b, back = gate_steps(w, d, wealth, door_w)
++    for lo, hi in (((x0 - 0.35, y0 - 0.35), (x1 + 0.35, a)), ((x0 - 0.35, a), (-x, b)), ((x, a), (x1 + 0.35, b))):  # its floor, open at the back for the steps to the yard
++        m.box((*lo, 0), (*hi, ph - 0.07), look.stone, skip=('bottom',))
++    for lo, hi in (((x0 - 0.41, y0 - 0.41), (x1 + 0.41, a)), ((x0 - 0.41, a), (-x, b + 0.06)), ((x, a), (x1 + 0.41, b + 0.06))):
++        m.box((*lo, ph - 0.07), (*hi, ph), look.stone_dark, skip=('bottom',))
++    P.steps(m, 0.0, y0 - 0.35, door_w + 0.4, len(back), ph, look.stone, run=0.3, cheeks=look.stone_dark if wealth == 2 else None)
++    for lo, hi in back:
++        m.box(lo, hi, look.stone, skip=('bottom',))
+     # The side walls, the posts at the four corners, a beam round the top: open front and back, the passage between.
+     P.shell(m, x0, x1, y0, y1, ph, top_z, look.wall, look.frame, open_sides='FB', post=0.15 + 0.02 * wealth,
+             round_posts=wealth > 0, beam=0.24, sill=lod == 0)
+diff --git a/art/blender/steamkit/mire.py b/art/blender/steamkit/mire.py
+index 43637be1..c29f7148 100644
+--- a/art/blender/steamkit/mire.py
++++ b/art/blender/steamkit/mire.py
+@@ -310,9 +310,9 @@ def blood_hall(spec, lod=0):
+         lo, hi = (-3.2, -5.4 - 0.36 * (k + 1), z), (3.2, -5.4 - 0.36 * k, f - 0.2 * k - 0.16)
+         m.box(lo, hi, S.dressed, skip=('bottom',))
+         cols.append((lo, hi))
+-    n = 8  # the stair down to the water
++    n = 12  # the stair down to the water: steps of a foot's height
+     for k in range(n):
+-        lo, hi = (-2.8, -9.0 - 0.5 * (k + 1), LOW if k % 3 == 2 else z - 0.3 * (k + 1) - 0.2), (2.8, -9.0 - 0.5 * k, z - 0.3 * (k + 1) + 0.05)
++        lo, hi = (-2.8, -9.0 - 4.0 * (k + 1) / n, LOW if k % 4 == 3 else z - 0.2 * (k + 1) - 0.25), (2.8, -9.0 - 4.0 * k / n, z - 0.2 * (k + 1))
+         m.box(lo, hi, P.planked(DECK, 0.3))
+         cols.append((lo, hi))
+     half, cy = (11.4, 7.0), 2.6
+diff --git a/art/blender/steamkit/redland.py b/art/blender/steamkit/redland.py
+index 5ed45a47..46703e7f 100644
+--- a/art/blender/steamkit/redland.py
++++ b/art/blender/steamkit/redland.py
+@@ -309,6 +309,7 @@ def salt_tower(spec, lod=0):
+     for lo, hi in (((-a - 0.8, -a - 0.8), (-1.2, -a + t)), ((1.2, -a - 0.8), (a + 0.8, -a + t)), ((-a - 0.8, a - t), (a + 0.8, a + 0.8)), ((-a - 0.8, -a), (-a + t, a)), ((a - t, -a), (a + 0.8, a))):
+         m.box((*lo, 1.5), (*hi, 1.62), worn, skip=('bottom',))
+         cols.append(((*lo, -1.5), (*hi, 1.6)))
++    _solid(m, cols, (-1.2, -a - 0.8, -1.5), (1.2, -a + t, 1.61), worn, skip=('bottom',))  # and the sill, from the head of the steps in through the door
+     o = a - t / 2
+     front, back, left, right = (10.5, 11.6, 11.9, 12.4), (12.6, 12.2, 9.0, 5.2), (12.4, 12.9, 12.7, 12.6), (10.5, 8.2, 6.0, 5.2)
+     for x0, x1, hs in ((-o, -1.1, (12.4, 11.9, 11.6)), (1.1, o, (11.0, 10.8, 10.5))):
+diff --git a/art/blender/steamkit/willow.py b/art/blender/steamkit/willow.py
+index 50252db8..7450a072 100644
+--- a/art/blender/steamkit/willow.py
++++ b/art/blender/steamkit/willow.py
+@@ -76,6 +76,7 @@ def mill(spec, lod=0):
+         P.panel(m, look.door, (0, y - b - 0.02, 4.25), 1.2, 1.7, depth=0.06)
+         for k in range(3):  # up to the door
+             m.box((-1.2, y - b - 0.25 - 0.32 * (k + 1), -0.6), (1.2, y - b - 0.2, 0.75 - 0.19 * (k + 1)), S.dressed, skip=('bottom',))
++            cols.append(((-1.2, y - b - 0.25 - 0.32 * (k + 1), -0.6), (1.2, y - b - 0.2, 0.75 - 0.19 * (k + 1))))
+         m.strut((0, y - b + 0.4, H - 0.15), (0, y - b - 1.35, H - 0.15), 0.16, 0.16, look.frame['Y'])
+     if lod == 0:
+         P.pole(m, (0, y - b - 1.2, H - 0.2), (0, y - b - 1.2, 2.2), 0.025, G.dot('#b39a6a'), n=5)

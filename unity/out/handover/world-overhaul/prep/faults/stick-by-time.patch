@@ -1,0 +1,21 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+index e9a9765..b55fbf0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+@@ -98,12 +98,15 @@ namespace AscendantDao.Game
+             return s.x > 0.5f || s.z > 0.5f;
+         }
+ 
++        /// <summary>What the hand asks of the view in this picture. A mouse says how far it has come since the last; a stick how far over it is held, which is worth more the longer the picture took: as much as ever at 60 a second.</summary>
++        public static Vector2 Held(Vector2 read, bool stick, float seconds) { return stick ? read * (60f * Mathf.Min(seconds, 0.05f)) : read; }
++
+         void LateUpdate()
+         {
+             if (target == null) return;
+             if (controls != null && controls.World.enabled && !handsOff)
+             {
+-                var hand = controls.Look.ReadValue<Vector2>(); var look = hand * sensitivity; if (aside > 0f && hold.Moves(hand)) aside = judge = 0f;
++                var by = controls.Look.activeControl; var hand = Held(controls.Look.ReadValue<Vector2>(), by != null && by.device is UnityEngine.InputSystem.Gamepad, Time.unscaledDeltaTime); var look = hand * sensitivity; if (aside > 0f && hold.Moves(hand)) aside = judge = 0f;
+                 yaw += look.x;
+                 pitch = Mathf.Clamp(pitch + (invertY ? look.y : -look.y), -10f, 70f);
+                 distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - controls.ZoomHold.ReadValue<float>() * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
