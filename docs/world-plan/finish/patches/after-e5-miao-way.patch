@@ -1,0 +1,122 @@
+diff --git a/scripts/spots-layout/soulValley.json b/scripts/spots-layout/soulValley.json
+index cfc80cf..5dbd1b3 100644
+--- a/scripts/spots-layout/soulValley.json
++++ b/scripts/spots-layout/soulValley.json
+@@ -165,7 +165,7 @@
+   "items": {"sealedDoor#1": [7.7, -2.1, 285]},
+   "marks": {"first": {"at": [259.8, -31.1], "reach": 3, "away": "Gorgehead"}, "second": {"at": [271.9, -14.4], "reach": 3, "away": "Gorgehead"}, "third": {"at": [306.6, -20.7], "reach": 3, "away": "Gorgehead"}}
+  },
+- "lampNames": {"moved": [[-3513.67,2542.43,-3514.42,2541.68],[-3512.17,2543.93,-3513.67,2545.93],[-3512.17,2570.93,-3510.42,2570.93],[-3517.17,2584.43,-3517.67,2584.43],[-3511.17,2598.43,-3512.42,2598.68],[-3550.48,2606.69,-3555.98,2604.94],[-3506.78,2569.21,-3509.28,2570.71],[-3570.78,2564.18,-3570.03,2563.93],[-3506.46,2561.97,-3510.71,2560.72]], "lore": {"people": {"lamp.copyist": {"by": "sectHallSide#1", "look": "oldWoman", "hours": [7, 20]}, "lamp.bell": {"by": "needleBell#1", "look": "oldMan", "hours": [5, 23]}}, "things": {"lamp.lines.great": {"by": "lampNameHall#1"}, "lamp.lines.first": {"by": "lampGalleryA#1"}, "lamp.lines.second": {"by": "lampGalleryB#1"}, "lamp.lines.third": {"by": "lampGalleryB#2"}, "lamp.lines.blank": {"by": "lampGalleryB#3"}, "lamp.lines.lit": {"by": "shelf"}, "lamp.text.copyrules": {"by": "sectHallSide#1"}}, "marks": {"rang": {"by": "bell", "reach": 3.5}}}
++ "lampNames": {"moved": [[-3513.67,2542.43,-3570.19,2535.4],[-3512.17,2543.93,-3576.42,2541.28],[-3512.17,2570.93,-3582.64,2547.17],[-3517.17,2584.43,-3576.42,2541.28],[-3511.17,2598.43,-3570.19,2535.4],[-3550.48,2606.69,-3555.98,2604.94],[-3506.78,2569.21,-3509.28,2570.71],[-3570.78,2564.18,-3570.03,2563.93],[-3506.46,2561.97,-3510.71,2560.72],[-3569.67,2540.43,-3582.64,2547.17],[-3562.67,2534.93,-3576.42,2541.28],[-3559.67,2531.93,-3570.19,2535.4],[-3558.17,2530.43,-3563.97,2529.51],[-3557.67,2530.43,-3570.19,2535.4],[-3551.67,2536.43,-3576.42,2541.28],[-3549.17,2538.93,-3582.64,2547.17],[-3547.67,2540.43,-3576.42,2541.28],[-3525.17,2540.43,-3570.19,2535.4],[-3516.67,2538.93,-3563.97,2529.51]], "lore": {"people": {"lamp.copyist": {"by": "sectHallSide#1", "look": "oldWoman", "hours": [7, 20]}, "lamp.bell": {"by": "needleBell#1", "look": "oldMan", "hours": [5, 23]}}, "things": {"lamp.lines.great": {"by": "lampNameHall#1"}, "lamp.lines.first": {"by": "lampGalleryA#1"}, "lamp.lines.second": {"by": "lampGalleryB#1"}, "lamp.lines.third": {"by": "lampGalleryB#2"}, "lamp.lines.blank": {"by": "lampGalleryB#3"}, "lamp.lines.lit": {"by": "shelf"}, "lamp.text.copyrules": {"by": "sectHallSide#1"}}, "marks": {"rang": {"by": "bell", "reach": 3.5}}}
+  },
+  "lampOuter": {"courses": {"lampOuterLane": [[-3160,2142],[-3171,2146],[-3180,2146.5],[-3184,2150],[-3185,2158],[-3183.5,2166],[-3182.8,2172],[-3184,2178],[-3189.5,2207],[-3197,2212],[-3206,2216],[-3242,2254],[-3258,2256],[-3280,2258]]},
+   "lore": {"things": {"lamp.text.beds": {"by": "guestLoft"}}}
+diff --git a/shared/world/spots/soulValley.json b/shared/world/spots/soulValley.json
+index 557892b..be95ebb 100644
+--- a/shared/world/spots/soulValley.json
++++ b/shared/world/spots/soulValley.json
+@@ -13553,34 +13553,34 @@
+        {
+         "hours": [5, 20],
+         "walk": [
+-         [-3569.67, 2540.43],
+-         [-3562.67, 2534.93],
+-         [-3559.67, 2531.93],
+-         [-3558.17, 2530.43],
+-         [-3557.67, 2530.43],
+-         [-3551.67, 2536.43],
+-         [-3549.17, 2538.93],
+-         [-3547.67, 2540.43],
+-         [-3525.17, 2540.43],
+-         [-3516.67, 2538.93],
+-         [-3514.42, 2541.68],
+-         [-3513.67, 2545.93],
+-         [-3510.42, 2570.93],
+-         [-3517.67, 2584.43],
+-         [-3512.42, 2598.68],
+-         [-3517.67, 2584.43],
+-         [-3510.42, 2570.93],
+-         [-3513.67, 2545.93],
+-         [-3514.42, 2541.68],
+-         [-3516.67, 2538.93],
+-         [-3525.17, 2540.43],
+-         [-3547.67, 2540.43],
+-         [-3549.17, 2538.93],
+-         [-3551.67, 2536.43],
+-         [-3557.67, 2530.43],
+-         [-3558.17, 2530.43],
+-         [-3559.67, 2531.93],
+-         [-3562.67, 2534.93]
++         [-3582.64, 2547.17],
++         [-3576.42, 2541.28],
++         [-3570.19, 2535.4],
++         [-3563.97, 2529.51],
++         [-3570.19, 2535.4],
++         [-3576.42, 2541.28],
++         [-3582.64, 2547.17],
++         [-3576.42, 2541.28],
++         [-3570.19, 2535.4],
++         [-3563.97, 2529.51],
++         [-3570.19, 2535.4],
++         [-3576.42, 2541.28],
++         [-3582.64, 2547.17],
++         [-3576.42, 2541.28],
++         [-3570.19, 2535.4],
++         [-3576.42, 2541.28],
++         [-3582.64, 2547.17],
++         [-3576.42, 2541.28],
++         [-3570.19, 2535.4],
++         [-3563.97, 2529.51],
++         [-3570.19, 2535.4],
++         [-3576.42, 2541.28],
++         [-3582.64, 2547.17],
++         [-3576.42, 2541.28],
++         [-3570.19, 2535.4],
++         [-3563.97, 2529.51],
++         [-3570.19, 2535.4],
++         [-3576.42, 2541.28]
+         ],
+         "does": "walks"
+        },
+diff --git a/src/steam/checks/lampNamesWay.test.ts b/src/steam/checks/lampNamesWay.test.ts
+new file mode 100644
+index 0000000..d1ed221
+--- /dev/null
++++ b/src/steam/checks/lampNamesWay.test.ts
+@@ -0,0 +1,23 @@
++// The copyist of the Lamp Names walks before the hall and not through its front stair. A walker is kept on the ground (School.cs, Along), so a
++// stair that lies on their way swallows them. The stair is 6 m wide and stands out 3.7 m beyond the base the plan knows.
++import { readFileSync } from 'node:fs';
++import { expect, it } from 'vitest';
++
++interface Plan { places: Record<string, { run: { people: { id: string; day: { walk?: [number, number][] }[] }[] }; entries: { places: { model: string; near: [number, number]; facing: number }[] } }> }
++
++it('the copyist keeps 1.5 m from the hall of names and from its stair', () => {
++  const place = (JSON.parse(readFileSync('shared/world/spots/soulValley.json', 'utf8')) as Plan).places.lampNames;
++  const hall = place?.entries.places.find((h) => h.model === 'lampNameHall'), way = place?.run.people.find((p) => p.id === 'miao')?.day[0]?.walk ?? [];
++  if (!hall) throw new Error('no hall of names');
++  expect(way.length).toBeGreaterThan(1);
++  const turn = (hall.facing * Math.PI) / 180, near: string[] = [];
++  way.slice(1).forEach(([e, n], i) => {
++    const [e0, n0] = way[i] ?? [e, n];
++    for (let k = 0; k <= 40; k++) {
++      const x = e0 + ((e - e0) * k) / 40 - hall.near[0], y = n0 + ((n - n0) * k) / 40 - hall.near[1];
++      const right = -Math.cos(turn) * x + Math.sin(turn) * y, front = Math.sin(turn) * x + Math.cos(turn) * y;
++      if (Math.abs(right) < 15.1 + 1.5 && Math.abs(front) < 13.1 + 1.5 || Math.abs(right) < 3 + 1.5 && front > 0 && front < 16.8 + 1.5) near.push(`${e},${n}`);
++    }
++  });
++  expect(near).toEqual([]);
++});
+diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
+index b6b1dca..fa196e9 100644
+--- a/src/steam/mapShipped.ts
++++ b/src/steam/mapShipped.ts
+@@ -268,7 +268,7 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "soulValley:lampHead": {"at":[-3400,2760],"reach":40,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":4,"part":true,"who":{"yunfu":[-3430,2753],"gui":[-3418,2766],"shrine":[-3398,2761],"gallery":[-3424,2763]}},
+   "soulValley:lampInner": {"at":[-3750,2525],"reach":102,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":3,"who":{"shuian":[-3732,2522],"hushan":[-3732,2524],"cell":[-3744,2536],"doorSlate":[-3732,2523]}},
+   "soulValley:lampMirror": {"at":[-3560,2725],"reach":55,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":3,"who":{"heng":[-3550,2725],"ring":[-3551,2726],"waitBench":[-3549,2726]}},
+-  "soulValley:lampNames": {"at":[-3550,2560],"reach":55,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","who":{"miao":[-3570,2540],"shelf":[-3544,2557],"steps":[-3591,2568],"tray":[-3569,2540]}},
++  "soulValley:lampNames": {"at":[-3550,2560],"reach":55,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","who":{"miao":[-3583,2547],"shelf":[-3544,2557],"steps":[-3591,2568],"tray":[-3569,2540]}},
+   "soulValley:lampNeedles": {"at":[-3193,2813],"reach":80,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":4,"who":{"tiesuo":[-3193,2850],"suzhen":[-3207,2823],"lampwright":[-3206,2823],"view":[-3207,2822],"chainPost":[-3193,2850]}},
+   "soulValley:lampOld": {"at":[-3590,2050],"reach":60,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","who":{"floor":[-3590,2038],"step":[-3598,2059],"pump":[-3578,2049],"larder":[-3590,2039],"swingTree":[-3598,2060],"gutter":[-3578,2050],"chalkKitchen":[-3578,2051],"chalkSchool":[-3577,2050],"chalkSleep":[-3579,2050],"chalkWork":[-3577,2051]}},
+   "soulValley:lampOrchids": {"at":[-3740,1785],"reach":80,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","who":{"yu":[-3737,1783],"wife":[-3737,1789],"bucket":[-3711,1776],"ownRow":[-3711,1777],"stillHouse":[-3737,1790]}},
