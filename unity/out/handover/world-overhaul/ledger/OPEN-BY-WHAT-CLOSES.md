@@ -11,12 +11,12 @@ No row is closed by this table. Row numbers are those of `rows.json`; every open
 | the runs of World-e6: others | 45 | most: 2 |
 | a place of the expansion, its whole answer | 170 | what the expansion judges: 3 |
 | a place of the expansion, and one aimed look besides | 131 | few: 3 |
-| World-e7 | 36 | if somebody takes them tonight: 4 |
+| World-e7 | 35 | if somebody takes them tonight: 4 |
 | quiet for frame times | 13 | yes, half an hour of quiet on the main PC |
 | closes by itself with its parts | 203 | follows the others |
 | the owner's walk, by hand | 48 | only by the owner: 6 |
 | another look of the owner | 17 | only by the owner: 6 |
-| goes past Friday | 273 | no: 5 |
+| goes past Friday | 274 | no: 5 |
 | bookkeeping | 2 | with the last rows |
 | **all open** | **1138** | |
 
@@ -68,7 +68,7 @@ Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, 
 - **28 rows wait for no play, only for the expansion's S and W rows to be judged at a desk:** F200.2 F200.3 L2485.2 L2916 L3117 L3123 L3124 L3126 L3129 L3134 L3187 L3188 L3300 L3301 L3303 L3304 L3307 L3308 L3309 L3311 L3312 L3405 L3407 L3415 L3423 L3611 L3614 L3618. The rows to judge: S1197 S1213 S1214 S1215 S1227 S1229 S1231 S1235 S1237 S1300 S1301 S1305 S1308 S1326 S1331 S1343 S1344 S1346 S1347 S1357 S1360 S1361 S1409 S1475 S1477 S1483 S1485 S1486 S1488 S1490 S1511 S1531 W02 W19 W22 W26. **The most rows for no time on the game.**
 - **The 131 with an aimed look besides:** I looked at 50 of today's place pictures of five lands for 22 such rows. Two rows closed. The four pictures a place show that it stands and is lived in, not the one thing a row asks for. Each needs a view aimed at that thing.
 
-## 4. World-e7, the last pack: 36 rows
+## 4. World-e7, the last pack: 35 rows
 
 **List closes Thursday 15:00. Blender pieces named by Thursday 9:00.** Makers (the coordinator, 30 December): structures the Blender pieces, prep-code the shared code, ex-lands-1 and ex-lands-2 what stands in their lands, lands-13-16 what stands in w-9 to w-16.
 
@@ -92,16 +92,16 @@ Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, 
 | L1904 L3597 L2899 | middling: two more glimpses, a mount that grazes, recipes tried at the furnace. Only if somebody is free |
 | L4462 | the line when a life ends: new words, so the owner first |
 
-**Blender, four models made better under their own names** (L2645 L1874 L2639 L2284): `prep/kit-d2/twelfth/LIST.md`. Import only, no land is built. What is not handed in by Thursday noon goes past Friday.
+**Blender, three models made better under their own names** (L2645 L1874 L2639): `prep/kit-d2/twelfth/LIST.md`. Import only, no land is built. What is not handed in by Thursday noon goes past Friday.
 **L3369**, the two skeletons at a board: the piece is in the kit and held. It wants the coordinator's word and one line in a land's plan.
 **Taken off this list:** the sunken ferry, Frostpeak's ropes and bell, the bridge's end and the Pool of Lights. They were built for World-e4 and only want their picture. So no land has to be built again for this list, except for L3369.
 
-## 5. Past Friday: 273 rows
+## 5. Past Friday: 274 rows
 
 - **Small stories still shut: 14.** They want something larger, a sound, or words that are not written: L2247 L2248 L2415 L2767 L3350 L3354 L3385 L4061 L2744.4 L4310 F158.2 F249.2 L2677 F235.3
 - **Kit, land and new rooms: 96.** Rooms of one's own home, fights under the ground, the Hanging Garden, the pirates' village, the inside of the Pearl Palace, gates that shut, light shafts, caravans under attack, and everything that asks all sixteen lands to be built again.
 - **Looked at in a picture and not good enough: 38.** Craters, trenches, shield walls, the six avenues, the funeral road, the temple behind the Vine-Eaten Gate.
-- **A view, a watch or a mend nobody has written: 125.** Some thirty of them need only one aimed picture. I can write that list of views on Thursday morning if a place in the order is free.
+- **A view, a watch or a mend nobody has written: 126.** One of them, L2284, wants a pool model of its own and the Soul Valley built again. Some thirty of them need only one aimed picture. I can write that list of views on Thursday morning if a place in the order is free.
 
 **The 112 missing:** 47 are built and wait for a run or a look, 11 can go into World-e7, 8 close with their parts, 3 stand with the owner, 43 go past Friday.
 **The 105 building rows:** 4 can go into World-e7, 34 need only a run now, 1 is the owner's, 66 go past Friday.
@@ -145,9 +145,9 @@ F073.1 L1736 F090.2 F120.2 L2004 F190.1 L2416 F222.3 F244.2 F248.2 F249.3 F263.3
 
 L1786 L2926 L5375 L1327 L1856 L1891 L1858 L3372 L4327 L1244 L1334 L1323 L1506 L5443 L2215 L2202 L4186 L2754 L1594 L1655 F058 L2542 L2800 L2813 L2112 F138.5 L1974 L5488 L1210 L1277 L1214.1 L1214.2
 
-### E7: a land line or a small piece (5)
+### E7: a land line or a small piece (4)
 
-L2645 L3369 L2639 L1874 L2284
+L2645 L3369 L2639 L1874
 
 ### E7: approved stories with no patch yet (11)
 
@@ -173,9 +173,9 @@ L0039 L0089 L0090 L0091 L0092 L0093 L0094 L0097 F005 F012 F013 F014 F015 F016 F0
 
 L2247 L2248 L2415 L2767 L3350 L3354 L3385 L4061 L2744.4 L4310 F158.2 F249.2 L2677 F235.3
 
-### Past: a view, a watch or a mend nobody has written (125)
+### Past: a view, a watch or a mend nobody has written (126)
 
-L1280 F136 L1218 L3264 L3505 L0035 L0037 F025.1 F025.3 F029.1 F030 F066 L0888 L0894 L1159 L1160 L1163 L1173 L1188 L1384 L1385 L1406 L1414 L1489 L1493 L1520 L1525 L1528 L1529 L1534 L1536 L1554 L1620 L1650 L1714 L1791 L1797 L1799 L1801 L1879 L1880 L1961 L1968 L1980 L2124 L2226 L2385 L2386 L2452 L2460 L2477 L2569 L2728 L2739 L2746.1 L2752 L2841 L2874 L2887 L2918.5 L2976 L3035 L3067 L3096 L3128 L3176 L3227 L3229 L3239 L3247 L3299 L3306 L3314 L3351 L3377 L3387 L3391 L3447 L3455 L3457 L3474 L3507 L3537 L3538 L3539 L3540 L3546 L3547 L3553 L3554 L3556 L3567 L3572 L3579 L3628 L3630 L3638 L3644 L3836 L3851 L3858 L3863 L3874 L3891 L3902 L3911 L4005 L4034 L4171 L4173 L4268 L4270 L4274 L4292 L4441 L4442 L4445 L4446 L4449 L4450 L4518 L4526 L5387 L5393 L5601
+L2284 L1280 F136 L1218 L3264 L3505 L0035 L0037 F025.1 F025.3 F029.1 F030 F066 L0888 L0894 L1159 L1160 L1163 L1173 L1188 L1384 L1385 L1406 L1414 L1489 L1493 L1520 L1525 L1528 L1529 L1534 L1536 L1554 L1620 L1650 L1714 L1791 L1797 L1799 L1801 L1879 L1880 L1961 L1968 L1980 L2124 L2226 L2385 L2386 L2452 L2460 L2477 L2569 L2728 L2739 L2746.1 L2752 L2841 L2874 L2887 L2918.5 L2976 L3035 L3067 L3096 L3128 L3176 L3227 L3229 L3239 L3247 L3299 L3306 L3314 L3351 L3377 L3387 L3391 L3447 L3455 L3457 L3474 L3507 L3537 L3538 L3539 L3540 L3546 L3547 L3553 L3554 L3556 L3567 L3572 L3579 L3628 L3630 L3638 L3644 L3836 L3851 L3858 L3863 L3874 L3891 L3902 L3911 L4005 L4034 L4171 L4173 L4268 L4270 L4274 L4292 L4441 L4442 L4445 L4446 L4449 L4450 L4518 L4526 L5387 L5393 L5601
 
 ### Past: not before Thursday, building (96)
 

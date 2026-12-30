@@ -1,0 +1,10 @@
+# The three models of prep/kit-d2/twelfth/LIST.md, once they are in a pack: -savecheck views -views <this file>. Above each view: its row, and what must be plain to see.
+# L2645: a line of spears, about a third of them broken, pieces on the ground
+fallenBattlefield-e7-spears eye 3515 -3286 2.0 90 8 0 hour=11
+fallenBattlefield-e7-spears-near eye 3519.5 -3284 1.8 90 18 0 hour=11
+# L2639: a sick tent fallen in at one end, stained and patched
+fallenBattlefield-e7-tent-front eye 2136.8 -4046.9 2.2 164 6 0 hour=11
+fallenBattlefield-e7-tent-back eye 2142.4 -4066.1 2.2 344 6 0 hour=11
+# L1874: low rough heaps of slag, no tent
+emberWastes-e7-slag eye 5055 -868 1.9 270 8 0 hour=11
+emberWastes-e7-slag-far eye 5071.5 -878 2.4 293 5 0 hour=11
