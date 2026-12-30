@@ -91,14 +91,14 @@
    "L4314",
    "L4641"
   ],
-  "state": "adopted: draft only",
+  "state": "adopted",
   "who": "ex-lands-1, ex-lands-2",
-  "pack": "drafts first",
+  "pack": "after World-e5",
   "built": "",
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "Drafts in short batches for the owner to read; nothing in the game before their yes. HELD, not to be drafted: the fallen god's sealed chamber, the failed immortal's diary. No rewards, no main story."
+  "note": "All drafts read and approved by the owner, 29 Dec at night: 80 groups, 287 lines on the reading page, every one yes. No rewards, nothing in the save, no main story. The two held pieces stay held. A piece waits until its prop stands and a run plays it."
  },
  {
   "key": "c68",
@@ -294,7 +294,7 @@
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "Test flight stays until every early route, other transport, old saves and stuck recovery are walked."
+  "note": "Test flight stays until every early route, other transport, old saves and stuck recovery are walked. The line is approved by the owner, 29 Dec."
  },
  {
   "key": "c77",
@@ -430,12 +430,12 @@
   ],
   "state": "adopted",
   "who": "ex-shared",
-  "pack": "next goods batch",
+  "pack": "after World-e5",
   "built": "",
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "Grain, mill, flour, one local dish; no profitable loop."
+  "note": "Grain, mill, flour, one local dish; no profitable loop. Names Flour and Millrace Cake approved by the owner, 29 Dec."
  },
  {
   "key": "followed",
