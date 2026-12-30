@@ -358,3 +358,11 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
   3. What the morning finds joins only if small and compiled before the start.
   4. In quiet, right after the pack: frame times World-e4 against World-e5, the camera mend (resRichC houses and a town street), both mists with their switches. Over 0.1 ms for the camera mend: tell the coordinator before anything is built on it.
   5. Looked at first: the five lands' new pieces, Kunlun's walk from both sides, black iron being mined, the Marsh without the red rails, the save between two lives unchanged byte for byte.
+
+## World-e5 stands (30 December, 05:02, from 010ca306)
+
+- `F:/AscendantDao-expansion/Builds/World-e5`, 5.8 GB, 0 errors, no shader error, 2360 scenes, 4408 joined meshes, none torn. All 39 patches of `set-5.txt` are in.
+- Built again: Willowmere, Leviathan Coast, Kunlun, Fallen Battlefield, Blackwind Marsh. Houses of today: none gone or of another kind. Footpaths of today: none longer or blocked. Borders: 386 edges, worst 1.0 cm.
+- In the reports: two canals at 0.35 m a second and three mill wheels turning; the boatyard is the resRichC at 9923/278; two walks hung in Kunlun; the untouched flowers 31 of 31; no `country: boardwalkRed` in the Marsh.
+- Order of play: speed in quiet, then first looks, two lives, mines, rooms, single checks, hunts, herds (`unity/out/e5`). Nothing of it is judged yet.
+- The camera mend works in rooms only; the street run measures it outdoors, so its cost inside a room is still not measured.

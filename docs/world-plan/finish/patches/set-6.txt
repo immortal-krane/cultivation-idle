@@ -9,3 +9,4 @@ after-e5-small-stories
 after-e5-stories-40-84
 after-e5-heaven-storm
 after-e5-under-the-new-places
+after-e5-jungle-beds
