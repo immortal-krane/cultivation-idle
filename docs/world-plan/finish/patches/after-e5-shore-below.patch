@@ -1,0 +1,206 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+index 7d675e1d..e8424771 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+@@ -132,6 +132,7 @@ namespace AscendantDao.Game
+                     if (!Known(s)) continue;
+                     float r = Reach(s, p); if (r < most) { most = r; best = s; }
+                 }
++            if (Underground.Now == null) { var shore = LentWork.ShoreBy(p); if (shore != null) { float r = Reach(shore, p); if (r < most) { most = r; best = shore; } } } // the water they were led down to
+             var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
+             if (Underground.Now != null) { foreach (var s in Below(Underground.Now)) { float r = Reach(s, p); if (r < most) { most = r; best = s; } } return best; } // the land's own places are far overhead
+             foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most && !Someone(p, Flat(s.stand, p))) { most = r; best = s; } }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Compass.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Compass.cs
+index 13315bed..102b9674 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Compass.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Compass.cs
+@@ -18,10 +18,14 @@ namespace AscendantDao.Game
+         GameObject all; RectTransform dial, pin; GameObject pinShown; Text words;
+         float turned = -999f, pointed = -999f, nextLook, high = float.NaN; int told = -1, side; bool wrongLevel;
+ 
++        /// <summary>For a spot close by (LentWork.Below): how near one has to come to be there. The whole dial counts in tens of metres.</summary>
++        public const float Close = 5.5f;
++        const float There = 25f; float there = There;
++
+         bool read;
+ 
+         /// <summary>`at`: how high the place lies, if anybody knows (MapScreen.Marks.cs); else that of the place itself, once found.</summary>
+-        public void Mark(MapMark m, float at = float.NaN) { read = true; Goal = m; high = at; side = 0; wrongLevel = false; if (m != null && float.IsNaN(high)) { var p = keeper.Spot(m.region, m.id); if (p != null && !p.underground && keeper.Found(p)) high = p.at.y; } Write(); Show(); }
++        public void Mark(MapMark m, float at = float.NaN, float near = There) { read = true; Goal = m; high = at; there = near; side = 0; wrongLevel = false; if (m != null && float.IsNaN(high)) { var p = keeper.Spot(m.region, m.id); if (p != null && !p.underground && keeper.Found(p)) high = p.at.y; } Write(); Show(); }
+ 
+         void Show() { var m = Goal; told = -1; pointed = -999f; nextLook = 0f; if (all != null) { pinShown.SetActive(m != null); words.text = ""; } }
+ 
+@@ -51,7 +55,7 @@ namespace AscendantDao.Game
+         /// <summary>The mark of the last visit. Where the land has been built anew since, the place is where it stands now.</summary>
+         void Read()
+         {
+-            var file = Kept; if (file == null) return; read = true;
++            var file = Kept; if (file == null) return; read = true; there = There;
+             try
+             {
+                 if (!File.Exists(file)) return; var w = File.ReadAllText(file).Split('\t'); float e, n;
+@@ -87,11 +91,11 @@ namespace AscendantDao.Game
+             var at = MapScreen.Standing(keeper.rig); float east = Goal.east + at.x, north = Goal.north + at.z, far = Mathf.Sqrt(east * east + north * north);
+             float way = Mathf.Atan2(east, north) * Mathf.Rad2Deg; if (Mathf.Abs(Mathf.DeltaAngle(way, pointed)) > 0.5f) { pointed = way; pin.localEulerAngles = new Vector3(0, 0, -way); }
+             int tens = far < 1000f ? Mathf.RoundToInt(far / 10f) * 10 : Mathf.RoundToInt(far / 100f) * 100;
+-            int lies = float.IsNaN(high) || Goal.region != TileStreamer.HereId ? 0 : MapHeight.Side(high - at.y);
++            int lies = float.IsNaN(high) || Goal.region != TileStreamer.HereId ? 0 : there < There ? (Mathf.Abs(high - at.y) < 2f ? 0 : high > at.y ? 1 : -1) : MapHeight.Side(high - at.y);
+             if (tens == told && lies == side) return;
+             told = tens; side = lies; words.text = Goal.title + "  " + (tens < 1000 ? tens + " m" : (tens / 1000f).ToString("0.0") + " km") + (lies > 0 ? ", above" : lies < 0 ? ", below" : "");
+             if (far < 25f && lies != 0) { if (!wrongLevel) hud.Toast(Goal.title + " lies " + (lies > 0 ? "above" : "below") + " you here."); wrongLevel = true; return; } // over it or under it is not there
+-            if (far < 25f) { hud.Toast("You have come to " + Goal.title + "."); Mark(null); }
++            if (far < there) { hud.Toast("You have come to " + Goal.title + "."); Mark(null); }
+         }
+     }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LentPlay.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LentPlay.cs
+index 76f8fd2e..69336aaa 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LentPlay.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LentPlay.cs
+@@ -97,8 +97,16 @@ namespace AscendantDao.Game
+         /// <summary>Where the compass leads: at the land's own bank the key opens its page, a cast is chosen, and something is caught.</summary>
+         IEnumerator LentBank(string head, string shot, string id)
+         {
+-            k.Hud.CloseAll(); var bank = Sites.Here != null ? Sites.Here.Find(id) : null; if (bank == null) { Say(false, head + "the compass shows " + id + ", which the land does not have"); yield break; }
+-            yield return Put(bank.stand + Vector3.up * 0.2f, bank.yaw); yield return Until(() => Acts.Here.Says && Acts.Here.Beside != null && Acts.Here.Beside.id == id, 8f); Snap(shot + "-3-bank"); yield return Press(Key.E, 0.3f); yield return Until(() => k.Hud.MenuOpen, 6f);
++            k.Hud.CloseAll(); var bank = LentWork.Shore ?? (Sites.Here != null ? Sites.Here.Find(id) : null); if (bank == null) { Say(false, head + "the compass shows " + id + ", which the land does not have"); yield break; }
++            if (bank == LentWork.Shore)
++            {
++                // On foot, the way that was found: down the steps, and nobody is set down there.
++                var from = w.transform.position; said.Add("LOOK " + head + "led down to " + LentAt(bank.stand) + ", a walk of " + LentWork.ShoreWay.Count + " steps from " + LentAt(from)); var dial = FindAnyObjectByType<Compass>(); string on = dial != null && dial.Goal != null ? dial.Goal.title : "nothing"; said.Add("LOOK " + head + "the compass says " + on);
++                foreach (var step in LentWork.ShoreWay.ToArray()) { w.steerTo = step; yield return Until(() => Beings.Flat(w.transform.position, step) < 0.5f, 4f); }
++                w.steerTo = null; float off = Vector3.Distance(w.transform.position, bank.stand); Say(off < 1.6f, head + "they walk down to it, " + off.ToString("0.0", CultureInfo.InvariantCulture) + " m short"); if (off >= 1.6f) { Snap(shot + "-3-stuck"); yield break; }
++            }
++            else yield return Put(bank.stand + Vector3.up * 0.2f, bank.yaw);
++            yield return Until(() => Acts.Here.Says && Acts.Here.Beside != null && Acts.Here.Beside.id == id, 8f); Snap(shot + "-3-bank"); yield return Press(Key.E, 0.3f); yield return Until(() => k.Hud.MenuOpen, 6f);
+             if (!k.Hud.MenuOpen) { Say(false, head + "at " + bank.name + " the key opens nothing"); yield break; } yield return LentChoose(shot); if (lentChose.Length == 0) { Say(false, head + "at " + bank.name + " nothing can be begun"); yield break; }
+             string got = ""; float began = Time.realtimeSinceStartup; yield return Until(() => Acts.Working, 8f); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); bool shown = false;
+             while (Acts.Working && got.Length == 0 && Time.realtimeSinceStartup - began < 120f) { var q = k.Engine.Place; if (q != null && Hunts.S(q, "id") == id) got = Hunts.S(q, "got"); if (!shown && Time.realtimeSinceStartup - began > 4f) { shown = true; Snap(shot + "-3-work"); } yield return null; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs
+index a0caf99e..459935e2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs
+@@ -3,7 +3,8 @@
+ // that one's id, as a seam in a mine does (Acts.Seam). So the engine counts the two as one: the same level, tool, time and yield, and what
+ // comes away in the hand first is had once in three days, here or there. It ends when they walk away.
+ //
+-// A line is only ever let down into water that is there. Where none lies near enough, the compass shows the land's nearest bank instead.
++// A line is only ever let down into water that is there. Where none lies near enough, the compass shows the way down to a shore of the same
++// place, if one can walk to it, and the key fishes there; and else the land's nearest bank.
+ using System;
+ using System.Collections.Generic;
+ using AscendantDao.Crossplay;
+@@ -25,6 +26,17 @@ namespace AscendantDao.Game
+         /// <summary>Where the last press led instead, for the check, or empty.</summary>
+         public static string Led { get; private set; } = "";
+ 
++        /// <summary>The shore below that the last press led to, and the way there on foot, for the check; null when it led to none.</summary>
++        public static Sites.Site Shore { get; private set; }
++        public static readonly List<Vector3> ShoreWay = new List<Vector3>();
++        static string shoreIn = "";
++
++        /// <summary>The shore they were led down to, as long as they are about it (Acts.Find).</summary>
++        public static Sites.Site ShoreBy(Vector3 you)
++        {
++            if (Shore != null && (shoreIn != TileStreamer.HereId || Vector3.Distance(Shore.stand, you) > 2f * Down)) Shore = null; return Shore;
++        }
++
+         static readonly List<Sites.Site> lent = new List<Sites.Site>(); static GameObject bed;
+ 
+         public static string KindOf(string craft) { for (int i = 0; i < Gathers.GetLength(0); i++) if (Gathers[i, 0] == craft) return Gathers[i, 1]; return ""; }
+@@ -43,7 +55,7 @@ namespace AscendantDao.Game
+         /// <summary>What can be done for this craft where they stand, the nearest of the land's own first. Empty where they were led elsewhere.</summary>
+         public static List<Sites.Site> For(SaveKeeper keeper, Sites.Site asked)
+         {
+-            lent.Clear(); Led = ""; string kind = KindOf(asked.look); var here = Sites.Here; var land = TileStreamer.HereId; float yaw = asked.yaw; Vector3 at, stand = asked.stand;
++            lent.Clear(); Led = ""; Shore = null; string kind = KindOf(asked.look); var here = Sites.Here; var land = TileStreamer.HereId; float yaw = asked.yaw; Vector3 at, stand = asked.stand;
+             if (kind == "field")
+             {
+                 var turn = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; at = stand + turn * FieldBed.Reach; Vector3 floor; if (HandWork.Floor(at, out floor)) at = floor;
+@@ -55,7 +67,7 @@ namespace AscendantDao.Game
+             if (kind == "fish")
+             {
+                 var bank = own.Count > 0 ? own[0] : null;
+-                if (!Water(stand, yaw, out stand, out yaw)) { if (bank != null) Lead(keeper, bank, land); return new List<Sites.Site>(); }
++                if (!Water(stand, yaw, out stand, out yaw)) { if (bank != null && !Below(keeper, bank, asked.stand, land)) Lead(keeper, bank, land); return new List<Sites.Site>(); }
+                 Lend(bank ?? new Sites.Site { id = "fish_" + land + "_0", kind = "fish", look = "stream", name = "" }, stand + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 2f, stand, yaw);
+                 return new List<Sites.Site>(lent);
+             }
+@@ -119,23 +131,74 @@ namespace AscendantDao.Game
+                         if (Physics.Linecast(from + Vector3.up * 0.9f, p + Vector3.up * 0.9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                     }
+                     if (Waters.Over(p, out hot) > p.y - 0.02f) continue;
+-                    for (int k = 0; k < 24; k++) { float a = yaw + Aside(k, 15f); if (!Reaches(p, a)) continue; stand = p; face = a; return true; }
++                    if (Faces(p, yaw, 6f, out face)) { stand = p; return true; }
+                 }
+             stand = from; face = yaw; return false;
+         }
+ 
++        /// <summary>The way to face from there for a cast into water no further below than that.</summary>
++        static bool Faces(Vector3 p, float yaw, float below, out float face)
++        {
++            for (int k = 0; k < 24; k++) { face = yaw + Aside(k, 15f); if (Reaches(p, face, below)) return true; }
++            face = yaw; return false;
++        }
++
+         /// <summary>Whether a cast that way falls into water, by the rule of the cast itself (WaterScene.Aim), with nothing in between.</summary>
+-        static bool Reaches(Vector3 p, float yaw)
++        static bool Reaches(Vector3 p, float yaw, float below)
+         {
+             for (float d = 2.5f; d <= 8.5f; d += 1.5f)
+             {
+-                var q = p + Way(yaw) * d; bool hot; float over = Waters.Over(q, out hot); if (hot || over < p.y - 6f || over > p.y + 0.4f) continue;
++                var q = p + Way(yaw) * d; bool hot; float over = Waters.Over(q, out hot); if (hot || over < p.y - below || over > p.y + 0.4f) continue;
+                 Vector3 floor; if (HandWork.Floor(q, out floor, over - q.y + 0.5f, 8f) && floor.y > over - 0.12f) continue;
+                 q.y = over + 0.1f; if (!Physics.Linecast(p + Vector3.up * 1.5f, q, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return true;
+             }
+             return false;
+         }
+ 
++        // ------------------------------------------------------------ a shore of the same place, further down
++
++        /// <summary>How far off a shore below is looked for, how much lower it lies at the least, and how high above its water one stands there.</summary>
++        const float Down = 20f, Lower = 2f, Bank = 1.2f;
++        const int Side = 2 * (int)Down + 1;
++
++        /// <summary>A place on a ledge over its own water (the Green Eye): the nearest shore one can walk down to goes on the compass, under the place's name, and is a bank like any other while they are about it.</summary>
++        static bool Below(SaveKeeper keeper, Sites.Site bank, Vector3 from, string land)
++        {
++            Vector3 stand; float face; if (!WayDown(from, out stand, out face)) return false;
++            NamedPlace of = null; float least = Down; foreach (var p in keeper.places)
++            {
++                if (p.region != land || p.underground || string.IsNullOrEmpty(p.title)) continue;
++                var d = p.at - stand; d.y = 0f; if (d.magnitude < least) { least = d.magnitude; of = p; }
++            }
++            var compass = UnityEngine.Object.FindAnyObjectByType<Compass>(); if (of == null || compass == null) return false;
++            Led = bank.id; shoreIn = land; Shore = new Sites.Site { id = bank.id, kind = bank.kind, look = bank.look, name = bank.name, at = stand + Way(face) * 2f, stand = stand, yaw = face, room = 1f, way = new Vector3[0] };
++            compass.Mark(new MapMark { region = land, id = of.id, title = of.title, kind = MapKind, east = -stand.x, north = -stand.z, state = MarkState.Found }, stand.y, Compass.Close); return true;
++        }
++
++        /// <summary>From where they stand over ground and stairs a walker can take, a metre at a time, to the first dry spot by water well below them.</summary>
++        static bool WayDown(Vector3 from, out Vector3 stand, out float face)
++        {
++            stand = from; face = 0f; ShoreWay.Clear(); bool hot, any = false;
++            for (float x = -Down; x <= Down && !any; x += 2f) for (float z = -Down; z <= Down && !any; z += 2f) { float over = Waters.Over(from + new Vector3(x, 0f, z), out hot); any = !hot && over > from.y - 60f && over < from.y - Lower + 0.4f; }
++            if (!any) return false;
++            var at = new Vector3[Side * Side]; var came = new int[Side * Side]; for (int i = 0; i < came.Length; i++) came[i] = -1;
++            int half = Side / 2, first = half * Side + half; at[first] = from; came[first] = first; var next = new Queue<int>(); next.Enqueue(first);
++            while (next.Count > 0)
++            {
++                int c = next.Dequeue(), cx = c % Side, cz = c / Side; var p = at[c];
++                if (p.y < from.y - Lower && Faces(p, 0f, Bank, out face)) { stand = p; for (int i = c; i != first; i = came[i]) ShoreWay.Insert(0, at[i]); return true; }
++                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
++                {
++                    int nx = cx + dx, nz = cz + dz, n = nz * Side + nx; if (nx < 0 || nz < 0 || nx >= Side || nz >= Side || came[n] >= 0 || (nx - half) * (nx - half) + (nz - half) * (nz - half) > half * half) continue;
++                    Vector3 q = new Vector3(from.x + nx - half, p.y, from.z + nz - half), floor; if (!HandWork.Floor(q, out floor)) continue;
++                    if (Mathf.Abs(floor.y - p.y) > (dx != 0 && dz != 0 ? 1.19f : 0.84f) + 0.2f || Waters.Over(floor, out hot) > floor.y - 0.02f || !HandWork.Room(floor)) continue; // forty degrees, and a stair's tread
++                    if (Physics.Linecast(p + Vector3.up * 0.9f, floor + Vector3.up * 0.9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
++                    at[n] = floor; came[n] = c; next.Enqueue(n);
++                }
++            }
++            return false;
++        }
++
+         /// <summary>The nearest bank goes on the compass, as a place chosen on the map does, and its name is said.</summary>
+         static void Lead(SaveKeeper keeper, Sites.Site bank, string land)
+         {
