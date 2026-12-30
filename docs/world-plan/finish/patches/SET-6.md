@@ -2,11 +2,11 @@
 
 The list for a script is `set-6.txt`; it goes on after `set-5.txt`. On 30 December all nine fit there, by git alone. **Not compiled as a whole yet:** the last eight were (0 errors), but three have changed since (`after-e5-flour`, `after-e5-small-stories`, `after-e5-stories-40-84`). That is done once World-e5 stands.
 
-**A pair, both or neither:** `lair-tree-and-throne` first, then `after-e5-tree-hall`. The first lies on main, in `unity/out/handover/world-overhaul/prep/faults/` (2264b639). Without it nobody gets into the hollow tree, and one let out of the hall would stand inside something solid. If the two models are not made again in Blender, or the Venom Jungle is not built again, the hall stays out as well. The mend may go in without the hall.
+**A pair, both or neither:** `lair-tree-and-throne-2` first, then `after-e5-tree-hall`. The first lies on main, in `unity/out/handover/world-overhaul/prep/faults/` (6dffc453, never the older patch without the 2). Without it nobody gets into the hollow tree, and one let out of the hall would stand inside something solid. If the two models are not made again in Blender, or the Venom Jungle is not built again, the hall stays out as well. The mend may go in without the hall.
 
 | Patch | Wants besides |
 | --- | --- |
-| lair-tree-and-throne | `hollowTree` and `generalsSeat` made again in Blender; the Venom Jungle and the Fallen Battlefield built again |
+| lair-tree-and-throne-2 | `hollowTree` and `generalsSeat` made again in Blender; the Venom Jungle and the Fallen Battlefield built again |
 | after-e5-tree-hall | the one above; `cavernHollowTree` from the kit |
 | after-e5-cells, after-e5-round-room, after-e5-practice-posts, after-e5-cloud-pine | see the note of each; Soul Valley and the Red Dust built again |
 | after-e5-flour | `node scripts/ship-spots.mjs` afterwards |

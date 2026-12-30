@@ -1,4 +1,4 @@
-main:unity/out/handover/world-overhaul/prep/faults/lair-tree-and-throne
+main:unity/out/handover/world-overhaul/prep/faults/lair-tree-and-throne-2
 after-e5-tree-hall
 after-e5-cells
 after-e5-round-room

@@ -338,7 +338,7 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **No new sounds in World-e5** (the owner, 29 December, relayed): all sounds are made after the overhaul and the expansion. `e5-near-sounds` and the drum's sound come out of the set; `far-sounds.mjs` is not run and `-only nearsounds` is not played. Sounds already in World-e4 stay.
 - `after-e5-flour` (ex-shared): flour at the mills, the Millrace Cake at the beekeeper's bench. Not in World-e5. Put the patch on, then run `node scripts/ship-spots.mjs`; until then `flour.test.ts` fails.
 
-- **Two more lands built again** (the coordinator, 30 December): the Venom Jungle and the Fallen Battlefield. The hollow tree lets nobody in, and the general's seat is too steep to climb: `unity/out/handover/world-overhaul/prep/faults/lair-tree-and-throne.patch` on main (2264b639). `after-e5-tree-hall.patch` never goes in without it.
+- **Two more lands built again** (the coordinator, 30 December): the Venom Jungle and the Fallen Battlefield. The hollow tree lets nobody in, and the general's seat is too steep to climb: `unity/out/handover/world-overhaul/prep/faults/lair-tree-and-throne-2.patch` on main (6dffc453, never the older patch without the 2). `after-e5-tree-hall.patch` never goes in without it.
 - **The `-use` tour presses only `work:` and `task:`** (lands-c): questions, counters, meals, beds, doctors, ferries and auctions are still to press. A patch for the tours alone may join World-e5 if it is whole before the start (cut-off 03:15, 30 December); else it goes in here. The two full stops in `judge.ts` belong here in any case, since a player runs that code.
 
 ## World-e5: the set is whole (29 December, night)
