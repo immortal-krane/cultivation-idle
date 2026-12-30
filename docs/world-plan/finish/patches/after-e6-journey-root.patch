@@ -1,14 +1,124 @@
 diff --git a/src/steam/checks/journeys.test.ts b/src/steam/checks/journeys.test.ts
-index b1a63a6e..7a480b6a 100644
+index b1a63a6e..077c0090 100644
 --- a/src/steam/checks/journeys.test.ts
 +++ b/src/steam/checks/journeys.test.ts
-@@ -120,7 +120,8 @@ describe('the five journeys', () => {
+@@ -4,16 +4,37 @@
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ import { beastXpForLevel, evolveCore } from '../../data/beasts';
+ import { ITEMS } from '../../data/items';
+-import type { GameState } from '../../engine/state';
++import type { GameState, SpiritRoot } from '../../engine/state';
+ import { xpForLevel } from '../../engine/xp';
+ import * as steam from '../engine';
+ import type { Came, Page } from '../page';
+ import { TASK_BY_ID } from '../tasks/list';
+-import { answer, before, later, nextDay, open, play, ready, reopen, setClock, state, type Seen } from '../tasks/playing';
++import { answer, before, later, nextDay, play, ready, reopen, setClock, state, type Seen } from '../tasks/playing';
+ 
+ const AZURE = 'azureFoothills:', TOMB = 'soulValley:tombOfElevenSwords', HEAD = 'luChangfeng';
+ const KEEPER = 'azureFoothills|stallholder|1', TEA = 'azureFoothills|teaMaster|1';
+ let last: Came;
++
++// A birth is rolled, and a journey must not hang on the roll: the exam lets a Heavenly Root in as an Inner Disciple, and whoever's root suits
++// water alone is born with the very manual that C goes to study. So each root is named here, and the rest of the birth falls the same every time.
++const HUMAN: SpiritRoot = { grade: 'human', elements: [{ element: 'wood', purity: 60 }, { element: 'fire', purity: 60 }, { element: 'earth', purity: 60 }] };
++const HEAVENLY: SpiritRoot = { grade: 'heavenly', elements: [{ element: 'wood', purity: 90 }] };
++const WATER: SpiritRoot = { grade: 'earth', elements: [{ element: 'water', purity: 70 }, { element: 'metal', purity: 70 }] };
++/** Somebody of this root in this land, with the manual the game offers them first. */
++function open(land: string, realm: number, change: (s: GameState) => void, root = HUMAN): void {
++  const dice = vi.spyOn(Math, 'random').mockReturnValue(0.5);
++  try {
++    steam.beginBirth(JSON.stringify({ fate: { root, physique: 'ordinaryBody', luck: 50 }, seed: 1, used: 0 }));
++    const { manuals } = JSON.parse(steam.birthView()) as { manuals: { id: string }[] };
++    expect(steam.createCultivator(JSON.stringify({ name: 'Wei Lan', gender: 'female', manual: manuals[0].id, path: 'jian', race: 'human' }))).toBe('');
++  } finally { dice.mockRestore(); }
++  const s = state();
++  expect(s.player.root).toEqual(root);
++  s.map.regionId = land;
++  s.player.realm = realm;
++  change(s);
++  reopen(s);
++}
+ const page = (): Page => { if (!last.page) throw new Error(`no page: ${last.toast || last.says}`); return last.page; };
+ /** Speak to somebody and press on, each button by the start of its label or its id. One that is shut stops the step. */
+ function go(kind: string, id: string, ...pressed: string[]): Came {
+@@ -62,7 +83,7 @@ afterEach(() => { vi.useRealTimers(); });
+ 
+ describe('the five journeys', () => {
+   let pill = '';
+-  journey('A. alchemy, 25 steps', () => open('azureFoothills', [], 3, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; s.bank.talisman_paper = 9; s.bank.spirit_ink = 3; s.skills.herbGathering.xp = s.skills.alchemy.xp = xpForLevel(20); s.tutorial.announced.push('skill:alchemy' as never); }), [
++  journey('A. alchemy, 25 steps', () => open('azureFoothills', 3, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; s.bank.talisman_paper = 9; s.bank.spirit_ink = 3; s.skills.herbGathering.xp = s.skills.alchemy.xp = xpForLevel(20); s.tutorial.announced.push('skill:alchemy' as never); }), [
+     ['Enter town', FOOT],
+     ['Pharmacy', () => { spot('townCloudrest.qin'); told('Trade with them'); }],
+     ['Talk', () => { spot('townCloudrest.qin', 'ask:where'); told(/grass/i); }],
+@@ -97,7 +118,7 @@ describe('the five journeys', () => {
+     ['Seclusion', () => { self('sit', 'door', 'Cultivate qi', 'A short retreat', 'seal:'); }],
+   ]);
+ 
+-  journey('B. exploration, 20 steps', () => open('azureFoothills', [], 3, (s) => { s.spiritStones = 1e8; for (const i of ['pressed_paper', 'pine_resin', 'beeswax', 'spirit_ink', 'talisman_paper', 'xuan_sheet', 'spirit_thread', 'spirit_grass_extract', 'twisted_rope']) s.bank[i] = 20; }), [
++  journey('B. exploration, 20 steps', () => open('azureFoothills', 3, (s) => { s.spiritStones = 1e8; for (const i of ['pressed_paper', 'pine_resin', 'beeswax', 'spirit_ink', 'talisman_paper', 'xuan_sheet', 'spirit_thread', 'spirit_grass_extract', 'twisted_rope']) s.bank[i] = 20; }), [
+     ['Tea house', () => { go('towns', TEA, 'tea:', 'order:'); }],
+     ['Rumour', () => { go('towns', TEA, 'listen'); expect(last.toast).not.toBe(''); }],
+     ['Library', () => { spot('azureShelves.tan', 'Go in to the books'); }],
+@@ -120,7 +141,7 @@ describe('the five journeys', () => {
      ['Come back later', () => { nextDay(4); spot('eighthPeaksFooting.tao'); }],
    ]);
  
 -  journey('C. a sect, 20 steps', () => open('azureFoothills', [], 3, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; }), [
-+  // A Human Root, who enters below an Inner Disciple: the root is rolled, and a Heavenly one is let in as one already (entranceRank).
-+  journey('C. a sect, 20 steps', () => open('azureFoothills', [], 3, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; s.player.root.grade = 'human'; }), [
++  journey('C. a sect, 20 steps', () => open('azureFoothills', 3, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; }), [
      ['Find a sect', FOOT],
      ['Gate', FOOT],
      ['Gatekeeper', () => { spot('azureGate.ning', 'ask:how'); }],
+@@ -150,7 +171,7 @@ describe('the five journeys', () => {
+     ['Core privileges', () => { elder('rank', 'promote'); expect(state().sect.rank).toBe(3); elder('treasury', 'Gear'); told('contribution'); }],
+   ]);
+ 
+-  journey('D. the sword, 15 steps', () => open('azureFoothills', [], 4, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; }), [
++  journey('D. the sword, 15 steps', () => open('azureFoothills', 4, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; }), [
+     ['Rumour', () => { go('towns', TEA, 'hear'); }],
+     ['Sword sect', FOOT],
+     ['Instructor', () => { spot('azureSword.qi', 'ask:bouts'); }],
+@@ -168,7 +189,7 @@ describe('the five journeys', () => {
+     ['Master it', () => { self('arts', 'All the arts you know'); }],
+   ]);
+ 
+-  journey('E. beasts, 15 steps', () => open('azureFoothills', [], 4, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; s.bank.egg_jadeRabbit = 1; s.bank.beast_core_1 = 2000; for (const i of ['spirit_wood', 'spirit_copper_ore', 'copper_ore', 'spirit_copper']) s.bank[i] = 500; }), [
++  journey('E. beasts, 15 steps', () => open('azureFoothills', 4, (s) => { s.spiritStones = 1e8; s.stats.cycles = 99; s.bank.egg_jadeRabbit = 1; s.bank.beast_core_1 = 2000; for (const i of ['spirit_wood', 'spirit_copper_ore', 'copper_ore', 'spirit_copper']) s.bank[i] = 500; }), [
+     ['Market', () => { go('towns', KEEPER, 'buy'); }],
+     ['Learn', () => { self('read', 'Herbs and beasts', 'book:'); }],
+     ['Supplies', () => { go('towns', KEEPER, 'buy', 'buy:', 'goods:', 'take:1:'); }],
+@@ -186,5 +207,34 @@ describe('the five journeys', () => {
+     ['Evolve', () => { change((s) => { s.beasts.owned[0].purity = 70; s.bank[evolveCore(1)] = 2000; }); self('beast', 'list', 'beast:1', 'evolve:', 'evolved:'); expect(state().beasts.owned[0].form).toBe(1); }],
+   ]);
+ 
++  it('C, the other way: a Heavenly Root is told so, and is let in as Inner Disciple at once', () => {
++    open('azureFoothills', 3, () => {}, HEAVENLY);
++    elder('ask');
++    told('Your spirit root would enter as Inner Disciple');
++    elder('ask', 'exam', 'join');
++    told('are accepted as an Inner Disciple');
++    expect(state().sect).toMatchObject({ id: 'azureCloud', rank: 2 });
++    elder();
++    told(/^Inner Disciple\./m);
++    elder('rank');
++    expect(page().title).toBe('Inner Disciple');
++    // They still have to earn the next one, and it is the one above.
++    expect(page().buttons.find((b) => b.id === 'promote')).toMatchObject({ label: 'Ask to be raised to Core Disciple', can: false });
++    change((s) => { s.sect.totalContribution = 1e7; });
++    elder('rank', 'promote');
++    expect(state().sect.rank).toBe(3);
++  });
++
++  it('C, the other way: whoever was born with the manual finds it studied, and is not asked to pay for it', () => {
++    open('azureFoothills', 3, () => {}, WATER);
++    expect(state().player.learnedManuals).toContain('flowingRiverSutra');
++    elder('ask', 'exam', 'join');
++    change((s) => { s.sect.contribution = 1e5; });
++    elder('pavilion', 'Floor 1', 'Manuals', 'Flowing River Sutra');
++    told('You have studied this.');
++    expect(page().buttons.some((b) => b.id.startsWith('pavilion:study'))).toBe(false);
++    expect(state().sect.contribution).toBe(1e5);
++  });
++
+   it('come to 95 steps, and are counted as they are', () => { expect(count).toEqual({ done: 72, foot: 19, missing: 4 }); });
+ });
