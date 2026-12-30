@@ -138,3 +138,11 @@ Smaller ones, each with its mend:
   - A mend is written and compiled, not played: `patches/after-e5-lent-work`. One stays open after it: "Fish it, by feel" (`cloudpiercer:sunkenStream.bank`) shows only where the game finds water, for Cloudpiercer has no bank to lead to.
 - **Ten traders can never sell: every one in the Soul Valley (8) and on the Fallen Battlefield (2).** `asks-soul-1` and `asks-field-1`, "SHUT ... serve:trade: Nobody in this land keeps a market." The counter asked for the land's town, and these two have none. The older tests expected exactly that. Seven rows went back to partial. Mend written and tested, not played: `patches/after-e5-lone-traders` (needs an engine build, no land).
 - **Two things of the water stand on dry land** (pictures of the bench play, looked at): "The post at the end of the pier" at Tidewatch stands on a street, ten metres from the middle of the town, and the nearest bank is a kilometre off (`lent-coast/lastlands-lent-pier-2-led.png`; `shared/world/spots/leviathanCoast.json`, 9859.9/332.6). "The end of the jetty" at Fernwater stands on a green, no water in sight (`lent-venom/lastlands-lent-jetty-0-asked.png`). Each wants another place and its land built again: after Thursday. Until then the bench leads to the water by the compass.
+
+## For the owner, not a fault of the traders' mend (30 December)
+
+Balance, also on the website; nothing changes in World-e6. The coordinator puts these to the owner later.
+- **Stream Minnow Soup** (Cuisine 5, 6 s): 3 minnows (21) and a Jade-Scale Carp (88) are 109 in, and two soups sell for 66 plain, 106 Fine, 166 Exquisite, 264 Masterwork, 430 Heaven-Made. All 17 markets sell minnows already.
+- **Hemp Robe** at the Unity of Destruction: 7 paid (6 in a city), about 8.7 back.
+- **Iron Sword** at the same Unity: 48 paid in a city, 49.8 back.
+- Before steam-lore joins main: `rankedArgs.test.ts` fails, for `Game.world` is not in its list. `world` has to be shut to web pages by name. **Nobody runs `npm run ranked-args` on this branch**: it would let a page send it.
