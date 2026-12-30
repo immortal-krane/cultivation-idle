@@ -20,3 +20,4 @@ after-e5-no-lone-walk
 after-e5-sage-tree
 after-e5-mine-way
 after-e5-four-checks
+after-e5-rest-first
