@@ -26,11 +26,13 @@ So the millstone's "Cook with what it has ground" still opens the plain kitchen,
 ## For whoever puts it in
 
 - TypeScript only. The engine is built again for the pack.
-- `src/steam/works/shipped.ts` is in the patch, with the same line in both drafts. `node scripts/ship-spots.mjs` should write the same; if other drafts have moved, run it and drop that part.
+- **Then run `node scripts/ship-spots.mjs`.** It writes `src/steam/works/shipped.ts`, which is not in the patch. Until it has run, no mill grinds flour and `src/data/flour.test.ts` fails.
 - `src/steam/rooms/houses.test.ts`: the rule that a house makes nothing cheaper than its own craft does now leaves flour out, because nobody can grind it by hand. The new test measures its price instead.
 
 ## Tried on 29 December
 
 On a copy of `steam-lore` with this patch and `after-e5-round-room` in: the new test, the crafts, the made-to-order, the houses, the shipped copy and the rule against rounds that make money, 156 of 156 in 8 files. Whether everything can be reached, the words and the orders passed as well. The art test fails there with or without this patch, because the art files are not in the copy.
 
-**Not run:** `src/steam/spots/more/waiting/waiting.test.ts` (it reads Unity files the copy lacked) and the typecheck. Run both when it goes in.
+prep-code put it on after the World-e5 set, with the Unity files there: `waiting.test.ts`, flour, the crafts, the economy, the words, the houses and the caves passed. Both runs were with the line in `shipped.ts` still in the patch.
+
+**Not run:** the typecheck. The project-wide one belongs to `/ship-game`, which only the owner starts.
