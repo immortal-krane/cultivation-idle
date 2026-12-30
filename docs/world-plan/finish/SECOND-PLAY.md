@@ -327,3 +327,4 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - So Soul Valley is not built for World-e5: the Stone of the Last Word is seen with the pack after.
 - **World-e5, `rooms-journey`** (check only, prep-6-8; compiled against Game, `--ignore-whitespace`): the tour of rooms makes the journey before it presses. Play `-savecheck rooms -pages` again at 2533/-1064 (resRichC) and 6180/-466 (resRichA).
 - **No new sounds in World-e5** (the owner, 29 December, relayed): all sounds are made after the overhaul and the expansion. `e5-near-sounds` and the drum's sound come out of the set; `far-sounds.mjs` is not run and `-only nearsounds` is not played. Sounds already in World-e4 stay.
+- `after-e5-flour` (ex-shared): flour at the mills, the Millrace Cake at the beekeeper's bench. Not in World-e5. It changes `src/steam/works/shipped.ts`: if other drafts have moved by then, run `ship-spots.mjs` and drop that part of the patch.
