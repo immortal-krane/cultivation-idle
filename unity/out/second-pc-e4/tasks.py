@@ -3,7 +3,7 @@
    1 begins with a new account; for World-e4 the main PC has played it, and its accounts come with the folder (out/second-pc/e4/accounts/<land>-1). 2 goes on with it at least 25 minutes later, for what says "come back tomorrow". Both are plain play.
    3 and 4 are readied by the expansion's test-account.mjs: 3 gets the goods, rank and crafts the tasks ask for, and both wake on the day on which most is offered.
    festivals: one more sitting for each festival of the real calendar on which the land has a task, in the order of the dates.
-   uses: everything the pages of the land offer is pressed through once (-use), twice over with days between, from the last sitting there is.
+   uses: everything the pages of the land offer is pressed through once (-use), twice over with at least 21 days of the game between, from the last sitting there is. Both accounts are kept (accounts/<land>-uses and -uses-again).
    Each sitting plays a copy of what the one before it left, so nothing is spoilt when one is cut off.
    What is done is read from the save afterwards, not from the tour's word. Results: unity/out/second-pc/<pack>/tasks-<land>-<sitting>/, and all lands in tasks.md beside it."""
 import json, os, shutil, subprocess, sys, time
@@ -17,6 +17,11 @@ def steps(acc):
     d = json.load(open(acc + '/slot0.json', encoding='utf8'))['data']
     return ((json.loads(d) if isinstance(d, str) else d).get('known') or {}).get('steps') or {}
 def finished(acc): now = steps(acc); return [i for i, parts in tasks if now.get(i, 0) >= parts]
+def away(acc, days): # the tool's "next" takes the first day on which most tasks are open, which can be tomorrow or none at all; the longest order, bed or loan takes 20 days
+    f = acc + '/slot0.json'; row = json.load(open(f, encoding='utf8')); s = json.loads(row['data']) if isinstance(row['data'], str) else row['data']; gone = (time.time() * 1000 - s['lastUpdate']) / 1440000
+    if gone >= days: return print('away: %.0f days, enough' % gone, flush=True)
+    s['lastUpdate'] = int(time.time() * 1000) - (days * 1440 + 60) * 1000; s['edited'] = True; s.pop('csum', None); row['data'] = json.dumps(s, ensure_ascii=False) if isinstance(row['data'], str) else s
+    json.dump(row, open(f, 'w', encoding='utf8'), ensure_ascii=False); print('away: %d days instead of %.0f' % (days, gone), flush=True)
 def tool(acc, how): # the expansion's tool, from the packed branch; its engine is the pack's own, laid in by setup.sh
     a = ['node', here + '/lore/docs/world-plan/finish/test-account.mjs', acc, how, land] + (['--engine', unity + '/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js'] if how == 'next' else [])
     p = subprocess.run(a, capture_output=True, text=True, encoding='utf8', errors='replace', timeout=1800)
@@ -29,7 +34,7 @@ def before_(n):
 def sit(name, come_from, how=(), extra=()):
     out = '%s/tasks-%s-%s' % (base, land, name); shutil.rmtree(out, ignore_errors=True); os.makedirs(out); acc = out + '/account'; before = {}
     if come_from:
-        shutil.copytree(come_from, acc); own = finished(acc); said = [tool(acc, h) for h in how]; before = steps(acc)
+        shutil.copytree(come_from, acc); own = finished(acc); said = [away(acc, h) if isinstance(h, int) else tool(acc, h) for h in how]; before = steps(acc)
         if finished(acc) != own: sys.exit('NO RESULT the tool changed the tasks of the land itself')
     else: os.makedirs(acc)
     p = subprocess.Popen([exe, '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', '-testcultivator', '-account', acc, '-out', out, '-logFile', out + '/log.txt',
@@ -62,7 +67,7 @@ elif which == 'festivals':
 elif which == 'uses':
     for n in ('uses', 'uses-again'): # what was ordered, sown or sat down to at the first is fetched at the second
         come = 'uses' if n == 'uses-again' else max((d for d in os.listdir(base + '/accounts') if d.startswith(land + '-') and '-uses' not in d), key=lambda d: os.path.getmtime(base + '/accounts/' + d + '/slot0.json'), default=land + '-3')[len(land) + 1:]
-        print('goes on from sitting', come); sit(n, before_(come), ('next',), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
+        print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n == 'uses-again' else ('next',), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
         if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
         print('places-uses.txt: %d lines' % len(open(f, encoding='utf8', errors='replace').read().split('\n')))
 else: sys.exit('which sitting? 1, 2, 3, 4, festivals or uses')

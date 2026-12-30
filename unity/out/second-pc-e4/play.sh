@@ -81,7 +81,7 @@ if is more; then # the same cultivators once more, then one sitting for each fes
   for l in $LANDS; do [ "$PART" = list ] || have $l 3 && sitting $l 4; done
   for l in $LANDS; do [ "$PART" = list ] || have $l 4 && sitting $l festivals; done
 fi
-if is uses; then # only once the main PC has written in the notes that -use is good
+if is uses; then # -use is good, says the main PC (29 Dec): two visits to each land, at least 21 days apart, both accounts kept
   for l in $LANDS; do [ "$PART" = list ] || have $l 3 && sitting $l uses; done
 fi
 if is lands; then # what the sixteen newly built lands may have broken
