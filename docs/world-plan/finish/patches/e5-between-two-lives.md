@@ -17,7 +17,7 @@ For World-e5, asked for by the coordinator. C# only: `Core/Account.cs`, `EngineH
 - "Save and leave the game" is said although nothing is saved. A truer button would be new words.
 - No switch turns this off: without it the save is written.
 
-**The owner's line** is in `e5-between-lives-words.patch`, one line, on top of this one. **Do not apply it before the owner's yes.**
+**The owner's line has its yes** (29 December, word for word, relayed by the coordinator): "This cultivator is between two lives. Choose the next life on the website, then come back here." Apply `e5-between-lives-words.patch` straight after this one; the page then says that line in place of the Chronicle's.
 
 **To play.** On a fresh copy of the account `next` (`unity/out/e4/lives/next`), never on one that was played before:
 

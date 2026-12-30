@@ -1,5 +1,7 @@
 # Free recordings waiting for the owner's yes
 
+**Closed** (29 December): nothing is searched for or fetched until the overhaul and the expansion are finished. The two that were fetched are refused. See `SOUNDS-LATER.md`.
+
 29 December. Nothing here had been downloaded or heard when this was written (see the end). All from Wikimedia Commons, no account, no payment; the licences are as each file's page states them. CC BY-SA asks for the maker's name, a link to the licence, and that our cut version of that recording stays under the same licence; it does not touch the game's code.
 
 | For | File | Maker | Licence | Length, size |

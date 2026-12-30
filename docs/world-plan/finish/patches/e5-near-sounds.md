@@ -1,5 +1,7 @@
 # e5-near-sounds (living-world, for World-e5)
 
+**OUT of World-e5** (29 December): the owner makes all sounds together after the overhaul and the expansion. Do not apply it and do not run `far-sounds.mjs`. See `../SOUNDS-LATER.md`.
+
 The owner's answers of 29 December on the sixteen lands and the eight groups (section 3), as far as recordings we already have allow.
 **Nobody has heard any of it.** I judge by numbers and by reading the code. The owner's listening stays open on every card.
 Not compiled yet (no compile until World-e4 stands), not run, not seen.

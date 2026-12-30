@@ -1,5 +1,7 @@
 # Two recordings, ready for the day the owner says yes
 
+**Refused** (29 December): the owner has heard both and wants neither. They are out for good. Kept only as a record; what is still of use stands in `SOUNDS-LATER.md`.
+
 29 December. **Neither is in the game, and nothing here changes it.** The owner has not listened yet; nor has anybody else. What stands below is measured from the files or read in the code, for the pack after World-e5.
 The files lie on the main PC, not in git: `unity/out/owner/sounds/commons-2026-12-29/`. Each can go in without the other.
 
