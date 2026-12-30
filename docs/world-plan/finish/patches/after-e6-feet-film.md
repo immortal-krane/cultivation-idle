@@ -11,3 +11,10 @@ A check only (`LastLandsTour.FeetWalk.cs`, new, with its `.meta`): nothing a pla
 - As the game is now it should say FAIL: "for 12 s of 12 the feet walk and they stay where they are". If it says PASS, the reading is wrong and nothing needs mending.
 
 Read, not compiled and not run by me.
+
+**Played, 30 December, by the expansion in the World-e5 copy: the fault is real.** Pictures looked at by me (`unity/out/e5/feetwalk`): full steps, and the body in the same spot.
+
+- Ah Duan: feet walking 12.0 s of 12, 0.08 m gone, the foot that is down slides 0.47 m a second. FAIL, as foretold.
+- Warden Ni (`emberWastes:throat:ni`): 12.0 s of 12, 0.13 m gone, 0.52 m a second. FAIL.
+
+The expansion mended one condition of the check: a place is called `land:place` in the game.
