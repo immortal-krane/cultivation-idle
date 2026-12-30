@@ -452,3 +452,5 @@ Still to play in World-e6 from these: the stationer's counter on the day of the 
 And at the Mining hamlet: a picture three metres from Foreman Kong, and one Cold Iron Ingot of the twins ordered and fetched (E048.1c).
 
 **Azure's four benches with the mend (`lent-azure`), judged:** all four work, and the save has it (jade 4, cold iron 6, spirit wood 8, one seed sown). Two rows closed for World-e6 (E028.1a, E045.1a); E048.1c wants one ingot made. Twelve of the seventeen are now pressed with the mend. Two things seen in the pictures are in `FAULTS.md`.
+
+**The new deeds (`newdeeds-1` to `-3`), judged:** 54 passes, no fail, no exception; 43 rows closed. 33 pictures of pages and places looked at, none cut off. Each new thing was done to its end by the readied cultivator, and all seven orders were fetched. The marks of the tasks were told and not walked to, so the 16 lands' walks still stand. Open: finding the way in by the Gate (E216.1b), the subject after the talk at the door (E226.1a), one's own beast with Bo Lin (E343.o1), the travelling merchant, the sale and the red snow in winter.
