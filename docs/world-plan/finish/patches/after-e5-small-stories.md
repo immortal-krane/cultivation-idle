@@ -15,15 +15,13 @@ answers by a script (118 of 118). Nothing is paid, asked for or kept in the save
 | `HouseDeal.cs` | puts the small things' models into the build. What the kit has not got is only listed, as for a house |
 | `StoryTour.cs` | plays the new kinds of step. `WAITS`: a model is missing or the owner has to decide. `SHUT`: the other way was chosen |
 
-- **Whole without any new model:** 6, 13, 14, 16, 17, 21, 26, 27 (but its last line), 30, 32, 33, 36, 38.
+- **Whole without any new model:** 6, 13, 14, 16, 17, 21, 26, 27, 30, 32, 33, 36, 38.
 - **Partly told until its thing stands:** 7, 8, 12, 18, 22, 23, 25, 29, 37, 39. 7 and 8 say nothing at all before then.
 - **Shut as a whole until its things stand:** 2, 15, 19, 20, 24, 28, 31, 34, 35.
-- **For the owner:** 27's last line says forty steps, and the two marks are 4.7 m apart (about six steps). It is switched off by `waits = true`.
-- **For the owner:** 24's line at the belt says that the city road goes left at the old arch. The road runs straight through. That line and the last
-  one after it are switched off the same way until the owner has chosen the words.
+- **The owner's yes of 30 December (told by the coordinator):** 24's belt now says "The road to the city goes straight on here", and 27's last line "It is six steps from the one to the other". Both `waits` are gone, so 24 has its closing line again. Two lines of the 118 differ from the answers of 29 December.
 
 What to build is in `docs/world-plan/finish/SMALL-STORIES-PROPS.md`, first half. **All of it is built** (30 December, set
-`smallstories`, in the notes folder `kit-after-e5`): with that kit in, every piece above opens but the lines that wait for the owner.
+`smallstories`, in the notes folder `kit-after-e5`): with that kit in, every piece above opens.
 Changed after the compile: one height and one facing, of the strokes on the wall in 12.
 
 Runs: `story-check.py <name> <land>`, one land at a time (its reading of the two new files is in the other half's patch). 18, 22, 29 and 39 have

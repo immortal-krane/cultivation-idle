@@ -189,13 +189,13 @@ index 0000000..4f5ac34
 +            things.Add(new Prop { id = "couldNotPay/ledger", land = "redDust", model = "thinLedger", en = At(3202.1f, -1091.7f), face = 0f, floor = 0.3f, up = 0.9f });
 +            things.Add(new Prop { id = "couldNotPay/book", land = "redDust", model = "thinLedger", en = At(3505.4f, -1993.1f), face = 340f, floor = 1.62f });
 +
-+            // 24. `belt` waits for the owner: it says that the city road goes left at the arch, and the old salt road runs straight through it to the city.
++            // 24. The old salt road runs straight through the arch to the city, and the line at the belt says so (the owner's words, 30 December).
 +            // The worn grass leaves it to the right of whoever walks to the city, as the line says.
 +            stories.Add(new Story { id = "sentForTakings", land = "redDust", title = "The Man Sent for the Takings", things = "hat, belt, grass", beats = new[]
 +            {
 +                new Beat { name = "told", spoke = "towns", line = "The city sent a man out for the toll-keeper's last takings. He signed for the key. That is all that we have of him: a very good signature." },
 +                new Beat { name = "peg", prop = "sentForTakings/hat", within = 2f, verb = "look", ask = "Look at the peg", line = "An official's hat, hung up properly. It has been there so long that the peg has bent." },
-+                new Beat { name = "belt", waits = true, prop = "sentForTakings/belt", within = 2.2f, verb = "look", ask = "Look at the belt", line = "A belt of office, folded, and laid on the stone with the buckle up. Nobody took it from him. The road to the city goes left here, and the grass is worn to the right." },
++                new Beat { name = "belt", prop = "sentForTakings/belt", within = 2.2f, verb = "look", ask = "Look at the belt", line = "A belt of office, folded, and laid on the stone with the buckle up. Nobody took it from him. The road to the city goes straight on here, and the grass is worn to the right." },
 +                new Beat { name = "river", seat = "the seat by the Dust River", sat = 8f, after = "peg, belt", line = "It is a good place to sit without a hat.", note = End },
 +            } });
 +            things.Add(new Prop { id = "sentForTakings/hat", land = "redDust", model = "hatOnPeg", en = At(3202.5f, -1087.9f), face = 0f, floor = 0.3f, up = 1.6f });
@@ -251,12 +251,12 @@ index 0000000..4f5ac34
 +            things.Add(new Prop { id = "lastBlow/anvil", land = "emberWastes", model = "anvil", en = At(5043.2f, -877.4f), face = 339f });
 +            things.Add(new Prop { id = "lastBlow/burnt", land = "emberWastes", model = "trunkBurnt", en = At(5391f, -725f), face = 60f });
 +
-+            // 27. `forty` waits: the two marks are 4.7 m apart, and the line says forty steps.
++            // 27. The two marks are 4.7 m apart: six steps (the owner's words, 30 December).
 +            stories.Add(new Story { id = "bothFirst", land = "emberWastes", title = "Both of Them First", beats = new[]
 +            {
 +                new Beat { name = "dou", point = true, en = At(5442.5f, -1894.7f), within = 1.9f, needs = "hidden|hpGlassField", verb = "look", ask = "Look at the first mark", line = "Two feet, pressed into the glass. Beside the left heel, written with a finger before it set: 'Dou Qing. First.'" },
 +                new Beat { name = "yan", point = true, en = At(5443.5f, -1899.3f), within = 1.9f, needs = "hidden|hpGlassField", verb = "look", ask = "Look at the second mark", line = "Two feet, facing the others. Beside them, a little crooked: 'Yan Ze. First.'" },
-+                new Beat { name = "forty", waits = true, point = true, en = At(5443f, -1897f), within = 1.2f, after = "dou, yan", stay = 2f, line = "It is forty steps from the one to the other. Neither of them could have read what the other wrote.", note = End },
++                new Beat { name = "forty", point = true, en = At(5443f, -1897f), within = 1.2f, after = "dou, yan", stay = 2f, line = "It is six steps from the one to the other. Neither of them could have read what the other wrote.", note = End },
 +            } });
 +
 +            // 28. The old smelter at Slagfoot. The lids lie where they were pushed until the game is closed.
