@@ -25,7 +25,8 @@ def turn(deg, axis='Z'):
 
 
 def paint(hexcol, bands=False):
-    return P.flat(hexcol, name='ss' + hexcol.lstrip('#') + ('b' if bands else ''), bands=bands)
+    """A plain colour: `dot` gives it the smallest square of the sheet, and only what shows its brushwork (`bands`) takes more."""
+    return P.flat(hexcol, name=('ss' if bands else 'dotss') + hexcol.lstrip('#'), bands=bands)
 
 
 def quad(m, pts, stuff, look, M=None):
@@ -175,7 +176,10 @@ def chalk_wall(m, rnd):
     S = F @ T(0.5, 0, 0.98) @ turn(-32, 'Y')  # a child's sword
     for a, b, c, d in ((-0.014, -0.3, 0.014, 0.42), (-0.12, -0.12, 0.12, -0.09), (-0.03, -0.34, 0.03, -0.3)):
         quad(m, [(a, 0, b), (c, 0, b), (c, 0, d), (a, 0, d)], chalk, (0, -1, 0), S)
-    write(m, random.Random(4), -0.55, -0.2, 0.62, 0.92, 1, chalk, F, 0.24)
+    for x0, z0, x1, z1 in ((0.1, 0.3, 0.0, 0.14), (0.062, 0.235, 0.062, 0.0), (0.12, 0.2, 0.36, 0.215), (0.28, 0.3, 0.28, 0.015), (0.28, 0.015, 0.235, 0.04), (0.165, 0.14, 0.2, 0.095)):
+        p, q = Vector((x0 - 0.62, 0, z0 + 0.56)), Vector((x1 - 0.62, 0, z1 + 0.56))  # the word 'paid', in a yard boy's hand
+        s = (q - p).normalized().cross(Vector((0, 1, 0))) * 0.012
+        quad(m, [p - s, q - s, q + s, p + s], chalk, (0, -1, 0), F)
 
 
 def ferry_post(m, rnd):
@@ -339,12 +343,13 @@ def vent_lid(m, rnd):
 
 
 def cairn(m, rnd, stuffs, h=1.2):
+    m.lathe([(0.44, -0.05), (0.36, 0.3), (0.22, 0.62), (0.08, h * 0.8), (0, h * 0.82)], paint('#6d6a63', True), n=9, smooth=False)  # no gaps to see through
     z, r = 0.0, 0.42
     while z < h - 0.08:
         t = 0.17 + 0.05 * rnd.random()
-        n = max(1, round(r * 13))
+        n = max(1, round(r * 19))
         for k in range(n if r > 0.16 else 1):
-            a = math.tau * k / n + z * 3
+            a = math.tau * k / n + z * 7
             q = r if r > 0.16 else 0
             x, y = q * math.cos(a), q * math.sin(a)
             rock(m, rnd, x, y, z, 0.19 if r > 0.16 else 0.17, stuffs(x, y), 0.75)
@@ -568,7 +573,7 @@ def post_hole(m, rnd):
     m.add(rim + top, [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], sand, smooth=False, hint=(0, 0, 1))
     m.add(top + low, [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], damp, smooth=False, hint=(0, 0, 1))
     quad(m, low, damp, (0, 0, 1))
-    quad(m, [(0.13 * math.cos(b), 0.13 * math.sin(b), 0.016) for b in (0.4 + 0.45 * k for k in range(8))], dark, (0, 0, 1))
+    disc(m, 0.085, 0.016, dark, 9)
 
 
 def open_lantern(m, rnd):
