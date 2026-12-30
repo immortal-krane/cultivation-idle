@@ -24,7 +24,7 @@ namespace AscendantDao.EditorTools
             SetQualityLevels(high, light);
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.companyName = "Ascendant Dao";
-            PlayerSettings.productName = "Ascendant Dao (expansion test)";
+            PlayerSettings.productName = "Ascendant Dao (Steam prototype)";
             PlayerSettings.runInBackground = true;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;

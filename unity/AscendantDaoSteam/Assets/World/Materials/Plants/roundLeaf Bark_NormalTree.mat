@@ -35,8 +35,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
         m_Texture: {fileID: 0}
-        m_Scale: {x: 7.264786, y: 1}
-        m_Offset: {x: 0.028, y: -0.2427721}
+        m_Scale: {x: 7.2648, y: 1}
+        m_Offset: {x: 0.028, y: -0.2428}
     - _DetailMask:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -126,11 +126,11 @@ Material:
     - _BumpScale: 1
     - _CastShadows: 1
     - _ClearCoatMask: 1
-    - _ClearCoatSmoothness: 0
+    - _ClearCoatSmoothness: 0.05
     - _Cull: 0
     - _Cutoff: 0.2
     - _DetailAlbedoMapScale: 2
-    - _DetailNormalMapScale: 2
+    - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1

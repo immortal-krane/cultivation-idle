@@ -12451,7 +12451,6 @@
 <polygon points="1592.9,1749.3 1602.0,1771.9 1579.5,1781.0 1570.3,1758.4" fill="#8a5a3c" stroke="#222" stroke-width=".5"/>
 <polygon points="1536.1,1818.2 1542.7,1834.5 1522.2,1842.8 1515.6,1826.5" fill="#8a5a3c" stroke="#222" stroke-width=".5"/>
 <line x1="1520.5" y1="1838.7" x2="1517.0" y2="1840.1" stroke="#c0392b" stroke-width="1.6"/>
-<polygon points="1457.7,1733.3 1457.5,1732.8 1458.0,1732.6 1458.2,1733.1" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="1531.3" cy="1737.2" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="1457.6" cy="1730.4" r="2.4" fill="#c0392b"/>
 <circle cx="1531.3" cy="1741.3" r="2.4" fill="#c0392b"/>
@@ -13120,8 +13119,6 @@
 <polygon points="324.7,2026.5 324.7,2008.5 342.7,2008.5 342.7,2026.5" fill="#8a5a3c" stroke="#222" stroke-width=".5"/>
 <polygon points="318.3,2132.8 318.3,2114.8 336.3,2114.8 336.3,2132.8" fill="#8a5a3c" stroke="#222" stroke-width=".5"/>
 <polygon points="396.4,2088.9 396.4,2078.4 406.8,2078.4 406.8,2088.9" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
-<polygon points="424.9,2080.2 413.0,2068.3 423.2,2058.1 435.1,2070.0" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
-<polygon points="432.3,2052.6 439.1,2052.6 439.1,2053.6 432.3,2053.6" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="410.0" cy="2083.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="393.9" cy="2042.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="433.6" cy="2061.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
