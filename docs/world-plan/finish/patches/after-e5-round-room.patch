@@ -1,0 +1,99 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+index 0de1b9f6..a117720b 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -184,6 +184,7 @@ namespace AscendantDao.EditorTools
+             { "mouthFurnace", new KeyValuePair<string, Vector2>("cavernColdFurnace", new Vector2(-2.4f, 0.6f)) }, { "hatchCustoms", new KeyValuePair<string, Vector2>("cavernCustoms", new Vector2(0f, 1.1f)) },
+             { "hullDoor", new KeyValuePair<string, Vector2>("cavernWreckHold", new Vector2(0.1f, 1.6f)) }, { "mouthJaw", new KeyValuePair<string, Vector2>("cavernJaw", new Vector2(-2.4f, 0.6f)) },
+             { "cellStair", new KeyValuePair<string, Vector2>("cavernCells", new Vector2(-0.1f, 1.7f)) }, // cellars.py: a door in a brick head against a wall, 1.24 m wide, its dark 0.25 m behind the middle
++            { "circleStair", new KeyValuePair<string, Vector2>("cavernCircle", new Vector2(0f, 2f)) }, // cellars.py: a low kerb with drawn steps, under plain turf until the thirteenth stone is found (FoothillsDress.cs)
+             { "rootDoor", new KeyValuePair<string, Vector2>("cavernMother", new Vector2(-0.35f, 1.5f)) } // set mines.py: a hollow root, shut until its find has been met (FoothillsDress.cs)
+         };
+ 
+@@ -192,6 +193,7 @@ namespace AscendantDao.EditorTools
+         {
+             { "fallMouth", "the cave behind the fall" }, { "millTrap", "the mill cellar" }, { "mouthFurnace", "the cold furnace" },
+             { "hatchCustoms", "the passage under the customs house" }, { "hullDoor", "the wreck's hold" }, { "mouthJaw", "the cave under the Great Jaw" },
++            { "circleStair", "the round room under the Circle" },
+             { "rootDoor", "the hollow under the Mother Tree" }, { "cellStair", "the cells under the discipline house" }
+         };
+ 
+@@ -199,6 +201,7 @@ namespace AscendantDao.EditorTools
+         static Bounds Dark(string mouth, float at)
+         {
+             if (mouth == "millTrap" || mouth == "hatchCustoms" || mouth == "cellStair") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1f, 1.8f, 1f));
++            if (mouth == "circleStair") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1.2f, 1.8f, 1.2f));
+             if (mouth == "rootDoor") return new Bounds(new Vector3(0, 1.2f, at), new Vector3(1.4f, 2.4f, 1.3f));
+             return new Bounds(new Vector3(0, 1.5f, at), new Vector3(mouth == "hullDoor" ? 1.9f : 3.4f, 3f, 1.3f));
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
+index e6db4f40..5f460c49 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
+@@ -296,6 +296,14 @@ namespace AscendantDao.EditorTools
+                         var find = go.AddComponent<AscendantDao.Game.SecretFind>(); find.id = "jungleHollow"; find.whole = shut; under.closed = shut;
+                     }
+                 }
++                if (d.v.name == "circleStair")
++                {
++                    // Plain turf until the thirteenth stone has been found; then the turf is gone for good and the kerb with its steps stands there (SecretFind.cs). Hidden, it leads nowhere and stops nobody.
++                    var turf = PropVariant("circleStairShut"); var both = new GameObject(d.v.name); both.transform.SetParent(root.transform, false); both.transform.position = go.transform.position; go.transform.SetParent(both.transform, true);
++                    var find = both.AddComponent<AscendantDao.Game.SecretFind>(); find.id = "soulStones"; find.searched = go; find.apart = 4f; go.SetActive(false);
++                    if (turf != null) find.whole = KitStreet.Place(both.transform, turf, kitMat, d.at, d.yaw, false); else report.Add("    the Circle's stair has no circleStairShut: bare ground until its find has been met");
++                    foreach (var c in both.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false;
++                }
+                 if (d.v.name.StartsWith("find_"))
+                 {
+                     // As it lay, and the same once searched: the second is shown when the engine says so (SecretFind.cs).
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SecretFind.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SecretFind.cs
+index f8c16bce..18a5cedc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SecretFind.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SecretFind.cs
+@@ -7,7 +7,9 @@ namespace AscendantDao.Game
+     public sealed class SecretFind : MonoBehaviour
+     {
+         public string id; public GameObject whole, searched;
+-        bool open, asked; float next;
++        /// <summary>It waits until they are so far off, in metres: nothing rises under anybody's feet or takes them down unasked.</summary>
++        public float apart;
++        bool open, asked, due; float next;
+ 
+         void OnEnable() { asked = false; next = Time.time + Random.value; }
+ 
+@@ -16,10 +18,10 @@ namespace AscendantDao.Game
+             if (open || Time.time < next) return;
+             next = Time.time + 0.5f;
+             var folk = Folk.Here; if (folk == null) return;
+-            if (folk.Found == id) { Open(); return; }
++            if (due || folk.Found == id) { due = true; if (apart <= 0f || folk.Body != null && (folk.Body.transform.position - transform.position).sqrMagnitude > apart * apart) Open(); return; }
+             if (asked || folk.Engine == null) return;
+             var cam = Camera.main; if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > 140f * 140f) return;
+-            asked = true; folk.Engine.Beside("secret", id, v => { if (v == null) asked = false; else if (this != null && Hunts.B(v, "done")) Open(); });
++            asked = true; folk.Engine.Beside("secret", id, v => { if (v == null) asked = false; else if (this != null && Hunts.B(v, "done")) due = true; });
+         }
+ 
+         void Open() { open = true; if (whole != null) whole.SetActive(false); if (searched != null) searched.SetActive(true); }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index a52ca31f..030cfa54 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -96,6 +96,7 @@ namespace AscendantDao.Game
+         sealed class Thing { public string kind, id, title; /* what they are who stand there, in a house that has become something else: "The doctor" */ public Person who; public int one = -1; public Transform body; public Vector3 at; public float yaw; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
+ 
+         public SaveKeeper keeper;
++        internal Walker Body { get { return walker; } }
+         Rig rig; Walker walker; string land = ""; readonly List<Person> people = new List<Person>(); Person traveller; string due = "";
+         Thing near; JsonValue told; string toldOf = ""; float look, poll, ask, spokeUntil; string spoke = "", spokeOf = ""; bool said, busy; float busySince;
+         readonly Dictionary<string, float> quiet = new Dictionary<string, float>(), reached = new Dictionary<string, float>();
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json b/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
+index 05535df5..a4cd4615 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
+@@ -3,6 +3,7 @@
+   "land": "soulValley",
+   "spots": ["all"], "newFloors": "after", "newSites": "after",
+   "stands": [
++    { "set": "the way down under the Circle", "why": "c75: between the ring and the thirteenth stone, coming up away from the ring", "things": [{"what":"circleStair","at":[-2792,2174],"face":199}] },
+     { "set": "cuts over cuts", "why": "L2320", "things": [{"what":"lastWordCuts","at":[-1106.7,1962.3],"on":"lastWordStone","within":20}] },
+     { "set": "stones at the roadside for what stands off it", "why": "L2286: where each path leaves its way: two broken gate posts and a way mark", "things": [
+       {"what":"gatePostStump","at":[-2674.1,1963.4],"face":258},
