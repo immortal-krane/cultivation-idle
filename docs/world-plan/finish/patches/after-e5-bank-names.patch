@@ -1,0 +1,178 @@
+diff --git a/src/steam/bankNames.test.ts b/src/steam/bankNames.test.ts
+new file mode 100644
+index 00000000..2e6dd472
+--- /dev/null
++++ b/src/steam/bankNames.test.ts
+@@ -0,0 +1,54 @@
++import { readFileSync, readdirSync } from 'node:fs';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import * as steam from './engine';
++import { WATERS } from '../data/fishing';
++import type { GameState } from '../engine/state';
++import { xpForLevel } from '../engine/xp';
++
++// The fishing page is headed with the bank one stands at (Cultivation.cs, Heading). The engine only knows the kind of
++// water, so the client puts the bank's own name in its place: every bank needs one, and the engine's heading has to be
++// the water, alone or with the bait after a colon, and nothing else.
++
++const PLANS = 'unity/AscendantDaoSteam/Assets/World/Regions/';
++const plans = readdirSync(PLANS)
++  // The Foothills' plan is foothills.json; azureFoothills.json beside it holds no banks.
++  .filter((f) => f.endsWith('.json') && f !== 'azureFoothills.json')
++  .map((f) => ({ land: f === 'foothills.json' ? 'azureFoothills' : f.slice(0, -5), banks: (JSON.parse(readFileSync(PLANS + f, 'utf8')) as { banks?: { name: string }[] }).banks ?? [] }));
++const kept = JSON.parse(readFileSync('shared/world/kept-today.json', 'utf8')) as Record<string, Record<string, unknown>>;
++const stand = Object.values(kept).flatMap((sites) => Object.keys(sites).filter((id) => id.startsWith('fish_')));
++
++describe('the banks of the sixteen lands', () => {
++  beforeEach(() => {
++    vi.useFakeTimers();
++    vi.setSystemTime(Date.parse('2026-12-15T10:00:00Z'));
++  });
++
++  afterEach(() => void vi.useRealTimers());
++
++  it('every bank that stands has a name of its own, and its page is headed with the water it replaces', () => {
++    expect(Object.keys(kept)).toHaveLength(16);
++    for (const land of Object.keys(kept)) expect(plans.map((p) => p.land), land).toContain(land);
++    expect(stand.length).toBeGreaterThan(40);
++    steam.beginBirth('');
++    const birth = JSON.parse(steam.birthView()) as { manuals: { id: string }[] };
++    steam.createCultivator(JSON.stringify({ name: 'Wei Lan', gender: 'female', manual: birth.manuals[0].id, path: 'jian', race: 'human' }));
++    const s = JSON.parse(steam.stateJson()) as GameState;
++    s.player.realm = 6;
++    s.tutorial.announced = [...new Set([...s.tutorial.announced, 'skill:fishing'])];
++    s.skills.fishing.xp = xpForLevel(99);
++    steam.open(JSON.stringify(s));
++    while (steam.catchUp(1000) < 1);
++    const waters = WATERS.map((w) => w.name);
++    for (const id of stand) {
++      const [, land, i] = id.split('_');
++      const name = plans.find((p) => p.land === land)?.banks[Number(i)]?.name ?? '';
++      expect(name, id).toMatch(/^[a-z][^:|]+$/);
++      const list = JSON.parse(steam.panel(`craft|${id}|fish|stream|list|0|0`)) as { title: string; recipes: { to: string }[] };
++      expect(waters, id).toContain(list.title);
++      expect(list.recipes.length, id).toBeGreaterThan(0);
++      const one = JSON.parse(steam.panel(list.recipes[0].to)) as { title: string };
++      expect(one.title.split(': '), id).toHaveLength(2);
++      expect(one.title.startsWith(`${list.title}: `), id).toBe(true);
++    }
++  });
++});
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+index e8424771..4495cd0a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+@@ -82,7 +82,7 @@ namespace AscendantDao.Game
+                 if (!B(t, "open")) { if (lentNeeds.Length == 0) lentNeeds = S(t, "needs"); if (more.Count > 0) { lent = near = more.Dequeue(); lentUntil = Time.unscaledTime + 3f; return; } lentUntil = -1f; if (lentNeeds.Length > 0) keeper.Hud.Toast("Not yet. " + lentNeeds); return; }
+                 if (S(t, "page").Length == 0) { lentUntil = -1f; if (settle < 0f && !walker.frozen) Begin(""); return; }
+             }
+-            if (t != null && !Engine.Waiting) { lentUntil = -1f; if (B(t, "open") && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page")); else if (S(t, "needs").Length > 0) keeper.Hud.Toast("Not yet. " + S(t, "needs")); } else if (Time.unscaledTime > lentUntil) lentUntil = -1f;
++            if (t != null && !Engine.Waiting) { lentUntil = -1f; if (B(t, "open") && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page"), lent.name); else if (S(t, "needs").Length > 0) keeper.Hud.Toast("Not yet. " + S(t, "needs")); } else if (Time.unscaledTime > lentUntil) lentUntil = -1f;
+         }
+ 
+         Sites.Site lent; float lentUntil = -1f; Vector3 lentFrom; string lentNeeds = ""; readonly Queue<Sites.Site> more = new Queue<Sites.Site>();
+@@ -270,13 +270,13 @@ namespace AscendantDao.Game
+             var by = at ?? near; var t = Told(by);
+             if (t == null || !B(t, "open")) return at != null;
+             if (at != null) return true; // the key is the hands' (HandWork.cs)
+-            if (S(t, "page").Length > 0) { keeper.Cultivation.OpenPage(S(t, "page")); return true; }
++            if (S(t, "page").Length > 0) { keeper.Cultivation.OpenPage(S(t, "page"), by.name); return true; }
+             Begin("");
+             return true;
+         }
+ 
+         /// <summary>At work, the sword's key opens the place's page instead: something else to make, or another bait.</summary>
+-        void Other() { var t = Told(at); if (t != null && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page")); }
++        void Other() { var t = Told(at); if (t != null && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page"), at.name); }
+ 
+         /// <summary>The recipe or the cast chosen on the place's page.</summary>
+         public static void Choose(string recipe) { if (Here != null && Here.Able && (Here.at ?? Here.near) != null) Here.Begin(recipe); }
+@@ -378,7 +378,7 @@ namespace AscendantDao.Game
+             if (!B(t, "open"))
+             {
+                 if (S(t, "needs").Length == 0) { Hush(); return; } // nothing is done here yet
+-                line = title; under = "Not yet. " + S(t, "needs");
++                line = by.kind == "fish" ? Cultivation.Heading(title, by.name) : title; under = "Not yet. " + S(t, "needs");
+             }
+             else if (at != null)
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+index 39984f81..dd7a246b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+@@ -287,7 +287,15 @@ namespace AscendantDao.Game
+         void Want(string which) { partsShown = false; wanted = which; }
+ 
+         /// <summary>The page of a place they stand at (Acts.cs), from the world: shown as soon as the engine has told it.</summary>
+-        public void OpenPage(string which) { if (hud.MenuOpen) return; opening = Time.unscaledTime + 3f; Want(which); }
++        public void OpenPage(string which, string place = "") { if (hud.MenuOpen) return; opening = Time.unscaledTime + 3f; bank = which.StartsWith("craft|fish_", StringComparison.Ordinal) ? place : ""; Want(which); }
++        string bank = "";
++
++        /// <summary>The engine knows a bank by its kind of water, which bears one name in every land. Where one stands has its own, and that heads the page; a bait after it stays.</summary>
++        internal static string Heading(string told, string place)
++        {
++            if (string.IsNullOrEmpty(place)) return told; int bait = told.IndexOf(": ", StringComparison.Ordinal);
++            return char.ToUpperInvariant(place[0]) + place.Substring(1) + (bait < 0 ? "" : told.Substring(bait));
++        }
+ 
+         void Draw(JsonValue d)
+         {
+@@ -401,7 +409,7 @@ namespace AscendantDao.Game
+         /// <summary>What can be made or cast here: one kind at a time, two to a line, each with what it lacks.</summary>
+         void Recipes(JsonValue d, string focus)
+         {
+-            var p = Page(wanted, S(d, "title"), null, 1300);
++            var p = Page(wanted, Heading(S(d, "title"), bank), null, 1300);
+             live["level"] = hud.Line(p, ""); daoBar = hud.Bar(p, N(d, "part"));
+             live["now"] = hud.Line(p, "");
+             Transform row = null; string on = null; var kinds = d["kinds"].Items;
+@@ -440,7 +448,7 @@ namespace AscendantDao.Game
+         /// <summary>One recipe: what it takes and gives, the fire, the start, and what of it is in the ring to be used.</summary>
+         void Recipe(JsonValue d, string focus)
+         {
+-            var p = Page(wanted, S(d, "title"), S(d, "about"), 1000);
++            var p = Page(wanted, Heading(S(d, "title"), bank), S(d, "about"), 1000);
+             live["now"] = hud.Line(p, "");
+             hud.Line(p, (S(d, "makes") + " " + S(d, "grades")).Trim());
+             foreach (var n in d["needs"].Items) live[S(n, "key")] = hud.Line(p, "");
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs
+index 459935e2..4c6fc0dc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs
+@@ -68,7 +68,9 @@ namespace AscendantDao.Game
+             {
+                 var bank = own.Count > 0 ? own[0] : null;
+                 if (!Water(stand, yaw, out stand, out yaw)) { if (bank != null && !Below(keeper, bank, asked.stand, land)) Lead(keeper, bank, land); return new List<Sites.Site>(); }
+-                Lend(bank ?? new Sites.Site { id = "fish_" + land + "_0", kind = "fish", look = "stream", name = "" }, stand + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 2f, stand, yaw);
++                // By the land's own bank it bears that name, anywhere else the name of the place they are at.
++                string name = bank != null && (bank.stand - stand).sqrMagnitude < 25f * 25f ? bank.name : About(keeper, stand, land, 60f)?.title ?? "";
++                Lend(new Sites.Site { id = bank != null ? bank.id : "fish_" + land + "_0", kind = "fish", look = bank != null ? bank.look : "stream", name = name }, stand + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 2f, stand, yaw);
+                 return new List<Sites.Site>(lent);
+             }
+             at = kind == "ore" ? Rock(stand, ref yaw) : Clear(stand, ref yaw);
+@@ -165,14 +167,20 @@ namespace AscendantDao.Game
+         static bool Below(SaveKeeper keeper, Sites.Site bank, Vector3 from, string land)
+         {
+             Vector3 stand; float face; if (!WayDown(from, out stand, out face)) return false;
+-            NamedPlace of = null; float least = Down; foreach (var p in keeper.places)
++            var of = About(keeper, stand, land, Down); var compass = UnityEngine.Object.FindAnyObjectByType<Compass>(); if (of == null || compass == null) return false;
++            Led = bank.id; shoreIn = land; Shore = new Sites.Site { id = bank.id, kind = bank.kind, look = bank.look, name = of.title, at = stand + Way(face) * 2f, stand = stand, yaw = face, room = 1f, way = new Vector3[0] };
++            compass.Mark(new MapMark { region = land, id = of.id, title = of.title, kind = MapKind, east = -stand.x, north = -stand.z, state = MarkState.Found }, stand.y, Compass.Close); return true;
++        }
++
++        /// <summary>The nearest named place of the land about a point, or null.</summary>
++        static NamedPlace About(SaveKeeper keeper, Vector3 stand, string land, float within)
++        {
++            NamedPlace of = null; foreach (var p in keeper.places)
+             {
+                 if (p.region != land || p.underground || string.IsNullOrEmpty(p.title)) continue;
+-                var d = p.at - stand; d.y = 0f; if (d.magnitude < least) { least = d.magnitude; of = p; }
++                var d = p.at - stand; d.y = 0f; if (d.magnitude < within) { within = d.magnitude; of = p; }
+             }
+-            var compass = UnityEngine.Object.FindAnyObjectByType<Compass>(); if (of == null || compass == null) return false;
+-            Led = bank.id; shoreIn = land; Shore = new Sites.Site { id = bank.id, kind = bank.kind, look = bank.look, name = bank.name, at = stand + Way(face) * 2f, stand = stand, yaw = face, room = 1f, way = new Vector3[0] };
+-            compass.Mark(new MapMark { region = land, id = of.id, title = of.title, kind = MapKind, east = -stand.x, north = -stand.z, state = MarkState.Found }, stand.y, Compass.Close); return true;
++            return of;
+         }
+ 
+         /// <summary>From where they stand over ground and stairs a walker can take, a metre at a time, to the first dry spot by water well below them.</summary>
