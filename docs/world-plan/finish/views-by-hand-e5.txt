@@ -1,0 +1,30 @@
+# Views by hand for World-e5: AscendantDao.exe -savecheck views -views <this file>. name how east north up compass pitch far options
+# Azure, Ember, the Coast: places the first pictures did not show
+azureSeclusion-c-day stand 1264 1180 0 249 8 7 hour=10
+azureSeclusion-c-night stand 1264 1180 0 249 8 7 hour=22
+emberVents-c-day stand 5078 -203 0 63 8 7 hour=10
+emberVents-c-night stand 5078 -203 0 63 8 7 hour=22
+blueFire-c-night stand 9435.7 -209.8 0 153 4 7 hour=22 weather=storm
+# Kunlun: each named thing from five metres. Is there something to be seen where one presses?
+unswornHouse-errand eye 9065.4 1230.5 2 80 14 0 hour=10
+unswornHouse-list eye 9074.8 1215.1 2 80 14 0 hour=10
+unswornHouse-jar eye 9057.4 1220.0 2 80 14 0 hour=10
+unswornHouse-hall eye 9073.4 1228.3 2 80 14 0 hour=10
+backPracticeCourt-sentinels eye 8627.0 1220.5 2 107 14 0 hour=10
+struckTable-robes eye 4932.9 1190.2 2 63 14 0 hour=10
+townHornfold-horns eye 5878.6 777.2 2 24 14 0 hour=10
+townUnderfall-spray eye 5649.9 1705.6 2 173 14 0 hour=10
+townSeafoot-brake eye 9042.1 627.4 2 208 14 0 hour=10
+douIronWoolClan-pen eye 5817.7 1282.7 2 290 14 0 hour=10
+douIronWoolClan-horns eye 5815.9 1294.4 2 260 14 0 hour=10
+ropeBasketLibrary-goat eye 7418.5 1606.9 2 293 14 0 hour=10
+ropeBasketLibrary-bees eye 7413.8 1614.8 2 353 14 0 hour=10
+ropeBasketLibrary-roads eye 7421.9 1606.6 2 353 14 0 hour=10
+ropeBasketLibrary-seat eye 7415.2 1610.6 2 293 14 0 hour=10
+wellDiggersHouse-mule eye 7351.9 189.1 2 315 14 0 hour=10
+wellDiggersHouse-yard eye 7354.7 180.9 2 315 14 0 hour=10
+westDoor-ring eye 4793.2 824.4 2 308 14 0 hour=10
+westDoor-note eye 4798.4 830.8 2 308 14 0 hour=10
+westDoor-middle eye 4799.0 825.7 2 308 14 0 hour=10
+sealedAbode-court eye 4389.8 871.8 2 281 14 0 hour=10
+townRamstone-block eye 7100.1 885.6 2 214 14 0 hour=10
