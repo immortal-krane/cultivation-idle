@@ -19,6 +19,8 @@ answers by a script (118 of 118). Nothing is paid, asked for or kept in the save
 - **Partly told until its thing stands:** 7, 8, 12, 18, 22, 23, 25, 29, 37, 39. 7 and 8 say nothing at all before then.
 - **Shut as a whole until its things stand:** 2, 15, 19, 20, 24, 28, 31, 34, 35.
 - **For the owner:** 27's last line says forty steps, and the two marks are 4.7 m apart (about six steps). It is switched off by `waits = true`.
+- **For the owner:** 24's line at the belt says that the city road goes left at the old arch. The road runs straight through. That line and the last
+  one after it are switched off the same way until the owner has chosen the words.
 
 What to build is in `docs/world-plan/finish/SMALL-STORIES-PROPS.md`, first half.
 
@@ -28,5 +30,5 @@ choice: `willowmere -- -other` plays the other way. The check says itself that a
 
 A story that goes on in other lands is played in one run with `-- -only <names, with commas> -chain`.
 
-Look at: 2's nest in the arch, 7's boards on the stair, 23's ledger and 24's hat (heights from paper); 32 and 34's people on snow; 17's student beside the stone.
+Look at: 20's straw, which must lie on the farmhouse's doorstep; 24's worn grass, clear of the arch's foot; 2's nest in the arch, 7's boards on the stair, 23's ledger and 24's hat (heights from paper); 32 and 34's people on snow; 17's student beside the stone.
 Not there: the light shake of 28. The game has no shake of the camera, and none was added.

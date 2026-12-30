@@ -21,13 +21,13 @@ seen in the game with its thing yet. **Bold** numbers stay shut as a whole until
 | 18 | `ferryPost` | a mooring post with a small bell and three rope ends, one untied and two not | willowmere -2330, -1004, 180 | 1.8 m high | nothing |
 | **19** | `flourSack` | one filled sack, tied | willowmere -1621.4, -988.6 by the mill door, and -1578, -940 at the roadside | 0.6 m high | one sack out of `goodsCartSacks` |
 | **20** | `scarecrowBig` | five of them, one with its back turned | willowmere, by the paddies of Dyke End, about -1938, -178 | as it is | `scarecrowBig` as it is |
-| **20** | `scarecrowHat` | the same scarecrow in a farmer's other hat | willowmere -1954, -198, 45 | as above | `scarecrowBig`, with a different hat |
-| **20** | `strawStep` | a doorstep with a handful of straw on it | willowmere -1960, -206, 45; better on a real doorstep of Dyke End, if you tell me which | 1.2 x 0.5 m | nothing |
+| **20** | `scarecrowHat` | the same scarecrow in a farmer's other hat | willowmere -1965, -203, 45 | as above | `scarecrowBig`, with a different hat |
+| **20** | `strawStep` | only a handful of straw, laid on a real doorstep | willowmere -2002, -233.7, 213, the nearest farmhouse of Dyke End (read from the layout; to be seen in the game) | 1.2 x 0.5 m | nothing |
 | 22 | `dryTraps` | three stakes with eel traps hanging on them, quite dry | blackwindMarsh -2404, -3759, 45 | about 3 m wide, 1.6 m high | `eelTrap` |
 | 23 | `thinLedger` | a thin ledger lying open on its oilcloth | redDust 3202.1, -1091.7 (customs house, 0.9 m over the floor, on what stands there) and 3505.4, -1993.1 (salt watchtower, under the stair) | 0.35 x 0.25 m | `openBook` |
 | **24** | `hatOnPeg` | an official's hat on a bent peg, with its bit of board | redDust 3202.5, -1087.9, 1.6 m over the floor, face 0 | 0.4 m | nothing |
-| **24** | `beltFolded` | a belt of office, folded on a flat stone, buckle up | redDust 2963, -1475, 45 (the arch over the old salt road) | stone 0.7 m, 0.5 m high | nothing |
-| **24** | `wornGrass` | a flat trodden track that leaves the road to the right | redDust 2966.5, -1477.5, 135 | about 6 x 0.8 m, flat | nothing. The line says the city road goes left here and the grass is worn to the right: please tell me if the place says otherwise |
+| **24** | `beltFolded` | a belt of office, folded on a flat stone, buckle up | redDust 2961.4, -1475.1, 45 (the arch over the old salt road) | stone 0.7 m, 0.5 m high | nothing |
+| **24** | `wornGrass` | a flat trodden track that leaves the road to the right of whoever walks to the city (north-west); its length runs along its front | redDust 2961.8, -1472.4, 50 | about 6 x 0.8 m, flat | nothing. No road goes left here, so the line at the belt waits for the owner |
 | 25 | `furnaceShard` | a curved piece of fired clay as thick as an arm, glazed inside | emberWastes 7338, -660, 218; 5063.6, -860.8, 230; 5497, -1697, 320 | 1.2 x 0.8 m | nothing |
 | **26** | `anvil`, `trunkBurnt` | the smith's anvil out of doors, and a burnt trunk to take charcoal from | emberWastes 5043.2, -877.4, 339; and 5391, -725, 60 | as they are | both as they are |
 | **28**, 29 | `ventHole` | a round hole in a low rim of stone, dark inside, a little heat over it if cheap | emberWastes 5088, -893; 5120, -912; 5099, -923; and 6902, -1690 | 1.1 m across, 0.25 m high | nothing |

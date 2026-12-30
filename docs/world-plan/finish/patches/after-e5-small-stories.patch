@@ -48,10 +48,10 @@ index deba91b..b35e403 100644
              new Story { id = "cupStillWarm", land = "azureFoothills", title = "The Cup Still Warm", beats = new[]
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs
 new file mode 100644
-index 0000000..624dc1e
+index 0000000..0de9c73
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,367 @@
 +// The small stories, first half: numbers 2 to 39 of the drafts (unity/out/handover/world-overhaul/ledger/drafts), Azure Foothills to
 +// Kunlun with one of the Fens and two of Cloudpiercer. The words are the owner's own, of 29 December 2026, letter for letter.
 +// 1 is the same as 22 and 3 the same as 34; 9, 10 and 11 are in the second half (Stories.SmallB.cs).
@@ -156,7 +156,7 @@ index 0000000..624dc1e
 +                new Beat { name = "told", spoke = "towns", point = true, en = At(-2000f, -240f), within = 110f, line = "We put up four scarecrows. My wife says four. I say four. Go and count them after dark." },
 +                new Beat { name = "first", point = true, en = At(-1937f, -180f), within = 24f, from = 20f, until = 4f, after = "told", line = "Five. The fifth has its back to you." },
 +                new Beat { name = "second", point = true, en = At(-1937f, -180f), within = 24f, from = 20f, until = 4f, after = "first", noons = 1, line = "Five. The fifth is nearer the house, and is wearing the farmer's other hat." },
-+                new Beat { name = "third", point = true, en = At(-1937f, -180f), within = 24f, from = 20f, until = 4f, after = "second", noons = 1, line = "Four. There is straw on the doorstep." },
++                new Beat { name = "third", point = true, en = At(-1969f, -207f), within = 45f, from = 20f, until = 4f, after = "second", noons = 1, line = "Four. There is straw on the doorstep." },
 +                new Beat { name = "hatBack", spoke = "towns", point = true, en = At(-2000f, -240f), within = 110f, after = "third", beaten = "walkingScarecrow", line = "He has his hat back. He says that he will not wear it. She says that he will.", note = End },
 +            } });
 +            things.Add(new Prop { id = "oneTooMany/one", land = "willowmere", model = "scarecrowBig", en = At(-1944f, -188f), face = 200f });
@@ -164,8 +164,8 @@ index 0000000..624dc1e
 +            things.Add(new Prop { id = "oneTooMany/three", land = "willowmere", model = "scarecrowBig", en = At(-1932f, -170f), face = 230f });
 +            things.Add(new Prop { id = "oneTooMany/four", land = "willowmere", model = "scarecrowBig", en = At(-1948f, -173f), face = 190f });
 +            things.Add(new Prop { id = "oneTooMany/fifth", land = "willowmere", model = "scarecrowBig", en = At(-1938f, -178f), face = 30f, from = 20f, until = 5f, after = "told", bar = "first", barNoons = 1 });
-+            things.Add(new Prop { id = "oneTooMany/hat", land = "willowmere", model = "scarecrowHat", en = At(-1954f, -198f), face = 45f, from = 20f, until = 5f, after = "first", noons = 1, bar = "second", barNoons = 1 });
-+            things.Add(new Prop { id = "oneTooMany/straw", land = "willowmere", model = "strawStep", en = At(-1960f, -206f), face = 45f, after = "second", noons = 1, through = true });
++            things.Add(new Prop { id = "oneTooMany/hat", land = "willowmere", model = "scarecrowHat", en = At(-1965f, -203f), face = 45f, from = 20f, until = 5f, after = "first", noons = 1, bar = "second", barNoons = 1 });
++            things.Add(new Prop { id = "oneTooMany/straw", land = "willowmere", model = "strawStep", en = At(-2002f, -233.7f), face = 213f, after = "second", noons = 1, through = true });
 +
 +            // ================================================================ Red Dust
 +            // 2. Xie Wen is of the Iron Abacus Hall, a new place: spoken with under its name.
@@ -189,17 +189,18 @@ index 0000000..624dc1e
 +            things.Add(new Prop { id = "couldNotPay/ledger", land = "redDust", model = "thinLedger", en = At(3202.1f, -1091.7f), face = 0f, floor = 0.3f, up = 0.9f });
 +            things.Add(new Prop { id = "couldNotPay/book", land = "redDust", model = "thinLedger", en = At(3505.4f, -1993.1f), face = 340f, floor = 1.62f });
 +
-+            // 24. The worn grass at the arch has to be there, or its last sentence is not true.
++            // 24. `belt` waits for the owner: it says that the city road goes left at the arch, and the old salt road runs straight through it to the city.
++            // The worn grass leaves it to the right of whoever walks to the city, as the line says.
 +            stories.Add(new Story { id = "sentForTakings", land = "redDust", title = "The Man Sent for the Takings", things = "hat, belt, grass", beats = new[]
 +            {
 +                new Beat { name = "told", spoke = "towns", line = "The city sent a man out for the toll-keeper's last takings. He signed for the key. That is all that we have of him: a very good signature." },
 +                new Beat { name = "peg", prop = "sentForTakings/hat", within = 2f, verb = "look", ask = "Look at the peg", line = "An official's hat, hung up properly. It has been there so long that the peg has bent." },
-+                new Beat { name = "belt", prop = "sentForTakings/belt", within = 2.2f, verb = "look", ask = "Look at the belt", line = "A belt of office, folded, and laid on the stone with the buckle up. Nobody took it from him. The road to the city goes left here, and the grass is worn to the right." },
++                new Beat { name = "belt", waits = true, prop = "sentForTakings/belt", within = 2.2f, verb = "look", ask = "Look at the belt", line = "A belt of office, folded, and laid on the stone with the buckle up. Nobody took it from him. The road to the city goes left here, and the grass is worn to the right." },
 +                new Beat { name = "river", seat = "the seat by the Dust River", sat = 8f, after = "peg, belt", line = "It is a good place to sit without a hat.", note = End },
 +            } });
 +            things.Add(new Prop { id = "sentForTakings/hat", land = "redDust", model = "hatOnPeg", en = At(3202.5f, -1087.9f), face = 0f, floor = 0.3f, up = 1.6f });
-+            things.Add(new Prop { id = "sentForTakings/belt", land = "redDust", model = "beltFolded", en = At(2963f, -1475f), face = 45f });
-+            things.Add(new Prop { id = "sentForTakings/grass", land = "redDust", model = "wornGrass", en = At(2966.5f, -1477.5f), face = 135f, through = true });
++            things.Add(new Prop { id = "sentForTakings/belt", land = "redDust", model = "beltFolded", en = At(2961.4f, -1475.1f), face = 45f });
++            things.Add(new Prop { id = "sentForTakings/grass", land = "redDust", model = "wornGrass", en = At(2961.8f, -1472.4f), face = 50f, through = true });
 +
 +            // ================================================================ Blackwind Marsh
 +            // 21. It goes on after the tale of the same name. The lamp's flame, the furrow and the prints are Wonders.cs's.
