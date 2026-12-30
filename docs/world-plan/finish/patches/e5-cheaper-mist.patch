@@ -1,9 +1,57 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+index 0f569e2..3574510 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+@@ -197,7 +197,8 @@ namespace AscendantDao.Game
+         }
+ 
+         static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards"), LowId = Shader.PropertyToID("_AirLow");
+-        static readonly bool NoLow = Route.Flag("-nolowmist");
++        /// <summary>Off until it is known to be cheap enough: -lowmist lays it on the water on misty days and round sunrise. The check turns it on for itself.</summary>
++        internal static bool lowOn = Route.Flag("-lowmist");
+         /// <summary>For the checks: how much of the shallow mist lies on the water now, 0 to 1; and none of it, to compare.</summary>
+         internal static float Low { get; private set; }
+         internal static bool noLow;
+@@ -220,7 +221,7 @@ namespace AscendantDao.Game
+             Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open));
+             float add = 0.34f * Mathf.Min(1f, now.strength) * clear * open; Shader.SetGlobalVector(SunId, new Vector4(glow.r * add, glow.g * add, glow.b * add, 0f));
+             Shader.SetGlobalVector(FarId, new Vector4(high.r, high.g, high.b, 0.34f * open));
+-            Low = NoLow || noLow ? 0f : open * Mathf.Clamp01(mist + 0.75f * clear * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, now.mist))); Shader.SetGlobalVector(LowId, new Vector4(Low, 0f, 0f, 0f)); // on misty days, and round sunrise on clear ones
++            Low = !lowOn || noLow ? 0f : open * Mathf.Clamp01(mist + 0.75f * clear * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, now.mist))); Shader.SetGlobalVector(LowId, new Vector4(Low, 0f, 0f, 0f)); // on misty days, and round sunrise on clear ones
+             Shader.SetGlobalVector(TowardsId, Quaternion.Euler(now.sunInSky) * Vector3.back);
+         }
+ 
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
-index 0ae2a7c..1fe4e91 100644
+index 0ae2a7c..6bd2811 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
-@@ -21,7 +21,7 @@ namespace AscendantDao.Game
+@@ -1,5 +1,6 @@
+ // The shallow mist on the water (Shaders/Air.shader; -only lowmist): on a misty morning in the marsh and at a clear sunrise over a river it lies there, by noon it is gone. The same picture with
+-// and without it, a second later to see it drift, and what it costs. With -nolowmist it must say FAIL.
++// and without it, a second later to see it drift, and what it costs. It is off in the game unless -lowmist is given: this turns it on
++// for itself and puts it back.
+ using System.Collections;
+ using UnityEngine;
+ 
+@@ -10,6 +11,12 @@ namespace AscendantDao.Game
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LowMistPart() { More["lowmist"] = t => t.LowMistRun(); }
+ 
+         IEnumerator LowMistRun()
++        {
++            bool low = DayLight.lowOn; DayLight.lowOn = true; yield return LowMistShown(low); DayLight.lowOn = low; k.clock.hour += 0.02f; yield return null; // as the start had it
++        }
++
++        /// <summary>`given`: whether this start asked for it by its switch.</summary>
++        IEnumerator LowMistShown(bool given)
+         {
+             float wasHour = k.clock.hour;
+             foreach (var one in new[] { ("marsh", "blackwindMarsh", "mist", 6f, EN(-1562f, 0f, -3760f), 180f), ("river", "azureFoothills", "clear", 5.6f, Vector3.zero, 0f) })
+@@ -19,9 +26,11 @@ namespace AscendantDao.Game
+                 else p.y = w.world.CoarseHeight(p.x, p.z) + 1f;
+                 yield return Put(p, yaw); p = w.transform.position; yield return new WaitForSeconds(14f); // the weather comes slowly
                  var near = WatersNear.Here; bool water = near != null && near.Any; float low = DayLight.Low; Say(water && low > 0.3f, at + ": " + low.ToString("0.00") + " of it lies at " + k.clock.hour.ToString("0.0") + (water ? "" : ", and no water is known round the eye"));
++                if (one.Item1 == "marsh" && !given) { DayLight.lowOn = false; k.clock.hour += 0.02f; yield return new WaitForSeconds(0.5f); Say(DayLight.Low == 0f, "lowmist: without a switch none of it lies, in the same hour and weather: " + DayLight.Low.ToString("0.00")); DayLight.lowOn = true; k.clock.hour -= 0.02f; yield return new WaitForSeconds(0.5f); }
++                else if (one.Item1 == "marsh") said.Add("LOOK lowmist: this start was given -lowmist, so nothing is said of a start without it");
                  var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var eye = p + Vector3.up * 2.4f; var to = eye + fwd * 30f + Vector3.down * 2f; yield return From(eye, to, "lowmist-" + one.Item1 + "-0"); yield return From(eye, to, "lowmist-" + one.Item1 + "-1");
                  DayLight.noLow = true; k.clock.hour += 0.02f; yield return new WaitForSeconds(0.5f); yield return From(eye, to, "lowmist-" + one.Item1 + "-without"); DayLight.noLow = false; k.clock.hour -= 0.02f; yield return new WaitForSeconds(0.5f);
 -                if (one.Item1 == "marsh") yield return Cost("lowmist", off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
@@ -38,11 +86,15 @@ index 6e0ab7d..ad6904d 100644
          }
  
 diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
-index 7c7e093..05ee80c 100644
+index 7c7e093..c43fc2e 100644
 --- a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
 +++ b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
-@@ -27,18 +27,27 @@ Shader "AscendantDao/Air"
-             float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); 0 with -nolowmist
+@@ -24,21 +24,30 @@ Shader "AscendantDao/Air"
+             float4 _AirSun;         // what the sun adds to it, looking that way
+             float4 _AirFar;         // the far hills' colour; alpha: how far they turn to it
+             float4 _AirTowards;     // towards the sun
+-            float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); 0 with -nolowmist
++            float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); 0 without -lowmist
              TEXTURE2D(_NearWater); float4 _NearWaterAt; // how high the water stands round the eye (WatersNear.cs); x the height times y, y how much of it is known
  
 +            float4 _NearWaterSpan; // x: the lowest water in that picture, y: the highest
