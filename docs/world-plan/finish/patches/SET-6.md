@@ -2,7 +2,7 @@
 
 The list for a script is `set-6.txt`; World-e5's set is in the code since 53dd46de, so it goes straight on the tip. On 30 December all fourteen fit there, by git alone. **Not compiled as a whole yet:** the eight between the tree mend and heaven's storm were (0 errors), but three have changed since (`after-e5-flour`, `after-e5-small-stories`, `after-e5-stories-40-84`). That is done once World-e5 stands.
 
-**A pair, both or neither:** `lair-tree-and-throne-2` first, then `after-e5-tree-hall`. The first lies on main, in `unity/out/handover/world-overhaul/prep/faults/` (6dffc453, never the older patch without the 2). Without it nobody gets into the hollow tree, and one let out of the hall would stand inside something solid. If the two models are not made again in Blender, or the Venom Jungle is not built again, the hall stays out as well. The mend may go in without the hall.
+**A pair, both or neither:** `lair-tree-and-throne-2` first, then `after-e5-tree-hall`. The first lies on main, in `unity/out/handover/world-overhaul/prep/faults/` (22c60488, never the older patch without the 2). Without it nobody gets into the hollow tree, and one let out of the hall would stand inside something solid. If the two models are not made again in Blender, or the Venom Jungle is not built again, the hall stays out as well. The mend may go in without the hall.
 
 | Patch | Wants besides |
 | --- | --- |
@@ -35,3 +35,5 @@ Worked out from the recipe's solid boxes and the row in `Lairs.cs`, for a body 0
 | Tightest place on the straight line in, to each side | inside one | 0.87 m (0.39 is needed) |
 
 One let out looks at the open door and can walk straight out. To look at in the game: `-savecheck lairs`, both rounds of "the hall in the hollow tree", and the walk `lair-venomJungle`.
+
+**The models are built** (structures, 30 December): the hollow tree, the general's seat and the two new fences lie in the shared notes folder's `kit-after-e5`; its README says how they go in. Tree and seat: two glbs and their two rows of `kit.json`, no sheet changes. Fences: all 63 `smallstories` files, their sheet and `sets/smallstories.json` together. The recipe is `lair-tree-and-throne-2.patch` as on main at 22c60488; the copy at its first commit left one side's roots uncut. Then the Venom Jungle and the Fallen Battlefield are built again. Not seen in the game.
