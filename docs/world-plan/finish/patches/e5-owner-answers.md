@@ -1,6 +1,6 @@
 # The owner's yes to the words, for World-e5
 
-By prep-code, 29 December 2026, evening. The owner answered every card of `WHAT-WAITS-FOR-YOU.html`. This is what goes in, in four patches, in this order. **Read and written only: nothing of it is compiled, tested or run yet**, because World-e4 is being built.
+By prep-code, 29 December 2026, evening. The owner answered every card of `WHAT-WAITS-FOR-YOU.html`. This is what goes in, in four patches, in this order. **Compiled and tested on 29 December, not run in the game**; see `SET-5.md`. Number 37 passes now, and so do both exact boundaries, short orders and the hour that runs out while the page is open (c65, still shut).
 
 | Patch | What | Changes |
 | --- | --- | --- |

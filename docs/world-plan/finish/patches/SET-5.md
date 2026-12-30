@@ -2,7 +2,7 @@
 
 Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 25 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
 
-**Three things kept apart.** *Compiled*: all 25 together, outside Unity: game, editor and pack, 0 errors. *Tested*: nothing yet, the tests wait until the game is quiet. *Seen in the game*: nothing.
+**Three things kept apart.** *Compiled*: all 25 together, outside Unity: game, editor and pack, 0 errors. *Tested*, 29 December about 23:00, after `ship-spots`: 14 test files, 1,028 cases, all pass (one only after the test itself could read Windows line ends). That covers the words, orders, pledges, places, rooms and the season, in the engine alone. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
 
 Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only, so nothing is known of them. `e5-hunters-dare` has Windows line ends in this checkout; it goes on here as it is, and elsewhere after `tr -d '\r'`.
 
@@ -36,16 +36,68 @@ Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only
 
 **Left out:** the beasts. The first `e5-night-mist` too (over the limit); the one in the list is the new one, which is off unless it is asked for. Whoever would rather leave both mists out takes the two lines away: nothing rests on them.
 
-## Which check plays which words
+## Which run plays which words, and what the account needs first
 
-A group counts as played only when the run says so. What is `SHUT`, `NOT OPEN` or `not now` was not played: that group waits, and is taken out of the list in `list.ts` or `waiting.ts` by name.
+**Three runs, on throwaway accounts only:**
 
-- **`-places -play -use` presses it (24):** nightInTheStable, stripInTheWindow, supperOfRazors, lettingOut, boxInTheVault, atHerFeet, lampsOfTheGuests, postsAsYouLike, theGoodColumn, redWindfall, loadTheCart, dressTheStone, fieldLunch, greyToWhite, doorInLine, priceInSilk, lampOfBone; and riders, whose line is what the stable says to somebody without a mount. In part, the rest by `newwords`: eelSupper, throughTheDoor, shardThatSweats, twineOnTheNail, rodAndNet, ownBeastInThePens.
-- **`-only newwords` alone (9):** lentInTheHills, fiveThingsTold, lowestStep, sluiceIsTold, mirrorKnows, lentAndUseful, offTheCart; and two that wait for a day: gateIsOpen (while the Withered Bone Forest is open), redSnowInWinter (winter).
-- **`-only newwords` for the houses and caves (18):** merchantAtTable, supper, denBeasts, furnaceForHire, viewingTheSale, sideChambers, rareOre, bookStall, pledges, cavesApart, craftToCraft, seasonDishes, elderHour, teaQuestion, shrineBlessing, craftLessons, permit, plays. That one can stand at the thing is for `-savecheck rooms -pages` and `-savecheck under`.
-- **Expected to stay shut on a new save:** supper, elderHour, craftToCraft, permit (one must be known, of the sect, or skilled), and three of the four season dishes. Up to chance: the merchant, a sale.
-- The false map and the watcher’s book: `-savecheck stories`, `mapOneLie` and `watchersBook`. The two bare caves (c64): `-savecheck under`, which presses every thing below.
+- **A**, a land's tasks, orders, loans: `-places -land <l> -play -rounds 6 -use -pages`. First `node docs/world-plan/finish/test-account.mjs <account> ready <l>`, between sittings `... next <l>`. `ready` gives the land's sect at rank 5, a beast to ride, the crafts and the goods that tasks ask for.
+- **B**, what A does not press: `-savecheck lastlands -only newwords`. A presses works and tasks. It does not press a question ("ask:"), a seat, or the trade at a counter, and it never goes into a house.
+- **C**, that one can stand at the thing in a house or cave and that its page opens: `-savecheck rooms -pages`, `-savecheck under`. It presses nothing on the page.
+
+A group counts as played only when its run says so. `SHUT`, `NOT OPEN` or "not now" is not played: that group waits, and its name comes out of `list.ts` or `waiting.ts`.
+
+### Places
+
+| Group | Run | Place | The account needs first |
+| --- | --- | --- | --- |
+| nightInTheStable | A | redDust:townCaravanRest | a beast to ride (`ready`), 16 to 22 |
+| riders | A, **not** readied | redDust:townCaravanRest | **no** beast to ride: the stable says so |
+| stripInTheWindow | A | redDust:townRedDustCity | one `xuan_sheet` (`ready`) |
+| boxInTheVault | A | redDust:ironAbacusHall | its `mule` done |
+| redWindfall | A | redDust:arrowOrchard | its `bank` done; every tenth day (`next`) |
+| eelSupper | A, then B | willowmere:townReedLanding | its `eels` done, 15 to 21; for the question the sleeve lent (B borrows it) |
+| loadTheCart | A | willowmere:townPaddyford | its `furrow` done; **autumn** (`next`, up to 45 days of the walk) |
+| fieldLunch | A | willowmere:townPaddyford | its `pots` done, 9 to 13 |
+| dressTheStone | A | willowmere:townMillrace | its `start` done |
+| rodAndNet | A, then B | willowmere:heronwatch | a `hand_net` to give; the rod lent (B borrows it) |
+| supperOfRazors | A | leviathanCoast:townSaltgrass | its `razors` done |
+| lampOfBone | A | leviathanCoast:townRibstead | its `healed` done; the goods for the order |
+| lettingOut | A | frostpeak:townWarmwater | one day in seven, 17 to 23 (`next`) |
+| atHerFeet | A | venomJungle:townSaltvine | its `vine` done, 5 to 9; the order wants its goods |
+| doorInLine | A | venomJungle:tombWithItsDoorOutside | its `gate` done |
+| throughTheDoor | A, then B | venomJungle:beastHead | of the Myriad Beast sect, rank 4 (`ready`); its `long` done; the question after its `audience` |
+| lampsOfTheGuests | A | soulValley:townLanternRest | 9 to 19 |
+| shardThatSweats | A, then B | mirageSands:townPottersShade | its `jar` done, 5 to 11; then the same account to the Foothills' Blue Bowl Kiln for the question |
+| postsAsYouLike | A | azureFoothills:azureTrial | 6 to 20. That one can leave in the middle is for the owner's walk |
+| theGoodColumn | A | blackwindMarsh:moonPiles | of the Blood Moon Palace (`ready`) |
+| priceInSilk | A | blackwindMarsh:quietLoomHouse | standing 2 with the house, and the silk |
+| greyToWhite | A | emberWastes:townSaltash | its `rake` done |
+| twineOnTheNail | A, then B | thousandIsles:townNetmend | the order: its `hole` done, and fur; the question: nothing |
+| ownBeastInThePens | A, then B | southernWilds:hallOfSharedBreath | its `chosen` done, a beast of one's own |
+| offTheCart | B | emberWastes:townCinderforge | nothing. Her line about the shelf: four days since they met |
+| lentInTheHills | B | four places of the Foothills | nothing given; B borrows each thing. What is lent only to a sect's own wants `ready` |
+| lentAndUseful | B | four places of the Soul Valley | the same, from the Borrowers' Market |
+| fiveThingsTold | B | Cinderforge, Tidewatch, Gullwatch, Sand Readers' Tower, Netmend | nothing |
+| sluiceIsTold, lowestStep | B | Willowmere, the Tipsy Heron and Goosewater | nothing. The seat itself (c25) is for the eye |
+| mirrorKnows | B after A | soulValley:lampMirror | its `face` done |
+| gateIsOpen | B | azureFoothills:witheredBoneGate | a time at which the Withered Bone realm is open |
+| redSnowInWinter | B | frostpeak:redSnow | **winter**, and a day since they met |
+
+### Houses and caves, all run B, and C for reaching the thing
+
+| Group | The account needs first |
+| --- | --- |
+| bookStall, plays, teaQuestion, craftLessons, shrineBlessing, sideChambers, cavesApart, denBeasts | nothing |
+| pledges, furnaceForHire | stones, and for a pledge something to leave |
+| viewingTheSale | an hour at which the sale lets one in |
+| merchantAtTable | the travelling merchant in the land |
+| rareOre | a land that has rare ore for them |
+| elderHour | of the sect that holds the land (`ready azureFoothills`) |
+| permit | known in the town for 3 days: at a home's door on 3 days |
+| supper | known for 6 days, 17 to 21 |
+| craftToCraft | forging 30, alchemy 36 |
+| seasonDishes | each of the four in its own season: four visits |
+
+The false map and the watcher's book: `-savecheck stories -stories -only mapOneLie` and `watchersBook`. The two bare caves (c64): `-savecheck under`.
 
 The owner's limit still holds: the stable, the rider's words and the bone gate go in or stay out together.
-
-Places for the first run: `redDust:townCaravanRest,redDust:townRedDustCity,redDust:ironAbacusHall,redDust:arrowOrchard,willowmere:heronwatch,willowmere:townReedLanding,willowmere:townPaddyford,willowmere:townMillrace,venomJungle:beastHead,venomJungle:townSaltvine,venomJungle:tombWithItsDoorOutside,thousandIsles:townNetmend,leviathanCoast:townSaltgrass,leviathanCoast:townRibstead,frostpeak:townWarmwater,soulValley:townLanternRest,soulValley:lampMirror,mirageSands:townPottersShade,azureFoothills:azureTrial,southernWilds:hallOfSharedBreath,blackwindMarsh:quietLoomHouse,blackwindMarsh:moonPiles,emberWastes:townSaltash`
