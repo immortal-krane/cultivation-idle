@@ -223,13 +223,18 @@
    1536,
    128
   ],
+  "timber75614aY": [
+   384,
+   1536,
+   128
+  ],
   "stoneb99c74_1.6_0.6_0": [
    256,
    1536,
    128
   ],
-  "timber75614aY": [
-   384,
+  "timber75614aX": [
+   1024,
    1536,
    128
   ],
@@ -243,38 +248,13 @@
    1536,
    128
   ],
-  "kitClothd8c7a3": [
-   768,
-   1536,
-   128
-  ],
-  "flata9a69c": [
-   896,
-   1536,
-   128
-  ],
-  "timber75614aX": [
-   1024,
-   1536,
-   128
-  ],
-  "roofFascia6f4827": [
-   1152,
-   1536,
-   128
-  ],
   "timber5b4a3aX": [
    1280,
    1536,
    128
   ],
-  "timber96673aY": [
-   1408,
-   1536,
-   128
-  ],
-  "timber8a6a4aX": [
-   1536,
+  "kitClothd8c7a3": [
+   768,
    1536,
    128
   ],
@@ -285,6 +265,26 @@
   ],
   "timber5b4a3aY": [
    1792,
+   1536,
+   128
+  ],
+  "flata9a69c": [
+   896,
+   1536,
+   128
+  ],
+  "roofFascia6f4827": [
+   1152,
+   1536,
+   128
+  ],
+  "timber96673aY": [
+   1408,
+   1536,
+   128
+  ],
+  "timber8a6a4aX": [
+   1536,
    1536,
    128
   ],
@@ -305,6 +305,11 @@
   ],
   "stMoss66743f": [
    256,
+   1664,
+   128
+  ],
+  "stRopeb39a6c": [
+   1152,
    1664,
    128
   ],
@@ -338,11 +343,6 @@
    1664,
    128
   ],
-  "stRopeb39a6c": [
-   1152,
-   1664,
-   128
-  ],
   "timber5d4a3aX": [
    1280,
    1664,
@@ -371,6 +371,11 @@
   "timber8a7a58X": [
    1920,
    1664,
+   128
+  ],
+  "stInk22242a": [
+   896,
+   1920,
    128
   ],
   "timber5d5142Z": [
@@ -485,11 +490,6 @@
   ],
   "stWick8d8468": [
    768,
-   1920,
-   128
-  ],
-  "stInk22242a": [
-   896,
    1920,
    128
   ],
@@ -705,10 +705,39 @@
    "bytes": 138916
   },
   {
+   "name": "cliffWalkOpen",
+   "kit": "land",
+   "w": 12.2,
+   "d": 3.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 860,
+    "LOD1": 732,
+    "LOD2": 216
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.1
+   },
+   "materials": {
+    "mm_darkTimber_5b4a3a": 102,
+    "mm_darkTimber_75614a": 144
+   },
+   "bytes": 118552
+  },
+  {
    "name": "ribSands",
    "kit": "land",
-   "w": 66,
-   "d": 32,
+   "w": 66.0,
+   "d": 32.0,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1026,9 +1055,9 @@
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 1.7,
-  "atlasBake": 3.8,
-  "export": 1.0
+  "build": 2.7,
+  "atlasBake": 2.7,
+  "export": 2.7
  },
  "sheet": "steamKit_steeps",
  "size": 2048

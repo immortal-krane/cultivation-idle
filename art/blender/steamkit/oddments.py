@@ -97,7 +97,8 @@ def _strokes(rnd):
 
 def last_word_cuts(m, rnd, lod):
     tris = _stone(lod)
-    tones = (paint('CutOld', '#6a6479'), paint('CutMid', '#8983a0'), paint('CutNew', '#c4bed4'))
+    # under the names of the colours they were first, so that the set's sheet stays and no land that wears it has to be built again
+    tones = tuple(P.flat(c, name=n) for c, n in (('#6a6479', 'odCutOld6d677b'), ('#8983a0', 'odCutMid837d93'), ('#c4bed4', 'odCutNew9a94aa')))
     for depth, layer in enumerate(_strokes(rnd)):
         for k, (line, wide) in enumerate(layer):
             if lod == 1 and (len(line) < 3 or k % 2) or lod == 2 and (len(line) < 3 or k % 9):

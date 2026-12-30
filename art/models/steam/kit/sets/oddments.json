@@ -58,9 +58,9 @@
    1024,
    512
   ],
-  "odCutNew9a94aa": [
+  "odCutMid837d93": [
+   512,
    1536,
-   1024,
    512
   ],
   "odCutOld6d677b": [
@@ -68,9 +68,9 @@
    1536,
    512
   ],
-  "odCutMid837d93": [
-   512,
+  "odCutNew9a94aa": [
    1536,
+   1024,
    512
   ],
   "timber5a4432Z": [
@@ -175,9 +175,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 480,
-    "LOD1": 84,
-    "LOD2": 24
+    "LOD0": 1084,
+    "LOD1": 190,
+    "LOD2": 42
    },
    "sockets": {
     "doors": [],
@@ -191,7 +191,7 @@
     "roofTop": 2.9
    },
    "materials": {},
-   "bytes": 43608
+   "bytes": 94572
   },
   {
    "name": "pavilionTorn",
@@ -290,9 +290,9 @@
   "mm_darkTimber_5a4432"
  ],
  "seconds": {
-  "build": 0.1,
-  "atlasBake": 2.9,
-  "export": 0.6
+  "build": 0.2,
+  "atlasBake": 2.8,
+  "export": 0.5
  },
  "sheet": "steamKit_oddments",
  "size": 2048
