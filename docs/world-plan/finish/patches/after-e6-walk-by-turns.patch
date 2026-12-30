@@ -1,0 +1,118 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/Watch.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/Watch.cs
+index 5b972ba..ba708f2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/Watch.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/Watch.cs
+@@ -45,6 +45,26 @@ namespace AscendantDao.Game
+             back = false; if (length <= 0f) return 0f; float m = walked % (2f * length); if (m < 0f) m += 2f * length; back = m > length; return back ? 2f * length - m : m;
+         }
+ 
++        // ------------------------------------------------------------ a way that is longer in hours than in metres
++
++        /// <summary>How fast they go when they go, and how slow a way may be before it is gone by turns, metres a second (the walking motion never plays slower than that).</summary>
++        public const float Strides = 1.1f, Least = 0.75f;
++
++        /// <summary>
++        /// Somebody whose way of `length` takes hours at `pace` metres a second: they stand, go some metres at their own pace, and stand again. `due`: how far
++        /// along the hour has them; the answer is never more than half a stretch from it, and the two ends are kept to the metre. `goes`: walking just now.
++        /// </summary>
++        public static float ByTurns(float due, float length, float pace, out bool goes)
++        {
++            goes = true; if (length <= 0f || pace <= 0f || pace >= Least) return due;
++            float part = Math.Max(3f, 8f / (1f / pace - 1f / Strides)); int n = Math.Max(1, (int)Math.Round(length / part)); part = length / n; // three metres, or more where they would stand for less than eight seconds
++            float along = Math.Max(0f, Math.Min(n, due / part)); int i = Math.Min(n - 1, (int)along); float gone = (along - i - 0.5f) * Strides / pace + 0.5f; // the walk lies in the middle of its share of the hours
++            if (gone <= 0f || gone >= 1f) { goes = false; return (gone <= 0f ? i : i + 1) * part; } return (i + gone) * part;
++        }
++
++        /// <summary>Which way somebody looks who stands about, degrees from the way they go: ahead every other time, else to one side.</summary>
++        public static float About(int step, uint seed) { uint m = Mix(seed + (uint)step * 40503u); return step % 2 == 0 ? 0f : (30f + m % 41u) * ((m & 64u) != 0 ? 1f : -1f); }
++
+         // ------------------------------------------------------------ one of several doors
+ 
+         static uint Mix(uint h) { unchecked { h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; return h ^ (h >> 16); } }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FeetWalk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FeetWalk.cs
+index 38b86c6..495291d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FeetWalk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FeetWalk.cs
+@@ -34,6 +34,11 @@ namespace AscendantDao.Game
+                 yield return Feet_(one, 12f); float day = Mathf.Repeat(turn.until - turn.from, 24f) * k.clock.HourSeconds;
+                 said.Add("LOOK feetwalk: " + name + ", " + turn.length.ToString("0.0") + " m in " + day.ToString("0") + " s of the day; in twelve seconds " + feetFor_.ToString("0.0") + " s with walking feet, " + feetWent_.ToString("0.00") + " m gone, the foot that is down slides " + feetSlid_.ToString("0.00") + " m a second");
+                 Say(feetSpot_ < 1f, "feetwalk: " + name + " does not walk on the spot" + (feetSpot_ < 1f ? "" : ": for " + feetSpot_.ToString("0.0") + " s of 12 the feet walk and they stay where they are")); yield return Film_(one, side, "feetwalk-" + part[2]);
++                // And the next time they go: from just before it, on their feet and at a walk. With -noturns it must say FAIL.
++                float pace = turn.length / day; if (pace >= Watch.Least) continue; bool goes = false; float hour = k.clock.hour, step = 0.2f / k.clock.HourSeconds; for (float h = Mathf.Repeat(turn.from + 0.05f, 24f), n = 0f; n < day * 5f; n++) { h = Mathf.Repeat(turn.from + n * step, 24f); Watch.ByTurns(n * step * k.clock.HourSeconds * pace, turn.length, pace, out goes); if (goes) { hour = h; break; } }
++                one.slip = 0f; k.clock.hour = Mathf.Repeat(hour - 3f / k.clock.HourSeconds, 24f); yield return new WaitForSeconds(1.5f); if (one.body == null || one.body.go == null) { Say(false, "feetwalk: " + name + " was gone when they were to walk"); continue; }
++                yield return Feet_(one, 8f); Say(feetWent_ > 1.5f && feetWent_ > feetFor_ * 0.75f, "feetwalk: " + name + " goes " + feetWent_.ToString("0.0") + " m in " + feetFor_.ToString("0.0") + " s of walking, and stands the rest of 8 s"); Say(feetSlid_ < 0.45f, "feetwalk: and the foot that is down stays down: it slides " + feetSlid_.ToString("0.00") + " m a second");
++                k.clock.hour = Mathf.Repeat(hour - 3f / k.clock.HourSeconds, 24f); one.slip = 0f; yield return Film_(one, side, "feetwalk-" + part[2] + "-goes");
+             }
+             k.clock.running = ran; k.clock.hour = hourWas;
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
+index b0b25e3..75dbdeb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
+@@ -274,17 +274,21 @@ namespace AscendantDao.Game
+             p.body.figure.Once(clip, 0.25f); p.next = Time.time + (does == "drills" ? 2.1f : does == "lifts" ? 9f : 4.5f);
+         }
+ 
+-        /// <summary>Along their way by the clock, so they are where they should be whenever you come. They wait while you stand with them.</summary>
++        /// <summary>-noturns: a way of a few metres is spread over the whole day again, with feet that walk on the spot.</summary>
++        static readonly bool Turns = !Route.Flag("-noturns"); const float Looks = 7f; // seconds they look one way
++
++        /// <summary>Along their way by the clock, so they are where they should be whenever you come: a few metres at a walk, and then they stand and look about (Watch.ByTurns). They wait while you stand with them.</summary>
+         void Along(One p, float h, Vector3 you)
+         {
+             var t = p.now; float all = Mathf.Repeat(t.until - t.from, 24f), done = Mathf.Repeat(h - t.from, 24f) / all * t.length, pace = t.length / (all * Mathf.Max(0.01f, keeper.clock.HourSeconds));
+             bool waits = p.body.go != null && Flat(p.body.at, you) < 2.4f && walker.Speed < 1f; if (waits) p.slip += Time.deltaTime * pace * keeper.clock.Rate;
+-            float s = Mathf.Clamp(done - p.slip, 0f, t.length); int i = 1; while (i < t.walk.Length - 1 && s > Vector3.Distance(t.walk[i - 1], t.walk[i])) { s -= Vector3.Distance(t.walk[i - 1], t.walk[i]); i++; }
++            bool goes = true, turns = Turns && !p.guest; float s = Mathf.Clamp(done - p.slip, 0f, t.length); if (turns) s = Watch.ByTurns(s, t.length, pace, out goes); int i = 1; while (i < t.walk.Length - 1 && s > Vector3.Distance(t.walk[i - 1], t.walk[i])) { s -= Vector3.Distance(t.walk[i - 1], t.walk[i]); i++; }
+             var a = t.walk[i - 1]; var b = t.walk[i]; var at = Vector3.MoveTowards(a, b, s); Vector3 on;
+             if (p.body.go == null) { p.body.at = at; return; } // the ground is looked for when they are drawn
+             at.y = p.body.go.transform.position.y; if (Level(at, 0f, out on)) at.y = on.y; p.body.at = at; p.body.go.transform.position = at;
+-            p.body.rest = waits ? null : "Walk"; var d = waits ? you - at : b - a; p.body.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+-            if (!waits && p.body.figure != null && !p.body.figure.Busy) p.body.figure.Loop("Walk", 0.35f, Mathf.Clamp(pace / 1.25f, 0.6f, 1.6f));
++            p.body.rest = waits || !goes ? null : "Walk"; var d = waits ? you - at : b - a; p.body.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
++            if (!waits && !goes && t.does != Watching) { uint own = p.id.Length > 0 ? (uint)(p.id[0] * 31 + p.id.Length) : 7u; p.body.yaw += Watch.About((int)(Time.time / Looks + own % 7u), own); } // who keeps a watch goes on looking along their round
++            if (!waits && goes && p.body.figure != null && !p.body.figure.Busy) p.body.figure.Loop("Walk", 0.35f, Mathf.Clamp((turns && pace < Watch.Least ? Watch.Strides : pace) / 1.25f, 0.6f, 1.6f));
+         }
+ 
+         // ------------------------------------------------------------ the floor
+diff --git a/unity/Core.Tests/WatchTests.cs b/unity/Core.Tests/WatchTests.cs
+index 66d49b0..de67cec 100644
+--- a/unity/Core.Tests/WatchTests.cs
++++ b/unity/Core.Tests/WatchTests.cs
+@@ -8,7 +8,7 @@ static class WatchTests
+     static Action<string, string, string> check;
+     static void Is(string what, object got, object want) { check("client: " + what, Convert.ToString(got, System.Globalization.CultureInfo.InvariantCulture), Convert.ToString(want, System.Globalization.CultureInfo.InvariantCulture)); }
+ 
+-    public static void Run(Action<string, string, string> with) { check = with; Eyes(); Doors(); Several(); Filters(); Posts(); Compass(); Blows(); Voices(); Bargains(); Tides(); Swims(); Loads(); Free(); }
++    public static void Run(Action<string, string, string> with) { check = with; Eyes(); Doors(); Several(); Filters(); Posts(); Compass(); Blows(); Voices(); Bargains(); Tides(); Swims(); Loads(); Free(); Turns(); }
+ 
+     static void Eyes()
+     {
+@@ -25,6 +25,27 @@ static class WatchTests
+         frames = 0; while (h > 0f && frames < 1000) { h = Watch.Heed(h, false, 1f / 60f); frames++; } Is("it forgets more slowly than it notices", frames > 140, true);
+     }
+ 
++    /// <summary>Whole days of the new places' people, a thirtieth of a second at a time: at a walk or standing, never between, and where the hour has them.</summary>
++    static void Turns()
++    {
++        // Old Shan's 5 m, the 5.6 of Ah Duan, Dun Yishi's 29, the longest ways and the two that hardly stand. Metres, and seconds of the day.
++        foreach (var w in new[] { new[] { 4.92f, 960f }, new[] { 5.59f, 930f }, new[] { 29.1f, 960f }, new[] { 2f, 600f }, new[] { 130f, 700f }, new[] { 386f, 960f }, new[] { 90f, 124.7f } })
++        {
++            float length = w[0], day = w[1], pace = length / day, was = 0f, off = 0f, slow = 9f, fast = 0f, stand = 0f; bool back = false, treads = false, goes, before = false; int walks = 0;
++            for (int i = 0; i <= day * 30f; i++)
++            {
++                float due = Math.Min(length, i / 30f * pace), at = Watch.ByTurns(due, length, pace, out goes), speed = (at - was) * 30f; off = Math.Max(off, Math.Abs(at - due)); back |= at < was - 1e-3f;
++                if (goes && before) { slow = Math.Min(slow, speed); fast = Math.Max(fast, speed); } if (!goes && !before && i > 0 && speed > 0.02f) treads = true; if (!goes) stand += 1f / 30f; if (goes && !before) walks++; was = at; before = goes;
++            }
++            string who = length.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " m in " + Math.Round(day) + " s: ";
++            Is(who + "whoever's feet walk goes at a walk", slow > 0.95f && fast < 1.25f, true); Is(who + "whoever stands stays where they are, and nobody goes back", treads || back, false);
++            Is(who + "they are where the hour has them, to three metres", off <= 3.2f, true); Is(who + "they go and stand by turns", walks >= 1 && stand > 5f, true);
++            Is(who + "at the first hour they are at its beginning", Watch.ByTurns(0f, length, pace, out goes), 0); Is(who + "and at the last at its end", Math.Abs(Watch.ByTurns(length, length, pace, out goes) - length) < 1e-3f && !goes, true);
++        }
++        bool on; Is("whoever goes at a walk all the while is left alone", Watch.ByTurns(12.3f, 100f, 1.6f, out on) == 12.3f && on, true);
++        bool ahead = true, wide = true; for (int s = 0; s < 40; s++) { float a = Math.Abs(Watch.About(s, 5u)); if (s % 2 == 0) ahead &= a == 0f; else wide &= a >= 30f && a <= 70f; } Is("who stands about looks ahead every other time, and else to a side", ahead && wide, true);
++    }
++
+     static void Doors()
+     {
+         bool same = false; var been = new int[3]; for (uint seed = 1; seed <= 40; seed++) for (int s = 0; s < 40; s++) { int d = Watch.Door(3, s, seed); been[d]++; if (s > 0 && d == Watch.Door(3, s - 1, seed)) same = true; }
