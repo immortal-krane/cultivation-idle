@@ -1,4 +1,4 @@
-import { hallGiftCost } from './sectHalls';
+import { hallRewardUnit } from './sectHalls';
 
 /**
  * Commissions: errands taken in a settlement of the Steam edition's roads, paid into the shared
@@ -28,7 +28,7 @@ export const COMMISSIONS: Record<string, CommissionDef> = {
     name: 'Tea for the waystation',
     at: 'redDustWaystation',
     weekly: true,
-    stones: (realm) => hallGiftCost(realm) * 3,
+    stones: (realm) => hallRewardUnit(realm) * 3,
     item: { id: 'dew_lotus', qty: 2 },
     said: 'The waystation keeper pays for the Cloudrest tea you carried down the slope',
   },

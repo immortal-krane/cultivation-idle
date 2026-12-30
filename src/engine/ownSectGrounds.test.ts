@@ -83,9 +83,9 @@ function live(game: Game, days: number): void {
 const pendingOf = (game: Game, ids: string[]) => ids.reduce((n, id) => n + (game.state.ownSect.pending.items[id] ?? 0), 0);
 
 describe('the grounds', () => {
-  it('each expansion costs more, priced by your realm, and stops at the edge of the mountain', () => {
+  it('each expansion costs more, independent of realm, and stops at the edge of the mountain', () => {
     expect(groundsCost(1, 4)).toBeGreaterThan(groundsCost(0, 4));
-    expect(groundsCost(0, 8)).toBeGreaterThan(groundsCost(0, 4) * 100);
+    expect(groundsCost(0, 8)).toBe(groundsCost(0, 4));
     // A round price, never a long tail of digits.
     expect(String(groundsCost(3, 9))).toMatch(/^\d{3}0*$/);
 
@@ -100,7 +100,7 @@ describe('the grounds', () => {
     expect(game.expandSectGrounds()).toBe(false);
   });
 
-  it('lets halls rise higher, at a price of your realm past the first five levels', () => {
+  it('lets halls rise higher, at a fixed price per level past the first five levels', () => {
     const game = sect([]);
     game.state.spiritStones = 1e15;
     game.state.ownSect.halls.treasureVault = MAX_HALL_LEVEL;
@@ -112,7 +112,7 @@ describe('the grounds', () => {
     const vault = HALLS.find((h) => h.id === 'treasureVault')!;
     // The first five levels cost what they always did.
     expect(hallUpgradeCost(vault, 2, 12)).toBe(hallUpgradeCost(vault, 2));
-    expect(hallUpgradeCost(vault, 5, 8) / hallUpgradeCost(vault, 5, 4)).toBeCloseTo(256, 3);
+    expect(hallUpgradeCost(vault, 5, 8)).toBe(hallUpgradeCost(vault, 5, 4));
   });
 
   it('houses more disciples and lets them climb further, never past you', () => {

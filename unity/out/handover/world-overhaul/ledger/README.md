@@ -35,3 +35,7 @@ node unity/out/handover/world-overhaul/ledger/ledger.mjs check
 | 2858-3299 | discoveries, caves, insides, life, activities | living-world |
 | 3300-3799 | quests, small details, fights, movement, map, sound, speed, beyond | prep-code |
 | 3800-4633 | process, records, rules, the old general brief | prep-6-8 |
+
+## Rows that close with others (28 December)
+
+`parts` names the rows under a heading, `ties` the rows of the expansion that answer one of ours (`tie`: full or part). `node parts.mjs` says what could close and what is left, `--write` writes it, `--land willowmere` lists by place what one look there closes. What to run in which round: `ROUNDS.md`.

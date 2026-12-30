@@ -193,3 +193,60 @@ Not played by hand, not heard. This replaces session 18's "NOT at standard" and 
 - Not seen: the two new houses' insides, anything moving. Untouched: strongroom box, Debtors' Well sound, tint seams, far trees as flat squares on the Ember road.
 
 Status: Session 19 second pass done.
+
+## Where it stands, 29 December 2026
+
+**What changed since the last section above:**
+- Red Dust was built with its new places and new banner colours; all 1,113 houses stand where they did (TREE f812b144, MAIN 95b01cd4).
+- Red Dust City keeps its auction house; the debates got a family house (TREE b09cb30d).
+- The 31 entries were judged row by row (TREE f19c3d6e).
+- The plan on paper: gate trade posts, night bazaar, money changers, stronghold, smugglers' passage (prep/d2/redDust.md, MAIN 9dbf189d).
+- The land patch finds room for two money changer fronts and nine things; one bazaar stall was left out (TREE patches/land-README.md).
+- World-e3 is to build Red Dust again, with a real house for the punishment hall that was a city gate (TREE docs/world-plan/finish/SECOND-PLAY.md). World-e3 is being built and nobody has seen it.
+- Mine yards get this land's own stone, for World-e3 (SECOND-PLAY.md).
+- Report numbers are from TREE/unity/out, written in the night of 29 December for the lands of World-e2 (packed 05:14, Sessions/2026-12-29.md). 1,157 people with a door, 14 without a way home at night, most near 1850 E, 695 N. Without room: 1 building, 4 things (redDust-report.txt). Checks of 29 December: nobody walks into anything; 0 of 212 road walks and 0 of 156 place walks cut short (redDust-village-check.txt, -road-check.txt, -place-check.txt).
+
+**Seen in the game:** (ledger rows marked done; pictures are still pictures, nothing heard)
+- City and six villages in pictures made before the new places: unity/out/batch-redDust-views-redDust/ (L1751 to L1762).
+- Each road out has its own goods (steam-lore e1/plan-rows redDust-1, -8 to -14; L1770, L1780), loading ramp (L1785), cloths over a lane (L2129).
+- Money changer and night bazaar (e2/plan-again, e2/plan-front; L1788, L1796).
+- Debtors' Well with glinting coins (e1/next-rows hid-well, F077); Kilnrow mine mouth (f1/under/under-redDust-mineKilnrow-mouth.png, F087).
+- Debt and toll keeper stories pass (f1/qi-redDust.txt.log, F075, F088).
+- Expansion places open their pages in World-e2: 108 PASS, 1 FAIL (TREE/unity/out/e2/play-redDust-10/places-tour.txt; the fail set the tester down in the Battlefield).
+
+**Still open:** (best first)
+- L0060: the land review has not been played
+- L1813.2: smugglers passage under customs, look inside
+- L1813.3: the door that opens only from below
+- L1813.1: hidden ledgers to find, owner first
+- L1826: bandits at the gutted tower fire
+- L1801: auction house inside, during an auction
+- L1791: two guards at the stores, build
+- L1792: caravan beasts standing in the yards
+- L5386: teal banners at gates and tower
+- L5388: no lotus in desert river, check
+- L5394: pink blossom inside the city walls
+- L5375: rubble at bridge end wedge
+- L1520: porters seen actually unloading goods
+- L1823: escorting a caravan with wagons beside
+- L1819: a caravan carrying forged materials
+- L1822: recovering stolen merchant seals
+- L1821: the missing customs official story
+- L1824: how Red Ledger controls the old road
+- F083: coins in the well, parts left
+- L3535: walk the stairs of tall houses
+
+Also open for this land, by what closes them (ledger/OPEN-BY-WHAT-CLOSES.md):
+- a run that exists: F080.3 F081.5 F081.9 F090.1 F090.3 L1795 L5393
+- the owner: L3481 L3679
+- paper: L3982
+- a kit piece or land: L5439 L1803
+- shared with three or more lands: L1493 L4638 L5572
+
+**Work order:**
+1. Code: way home for the 14, patch way-home-far-out, then World-e3's build (L0037 nearest). Code, land build.
+2. Look: passage, banners, lotus, blossom, bridge end, mine mouth (L1813.2, L1813.3, L5386, L5388, L5394, L5375, L5572). A look.
+3. Run: auction, caravan beasts, porters (L1801, L1792, L1520). A run.
+4. Code: walkers, bandits and guards (L1826, L1791, L1803). Code and one plan line.
+5. The owner: customs official, Red Ledger, ledgers (L1821, L1824, L1813.1). Owner.
+6. Walk the land review and stairs (L0060, L3535). The owner.

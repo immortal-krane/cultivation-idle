@@ -377,9 +377,8 @@ export function roadSupplies(days: number): number {
 
 /**
  * Teleportation arrays (2026-10-09, the owner's idea): every town keeps one, and it carries you to
- * any region your realm can bear, at once, for spirit stones. Priced as kills at your own realm, so
- * it keeps pace with every stage, and by the number of roads it saves: under three minutes' hunting
- * to skip a road of several days (on the road you still meditate, so the array saves only time).
+ * any region your realm can bear, at once, for spirit stones. Each road costs the same at every player realm.
+ * The hunting estimate uses current income.
  * Somewhere you have never stood costs TELEPORT_UNVISITED_MULT times as much: the array has to find
  * it first. Never below TELEPORT_MIN.
  *

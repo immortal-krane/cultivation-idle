@@ -35,7 +35,7 @@ export const EXAM_QTY = 5;
 /** The union market's price, as a share over what the market pays you for it. */
 const MARKET_MARKUP = 2;
 
-export const joinFee = (state: GameState) => 500 * (1 + state.player.realm);
+export const joinFee = (_state: GameState) => 500;
 
 export function union(state: GameState, skill: SkillId) {
   return state.unions?.[skill] ?? { joined: false, hallmark: false, passedYear: null as number | null };

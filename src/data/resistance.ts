@@ -37,6 +37,6 @@ export function resistanceLabel(resistance: number): string {
  */
 export const PURGE_PURITY_COST = 10;
 export const PURGE_CULTIVATION_LOSS_PCT = 8;
-export function purgeCost(realm: number): number {
-  return Math.round(4_000 * Math.pow(3.2, realm));
+export function purgeCost(_realm: number): number {
+  return 4_000;
 }

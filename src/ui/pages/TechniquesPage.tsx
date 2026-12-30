@@ -36,7 +36,7 @@ import { artBeltsLine } from '../../engine/systems/secondPath';
 import { playerStats } from '../../engine/stats';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
-import { ArtBrowser } from './ArtBrowser';
+import { ArtBrowser, byArtProgression } from './ArtBrowser';
 import { byGradeThenName } from './techniqueOrder';
 import { isPathAwakened, pathDaos, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses, techniqueReached } from '../../engine/systems/combat';
 import { manualCompatibility } from '../../engine/systems/cultivation';
@@ -82,12 +82,12 @@ export function TechniquesPage() {
   });
   const available = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
     (t) => artFitsPath(t, p.activePath) && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
-  );
+  ).sort(byArtProgression);
   // Known but out of reach: most often arts a past life remembered (Remembered Arts), which ask
   // the realm and path level again. They used to be left off the belt with no word why (cerel).
   const waiting = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
     (t) => artFitsPath(t, p.activePath) && p.learnedTechniques.includes(t.id) && !techniqueReached(s, t),
-  );
+  ).sort(byArtProgression);
 
   return (
     <div>
@@ -454,7 +454,7 @@ function LoadoutPanel() {
             {slot.technique && (
               <>
                 <ArtRulePicker techniqueId={slot.technique.id} />
-                <div className="muted text-xs detail-2">{slot.technique.description}</div>
+                <ArtDescription t={slot.technique} />
                 <TechniqueEffectLines t={slot.technique} eff={masteryEffectMult(masteryTier(s, slot.technique.id))} />
                 <div className="faint text-xs">
                   Every {slot.cooldownSec.toFixed(1)}s
@@ -506,6 +506,18 @@ function Ledger({ label, income, demand }: { label: string; income: number; dema
         {fmt(demand)} spent / {fmt(income)} earned per minute
       </span>
     </div>
+  );
+}
+
+/** Keep the original scroll text available without repeating its base numbers above the live effects. */
+function ArtDescription({ t }: { t: TechniqueDef }) {
+  if (/^[\d,.]+% damage\.$/.test(t.description)) return null;
+  if (!/\d/.test(t.description)) return <div className="muted text-sm">{t.description}</div>;
+  return (
+    <details className="muted text-sm">
+      <summary>Original description before mastery</summary>
+      <span>{t.description}</span>
+    </details>
   );
 }
 
@@ -774,7 +786,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
       )}
       {/* An art whose words are only its damage says it once, in the lines below. */}
       <div className="muted text-sm">
-        {learned ? (/^[\d,.]+% damage\.$/.test(t.description) ? '' : t.description) : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
+        {learned ? <ArtDescription t={t} /> : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
       </div>
       {!learned && <ArtSource t={t} />}
       {!learned && <ArtBeltsNote t={t} />}
@@ -790,7 +802,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           {damagePerSecondLine(t, masteryEffectMult(tier), masteryCooldownMult(tier)) && (
             <div className="faint text-xs">{damagePerSecondLine(t, masteryEffectMult(tier), masteryCooldownMult(tier))}</div>
           )}
-          <div className="spread text-xs">
+          <div className="spread wrap text-xs">
             <span className={tier > 0 ? '' : 'faint'}>{MASTERY_TIERS[tier].name}</span>
             <span className="faint">{tier > 0 && `effect ${pct(masteryEffectMult(tier) - 1)} · `}{fmt(Math.floor(uses))} {Math.floor(uses) === 1 ? 'cast' : 'casts'}</span>
           </div>
@@ -905,6 +917,7 @@ function SupremeSlot() {
       </div>
       {b ? (
         <>
+          <strong className="compact-selection">{b.def.name}</strong>
           <span className="muted text-sm">{supremeEffectLine(s, b.def, b.stage)}</span>
           <ModifierList modifiers={supremePassive(b.def, b.stage)} />
           <StageProgress id={b.def.id} />

@@ -168,3 +168,50 @@ Status: **Tested.** Ash houses of its own, dressed borders and halts.
 Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
 - The Circle's stones are whole. Stories pass.
 - Open: two purple smears of rock paint at the Green Gate (`prep/faults/rock-specks.patch`); the armoury ruin's side wall is one plain grey face (`armoury-walls.patch`); the long bank has no shelter.
+
+## Where it stands, 29 December 2026
+
+Short paths: O/ = `unity/out/overhaul/` (main folder), T/ = `unity/out/` in the `world-save` tree. "Tour" means `places-tour.txt`: the check sets a test cultivator down at a place and runs its activities. It proves neither a walk there nor how it looks.
+
+**What changed since the last section above:**
+- The soul sect's buildings are drawn for the first time and keep their look (d240704a, f4b92e48).
+- New places got people and activities, drafts (5f64af2b); daily work told differently (6e30ff5c); different asks in different places (be3d0e6d).
+- Entry now asks Foundation (8221fa63, ccd57e0b). Pale lights along the funeral road are a draft (82147d10). The room under the Circle waits for the owner (53a73eb8).
+- Built and then built again, with water under the mill wheel (f40cb3cd, e3b3713d, 6c059252); mends ready for two lanes, the tower steps and a sunken tent (e3436934).
+- The 28 Dec plan (prep/d2/soulValley.md): paving and stumps at the Circle, bamboo grove to the Stele, fallen armoury store, magistrate's seat, offerings.
+- Land patch of 28 Dec: bowls and an empty chair by Lantern Rest's doors, four other things (L2308).
+- The 46 entries judged row by row (6a98ab49). Cuts over cuts on the Last Word for the next pack (2aeaacb4, 29 Dec).
+
+**Today's numbers** (T/soulValley-report.txt, written this morning; it may be of the build being made now): 180 houses on town and country paths. 300 village people; 475 have a door, 5 have no way home, four of them waiting at about -3700 E, 1770 N (L1139 says 0: read again). 90 taken out of closed corners. Placed: 1 hidden place and 3 secrets. No line on roads cut short. Many "stands in" lines for the star hedge, the needle rungs and the star tower on its lane: not judged.
+
+**Seen in the game** (checks and pictures; no motion or sound judged):
+- Towns and the kept landmarks are pictured (L2265-L2274, L2297; O/b3b/views-soulValley/, O/f1/sites/).
+- Listed stories pass every beat (F160, L2328; O/f1/qi-soulValley.txt.log).
+- The Nine Star floor lights and turns when somebody comes (L1225; O/g2-play/starfloor.txt.log). The Pool keeps no reflection of the player (L2314; O/e1/wonders.txt.log).
+- Bowls set out at doors at dusk (L2308; T/e2/plan-front/). The Magistrate stands at his lair (L2276; O/g2-play/lairs-soulValley.txt.log).
+- Tour in World-e2: 189 pass, 1 fails (Lantern Vixen Wood), 53 to look at (T/e2/play-soulValley-10/places-tour.txt).
+- Gorgehead jade workings and the Soul Kilns pass underground (T/e2/under.log).
+- The terror has its own way of fighting, a second one every third blow, and it is in a played pack (L3487, marked done at 07:28 today; code HerdWays.cs, commit 73c6b066).
+- Anything built only in the 29 December packs: World-e3 is being built and nobody has seen it.
+
+**Still open** (best first; ledger/OPEN-BY-WHAT-CLOSES.md says what closes each group):
+- L2324: room under the Circle, waits for the owner
+- L2320: words layered on the Last Word, look at e3
+- L2335 F164: ruined yamen as a real place for the fight
+- L2282 L2284 L2286: Circle and pool surroundings need a picture
+- L2299 L2303 L2296: armoury, paper offerings, funeral road: one picture each
+- L2302 L3685: bamboo whisper and far voices, owner listens
+- L2298 L2305 L2306 F165: garden of the dead, cliff path, quiet cells
+- F166.1 F166.3 F166.4 F166.5 F168 L2310.1: lights, spirit fragments, turning diagrams
+- L2329 L2330 L2331 L2333 F170 L3381: stories still to write and hear
+- L1412 L5439: camp light and the black jade mine
+- L2927 L2989 L3793: foot-only places, caves, sword realm
+- L0072 L3988: owner's play; this file
+
+**Work order:**
+1. Look: Circle, pool, armoury, offerings, yamen on the new build (L2282-L2303, L2335). Look.
+2. Read the 5 with no way home, the Vixen Wood landing and the star hedge lines (L1139). Plan, land build.
+3. Look at the Last Word cuts (L2320). Look on World-e3.
+4. Write the armoury, formation and missing-name stories (L2329-L2333). Code; owner reads the words.
+5. Light in the jade mine (L5439). Kit and land build.
+6. Ask about the room under the Circle (L2324). Owner.

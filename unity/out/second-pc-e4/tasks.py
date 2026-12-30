@@ -1,0 +1,68 @@
+"""One sitting of every task of one land (PlacesTour, -play -rounds 6), on an account that is kept from sitting to sitting.
+   python out/overhaul/c1/quiet.py run <this file> <pack name> <land> <1, 2, 3, 4, festivals or uses>     from quiet.py only: it puts the pack's folder in and guards the PC
+   1 begins with a new account; for World-e4 the main PC has played it, and its accounts come with the folder (out/second-pc/e4/accounts/<land>-1). 2 goes on with it at least 25 minutes later, for what says "come back tomorrow". Both are plain play.
+   3 and 4 are readied by the expansion's test-account.mjs: 3 gets the goods, rank and crafts the tasks ask for, and both wake on the day on which most is offered.
+   festivals: one more sitting for each festival of the real calendar on which the land has a task, in the order of the dates.
+   uses: everything the pages of the land offer is pressed through once (-use), twice over with days between, from the last sitting there is.
+   Each sitting plays a copy of what the one before it left, so nothing is spoilt when one is cut off.
+   What is done is read from the save afterwards, not from the tour's word. Results: unity/out/second-pc/<pack>/tasks-<land>-<sitting>/, and all lands in tasks.md beside it."""
+import json, os, shutil, subprocess, sys, time
+sys.stdout.reconfigure(encoding='utf8', errors='replace')
+pack, land, which = sys.argv[1:4]; here = os.path.dirname(os.path.abspath(__file__))
+unity = 'C:/Users/keife/Project/cultivation-idle/unity'; base = '%s/out/second-pc/%s' % (unity, pack)
+exe = unity + '/Builds/World/AscendantDao.exe'; kept = lambda n: '%s/accounts/%s-%s' % (base, land, n)
+tasks = [t for t in json.load(open(here + '/tasks.json', encoding='utf8')) if t[0].startswith(land + ':')]
+if not tasks: sys.exit('FAIL no tasks known for ' + land)
+def steps(acc):
+    d = json.load(open(acc + '/slot0.json', encoding='utf8'))['data']
+    return ((json.loads(d) if isinstance(d, str) else d).get('known') or {}).get('steps') or {}
+def finished(acc): now = steps(acc); return [i for i, parts in tasks if now.get(i, 0) >= parts]
+def tool(acc, how): # the expansion's tool, from the packed branch; its engine is the pack's own, laid in by setup.sh
+    a = ['node', here + '/lore/docs/world-plan/finish/test-account.mjs', acc, how, land] + (['--engine', unity + '/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js'] if how == 'next' else [])
+    p = subprocess.run(a, capture_output=True, text=True, encoding='utf8', errors='replace', timeout=1800)
+    if p.returncode: sys.exit('NO RESULT the test account could not be readied (%s): %s' % (how, (p.stderr or p.stdout)[-600:]))
+    print('%s: %s' % (how, p.stdout.strip()), flush=True); return p.stdout.strip()
+def keep(acc, n): shutil.rmtree(kept(n), ignore_errors=True); shutil.copytree(acc, kept(n), copy_function=shutil.copyfile)
+def before_(n):
+    if not os.path.exists(kept(n) + '/slot0.json'): sys.exit('MISSING sitting %s of %s was never played to its end' % (n, land))
+    return kept(n)
+def sit(name, come_from, how=(), extra=()):
+    out = '%s/tasks-%s-%s' % (base, land, name); shutil.rmtree(out, ignore_errors=True); os.makedirs(out); acc = out + '/account'; before = {}
+    if come_from:
+        shutil.copytree(come_from, acc); own = finished(acc); said = [tool(acc, h) for h in how]; before = steps(acc)
+        if finished(acc) != own: sys.exit('NO RESULT the tool changed the tasks of the land itself')
+    else: os.makedirs(acc)
+    p = subprocess.Popen([exe, '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', '-testcultivator', '-account', acc, '-out', out, '-logFile', out + '/log.txt',
+        '-places', '-land', land, '-play', '-rounds', '6', '-pages', *extra], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try: code = p.wait(5400)
+    except subprocess.TimeoutExpired: p.kill(); p.wait(); sys.exit('NO RESULT %s: not through after 90 minutes' % land)
+    print('exit', code); print('exceptions in the log:', open(out + '/log.txt', encoding='utf8', errors='replace').read().count('Exception'))
+    told = open(out + '/places-tour.txt', encoding='utf8', errors='replace').read().strip() if os.path.exists(out + '/places-tour.txt') else ''
+    last = told.split('\n')[-1]
+    if not (last.startswith('ALL PASS') or 'FAILED,' in last): sys.exit('NO RESULT %s: the tour did not come to its end; its last line: %s' % (land, last[:200]))
+    print(told); after = steps(acc); done = finished(acc); lost = [k for k in before if after.get(k, 0) < before[k]]
+    if come_from: print(('FAIL the save lost what was done: ' + ', '.join(lost)) if lost else 'PASS the save was opened again as it was left: %d steps, none lost' % len(before))
+    keep(acc, name); line = '%s, sitting %s%s: %d of %d tasks done by the save' % (land, name, ' (readied)' if name not in ('1', '2') else '', len(done), len(tasks)); print('SAVE ' + line, flush=True)
+    with open(base + '/tasks.md', 'a', encoding='utf8', newline='\n') as f:
+        f.write('\n### %s (%s)\n\nDone: %s\n\nNot done: %s\n' % (line, time.strftime('%d %b %H:%M'), ', '.join(i.split(':', 1)[1] for i in done) or 'none', ', '.join(i.split(':', 1)[1] for i, _ in tasks if i not in done) or 'none'))
+if which == '1': sit('1', None)
+elif which == '2':
+    wait = os.path.getmtime(before_(1) + '/slot0.json') + 25 * 60 - time.time()
+    if wait > 0: print('waits %.0f minutes for the next day of the game' % (wait / 60), flush=True); time.sleep(wait)
+    sit('2', kept(1))
+elif which == '3': sit('3', before_(2), ('ready', 'next'))
+elif which == '4': sit('4', before_(3), ('next',))
+elif which == 'festivals':
+    t = base + '/dates-' + land; shutil.rmtree(t, ignore_errors=True); shutil.copytree(before_(4), t); days = []
+    for l in tool(t, 'festivals').split('\n'):
+        if l.strip() and l.split()[0] not in days: days.append(l.split()[0])
+    shutil.rmtree(t); come = 4
+    if not days: print('PASS no task of this land waits for a festival')
+    for d in days: sit('festival-' + d, kept(come), (), ('-wallday', d)); come = 'festival-' + d
+elif which == 'uses':
+    for n in ('uses', 'uses-again'): # what was ordered, sown or sat down to at the first is fetched at the second
+        come = 'uses' if n == 'uses-again' else max((d for d in os.listdir(base + '/accounts') if d.startswith(land + '-') and '-uses' not in d), key=lambda d: os.path.getmtime(base + '/accounts/' + d + '/slot0.json'), default=land + '-3')[len(land) + 1:]
+        print('goes on from sitting', come); sit(n, before_(come), ('next',), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
+        if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
+        print('places-uses.txt: %d lines' % len(open(f, encoding='utf8', errors='replace').read().split('\n')))
+else: sys.exit('which sitting? 1, 2, 3, 4, festivals or uses')

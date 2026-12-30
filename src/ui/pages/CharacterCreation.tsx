@@ -28,6 +28,8 @@ import { Bar, ElementTag, GradeTag, ModifierList } from '../components';
 import { RootGifts } from '../RootGifts';
 import { fateSummary, wandererWords } from '../fate';
 import { useGame } from '../useGame';
+import { session } from '../../platform/session';
+import { foldForNewcomer } from '../../platform/settings';
 import { clearBirthRoll, loadBirthRoll, saveBirthRoll, type BirthRoll } from '../birthRoll';
 import { DetailChoice } from '../Guidance';
 import { StoryScene } from '../StoryWindow';
@@ -147,6 +149,8 @@ export function CharacterCreation() {
     const ancestral = !secret && draft.ancestral && ancestralOptions(s).includes(draft.ancestral) ? draft.ancestral : null;
     game.createCharacter({ name, gender, root: fate.root, physique: born.physique, luck: fate.luck, manual, path, race, nature, deep, ancestral, credit: draft.credit });
     clearBirthRoll(game.storageKey, s.legacy.lives);
+    const { roster, slot } = session.getSnapshot();
+    if (!reborn) foldForNewcomer(roster.filter((c) => c.slot !== slot).length);
   };
 
   return (

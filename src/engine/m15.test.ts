@@ -317,26 +317,26 @@ describe('teleportation arrays', () => {
     expect(s.action).toEqual({ type: 'temper', progressSec: 12 });
   });
 
-  it('costs more at a higher realm, as everything does', () => {
+  it('keeps the same fare after a breakthrough', () => {
     const game = newGame();
     const s = game.state;
     s.map.visited.push('emberWastes');
     s.player.realm = 2;
     const low = teleportCost(s, 'emberWastes');
     s.player.realm = 8;
-    expect(teleportCost(s, 'emberWastes')).toBeGreaterThan(low * 100);
+    expect(teleportCost(s, 'emberWastes')).toBe(low);
   });
 
-  it('is told in minutes of hunting at your realm: about three a road, at every stage', () => {
+  it('is told in minutes of hunting at your realm: the same trip takes less work later', () => {
     // It was the best part of an hour a road, and a player called it terrifying (2026-10-10).
     const s = newGame().state;
     s.map.visited.push('blackwindMarsh', 'fallenBattlefield');
-    for (const realm of [6, 12]) {
+    for (const realm of [4, 12]) {
       s.player.realm = realm;
       const roads = roadsBetween(currentRegionId(s), 'fallenBattlefield');
       expect(roadsBetween(currentRegionId(s), 'blackwindMarsh'), 'next door').toBe(1);
-      expect(teleportMinutes(s, 'blackwindMarsh'), `realm ${realm}`).toBe(3);
-      expect(teleportMinutes(s, 'fallenBattlefield'), `realm ${realm}`).toBe(Math.round((8 * roads) / 3));
+      expect(teleportMinutes(s, 'blackwindMarsh'), `realm ${realm}`).toBe(realm === 4 ? 3 : 1);
+      expect(teleportMinutes(s, 'fallenBattlefield'), `realm ${realm}`).toBe(realm === 4 ? Math.round((8 * roads) / 3) : 1);
     }
   });
 });

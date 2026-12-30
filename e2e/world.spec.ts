@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { TIDE_TURN_LINE } from '../src/data/heavensWill';
+import { UPPER_MAP } from '../src/data/upperMap';
+import { BELOW_MAP } from '../src/data/belowMap';
+import { BEYOND_MAP } from '../src/data/beyondMap';
 import { tidesOnDay } from '../src/engine/systems/heavensWill';
 
 // The World: a map, and places that open in front of it.
@@ -150,11 +153,23 @@ test.describe('the world', () => {
 
   test('on a phone the map opens close in, on where you stand', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await openWorld(page, saveIn('emberWastes'));
+    const save = JSON.parse(saveIn('emberWastes'));
+    save.map.visited.push(UPPER_MAP[0].id, BELOW_MAP[0].id, BEYOND_MAP[0].id);
+    await openWorld(page, JSON.stringify(save));
     await expect(page.getByRole('button', { name: 'See the whole map' })).toBeVisible();
     const map = await page.locator('.world-map').boundingBox();
     const seal = await page.locator('.wm-place.here .wm-emblem').boundingBox();
     expect(map && seal && seal.x > map.x && seal.x + seal.width < map.x + map.width).toBe(true);
+    const tools = (await page.locator('.wm-tools').boundingBox())!;
+    expect(tools.y).toBeGreaterThanOrEqual(map!.y + map!.height - 1);
+    for (const name of ['The Upper Lands', 'The World Below', 'Beyond the Dao']) {
+      await page.getByRole('tab', { name }).click();
+      await expect(page.locator('.wm-canvas')).toHaveAttribute('style', /scale\(1\)/);
+      await page.getByRole('button', { name: 'Zoom in' }).click();
+      await expect(page.getByRole('button', { name: 'See the whole map' })).toBeVisible();
+    }
+    await page.getByRole('tab', { name: 'The Mortal Lands' }).click();
+    await expect(page.locator('.wm-canvas')).toHaveAttribute('style', /scale\(2\)/);
   });
 
   test('your town opens in front of the map, with a tab for each of its venues', async ({ page }) => {

@@ -139,3 +139,46 @@ Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game che
 - Red ground in several shades, green at the borders; the noon tomb, the Fallen God and the Sword Grave stand clear.
 - Laying the general to rest: see "The four steps" in `TEST-RESULTS.md`.
 - Open: the wording of the Two Banners waits for the owner.
+
+## Where it stands, 29 December 2026
+
+Short paths: O/ = `unity/out/overhaul/` (main folder), T/ = `unity/out/` in the `world-save` tree. "Tour" means `places-tour.txt`: the check sets a test cultivator down at a place and runs its activities. It proves neither a walk there nor how it looks.
+
+**What changed since the last section above:**
+- Ember, the Battlefield, Kunlun and Sands read through, daily guesses became things one does (ec1a958c, 20ff418f). People and 46 entries, drafts (73d5e779, 70cbe4b0).
+- Ground paint drafted so the land is not one red (00fb7229). War camp tents can all be entered (c1308e22). The terror gets round a wall (882d410f).
+- Built with its new places, everything of today in place (215ded41); judged wish by wish (35925adb).
+- The 28 Dec plan (prep/d2/fallenBattlefield.md): the god's furrow and raised knee, blue tents east, trench, craters, shield walls, burnt camps and woods, a flower ring.
+- Flower ring moved to a hollow with ground (58b72605); the lamp at the old wall hangs clear (c2eae03e). Both 29 Dec.
+- A torn pavilion and four banners (2aeaacb4, 29 Dec). No land patch was needed (land-README.md).
+
+**Today's numbers** (T/fallenBattlefield-report.txt, written this morning; it may be of the build being made now): 64 houses on town and country paths. 168 village people; 223 have a door, 9 have no way home, tea house people near 395 E, -2795 N (L1143 says 0), 36 taken out. Placed: the Banner That Will Not Fall and 3 secrets. No line on roads cut short. One "stands in": the god's knee overlaps the god and the court at his hand, as planned.
+
+**Seen in the game** (checks and pictures; no motion or sound judged):
+- Three towns and the six kept places are pictured (L2610-L2617; O/b3b/views-fallenBattlefield/, O/f1/sites/).
+- Listed stories pass (F225, L2663, L2673, L2675; O/f1/qi-fallenBattlefield.txt.log).
+- The General falls once and is paid once (L3491; O/e1/keep-World.report.txt).
+- Each mine has its own light (L2978, L3018; T/e1/under/). Black-iron trenches pass underground (T/e2/under.log).
+- Tour in World-e2: all pass, 67, with 21 to look at (T/e2/play-fallenBattlefield-10/places-tour.txt).
+- Furrow, knee, trench, craters and camps: in the built plan by the report only. No picture seen by me. The torn pavilion: World-e3 is being built and nobody has seen it.
+- Anything built only in the 29 December packs: World-e3 is being built and nobody has seen it.
+
+**Still open** (best first; ledger/OPEN-BY-WHAT-CLOSES.md says what closes each group):
+- L2655 L2653 L2627: furrow and raised knee, need the pictures
+- L2636 L2646 L2635 L2640 L2641: trench, craters, shield walls, barricades
+- L2638 L2639 L2647 L2661: burnt camps, hospital, burnt woods, flowers
+- L2651 L2625 L2631: two armies readable on the ground
+- L2667: unfinished game pavilion, look at e3
+- L2642 L2643 L2645 L5592: command tents, memorials, broken arms, night fires
+- L2679 L3003: ghost ranks behind the General; hidden training ground
+- L3340 L3421: join the sword stories; own sign of qi
+- L2644 L2659.1 L2993: graves, command chambers, fallen shafts
+- L1412 L5387 L5572: camp light, lanterns before faces, mine mouth
+- L0080 L3689 L3992: owner's play and ear; this file
+
+**Work order:**
+1. One wide view from the air and one per new piece (L2625-L2655). Look, on World-e3 or f3.
+2. Ride into trench, craters and furrow and round the knee; foes must cross. Look.
+3. Read the 9 with no way home (L1143). Plan, land build.
+4. Night fires in the camps (L5592, L1412). Plan and pack.
+5. Two beats joining the three swords (L3340). Code; owner reads.

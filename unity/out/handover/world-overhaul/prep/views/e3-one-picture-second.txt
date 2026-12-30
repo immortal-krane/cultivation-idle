@@ -1,0 +1,174 @@
+# E3-ONE-PICTURE, second PC: made by e3-one-picture.mjs, do not edit. -savecheck views -views <this file>. About 8 seconds a view.
+# The lands with the most rows for their time stand first: whoever has to stop early stops at the end of a land.
+# == cloudpiercer: 15 rows, 15 views, about 2 min
+# L2734
+cloudpiercer-e3-cliff-temple eye 8490.4 3067.1 2 20 -41 0 hour=11 floor=120.0
+# L2756
+cloudpiercer-e3-dead-monastery eye 7385.0 3105.0 2.2 0 -2 0 hour=11 floor=48.1
+# L2713 L1274
+cloudpiercer-e3-summit-hall eye 8560.0 3266.0 2 358 -2 0 hour=11 floor=260.0
+# L2732
+cloudpiercer-e3-monastery eye 9665.6 3134.4 2.4 130 -4 0 hour=11 floor=110.0
+# L2733
+cloudpiercer-e3-hermitage eye 7623.5 2580.8 2 48 -1 0 hour=11 floor=109.8
+# L2735
+cloudpiercer-e3-cloud-pavilion eye 7716.9 3035.1 2 38 -4 0 hour=11 floor=109.3
+# L2744.1 L2742
+cloudpiercer-e3-stair-bench-110 eye 8470.0 3033.0 2.2 0 3 0 hour=11 floor=109.9
+# L2744.3 L2742
+cloudpiercer-e3-stair-air eye 8400.0 3060.0 110 52 13 0 hour=11 floor=111.4
+# L2744.2
+cloudpiercer-e3-stair-roof-152 eye 8505.0 3060.0 28 39 -21 0 hour=11 floor=110.2
+# L2715 L2758
+cloudpiercer-e3-pillar-pagoda-a eye 7600.3 2143.0 2.2 226 -3 0 hour=11 floor=204.0
+# L2758
+cloudpiercer-e3-pillar-pavilion eye 7590.2 3158.6 2 150 5 0 hour=11 floor=170.0
+# L2758
+cloudpiercer-e3-pillar-pagoda-b eye 9616.5 2552.2 2.2 111 -3 0 hour=11 floor=169.0
+# L2758
+cloudpiercer-e3-pillar-pavilion-b eye 9707.1 2840.1 2 34 5 0 hour=11 floor=175.0
+# L2714
+cloudpiercer-e3-needle-feet eye 8440.8 3083.1 2.4 60 -9 0 hour=11 floor=127.4
+# L1471
+cloudpiercer-e3-village-mountain eye 11000.0 2632.0 42 88 32 0 hour=11 floor=13.8
+# == willowmere: 13 rows, 14 views, about 2 min
+# L1613 L1333
+willowmere-e3-rice-hill eye -1905.0 -305.0 3 90 -6 0 hour=11 floor=14.7
+# L1613 L1333
+willowmere-e3-rice-hill-air eye -1925.0 -330.0 24 71 10 0 hour=11 floor=9.1
+# L1614
+willowmere-e3-ditch-air eye -1420.0 -1475.0 12 157 8 0 hour=11 floor=5.9
+# L1615 F046.2
+willowmere-e3-sluice-gate eye -1280.3 -1621.5 1.8 293 11 0 hour=11 floor=6.5
+# L1614 L1599
+willowmere-e3-ditch-west eye -1978.0 -510.0 2 158 1 0 hour=11 floor=9.0
+# L1642
+willowmere-e3-mother-roots eye -2190.5 -992.3 1.7 337 -5 0 hour=11 floor=5.4
+# L1601
+willowmere-e3-rice-mother eye -839.0 -1622.9 2.4 150 -9 0 hour=11 floor=1.0
+# L1601
+willowmere-e3-rain-stele eye -1540.1 -1974.3 2.4 78 -4 0 hour=11 floor=5.7
+# L1623
+willowmere-e3-lake-boats eye -1508.6 -866.0 2.2 0 15 0 hour=11 floor=4.1
+# L1618
+willowmere-e3-rice-rack eye -1572.0 -891.4 2 150 7 0 hour=11 floor=3.3
+# L1599
+willowmere-e3-road-dykes eye -1180.0 -1660.0 2 117 0 0 hour=11 floor=6.5
+# L1625
+willowmere-e3-rural-temple-w eye -431.2 -1115.3 2 309 -3 0 hour=11 floor=12.6
+# L5442
+willowmere-e3-bridge-water eye -795.0 -1480.0 6 223 10 0 hour=11 floor=2.9
+# L1471
+willowmere-e3-village-farming eye -1060.0 -1860.0 22 0 16 0 hour=11 floor=7.4
+# == ghostlightFens: 8 rows, 9 views, about 2 min
+# L2540 L2552
+ghostlightFens-e3-causeway-reeds eye -2950.0 -5445.0 2.4 269 1 0 hour=11 floor=0.1
+# L2560
+ghostlightFens-e3-drowned-house eye -1650.7 -4895.7 2.4 20 2 0 hour=11 floor=0.3
+# L2560
+ghostlightFens-e3-drowned-house-b eye -2366.1 -5468.0 2.4 300 2 0 hour=11 floor=0.1
+# L2557
+ghostlightFens-e3-candle-racks eye -185.0 -5319.0 2 180 9 0 hour=11 floor=9.0
+# L2561
+ghostlightFens-e3-red-cloth eye -921.8 -6213.9 2 90 12 0 hour=11 floor=7.1
+# L2561 L2598.1
+ghostlightFens-e3-bride-causeway eye -895.0 -6215.0 2 188 2 0 hour=11 floor=7.7
+# L2598.1
+ghostlightFens-e3-seaward-gate eye -905.0 -6280.0 2.2 180 -2 0 hour=11 floor=4.5
+# L2556
+ghostlightFens-e3-paper-yard eye -1340.0 -4713.0 2.2 0 5 0 hour=11 floor=3.5
+# L2562
+ghostlightFens-e3-white-shrine eye -905.0 -6450.0 2 180 4 0 hour=11 floor=3.2
+# == blackwindMarsh: 8 rows, 10 views, about 2 min
+# L1700
+blackwindMarsh-e3-planks eye -2396.7 -3742.8 2 210 9 0 hour=11 floor=0.1
+# L1702
+blackwindMarsh-e3-eel-trap eye -1490.5 -3858.5 1.7 180 24 0 hour=11 floor=1.7
+# L1696
+blackwindMarsh-e3-reed-beds eye -1562.0 -3752.0 2 180 1 0 hour=11 floor=0.1
+# L1698
+blackwindMarsh-e3-black-pools eye -1545.0 -3440.0 3 37 1 0 hour=11 floor=0.1
+# L1705
+blackwindMarsh-e3-moss-shrine eye -2290.0 -3631.0 2 180 3 0 hour=11 floor=0.1
+# L1720
+blackwindMarsh-e3-reed-shrine eye -1555.0 -3786.0 2 270 4 0 hour=11 floor=0.1
+# L1720
+blackwindMarsh-e3-reed-shrine-night eye -1555.0 -3786.0 2 270 4 0 hour=21 floor=0.1
+# L1471
+blackwindMarsh-e3-village-river eye -1436.0 -3480.0 22 351 14 0 hour=11 floor=1.5
+# L1471
+blackwindMarsh-e3-village-mining eye -190.0 -3010.0 22 0 16 0 hour=11 floor=4.0
+# L1328
+blackwindMarsh-e3-litter eye -1527.6 -2510.4 1.8 270 21 0 hour=11 floor=4.9
+# == southernWilds: 13 rows, 19 views, about 3 min
+# L2796 L2819 L1282
+southernWilds-e3-stone-ring eye 9560.0 -5938.0 2 90 1 0 hour=11 floor=5.3
+# L2819
+southernWilds-e3-stone-ring-air eye 9630.0 -5938.0 14 90 17 0 hour=11 floor=4.0
+# L2796
+southernWilds-e3-red-cord eye 9108.0 -5233.0 2 110 2 0 hour=11 floor=47.4
+# L2796 L1282
+southernWilds-e3-idol eye 8059.0 -5563.0 2 91 11 0 hour=11 floor=27.7
+# L2812
+southernWilds-e3-hollow-tree eye 9509.0 -4640.2 2 242 -4 0 hour=11 floor=91.5
+# L2814
+southernWilds-e3-trunk-bridge eye 9286.0 -4706.0 3 180 15 0 hour=11 floor=43.7
+# L2814
+southernWilds-e3-trunk-bridge-b eye 8584.0 -4994.0 3 180 12 0 hour=11 floor=95.0
+# L2802.1
+southernWilds-e3-stockade-mended eye 9129.8 -4891.1 2 259 7 0 hour=11 floor=54.3
+# L2802.1
+southernWilds-e3-stockade-leaning eye 9063.3 -5009.5 2 341 5 0 hour=11 floor=53.7
+# L2839
+southernWilds-e3-flower-seat eye 9326.0 -5442.0 2 0 7 0 hour=11 floor=60.8
+# L2820
+southernWilds-e3-cord-altar-a eye 9105.6 -5497.3 2 282 16 0 hour=11 floor=63.5
+# L2820
+southernWilds-e3-cord-altar-b eye 8385.2 -4684.4 2 176 25 0 hour=11 floor=61.7
+# L1361 L2811
+southernWilds-e3-root-ring eye 9150.0 -4551.2 2 180 14 0 hour=11 floor=51.9
+# L1361 L2811
+southernWilds-e3-root-ring-b eye 7988.8 -4750.7 2 180 5 0 hour=11 floor=34.6
+# L2818
+southernWilds-e3-fall-elder eye 9475.0 -4771.0 3 90 -15 0 hour=11 floor=49.6
+# L2818
+southernWilds-e3-fall-river eye 8938.0 -4387.0 3 180 6 0 hour=11 floor=26.7
+# L1356
+southernWilds-e3-mushrooms eye 8083.1 -4574.4 1.5 0 29 0 hour=11 floor=40.1
+# L2824
+southernWilds-e3-cape-cliffs eye 10475.0 -5228.0 19 23 17 0 hour=11 floor=49.4
+# L2824
+southernWilds-e3-cape-air eye 10560.0 -5180.0 40 330 10 0 hour=11 floor=29.1
+# == mirageSands: 4 rows, 5 views, about 1 min
+# L2122 L2123
+mirageSands-e3-dunes-a eye 5740.0 -2790.0 6 0 10 0 hour=11 floor=35.2
+# L2122 L2123
+mirageSands-e3-dunes-b eye 7470.0 -3400.0 6 90 2 0 hour=11 floor=36.2
+# L2122 L2123
+mirageSands-e3-dunes-low-sun eye 4400.0 -3470.0 10 0 14 0 hour=17.5 floor=39.3
+# L2141
+mirageSands-e3-oasis-edge eye 4914.0 -2180.0 12 0 18 0 hour=11 floor=11.9
+# L3908
+mirageSands-e3-desert-trees eye 4870.0 -2170.0 3 48 -1 0 hour=11 floor=11.3
+# == thousandIsles: 5 rows, 7 views, about 1 min
+# L2472
+thousandIsles-e3-cliff-pagoda eye 9304.9 -1662.9 2.4 168 -13 0 hour=11 floor=24.0
+# L2472
+thousandIsles-e3-cliff-pagoda-stair eye 9296.0 -1621.0 12 167 -13 0 hour=11 floor=9.6
+# L2471
+thousandIsles-e3-sea-fort eye 9421.0 -2157.0 2.4 270 1 0 hour=11 floor=26.7
+# L2471
+thousandIsles-e3-sea-fort-air eye 9440.0 -2205.0 26 318 16 0 hour=11 floor=16.1
+# L2454 L2470
+thousandIsles-e3-cove eye 8440.0 -2790.0 14 328 11 0 hour=11 floor=0.0
+# L2454 L2470
+thousandIsles-e3-cove-foot eye 8421.0 -2752.0 2 315 -4 0 hour=11 floor=0.4
+# L2456
+thousandIsles-e3-wet-edge eye 8528.0 -2606.0 2 219 1 0 hour=11 floor=0.0
+# == frostpeak: 2 rows, 3 views, about 1 min
+# L1335
+frostpeak-e3-wild-snow eye 3500.0 2400.0 20 50 23 0 hour=11 floor=176.0
+# L1335
+frostpeak-e3-wild-snow-b eye 4120.0 2840.0 12 207 15 0 hour=11 floor=143.2
+# L5615
+frostpeak-e3-stand-bell eye 4209.5 2647.1 2 142 3 0 hour=11 floor=125.0

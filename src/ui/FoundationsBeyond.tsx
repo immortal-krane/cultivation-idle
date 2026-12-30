@@ -22,7 +22,7 @@ export function ActionNote({ action }: { action: BeyondAction }) {
 export const thresholdTarget = (which: BeyondThreshold) => `beyond-act-${which}`;
 
 /** Which realm opens a power, a link to the action that does it, and whose world or life it changes. */
-export function ThresholdLink({ which }: { which: BeyondThreshold }) {
+export function ThresholdLink({ which, available = true }: { which: BeyondThreshold; available?: boolean }) {
   const s = useGame().state;
   const line = thresholdLine(s, which);
   const jump = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -36,12 +36,12 @@ export function ThresholdLink({ which }: { which: BeyondThreshold }) {
   return (
     <span className="row wrap text-sm" style={{ gap: 6, alignItems: 'center' }}>
       <span className={line.reached ? 'jade' : 'muted'}>{line.reached ? 'Open to you:' : `Opens at ${line.realmName}:`}</span>
-      {line.action ? (
+      {line.action && available ? (
         <button type="button" className="small" onClick={jump} title="Go to the button that does it">
           {line.action} ↓
         </button>
       ) : (
-        <span className="muted">nothing to press, it comes on its own.</span>
+        !line.action && <span className="muted">Automatic.</span>
       )}
       <strong>{line.changes}</strong>
     </span>

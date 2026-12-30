@@ -347,7 +347,7 @@ export function loyaltyRises(state: GameState): boolean {
 
 export function banquetCost(state: GameState): number {
   const kills = Math.max(10, state.ownSect.disciples.length * BANQUET_KILLS_PER_DISCIPLE);
-  const raw = stonesPerKill(state.player.realm) * kills;
+  const raw = stonesPerKill(FOUND_REALM_REQ) * kills;
   const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, raw))) - 2));
   return Math.round(raw / p) * p;
 }

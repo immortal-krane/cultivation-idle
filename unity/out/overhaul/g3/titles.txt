@@ -1,0 +1,14 @@
+i-settings|the settings page has two buttons in a row, so large letters are large there too
+i-checks|the checks of the mine, the bow and the divers measure what they should
+j-foe-plate|a beast's name no longer lies on the words under it
+j-order|the long check puts the sword away between two parts
+map-card-line|the quiet lines on the map's card are a little larger
+h-ground|the Isles' wet beach edge has no squares, and Ember's level ground is cracked into plates
+h-angry-wood|the day goes darker about Antler-Crown when it is angry
+h-lanterns|lanterns, banners and pennants move more in a storm
+h-clouds|low heaps on the sea of cloud at dawn and dusk, and snow and sand blow off far crests
+h-petals|petals fall under plum and peach trees in blossom
+h-sky-well|one can look down into the well, to the sky far below
+h-door-view|at a narrow door the view looks past the jamb
+h-mine-cut|the mines' rock breaks differently from land to land
+h-checks|four checks look at dusk, at feet and at how fast the game answers

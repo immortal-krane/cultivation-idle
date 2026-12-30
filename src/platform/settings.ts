@@ -308,6 +308,27 @@ export function updateSettings(patch: Partial<DeviceSettings>): void {
   for (const fn of listeners) fn();
 }
 
+/** The sidebar groups a newcomer starts with folded (UI review, 2026-12-28: 44 entries at once). */
+export const NEWCOMER_FOLDED = ['Professions', 'Legacy', 'Account'];
+
+/**
+ * Called as a cultivator is made. Only somebody's very first: none other on the account and nothing
+ * chosen on this device. Signing in to play an old one on a new device makes no cultivator, so it
+ * never comes here. Reduced motion and the lighter walk are left out of what is stored, so both go on
+ * following the device until the player sets something.
+ */
+export function foldForNewcomer(otherCultivators: number): void {
+  try {
+    if (otherCultivators > 0 || localStorage.getItem(KEY)) return;
+    current = { ...current, navFolded: [...NEWCOMER_FOLDED] };
+    const { reducedMotion: _motion, lightWalk: _walk, ...stored } = current;
+    localStorage.setItem(KEY, JSON.stringify(stored));
+  } catch {
+    return; // Storage unavailable: everything stays open.
+  }
+  for (const fn of listeners) fn();
+}
+
 export function subscribeSettings(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);

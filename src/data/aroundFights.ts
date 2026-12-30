@@ -64,8 +64,8 @@ export const POISON_HEAL_SHARE = 0.5;
 export const CRACKED_COST_PCT = 25;
 /** A soul scar: Spiritual Sense lowered by this share. */
 export const SOUL_SCAR_SENSE_PCT = 15;
-/** A town doctor's fee, by realm: spirit stones for every wound at once. */
-export const doctorFee = (realm: number) => Math.round(15 * Math.pow(3, realm));
+/** A town doctor's fee: spirit stones for every wound at once. */
+export const doctorFee = (_realm: number) => 15;
 
 export const WOUNDS: Record<WoundId, WoundDef> = {
   poisoned: { id: 'poisoned', name: 'Poisoned', icon: '🧪', slows: 'vitality returns half as fast', modifiers: [], pills: ['body_tempering_pill'] },

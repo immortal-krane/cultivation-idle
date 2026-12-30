@@ -65,3 +65,10 @@ test('below its ceiling, mending waits beside the manual', async ({ page }) => {
   await expect(mend).toBeAttached();
   expect((await mend.boundingBox())!.y).toBeGreaterThanOrEqual((await manual.boundingBox())!.y - 1);
 });
+
+test('a complete soul names its current realm and retires training controls', async ({ page }) => {
+  await soulPage(page, { rank: 18, stage: 3, force: 900000, clarity: 100 });
+  await expect(page.locator('#soul-sea')).toContainText('True Self');
+  await expect(page.getByRole('button', { name: 'Nurture the soul' })).toHaveCount(0);
+  await expect(page.getByText(/soul force a second as you sit/)).toHaveCount(0);
+});

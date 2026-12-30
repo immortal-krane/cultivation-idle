@@ -1,7 +1,7 @@
 import { KINDNESS_DISCOUNT } from '../../data/carry';
 import { buyHeld, holdListing } from './imprintExtras';
 import { ITEMS } from '../../data/items';
-import { MERCHANT_BY_ID, MERCHANT_LOTS, MERCHANT_REALM_PRICE, MERCHANT_ROAD_DAYS, MERCHANT_STAY_DAYS, MERCHANTS, type MerchantDef } from '../../data/merchants';
+import { MERCHANT_BY_ID, MERCHANT_LOTS, MERCHANT_ROAD_DAYS, MERCHANT_STAY_DAYS, MERCHANTS, type MerchantDef } from '../../data/merchants';
 import { SETTLEMENT_BY_ID, type SettlementDef } from '../../data/settlements';
 import { DAY_REAL_SEC } from '../../data/time';
 import { addStat, type GameContext, type GameState, spendStones } from '../state';
@@ -94,8 +94,7 @@ export function merchantStock(state: GameState, m: MerchantDef, visit: number): 
   const rec = state.merchants[m.id];
   const realm = rec && rec.visit === visit && typeof rec.realm === 'number' ? rec.realm : state.player.realm;
   // Past the top of a merchant's goods (mrityunjay, 2026-12-03: they stopped selling to him at all),
-  // they lay out their top shelf, the goods for the last realm they carry, priced on at 1.35 a realm
-  // as before: never cheaper than at the top of the band, and never goods above it.
+  // they lay out their top shelf, the goods for the last realm they carry.
   const shelf = Math.min(realm, merchantTopRealm(m));
   const fit = m.goods.filter((g) => shelf >= g.minRealm && shelf <= g.maxRealm && ITEMS[g.itemId]);
   const rand = seeded(hash(`${m.id}:${visit}`));
@@ -107,9 +106,7 @@ export function merchantStock(state: GameState, m: MerchantDef, visit: number): 
   return picked.map((g) => ({
     itemId: g.itemId,
     qty: g.qty,
-    // Dearer the further into the good's own band you are, as at the auction (openingBid): late
-    // goods are already priced for their realm, and counting from realm 0 made them 30-100x too dear.
-    price: Math.max(50, Math.round(ITEMS[g.itemId].sellPrice * g.qty * m.markup * Math.pow(MERCHANT_REALM_PRICE, Math.max(0, realm - g.minRealm)) * (introduced(state) ? 1 - KINDNESS_DISCOUNT : 1))),
+    price: Math.max(50, Math.round(ITEMS[g.itemId].sellPrice * g.qty * m.markup * (introduced(state) ? 1 - KINDNESS_DISCOUNT : 1))),
     sold: bought.includes(g.itemId),
   }));
 }

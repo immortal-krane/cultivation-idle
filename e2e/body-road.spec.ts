@@ -107,8 +107,8 @@ test('the Bloodlines tab and the inheritances read and pass axe', async ({ page 
   await audit(page, 'the Bloodlines tab');
 });
 
-// The UI review (2026-12-09): Your body says where the body is trained, and its press opens the Body Road.
-test('Your body leads with the Body Road and a press that opens it', async ({ page }) => {
+// UI review 2026-12-28: the Body page is laid out as the Cultivation page, its press at the top.
+test('Your body leads with the road and the press that tempers it', async ({ page }) => {
   const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
   save.lastUpdate = Date.now();
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(save)] as const);
@@ -124,10 +124,11 @@ test('Your body leads with the Body Road and a press that opens it', async ({ pa
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Body/ }).first().click();
   await expect(page.getByRole('tab', { name: 'Your body' })).toHaveAttribute('aria-selected', 'true');
-  const pointer = page.getByRole('region', { name: 'Training your body' });
-  await expect(pointer).toContainText('Body Road:');
-  // It comes before the body's own panel, in the first view.
-  expect((await pointer.boundingBox())!.y).toBeLessThan((await page.getByRole('heading', { name: 'Your Body' }).boundingBox())!.y);
-  await pointer.getByRole('button', { name: 'Open Body Road' }).click();
-  await expect(page.getByRole('tab', { name: 'Body Road' })).toHaveAttribute('aria-selected', 'true');
+  // Above the tabs, in the first view, without opening the Body Road tab.
+  const press = page.getByRole('button', { name: /^Temper your / });
+  await expect(press).toBeVisible();
+  expect((await press.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height);
+  expect((await press.boundingBox())!.y).toBeLessThan((await page.getByRole('tab', { name: 'Your body' }).boundingBox())!.y);
+  await press.click();
+  await expect(page.getByRole('button', { name: 'Stop tempering' })).toBeVisible();
 });

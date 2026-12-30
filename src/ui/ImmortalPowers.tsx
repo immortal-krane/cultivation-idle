@@ -181,7 +181,7 @@ function Lectures() {
         bigger the crowd. You come away understanding it better, with their donations, and with renown for your sect if you lead one.
       </span>
       {known.length > 0 && chosen && (
-        <div className="row" style={{ gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
+        <div className="row power-form" style={{ gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
           <label className="col text-sm" style={{ gap: 4 }}>
             Lecture on
             <select value={chosen} onChange={(e) => setDao(e.target.value as DaoId)}>
@@ -258,8 +258,8 @@ function Threads() {
         threads.map((t) => {
           const blocked = threadBlocker(s, t.id, now);
           return (
-            <div key={t.id} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span className={`text-sm ${t.kind === 'gold' ? 'gold' : 'danger-text'}`} style={{ minWidth: '14em' }}>
+            <div key={t.id} className="thread-actions">
+              <span className={`text-sm ${t.kind === 'gold' ? 'gold' : 'danger-text'}`}>
                 {t.kind === 'gold' ? '🟡' : '🔴'} {t.name} ({t.relation > 0 ? '+' : ''}
                 {t.relation})
               </span>
@@ -295,17 +295,19 @@ function Laws() {
         {LAW_COST} {ITEMS.void_iron.name} to fuse, and a Law can be let go to free its Daos.
       </span>
       {s.immortal.laws.map((law, i) => (
-        <div key={law.join()} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div key={law.join()} className="spread" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="jade text-sm">⚖️ {lawName(law)}</span>
           <button className="small" onClick={() => game.dissolveLaw(i)}>
             Let it come apart
           </button>
         </div>
       ))}
-      {mastered.length < 2 ? (
+      {s.immortal.laws.length >= slots ? (
+        <span className="muted text-sm">All Law slots are full. Release a Law to fuse another.</span>
+      ) : mastered.length < 2 ? (
         <span className="muted text-sm">Master two Daos to the last level to fuse them.</span>
       ) : (
-        <div className="row" style={{ gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
+        <div className="row power-form" style={{ gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
           {[
             { v: a, set: setA, label: 'First Dao' },
             { v: b, set: setB, label: 'Second Dao' },
@@ -328,7 +330,7 @@ function Laws() {
         </div>
       )}
       {/* What the pair would give, before you fuse it (roadmap stage 40, Aaru). */}
-      {a && b && a !== b && (
+      {s.immortal.laws.length < slots && a && b && a !== b && (
         <div className="col" style={{ gap: 2 }}>
           <span className="text-sm">The {lawName([a, b])} would give:</span>
           <ModifierList modifiers={lawModifiers([a, b])} />
@@ -347,7 +349,7 @@ function Laws() {
           ))}
         </details>
       )}
-      {blocked && mastered.length >= 2 && <span className="muted text-sm">{blocked}</span>}
+      {s.immortal.laws.length < slots && blocked && mastered.length >= 2 && <span className="muted text-sm">{blocked}</span>}
     </section>
   );
 }
@@ -432,7 +434,7 @@ function Retinue() {
       {s.immortal.retinue.map((g, i) => {
         const left = campaignLeft(s, i);
         return (
-          <div key={`${g.name}-${i}`} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div key={`${g.name}-${i}`} className="spread" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="text-sm" style={{ minWidth: '12em' }}>
               🛡️ {g.name}: {left === null ? 'at your side' : left > 0 ? `on campaign, back in ${duration(left)}` : 'back from campaign'}
             </span>
@@ -503,7 +505,7 @@ function OwnArt() {
         Its name
         <input type="text" value={name} maxLength={ART_NAME_MAX} placeholder="Nine Rivers Sword Canon" onChange={(e) => setName(e.target.value)} />
       </label>
-      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+      <div className="row power-form" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
         {daos.map((d, i) => (
           <label key={i} className="col text-sm" style={{ gap: 4 }}>
             Dao {i + 1}

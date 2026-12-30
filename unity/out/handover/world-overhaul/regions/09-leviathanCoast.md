@@ -174,3 +174,53 @@ Status: **Tested, with one fault open.** Own houses, dressed borders and halts; 
 Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
 - Tidewatch Pier passes: one stands on the pier, not in the sea.
 - Open: no room for 10 shelters; trees stand before two old camera points.
+
+## Where it stands, 29 December 2026
+
+Short paths: O/ = `unity/out/overhaul/` (main folder), T/ = `unity/out/` in the `world-save` tree. "Tour" means `places-tour.txt`: the check sets a test cultivator down at a place and runs its activities. It proves neither a walk there nor how it looks.
+
+**What changed since the last section above:**
+- 216 new models went into the kit, the Coast among them (a05ddb0c, 24 Dec).
+- The new places got their people and activities, as drafts (17bc2d78); daily work there is told differently each day (ec9d045e).
+- Tidewatch's street loses its steps in the next build (9ff26280). The sea fort, wreck and cave pieces are on paper and in the kit (163b284f, 4ad2c466).
+- Built with all new places on 27 Dec (f7209498), then again with everything of today in place on 28 Dec (5c60897c).
+- The 28 Dec plan (prep/d2/leviathanCoast.md): channel through the harbour bar, shrine of driftwood, hulls, cave under the Great Jaw, salt works, rib huts, sea roof.
+- Pearl diver, gulls and walker drafts (e6d62138, ccac7dd7). The Coast's terror gets round a wall again (882d410f).
+- Land patch of 28 Dec (finish/patches/land-README.md): only one to four things that had no room; called not worth a build of its own.
+- A second PC list judged the land line by line (3dee9f2d). All sixteen built with the first set, falling water without slanted bands (ee8d74ca, 29 Dec).
+
+**Today's numbers** (T/leviathanCoast-report.txt, written this morning; it may be of the build being made now): 215 houses on town and country paths. 349 village people; 415 have a door of their own, 2 have no way home (Ledger L1138 says 0: read again). 19 were taken out of closed corners. Placed: 1 hidden place and 3 secrets. The report has no line on roads cut short. One "stands in": the Jaw cave inside the Great Jaw, as planned.
+
+**Seen in the game** (checks and pictures; no motion or sound judged):
+- The towns, landmarks and coast pieces have pictures (ledger L2180-L2192, L2219, L2222, L2232; O/b3b/views-leviathanCoast/).
+- Wreck lines, rock pools, huts, carver, raft, salt works and roof pictured in e1 (L2198, L2210-L2225; T/e1/plan-rows/).
+- Every beat of the listed stories passes (F148, L2251; O/f1/qi-leviathanCoast.txt.log). Boats go out and come home (L2214; O/e1/boats.txt.log).
+- The Tide wakes, walks home and warns by a ring (L2192; O/g2-play/lairs-leviathanCoast.txt.log).
+- Tour of the new places in World-e2: 87 pass, 1 fails (the Woman Who Fishes has no dry ground), 28 to look at (T/e2/play-leviathanCoast-10/places-tour.txt).
+- Dragonvein cuttings pass underground; the cave under the Jaw FAILS for having fewer than three things to look at (T/e2/under.log).
+- The terror has its own way of fighting, a second one every third blow, and it is in a played pack (L3486, marked done at 07:28 today; code HerdWays.cs, commit 73c6b066).
+- Anything built only in the 29 December packs: World-e3 is being built and nobody has seen it.
+
+**Still open** (best first; ledger/OPEN-BY-WHAT-CLOSES.md says what closes each group):
+- L2240: Jaw cave built, check fails: too little inside
+- L2211: driftwood shrine under the ribs, needs a picture
+- L2206 F152 F153: bones as the thing remembered: shrine, weathering, cave
+- L2228: ribs need age and stain, kit then build
+- L2250: fleet wreck: third hull and something to read
+- L2202 L2215: harbour work to see: loads, lit tower, shipwrights
+- F156 F156.1 F156.3 L2238 L2238.1 L2238.2: drowned street under water and a way down
+- L2217 L2226 L2253: fish racks, gulls, the sea stirring at the lair
+- F154 F154.1 F154.2 F154.6 L2220 F153.3: trades and smugglers, part answered by the new places
+- F158 F158.1 F158.2 F158.3 F157 L2246 L2247 L2249: the leviathan tales still to write
+- L1377 L1385 F015 L1446 L5601: water edge, wet rock, foam lines, bleaching
+- L5612 L5613 L5598: tower stair and house slits after rebuild
+- L0070 L3684 L3880 L4658: owner's play, ear, town's identity, a ferry ridden
+- L3987: this file: brought up today, paper row
+
+**Work order:**
+1. Look: one picture each of the 28 Dec pieces (L2211, L2228, L2206, L2217). Look, on World-e3 or f3.
+2. Put three or more things to look at in the Jaw cave, rerun the under check (L2240). Code and kit, land build only if the room changes.
+3. Fix the Woman Who Fishes' landing and read the 2 with no way home (L1138). Plan line, land build.
+4. Make Tidewatch read as a harbour: carried loads, lit tower, slip (L2202, L2215, L3880). Land build and a pack.
+5. Write the fleet and fisher tales (L2246, L2247, L2249, L2250). Code; owner reads the words.
+6. Owner's own play of the land and listening (L0070, L3684). Owner.

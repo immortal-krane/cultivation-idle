@@ -37,7 +37,9 @@ export function shortNumber(n: number, digits = 1): string {
   if (!Number.isFinite(n)) return '∞';
   const abs = Math.abs(n);
   if (abs < 1000) return abs < 10 && n % 1 !== 0 ? n.toFixed(digits) : Math.floor(n).toLocaleString();
-  const tier = Math.min(SUFFIXES.length - 1, Math.floor(Math.log10(abs) / 3));
+  // Keep the exponent on the original value once there is no named tier left.
+  const tier = Math.floor(Math.log10(abs) / 3);
+  if (tier >= SUFFIXES.length) return n.toExponential(digits).replace('e+', 'e');
   return `${(n / Math.pow(1000, tier)).toFixed(digits)}${SUFFIXES[tier]}`;
 }
 

@@ -168,3 +168,56 @@ Status: **Tested** (Unity checks, packaged-game checks, pictures). Nobody has pl
 - Not at standard: the border country (bare lawn, one path, one shelter), the wide mud before the marsh pavilion, Reedmoor's bright green lawn seen from the air.
 - Not seen: Old Sunken-Eye's roof with its new reeds, Eelgrass, the Cinnabar lifter, the borders other than Red Dust's and the battlefield road.
 - Not done, on purpose: rooms in the Blood Moon hall, the bog-iron mine.
+
+## Where it stands, 29 December 2026
+
+**What changed since the last section above:**
+- The marsh was built with all its new places, then again with every house, find and way of today kept (TREE f7209498, 79a13076).
+- Two marsh houses got level ground at their doors (TREE c2f335bc).
+- The Drowned Shrine's offering jar stands on the boardwalk where one can open it (MAIN 202625fb, TREE 93ab3535).
+- Lanes are evened after borders and stairs, and crossing boardwalks meet (TREE 86c87fbd).
+- Dark wet mud lies along the water, with no surf in the marsh middle (MAIN 8ef9c56a, b5453521).
+- The land was judged wish by wish, and small things the words name were added at places (TREE 29ee77d9, 3d36bd38).
+- The land patch adds two eel traps at Eelgrass and finds room for eleven things; it needs the eelTrap kit piece (TREE patches/land-README.md).
+- Report numbers are from TREE/unity/out, written in the night of 29 December for the lands of World-e2 (packed 05:14, Sessions/2026-12-29.md). 362 people with a door, 2 without a way home (-1526 E, -2511 N). Without room: 1 thing in the water, 7 on land (blackwindMarsh-report.txt). Checks of 28 December: 1 person in Reedmoor walks into something; 1 of 208 road walks and 2 of 322 place walks cut short (blackwindMarsh-village-check.txt, -road-check.txt, -place-check.txt).
+
+**Seen in the game:** (ledger rows marked done; pictures are still pictures, nothing heard)
+- Town, hamlets and landmarks in pictures made before the new places: unity/out/batch-blackwindMarsh-views-blackwindMarsh/ (L1667 to L1676).
+- On the long walk: roofed bay, cages, sunk walls, broken hull (steam-lore e1/plan-rows blackwindMarsh-3 to -7; L1688, L1704, L1707, L1708).
+- Herb racks and the hidden reed way (e2/plan-again, e2/plan-front; L1706, L1726, L1737).
+- Lamp and scout stories pass (f1/qi-blackwindMarsh.txt.log, F059, L1732); wet prints lead to the lamp (f1/prints.txt.log, L1722).
+- Expansion places open their pages in World-e2: 121 PASS, 0 FAIL (TREE/unity/out/e2/play-blackwindMarsh-10/places-tour.txt).
+
+**Still open:** (best first)
+- L0058: the land review has not been played
+- L1714: walking the marsh must feel unlike villages
+- L1736: the boatman who avoids a channel is absent
+- F073.2: the hunting ground discovery, to settle on paper
+- L1739: the water should stir before Sunken-Eye shows
+- L1728: half drowned complex lacks serpent imagery, setting
+- L1716: Blood Moon hall and water as compound
+- F067: Blood Moon compound still only in part
+- F069.2: changing prints and serpent carvings partly missing
+- L1684: is the open water full enough, owner
+- L1700: decaying walkway gaps need one picture
+- F063: stilts, reeds and pools parts left
+- L3880: Reedmoor still does not read from arrival
+- L2907: bones should lie among reeds, not meadow
+- L2908: shrine jar: see and reach from boardwalk
+- L3549: camera comes too close inside some houses
+
+Also open for this land, by what closes them (ledger/OPEN-BY-WHAT-CLOSES.md):
+- close with their parts: F073
+- the owner: F073.1 L3480 L3678
+- paper: L3981
+- a kit piece or land: L0036 L1377
+- a run that exists: L5436
+- shared with three or more lands: L1328 L5443 L1493 L4638
+
+**Work order:**
+1. Look: walk gaps, jar, long walk and Blood Moon (L1700, L2908, L1716, F067). A look.
+2. Run: the water stirring and the half drowned complex (L1739, L1728). A run that exists.
+3. Code: the Reedmoor walker and the two without a way home (no row of their own). Code, then build.
+4. Land build: Reedmoor arrival and reeds round the bones (L3880, L2907). A land build.
+5. The owner: the boatman and the open water (L1736, F073.1, L1684). Owner.
+6. Walk Reedmoor to Rushlight and play the review (L1714, L0058). The owner.

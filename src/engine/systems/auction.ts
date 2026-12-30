@@ -111,17 +111,13 @@ function eligibleLots(realm: number): LotDef[] {
   return LOT_POOL.filter((l) => realm >= l.minRealm && realm <= l.maxRealm);
 }
 
-function openingBid(state: GameState, def: LotDef): number {
+function openingBid(def: LotDef): number {
   if (def.kind === 'treasure') {
     const t = TREASURE_BY_ID[def.id];
-    return treasureOpeningBid(t?.potency ?? 20, state.player.realm);
+    return treasureOpeningBid(t?.potency ?? 20, t?.realmReq ?? def.minRealm);
   }
   const price = ITEMS[def.id]?.sellPrice ?? 10;
-  // Dearer the further into its band you are, not the further into the game: a late band's goods
-  // are already priced for their realm, and counting every realm from the first again made an
-  // immortal's lot cost a hundred times what it was worth.
-  const into = Math.max(0, state.player.realm - def.minRealm);
-  return Math.max(50, Math.round(price * def.qty * def.openMult * Math.pow(1.35, into)));
+  return Math.max(50, Math.round(price * def.qty * def.openMult));
 }
 
 function buildLot(state: GameState, def: LotDef, uid: number): AuctionLotState {
@@ -148,7 +144,7 @@ function buildLot(state: GameState, def: LotDef, uid: number): AuctionLotState {
     kind: def.kind,
     defId: def.id,
     qty: def.qty,
-    bid: openingBid(state, def),
+    bid: openingBid(def),
     leader: null,
     rivals,
     settled: false,
@@ -235,13 +231,11 @@ export function tickAuction(ctx: GameContext): void {
 
 /**
  * What a lot opened at. The board keeps only the standing bid, so this is worked out again from the
- * lot's own entry, which gives the same number for as long as you are in the realm the board was
- * drawn at. Break through while it is open and the room prices everything for the cultivator you
- * have become, as the next board would. A lot the house no longer lists is priced at its plain worth.
+ * lot's own entry. Breaking through while the board is open leaves the opening bid unchanged.
  */
-export function lotOpeningBid(state: GameState, lot: AuctionLotState): number {
+export function lotOpeningBid(_state: GameState, lot: AuctionLotState): number {
   const def = LOT_POOL.find((l) => l.kind === lot.kind && l.id === lot.defId);
-  return openingBid(state, def ?? { kind: lot.kind, id: lot.defId, qty: lot.qty, minRealm: state.player.realm, maxRealm: state.player.realm, openMult: 1, weight: 0 });
+  return openingBid(def ?? { kind: lot.kind, id: lot.defId, qty: lot.qty, minRealm: 0, maxRealm: 0, openMult: 1, weight: 0 });
 }
 
 /** The highest a given rival is willing to go on this lot: fixed when the lot opens, whatever is bid after. */

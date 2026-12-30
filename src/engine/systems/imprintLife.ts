@@ -142,8 +142,8 @@ export function sectStipendMult(state: GameState): number {
 
 // ── Ageless: the final retreat ──────────────────────────────────────────────────────────────────
 
-/** Spirit stones the final retreat asks, by realm. */
-export const retreatCost = (realm: number) => Math.round(200 * Math.pow(3, realm));
+/** Spirit stones the final retreat asks. */
+export const retreatCost = (_realm: number) => 200;
 /** Years the final retreat buys: a share of this realm's lifespan. */
 export const retreatYears = (realm: number) => Math.round(REALMS[realm].lifespan * RETREAT_YEARS_SHARE);
 /** How long the offer holds death off before old age takes you anyway, in years. */

@@ -1,0 +1,218 @@
+# E3-ONE-PICTURE, main PC: made by e3-one-picture.mjs, do not edit. -savecheck views -views <this file>. About 8 seconds a view.
+# The lands with the most rows for their time stand first: whoever has to stop early stops at the end of a land.
+# == azureFoothills: 14 rows, 17 views, about 3 min
+# L1495
+azureFoothills-e3-falls-w eye 582.4 684.0 2.5 359 -17 0 hour=11 floor=51.4
+# L1495 L1553
+azureFoothills-e3-falls-e eye 708.0 597.0 2.5 9 -10 0 hour=11 floor=46.3
+# L1553
+azureFoothills-e3-high-ledge eye 709.0 618.0 4 0 -7 0 hour=11 floor=46.6
+# L1516
+azureFoothills-e3-earthgod eye -74.5 -88.0 2 0 -9 0 hour=11 floor=39.6
+# L1508
+azureFoothills-e3-guild-house eye -248.0 170.0 2 0 -9 0 hour=11 floor=46.4
+# L1512
+azureFoothills-e3-poor-lane eye -196.0 -95.5 2 278 -1 0 hour=11 floor=39.1
+# L1511
+azureFoothills-e3-court eye 68.0 162.0 1.8 180 18 0 hour=11 floor=46.8
+# L1511
+azureFoothills-e3-court-dusk eye 68.0 162.0 1.8 180 18 0 hour=18.6 floor=46.8
+# L1513
+azureFoothills-e3-sword-yard eye -222.0 25.0 2 90 -14 0 hour=11 floor=43.0
+# L1513
+azureFoothills-e3-cauldron-yard eye -198.0 141.0 2 0 -6 0 hour=11 floor=45.8
+# L1328 L1356
+azureFoothills-e3-wood-floor eye -662.1 -407.0 1.8 180 23 0 hour=11 floor=13.9
+# L1328
+azureFoothills-e3-wood-floor-b eye 740.0 589.6 1.8 180 17 0 hour=11 floor=48.2
+# L2376
+azureFoothills-e3-wood-trees eye -650.0 -403.0 2 236 -5 0 hour=11 floor=12.8
+# L1440
+azureFoothills-e3-sign-near eye -193.9 -97.7 1.8 0 -10 0 hour=11 floor=39.1
+# L1440
+azureFoothills-e3-signs-street eye -176.0 -96.0 2 274 1 0 hour=11 floor=39.2
+# L1224 L3224
+azureFoothills-e3-fire-a eye 685.9 1078.1 1.8 28 2 0 hour=18.6 floor=158.3 burst=6 every=0.3
+# L1625
+azureFoothills-e3-rural-temple eye -161.4 -834.5 2 115 10 0 hour=11 floor=24.3
+# == redDust: 7 rows, 7 views, about 1 min
+# L1778 L5394
+redDust-e3-city-air eye 2320.0 -1480.0 110 0 20 0 hour=11 floor=32.7
+# L1794
+redDust-e3-toll-fort eye 2977.0 -1493.2 2.2 309 -8 0 hour=11 floor=30.9
+# L1784
+redDust-e3-caravanserai eye 3150.3 -1710.2 2.2 240 0 0 hour=11 floor=29.1
+# L1784 L1793
+redDust-e3-caravanserai-air eye 3165.0 -1702.0 13 241 22 0 hour=11 floor=30.8
+# L1793
+redDust-e3-wagon eye 2340.4 -1166.3 2 236 8 0 hour=11 floor=33.9
+# L1809
+redDust-e3-coins eye 1983.7 -1398.2 2.3 135 36 0 hour=11 floor=31.0
+# L5388
+redDust-e3-river-no-lotus eye 1890.0 600.0 14 320 15 0 hour=11 floor=7.1
+# == fallenBattlefield: 20 rows, 28 views, about 4 min
+# L2636
+fallenBattlefield-e3-trench eye 2260.0 -3098.0 3 180 7 0 hour=11 floor=39.7
+# L2636
+fallenBattlefield-e3-trench-in eye 2260.0 -3125.0 1.7 180 3 0 hour=11 floor=39.0
+# L2655 L2627
+fallenBattlefield-e3-furrow eye 1989.0 -3669.0 8 230 0 0 hour=11 floor=39.8
+# L2653
+fallenBattlefield-e3-knee eye 1820.9 -3896.5 2 35 -17 0 hour=11 floor=45.5
+# L2653
+fallenBattlefield-e3-knee-far eye 1953.3 -3810.5 3 240 0 0 hour=11 floor=51.1
+# L2646
+fallenBattlefield-e3-crater-a eye 2348.0 -2978.0 11 180 19 0 hour=11 floor=51.7
+# L2646
+fallenBattlefield-e3-crater-b eye 2420.0 -3560.0 13 0 19 0 hour=11 floor=47.4
+# L2646 L2625
+fallenBattlefield-e3-craters-air eye 2000.0 -3180.0 70 163 18 0 hour=11 floor=46.6
+# L2625
+fallenBattlefield-e3-field-air eye 2620.0 -3020.0 140 222 9 0 hour=11 floor=44.7
+# L2635 L2640
+fallenBattlefield-e3-front-east eye 3480.0 -3262.0 4 116 5 0 hour=11 floor=42.9
+# L2635 L2640
+fallenBattlefield-e3-front-west eye 1342.0 -3724.0 2 210 2 0 hour=11 floor=42.8
+# L2635
+fallenBattlefield-e3-front-east-air eye 3470.0 -3210.0 22 144 16 0 hour=11 floor=47.0
+# L2638
+fallenBattlefield-e3-camp-burnt-w eye 1277.0 -4298.0 2.4 0 3 0 hour=11 floor=37.9
+# L2638
+fallenBattlefield-e3-camp-burnt-e eye 3582.0 -3690.0 2.4 0 5 0 hour=11 floor=40.1
+# L2641
+fallenBattlefield-e3-stakes eye 2273.0 -3160.0 2 90 -3 0 hour=11 floor=37.8
+# L2639
+fallenBattlefield-e3-tent-sick eye 2140.0 -4069.0 2 0 3 0 hour=11 floor=43.5
+# L2647
+fallenBattlefield-e3-woods-a eye 2690.0 -3280.0 2 236 2 0 hour=11 floor=47.8
+# L2647
+fallenBattlefield-e3-woods-b eye 1668.0 -4482.0 2 237 0 0 hour=11 floor=25.9
+# L2661
+fallenBattlefield-e3-flowers eye 2460.0 -4174.0 3.5 180 14 0 hour=11 floor=44.7
+# L2637
+fallenBattlefield-e3-siegeBow eye 2323.6 -3918.3 2 100 5 0 hour=11 floor=45.5
+# L2642
+fallenBattlefield-e3-command-tent eye 1840.3 -3972.0 2 75 4 0 hour=11 floor=51.0
+# L2643
+fallenBattlefield-e3-memorial eye 1331.6 -2766.8 3 259 5 0 hour=11 floor=23.8
+# L2645
+fallenBattlefield-e3-weapons eye 2065.5 -3139.5 2 330 4 0 hour=11 floor=47.0
+# L2645
+fallenBattlefield-e3-weapons-near eye 2049.4 -3143.1 1.7 40 19 0 hour=11 floor=47.0
+# L5592
+fallenBattlefield-e3-brazier-night eye 3561.0 -3278.0 2 90 3 0 hour=21 floor=43.8
+# L2667
+fallenBattlefield-e3-pavilionTorn eye 2071.1 -3125.1 2 66 6 0 hour=11 floor=47.0
+# L2651
+fallenBattlefield-e3-banner-blue eye 3563.0 -3266.0 2 90 1 0 hour=11 floor=44.1
+# L2651
+fallenBattlefield-e3-banner-red eye 1316.0 -3745.0 2 270 -1 0 hour=11 floor=41.7
+# == leviathanCoast: 5 rows, 6 views, about 1 min
+# L2211
+leviathanCoast-e3-rib-shrine eye 10735.0 839.0 2 180 5 0 hour=11 floor=2.2
+# L2211
+leviathanCoast-e3-rib-lane eye 10685.0 900.0 2 137 5 0 hour=11 floor=8.0
+# L2240
+leviathanCoast-e3-jaw-cave eye 10729.8 780.2 2 350 2 0 hour=11 floor=2.2
+# L2217
+leviathanCoast-e3-fish-racks eye 10402.2 1486.8 2 8 5 0 hour=11 floor=8.1
+# L5598
+leviathanCoast-e3-duZhanhun eye 9873.9 285.5 1.8 234 4 0 hour=11 floor=4.3
+# L2250
+leviathanCoast-e3-third-hull eye 10831.5 963.0 2.5 200 5 0 hour=11 floor=0.0
+# == soulValley: 11 rows, 19 views, about 3 min
+# L2299
+soulValley-e3-armoury-store eye -1054.6 2483.5 2 55 5 0 hour=11 floor=59.9
+# L2299
+soulValley-e3-rusted-blade eye -1054.2 2488.6 2 55 24 0 hour=11 floor=60.1
+# L2286 L2282
+soulValley-e3-armoury-far eye -1080.3 2519.7 2.5 165 1 0 hour=11 floor=60.7
+# L2302
+soulValley-e3-bamboo eye -2540.0 2205.0 2 348 -3 0 hour=11 floor=56.8
+# L2282
+soulValley-e3-circle eye -2772.3 2166.9 2.4 319 3 0 hour=11 floor=65.0
+# L2282
+soulValley-e3-circle-lantern eye -2764.7 2175.4 1.6 300 19 0 hour=11 floor=65.0
+# L2282
+soulValley-e3-yamen eye -3168.0 2137.4 2.2 55 0 0 hour=11 floor=59.5
+# L2284 L2286
+soulValley-e3-pool eye -2974.0 1803.6 2.4 207 7 0 hour=11 floor=59.4
+# L2286
+soulValley-e3-pool-far eye -2963.6 1824.1 2.4 207 2 0 hour=11 floor=59.7
+# L2303
+soulValley-e3-paper-stele eye -2514.5 2259.2 1.7 138 8 0 hour=11 floor=61.4
+# L2303
+soulValley-e3-paper-lastword eye -1114.9 1957.0 1.7 67 17 0 hour=11 floor=59.3
+# L2303
+soulValley-e3-paper-halt eye -1360.3 1185.7 1.7 155 34 0 hour=11 floor=30.3
+# L2275
+soulValley-e3-nineStar eye -2710.0 2290.0 2.4 0 -4 0 hour=11 floor=60.0
+# L2275
+soulValley-e3-nineStar-air eye -2720.0 2262.0 24 9 26 0 hour=11 floor=60.0
+# L2320 L2286
+soulValley-e3-lastword-near eye -1112.2 1960.0 1.8 67 3 0 hour=11 floor=59.1
+# L2286
+soulValley-e3-lastword-far eye -1143.5 1946.7 2.4 67 3 0 hour=11 floor=60.7
+# L2296
+soulValley-e3-funeral-road eye -1366.0 1160.0 2 50 0 0 hour=11 floor=27.7
+# L2335
+soulValley-e3-judge-seat eye -3168.4 2145.8 2 55 9 0 hour=11 floor=59.3
+# L5448
+soulValley-e3-foam-ring eye -2546.0 330.0 34 180 33 0 hour=11 floor=5.0
+# == emberWastes: 6 rows, 10 views, about 2 min
+# L1873
+emberWastes-e3-slag-channel eye 5103.9 -887.1 2.4 200 14 0 hour=11 floor=37.7
+# L1873
+emberWastes-e3-slag-channel-night eye 5103.9 -887.1 2.4 200 14 0 hour=21 floor=37.7
+# L1873
+emberWastes-e3-slag-channel-city eye 6203.4 -740.0 2.4 150 13 0 hour=11 floor=124.0
+# L1874
+emberWastes-e3-slag-heaps eye 5071.5 -878.0 2.4 270 5 0 hour=11 floor=38.7
+# L1884
+emberWastes-e3-trades-air eye 6075.0 -640.0 35 0 24 0 hour=11 floor=118.1
+# L1884
+emberWastes-e3-trades-street eye 6075.0 -612.0 2 0 1 0 hour=11 floor=118.1
+# L1302
+emberWastes-e3-road-air eye 5000.0 -950.0 40 60 13 0 hour=11 floor=31.4
+# L1849
+emberWastes-e3-hundred-pills eye 6333.0 -1700.0 22 0 11 0 hour=11 floor=20.9
+# L1849
+emberWastes-e3-hundred-pills-foot eye 6317.6 -1632.4 2 40 -5 0 hour=11 floor=27.0
+# L1881
+emberWastes-e3-ground-cracks eye 6997.4 -1673.3 2.2 131 5 0 hour=11 floor=8.8
+# == venomJungle: 8 rows, 15 views, about 2 min
+# L2364 L2356
+venomJungle-e3-garden eye 6776.0 -5624.3 2.4 150 -6 0 hour=11 floor=62.0
+# L2356
+venomJungle-e3-garden-air eye 6760.0 -5595.0 16 151 19 0 hour=11 floor=68.7
+# L2364
+venomJungle-e3-nest eye 4737.5 -6219.0 2.4 120 -4 0 hour=11 floor=48.0
+# L2364
+venomJungle-e3-pools eye 3740.0 -5590.0 11 193 14 0 hour=11 floor=62.0
+# L2383
+venomJungle-e3-pools-night eye 3745.0 -5606.0 10.4 204 23 0 hour=22 floor=62.0
+# L2364
+venomJungle-e3-hollow eye 7132.3 -5061.8 2.2 80 -7 0 hour=11 floor=66.0
+# L2357
+venomJungle-e3-beast-pen eye 4621.2 -5208.9 2.4 20 6 0 hour=11 floor=61.0
+# L2357
+venomJungle-e3-beast-hall eye 4635.5 -5176.7 2.2 350 -2 0 hour=11 floor=61.0
+# L2408
+venomJungle-e3-gate-lane eye 3563.0 -4927.0 2 155 -3 0 hour=11 floor=62.0
+# L2408
+venomJungle-e3-lane-north eye 3562.0 -4680.0 18 179 1 0 hour=11 floor=89.8
+# L2381
+venomJungle-e3-fall-coast eye 5220.0 -6569.0 3 0 -11 0 hour=11 floor=2.2
+# L2381
+venomJungle-e3-fall-creek eye 5480.0 -5690.0 3 90 0 0 hour=11 floor=39.2
+# L2389
+venomJungle-e3-orchids-a eye 4167.2 -5510.2 1.5 0 27 0 hour=11 floor=51.2
+# L2389
+venomJungle-e3-orchids-b eye 4653.6 -5842.4 1.5 0 16 0 hour=11 floor=69.7
+# L1353
+venomJungle-e3-vines eye 4792.0 -5305.0 2 90 6 0 hour=11 floor=63.3
+# == kunlun: 2 rows, 2 views, about 1 min
+# L2045
+kunlun-e3-lesser-hall-b eye 8054.7 1040.4 2.2 90 -2 0 hour=11 floor=203.0
+# L2056
+kunlun-e3-crag-cut eye 7892.1 843.3 2.2 36 -6 0 hour=11 floor=169.8

@@ -316,8 +316,8 @@ export function spendTime(g: GameContext, id: string, now: number): number | nul
   return gain;
 }
 
-export function vowCost(state: GameState): number {
-  return VOW_COST_BASE * Math.pow(4, state.player.realm);
+export function vowCost(_state: GameState): number {
+  return VOW_COST_BASE;
 }
 
 export function vowRequirements(state: GameState, id: string): { label: string; met: boolean }[] {

@@ -121,7 +121,7 @@ export function contributions(a: DaoId, b: DaoId, names: (d: DaoId) => string, f
   const syn = synergyOf(a, b);
   return [
     `${names(a)} (how it lands): ${d ? d.says : 'a single strike'}`,
-    `${names(b)} (what it does besides): ${r ? r.says : fb ? `lends its nature for 10s (${fb.key} +${Math.round(fb.value * 5 * 10) / 10})` : 'nothing more'}`,
+    `${names(b)} (what it does besides): ${r ? r.says : fb ? 'lends its nature for 10s' : 'nothing more'}`,
     ...(syn ? [`${syn.name}: ${syn.says}`] : []),
   ];
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { CALAMITY_FORMS, CALAMITY_STRIKE_MAX, calamityReward } from '../data/heavenBoss';
 import { daoFruitFor } from '../data/daos';
-import { hallGiftCost } from '../data/sectHalls';
+import { hallRewardUnit } from '../data/sectHalls';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
@@ -58,9 +58,9 @@ describe("Heaven's Calamity", () => {
   });
 
   it('pays by points and realm, twice over with a Dao Fruit when it fell, and only once', () => {
-    expect(calamityReward(5, 10, false).stones).toBe(Math.round(hallGiftCost(5) * 15));
+    expect(calamityReward(5, 10, false).stones).toBe(Math.round(hallRewardUnit(5) * 15));
     expect(calamityReward(5, 999, false).stones).toBe(calamityReward(5, 30, false).stones);
-    expect(calamityReward(5, 10, true)).toEqual({ stones: Math.round(hallGiftCost(5) * 30), itemId: daoFruitFor(5) });
+    expect(calamityReward(5, 10, true)).toEqual({ stones: Math.round(hallRewardUnit(5) * 30), itemId: daoFruitFor(5) });
     const g = midGame();
     const fruit = daoFruitFor(g.state.player.realm);
     const had = itemCount(g.state, fruit);

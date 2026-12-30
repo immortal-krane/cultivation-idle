@@ -30,17 +30,6 @@ export function OpportunitiesPage() {
     <div>
       <PageHeader icon={<PageGlyph name="opportunities" size={32} />} title="Opportunities" subtitle="Fortune favours the diligent. Encounters found while meditating, exploring or fighting wait here for 24 hours." />
 
-      <section className="panel spread wrap mb-4">
-        <span>
-          Discovery rate: <span>{status.ratePerMin.toFixed(3)} encounters per active minute</span>
-          <span className="faint"> (luck raises it) · {pct(status.anyPerMin, 1)} to find at least one in a minute</span>
-          <div className="muted">{status.note}</div>
-        </span>
-        <span className="muted">
-          {inbox.length} / {OPPORTUNITY_INBOX_MAX} waiting · {s.stats.opportunitiesFound ?? 0} found across every life
-        </span>
-      </section>
-
       <div className="tabs" role="tablist" aria-label="Opportunities">
         <button role="tab" aria-selected={tab === 'waiting'} className={tab === 'waiting' ? 'active' : ''} onClick={() => setTab('waiting')}>
           Waiting ({inbox.length})
@@ -69,6 +58,18 @@ export function OpportunitiesPage() {
         </>
       )}
       {tab === 'record' && <Record />}
+
+      {/* How often they turn up: read after what is waiting, not before it (UI review, 2026-12-28). */}
+      <section className="panel spread wrap mt-4">
+        <span>
+          Discovery rate: <span>{status.ratePerMin.toFixed(3)} encounters per active minute</span>
+          <span className="faint"> (luck raises it) · {pct(status.anyPerMin, 1)} to find at least one in a minute</span>
+          <div className="muted">{status.note}</div>
+        </span>
+        <span className="muted">
+          {inbox.length} / {OPPORTUNITY_INBOX_MAX} waiting · {s.stats.opportunitiesFound ?? 0} found across every life
+        </span>
+      </section>
 
       {result && (
         <Modal title={result.title} onClose={() => game.clearOpportunityResult()}>
@@ -100,9 +101,9 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
   const heirloom = def.echo === 'heirloom' ? game.state.legacy.echoes.find((e) => e.uid === inst.echo && !e.met) : undefined;
 
   return (
-    <section className="panel col">
-      {/* A meeting painting's face sits near its top: a centred band cut it off (.scene-band.face). */}
-      {art && <img className={`scene-band ${own ? '' : 'face'}`} src={art} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+    <section className={`panel col ${art ? 'opportunity-card' : ''}`}>
+      {art && <img className="opportunity-painting" src={art} alt="" aria-hidden="true" decoding="async" />}
+      <div className="col opportunity-words">
       <div className="spread wrap">
         <h2 className="h3">
           {def.icon} {fillText(inst, def.title)}
@@ -131,6 +132,7 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
         <ConfirmButton className="small" question="Let this encounter pass? You gain nothing from it, and it may not come again." confirm="Let it pass" onConfirm={() => game.dismissOpportunity(inst.uid)}>
           Let it pass
         </ConfirmButton>
+      </div>
       </div>
     </section>
   );

@@ -43,12 +43,12 @@ describe('the auction house at every realm', () => {
 
 describe('no bargain that sells back at a profit', () => {
   it('an opportunity that sells goods for stones charges more than they fetch', async () => {
+    const { choiceCost } = await import('./systems/opportunities');
     const { OPPORTUNITIES } = await import('../data/opportunities');
     const loops: string[] = [];
     for (const o of OPPORTUNITIES) {
       for (const c of o.choices ?? []) {
-        // Priced as the game prices it: four times over for every realm the encounter waits for.
-        const stones = (c.cost?.stones ?? 0) * Math.pow(4, o.minRealm);
+        const stones = choiceCost(c, o.minRealm).stones;
         const items = c.success?.items ?? [];
         if (!stones || !items.length || c.cost?.items?.length) continue;
         const worth = items.reduce((sum, i) => sum + bestSale(i.itemId) * i.qty, 0);

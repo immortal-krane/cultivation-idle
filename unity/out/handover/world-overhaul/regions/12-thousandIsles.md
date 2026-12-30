@@ -152,3 +152,50 @@ Status: **Tested.** White and shell-pink houses, coral arches, the island that r
 Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
 - The divers' boardwalk meets at its corner and the rice water lies flat.
 - Open: the lost diver lies on a hill and Netmend's halt is cramped (`isles-halt-and-diver.patch`); 4 clearings and shelters found no room.
+
+## Where it stands, 29 December 2026
+
+Short paths: O/ = `unity/out/overhaul/` (main folder), T/ = `unity/out/` in the `world-save` tree. "Tour" means `places-tour.txt`: the check sets a test cultivator down at a place and runs its activities. It proves neither a walk there nor how it looks.
+
+**What changed since the last section above:**
+- New places got people and activities (17bc2d78) and daily work told differently (ec9d045e), drafts; different asks by place (f2463aca).
+- Grandfather Reef can shake once rebuilt (49882f17). Stair, fort, wreck way and pirate village pieces made (4ad2c466, f72fd91c).
+- Built with all new places, every house of today kept its spot (884c006b); built again 28 Dec (5c60897c).
+- The 28 Dec plan (prep/d2/thousandIsles.md): boat to the wreck, cliff pagoda and stair, wreck holds, sea fort, shallow wreck, two meeting yards.
+- Reef shark: left in place, then 25 good spots found and a patch written (f9fd104d, b26ddeae). Three landing stages reach sand (7a4c11c1); beach no longer cut off (9846f5fb).
+- Pearl divers dive and are watched, also in deep water (c15859d1, 4ec1c5b0, 65f7308e); coral keeps its colours (a874480f).
+- Land patch of 28 Dec: only one to four things that had no room.
+
+**Today's numbers** (T/thousandIsles-report.txt, written this morning; it may be of the build being made now): 190 houses on town and country paths. 248 village people; 439 have a door, 2 have no way home (L1141 says 0), 36 taken out. No room for 3 things (two named: a paddle and a race pennant). Placed: the living island and 3 secrets. No line on roads cut short.
+
+**Seen in the game** (checks and pictures; no motion or sound judged):
+- Towns, palace, shallows, cove and island are pictured (L2433-L2443; O/b3a/views-thousandIsles/).
+- Listed stories pass (F193, L2506; O/f1/qi-thousandIsles.txt.log). Fishing boats go out and home (L2475; O/e1/boats.txt.log).
+- The island breathes and carries whoever stands on it (O/g1-play/isle.txt.log). Harbour bell answers a press (O/g2-play/harbourbell.txt.log).
+- Pools, wreck, barnacles, reefs and fish seen (L2224, L2469, L2223, L2466, L2478; T/e1/plan-rows/).
+- Tour in World-e2: 49 pass, 2 fail (Keelrest set down in Ember Wastes; the late boat), 13 to look at (T/e2/play-thousandIsles-10/places-tour.txt).
+- The wreck's holds are now walked into but FAIL for fewer than three things to look at (T/e2/under.log).
+- The terror has its own way of fighting, a second one every third blow, and it is in a played pack (L3489, marked done at 07:28 today; code HerdWays.cs, commit 73c6b066).
+- Anything built only in the 29 December packs: World-e3 is being built and nobody has seen it.
+
+**Still open** (best first; ledger/OPEN-BY-WHAT-CLOSES.md says what closes each group):
+- L2497: wreck holds open, too little to see
+- L2487 L2485.3: reaching places by boat without a sword
+- L2472 L2471: cliff pagoda and sea fort, need pictures
+- L2499: pirate village in a hollow rock
+- L2465: divers at work seen from the side
+- L2454 L2470 F198: pirate hulk and camp with people round it
+- L2452 L2477 L2226: empty water: boats, birds, fish
+- L2512 L3442: Reef's surprise and where the shark hunts
+- F197 F199 F199.1 F199.3 F199.4 F199.6 F199.7 F198.1: isles' trades and places, part answered
+- L2450 L2464 L2467 L2473 L2508 F201 F209.2: meeting places, lagoon, treasure, unnamed island
+- L2505 L2509 F207 F200.1: false map, strange tide, bowing fishermen, ferry
+- L0036 L0076 L3687 L3990: doors, owner's play, ear; this file
+
+**Work order:**
+1. Fill the wreck holds to three or more sights and rerun the under check (L2497). Kit and code; build if the room changes.
+2. Mend Keelrest and late-boat tour failures and the 2 with no way home (L1141). Plan and code.
+3. Pictures: pagoda, fort, hulk camp, divers, boat to the wreck (L2472, L2471, L2454, L2465, L2487). Look.
+4. Birds and boats on empty water, shark in its lagoon (L2452, L3442). Code, land build for the shark.
+5. Pirate village (L2499): words to the owner, then kit and land build. Owner first.
+6. False map and tide stories (L2505, L2509). Code; owner reads.

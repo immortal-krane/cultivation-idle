@@ -227,7 +227,7 @@ export const RACE_NUMBERS = {
   emberRevivePct: 30,
   /** Phoenixkin: world seconds for burnt feathers to grow back by themselves (a day of play). */
   emberRegrowSec: 86_400,
-  /** Phoenixkin: spirit stones to hurry them, times 4 for each realm (a third of a Dao companion's vow). */
+  /** Phoenixkin: spirit stones to hurry them (a third of a Dao companion's vow). */
   emberStonesBase: 100,
   /** Moon Hare: doses a pill splits into, each one's strength, and each one's share of the whole pill's toxicity. */
   hareDoses: 3,

@@ -34,6 +34,14 @@ function realmAt(realm: number) {
   return REALMS[Math.max(0, Math.min(REALMS.length - 1, realm))];
 }
 
+// Deep Body Might can put both factors above 1e154. Their mean still fits even
+// when the product does not. Keep ordinary rounding identical for close fights.
+function geometricMean(a: number, b: number): number {
+  const product = a * b;
+  if (product !== Infinity) return Math.sqrt(product);
+  return Math.sqrt(Math.min(a, Number.MAX_VALUE)) * Math.sqrt(Math.min(b, Number.MAX_VALUE));
+}
+
 export function powerOf(s: {
   realm: number;
   maxHp: number;
@@ -53,7 +61,8 @@ export function powerOf(s: {
   const offence = ((s.attack * (1 + (Math.min(100, s.critChance) / 100) * (critMultOf(s) - 1))) / Math.max(0.2, s.attackIntervalSec)) * (s.arts ?? 1);
   const toughness = s.maxHp / instantThrough(s.defense, s.realm, s.ward);
   const agility = Math.max(0.25, (s.accuracy / Math.max(1, base.accuracy) + s.evasion / Math.max(1, base.evasion)) / 2);
-  return { power: Math.round(Math.sqrt(offence * toughness) * Math.sqrt(agility)), offence, toughness, agility };
+  const power = Math.round(geometricMean(offence, toughness) * Math.sqrt(agility));
+  return { power: Math.min(Number.MAX_VALUE, power), offence, toughness, agility };
 }
 
 /** The power of a fighter in a duel: you or a rival (rivals.ts). Defence is their guard against blows of the body. */
@@ -84,7 +93,7 @@ export function matchupPower(a: DuelStats, b: DuelStats, hunt = false): { mine: 
       (1 - (y.presses ?? 0));
     const guard = x.defense[y.damageType];
     const toughness = x.maxHp / (hunt ? 1 - damageReduction(guard, x.realm, x.ward) : instantThrough(guard, x.realm, x.ward, y.damageType));
-    return Math.round(Math.sqrt(offence * toughness));
+    return Math.round(geometricMean(offence, toughness));
   };
   return { mine: side(a, b), theirs: side(b, a) };
 }
@@ -137,5 +146,8 @@ export function powerAgainst(me: DuelStats, them: DuelStats, beast = false): { m
   const mine = duelPower(me).power;
   // Against a beast your armour is weighed as a hunt weighs it (damageReduction, `ward`).
   const m = matchupPower(me, them, beast);
-  return { mine, theirs: m.mine > 0 ? Math.round((mine * m.theirs) / m.mine) : m.theirs };
+  if (m.mine <= 0) return { mine, theirs: m.theirs };
+  const product = mine * m.theirs;
+  const scaled = product === Infinity ? (mine / m.mine) * m.theirs : product / m.mine;
+  return { mine, theirs: Math.min(Number.MAX_VALUE, Math.round(scaled)) };
 }

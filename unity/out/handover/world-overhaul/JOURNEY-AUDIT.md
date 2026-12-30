@@ -347,3 +347,43 @@ Update, session 11 (`4788d05a`, runs m1 and m2, no land rebuilt): the lookout tr
 
 
 Update, session 12 (`f5e2c7ed`, runs n1 and n2): the stair now has a gap in its east rail (10.8 m, 2.6 m wide) and a side landing; ROADS 3 cut short (was 4). The lookout trail "there" still stops 1.1 m short at 621.3 E, 673.8 N on kit bridges COL_3 (back passes); likely the side landing's tread edge. All Cloudrest lanes have lamps (145 posts); l1 bare bank not dressed further. Wayside picture still not made (c7 moved into trees, c9 shows a field). Seen by me only; nobody has played or heard it.
+
+## Part 7: the finished route looked at critically, 29 December 2026 (prep-6-8)
+
+A second reader's look at stills, each opened at full size. Nobody walked the route in one piece for it: that is `road` with `prep/routes/routes.txt` on World-e3 (L3851), and the owner's own walk after it. A still says nothing of motion, sound or how a fight feels.
+The pictures are from different packs, named with each stop. Those before World-e2 were taken before Azure was built again on 28 December.
+
+| Stop | Picture | Good, keep it | Still weak |
+| --- | --- | --- | --- |
+| Market by day | `g2-play/cost/jars1-1/market-west.png`, `f3-play/cost/f-new3-1/market-stalls.png` | The gate tower draws the eye; many stalls and people at the tables. The best stop of the ten | The square is bare trodden earth between the stalls and the paving; the sign boards over the gate are empty; the far tables stand in even rows |
+| City streets | `f2/lands-noon/azure-ground-noon-clear.png` | One looks through the gate down the whole street to the next tower | The same few house shapes; nobody walks in the arch at noon |
+| Riverside | `World-e2: e2/play-azureFoothills-10/places-azureFoothills-townRiverside.png` | Lotus, boats, a bridge, a village on its bank | A straight edge in the grass where one ground meets the other, right of the mount; the bank opposite is an even lawn |
+| Countryside | `f2/lands-noon/azure-fly-noon-clear.png` | Woods, river and far peaks from the sword | From the air every ward has the same roofs (L1491); no picture of the fields at eye height from e2 |
+| Twin Falls | `World-e2: e2/last-fallspray/lastlands-fallspray-far.png` | Pool, two sheets of water, a pavilion above | The sheets are flat white and end in a straight line on the pool; moss is a soft blur beside sharp ink; two peaks of rock are plain triangles |
+| Concealed cave | `World-e2: e2/under/under-springCave-mouth.png`, `-0-arrive.png`, `-3-pool.png`; the mouth beside the fall `e2/plan-front/foothills-front-2a-fallMouth-0.png` | The Spring Cave's mouth is dark and has a mat, an altar and a lamp; inside, stepping stones and lit flowers draw one on. The mouth beside the fall is seen only from close to the water | The Spring Cave lies open before a bridge with a lantern: nothing conceals it. The mouth by the fall is concealed, but its opening shows as a pale grey board. At the pool the player is nearly black |
+| Greymane | `f1/den-pics/hunts-wall-terror_azureFoothills.png` | The beast itself; it stands well over its den | Its name stands twice, above and below (FRESH-EYES A5); a calm green meadow does not say that anybody was ever killed here |
+| Sword flight | `f2/lands-noon/azure-fly-noon-clear.png` | The strongest sense of a great city | The light trail is a plain white band |
+| Sect | `World-e2: e2/play-azureFoothills-10/places-azureFoothills-azureGate.png` | Pavilion, stair with lions, pines at the edge | One arrives beside a wall on a lawn, not before the stair; one person in sight |
+| Return at night | `g1-play/cost/life3-1/market-night.png` | Warm stalls, lit windows, stars; clearly another place than by day | Lamp light makes the cones of some goods glow like lamps; few people are out |
+
+**What the route asks before its improvements are carried to other lands**
+1. The mouth beside the fall must be dark, not pale: in the spray it reads as a board. Take it again on e3 from the same spot; if it is the spray's mist and not the model, thin the mist there.
+2. The foot of a fall: spray and broken water where the sheet meets the pool. `fallspray` is in e2 and is hardly to be seen in the far picture.
+3. Roof colours by ward in Cloudrest (L1491), now possible with a land build on Wednesday.
+4. Arrive before a place, not beside a wall: the sect's gate first.
+5. Bare squares: litter, mats and wheel marks by the stalls.
+Light, people in number, night and the great views are good enough to be carried on as they are.
+
+**What each stop tells without a word** (L3866)
+
+| Stop | It tells | Does it? |
+| --- | --- | --- |
+| Market | jars on a mat, a loaded cart, stools pushed back at night | yes |
+| Streets | guards at the arch, smoke from a roof | a little |
+| Riverside | boats tied up, a notice board, a small shrine on its rock | yes |
+| Countryside | paddies apart from the wood | not seen at eye height |
+| Twin Falls | a pavilion set where one hears the water | a little |
+| Cave | stones laid for feet, lamps somebody lit, a shrine and lines to read | yes |
+| Greymane | dead trees and bones at a den | yes, the ground round it nothing |
+| Sect | swept stair, lamps, one disciple | a little |
+| Night | lamps by the stalls that stay open | yes |

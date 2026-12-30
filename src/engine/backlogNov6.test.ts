@@ -7,7 +7,7 @@ import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
 import { buyTown, caravanSlots, rentTown, townBuyPrice, townDealBlocker, townHolder, townRentPrice, tickClan } from './systems/clan';
-import { castReading, mansionCap, readingBlocker, readingCost } from './systems/divination';
+import { castReading, mansionCap, readingBlocker, readingCost, rerollCost, rerollFortune } from './systems/divination';
 import { lineageGiftBlocker } from './systems/lineage';
 import { campaign, campaignBlocker, lowerRealmsShut, outerDay, outerRoom, outerTotal, workedRealms, WORTH_PER_REALM } from './systems/lowerRealms';
 import { boutBlocker, fightBout, sectRow, type SectEntry } from './systems/sectBouts';
@@ -88,6 +88,22 @@ describe('reading the stars', () => {
     g.state.bank.star_fragment = 100;
     return g;
   }
+
+  it('holds thread prices steady and spends exactly one reroll per day', () => {
+    const g = diviner(99);
+    const prices = () => READINGS.map(r => readingCost(g.state, r.id).threads);
+    g.state.player.realm = 0;
+    const original = prices();
+    for (const realm of [4, 12, 41]) {
+      g.state.player.realm = realm;
+      expect(prices()).toEqual(original);
+      expect(rerollCost(g.state)).toBe(25);
+    }
+    g.state.bank.fate_thread = 50;
+    expect(rerollFortune(g, NOW)).not.toBeNull();
+    expect(rerollFortune(g, NOW)).toBeNull();
+    expect(g.state.bank.fate_thread).toBe(25);
+  });
 
   it('asks for threads and fragments, and each is cast once a day', () => {
     const g = diviner(99);

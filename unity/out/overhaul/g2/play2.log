@@ -1,0 +1,265 @@
+== lastlands 15:47:11
+exit 0 at 17:23:29
+[quiet 15:47:13] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+exceptions in the log: 0
+LOOK clouds-east-dawn: no clear place was found for the picture
+LOOK clouds-stair-dawn: no clear place was found for the picture
+LOOK clouds-hall-dawn: no clear place was found for the picture
+LOOK clouds-seat-dawn: no clear place was found for the picture
+TIME clouds, the banks at dawn: middle frame 4.32 ms with, 4.42 ms without, 5.18 ms with again
+LOOK clouds-east-dawn-without: no clear place was found for the picture
+LOOK clouds-east-noon: no clear place was found for the picture
+TIME lamps at night by Lampwick: middle frame 4.45 ms with, 3.89 ms without, 3.82 ms with again
+FAIL pool: walked 12 degrees round it, they fell 7 degrees behind and came to 0 again
+TIME pool lights at night: middle frame 2.90 ms with, 2.83 ms without, 2.84 ms with again
+FAIL wood: 0.0 by the town, 0.0 at the stump, cloud 0.09, wind 0.04
+FAIL wood: it was never angry, so whether it grows quiet is not known
+TIME far swords, one crossing (the third timing has no crossing in it): middle frame 5.76 ms with, 5.34 ms without, 5.46 ms with again
+TIME leaves in the air: middle frame 4.36 ms with, 4.38 ms without, 4.64 ms with again
+TIME belongings of yunQingxuan: middle frame 4.13 ms with, 4.30 ms without, 4.36 ms with again
+LOOK below: on the screen as they stand riding in the mouth: Vitality  19.2M / 19.2M / Qi  3.1M / 3.1M / Earth Immortal, Peak Stage / The Last Banner / Lan Wuxie (test) / D I S C O V E R E D / Tab cultivation   E get off   Q sword   Shift run   M map   F10 settings   F fly / Right mouse burst   Space step aside 1 Cloud-Piercing Thrust   2 Cloud-Parting Thrust   3 Falling Star Arc   4 Nine-Fold Thr
+FAIL below: from the mine to Willowmere by the map: sees only 8000 m far;
+LOOK below-again: it needs a start of its own, after -only below
+TIME bow: middle frame 2.82 ms with, 2.68 ms without, 2.73 ms with again
+FAIL bush: low the player, 0.8 m tall, it is whole: 95% of it drawn, the old way 88% (52421 dots)
+LOOK buttons: craft|bench_smithing|bench|smithing|list|1|0 does not open for this cultivator
+LOOK buttons: craft|bench_smithing|bench|smithing|list|1|0 does not open for this cultivator
+FAIL bystanders: show, no such place near the arrival in azureFoothills
+FAIL clever: its tracks lie on the road, with a spot off it to watch from
+TIME the wet coat: middle frame 6.78 ms with, 6.65 ms without, 6.61 ms with again
+LOOK darkback: no terror was at home, so it never went by itself: come to a lair on a save where one is
+TIME divers: middle frame 2.63 ms with, 2.49 ms without, 2.51 ms with again
+LOOK dusk: nobody was seen to go in at a door between five and eight, so little was tried
+LOOK dusk: person 20 of thousandIsles was chosen for a bridge, and none was seen under them: on a steep bank the measure is rough
+FAIL dusk: a traveller of azureFoothills (person 1009) is followed 505 m of a round of 1010: by Mountain village (346 m); 0 times gone, 0 jumps
+LOOK dusk-again: it needs a start of its own, after -only dusk
+FAIL fallenstar: none fell on a clear night in two minutes
+TIME fish by thousandIsles: middle frame 4.88 ms with, 5.25 ms without, 6.42 ms with again
+TIME fish by leviathanCoast: middle frame 2.59 ms with, 2.50 ms without, 2.20 ms with again
+FAIL harbourbell: not offered, standing (0.0, -0.1, 1.5) from under it, 0 stroke for a press, 0 more for a second at once
+FAIL harbourbell: offered again when its note has gone
+LOOK heels: no beast came at them in a minute
+LOOK isle-afar: no clear place was found for the picture
+LOOK jars: something else is asked beside goodsBarrels near Cloudrest's teahouse
+FAIL jars: 0 of 3 asked and answered: not asked near Cloudrest City; not asked near Riverside town; not asked near Merchant town;
+LOOK motes: this save does not cultivate here, so none came at all
+FAIL motes: as when they sit, 0
+TIME pens in azureFoothills: middle frame 3.47 ms with, 3.47 ms without, 3.14 ms with again
+TIME pens in venomJungle: middle frame 3.22 ms with, 3.52 ms without, 3.32 ms with again
+TIME the rain itself: middle frame 6.42 ms with, 6.08 ms without, 6.41 ms with again
+TIME what makes violent:rain violent: middle frame 6.40 ms with, 6.29 ms without, 6.29 ms with again
+TIME what makes violent:dust violent: middle frame 6.35 ms with, 6.29 ms without, 6.12 ms with again
+LOOK red: the window was not in front, so the pointer may never have come in
+FAIL secondact: azureCairn (Lift the top stone) is done, and it is not searched yet
+FAIL secondact: the next press searches azureCairn
+FAIL secondact: azureUrn (Dig among the roots) is done, and it is not searched yet
+FAIL secondact: the next press searches azureUrn
+LOOK smoke: the columns lean each a little differently, and none against the wind
+LOOK struck: the ring before a blow, on grass, snow and at night: -hunts pictures
+LOOK swimmers: Old Whiskers, the Golden Carp was not at home in a minute and a half: Wind, 7 m from it, at -1603.67 E, -762.33 N, 6.07 m
+LOOK swimmers: nobody may hunt in leviathanCoast on this save, so it was not come to: You have not made the journey to Leviathan Coast. Open the map and go there by road or by array, and you can hunt here.
+LOOK swimmers: thousandIsles's reefShark is not to be hunted on this save: You have not made the journey to The Thousand Isles. Open the map and go there by road or by array, and you can hunt here.
+LOOK thunder: calm setting, by hand: switch it on in a storm; it must roll and never lighten
+LOOK walkers: leviathanCoast, they were gone too soon to judge: 360 frames watched close before them, 16 with the hours running fast
+TIME walkers in leviathanCoast: middle frame 2.61 ms with, 2.35 ms without, 2.40 ms with again
+LOOK walkers: willowmere, they were gone too soon to judge: 360 frames watched close before them, 16 with the hours running fast
+TIME walkers in willowmere: middle frame 2.33 ms with, 2.35 ms without, 2.40 ms with again
+LOOK walkers: redDust, they were gone too soon to judge: 361 frames watched close before them, 16 with the hours running fast
+TIME walkers in redDust: middle frame 3.04 ms with, 3.14 ms without, 3.24 ms with again
+TIME water that answers, over the sea: middle frame 3.50 ms with, 3.42 ms without, 3.37 ms with again
+[quiet 17:23:29] our game ran 5776 s, was in front at 3029 looks, least memory free 6.2 GB
+pass 251
+== G2 LAST LANDS DONE 17:23:29
+== hunts 17:23:30
+exit 0 at 17:26:24
+[quiet 17:23:31] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+TIME beside a live ground: middle 16.7 ms, 99th 16.7 ms, longest 16.7 ms
+FAIL Spirit Rabbit keeps its distance
+LOOK no two beasts stood so that one could be between them with neither at one's heels
+exceptions in the log: 0
+[quiet 17:26:24] our game ran 172 s, was in front at 0 looks, least memory free 6.7 GB
+pass 29
+== den 17:26:25
+exit 0 at 17:30:35
+[quiet 17:26:26] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK the fight: 273 strikes in 156 s, it fell: 5,814 spirit stones, 5 First-Tier Beast Core, 2 Second-Tier Beast Core, 1 Martial Scroll: Willow Leaf Sword Forms, 1 Martial Scroll: Ember Seed Spell, 1 Martial Scroll: Spirit Lantern Visualization, 1 Martial Scroll: Seven Stars Volley
+exceptions in the log: 0
+[quiet 17:30:35] our game ran 249 s, was in front at 0 looks, least memory free 5.4 GB
+pass 11
+== lairs-azureFoothills 17:30:36
+exit 0 at 17:34:40
+[quiet 17:30:45] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK azureFoothills: the fight: 105 strikes in 63 s, it fell: 5,705 spirit stones, 5 First-Tier Beast Core, 2 Second-Tier Beast Core, 1 Martial Scroll: Butcher’s Clean Cut, 1 Martial Scroll: Scholar’s Iron Fan, 1 Martial Scroll: Willow Leaf Sword Forms, 1 Martial Scroll: Eight Principles Flurry, 1 Scroll: Dew-Gathering Lotus Method
+FAIL azureFoothills: 26 blows drawn back for, each told by a ring that fills to the blow's own reach, in 0.55 to 0.88 s (not shown 0, filled backwards 0, wrong reach 0, wrong length 1, blow and ring disagreed 0)
+[quiet 17:33:23] our game ran 158 s, was in front at 0 looks, least memory free 4.5 GB
+[quiet 17:33:31] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK azureFoothills: only the terror here: the hunter on a block is the Foothills' own check
+1 wrong of 25
+[quiet 17:34:40] our game ran 69 s, was in front at 0 looks, least memory free 4.7 GB
+pass 24
+== lairs-willowmere 17:34:41
+exit 0 at 17:37:25
+[quiet 17:34:49] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK willowmere: no cave mouth within 60 m of the lair
+LOOK willowmere: of 319 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+[quiet 17:35:59] our game ran 70 s, was in front at 0 looks, least memory free 5.5 GB
+[quiet 17:36:10] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK willowmere: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 21
+[quiet 17:37:25] our game ran 75 s, was in front at 0 looks, least memory free 5.5 GB
+pass 21
+== lairs-blackwindMarsh 17:37:26
+exit 0 at 17:40:03
+[quiet 17:37:36] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK blackwindMarsh: no cave mouth within 60 m of the lair
+LOOK blackwindMarsh: of 120 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+[quiet 17:38:30] our game ran 54 s, was in front at 0 looks, least memory free 5.6 GB
+[quiet 17:38:38] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK blackwindMarsh: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 22
+[quiet 17:40:03] our game ran 85 s, was in front at 0 looks, least memory free 5.2 GB
+pass 22
+== lairs-leviathanCoast 17:40:04
+exit 0 at 17:42:48
+[quiet 17:40:13] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK leviathanCoast: no cave mouth within 60 m of the lair
+LOOK leviathanCoast: of 36 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+[quiet 17:41:15] our game ran 62 s, was in front at 0 looks, least memory free 5.1 GB
+[quiet 17:41:22] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK leviathanCoast: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 22
+[quiet 17:42:48] our game ran 85 s, was in front at 0 looks, least memory free 4.8 GB
+pass 22
+== lairs-kunlun 17:42:49
+exit 0 at 17:45:30
+[quiet 17:42:58] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK kunlun: no cave mouth within 60 m of the lair
+[quiet 17:44:09] our game ran 71 s, was in front at 0 looks, least memory free 4.4 GB
+[quiet 17:44:16] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK kunlun: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 23
+[quiet 17:45:30] our game ran 73 s, was in front at 0 looks, least memory free 4.1 GB
+pass 23
+== lairs-redDust 17:45:31
+exit 0 at 17:48:12
+[quiet 17:45:39] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK redDust: no cave mouth within 60 m of the lair
+LOOK redDust: of 412 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+[quiet 17:46:45] our game ran 65 s, was in front at 0 looks, least memory free 4.1 GB
+[quiet 17:46:53] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK redDust: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 21
+[quiet 17:48:12] our game ran 79 s, was in front at 0 looks, least memory free 4.8 GB
+pass 21
+== lairs-venomJungle 17:48:13
+exit 0 at 17:50:47
+[quiet 17:48:25] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK venomJungle: no cave mouth within 60 m of the lair
+LOOK venomJungle: of 381 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+[quiet 17:49:25] our game ran 61 s, was in front at 0 looks, least memory free 4.9 GB
+[quiet 17:49:34] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK venomJungle: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 21
+[quiet 17:50:47] our game ran 73 s, was in front at 0 looks, least memory free 4.9 GB
+pass 21
+== lairs-emberWastes 17:50:48
+exit 0 at 17:53:40
+[quiet 17:50:57] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK emberWastes: no cave mouth within 60 m of the lair
+LOOK emberWastes: of 432 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+[quiet 17:51:59] our game ran 62 s, was in front at 0 looks, least memory free 4.7 GB
+[quiet 17:52:07] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK emberWastes: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 22
+[quiet 17:53:40] our game ran 93 s, was in front at 0 looks, least memory free 4.4 GB
+pass 22
+== lairs-thousandIsles 17:53:41
+exit 0 at 17:57:04
+[quiet 17:53:49] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK thousandIsles: no cave mouth within 60 m of the lair
+[quiet 17:55:27] our game ran 98 s, was in front at 0 looks, least memory free 4.1 GB
+[quiet 17:55:35] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK thousandIsles: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 24
+[quiet 17:57:04] our game ran 89 s, was in front at 0 looks, least memory free 3.8 GB
+pass 24
+== lairs-mirageSands 17:57:05
+exit 0 at 17:59:46
+[quiet 17:57:13] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK mirageSands: no cave mouth within 60 m of the lair
+LOOK mirageSands: of 382 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+[quiet 17:58:17] our game ran 63 s, was in front at 0 looks, least memory free 3.9 GB
+[quiet 17:58:24] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK mirageSands: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 21
+[quiet 17:59:46] our game ran 82 s, was in front at 0 looks, least memory free 3.1 GB
+pass 21
+== lairs-frostpeak 17:59:47
+exit 0 at 18:03:08
+[quiet 17:59:55] waiting: another copy of the game is open, or little memory (5.0 GB free)
+[quiet 18:01:17] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK frostpeak: no cave mouth within 60 m of the lair
+[quiet 18:02:19] our game ran 62 s, was in front at 0 looks, least memory free 4.1 GB
+[quiet 18:02:27] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK frostpeak: only the terror here: the hunter on a block is the Foothills' own check
+LOOK frostpeak: the ground by Whitefang of the High Pass is too steep to set a block on: the perch was not tried
+0 wrong of 12
+[quiet 18:03:08] our game ran 41 s, was in front at 0 looks, least memory free 4.1 GB
+pass 12
+== lairs-soulValley 18:03:10
+exit 0 at 18:06:29
+[quiet 18:03:53] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK soulValley: no cave mouth within 60 m of the lair
+[quiet 18:05:04] our game ran 71 s, was in front at 0 looks, least memory free 4.1 GB
+[quiet 18:05:12] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK soulValley: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 23
+[quiet 18:06:29] our game ran 76 s, was in front at 0 looks, least memory free 4.1 GB
+pass 23
+== lairs-ghostlightFens 18:06:30
+exit 0 at 18:08:56
+[quiet 18:06:39] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK ghostlightFens: no cave mouth within 60 m of the lair
+LOOK ghostlightFens: of 55 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+[quiet 18:07:36] our game ran 58 s, was in front at 0 looks, least memory free 3.7 GB
+[quiet 18:07:45] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK ghostlightFens: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 21
+[quiet 18:08:56] our game ran 71 s, was in front at 0 looks, least memory free 3.6 GB
+pass 21
+== lairs-fallenBattlefield 18:08:57
+exit 0 at 18:19:50
+[quiet 18:09:02] waiting: another copy of the game is open, or little memory (4.9 GB free)
+[quiet 18:16:49] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK fallenBattlefield: no cave mouth within 60 m of the lair
+[quiet 18:17:53] our game ran 64 s, was in front at 0 looks, least memory free 13.3 GB
+[quiet 18:18:33] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK fallenBattlefield: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 23
+[quiet 18:19:50] our game ran 76 s, was in front at 0 looks, least memory free 10.8 GB
+pass 23
+== lairs-cloudpiercer 18:19:51
+exit 0 at 18:25:13
+[quiet 18:19:56] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK cloudpiercer: could not fly to the den: took off True, rose 41 m, came within 15 m of it
+LOOK cloudpiercer: The Stair-Breaker was at its place already, 3 m from the lair: there was no walk home to see
+LOOK cloudpiercer: no cave mouth within 60 m of the lair
+LOOK cloudpiercer: no level ground 100 m and more from the lair to set beside it
+[quiet 18:23:26] our game ran 210 s, was in front at 0 looks, least memory free 10.0 GB
+[quiet 18:23:31] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK cloudpiercer: only the terror here: the hunter on a block is the Foothills' own check
+LOOK cloudpiercer: no terror stood at its lair in a minute and a half
+0 wrong of 6
+[quiet 18:25:13] our game ran 102 s, was in front at 0 looks, least memory free 9.4 GB
+pass 6
+== lairs-southernWilds 18:25:14
+exit 0 at 18:28:05
+[quiet 18:25:27] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK southernWilds: no cave mouth within 60 m of the lair
+[quiet 18:26:37] our game ran 69 s, was in front at 0 looks, least memory free 8.2 GB
+[quiet 18:26:45] plays F:/AscendantDao-packs/World-g2/AscendantDao.exe
+LOOK southernWilds: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 23
+[quiet 18:28:05] our game ran 79 s, was in front at 0 looks, least memory free 8.0 GB
+pass 23
+== G2 HERE DONE 18:28:05

@@ -1,4 +1,4 @@
-import { ITEMS } from '../../data/items';
+import { amount } from '../numText';
 import { realmTitle } from '../../data/realms';
 import type { GameState } from '../state';
 import { ECHO_REALM, NAME_REALM, OWN_REALM_COST, PRIMORDIAL } from './beyond';
@@ -32,8 +32,8 @@ export function beyondActionTag(state: GameState, action: BeyondAction): BeyondA
     const have = itemCount(state, PRIMORDIAL);
     return {
       kind: 'spends',
-      tag: `Spends ${OWN_REALM_COST} ${ITEMS[PRIMORDIAL].name}:`,
-      note: `You have ${have}. Shaping starts no fight: you enter it later from Combat, World Events.`,
+      tag: `Spends ${OWN_REALM_COST} Wisps of Primordial Qi:`,
+      note: `You have ${amount(have)}. Shaping starts no fight: you enter it later from Combat, World Events.`,
     };
   }
   if (action === 'storm') {

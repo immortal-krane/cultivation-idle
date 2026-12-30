@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The permanent checklist of the owner's finish assignment (25 December 2026).
 //   node ledger.mjs init                      once: every non-blank line of the assignment becomes a row; refuses if rows exist
-//   node ledger.mjs set <id> key=value ...    change a row (state, seen, build, evidence, next, files, decision, land, owner, ref, note)
+//   node ledger.mjs set <id> key=value ...    change a row (state, seen, build, evidence, next, files, decision, land, owner, ref, note, ties, tie, parts)
 //   node ledger.mjs batch <file>              many rows: "L1234 state=missing | next=..." or "L1460-L1465 state=context | note=..." a line
 //   node ledger.mjs split <id> "part" "part"  a compound row into parts <id>.1, <id>.2 ...
 //   node ledger.mjs find <words>              rows holding all the words
@@ -19,7 +19,7 @@ const SRC = join(root, 'Ascendant-Dao-Unity-Finish-Overhaul-Claude.md');
 const DATA = join(here, 'rows.json'), LOCK = join(here, '.lock'), OUT = join(here, '../FINISH-LEDGER.md');
 // unmapped: not yet judged. context: explains, asks for nothing. same: covered by the row in ref.
 const STATES = ['unmapped', 'context', 'same', 'missing', 'partial', 'unverified', 'held', 'present', 'done'];
-const KEYS = ['state', 'seen', 'build', 'evidence', 'next', 'files', 'decision', 'land', 'owner', 'ref', 'note'];
+const KEYS = ['state', 'seen', 'build', 'evidence', 'next', 'files', 'decision', 'land', 'owner', 'ref', 'note', 'ties', 'tie', 'parts'];
 const PARTS = [[1, 'Intro'], [112, 'A findings'], [908, 'B brief'], [4089, 'B appendix'], [4592, 'C older list'], [5163, 'D records']];
 const partOf = n => PARTS.filter(p => p[0] <= n).pop()[1];
 const load = () => { const d = JSON.parse(readFileSync(DATA, 'utf8')); const src = lines(), path = [], sec = [];

@@ -184,8 +184,8 @@ export function burnEmbers(g: GameContext, maxHp: number): number {
   return Math.max(1, Math.round((maxHp * RACE_NUMBERS.emberRevivePct) / 100));
 }
 
-export function embersHurryCost(state: GameState): number {
-  return RACE_NUMBERS.emberStonesBase * Math.pow(4, state.player.realm);
+export function embersHurryCost(_state: GameState): number {
+  return RACE_NUMBERS.emberStonesBase;
 }
 
 /** Why the feathers cannot be hurried now, or null. Not out on a hunt, a dungeon or in a secret realm. */

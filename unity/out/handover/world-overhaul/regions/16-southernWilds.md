@@ -139,3 +139,49 @@ Status: **Tested** by the builder's report, Unity's checks and the game's kept-p
 Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
 - Pink trees and log cabins are gone; the Elder of All Trees is right.
 - Open: the hint for the Watcher's Platform waits for the owner, since the web game shares it.
+
+## Where it stands, 29 December 2026
+
+Short paths: O/ = `unity/out/overhaul/` (main folder), T/ = `unity/out/` in the `world-save` tree. "Tour" means `places-tour.txt`: the check sets a test cultivator down at a place and runs its activities. It proves neither a walk there nor how it looks.
+
+**What changed since the last section above:**
+- Wilds pieces cleared on paper: trunks that cross streams, no waystone before the idol (1f452bd2, 0cf6f01c). People and 126 activities with two other lands, drafts (73d5e779, 70cbe4b0).
+- Blocked ways and two unenterable houses mended on paper (cbacb3b1); built, the last land, everything of today kept (7b450d80); judged wish by wish (5f350b55).
+- The 28 Dec plan (prep/d2/southernWilds.md): views to ring, cord and idol, older wood, fallen giants, mended stockade, grove, cord altars, root rings, beach wrack.
+- Whoever reads the tiger's tracks and turns finds it behind (b8d7a96a); a patch so it can be met (9b140264, 29 Dec).
+- Built at all 16 with the first set (ee8d74ca). No land patch was needed (land-README.md).
+
+**Today's numbers** (T/southernWilds-report.txt, written this morning; it may be of the build being made now): 98 houses on town and country paths. 240 village people; 289 have a door, none without a way home, 9 taken out. Placed: the Watcher's Platform and 3 secrets. No line on roads cut short. Many "stands in" lines at Long Rope Clans and Upperleaf (decks, houses, lanes): not judged.
+
+**Seen in the game** (checks and pictures; no motion or sound judged):
+- Towns, cord, Elder, idol and platform are pictured (L2783-L2791, L2798; O/b3b/views-southernWilds/).
+- Listed stories pass (F251, L2849; O/f1/qi-southernWilds.txt.log). Antler-Crown falls once (L2792; O/f1/keep.txt.log).
+- Gold leaves come down round the platform (F253; T/e1/again/).
+- Tour in World-e2: all pass, 103, with 21 to look at (T/e2/play-southernWilds-10/places-tour.txt).
+- The tiger that knows it is followed FAILED in g1: no spot to watch its tracks from (O/g1-play/clever.txt.log).
+- Fallen giants, grove, altars and the new wood mix: in the built plan by the report only; no picture seen by me.
+- The terror has its own way of fighting, a second one every third blow, and it is in a played pack (L3493, marked done at 07:28 today; code HerdWays.cs, commit 73c6b066).
+- Anything built only in the 29 December packs: World-e3 is being built and nobody has seen it.
+
+**Still open** (best first; ledger/OPEN-BY-WHAT-CLOSES.md says what closes each group):
+- L2796 L2819 L1282: ring, cord and idol seen from road
+- L2814 L2812 L2820 L2839 F257 L2806: giants, hollow trunks, altars, hidden grove
+- L2800 L2827 L2827.4 L2813: older wood, not Venom; mossy boulders
+- L2848: the clever tiger, check run again
+- L2841: idol that answers one's companion
+- L2833 F258.1 F258.2 L2835.1 L2835.2: the Watcher's book and bow
+- L2847 L2850 L2852 F262: watcher's fate, the oldest stump
+- L2802.1 L2811 L1361: stockade, thick roots: one picture
+- L2837: low cave under the Elder, owner's yes
+- F256 F256.3 F256.7 F256.9 F259.1 L2822 L3791 L3046: clearings, tree houses, hunter's hut
+- L3159 L3163: beasts drinking and night beasts to show
+- L4444 L0036: one house still hard to enter
+- L0084 L3691 L3994: owner's play, ear; this file
+
+**Work order:**
+1. Look at the Long Rope Clans and Upperleaf "stands in" lines and both villages. Look; land build if wrong.
+2. Pictures of views, giants, grove, altars (L2796-L2839). Look.
+3. Run the tiger check with its patch (L2848). A run on the next pack.
+4. Watcher's page and stump lines (L2835.1, L2847, L2852). Code; owner reads.
+5. Idol that answers the companion, played (L2841). Pack and a check.
+6. Cave under the Elder (L2837). Owner, then kit and land build.

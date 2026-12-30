@@ -169,3 +169,56 @@ Status: **Tested** by the builder's report, Unity's checks and the game's kept-p
 Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
 - Stories pass. The five border pairs blend; dunes, columns and the buried court are right.
 - Open: Saltferry's street lies about a metre lower than the houses on one side (`prep/faults/saltferry-level.patch`); hard sand heaps, lantern strings and the red yard have drafts too. The urn at the Queen's Watcher passes its check but no picture shows it.
+
+## Where it stands, 29 December 2026
+
+**What changed since the last section above:**
+- Mirage was built again with everything of today in its place and its wells clear of fences (TREE 5c60897c, f40cb3cd).
+- Dry trees and palms stand at the edges, footprints mark the dunes (MAIN 72210ecb, f1fe29bf, TREE 24927b44).
+- Ridges must be evened after the houses stand, or houses move (MAIN 610e73b3).
+- The land was judged line by line (TREE f3f25652); the field at Green Edge waits for the layout (TREE 56a18a38).
+- The plan on paper: taller dunes, a hidden valley, awnings, water domes, salt pans, caravan remains (prep/d2/mirageSands.md); most are in the lands of 28 December (TREE patches/land-README.md).
+- The watcher's bow and sun-bleached timber are ready for World-e3 (MAIN f439c06b, TREE 54855171, 8a729390); Mirage is not built again for it. World-e3 is being built and nobody has seen it.
+- Report numbers are from TREE/unity/out, written in the night of 29 December for the lands of World-e2 (packed 05:14, Sessions/2026-12-29.md). 557 people with a door, 0 without a way home. Things without room: 1 (mirageSands-report.txt). Checks of 28 December, older than the report: nobody walks into anything; 0 road and place walks cut short (mirageSands-village-check.txt, -road-check.txt, -place-check.txt).
+
+**Seen in the game:** (ledger rows marked done; pictures are still pictures, nothing heard)
+- Buried ruins in a line, watchtower, water dome, salt pans, caravan yard (steam-lore e1/plan-rows mirageSands-6 to -16; L2114, L2127, L2130, L2132, L2135).
+- Buried wagons, a dry bed, a walled valley with palms (e1/plan-rows; L2147, L2126, L2166).
+- Pieces of the caravan alone in the sand (e2/plan-front, L2149); wheel tracks (unity/out/overhaul/g1/look/paint1.jpg, L2128).
+- Sundial shadow and the story at noon and midnight (L2153, L2157.3); mirage stories pass (f1/qi-mirageSands.txt.log, F134).
+- Expansion places open their pages in World-e2: 50 PASS, 0 FAIL (TREE/unity/out/e2/play-mirageSands-10/places-tour.txt).
+
+**Still open:** (best first)
+- L0068: the land review has not been played
+- L2122: big sweeping dunes, built; take picture
+- L2123: wind shaped ridges, take picture
+- L2141: the oasis should look precious
+- L2134: districts half buried above ground
+- L2168: buried dungeon rooms and collapse count
+- L2139: a purpose for each well
+- L2155: shadow should open a passage, owner
+- L2165: why the Watcher faces away
+- L2112: scattered stones in the land's yellow
+- L2456: square wet edge along the shore
+- L3908: desert trees for visual cohesion
+- L3058: a secret meeting room
+- L3372: a bookshelf that opens
+- L1446: bleached houses need their pictures
+- F138.5: a caravan yard in Ninewells or Palmgate
+- F139.3: shade parts still open
+- F140.2: salt flats parts still open
+
+Also open for this land, by what closes them (ledger/OPEN-BY-WHAT-CLOSES.md):
+- close with their parts: F138 F139 F140 F143 F294 F268
+- the owner: F139.6 L3485 L3683
+- close with an expansion row: F140.5 F140.6 L2944 L2992 L2994 L3788
+- a run that exists: F146
+- a kit piece or land: L1151.4
+
+**Work order:**
+1. Look: dunes, ridges, oasis, trees, shore (L2122, L2123, L2141, L3908, L2456). A look.
+2. Run: the court and district rooms (L2168, L2134, L3058). A run that exists.
+3. World-e3 pictures: bow and bleached houses (L1446). A look.
+4. The owner: wells, Watcher line, shadow passage (L2139, L2165, L2155). Owner.
+5. Land build when Mirage is next built: stone colour, bookshelf, yard (L2112, L3372, F138.5). A land build.
+6. Walk the land review (L0068). The owner.

@@ -1,5 +1,5 @@
 import { amount } from '../engine/numText';
-import { stageRequirement } from './realms';
+import { REALMS, stageRequirement } from './realms';
 import type { ItemQty } from './types';
 
 /** Stats counters that daily tasks measure (see engine addStat calls). */
@@ -14,12 +14,13 @@ export interface DailyTaskDef {
 }
 
 export const DAILY_TASKS: DailyTaskDef[] = [
-  { id: 'cycles', name: 'Circulate the Heavens', stat: 'cycles', target: (r) => 60 + 20 * r, description: (n) => `Complete ${n} qi cycles.` },
-  { id: 'resonance', name: 'Harmony of the Meridians', stat: 'resonances', target: (r) => 30 + 10 * r, description: (n) => `Resonate with ${n} acupoints while guiding qi.` },
-  { id: 'kills', name: 'Cull the Wilds', stat: 'kills', target: (r) => 40 + 10 * r, description: (n) => `Defeat ${n} enemies.` },
-  { id: 'crafts', name: 'Diligent Hands', stat: 'skillActions', target: (r) => 80 + 20 * r, description: (n) => `Complete ${n} profession actions.` },
-  { id: 'insight', name: 'Seek the Dao', stat: 'insightGained', target: (r) => 150 * (r + 1) * (r + 1), description: (n) => `Gain ${amount(n)} Dao insight.` },
-  { id: 'qi', name: 'Gather Heaven’s Qi', stat: 'qiCultivated', target: (r) => Math.round(stageRequirement(r, 4) * 3), description: (n) => `Cultivate ${amount(n)} qi.` },
+  { id: 'cycles', name: 'Circulate the Heavens', stat: 'cycles', target: () => 60, description: (n) => `Complete ${n} qi cycles.` },
+  { id: 'resonance', name: 'Harmony of the Meridians', stat: 'resonances', target: () => 30, description: (n) => `Resonate with ${n} acupoints while guiding qi.` },
+  { id: 'kills', name: 'Cull the Wilds', stat: 'kills', target: () => 40, description: (n) => `Defeat ${n} enemies.` },
+  { id: 'crafts', name: 'Diligent Hands', stat: 'skillActions', target: () => 80, description: (n) => `Complete ${n} profession actions.` },
+  // Match the base contemplation rate. Qi is capped at one hour of base production.
+  { id: 'insight', name: 'Seek the Dao', stat: 'insightGained', target: (r) => 150 * (r + 1), description: (n) => `Gain ${amount(n)} Dao insight.` },
+  { id: 'qi', name: 'Gather Heaven’s Qi', stat: 'qiCultivated', target: (r) => Math.round(Math.min(stageRequirement(r, 4) * 3, REALMS[r].baseRate * 3600)), description: (n) => `Cultivate ${amount(n)} qi.` },
 ];
 
 export const DAILY_TASK_COUNT = 3;

@@ -4,7 +4,7 @@ import { gearUp, newSimGame } from './balance/sim';
 import { trialPathLevel, trialSealer } from './systems/secretRealm';
 import { playerDuelStats } from './systems/rivals';
 import { simulateFight } from './systems/quickFight';
-import { REALM_FIGHT_MAX_SEC } from '../data/secretRealms';
+import { REALM_FIGHT_MAX_SEC, SECRET_REALMS } from '../data/secretRealms';
 import { DEVIATIONS_COUNTED, heartDemonParts } from './systems/tribulation';
 
 // The inheritance trials (mrityunjay: "I never seem to succeed", with power to cross realms): a
@@ -13,7 +13,14 @@ import { DEVIATIONS_COUNTED, heartDemonParts } from './systems/tribulation';
 
 describe('the Trial of the Path', () => {
   it('never asks for a path level the realm cannot hold', () => {
-    for (let r = 0; r < REALMS.length; r++) expect(trialPathLevel(r), REALMS[r].name).toBeLessThanOrEqual(REALMS[r].skillCap);
+    for (let r = 0; r < REALMS.length; r++) expect(trialPathLevel({ minRealm: r }), REALMS[r].name).toBeLessThanOrEqual(REALMS[r].skillCap);
+  });
+
+  it('sets the path requirement at the entrance tier for every secret realm', () => {
+    for (const def of SECRET_REALMS) {
+      const cap = REALMS[def.minRealm].skillCap;
+      expect(trialPathLevel(def)).toBe(Math.min(10 * (def.minRealm + 1), Math.floor(cap * 0.6)));
+    }
   });
 
   it('is won more often than not by a cultivator prepared for their realm, and almost always by one far stronger', () => {

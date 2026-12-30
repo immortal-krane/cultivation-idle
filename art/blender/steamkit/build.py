@@ -105,8 +105,11 @@ SETS['cove'] = ()  # the pirates' village inside a rock (cove.py)
 SETS['turfed'] = ()  # pieces of the Sands as they stand in green lands (turfed.py)
 SETS['goods'] = ()  # what is sold and shown, and fire to stand by, for any land (goods.py)
 SETS['lived'] = ()  # moss, lost tiles, ridge beasts, cloth fronts and a trade's things for houses that stand (lived.py)
+SETS['aged'] = ()  # moss or dust, lost tiles and old walls for the lands' own houses, and shop signs on poles (aged.py)
 SETS['mines'] = ()  # the mine five lands share, each in its own floor, posts, walls and lamps (mines.py)
 SETS['quiet'] = ()  # a hamlet on a cliff, a room behind books, the grotto under the well, small silent scenes (quiet.py)
+SETS['oddments'] = ()  # cut strokes, war banners, a torn pavilion (oddments.py)
+SETS['mouths'] = ()  # each land's own way into its mine, and ore in its tones (mouths.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 

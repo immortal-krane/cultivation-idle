@@ -153,14 +153,14 @@ function Aperture() {
                 return <span className="warning-text text-sm">First to run out: {runsOut.name}, in {realTime(runsOut.days)}.</span>;
               return null;
             })()}
-            <div className="kv">
+            <div className="kv gu-bill">
               {bill.map((b) => (
                 <Fragment key={b.itemId}>
                   <span>
                     {ITEMS[b.itemId]?.icon} <ItemName id={b.itemId} />
                   </span>
                   <span className={b.have < b.qty ? 'danger-text' : b.have < b.qty * FOOD_WARNING_DAYS ? 'warning-text' : ''}>
-                    {b.qty} a day · {fmt(b.have)} held, {realTime(Math.floor(b.have / b.qty))}
+                    {b.qty} a day · {fmt(b.have)} held <span className="gu-supply">{realTime(Math.floor(b.have / b.qty))} left</span>
                   </span>
                 </Fragment>
               ))}

@@ -165,3 +165,51 @@ Status: **Tested.** Palm-roofed houses of its own, dressed borders and halts.
 Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place but the one below.
 - **The Mother Tree is still drawn torn**: sheets of stretched wood under her deck, seen from close by.
 - Open: giant roots end in flat grey plates (`giant-roots.patch`); the camp is dark at night (`jungle-lamps.patch`, `fire-light.patch`).
+
+## Where it stands, 29 December 2026
+
+Short paths: O/ = `unity/out/overhaul/` (main folder), T/ = `unity/out/` in the `world-save` tree. "Tour" means `places-tour.txt`: the check sets a test cultivator down at a place and runs its activities. It proves neither a walk there nor how it looks.
+
+**What changed since the last section above:**
+- Different asks by place and daily work told differently (6e30ff5c, f2463aca); 40 entries improved and new places given people (7e9d1e2c, 872227c1), drafts.
+- The Mother Tree can be walked into, not then checked (714fe28c); her lanterns were cleared (c8ed66f8).
+- Every house of the jungle stands where it stood, forges have fire (1cc7a671).
+- Built anew with walls between yards, softer grass edges and bark on the giants (67bd7d74); lanes and boardwalks walk to their ends (578ac74b); built again with everything in place (30d087fa).
+- The 28 Dec plan (prep/d2/venomJungle.md): lane to the outside-door tomb, fallen trunks, camp fires, crown on the hollow tree, orchids, clear approaches.
+- A way under the Mother Tree is built (3a8a9ee4, 95b01cd4).
+- Land patch of 28 Dec: one fire basket. The Frog Pools patch is held for a yes (land-README.md).
+
+**Today's numbers** (T/venomJungle-report.txt, written this morning; it may be of the build being made now): 129 houses on town and country paths. 322 village people; 421 have a door, 23 have no way home (most are waiting or at stalls far from any door), 55 taken out. That is much worse than the 4 of L1140. Placed: the Hanging Garden and 3 secrets. No line on roads cut short. Many "stands in" lines round High Loosetop (decks, bridges, houses, one on its own lane): not judged.
+
+**Seen in the game** (checks and pictures; no motion or sound judged):
+- Four towns, the Mother Tree, idol and gate are pictured (L2347-L2355; O/b3a/views-venomJungle/).
+- Listed stories pass (F176, L2417, L2418; O/f1/qi-venomJungle.txt.log). Beasts in the Myriad Beast pens live a day (L1226; O/g1-play/pens.txt.log).
+- Hollow tree over the wood, orchids, the trail of signs, camp lamps at night (L2368, L2384, L2419, L1418; T/e2/plan-front/, T/e2/plan-again/).
+- Grandmother stands at her lair (L2358; O/g2-play/lairs-venomJungle.txt.log).
+- Tour in World-e2: 153 pass, 1 fails (an envoy's tomb set down in the Battlefield), 64 to look at (T/e2/play-venomJungle-10/places-tour.txt).
+- The hollow root is shut before its find; meeting the find failed only because the check had not travelled there (T/e2/under.log). Nobody has walked the room under the Mother Tree.
+- The terror has its own way of fighting, a second one every third blow, and it is in a played pack (L3488, marked done at 07:28 today; code HerdWays.cs, commit 73c6b066).
+- Anything built only in the 29 December packs: World-e3 is being built and nobody has seen it.
+
+**Still open** (best first; ledger/OPEN-BY-WHAT-CLOSES.md says what closes each group):
+- L2406: room under Mother Tree built, never walked
+- L1140: 23 people with no way home now
+- L2421: her lair large enough for the lore
+- L2408 L2364: gate lane and clear approaches, need pictures
+- L2383 L2385 L2386 F182 F182.2 F182.3 F182.4 F182.5: glowing caps, insects, frogs, beasts
+- L2356 L2378 L2381 L1353: Hanging Garden, raised paths, falls, vines
+- L2402: garden up in the tree, not yet built
+- L2351: Frog Pools, held for the owner's yes
+- L2366: big pink blooms in the foreground
+- F181.5 F181.6 F183 F188 F191.1 F191.2 L3227: daily life, temple gate, antidote, taming
+- L2414 L2415 L2416 F190 F190.1: antidote, lost beast, poisoned water stories
+- L5612 L5580: tower stair and dim house walls
+- L0074 L3686 L3989: owner's play, ear; this file
+
+**Work order:**
+1. Read where the 23 cannot get home and give doors or paths (L1140). Plan, land build.
+2. Walk under the Mother Tree with the jungle open (L2406). A check run; no new build.
+3. Look at the High Loosetop "stands in" lines before anything else is added there. Look.
+4. Pictures: gate lane, approaches, Hanging Garden, caps, frogs (L2408, L2364, L2356, L2383, L2386). Look.
+5. Write the three poison stories (L2414-L2416). Code; owner reads.
+6. Ask about the Frog Pools (L2351). Owner.
