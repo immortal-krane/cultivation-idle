@@ -740,27 +740,29 @@ def boar_pit(m, rnd):
 
 
 def fence(m, rnd, opened):
+    """Six metres across a boar path. The two short lengths in the middle are loose; taken down, one lies on this side and one on that, and
+    the way through the middle is free, 2 m wide."""
     wood, old, cord = P.timber('#8a745a'), P.timber(OLD), paint('#a68d5e')
     for x in (-3.0, -1.0, 1.0, 3.0):
         m.lathe([(0.055, -0.3), (0.05, 1.05), (0, 1.1)], old['Z'], n=7, M=T(x, 0))
 
-    def length(M):
+    def length(M, half):
         for z in (0.3, 0.78):
-            m.box((-0.97, -0.025, z), (0.97, 0.02, z + 0.07), wood['X'], M=M)
-        for k in range(8):
-            x = -0.84 + 0.24 * k
+            m.box((-half, -0.025, z), (half, 0.02, z + 0.07), wood['X'], M=M)
+        n = round(half * 8.3)
+        for k in range(n):
+            x = (half - 0.12) * (2 * k / (n - 1) - 1)
             m.box((x - 0.03, -0.05, 0.06), (x + 0.03, -0.025, 0.98 + 0.03 * (k % 3)), wood['Z'], M=M)
 
-    length(T(-2, 0))
-    for x in (-2.95, -1.05):
-        for z in (0.34, 0.82):
-            tube(m, ring(0.065, z, 8, x=x), 0.012, cord, 4)
-    if opened:  # two taken down: one lies on this side, one on that, and the way is free
-        for y, a in ((-1.15, 6), (1.15, -7)):
-            length(T(1.0, y, 0.05) @ turn(a) @ turn(90, 'X') @ T(0, 0, -0.5))
-    else:
-        length(T(0, -0.05, -0.02) @ turn(7) @ turn(4, 'Y'))
-        length(T(2, -0.06, -0.03) @ turn(-9) @ turn(-5, 'Y') @ turn(6, 'X'))
+    for s in (-1, 1):
+        length(T(2 * s, 0), 0.97)
+        for x in (2.95 * s, 1.05 * s):
+            for z in (0.34, 0.82):
+                tube(m, ring(0.065, z, 8, x=x), 0.012, cord, 4)
+        if opened:
+            length(T(1.95 * s, -0.8, 0.05) @ turn(9 * s) @ turn(90, 'X') @ T(0, 0, -0.5), 0.48)
+        else:
+            length(T(0.49 * s, -0.05, -0.02) @ turn(8 * s) @ turn(4 * s, 'Y'), 0.48)
 
 
 def tea_cup(m, rnd):
@@ -890,7 +892,7 @@ _SMALL = [
     ('cutNames', lambda m, r: names_slab(m, r, 'many'), 2.7, 0.7, W((-1.25, -0.2, 0), (1.25, 0.3, 1.55))), ('cutNamesFew', lambda m, r: names_slab(m, r, 'few'), 2.7, 0.7, W((-1.25, -0.2, 0), (1.25, 0.3, 1.55))),
     ('cutNamesTwo', lambda m, r: names_slab(m, r, 'two'), 2.7, 0.7, W((-1.25, -0.2, 0), (1.25, 0.3, 1.55))), ('chiselOnLedge', chisel_on_ledge, 1.05, 0.6, W((-0.5, -0.28, 0), (0.5, 0.28, 0.4))),
     ('foldedBag', folded_bag, 0.3, 0.15, []), ('stickAndPage', stick_and_page, 0.4, 0.3, []), ('reedNest', reed_nest, 2.1, 2.1, W((-0.8, -0.8, 0), (0.8, 0.8, 0.25))), ('thornStump', thorn_stump, 1.8, 1.8, W((-0.4, -0.4, 0), (0.4, 0.4, 0.5))),
-    ('boarPit', boar_pit, 2.8, 2.3, W((-1.2, -0.95, 0), (1.2, 0.95, 0.3))), ('looseFence', lambda m, r: fence(m, r, False), 6.1, 0.6, W((-3.05, -0.2, 0), (3.05, 0.1, 1.05))), ('openFence', lambda m, r: fence(m, r, True), 6.1, 3.5, W((-3.05, -0.08, 0), (-0.95, 0.08, 1.05))),
+    ('boarPit', boar_pit, 2.8, 2.3, W((-1.2, -0.95, 0), (1.2, 0.95, 0.3))), ('looseFence', lambda m, r: fence(m, r, False), 6.1, 0.6, W((-3.05, -0.2, 0), (3.05, 0.1, 1.05))), ('openFence', lambda m, r: fence(m, r, True), 6.1, 1.5, W((-3.05, -0.08, 0), (-0.95, 0.08, 1.05)) + W((0.95, -0.08, 0), (3.05, 0.08, 1.05))),
     ('teaCup', tea_cup, 0.08, 0.08, []), ('blankGrave', lambda m, r: grave(m, r, swept=True), 1.1, 1.7, W((-0.3, 0.2, 0), (0.3, 0.5, 1.0))), ('weedyGrave', lambda m, r: grave(m, r, weeds=True), 1.6, 2.1, W((-0.3, 0.2, 0), (0.3, 0.5, 1.0))),
     ('bookOnStand', book_on_stand, 0.62, 0.45, W((-0.26, -0.2, 0), (0.26, 0.2, 0.85))), ('incenseBurner', lambda m, r: burner(m, r, False), 0.46, 0.4, W((-0.18, -0.18, 0), (0.18, 0.18, 0.45))),
     ('incenseBurnerLit', lambda m, r: burner(m, r, True), 0.46, 0.4, W((-0.18, -0.18, 0), (0.18, 0.18, 0.45))), ('chessLeft', lambda m, r: chess(m, r, False), 0.6, 0.62, W((-0.28, -0.3, 0), (0.28, 0.3, 0.3))),
