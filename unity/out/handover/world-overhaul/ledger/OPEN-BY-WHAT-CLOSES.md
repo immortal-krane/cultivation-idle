@@ -32,11 +32,15 @@ Asked of its Claude: a table `row | yes, part or no | what is seen, in one line`
 
 ## 2. The runs of World-e6, best first
 
+**One script plays them without anybody: `bash unity/out/handover/world-overhaul/prep/runs/e6-overhaul.sh`** (from the main folder, once World-e6 stands and set 6 is in the expansion's tree). `stories` or `runs` plays one half, `list` only shows the commands, `quiet` is the low mist, for a time when nothing else works on the PC. Finished runs are left out when it is started again. Answers: `unity/out/e6/overhaul/RESULTS.txt` in the expansion's tree. Its commands count where the table below is shorter; `must-nostorm` has to FAIL.
+Not in it: the bouts (9) and the frame times (11). The script also plays 12 and 13, so the second PC need not.
+**After it:** the pictures and RESULTS.txt are judged against the rows named in the script, then `rows.json`, then `parts.mjs --write`.
+
 Main PC: everything below but the last three. "min" is measured on an earlier pack where it is given; the others were never timed.
 
 | | Run | min | Rows |
 | --- | --- | ---: | --- |
-| 1 | `story-check.py e6 <land>`, each of the 16 lands once; `willowmere`, `blackwindMarsh`, `emberWastes`, `kunlun`, `cloudpiercer`, `southernWilds` once more with `slain`. Not `slain` for `soulValley` (story 50) | ? | most of 77 |
+| 1 | `story-check.py e6-<land> <land>`, each of the 16 lands once, each with a name of its own (a second start under the same name wipes the first); `willowmere`, `blackwindMarsh`, `emberWastes`, `kunlun`, `cloudpiercer`, `southernWilds` once more with `slain`. Not `slain` for `soulValley` (story 50) | ? | most of 77 |
 | 2 | the other way of the two with a choice: `story-check.py e6b willowmere -- -only hisFlour -other`; `story-check.py e6c southernWilds -- -only pathFirst -other` | ? | L1652 L2853 L4641 |
 | 3 | the four that go through several lands, one start each: `story-check.py e6d azureFoothills -- -only ofEachOther -chain`; `e6e kunlun -- -only sameCup -chain`; `e6f frostpeak -- -only wrongPlace -chain`; `e6g kunlun -- -only neverRusted -chain` | ? | L3141 L3322 L3328 L3340 |
 | 4 | `-savecheck rooms -from 3541,-1029 -only wtDustTallHouse -burst`, `-from -1961,-1225 -only wtLoftHouse -burst`, `-from -1981,-1238 -only wtLoftHouse -burst`; `-from 2320,-1152 -only crossTower -stairshots` | 10 | L0905 L3064 L3549 |
