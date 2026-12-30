@@ -3,7 +3,7 @@
 `after-e5-small-stories.patch` goes on after the whole World-e5 set (it is cut from the tip with the four patches of that set that touch these
 files) and **before** `after-e5-stories-40-84.patch`, which needs its hook. Without that second patch it works alone: the missing half adds nothing.
 
-**Not compiled yet, not played.** The owner said yes to every line on 29 December 2026: 32 pieces, 118 lines, held letter for letter against the
+**COMPILED by prep-code with the whole World-e5 set, its after-e5 patches and the second half as of 8f090dca: 0 errors (game, editor, pack). Not played.** The owner said yes to every line on 29 December 2026: 32 pieces, 118 lines, held letter for letter against the
 answers by a script (118 of 118). Nothing is paid, asked for or kept in the save. SAVE_VERSION stays.
 
 | File | What |
