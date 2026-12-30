@@ -126,3 +126,12 @@ Smaller ones, each with its mend:
 - **What no tour presses** (a gap of the check, not of the game): `PlacesTour.cs` and `PlacesTour.Uses.cs` press `work:` and `task:` only, so no question to anybody (`ask:`) and no counter, meal, bed, doctor, ferry or auction (`serve:`) has been tried in these sittings. 37 open rows hang on that (PAGES-READ.md). Mend: `-use` presses those two as well, and buys nothing dearer than it can pay.
 - **No picture of a page**: the tours ask the engine and never draw the page. That a page of a place looks right on the screen, and is not cut off, is unproven. Mend: one picture of each kind of page.
 - **The page tour sits down at every ground** (a gap of the check): only the last sitting of a run ripens, so no ground was seen to become clear in sixteen runs. Mend for the pack after: sit at one ground of a land, and on the next visit press "See what has become clear" before anything else. Five rows hang on it (PAGES-READ.md).
+
+## From the asking tour of World-e5 (30 December)
+
+- **Benches of a gathering craft do nothing: 17 choices, in seven lands and the Foothills.** Seen four times in the Venom Jungle (`asks-venom-1/places-uses.txt`, "NO PAGE"): "Fish under the ferns", "Let down a line beside him", "Take a pick, and a place at the seam", "Help with the dead boughs". One presses, the page closes, and nothing comes. By the code: `src/steam/works/bench.ts` sends any craft, and `Folk.cs:448` hands it to `Acts.Bench`, but `Acts.Crafts` (Acts.cs:90) knows only the nine crafts with a page, so fishing, mining, woodcutting and farming are dropped without a word. A game fault, not the check's. The seventeen:
+  - fishing: `cloudpiercer:sunkenStream.bank`, `leviathanCoast:townTidewatch.pier`, `venomJungle:townFernwater.jetty`, `venomJungle:greenEye.ledge`
+  - mining: `azureFoothills:coldPineHollow.face`, `azureFoothills:townMining.kong`, `redDust:townCinnabarCut.gallery`, `fallenBattlefield:townIronLine.zhu`, `cloudpiercer:townStarsilver.miner`, `venomJungle:verdigrisCut.dun`
+  - woodcutting: `leviathanCoast:driftrow.yard`, `southernWilds:silentSawyard.bench`, `azureFoothills:townCloudrest.mu`, `cloudpiercer:townPinegate.saw`, `venomJungle:highLoosetop.cao`
+  - farming: `fallenBattlefield:secondPlanting.heap`, `azureFoothills:townFarming.xie`
+  - Mend, two ways: such a bench begins the work itself where one stands, as a vein, a tree or a bank does; or, smaller, `bench.ts` hides a choice whose craft has no page. The first keeps what the places promise. Not written, not tried.
