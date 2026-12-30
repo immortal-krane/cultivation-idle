@@ -1,0 +1,58 @@
+diff --git a/src/engine/systems/world/commission.test.ts b/src/engine/systems/world/commission.test.ts
+index b69d549..750e6e3 100644
+--- a/src/engine/systems/world/commission.test.ts
++++ b/src/engine/systems/world/commission.test.ts
+@@ -69,7 +69,7 @@ describe('something made to order', () => {
+     expect(takeOrders(g, SMITH)).toHaveLength(1);
+   });
+   it('taken back before the work has begun costs nothing and brings nothing, however often and on whatever day', () => {
+-    const was = structuredClone([s().bank, s().spiritStones, s().history, s().stats]);
++    const was = structuredClone([s().bank, s().spiritStones, s().stats]);
+     for (let i = 0; i < 40; i++) {
+       placeOrder(g, SMITH, SWORD, 5);
+       expect(feeBack(s(), SMITH, SWORD)).toBe(priceOf(SWORD));
+@@ -77,7 +77,10 @@ describe('something made to order', () => {
+       expect(takeBack(g, SMITH, SWORD)).toEqual({ fee: priceOf(SWORD) });
+       wait(23.5);
+     }
+-    expect([s().bank, s().spiritStones]).toEqual(was.slice(0, 2));
++    expect([s().bank, s().spiritStones, s().stats]).toEqual(was);
++    // Nor does the book of stones keep any of it: what was spent came back off the spending, and nothing counts as earned.
++    expect(s().ledger.flatMap((h) => Object.values(h.spent)).reduce((sum, x) => sum + x, 0)).toBe(0);
++    expect(s().ledger.flatMap((h) => Object.values(h.earned))).toEqual([]);
+     // Two orders of the same thing: the newest goes first, and the older one has begun by then.
+     placeOrder(g, SMITH, SWORD, 0);
+     wait(2);
+diff --git a/src/steam/checks/journeys.test.ts b/src/steam/checks/journeys.test.ts
+index d89f29a..b1a63a6 100644
+--- a/src/steam/checks/journeys.test.ts
++++ b/src/steam/checks/journeys.test.ts
+@@ -182,7 +182,7 @@ describe('the five journeys', () => {
+     ['Materials', FOOT],
+     ['Feed', () => { self('beast', 'list', 'beast:1', 'foods:'); }],
+     ['Train', () => { self('beast', 'list', 'beast:1', 'Take it with you'); expect(state().beasts.companions).toContain(1); }],
+-    ['Purity', () => { const was = state().beasts.owned[0].purity; self('beast', 'list', 'beast:1', 'foods:', 'food:1:beast_core_1', 'feed:'); expect(state().beasts.owned[0].purity).toBeGreaterThan(was); }],
++    ['Purity', () => { const was = state().beasts.owned[0].purity!; expect(was).toBe(40); self('beast', 'list', 'beast:1', 'foods:', 'food:1:beast_core_1', 'feed:'); expect(state().beasts.owned[0].purity).toBeGreaterThan(was); }],
+     ['Evolve', () => { change((s) => { s.beasts.owned[0].purity = 70; s.bank[evolveCore(1)] = 2000; }); self('beast', 'list', 'beast:1', 'evolve:', 'evolved:'); expect(state().beasts.owned[0].form).toBe(1); }],
+   ]);
+ 
+diff --git a/src/steam/spots/more.test.ts b/src/steam/spots/more.test.ts
+index bc1c6d5..81663f2 100644
+--- a/src/steam/spots/more.test.ts
++++ b/src/steam/spots/more.test.ts
+@@ -106,12 +106,12 @@ describe.each(files.map((f) => [f.file, f] as const))('%s', (file, f) => {
+ });
+ 
+ describe('new words for a place that is read already', () => {
+-  const file = (name: string, id: string): MoreDraft => ({ file: name, more: [{ id, things: { a: { text: ['Old.'] } } }], broken: [] });
++  const file = (name: string, id: string): MoreDraft => ({ file: name, more: [{ id, things: { a: { text: [{ says: ['Old.'] }] } } }], broken: [] });
+   const files = [file('one', 'redDust:one'), file('two', 'willowmere:two')];
+-  const groups = [{ id: 'both', more: [{ id: 'redDust:one', things: { a: { text: ['New.'] } } }, { id: 'willowmere:two', things: { a: { text: ['New too.'] } } }] }, { id: 'lost', more: [{ id: 'redDust:gone' }] }];
++  const groups = [{ id: 'both', more: [{ id: 'redDust:one', things: { a: { text: [{ says: ['New.'] }] } } }, { id: 'willowmere:two', things: { a: { text: [{ says: ['New too.'] }] } } }] }, { id: 'lost', more: [{ id: 'redDust:gone' }] }];
+   it('wait without a yes, and with one each lies only on the file that has its place', () => {
+     expect(withWaiting(files, groups, [])).toEqual(files);
+-    expect(withWaiting(files, groups, ['both']).map((f) => f.more.map((m) => [m.id, m.things!.a.text]))).toEqual([[['redDust:one', ['Old.', 'New.']]], [['willowmere:two', ['Old.', 'New too.']]]]);
++    expect(withWaiting(files, groups, ['both']).map((f) => f.more.map((m) => [m.id, m.things!.a.text!.flatMap((x) => x.says)]))).toEqual([[['redDust:one', ['Old.', 'New.']]], [['willowmere:two', ['Old.', 'New too.']]]]);
+   });
+   it('are never lost in silence: a yes to a group nobody wrote, or to a place no file has', () => {
+     expect(() => withWaiting(files, groups, ['typo'])).toThrow('typo');
