@@ -1,0 +1,41 @@
+# WALK-E4B: what walk-e4.txt and e4-again.txt missed in World-e4, taken anew. By prep-6-8, 29 December.
+# -savecheck views -views <this file>. An `eye` without floor= hangs 4.8 m too high (it takes the waiting cultivator's head for ground):
+# every eye here has the ground's height, reckoned from the log of the first run (eye's height - up - 4.8). None of these has been tried.
+# == w-A: the great houses' ward from straight above, to find their gates; then its other street, both sides
+azureFoothills-w2A-ward-w eye 70 160 62 0 86 0 hour=11 floor=44.8
+azureFoothills-w2A-ward-e eye 130 160 62 0 86 0 hour=11 floor=44.8
+azureFoothills-w2A-street-w stand 137 150 0 270 4 5 hour=10
+azureFoothills-w2A-street-e stand 137 150 0 90 4 5 hour=10
+# == w-B: the mouth looks east, over the pool: from the pool's far side and from its near edge
+azureFoothills-w2B-mouth-e stand 736 664 0 270 2 5 hour=10
+azureFoothills-w2B-mouth-se stand 728 652 0 302 2 5 hour=10
+# == w-C, w-D: from the seats at a sitting body's height; the last bend before the hermit's cave
+azureFoothills-w2C-falls eye 687 603 1.2 23 0 0 hour=10 floor=51.0 burst=3 every=0.5
+azureFoothills-w2C-knoll eye 534 -455 1.2 320 2 0 hour=10 floor=62.4
+azureFoothills-w2D-bend stand 224 692 0 106 2 5 hour=6
+# == w-2: the silent mill's wheel, from the other bank
+willowmere-w22-silent-wheel stand -1650 -974 0 122 4 5 hour=10
+# == w-3: on the Long Boardwalk; the rotten walk before its gap; the rails that stand in the mud by the gate
+blackwindMarsh-w23-long stand -2360 -3284.9 0 67 6 5 hour=10
+blackwindMarsh-w23-rotten stand -2394.5 -3739 0 210 8 5 hour=10
+blackwindMarsh-w23-rails eye -2480 -3115 1.7 236 6 0 hour=10 floor=1
+# == w-4: between the two rows of stalls, at noon and when the late stalls are open; the square round the cross tower; the well
+redDust-w24-aisle walk 2193.6 -1079 0 120 8 5 hour=11 burst=10 every=0.5
+redDust-w24-aisle-late walk 2193.6 -1079 0 120 8 5 hour=19 burst=10 every=0.5
+redDust-w24-square stand 2320 -1200 0 0 6 6 hour=11
+redDust-w24-well eye 1976 -1390 2 135 6 0 hour=11 floor=30.4
+redDust-w24-well-dusk eye 1976 -1390 2 135 6 0 hour=19 floor=30.4
+# == w-6: the bell stands at 4150, 2960, to the north-west: the first three views looked to the north-east
+frostpeak-w26-from-road stand 4222 2903 0 308 -6 6 hour=10
+frostpeak-w26-from-seat eye 4257 2932 1.2 285 -2 0 hour=10 floor=173.8
+frostpeak-w26-all eye 4225 2890 22 313 10 0 hour=10 floor=160.3
+# == w-7, w-8: as a walker sees them; three wells side by side
+kunlun-w27-gate eye 7990 925 1.7 0 -3 0 hour=10 floor=198.0
+mirageSands-w28-oasis eye 6340 -3220 1.7 163 3 0 hour=11 floor=43.4
+mirageSands-w28-well-1 eye 6413 -3737 1.7 133 6 0 hour=11 floor=4.6
+mirageSands-w28-well-2 eye 6628 -3761 1.7 328 6 0 hour=11 floor=4.5
+mirageSands-w28-well-6 eye 6276 -3615 1.7 167 6 0 hour=11 floor=4.5
+# == from e4-again.txt: the sick tent's open side (L2639), the earth god's shrine (L1516), the caps by the log (L1356)
+fallenBattlefield-e4b-tent-sick eye 2137.1 -4047.8 1.8 164 4 0 hour=11 floor=43.6
+azureFoothills-e4b-earthgod eye -74.5 -64.5 2 0 -4 0 hour=11 floor=40.0
+azureFoothills-e4b-wood-caps eye -662.1 -407.0 1.6 215 32 0 hour=11 floor=13.1
