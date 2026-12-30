@@ -225,7 +225,7 @@
   "evidence": "built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game",
   "heard": "",
   "played": "",
-  "note": "Hollow tree hall, war tunnel practice room, guardhouse cells. The array floor is for later."
+  "note": "Hollow tree hall, war tunnel practice room, guardhouse cells. The array floor is for later. Names approved by the owner 29 Dec."
  },
  {
   "key": "qi-signs",
@@ -277,7 +277,7 @@
   "evidence": "built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game",
   "heard": "",
   "played": "",
-  "note": "Opens after all thirteen stones; counts stones found before; safe way back; no second reward."
+  "note": "Opens after all thirteen stones; counts stones found before; safe way back; no second reward. Name and two lines approved by the owner 29 Dec."
  },
  {
   "key": "c76",
@@ -1223,7 +1223,7 @@
   ],
   "state": "adopted",
   "who": "prep-code",
-  "pack": "e5",
+  "pack": "with c65",
   "built": "",
   "evidence": "",
   "heard": "",
@@ -1667,14 +1667,14 @@
   "rows": [
    "takeBack"
   ],
-  "state": "revised",
+  "state": "adopted",
   "who": "prep-code",
-  "pack": "e5, once the owner has read the changed lines",
+  "pack": "World-e5 if tested by Wednesday 14:00",
   "built": "",
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "One rule: stones only before work begins, within the first hour at most; materials in the stated plain grade before it is ready; losses shown first; once ready, collection instead. Test short orders and exact boundaries."
+  "note": "One rule: stones only before work begins, within the first hour at most; materials in the plainest grade before it is ready; losses shown first; once ready, collection instead. Test short orders and exact boundaries. The owner said yes to the three changed lines on 29 Dec, in the evening."
  },
  {
   "key": "c66",

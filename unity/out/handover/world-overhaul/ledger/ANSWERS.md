@@ -5,11 +5,11 @@ Written by `answers.mjs` from `answers.json`; change those, not this page. The a
 | State | Cards | Points |
 | --- | --- | --- |
 | adopted: draft only | 1 | 84 |
-| adopted | 69 | 96 |
+| adopted | 70 | 96 |
 | queued | 12 | 17 |
 | adopted: specification only | 2 | 0 |
 | held | 2 | 1 |
-| revised | 2 | 1 |
+| revised | 1 | 1 |
 | adopted: listening pending | 24 | 36 |
 | adopted: play pending | 25 | 55 |
 | built | 1 | 0 |
@@ -27,10 +27,10 @@ Written by `answers.mjs` from `answers.json`; change those, not this page. The a
 | **c71** Tougher common beasts in the last two lands | 1 | adopted | ex-shared | after World-e5 |  |  | L3907 partial | Measured by ex-shared (LAST-LANDS-PROPOSAL.md on steam-lore). Owner, 29 Dec about 23:20: 'Yes, as proposed'. Eight beasts, vitality x1.25 to x2, pay for a kill unchanged; reaches the website only with the owner's own ship. |
 | **c72** Music | 1 | queued | prep-code | check |  | Read in the code, 29 Dec: the settings page (Menus.cs) has no music slider, it was taken out; none of the game's scripts names music. Not looked at in the game. | L3695 missing | No music until the owner supplies it; the slider stays hidden. |
 | **c73** The plans for the 22 lands above and below | 1 | queued | nobody | later |  |  | L3781 partial | 22 lands and nine choices deferred; plans kept apart. |
-| **c74** Three small new rooms | 0 | adopted | structures | next land build |  | built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game | Q13 | Hollow tree hall, war tunnel practice room, guardhouse cells. The array floor is for later. |
+| **c74** Three small new rooms | 0 | adopted | structures | next land build |  | built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game | Q13 | Hollow tree hall, war tunnel practice room, guardhouse cells. The array floor is for later. Names approved by the owner 29 Dec. |
 | **qi-signs** The look of the signs of qi | 0 | adopted | living-world | World-e5: patch waits |  | steam-lore cefafad3, patches/e5-calm-qi.md; not compiled, not seen | e4-qi-signs, L3421 partial | Calm setting stills them. Flakes on snow are faint by numbers (1.4 to 1): the picture decides. |
 | **cloud-pine** A Cloud Pine that we build ourselves | 0 | adopted | structures | after the current pack |  | built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game | L3908 partial | Built by code; keep harvest identity, reach, scale, collision, silhouette, distance cost. No credits. |
-| **c75** A hidden round room under the Inward Circle | 0 | adopted | structures, prep-code | next land build |  | built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game | Q11 | Opens after all thirteen stones; counts stones found before; safe way back; no second reward. |
+| **c75** A hidden round room under the Inward Circle | 0 | adopted | structures, prep-code | next land build |  | built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game | Q11 | Opens after all thirteen stones; counts stones found before; safe way back; no second reward. Name and two lines approved by the owner 29 Dec. |
 | **c76** Flying is learnt at Foundation | 0 | adopted | ex-shared | after the early routes are walked |  |  | Q1 | Test flight stays until every early route, other transport, old saves and stuck recovery are walked. |
 | **c77** One horse, made with Meshy | 0 | adopted: specification only | structures | owner's yes to the cost |  | specification: prep/HORSE-SPEC.md; nothing generated, price not read yet | Q2, FTO5 | No generation. Quote the actual cost and wait for a separate yes. |
 | **c78** The 25 park recordings in the public GitHub | 0 | held | living-world | source list | source list | steam-lore cefafad3, docs/world-plan/finish/PARK-RECORDINGS.md; no upload | Q5 | 17 clear by the park's own page; 8 shared with the Acoustic Atlas: ask the MSU Library before any upload. |
@@ -85,7 +85,7 @@ Written by `answers.mjs` from `answers.json`; change those, not this page. The a
 | **c37** The Map with One Lie | 1 | adopted | prep-code | e5 |  |  | TO-READ, 47, L2505 missing |  |
 | **c38** Walk round the sale | 1 | adopted | prep-code | e5 |  |  | viewingTheSale, E462.1c |  |
 | **c39** Second rooms in three kinds of cave | 1 | adopted | prep-code | e5 |  |  | sideChambers, E472.9 |  |
-| **c40** Vinegar to order | 1 | adopted | prep-code | e5 |  |  | vinegarToOrder, E059.1c |  |
+| **c40** Vinegar to order | 1 | adopted | prep-code | with c65 |  |  | vinegarToOrder, E059.1c |  |
 | **c41** Ask the rock where the rare ore lies | 1 | adopted | prep-code | e5 |  |  | rareOre, E472.8 |  |
 | **c42** Buy a copy of a book | 1 | adopted | prep-code | e5 |  |  | bookStall, S1256 |  |
 | **c43** A lamp for your house | 1 | adopted | prep-code | e5 |  |  | lampOfBone, E405.o1 |  |
@@ -110,7 +110,7 @@ Written by `answers.mjs` from `answers.json`; change those, not this page. The a
 | **c62** For somebody without a beast to ride | 0 | adopted | prep-code | e5 |  |  | riders | With c3 and c28. |
 | **c63** Red snow in winter | 0 | adopted | prep-code | e5 |  |  | redSnowInWinter |  |
 | **c64** Things to look at in two bare caves | 0 | adopted | prep-code | e5 |  |  | AllCaves |  |
-| **c65** Take an order back | 0 | revised | prep-code | e5, once the owner has read the changed lines |  |  | takeBack | One rule: stones only before work begins, within the first hour at most; materials in the stated plain grade before it is ready; losses shown first; once ready, collection instead. Test short orders and exact boundaries. |
+| **c65** Take an order back | 0 | adopted | prep-code | World-e5 if tested by Wednesday 14:00 |  |  | takeBack | One rule: stones only before work begins, within the first hour at most; materials in the plainest grade before it is ready; losses shown first; once ready, collection instead. Test short orders and exact boundaries. The owner said yes to the three changed lines on 29 Dec, in the evening. |
 | **c66** The village in the rock | 0 | queued | prep-code, structures | with the built village |  |  | TO-READ, 51 | Lines only with the built village that one can reach. |
 | **c67** Eighteen names on the map | 0 | queued | prep-code | after e5 |  |  | TO-READ, 62-79 | Later queue, as the owner said. |
 
