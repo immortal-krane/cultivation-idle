@@ -328,3 +328,11 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **World-e5, `rooms-journey`** (check only, prep-6-8; compiled against Game, `--ignore-whitespace`): the tour of rooms makes the journey before it presses. Play `-savecheck rooms -pages` again at 2533/-1064 (resRichC) and 6180/-466 (resRichA).
 - **No new sounds in World-e5** (the owner, 29 December, relayed): all sounds are made after the overhaul and the expansion. `e5-near-sounds` and the drum's sound come out of the set; `far-sounds.mjs` is not run and `-only nearsounds` is not played. Sounds already in World-e4 stay.
 - `after-e5-flour` (ex-shared): flour at the mills, the Millrace Cake at the beekeeper's bench. Not in World-e5. It changes `src/steam/works/shipped.ts`: if other drafts have moved by then, run `ship-spots.mjs` and drop that part of the patch.
+
+## World-e5: the set is whole (29 December, night)
+
+- **93514b1a**, 38 patches, order in `set-5.txt`, needs in `SET-5.md`. Compiled together outside Unity, 0 errors; the three shaders not. Tests of `src/steam` pass. Nothing seen in the game.
+- After applying: `node scripts/ship-spots.mjs`, `node scripts/ship-map.mjs`, then the engine is built. Without it the new words are not in the pack.
+- New since the list of 30: an order taken back and vinegar to order, two mended lines, the piers of the Drowned Gate, five faults in the words, the save between two lives, `camera-every-picture`, `pages-despite-camera`.
+- Watch: measure the frames of `camera-every-picture` against World-e4 (indoors too), with the mist, in quiet. `-only nextlife` needs a fresh copy of `unity/out/e4/lives/next`.
+- Building begins when the night's play is through, at 10:00 on Wednesday at the latest; play that is not through by then goes on after the pack.
