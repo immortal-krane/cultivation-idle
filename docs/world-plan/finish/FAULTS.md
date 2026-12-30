@@ -114,7 +114,7 @@ Smaller ones, each with its mend:
 
 ## From the life checks of World-e4 (29 December, 23:15)
 
-- **Pages in rooms** (`rooms -pages`): in every house tried, no thing opened a page with the use key. Check or game: not known, prep-6-8 reads it. The pages of the house of punishment and the silent cells are unproven.
+- **Pages in rooms** (`rooms -pages`): the check's fault (prep-6-8): its cultivator had not made the journey to that land, and there a thing says so and no more. Asked of World-e4's own engine, 16 of 16 things give a page after the journey. That the pages open on the screen is still unproven; tried again tonight on accounts that stand there. Open: the camera is too near for 0.2 to 0.3 s in nine places of resRichC houses (limit 0.15).
 - **The hunt**: by reading (living-world) all three were the check's: the blow missed and the game said so, a coiled serpent is as high lying as standing, and the line to the eye ended in the cultivator's own body. The Ancient Tusker reads well by night in its pictures. Mend of the check `e5-hunt-checks` (e13f6075), not compiled or run; World-e5 tells whether a real trunk stands before the eye.
 - **The storm** shows no lightning and no dark sky; the bolts are told on the page alone. A new idea for after Thursday, not a fault.
 - **The end of a life and the next one**: the end is told in the Chronicle alone and one goes on cultivating; a cultivator who comes from the wheel gets no page and the game throws errors all the while (`SaveKeeper.Card`, `Cultivation.Tell`). Expected to fail, still open. Cause: the engine's view of one not yet born is only `created: false`, and the game takes it for a living cultivator. A small mend is asked of the coordinator for World-e5; to be born here is work for later.

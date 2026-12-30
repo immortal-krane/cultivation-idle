@@ -1,0 +1,52 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+index 51a8dfe..0cb3b80 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -3,7 +3,8 @@
+ //   AscendantDao.exe -savecheck rooms -account <dir> -out <dir> [-shots] [-pages] [-from <east,north>] [-only <names, comma between>]
+ //     up to each door, in, to a seat or the counter, up the stair where there is one, and out again; then a ride at a
+ //     door, one door at night from both sides, and last it saves upstairs in the teahouse and quits
+-//     -pages: E is pressed before every thing of the house, too; its page has to open, with words on every button
++//     -pages: E is pressed before every thing of the house, too; its page has to open, with words on every button.
++//     They make the journey to the land first, for without it a thing only says so; an account that may not go there says why in a LOOK
+ //
+ // A name after -only that no door of the loaded land has is a FAIL, and the first line says how many doors were tried.
+ // savecheck-rooms.txt has a PASS or FAIL for each; `-savecheck look` afterwards says where the save opens.
+@@ -71,10 +72,22 @@ namespace AscendantDao.Game
+             return string.Join(", ", names);
+         }
+ 
++        string journeyed = "";
++        /// <summary>Set down is not travelled: until the game knows they made the journey to this land, every thing answers with those words and no page (page.ts, refused). By array, as in PlacesTour.</summary>
++        IEnumerator Journey()
++        {
++            string id = TileStreamer.HereId; if (id == journeyed) yield break; journeyed = id; var map = k.Engine.View != null ? k.Engine.View["map"] : null; if (map != null && map["here"] != null && map["here"].AsString() == id) yield break;
++            k.Engine.TakeTravelled(); k.Engine.Travel(id, false); string why = null; float end = Time.realtimeSinceStartup + 15f; while ((why = k.Engine.TakeTravelled()) == null && Time.realtimeSinceStartup < end) yield return null;
++            if (why == null || why.Length > 0) said.Add("LOOK " + id + ": the journey there by array: " + (why ?? "no answer in 15 s"));
++            // The map screen looks for a journey's end twice a second. They stand in that land already, so it leaves them where they are.
++            yield return new WaitForSeconds(1.5f); end = Time.realtimeSinceStartup + 90f; while ((MapScreen.Carried || k.rig.Holding) && Time.realtimeSinceStartup < end) yield return null; w.enabled = true;
++        }
++
+         /// <summary>E before every thing of the house that has a page, as a player presses it. Stood there without walking: the ways are tried by the rest of this tour.</summary>
+         IEnumerator Pages(Doorway d, int at)
+         {
+             UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus; if (UnityEngine.InputSystem.Keyboard.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>(); // the window lies behind the owner's own
++            yield return Journey(); if (d == null || d.Plan == null) { Say(false, "(new) the house was gone after the journey"); yield break; }
+             bool sure = false; string word = null; float end = Time.realtimeSinceStartup + 12f; while (word == null && !sure && Time.realtimeSinceStartup < end) { word = RoomThings.Word(k, d, out sure); yield return null; }
+             if (word == null) { said.Add("LOOK " + d.title + ": no thing in it has a page"); yield break; }
+             var stood = w.transform.position; float yaw = k.rig.follow.yaw; var seen = new HashSet<string>(); int n = 0;
+@@ -89,10 +102,13 @@ namespace AscendantDao.Game
+                 if (!by) { said.Add("LOOK " + d.title + ", " + t.thing + ": no side of it to stand at"); continue; }
+                 if (RoomThings.Seat(id)) { said.Add("LOOK " + d.title + ", " + t.thing + ": a seat, one sits down there"); continue; }
+                 w.Teleport(w.transform.position, turn); yield return new WaitForSeconds(0.4f);
++                // The key is pressed when the line of this very thing is on the screen, as a player would. Whoever of the house stands nearer has the key: that is no fault of the thing.
++                string mine = "/" + t.thing + "@"; end = Time.realtimeSinceStartup + 4f; while (Folk.Here != null && !(Folk.Here.Says && Folk.Here.Near_.Contains(mine)) && Time.realtimeSinceStartup < end) yield return null;
++                if (Folk.Here != null && !(Folk.Here.Says && Folk.Here.Near_.Contains(mine))) { string other = Folk.Here.Near_; if (other.Length > 0 && !other.Contains(mine)) said.Add("LOOK " + d.title + ", " + t.thing + ": the key is another's there: " + other); else Say(false, "(new) " + d.title + ", " + t.thing + ": no line comes up before it"); continue; }
+                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.E)); yield return new WaitForSeconds(0.08f);
+                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState()); end = Time.realtimeSinceStartup + 6f;
+                 while (!k.Hud.MenuOpen && Time.realtimeSinceStartup < end) yield return null;
+-                yield return new WaitForSeconds(0.3f); if (!k.Hud.MenuOpen) { Say(false, "(new) " + d.title + ", " + t.thing + ": E opens no page"); continue; }
++                yield return new WaitForSeconds(0.3f); if (!k.Hud.MenuOpen) { Say(false, "(new) " + d.title + ", " + t.thing + ": E opens no page" + (Folk.Here != null && Folk.Here.Spoke.Length > 0 ? "; it says: " + Folk.Here.Spoke : "")); continue; }
+                 int all = 0, bare = 0; foreach (var b in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)) { bool words = false; foreach (var s in b.GetComponentsInChildren<UnityEngine.UI.Text>()) words |= s.text.Trim().Length > 0; all++; if (!words) bare++; }
+                 Say(bare == 0, "(new) " + d.title + ", " + t.thing + ": its page opens, " + all + " buttons" + (bare > 0 ? ", " + bare + " WITHOUT A WORD" : "")); if (++n <= 6) yield return Shot(d.title.Split(' ')[0] + "-" + at + "-page-" + t.thing);
+                 k.Hud.CloseAll(); yield return new WaitForSeconds(0.2f);
