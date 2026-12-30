@@ -1,3 +1,31 @@
+diff --git a/docs/BALANCE_REPORT.md b/docs/BALANCE_REPORT.md
+index 6fa1f10..f0b4e0b 100644
+--- a/docs/BALANCE_REPORT.md
++++ b/docs/BALANCE_REPORT.md
+@@ -196,15 +196,15 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
+ | Ghostlight Fens | Bog-Drowned Corpse | Grade 4 · Core Formation, Late Stage | 0.7 | held out |
+ | Ghostlight Fens | The Pale Bride | Grade 4 · Core Formation, Peak Stage | 0.7 | held out |
+ | Ghostlight Fens | The Lantern Keeper | Grade 4 · Core Formation, Early Stage | 0.7 | held out |
+-| Cloudpiercer Peaks | Cloud Crane | Grade 5 · Nascent Soul, Early Stage | 2.4 | held out |
+-| Cloudpiercer Peaks | Summit Snow Leopard | Grade 5 · Nascent Soul, Peak Stage | 2.5 | held out |
+-| Cloudpiercer Peaks | Cliff Ape | Grade 5 · Nascent Soul, Peak Stage | 2.4 | held out |
+-| Cloudpiercer Peaks | Failed Ascendant | Grade 5 · Nascent Soul, Early Stage | 1.8 | held out |
++| Cloudpiercer Peaks | Cloud Crane | Grade 5 · Nascent Soul, Early Stage | 2.0 | held out |
++| Cloudpiercer Peaks | Summit Snow Leopard | Grade 5 · Nascent Soul, Peak Stage | 2.2 | held out |
++| Cloudpiercer Peaks | Cliff Ape | Grade 5 · Nascent Soul, Peak Stage | 1.2 | held out |
++| Cloudpiercer Peaks | Failed Ascendant | Grade 5 · Nascent Soul, Early Stage | 1.5 | held out |
+ | Cloudpiercer Peaks | The Keeper of the Long Stair | Grade 5 · Nascent Soul, Early Stage | 0.5 | held out |
+-| The Southern Wilds | Ancient Tusker | Grade 5 · Nascent Soul, Early Stage | 2.1 | held out |
+-| The Southern Wilds | Canopy Weaver | Grade 5 · Nascent Soul, Early Stage | 2.1 | held out |
+-| The Southern Wilds | Shadow-Striped Tiger | Grade 5 · Nascent Soul, Peak Stage | 2.8 | held out |
+-| The Southern Wilds | Walking Elder Tree | Grade 5 · Nascent Soul, Peak Stage | 1.7 | held out |
++| The Southern Wilds | Ancient Tusker | Grade 5 · Nascent Soul, Early Stage | 1.1 | held out |
++| The Southern Wilds | Canopy Weaver | Grade 5 · Nascent Soul, Early Stage | 1.3 | held out |
++| The Southern Wilds | Shadow-Striped Tiger | Grade 5 · Nascent Soul, Peak Stage | 2.3 | held out |
++| The Southern Wilds | Walking Elder Tree | Grade 5 · Nascent Soul, Peak Stage | 1.0 | held out |
+ | The Southern Wilds | The White Stag of the Deep Wood | Grade 5 · Nascent Soul, Early Stage | 0.2 | ⚠️ defeated after 11 min |
+ | The Sundered Monastery | Ash Monk | Grade 5 · Nascent Soul, Early Stage | 1.7 | held out |
+ | The Sundered Monastery | Bell-Broken Novice | Grade 6 · Spirit Severing, Peak Stage | 1.1 | held out |
 diff --git a/src/data/combat.ts b/src/data/combat.ts
 index ccf34a3..e8f92b5 100644
 --- a/src/data/combat.ts
