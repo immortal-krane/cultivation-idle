@@ -27,3 +27,4 @@ after-e5-drum-feet
 after-e5-new-words-lent
 after-e5-lent-work
 after-e5-lent-play
+after-e5-upper-gallery
