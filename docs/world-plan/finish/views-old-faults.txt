@@ -45,3 +45,8 @@ S1601-ice-cave stand 3037.8 2683.9 0 353 6 6 hour=10
 S1603-moat stand 6075 -668 0 60 14 5 hour=10
 S1603-moat-air eye 6075 -700 12 0 20 0 hour=10
 S1603-moat-west eye 5848 -498 1.8 90 18 0 hour=10
+# Red Dust: the ribbons on the pipes of the Red Organ still and in wind (E062.2c, E062.r1), and the Circle itself with its board (E068.1c). Worked out from the layout, not tried
+E062-pipes-still eye 4425 -1925 2 135 0 0 hour=11 wind=0
+E062-pipes-wind eye 4425 -1925 2 135 0 0 hour=11 wind=1 burst=6 every=0.5
+E068-circle eye 2060 -410 12 345 12 0 hour=11
+E068-circle-b eye 2110 -330 10 270 14 0 hour=11
