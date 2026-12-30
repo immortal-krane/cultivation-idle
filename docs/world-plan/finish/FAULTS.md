@@ -111,3 +111,10 @@ Smaller ones, each with its mend:
 - **Open smithies**: the hammer misses the iron by 0.11 to 0.29 m in nine of nine; Frostpeak's has no room before its anvil. With living-world.
 - **Ember Wastes**: no seat counts as "fire", so the embers of qi are never seen. With living-world.
 - **sageseat, roomlamps**: both failures were the check's (prep-6-8): the key to walk away was tapped too short, and doors were looked for at the middle of the world. Mend `new-lights`, not played. The lamps in rooms are still unproven. Cloudrest's corner towers cannot be entered; nothing climbs to their deck.
+
+## From the life checks of World-e4 (29 December, 23:15)
+
+- **Pages in rooms** (`rooms -pages`): in every house tried, no thing opened a page with the use key. Check or game: not known, prep-6-8 reads it. The pages of the house of punishment and the silent cells are unproven.
+- **The hunt**: a great blow thrown as the beast draws back tells nothing, and its body does not sink; in the wood by the Lower Terraces something solid stood before the eye through a whole fight; no clear place for the Ancient Tusker's pictures. living-world reads it.
+- **The end of a life and the next one**: the end is told in the Chronicle alone and one goes on cultivating; a cultivator who comes from the wheel gets no page and the game throws errors all the while (`SaveKeeper.Card`, `Cultivation.Tell`). Expected to fail, still open.
+- Good: the hunt by night, the mount that stands while one fights, the storm one withstands. A storm that breaks one was not played: no save for it was found.
