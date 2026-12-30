@@ -1,0 +1,86 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
+index 4550373..ca5f614 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
+@@ -33,23 +33,36 @@ namespace AscendantDao.Game
+                 yield return Cost("lowmist, " + one.Item1, off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
+                 Weather.Here.Hold("clear"); k.clock.hour = 12f; yield return new WaitForSeconds(14f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
+             }
+-            // A clear night by the lanterns, where the owner asked for it: there, gone at noon, and none by night in another land.
+-            foreach (var one in new[] { ("rest", "soulValley", ""), ("bridge", "ghostlightFens", "hpLanternBridge"), ("elsewhere", "azureFoothills", "") })
++            // A clear night in the two lands of lanterns: by the Soul Valley's own river and at the Bridge of Lanterns, gone at noon, and none by night in another land. Not in Lantern Rest
++            // itself: no water lies there but a garden pond seven metres long, and over so little of it nothing of this mist is seen.
++            foreach (var one in new[] { ("soulriver", "soulValley", ""), ("bridge", "ghostlightFens", "hpLanternBridge"), ("elsewhere", "azureFoothills", "") })
+             {
+                 string at = "lowmist: by night, " + one.Item1; Weather.Here.Hold("clear"); k.clock.hour = 22f; var gate = one.Item3.Length > 0 ? k.Spot(one.Item2, one.Item3) : System.Array.Find(k.places, q => q.region == one.Item2 && !q.underground); if (gate == null) { said.Add("LOOK " + at + ": no such place, nothing was tried"); continue; }
+-                yield return Put(gate.at, gate.facing); if (one.Item1 == "rest") { var town = EN(-2608f, 0f, 1960f); town.y = w.world.CoarseHeight(town.x, town.z) + 1f; yield return Put(town, 0f); } // the middle of Lantern Rest (town-spots.json)
++                yield return Put(gate.at, gate.facing); if (one.Item1 == "soulriver") { var mid = EN(-2070f, 0f, 1860f); mid.y = w.world.CoarseHeight(mid.x, mid.z) + 1f; yield return Put(mid, 0f); Vector3 dry; if (Bank(mid, out dry)) yield return Put(dry, Beings.Yaw(mid - dry)); else said.Add("LOOK " + at + ": no dry bank was found by the river, the picture may be from the water"); } // where the river comes nearest to Lantern Rest (Regions/soulValley.json, soulRiver)
+                 yield return Until(() => TileStreamer.HereId == one.Item2, 30f); var p = w.transform.position; float best = 999f, yaw = gate.facing; Vector3 shore = p;
+                 for (int i = 0; i < 48; i++) for (float r = 6f; r <= 260f; r += 6f) { if (r >= best) break; var q = p + Quaternion.Euler(0f, i * 7.5f, 0f) * Vector3.forward * r; bool hot; float level = Waters.Over(q, out hot); if (!hot && level > w.world.CoarseHeight(q.x, q.z) + 0.3f) { best = r; yaw = i * 7.5f; shore = q; break; } }
+                 if (best > 900f) { said.Add("LOOK " + at + ": no water within 260 m, nothing was tried"); continue; }
+                 if (best > 14f) { var by = shore - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 9f; by.y = w.world.CoarseHeight(by.x, by.z) + 1f; yield return Put(by, yaw); p = w.transform.position; } yield return new WaitForSeconds(16f);
+                 float low = DayLight.Low; bool here = one.Item1 != "elsewhere"; Say(here ? low > 0.3f : low < 0.02f, at + ": " + low.ToString("0.00") + " of it lies there on a clear night"); if (!here) continue;
+-                if (one.Item1 == "rest" && !given) { DayLight.lowOn = DayLight.nightOn = false; yield return new WaitForSeconds(11f); Say(DayLight.Low == 0f, "lowmist: without a switch none of it lies by night either: " + DayLight.Low.ToString("0.00")); DayLight.lowOn = DayLight.nightOn = true; yield return new WaitForSeconds(11f); } // it goes and comes in ten seconds
++                if (one.Item1 == "soulriver" && !given) { DayLight.lowOn = DayLight.nightOn = false; yield return new WaitForSeconds(11f); Say(DayLight.Low == 0f, "lowmist: without a switch none of it lies by night either: " + DayLight.Low.ToString("0.00")); DayLight.lowOn = DayLight.nightOn = true; yield return new WaitForSeconds(11f); } // it goes and comes in ten seconds
+                 var eye = p + Vector3.up * 2.4f; var to = eye + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 30f + Vector3.down * 2f; yield return From(eye, to, "lowmist-night-" + one.Item1); k.rig.follow.yaw = yaw; yield return new WaitForSeconds(1f); yield return Shot("lowmist-night-" + one.Item1 + "-played");
+                 DayLight.noLow = true; k.clock.hour += 0.02f; yield return new WaitForSeconds(0.5f); yield return From(eye, to, "lowmist-night-" + one.Item1 + "-without"); DayLight.noLow = false; k.clock.hour -= 0.02f; yield return new WaitForSeconds(0.5f);
+-                if (one.Item1 == "rest") yield return Cost("lowmist by night", off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
++                yield return Cost("lowmist by night, " + one.Item1, off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
+                 k.clock.hour = 12f; yield return new WaitForSeconds(3f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
+             }
+             k.clock.hour = wasHour;
+         }
++
++        /// <summary>The nearest dry ground beside a river's middle, not more than 4 m over its water: there one stands and looks across.</summary>
++        bool Bank(Vector3 mid, out Vector3 dry)
++        {
++            dry = mid; bool hot; float level = Waters.Over(mid, out hot); if (hot || level < -500f) return false;
++            for (float r = 4f; r <= 60f; r += 2f) for (int i = 0; i < 24; i++)
++                {
++                    var q = mid + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * r; float ground = w.world.CoarseHeight(q.x, q.z); if (ground < level + 0.4f || ground > level + 4f || Waters.Over(q, out hot) > ground) continue;
++                    q.y = ground + 1f; dry = q; return true;
++                }
++            return false;
++        }
+     }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
+index c3bfd55..4f6011d 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
+@@ -35,27 +35,29 @@ Shader "AscendantDao/Air"
+             // The shallow mist on rivers, ponds and lakes within a hundred metres: thick at the water's face, gone two metres over it, in drifting patches with clear
+             // water between them. It goes by the water's own height, so it lies as flat on a tarn as on the marsh, and a little way over the bank.
+             // Only the part of a look that runs between the lowest water and two and a half metres over the highest is walked: the sky and the hills cost next to nothing.
++            // The samples lie at set distances from where that part begins (5, 15, 30, 50, 75 m on), and the last one at its end: a short look takes two or three, a level one
++            // seven, and none jumps in or out as one moves, which would draw rings on the water.
+             float LowMist(float3 eye, float3 dir, float end)
+             {
+-                const int Near = 7; const float Thin = 0.75, Reach = 104; float tilt = abs(dir.y) < 0.0001 ? 0.0001 : dir.y, p0 = (_NearWaterSpan.x - 0.1 - eye.y) / tilt, p1 = (_NearWaterSpan.y + 2.5 - eye.y) / tilt;
+-                float from = max(2, min(p0, p1)); end = min(min(end, Reach), max(p0, p1)); if (end <= max(from, 4)) return 0;
++                const float Thin = 0.75, Reach = 104; float tilt = abs(dir.y) < 0.0001 ? 0.0001 : dir.y, p0 = (_NearWaterSpan.x - 0.1 - eye.y) / tilt, p1 = (_NearWaterSpan.y + 2.5 - eye.y) / tilt;
++                float begins = lerp(3, 8, _AirLow.y), from = max(begins, min(p0, p1)); end = min(min(end, Reach), max(p0, p1)); if (end <= from) return 0; // nearer than it begins there is none
+                 float thick = 0, was = from, wasUp = 0, wasMuch = 0;
+-                [loop] for (int k = 0; k <= Near; k++)
++                [loop] for (int k = 0; k < 8; k++)
+                 {
+-                    float s = (float)k / Near, at = lerp(from, end, s * s); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
++                    float at = min(end, from + 2.5 * k * (k + 1)); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
+                     float patch = 0.5; [branch] if (h.y > 0.02) // no patches are worked out where no water is
+                     {
+                         float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); patch = SnowNoise(drift) * 0.65; float fine = 0.5;
+                         [branch] if (at < 50) fine = lerp(SnowNoise(drift * 3.1 + 4.7), 0.5, smoothstep(30, 50, at)); patch += fine * 0.35; // the small ones are lost from further off
+                     }
+-                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(lerp(3, 8, _AirLow.y), lerp(16, 26, _AirLow.y), at) * smoothstep(Reach, 60, at);
++                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(begins, lerp(16, 26, _AirLow.y), at) * smoothstep(Reach, 60, at);
+                     if (k > 0 && max(wasUp, up) > 0)
+                     {
+                         // Under the water's face there is none: only the part of the step over it counts.
+                         float a = max(0, wasUp), b = max(0, up), d = b - a, over = max(a, b) / max(max(a, b) - min(0, min(wasUp, up)), 0.0001);
+                         thick += (at - was) * over * (wasMuch + much) * 0.5 * (abs(d) < 0.02 ? exp(-a) : (exp(-a) - exp(-b)) / d);
+                     }
+-                    was = at; wasUp = up; wasMuch = much;
++                    was = at; wasUp = up; wasMuch = much; if (at >= end) break;
+                 }
+                 return thick;
+             }
