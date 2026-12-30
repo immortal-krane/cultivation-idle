@@ -167,3 +167,13 @@ Read from the .glb files, not seen in the game. `check_kit` was wrong about five
 ## Shop signs half hidden, 30 Dec
 
 - **The balcony covers the upper half of a shop's word** where the house has one: Herbs in Cloudrest, Tailor and Jeweller in Cinderforge (`unity/out/e4/one-main/azureFoothills-e3-sign-near.png`, `emberWastes-e3-trades-street.png`). From the street one reads the lower half only. Mend: `LandStands.cs`, `Signed`: hang the board under the balcony's edge or on it. It wants the lands built again (row S1587).
+
+## Rooms of the Soul Valley walked in, 30 Dec (`unity/out/e5/lamp-hall`)
+
+About 70 houses round the Lamp Names walked in and out; three stop whoever walks them:
+
+- **The Mourners' Inn (-3209/2154):** the short flight at -0.3/-5.1 in the room is not got up, a stove stands at it.
+- **The needle house (-3130/2843):** the flight at -2.8/-3.2 stops at 0.8 of 2.0 m, against a board.
+- **`resCommonI` (-2676/1991):** half a metre short on the way in, at a post (1.8/3.5). Its three neighbours of the same kind are walked without a stop.
+
+Not mended; the first two are room plans, so no land has to be built for them.
