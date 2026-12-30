@@ -1,8 +1,8 @@
 # The set for World-e5
 
-Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 30 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
+Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 32 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
 
-**Three things kept apart.** *Compiled*: all but five (`e5-hammer-on-iron`, `e5-embers-and-flakes`, `e5-daywalked-door`, `no-loose-boards`, `new-lights` came later and are not compiled with the set yet), outside Unity: game, editor and pack, 0 errors. *Tested*, 29 December about 23:00, after `ship-spots`: 14 test files, 1,028 cases, all pass (one only after the test itself could read Windows line ends). That covers the words, orders, pledges, places, rooms and the season, in the engine alone. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
+**Three things kept apart.** *Compiled*: a full compile of 30 of the 32 on 29 December gave 0 errors; the two newest (`e5-words-mended`, `e5-orders-and-two-lines`) are waiting for theirs. *Tested*: the whole Steam folder found five faults in the words, mended in `e5-words-mended`; it is run once more on all 32. *Seen in the game*: nothing.
 
 Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only, so nothing is known of them. `e5-hunters-dare` has Windows line ends in this checkout; it goes on here as it is, and elsewhere after `tr -d '\r'`.
 
@@ -10,11 +10,13 @@ Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only
 
 | Patch | From | Needs | Look at |
 | --- | --- | --- | --- |
-| `e5-take-back-one-rule` | prep-code | the engine built; **shut** (c65, and c40 with it) | the tests |
+| `e5-take-back-one-rule` | prep-code | the engine built; opened by `e5-orders-and-two-lines` | the tests |
 | `e5-words-with-a-yes` | prep-code | `node scripts/ship-spots.mjs`, then the engine built | below |
 | `e5-typecheck-tests` | prep-code | tests only | the tests |
 | `e5-season-of-a-task` | prep-code | the engine built | the harvest cart is offered in autumn only |
 | `e5-new-words-check` | prep-code | check only | `-only newwords` |
+| `e5-words-mended` | prep-code | `ship-spots`, then the engine built | the tests |
+| `e5-orders-and-two-lines` | prep-code | the same | `-only newwords`: takeBack, ironShoes, mirrorKnows |
 | `e5-false-map`, `e5-watchers-book` | prep-code | pack | `-savecheck stories -stories -only mapOneLie`, and `watchersBook` |
 | `e5-boatyard`, `boatyard-round-the-house` | ex-shared, structures | the engine built, Leviathan Coast built | the build's two lines, `doorRoom.test.ts -t "at the shipwright"` |
 | `e5-near-sounds` | living-world | `node scripts/far-sounds.mjs` before Unity opens | `-only nearsounds` |
@@ -84,6 +86,9 @@ A group counts as played only when its run says so. `SHUT`, `NOT OPEN` or "not n
 | lentAndUseful | B | four places of the Soul Valley | the same, from the Borrowers' Market |
 | fiveThingsTold | B | Cinderforge, Tidewatch, Gullwatch, Sand Readers' Tower, Netmend | nothing |
 | sluiceIsTold, lowestStep | B | Willowmere, the Tipsy Heron and Goosewater | nothing. The seat itself (c25) is for the eye |
+| vinegarToOrder | A | redDust, the yard of the Zhuo family (Zhuo Xiaomai) | the turning of the jars done, `spirit_rice` and stones; the order takes 12 h or more, so fetching it needs a second sitting |
+| takeBack | B | azureFoothills, the smithy: one order given and taken back within the hour | stones, and what one order of the smith takes (`ready`) |
+| ironShoes | B | azureFoothills:townMountain, Lou Qing | nothing; B borrows the shoes |
 | mirrorKnows | B after A | soulValley:lampMirror | its `face` done |
 | gateIsOpen | B | azureFoothills:witheredBoneGate | a time at which the Withered Bone realm is open |
 | redSnowInWinter | B | frostpeak:redSnow | **winter**, and a day since they met |

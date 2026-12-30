@@ -27,3 +27,16 @@ index 6594b7cf..3f8ad968 100644
      ],
    },
    ...TRADE_KINDS,
+diff --git a/src/steam/rooms/houses.test.ts b/src/steam/rooms/houses.test.ts
+index 5d0d1616..fb8a808c 100644
+--- a/src/steam/rooms/houses.test.ts
++++ b/src/steam/rooms/houses.test.ts
+@@ -159,7 +159,7 @@ describe('every thing in every house', () => {
+ 
+   it('goes one page further without a throw, and always has a way back', () => {
+     rich('azureFoothills');
+-    for (const k of ROOM_KINDS) for (const x of k.things) {
++    for (const k of ROOM_KINDS) for (const x of k.things.filter((y) => isIn({ land: 'azureFoothills', use: k.id }, y))) {
+       const id = `azureFoothills/town/${k.id}/${x.id}@12#3`;
+       for (const b of speak(id).page!.buttons.filter((y) => y.can)) {
+         const page = answer(id, b.id).page;

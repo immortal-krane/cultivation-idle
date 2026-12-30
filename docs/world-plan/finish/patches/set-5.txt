@@ -3,6 +3,8 @@ e5-words-with-a-yes
 e5-typecheck-tests
 e5-season-of-a-task
 e5-new-words-check
+e5-words-mended
+e5-orders-and-two-lines
 e5-false-map
 e5-watchers-book
 e5-boatyard

@@ -1,0 +1,179 @@
+diff --git a/src/steam/spots/more/waiting/landsA.ts b/src/steam/spots/more/waiting/landsA.ts
+index eac9e707..cf8b1ea3 100644
+--- a/src/steam/spots/more/waiting/landsA.ts
++++ b/src/steam/spots/more/waiting/landsA.ts
+@@ -277,9 +277,9 @@ export const WAITING: Waiting[] = [
+       mao: { asks: [{ id: 'hat', ask: 'Go past him in the broad hat', when: [{ lent: `${MOUNT}.sticks.hat` }], says: 'Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”' }] },
+     } },
+   ] },
+-  // The eighth of them names a month of our calendar, which the game does not have (checks/wording.test.ts). It waits for the owner's word on that.
++  // The eighth of them, a group of its own since the owner read it a second time: the game has no months of ours.
+   { id: 'ironShoes', more: [{ id: MOUNT, people: {
+-      qing: { asks: [{ id: 'shoes', ask: 'Ask her about the shoes with iron teeth', when: [{ lent: `${MOUNT}.sticks.shoes` }], says: '“For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”' }] },
++      qing: { asks: [{ id: 'shoes', ask: 'Ask her about the shoes with iron teeth', when: [{ lent: `${MOUNT}.sticks.shoes` }], says: '“For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in midwinter, between the bell and the landing. I went down that bit once on my back. I was very fast.”' }] },
+   } }] },
+   // ---- E031.3. The gate of the Withered Bone while it is open
+   { id: 'gateIsOpen', more: [{ id: BONE, things: { seal: { text: [
+@@ -311,8 +311,7 @@ export const WAITING: Waiting[] = [
+     }],
+   }] },
+   // ---- E117.1. The mirror has learned what you have learned
+-  // It names a day of our week, which the game does not have (checks/wording.test.ts): not in the list of what has its yes until the owner has read it again.
+-  { id: 'mirrorKnows', more: [{ id: 'soulValley:lampMirror', people: { heng: { asks: [{ id: 'arts', ask: 'Ask whether it knows what you have learned', says: '“All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke on Tuesday, then it can do it on Tuesday. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”', when: [{ did: 'soulValley:lampMirror.face' }] }] } } }] },
++  { id: 'mirrorKnows', more: [{ id: 'soulValley:lampMirror', people: { heng: { asks: [{ id: 'arts', ask: 'Ask whether it knows what you have learned', says: '“All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke in the morning, then it can do it in the morning. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”', when: [{ did: 'soulValley:lampMirror.face' }] }] } } }] },
+   // ---- What somebody without a beast to ride is told. The words stand with their conditions (tasks/run.ts, spots/run.ts), so nothing is laid
+   // over a place here. Whatever asks for a mount needs this yes as well (waiting.test.ts): the first is nightInTheStable.
+   { id: 'riders', more: [] },
+diff --git a/src/steam/spots/list.ts b/src/steam/spots/list.ts
+index 3d5cd1c6..d18f30a9 100644
+--- a/src/steam/spots/list.ts
++++ b/src/steam/spots/list.ts
+@@ -371,7 +371,7 @@ export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken:
+ /** One file of the second layer. `broken`: why it could not be read at all. */
+ export interface MoreDraft { file: string; more: More[]; broken: string[] }
+ /** New words for places whose second layer they have read already (more/waiting/, docs/world-plan/finish/WORDS*.md), group by group. */
+-export const APPROVED_WAITING: string[] = ['lentInTheHills', 'fiveThingsTold', 'nightInTheStable', 'rodAndNet', 'stripInTheWindow', 'eelSupper', 'throughTheDoor', 'twineOnTheNail', 'supperOfRazors', 'lettingOut', 'boxInTheVault', 'atHerFeet', 'lampsOfTheGuests', 'shardThatSweats', 'postsAsYouLike', 'lowestStep', 'gateIsOpen', 'offTheCart', 'ownBeastInThePens', 'sluiceIsTold', 'priceInSilk', 'lampOfBone', 'theGoodColumn', 'lentAndUseful', 'redWindfall', 'loadTheCart', 'dressTheStone', 'fieldLunch', 'greyToWhite', 'doorInLine', 'riders', 'redSnowInWinter'];
++export const APPROVED_WAITING: string[] = ['lentInTheHills', 'fiveThingsTold', 'nightInTheStable', 'rodAndNet', 'stripInTheWindow', 'eelSupper', 'throughTheDoor', 'twineOnTheNail', 'supperOfRazors', 'lettingOut', 'boxInTheVault', 'atHerFeet', 'lampsOfTheGuests', 'shardThatSweats', 'postsAsYouLike', 'lowestStep', 'gateIsOpen', 'offTheCart', 'ownBeastInThePens', 'sluiceIsTold', 'priceInSilk', 'lampOfBone', 'theGoodColumn', 'lentAndUseful', 'redWindfall', 'loadTheCart', 'dressTheStone', 'fieldLunch', 'greyToWhite', 'doorInLine', 'riders', 'redSnowInWinter', 'vinegarToOrder', 'ironShoes', 'mirrorKnows'];
+ const WAITING: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/waiting/*.ts', '!./more/waiting/*.test.ts', '!./more/waiting/lay.ts']);
+ const MORE: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/*.ts', '!./more/*.test.ts']);
+ /** The second layer as its writers leave it: `export const MORE: More[]` in each file. */
+diff --git a/src/steam/works/read.ts b/src/steam/works/read.ts
+index 7a0f1125..ad4a9c2b 100644
+--- a/src/steam/works/read.ts
++++ b/src/steam/works/read.ts
+@@ -1,4 +1,4 @@
+ // Words that stand in the code of the works and not in a place's file. Each group is shown only once the owner has read it and said
+ // yes: they stand in docs/world-plan/finish/WORDS.md, and a yes is its name in this list.
+-export const READ: string[] = ['pledges'];
++export const READ: string[] = ['pledges', 'takeBack'];
+ export const wasRead = (group: 'takeBack' | 'pledges'): boolean => READ.includes(group);
+diff --git a/src/steam/works/order.test.ts b/src/steam/works/order.test.ts
+index bf12d2b3..56743a51 100644
+--- a/src/steam/works/order.test.ts
++++ b/src/steam/works/order.test.ts
+@@ -1,5 +1,6 @@
+ // Something made to order, by an invented keeper through the engine's way in, as the Steam client uses it.
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { gradedItemId, gradesOf, isGraded, ITEMS } from '../../data/items';
+ import { ORDERS_MOST, type MakerDef } from '../../data/steamWorks';
+ import { priceOf } from '../../engine/systems/world/commission';
+ import type { GameState } from '../../engine/state';
+@@ -142,6 +143,39 @@ describe('something made to order', () => {
+     expect([state().spiritStones, state().kept.world.orders]).toEqual([stones - priceOf(short), []]);
+   });
+ 
++  it('says the three lines as the owner read them', () => {
++    READ.push('takeBack');
++    const price = priceOf(MAKER.makes[0]).toLocaleString('en-US');
++    let c = press(press(speak(), 'Have something made'), 'Cold Iron Sword');
++    expect(c.page!.notes).toContain('You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins.');
++    press(c, 'Order it');
++    pass(1);
++    c = press(answer('work:0>pick:iron_sword'), 'Take an order back');
++    expect(c.page!.notes).toEqual(['You get back 3 Spirit Wood, in the plainest grade. If you gave better ones, the difference is lost.', `The work has begun, so the ${price} spirit stones that you paid are lost.`]);
++  });
++
++  it('gives a better grade back in the plainest, and nobody gains by ordering and taking back', () => {
++    READ.push('takeBack');
++    const pill = Object.values(ITEMS).find((i) => i.pill && !i.baseId && isGraded(i.id))!.id;
++    const grades = gradesOf(pill).map((_, i) => gradedItemId(pill, i)).filter((id) => ITEMS[id]).sort((a, b) => ITEMS[a].sellPrice - ITEMS[b].sellPrice);
++    expect(ITEMS[grades.at(-1)!].sellPrice).toBeGreaterThan(ITEMS[grades[0]].sellPrice);
++    undo();
++    undo = addDefs({ makers: [{ ...MAKER, makes: [{ what: 'iron_sword', n: 1, uses: [[pill, 3]], hours: 6 }] }, HOUSE] });
++    change((s) => { s.bank = { [grades.at(-1)!]: 3 }; });
++    const worth = () => { const s = state(); return s.spiritStones + Object.entries(s.bank).reduce((n, [id, q]) => n + (ITEMS[id]?.sellPrice ?? 0) * q, 0); };
++    let had = worth();
++    for (let i = 0; i < 8; i++) {
++      answer('work:0>make:0:iron_sword');
++      expect(state().kept.world.orders).toHaveLength(1);
++      if (i % 2) pass(1);
++      press(press(answer('work:0>pick:iron_sword'), 'Take an order back'), 'Take it back');
++      expect(state().kept.world.orders).toEqual([]);
++      expect(state().bank).toEqual({ [grades[0]]: 3 });
++      expect(worth()).toBeLessThanOrEqual(had);
++      had = worth();
++    }
++  });
++
+   it('is kept for whom the maker knows well enough', () => {
+     let c = press(speak(), 'Have something made');
+     const ink = find(c, '2 ');
+diff --git a/docs/world-plan/finish/WORDS.md b/docs/world-plan/finish/WORDS.md
+index 7638f7c9..052e1908 100644
+--- a/docs/world-plan/finish/WORDS.md
++++ b/docs/world-plan/finish/WORDS.md
+@@ -258,7 +258,7 @@ Owner: [ ] yes  [ ] changes:
+ 
+ ## takeBack
+ 
+-S1211. An order at a craftsman can be taken back before it is ready. All materials return, in their plainest grade; the stones only in the first hour, before the work begins, whatever is made. The owner asked for this one rule on 29 December; the lines changed for it wait for their yes. A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
++S1211. An order at a craftsman can be taken back before it is ready. All materials return, in their plainest grade; the stones only in the first hour, before the work begins, whatever is made. The owner asked for this one rule on 29 December and said yes to its lines the same evening. A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
+ 
+ Owner: [ ] yes  [ ] changes:
+ 
+diff --git a/docs/world-plan/finish/WORDS-lands-a.md b/docs/world-plan/finish/WORDS-lands-a.md
+index 3f8a24f6..3654f7fe 100644
+--- a/docs/world-plan/finish/WORDS-lands-a.md
++++ b/docs/world-plan/finish/WORDS-lands-a.md
+@@ -284,11 +284,11 @@ Owner: [ ] yes  [ ] changes:
+ 
+ ## ironShoes
+ 
+-E047.1, Mountain Gate Town. The eighth lent thing. It says “in January”, and the game has no months of ours, so it waits for the owner once more.
++E047.1, Mountain Gate Town. The eighth lent thing. It said “in January” first, and the game has no months of ours; the owner said yes to “in midwinter” on 29 December.
+ 
+ Owner: [ ] yes  [ ] changes:
+ 
+-- townMountain, qing. **Ask her about the shoes with iron teeth** “For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”
++- townMountain, qing. **Ask her about the shoes with iron teeth** “For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in midwinter, between the bell and the landing. I went down that bit once on my back. I was very fast.”
+ 
+ ## gateIsOpen
+ 
+@@ -329,7 +329,7 @@ E117.1, the mirror hall. The opponents there are built from your own strength an
+ 
+ Owner: [ ] yes  [ ] changes:
+ 
+-- lampMirror, heng. **Ask whether it knows what you have learned** “All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke on Tuesday, then it can do it on Tuesday. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”
++- lampMirror, heng. **Ask whether it knows what you have learned** “All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke in the morning, then it can do it in the morning. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”
+ 
+ ## riders
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewWords.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewWords.cs
+index 144ddef3..0cab0c4b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewWords.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewWords.cs
+@@ -128,6 +128,26 @@ namespace AscendantDao.Game
+             }
+         }
+ 
++        /// <summary>An order given to the smith and taken back within the hour (c65): it is asked once more with what comes back, the materials and the stones are named after the yes, and nothing is left to take back.</summary>
++        IEnumerator NewTakeBack(string land, Action<string, int, string> tell)
++        {
++            k.clock.hour = 11f; yield return null; string id = land + "/" + land + "/smithy/counter@" + School.Hour + "#7"; const string group = "takeBack"; JsonValue v = null; Func<string, JsonValue> has = part => NewRows(NewPage(v)).FirstOrDefault(b => Hunts.S(b, "id").Contains(part));
++            yield return NewSpeak("room", id, q => v = q); var give = NewRows(NewPage(v)).FirstOrDefault(b => Hunts.S(b, "label") == "Give the smith an order"); if (give == null || !Hunts.B(give, "can")) { tell(group, 2, "the smith takes no order"); yield break; }
++            string start = Hunts.S(give, "id"); yield return NewReply("room", id, start, q => v = q); string pick = null, why = "nothing can be ordered";
++            foreach (string one in NewRows(NewPage(v)).Select(b => Hunts.S(b, "id")).Where(b => b.Contains(">pick:")).ToArray())
++            {
++                yield return NewReply("room", id, one, q => v = q); var make = has(">make:"); if (make == null) continue; if (!Hunts.B(make, "can")) { why = Hunts.S(make, "under"); continue; }
++                if (has(">back:") != null) { tell(group, 1, "one of these is being made already"); yield break; }
++                pick = one; yield return NewReply("room", id, Hunts.S(make, "id"), q => v = q); break;
++            }
++            if (pick == null) { tell(group, 1, "SHUT, no order can be given: " + why); yield break; }
++            yield return NewReply("room", id, pick, q => v = q); var back = has(">back:"); if (back == null) { tell(group, 2, pick + ": the order cannot be taken back"); yield break; }
++            yield return NewReply("room", id, Hunts.S(back, "id"), q => v = q); var asks = NewPage(v); string notes = asks == null ? "" : string.Join(" / ", asks["notes"].Items.Select(n => n.AsString()).ToArray()); var yes = has(">undo:");
++            if (yes == null || !notes.Contains("in the plainest grade") || !notes.Contains("The work has not begun")) { tell(group, 2, pick + ": what comes back is not said first: " + notes); yield break; }
++            yield return NewReply("room", id, Hunts.S(yes, "id"), q => v = q); string toast = v == null ? "" : Hunts.S(v, "toast"); yield return NewReply("room", id, pick, q => v = q); bool gone = NewPage(v) != null && has(">back:") == null;
++            tell(group, gone && toast.StartsWith("You take the order back, with your materials and ", StringComparison.Ordinal) ? 0 : 2, pick + ": " + notes + " / " + (toast.Length > 0 ? toast : "no words came of the yes") + (gone ? "" : " / IT CAN BE TAKEN BACK AGAIN"));
++        }
++
+         IEnumerator NewWordsRun()
+         {
+             var tally = new SortedDictionary<string, int[]>(StringComparer.Ordinal); Action<string, int, string> tell = (group, how, what) => { int[] n; if (!tally.TryGetValue(group, out n)) tally[group] = n = new int[3]; n[how]++; string line = "newwords: " + group + ": " + what; if (how == 1) said.Add("LOOK " + line); else Say(how == 0, line); };
+@@ -159,6 +179,7 @@ namespace AscendantDao.Game
+                     if (!Hunts.B(row, "can")) { string under = Hunts.S(row, "under"); tell(a[0], under.Length > 0 ? 1 : 2, head + ": SHUT: " + (under.Length > 0 ? under : "without a word")); continue; }
+                     JsonValue came = null; yield return NewReply("room", id, Hunts.S(row, "id"), q => came = q); bool bare; string words = NewTold(came, out bare); tell(a[0], words.Length > 0 && !bare ? 0 : 2, head + ": " + (words.Length == 0 ? "no words came of it" : words) + (bare ? " A ROW WITHOUT WORDS" : ""));
+                 }
++                if (land == "azureFoothills") yield return NewTakeBack(land, tell);
+             }
+             foreach (var t in tally) said.Add("LOOK newwords, in short: " + t.Key + ": " + t.Value[0] + " played, " + t.Value[1] + " not open, " + t.Value[2] + " failed" + (t.Value[0] > 0 && t.Value[1] + t.Value[2] == 0 ? "" : t.Value[0] > 0 ? " (in part)" : " (NOT PLAYED)"));
+             k.clock.hour = wasHour; k.clock.running = wasRunning; k.Hud.CloseAll();

@@ -1,0 +1,156 @@
+diff --git a/src/steam/spots/more/waiting/landsA.ts b/src/steam/spots/more/waiting/landsA.ts
+index fd6ff095..eac9e707 100644
+--- a/src/steam/spots/more/waiting/landsA.ts
++++ b/src/steam/spots/more/waiting/landsA.ts
+@@ -273,11 +273,14 @@ export const WAITING: Waiting[] = [
+     } },
+     { id: SWORD, people: { heng: { asks: [{ id: 'rope', ask: 'Ask whether the rope is long enough', when: [{ lent: `${SHELVES}.store.rope` }], says: '“For what?” The rope is looked at, and then the edge. “To the first ledge. There are eleven swords lying on it that somebody let go of. You may look at them. They stay there. Everybody who comes here ought to see once what it looks like when one holds on to the wrong thing.”' }] } } },
+     { id: MOUNT, people: {
+-      qing: { asks: [{ id: 'shoes', ask: 'Ask her about the shoes with iron teeth', when: [{ lent: `${MOUNT}.sticks.shoes` }], says: '“For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”' }] },
+       lu: { asks: [{ id: 'stick', ask: 'Ask whose the nine notches are', when: [{ lent: `${MOUNT}.sticks.stick` }], says: '“She came every autumn,” says Innkeeper Lou. “After the ninth she stayed up there. I had the stick by the door for a year, in case. Then a boy came who had a bad knee, and I gave it to him. He brought it back. They all bring it back.”' }] },
+       mao: { asks: [{ id: 'hat', ask: 'Go past him in the broad hat', when: [{ lent: `${MOUNT}.sticks.hat` }], says: 'Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”' }] },
+     } },
+   ] },
++  // The eighth of them names a month of our calendar, which the game does not have (checks/wording.test.ts). It waits for the owner's word on that.
++  { id: 'ironShoes', more: [{ id: MOUNT, people: {
++      qing: { asks: [{ id: 'shoes', ask: 'Ask her about the shoes with iron teeth', when: [{ lent: `${MOUNT}.sticks.shoes` }], says: '“For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”' }] },
++  } }] },
+   // ---- E031.3. The gate of the Withered Bone while it is open
+   { id: 'gateIsOpen', more: [{ id: BONE, things: { seal: { text: [
+     { when: [{ open: 'witheredBone' }], says: ['It is open. There is a light between the ribs, low down, and the stone is warm. You can read it without standing still: who may go in, and until when, and that it is sorry about the smell. The smell is really quite strong today.'] },
+@@ -308,6 +311,7 @@ export const WAITING: Waiting[] = [
+     }],
+   }] },
+   // ---- E117.1. The mirror has learned what you have learned
++  // It names a day of our week, which the game does not have (checks/wording.test.ts): not in the list of what has its yes until the owner has read it again.
+   { id: 'mirrorKnows', more: [{ id: 'soulValley:lampMirror', people: { heng: { asks: [{ id: 'arts', ask: 'Ask whether it knows what you have learned', says: '“All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke on Tuesday, then it can do it on Tuesday. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”', when: [{ did: 'soulValley:lampMirror.face' }] }] } } }] },
+   // ---- What somebody without a beast to ride is told. The words stand with their conditions (tasks/run.ts, spots/run.ts), so nothing is laid
+   // over a place here. Whatever asks for a mount needs this yes as well (waiting.test.ts): the first is nightInTheStable.
+diff --git a/src/steam/spots/list.ts b/src/steam/spots/list.ts
+index bae8fdcc..3d5cd1c6 100644
+--- a/src/steam/spots/list.ts
++++ b/src/steam/spots/list.ts
+@@ -371,7 +371,7 @@ export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken:
+ /** One file of the second layer. `broken`: why it could not be read at all. */
+ export interface MoreDraft { file: string; more: More[]; broken: string[] }
+ /** New words for places whose second layer they have read already (more/waiting/, docs/world-plan/finish/WORDS*.md), group by group. */
+-export const APPROVED_WAITING: string[] = ['lentInTheHills', 'fiveThingsTold', 'nightInTheStable', 'rodAndNet', 'stripInTheWindow', 'eelSupper', 'throughTheDoor', 'twineOnTheNail', 'supperOfRazors', 'lettingOut', 'boxInTheVault', 'atHerFeet', 'lampsOfTheGuests', 'shardThatSweats', 'postsAsYouLike', 'lowestStep', 'gateIsOpen', 'offTheCart', 'ownBeastInThePens', 'sluiceIsTold', 'priceInSilk', 'mirrorKnows', 'lampOfBone', 'theGoodColumn', 'lentAndUseful', 'redWindfall', 'loadTheCart', 'dressTheStone', 'fieldLunch', 'greyToWhite', 'doorInLine', 'riders', 'redSnowInWinter'];
++export const APPROVED_WAITING: string[] = ['lentInTheHills', 'fiveThingsTold', 'nightInTheStable', 'rodAndNet', 'stripInTheWindow', 'eelSupper', 'throughTheDoor', 'twineOnTheNail', 'supperOfRazors', 'lettingOut', 'boxInTheVault', 'atHerFeet', 'lampsOfTheGuests', 'shardThatSweats', 'postsAsYouLike', 'lowestStep', 'gateIsOpen', 'offTheCart', 'ownBeastInThePens', 'sluiceIsTold', 'priceInSilk', 'lampOfBone', 'theGoodColumn', 'lentAndUseful', 'redWindfall', 'loadTheCart', 'dressTheStone', 'fieldLunch', 'greyToWhite', 'doorInLine', 'riders', 'redSnowInWinter'];
+ const WAITING: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/waiting/*.ts', '!./more/waiting/*.test.ts', '!./more/waiting/lay.ts']);
+ const MORE: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/*.ts', '!./more/*.test.ts']);
+ /** The second layer as its writers leave it: `export const MORE: More[]` in each file. */
+diff --git a/src/steam/works/pledge.ts b/src/steam/works/pledge.ts
+index baf1d61d..996f23ef 100644
+--- a/src/steam/works/pledge.ts
++++ b/src/steam/works/pledge.ts
+@@ -22,7 +22,7 @@ function home(s: GameState): Page {
+ }
+ function list(s: GameState, n: number): Page {
+   const all = Object.keys(s.bank).filter((id) => ITEMS[id] && pledgePays(id) > 0 && ITEMS[id].category !== 'currency').sort((a, b) => pledgePays(b) - pledgePays(a)), { shown, more } = part(all, n, (p) => `give:${p}`);
+-  return { title: 'Leave something here', sub: 'Pledges', text: all.length ? [] : ['You have nothing with you that they would lend for.'], notes: [], buttons: [...shown.map((id) => { const why = pledgeWhy(s, id); return button(`ask:${id}`, itemName(id), why ?? `They lend ${stones(pledgePays(id))}`, !why); }), ...more, button('home', 'Back')] };
++  return { title: 'Leave something here', sub: 'Pledges', text: all.length ? [] : ['You have nothing with you that they would lend for.'], notes: [], buttons: [...shown.map((id) => { const why = pledgeWhy(s, id); return button(`ask:${id}`, itemName(id), why ?? `They lend ${stones(pledgePays(id))}`, !why); }), ...more] };
+ }
+ const ask = (s: GameState, id: string): Page => ({
+   title: itemName(id), sub: 'Pledges', text: [`They give you ${stones(pledgePays(id))} for it now. To have it back costs ${stones(redeemCosts(id))}.`], notes: ['Nothing that is pledged comes with you into another life.'],
+diff --git a/src/steam/rooms/caves.test.ts b/src/steam/rooms/caves.test.ts
+index 55efa663..06f05773 100644
+--- a/src/steam/rooms/caves.test.ts
++++ b/src/steam/rooms/caves.test.ts
+@@ -8,6 +8,7 @@ import { deserialize, serialize } from '../../engine/save';
+ import { createInitialState } from '../../engine/state';
+ import { eyeRank, lotNow, tellLot } from '../../engine/systems/world/eye';
+ import { sitDown, understand } from '../../engine/systems/world/ground';
++import { roomPress } from '../doorRoom';
+ import { DEFS } from './drafts/learning';
+ import { ROOM_BY_ID } from './run';
+ 
+@@ -31,9 +32,24 @@ const reopened = (): void => { now += DAY; g.state.time.worldSec += 1440 * 60; c
+ const daos = (): string => JSON.stringify(Object.values(g.state.daos).map((d) => [d.level, d.percent, d.banked]));
+ const goods = (): string => JSON.stringify([g.state.spiritStones, g.state.bank]);
+ 
++/** What only tells them something. */
++const TOLD = ['look', 'dug', 'roams'];
++
+ describe('a cave', () => {
++  it('gives nothing for what is only told there', () => {
++    let told = 0;
++    for (const t of cavern.things) (t.does ?? []).forEach((a, i) => {
++      if (!TOLD.includes(a.is)) return;
++      const id = `azureFoothills/town/${a.uses?.[0] ?? 'cavern'}/${t.id}@12#3`, had = [daos(), goods(), JSON.stringify([g.state.known, g.state.kept, g.state.player])];
++      expect(roomPress(g, id, `do:${i}`).page?.title, `${t.id}: ${a.is}`).toBe(a.label);
++      expect([daos(), goods(), JSON.stringify([g.state.known, g.state.kept, g.state.player])], `${t.id}: ${a.is}`).toEqual(had);
++      told++;
++    });
++    expect(told).toBeGreaterThanOrEqual(5);
++  });
++
+   it('pays no stones and holds nothing to carry off', () => {
+-    for (const a of acts) expect(['sit', 'wall', 'water', 'books', 'use'], a.is).toContain(a.is);
++    for (const a of acts) expect(['sit', 'wall', 'water', 'books', 'use', ...TOLD], a.is).toContain(a.is);
+     for (const w of works) expect(['dwell', 'judge']).toContain(w.is);
+     expect(JSON.stringify([grounds.map((d) => d.depths), eyes.map((d) => d.gives)])).not.toMatch(/"(stones|item|items|bank)":/);
+     expect([grounds.length, eyes.length]).toEqual([4, 2]);
+diff --git a/src/steam/rooms/learning.test.ts b/src/steam/rooms/learning.test.ts
+index 1cf3a15a..9f2f669a 100644
+--- a/src/steam/rooms/learning.test.ts
++++ b/src/steam/rooms/learning.test.ts
+@@ -14,11 +14,13 @@ import { DEFS } from './drafts/learning';
+ import { ROOM_BY_ID } from './run';
+ import type { RoomAct, RoomThing } from './types';
+ import { ROOM_KINDS } from './uses';
++import { addedDefs } from './waiting';
+ 
+ const MINE = ['arena', 'shrine', 'library', 'sect', 'home', 'farm', 'barn', 'cavern', 'academy', 'chamber', 'pavilion', 'exam', 'discipline', 'clanhall', 'garden', 'stable', 'nursery', 'bathhouse'];
+ const kinds = ROOM_KINDS.filter((k) => MINE.includes(k.id));
+ const acts = kinds.flatMap((k) => k.things.flatMap((x) => (x.does ?? []).map((a) => ({ k, x, a }))));
+-const defs: Defs = { ...emptyDefs(), ...DEFS } as Defs;
++/** With what the owner has said yes to since (waiting.ts) for these houses; the crafts’ and shops’ are in houses.test.ts. */
++const defs: Defs = { ...emptyDefs(), ...DEFS, grounds: [...(DEFS.grounds ?? []), ...(addedDefs().grounds ?? []).filter((d) => JSON.stringify(kinds).includes(`"${d.id}"`))] } as Defs;
+ const uses = acts.filter((y): y is typeof y & { a: Extract<RoomAct, { is: 'use' }> } => y.a.is === 'use');
+ /** What the lands' own places teach. */
+ const theirs = (JSON.parse(readFileSync('docs/world-plan/improve/topics.json', 'utf8')) as { id: string }[]).map((t) => t.id);
+diff --git a/docs/world-plan/finish/WORDS-lands-a.md b/docs/world-plan/finish/WORDS-lands-a.md
+index 38864614..3f8a24f6 100644
+--- a/docs/world-plan/finish/WORDS-lands-a.md
++++ b/docs/world-plan/finish/WORDS-lands-a.md
+@@ -270,7 +270,7 @@ Owner: [ ] yes  [ ] changes:
+ 
+ ## lentInTheHills
+ 
+-E031.2, E034.2, E047.1, the Azure Foothills. Eight lent things that did nothing are each of use to somebody.
++E031.2, E034.2, E047.1, the Azure Foothills. Seven lent things that did nothing are each of use to somebody.
+ 
+ Owner: [ ] yes  [ ] changes:
+ 
+@@ -279,10 +279,17 @@ Owner: [ ] yes  [ ] changes:
+ - azureShelves, junior. **Put on the quilted coat** “May I?” You nod, and are hit in the chest, not hard. Then comes a harder one. Behind the third you hear yourself laugh. “It is the first time that I have ever hit anybody,” you are told. “I always stop. With the coat on I do not have to.”
+ - azureShelves, junior. **Show what you have on your ankles** “On the stair, or at meals too? At meals too!” You are looked at with great respect. “You must not lift your feet. You have to let them hang, and move what they are hanging from. I found that out in my ninth year. You have found it out on the first day.”
+ - azureSword, heng. **Ask whether the rope is long enough** “For what?” The rope is looked at, and then the edge. “To the first ledge. There are eleven swords lying on it that somebody let go of. You may look at them. They stay there. Everybody who comes here ought to see once what it looks like when one holds on to the wrong thing.”
+-- townMountain, qing. **Ask her about the shoes with iron teeth** “For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”
+ - townMountain, lu. **Ask whose the nine notches are** “She came every autumn,” says Innkeeper Lou. “After the ninth she stayed up there. I had the stick by the door for a year, in case. Then a boy came who had a bad knee, and I gave it to him. He brought it back. They all bring it back.”
+ - townMountain, mao. **Go past him in the broad hat** Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”
+ 
++## ironShoes
++
++E047.1, Mountain Gate Town. The eighth lent thing. It says “in January”, and the game has no months of ours, so it waits for the owner once more.
++
++Owner: [ ] yes  [ ] changes:
++
++- townMountain, qing. **Ask her about the shoes with iron teeth** “For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”
++
+ ## gateIsOpen
+ 
+ E031.3, the gate of the Withered Bone. The seal stone says so while the realm is open, and a light burns between the ribs.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewWords.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewWords.cs
+index 01d5f26a..144ddef3 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewWords.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewWords.cs
+@@ -29,7 +29,7 @@ namespace AscendantDao.Game
+             new[] { "lentInTheHills", "azureFoothills:azureShelves.junior", "ask:coat", "azureFoothills:azureShelves|coat", "" },
+             new[] { "lentInTheHills", "azureFoothills:azureShelves.junior", "ask:weights", "azureFoothills:azureShelves|weights", "" },
+             new[] { "lentInTheHills", "azureFoothills:azureSword.heng", "ask:rope", "azureFoothills:azureShelves|rope", "" },
+-            new[] { "lentInTheHills", "azureFoothills:townMountain.qing", "ask:shoes", "azureFoothills:townMountain|shoes", "" },
++            new[] { "ironShoes", "azureFoothills:townMountain.qing", "ask:shoes", "azureFoothills:townMountain|shoes", "" },
+             new[] { "lentInTheHills", "azureFoothills:townMountain.lu", "ask:stick", "azureFoothills:townMountain|stick", "" },
+             new[] { "lentInTheHills", "azureFoothills:townMountain.mao", "ask:hat", "azureFoothills:townMountain|hat", "" },
+             new[] { "fiveThingsTold", "emberWastes:townCinderforge.bo", "ask:lily", "", "" },

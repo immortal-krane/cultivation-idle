@@ -1,12 +1,17 @@
 # The round room under the Inward Circle (c75), for the pack after World-e5
 
-**Waits for the owner:** the name over the way in, "the round room under the Circle". Until that is read, this patch stays out. The room's two lines are not in it: the room says nothing.
+**Approved by the owner on 29 December:** the name "the round room under the Circle", and the room's two lines.
 
-By prep-code, after `after-e5-cells`. Written, not compiled. Needs `cavernCircle`, `circleStair`, `circleStairShut` in the kit, and **Soul Valley built again**. Nothing new is saved.
+- At the pool one can look at the stones: "Thirteen, and every one of them faces in."
+- One can sit down in the gap of the ring, on the side of the way in, facing the pool. After four seconds: "You sit where the circle has left room. Nobody turns away from you." Each line comes once on every way down.
+- **One label the owner has not read:** the words beside the key, "Look at the stones". All other things in caves have such a label, and this one had none yet.
+- The room has no mat mark, because that would bring what is said of a hermit's cave. The seat stands in `Acts.Below`.
+
+By prep-code, after `after-e5-cells`. Compiled once without the two lines and with the old place, 0 errors; not run. Needs `cavernCircle`, `circleStair`, `circleStairShut` in the kit, and **Soul Valley built again**. Nothing new is saved.
 
 - **Before the thirteenth stone is found:** only turf. The kerb is hidden with everything on it, so it leads nowhere, stops nobody and shows no edge.
 - **After:** the turf is gone for good and the kerb with its steps is there. For whoever found the stone long ago, as soon as they come by (the engine is asked for `secret|soulStones`, as for the hollow root).
 - **New:** it opens only once they are 4 m away. The stone is searched close by, and otherwise the kerb could rise under their feet and take them down unasked. `SecretFind.apart`; every other find has 0 and opens as before.
-- **Place:** 2792 W, 2174 N, coming up towards 199 degrees, away from the ring. By the last report the Circle's middle is 2788 W, 2185 N, its stones stand 9.6 m out, and the thirteenth stone's model stands at 2797 W, 2169 N. So the kerb begins about 10 m from the middle: **close to the ring. To be looked at in the build.**
+- **Place** (structures, from the recipe): 2791.4 W, 2165.8 N, facing 190. That is 19.5 m from the Circle's middle, in the grass past the edge of its stone floor (15.2 m), clear of its four stairs and about 6.5 m from the thirteenth stone's model. **Not checked: how level the grass is there.**
 
-**Look at:** the spot before the find (nothing may show); find the stone and step back; go in, come out, save below and load; a second account that had found it before; whether the mown spot of the layout gives the turf away.
+**Look at:** that one can sit in the gap and is not in the way of who comes in; both lines; whether the kerb sits right in the slope; the spot before the find (nothing may show); find the stone and step back; go in, come out, save below and load; a second account that had found it before; whether the mown spot of the layout gives the turf away.
