@@ -401,3 +401,15 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
 
 **The mouth of the Soul Valley's mine** is at -1520.0 E, 2248.0 N. From -1537.4 E, 2264.0 N the straight line meets a spoil heap at -1524.6 E, 2255.7 N; the forecourt round it is open. Starts straight north of the mouth are tried next.
 - **The way to the Soul Valley's mine, walked (30 December, `unity/out/e5/mineroad-soul-north`): no hole.** The old start goes along a rock wall of 56 to 71 degrees. The start named above, (-1537.4, 2264.0), is good ground but runs into the two ore heaps of the yard, so it is not used. True places: mouth (-1520.0, 2248.0), the point before it (-1519.4, 2253.4). By the yard's recipe all of three starts at 2276 N (1514, 1519, 1524 W) pass every cart, heap and lantern by 3.3 m or more; 1519 W first, since it comes straight in and keeps farthest from the one tree seen near. Still open until one is walked clean.
+
+## World-e5, the forenoon's plays (30 December, 08:06 to 08:36, `unity/out/e5/`)
+
+| Play | Result |
+| --- | --- |
+| A hunt by hand (`huntplayed-3`) | 8 of 8: after the fall they hunt as before |
+| The drum (`watchdrum-3`) | 4 of 5, the same 4.3 s at 14 m a second with an even step: it is the drum, not the frames |
+| The cross tower (`tower-stairs`) | up 16 flights 0.4 s too near in all, down 5.8 s; no small mend (L0905); inside 2 still 0.3 s |
+| Bursts at the turns | `resRichC` and one `wtDustTallHouse` pass, nobody is ever gone; the post by the door fills a side of the picture for some tenths of a second |
+| Asking tour, Venom Jungle (`asks-venom-1`) | 146 pass, 0 fail, 2 to look at; 72 works with 272 presses, 45 questions, 156 pictures of pages, in 6 minutes |
+| New words (`newwords`) | 35 pass, **16 fail**: things lent in the Azure Foothills are not asked about though they were lent (8), four of the Soul Valley's and others nobody lent |
+| Mirage Sands by foot (`places-mirage-4`) | the first trial works: three places walked to by road, one over open ground, left, come back to, saved and opened on the same spot. Red Awning People: three "met" entries gone at the second opening |
