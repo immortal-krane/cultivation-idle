@@ -5,7 +5,7 @@
 first form of this patch (8b7cd64e), which had a hook of its own.
 
 The owner said yes to every line on 29 December 2026. 42 pieces, 154 lines (57 and 80 have no words; 84 is the way 67 is played).
-**Compiled with the first half and the whole World-e5 set on 29 December 2026, without errors (prep-code). Not played.** Nothing is paid, asked for or kept in the save.
+**Compiled with the first half and the whole World-e5 set on 29 December 2026, without errors (prep-code). Not played.** Nothing is paid, asked for or kept in the save. After that only places, heights and turns of ten things were changed, on 30 December, to suit the models as structures built them; that is not compiled again.
 
 | File | What |
 | --- | --- |
