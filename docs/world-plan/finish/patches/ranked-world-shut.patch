@@ -1,0 +1,91 @@
+diff --git a/scripts/ranked-args.mjs b/scripts/ranked-args.mjs
+index 35df4342..175a225b 100644
+--- a/scripts/ranked-args.mjs
++++ b/scripts/ranked-args.mjs
+@@ -5,7 +5,8 @@
+ // list where a name belongs claimed a once-a-life find as often as asked, and a word where a number
+ // belongs made a price of nothing (security audit, 2026-12-22). So every command a page can send is
+ // listed here with the type of each argument, and the server refuses anything else. A method no page
+-// calls, or one marked private, is not on the list and cannot be sent.
++// calls, one marked private, or one that is handed a function is not on the list and cannot be sent. "Calls"
++// is read from the word after a dot, so a page that only reads `l.world` counts: hence the last of the three.
+ //
+ //   npm run ranked-args     writes src/engine/rankedArgs.ts
+ //
+@@ -58,6 +59,7 @@ export function rankedArgs() {
+     if (at < 0) at = choices.push(sorted) - 1;
+     return at;
+   };
++  const work = (type) => type.getCallSignatures().length > 0 || type.getConstructSignatures().length > 0;
+   const shape = (type, name, node, depth) => {
+     if (depth > 6) throw new Error(`${name}: nested too deep`);
+     const f = type.flags;
+@@ -75,13 +77,17 @@ export function rankedArgs() {
+       return all.length === 1 ? all[0] : ['|', ...all];
+     }
+     if (checker.isArrayType(type)) return ['[]', shape(checker.getTypeArguments(type)[0], name, node, depth + 1)];
++    // Work to be done is never sent. A function has no parts, so it was once written down as {}, which any object fits.
++    if (work(type)) throw new Error(`${name}: not sent`);
+     if (f & ts.TypeFlags.Object) {
+       const out = {};
+       for (const p of checker.getPropertiesOfType(type)) {
+         const inner = checker.getTypeOfSymbolAtLocation(p, node);
+         const optional = p.flags & ts.SymbolFlags.Optional || (inner.isUnion() && inner.types.some((t) => t.flags & ts.TypeFlags.Undefined));
+-        out[(optional ? '?' : '') + p.name] = shape(inner, p.name, node, depth + 1);
++        out[(optional ? '?' : '') + p.name] = checker.isTupleType(type) && work(inner) ? {} : shape(inner, p.name, node, depth + 1); // a pair's own methods, as any list has
+       }
++      // Nothing asked of it is nothing checked.
++      if (!Object.keys(out).length) throw new Error(`${name}: ${checker.typeToString(type)} has no parts to check`);
+       return out;
+     }
+     throw new Error(`${name}: ${checker.typeToString(type)} has no shape`);
+diff --git a/src/engine/rankedArgs.test.ts b/src/engine/rankedArgs.test.ts
+index 194ebd19..351e38b7 100644
+--- a/src/engine/rankedArgs.test.ts
++++ b/src/engine/rankedArgs.test.ts
+@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
+ // @ts-expect-error: a build script, plain JS without types.
+ import { OUT, rankedArgs } from '../../scripts/ranked-args.mjs';
+ import { Game } from './game';
++import { RANKED_ARGS } from './rankedArgs';
+ import { commandBlocker, newRankedCharacter, opBlocker, replaySegment, segmentShapeBlocker } from './rankedAscent';
+ import { deserialize, serialize } from './save';
+ 
+@@ -27,6 +28,24 @@ describe('what a season takes from a page', () => {
+     expect(open.length).toBeGreaterThan(400);
+   });
+ 
++  it('the way into the Steam world is shut by name, whatever is sent with it', () => {
++    for (const args of [[], [{}], [null], ['constructor']]) expect(commandBlocker({ at: START, op: 'world', args }), JSON.stringify(args)).toBe('world is not allowed in a ranked season');
++    const r = play(born().json, [{ op: 'world', args: [{}] }]);
++    expect(r.refused).toEqual([{ index: 0, why: 'world is not allowed in a ranked season' }]);
++    // By its name, and not only because the list leaves it out: a list that had it would open nothing.
++    RANKED_ARGS.world = [{}];
++    try {
++      expect(opBlocker('world')).toBe('world is not allowed in a ranked season');
++    } finally {
++      delete RANKED_ARGS.world;
++    }
++  });
++
++  it('no command on the list takes work to be done: a function has no parts, and would let anything through', () => {
++    expect(rankedArgs() as string).not.toMatch(/^ {2}world:/m);
++    expect(Object.entries(RANKED_ARGS).filter(([, args]) => args.some((a) => /^(\{\}|\{"\?":\{\}\})$/.test(JSON.stringify(a)))).map(([op]) => op)).toEqual([]);
++  }, 60_000);
++
+   it('an argument of another kind is refused, and the ones pages send are taken', () => {
+     const why = (op: string, ...args: unknown[]) => commandBlocker({ at: 0, op, args });
+     expect(why('claimSecret', ['azureCairn'])).toBe('bad arguments');
+diff --git a/src/engine/rankedAscent.ts b/src/engine/rankedAscent.ts
+index e789629a..abdcf223 100644
+--- a/src/engine/rankedAscent.ts
++++ b/src/engine/rankedAscent.ts
+@@ -108,6 +108,8 @@ const BLOCKED = new Set([
+   // A shape carried from past lives, a bout with another player's sect, and the ladder's gift to a hall:
+   // each brings in what this season's play did not make (security audit, 2026-12-22).
+   'bringBackShape', 'fightSectBout', 'setHallLevel',
++  // The Steam world's way in: it is handed work to do, and does it to the state without asking.
++  'world',
+ ]);
+ const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|supporter|reset|replace|reincarnat|legacy|perk/i;
+ /**
