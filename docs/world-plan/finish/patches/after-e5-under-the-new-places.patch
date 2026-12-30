@@ -1,0 +1,84 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.Below.cs
+new file mode 100644
+index 0000000..bae0ae4
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.Below.cs
+@@ -0,0 +1,27 @@
++// -savecheck under -only <land>:<place>,...: down into the new places' own insides, past everything there is, and out, as CavernTour does with the mines and caves.
++// The mines are named places of the map and these are not, so each is looked for where the ferry would set one down. An inside that only opens by what the player did
++// has to be open on the account: until then its line is a FAIL that says so.
++using System.Collections;
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class CavernTour
++    {
++        IEnumerator Below(SaveKeeper k, string[] places, List<NamedPlace> into, List<string> said)
++        {
++            foreach (string name in places)
++            {
++                string id = name.Trim(), land = id.Split(':')[0]; var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { said.Add("FAIL " + id + ": no way into " + land); continue; }
++                if (TileStreamer.HereId != land) yield return Put(k, gate.at, gate.facing); yield return Until(() => School.Here != null && School.Here.Land_ == land, 60f);
++                var ways = School.WaysInto(id); if (ways == null) { said.Add("FAIL " + id + ": this land has no such place"); continue; }
++                k.rig.Return(ways); yield return null; yield return Until(() => !k.rig.Holding, 90f); k.rig.walker.enabled = true; yield return new WaitForSeconds(2f);
++                Underground u = null; yield return Until(() => { foreach (var o in Underground.All) if (o != null && o.place == id && !o.second) u = o; return u != null; }, 10f);
++                if (u == null) { said.Add("FAIL " + id + ": it has no way down near where one is set down"); continue; }
++                if (u.when.Length > 0 && School.Shows(u.place, u.when) <= 0) { said.Add("FAIL " + id + ": its way in is not open on this account (" + u.when + ")"); continue; }
++                into.Add(new NamedPlace { id = id, title = u.title, region = land, at = k.rig.walker.transform.position, centre = u.transform.position, facing = k.rig.walker.transform.eulerAngles.y, underground = true });
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.Below.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.Below.cs.meta
+new file mode 100644
+index 0000000..18e1749
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.Below.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5c1d7e0b9a3f4d62b8e4f0a71c6d2e93
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 640a9dc..463765d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -2,6 +2,7 @@
+ //
+ //   AscendantDao.exe -savecheck under -account <dir> -out <dir> [-shots]
+ //
++// -only mirageSands:yongsha,mirageSands:coolCellar: those new places' own insides instead, and no mines (CavernTour.Below.cs).
+ // savecheck-under.txt has a PASS or FAIL for each: walked in at the mouth, stood by every place below, the light and the
+ // people there, a save made below kept at the mouth, and walked out again.
+ using System.Collections;
+@@ -49,9 +50,10 @@ namespace AscendantDao.Game
+         {
+             string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0, tried = 0;
+             k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker;
+-            foreach (var p in k.places)
++            var round = System.Array.FindAll(k.places, q => q.underground); string only = Route.Arg("-only"); if (only != null) { var below = new List<NamedPlace>(); yield return Below(k, only.Split(','), below, said); bad += said.Count; round = below.ToArray(); }
++            foreach (var p in round)
+             {
+-                if (!p.underground) continue; tried++;
++                tried++;
+                 k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = p.at, facing = p.facing } }); yield return null;
+                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
+                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
+@@ -83,7 +85,7 @@ namespace AscendantDao.Game
+                     var rings = Echoes.Here; if (rings == null || rings.Rings < 0.2f) { if (!fault.Contains("echo")) fault += " no echo at " + place.act + ";"; } else { least = Mathf.Min(least, rings.Seconds); most = Mathf.Max(most, rings.Seconds); narrow = Mathf.Min(narrow, rings.Width); broad = Mathf.Max(broad, rings.Width); }
+                     n++;
+                 }
+-                if (k.Living) yield return Reads(k, u, shots ? Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-read-") : null, f => fault += f);
++                if (k.Living && u.place.Length == 0) yield return Reads(k, u, shots ? Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-read-") : null, f => fault += f);
+                 yield return new WaitForSeconds(0.6f); var line = k.Where; if (Vector3.Distance(line, u.Mouth) > 1f) fault += " a save here would stand " + N(Vector3.Distance(line, u.Mouth)) + " m from the mouth;";
+                 RoomPlan.Place inn = default(RoomPlan.Place), outt = default(RoomPlan.Place); foreach (var place in u.Plan.places) { if (place.act == "arrive") inn = place; if (place.act == "leave") outt = place; }
+                 w.Teleport(u.Plan.transform.TransformPoint(inn.at) + Vector3.up * 0.2f, 0f); yield return new WaitForSeconds(0.6f);
+@@ -94,7 +96,7 @@ namespace AscendantDao.Game
+                 said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms; it rings " + N(least) + " to " + N(most) + " s, " + N(narrow) + " to " + N(broad) + " m to the walls");
+                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
+             }
+-            yield return Root(k, dir, shots, (fine, line) => { if (!fine) bad++; said.Add((fine ? "PASS " : "FAIL ") + line); });
++            if (only == null) yield return Root(k, dir, shots, (fine, line) => { if (!fine) bad++; said.Add((fine ? "PASS " : "FAIL ") + line); });
+             if (tried == 0) { bad++; said.Add("FAIL no place under the ground is in this build"); }
+             File.WriteAllText(file, bad + " wrong, " + tried + " places tried\n" + string.Join("\n", said) + "\n"); Application.Quit();
+         }
