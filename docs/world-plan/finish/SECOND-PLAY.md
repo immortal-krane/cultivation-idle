@@ -445,3 +445,6 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
 | The lake at Green Eye (`holelook`) | there is a lake: nearest water 14 m from the ledge and 5.4 m below it, 8.7 m deep in the middle, a landing and steps beside it. Only the ledge's reach is too short |
 
 **The traders and Green Eye's lake, judged:** six of the seven trader rows closed for World-e6: every counter that was asked in the Soul Valley opens and sold one thing, and Bao's sale is right in the save. The stationer of E128.2b comes on one day only and was not asked: back to ready. The lake is there (E205.1 closed); its steps are still to be walked (E205.r1).
+| Azure's benches with their mend (`lent-azure`) | 10 of 10: jade, iron and spirit wood to the bag, spirit grass sown; kept after a second opening |
+
+Still to play in World-e6 from these: the stationer's counter on the day of the big sheets (E128.2b), the walk down Green Eye's steps to the water (E205.r1), the gallery at the mine's mouth, Dun at Verdigris Cut.
