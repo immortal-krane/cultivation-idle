@@ -266,7 +266,8 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **living-world**: `e5-near-sounds`: bamboo, reeds, mill wheel, furnace, sails, far battle and more, each from the thing itself; one hammer blow is heard once. Run `node scripts/far-sounds.mjs` before Unity opens. Play `-only nearsounds`, then with `-nonearsounds`, which must FAIL. Nobody has heard it.
 - **living-world**: `e5-calm-qi` (after `e4-qi-signs`): with Calm camera the signs of qi do not flicker. Play `-only qishapes -shots`, plain and with `-calm`; look whether the flakes are seen on snow.
 - **living-world**: `e5-clip-hooks`: places ready for the owner's clips. Nothing to see yet; `-only bow` must be as before.
-- **living-world**: `e5-night-mist` (after `e4-low-mist`): the mist lies on the water through clear nights in the Soul Valley and the Fens. Only if `-only lowmist` shows under 0.1 ms. Off: `-nonightmist`. Play `-only lowmist -shots`.
+- **living-world**: `e5-cheaper-mist`: the low mist for about half the work; World-e4 measured 0.14 to 0.18 ms. Play `-only lowmist -shots`: marsh and river both under 0.1 ms, or the mist stays off.
+- **living-world**: `e5-night-mist` (after `e5-cheaper-mist`): the mist lies on the water through clear nights in the Soul Valley and the Fens. Only if `-only lowmist` shows under 0.1 ms. Off: `-nonightmist`. Play `-only lowmist -shots`.
 - **living-world**: `e5-watch-drum`: the watcher's drum about three seconds before one arrives, at any speed. Off: `-nodrumlead`. Play `-only watchdrum`, and listen once from the air.
 - **The pirates' rock and village** (8410/-2838), if their words get a yes: take `isles-without-the-pirates` off and build the Isles.
 

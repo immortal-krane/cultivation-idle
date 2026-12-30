@@ -1,0 +1,75 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
+index 0ae2a7c..1fe4e91 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
+@@ -21,7 +21,7 @@ namespace AscendantDao.Game
+                 var near = WatersNear.Here; bool water = near != null && near.Any; float low = DayLight.Low; Say(water && low > 0.3f, at + ": " + low.ToString("0.00") + " of it lies at " + k.clock.hour.ToString("0.0") + (water ? "" : ", and no water is known round the eye"));
+                 var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var eye = p + Vector3.up * 2.4f; var to = eye + fwd * 30f + Vector3.down * 2f; yield return From(eye, to, "lowmist-" + one.Item1 + "-0"); yield return From(eye, to, "lowmist-" + one.Item1 + "-1");
+                 DayLight.noLow = true; k.clock.hour += 0.02f; yield return new WaitForSeconds(0.5f); yield return From(eye, to, "lowmist-" + one.Item1 + "-without"); DayLight.noLow = false; k.clock.hour -= 0.02f; yield return new WaitForSeconds(0.5f);
+-                if (one.Item1 == "marsh") yield return Cost("lowmist", off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
++                yield return Cost("lowmist, " + one.Item1, off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
+                 Weather.Here.Hold("clear"); k.clock.hour = 12f; yield return new WaitForSeconds(14f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
+             }
+             k.clock.hour = wasHour;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
+index 6e0ab7d..ad6904d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
+@@ -9,7 +9,7 @@ namespace AscendantDao.Game
+     public sealed class WatersNear : MonoBehaviour
+     {
+         const int N = 64, Rows = 8; const float Snap = 32f, None = -1000f; // None: so far under any land that nothing there is wet
+-        static readonly int MapId = Shader.PropertyToID("_NearWater"), AtId = Shader.PropertyToID("_NearWaterAt");
++        static readonly int MapId = Shader.PropertyToID("_NearWater"), AtId = Shader.PropertyToID("_NearWaterAt"), SpanId = Shader.PropertyToID("_NearWaterSpan");
+         float[] level = new float[N * N], next = new float[N * N]; readonly Vector2[] sent = new Vector2[N * N]; // a height where one is known, and 1 there
+         Texture2D map; int row; bool drawing, shown; float x, z; int tiles; readonly List<Waters> round = new List<Waters>(32); Vector2 corner;
+ 
+@@ -40,10 +40,10 @@ namespace AscendantDao.Game
+             for (int end = Mathf.Min(N, row + Rows); row < end; row++) for (int i = 0; i < N; i++) { float h = Waters.At(round, corner.x + i * Waters.Step, corner.y + row * Waters.Step); level[row * N + i] = h == float.MinValue ? None : h; }
+             if (row < N) return;
+             if (row++ < N + 2) { Spread(); return; } // a frame for each, and the picture in the next
+-            drawing = false; round.Clear(); bool any = false; foreach (float h in level) if (h > None) { any = true; break; }
++            drawing = false; round.Clear(); bool any = false; float lowest = float.MaxValue, highest = float.MinValue; foreach (float h in level) if (h > None) { any = true; if (h < lowest) lowest = h; if (h > highest) highest = h; }
+             if (!any && !shown) return; shown = any; if (!any) { Shader.SetGlobalVector(AtId, Vector4.zero); return; }
+             for (int k = 0; k < sent.Length; k++) sent[k] = level[k] > None ? new Vector2(level[k], 1f) : Vector2.zero; // so that a blend of known and unknown can be told apart, and the known height had back whole
+-            map.SetPixelData(sent, 0); map.Apply(false); Shader.SetGlobalTexture(MapId, map);
++            map.SetPixelData(sent, 0); map.Apply(false); Shader.SetGlobalTexture(MapId, map); Shader.SetGlobalVector(SpanId, new Vector4(lowest, highest, 0f, 0f)); // for the shallow mist (Air.shader): it lies nowhere else
+             Shader.SetGlobalVector(AtId, new Vector4(corner.x - Waters.Step * 0.5f, corner.y - Waters.Step * 0.5f, 1f / (N * Waters.Step), 0f)); // a height stands in the middle of its point of the picture
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
+index 7c7e093..05ee80c 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
+@@ -27,18 +27,27 @@ Shader "AscendantDao/Air"
+             float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); 0 with -nolowmist
+             TEXTURE2D(_NearWater); float4 _NearWaterAt; // how high the water stands round the eye (WatersNear.cs); x the height times y, y how much of it is known
+ 
++            float4 _NearWaterSpan; // x: the lowest water in that picture, y: the highest
++
+             static const int Steps = 10;
+             static const float Nearest = 35, Farthest = 2600, Deep = 13; // metres; Deep: how quickly it thins with height
+ 
+             // The shallow mist on rivers, ponds and lakes within a hundred metres: thick at the water's face, gone two metres over it, in drifting patches with clear
+             // water between them. It goes by the water's own height, so it lies as flat on a tarn as on the marsh, and a little way over the bank.
++            // Only the part of a look that runs between the lowest water and two and a half metres over the highest is walked: the sky and the hills cost next to nothing.
+             float LowMist(float3 eye, float3 dir, float end)
+             {
+-                const int Near = 9; const float Thin = 0.75, Reach = 104; float thick = 0, was = 2, wasUp = 0, wasMuch = 0; end = min(end, Reach); if (end <= was) return 0;
+-                for (int k = 0; k <= Near; k++)
++                const int Near = 7; const float Thin = 0.75, Reach = 104; float tilt = abs(dir.y) < 0.0001 ? 0.0001 : dir.y, p0 = (_NearWaterSpan.x - 0.1 - eye.y) / tilt, p1 = (_NearWaterSpan.y + 2.5 - eye.y) / tilt;
++                float from = max(2, min(p0, p1)); end = min(min(end, Reach), max(p0, p1)); if (end <= max(from, 4)) return 0;
++                float thick = 0, was = from, wasUp = 0, wasMuch = 0;
++                [loop] for (int k = 0; k <= Near; k++)
+                 {
+-                    float s = (float)k / Near, at = lerp(2, end, s * s); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
+-                    float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); float patch = SnowNoise(drift) * 0.65 + SnowNoise(drift * 3.1 + 4.7) * 0.35;
++                    float s = (float)k / Near, at = lerp(from, end, s * s); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
++                    float patch = 0.5; [branch] if (h.y > 0.02) // no patches are worked out where no water is
++                    {
++                        float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); patch = SnowNoise(drift) * 0.65; float fine = 0.5;
++                        [branch] if (at < 50) fine = lerp(SnowNoise(drift * 3.1 + 4.7), 0.5, smoothstep(30, 50, at)); patch += fine * 0.35; // the small ones are lost from further off
++                    }
+                     float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(3, 16, at) * smoothstep(Reach, 60, at);
+                     if (k > 0 && max(wasUp, up) > 0)
+                     {

@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
-index a842a4e..d886843 100644
+index 0f569e2..f59aa9e 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
 @@ -113,8 +113,8 @@ namespace AscendantDao.Game
@@ -42,11 +42,11 @@ index a842a4e..d886843 100644
          }
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
-index 0ae2a7c..17f3058 100644
+index 1fe4e91..485b602 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LowMist.cs
 @@ -24,6 +24,21 @@ namespace AscendantDao.Game
-                 if (one.Item1 == "marsh") yield return Cost("lowmist", off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
+                 yield return Cost("lowmist, " + one.Item1, off => { DayLight.noLow = off; k.clock.hour += off ? 0.02f : -0.02f; }, eye, to);
                  Weather.Here.Hold("clear"); k.clock.hour = 12f; yield return new WaitForSeconds(14f); Say(DayLight.Low < 0.02f, at + ": at a clear noon " + DayLight.Low.ToString("0.00") + " of it is left");
              }
 +            // A clear night by the lanterns, where the owner asked for it: there, gone at noon, and none by night in another land.
@@ -68,7 +68,7 @@ index 0ae2a7c..17f3058 100644
          }
      }
 diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
-index 7c7e093..fffcda4 100644
+index 05ee80c..dcf2a58 100644
 --- a/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
 +++ b/unity/AscendantDaoSteam/Assets/Shaders/Air.shader
 @@ -24,7 +24,7 @@ Shader "AscendantDao/Air"
@@ -79,11 +79,11 @@ index 7c7e093..fffcda4 100644
 +            float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); y: by night it begins further off, so that the edge one walks by is seen; 0 with -nolowmist
              TEXTURE2D(_NearWater); float4 _NearWaterAt; // how high the water stands round the eye (WatersNear.cs); x the height times y, y how much of it is known
  
-             static const int Steps = 10;
-@@ -39,7 +39,7 @@ Shader "AscendantDao/Air"
-                 {
-                     float s = (float)k / Near, at = lerp(2, end, s * s); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
-                     float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); float patch = SnowNoise(drift) * 0.65 + SnowNoise(drift * 3.1 + 4.7) * 0.35;
+             float4 _NearWaterSpan; // x: the lowest water in that picture, y: the highest
+@@ -48,7 +48,7 @@ Shader "AscendantDao/Air"
+                         float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); patch = SnowNoise(drift) * 0.65; float fine = 0.5;
+                         [branch] if (at < 50) fine = lerp(SnowNoise(drift * 3.1 + 4.7), 0.5, smoothstep(30, 50, at)); patch += fine * 0.35; // the small ones are lost from further off
+                     }
 -                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(3, 16, at) * smoothstep(Reach, 60, at);
 +                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(lerp(3, 8, _AirLow.y), lerp(16, 26, _AirLow.y), at) * smoothstep(Reach, 60, at);
                      if (k > 0 && max(wasUp, up) > 0)
