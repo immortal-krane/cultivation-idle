@@ -90,8 +90,8 @@
   ],
   "water": { "bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8 },
   "canals": [
-    { "id": "ringCanal", "half": 6.5, "level": 4.9, "points": [[-1600, -930], [-1645, -1030], [-1648, -1170], [-1660, -1290], [-1710, -1382], [-1800, -1424], [-1900, -1422], [-1985, -1367], [-2025, -1272], [-2030, -1172], [-2045, -1082], [-2100, -1020]], "why": "cut round the town to make it an island; boats come in from the river at either end" },
-    { "id": "townCanal", "half": 4, "level": 4.9, "points": [[-1648, -1202], [-1740, -1200], [-1840, -1203], [-1940, -1199], [-2028, -1202]], "why": "through the middle of the town, houses and quays along both sides" }
+    { "id": "ringCanal", "half": 6.5, "level": 4.9, "runs": 0.35, "points": [[-1600, -930], [-1645, -1030], [-1648, -1170], [-1660, -1290], [-1710, -1382], [-1800, -1424], [-1900, -1422], [-1985, -1367], [-2025, -1272], [-2030, -1172], [-2045, -1082], [-2100, -1020]], "why": "cut round the town to make it an island; boats come in from the river at either end" },
+    { "id": "townCanal", "half": 4, "level": 4.9, "runs": 0.35, "points": [[-1648, -1202], [-1740, -1200], [-1840, -1203], [-1940, -1199], [-2028, -1202]], "why": "through the middle of the town, houses and quays along both sides" }
   ],
   "rivers": { "keepOut": 0.5 },
   "roads": {

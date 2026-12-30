@@ -6,6 +6,8 @@
 //             soil (0 to 1: patches of bare earth on slopes and round the edges of villages), floor (0 to 1: bare earth instead of grass under close trees),
 //             crust (0 to 1: dark patches of bare rock in open level ground),
 //             trod [{ from, to, half, much }]: a strip of bare earth from one point to another,
+//             untouched [{ at, in, out, clear, ring, what, high }]: a round patch of whole grass ("in" metres) with bare earth and rock about it as far as "out"; no wild flower, fern
+//               or bush within "clear" metres, and a closed ring of "what" at "ring" metres,
 //             stone (hex: the colour of the land's boulders and stones), alone (0 to 1: how many of the stones between the clumps are taken away),
 //             stand [{ what, at, face, wet (in water: metres over its face) }]: pieces of the kit set down when everything else stands and grows. "stands" sets a building down before the yards are
 //             dressed, and one watch tower moved a village's well, its notice board and half the land's trees; these move nothing: each looks up to 40 m
@@ -42,7 +44,7 @@ namespace AscendantDao.EditorTools
         static void LooseGround(float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
         {
             var j = Loose(); if (j == null) return;
-            LateStands(j["stand"]); HungWalks(j["hang"]); GuideWays(j["rope"]); DeepWood(j["deep"]); LoneStones(Num(j, "alone", 0f)); Scree(Num(j, "scree", 0f), road, water, built, city); LoosePaint(j, road, water, built, city);
+            LateStands(j["stand"]); HungWalks(j["hang"]); GuideWays(j["rope"]); DeepWood(j["deep"]); LoneStones(Num(j, "alone", 0f)); Scree(Num(j, "scree", 0f), road, water, built, city); LoosePaint(j, road, water, built, city); Untouched(j["untouched"], road, water, city);
         }
 
         static void LateStands(JsonValue j)
@@ -310,6 +312,31 @@ namespace AscendantDao.EditorTools
                 }
             }
             report.Add("    bare earth painted between the grass: " + bare + " m2" + (crust > 0f ? ", dark crust " + dark + " m2" : ""));
+        }
+
+        /// <summary>A patch that nothing trod on, in ground where everything else is gone.</summary>
+        static void Untouched(JsonValue j, float[] road, float[] water, System.Func<Vector2, bool> city)
+        {
+            if (j == null) return; if (looseAt == null) looseAt = new float[FW * FH]; if (crustAt == null) crustAt = new float[FW * FH];
+            foreach (var t in j.Items)
+            {
+                var c = U(EN(t["at"])); float whole = Num(t, "in", 8f), end = Num(t, "out", 19f), clear = Num(t, "clear", 34f), ring = Num(t, "ring", 0f); string what = t["what"] == null ? "nature/flowers" : t["what"].AsString(); int bare = 0, put = 0;
+                for (float z = Mathf.Floor(c.y - end - 3f); z <= c.y + end + 3f; z++) for (float x = Mathf.Floor(c.x - end - 3f); x <= c.x + end + 3f; x++)
+                {
+                    var p = new Vector2(x, z); if (!Within(p) || city(p)) continue; int k = Cell(x, z); if (road[k] < 0.5f || water[k] < 1f || greenAt[k]) continue; float far = (p - c).magnitude;
+                    if (far < whole) { looseAt[k] = 0f; crustAt[k] = 0f; continue; }
+                    float v = Step01(whole, whole + 1.5f, far) * Step01(end, end - 6f, far + (Perlin(p, 6f, 929f) - 0.5f) * 6f), rock = v * Step01(0.5f, 0.6f, Perlin(p, 5f, 937f)); // its outer edge frays, the patch is round
+                    looseAt[k] = Mathf.Max(looseAt[k] * (1f - rock), 0.95f * v * (1f - rock)); crustAt[k] = Mathf.Max(crustAt[k], 0.9f * rock); if (v > 0.5f) bare++;
+                }
+                int gone = wilds.RemoveAll(w => { string m = wildKinds[w.kind].model; return (m.StartsWith("nature/flowers") || m.StartsWith("nature/bush") || m == "nature/fern" || m == "nature/plant") && (new Vector2(w.at.x, w.at.z) - c).sqrMagnitude < clear * clear; });
+                int n = ring > 0f ? Mathf.RoundToInt(ring * Mathf.PI * 2f / 1.1f) : 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float a = i * Mathf.PI * 2f / n, r = ring + (Hash01(c + new Vector2(i, 3f), 9) - 0.5f) * 0.5f; var p = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; if (!Within(p) || Blocked(p, 0.2f)) continue;
+                    plants.Add(new Plant { model = what, at = new Vector3(p.x, Hat(p.x, p.y), p.y), yaw = Hash01(p, 10) * 360f, height = Num(t, "high", 0.9f) * Mathf.Lerp(0.85f, 1.15f, Hash01(p, 11)) }); put++;
+                }
+                report.Add("    an untouched patch at " + t["at"].Items[0].Number + " E, " + t["at"].Items[1].Number + " N: " + put + " of " + n + " in its ring, " + bare + " m2 bare about it, " + gone + " wild flowers, ferns and bushes gone from near it");
+            }
         }
 
         /// <summary>The mean over a square of so many metres to each side.</summary>

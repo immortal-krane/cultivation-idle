@@ -190,7 +190,7 @@ Owner: [ ] yes  [ ] changes:
 
 **What the wind has let go**
 
-- “I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
+- “I prune,” says Old Ge. “That is for the tree. No tree here is felled for timber. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
 - *Go along the rows, and take up what lies there.*
   - A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.
   - Here one is hanging by a strip of bark. You put your hands behind your back and go on.
@@ -270,7 +270,7 @@ Owner: [ ] yes  [ ] changes:
 
 ## lentInTheHills
 
-E031.2, E034.2, E047.1, the Azure Foothills. Eight lent things that did nothing are each of use to somebody.
+E031.2, E034.2, E047.1, the Azure Foothills. Seven lent things that did nothing are each of use to somebody.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -279,9 +279,16 @@ Owner: [ ] yes  [ ] changes:
 - azureShelves, junior. **Put on the quilted coat** “May I?” You nod, and are hit in the chest, not hard. Then comes a harder one. Behind the third you hear yourself laugh. “It is the first time that I have ever hit anybody,” you are told. “I always stop. With the coat on I do not have to.”
 - azureShelves, junior. **Show what you have on your ankles** “On the stair, or at meals too? At meals too!” You are looked at with great respect. “You must not lift your feet. You have to let them hang, and move what they are hanging from. I found that out in my ninth year. You have found it out on the first day.”
 - azureSword, heng. **Ask whether the rope is long enough** “For what?” The rope is looked at, and then the edge. “To the first ledge. There are eleven swords lying on it that somebody let go of. You may look at them. They stay there. Everybody who comes here ought to see once what it looks like when one holds on to the wrong thing.”
-- townMountain, qing. **Ask her about the shoes with iron teeth** “For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”
 - townMountain, lu. **Ask whose the nine notches are** “She came every autumn,” says Innkeeper Lou. “After the ninth she stayed up there. I had the stick by the door for a year, in case. Then a boy came who had a bad knee, and I gave it to him. He brought it back. They all bring it back.”
 - townMountain, mao. **Go past him in the broad hat** Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”
+
+## ironShoes
+
+E047.1, Mountain Gate Town. The eighth lent thing. It said “in January” first, and the game has no months of ours; the owner said yes to “in midwinter” on 29 December.
+
+Owner: [ ] yes  [ ] changes:
+
+- townMountain, qing. **Ask her about the shoes with iron teeth** “For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in midwinter, between the bell and the landing. I went down that bit once on my back. I was very fast.”
 
 ## gateIsOpen
 
@@ -322,7 +329,7 @@ E117.1, the mirror hall. The opponents there are built from your own strength an
 
 Owner: [ ] yes  [ ] changes:
 
-- lampMirror, heng. **Ask whether it knows what you have learned** “All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke on Tuesday, then it can do it on Tuesday. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”
+- lampMirror, heng. **Ask whether it knows what you have learned** “All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke in the morning, then it can do it in the morning. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”
 
 ## riders
 

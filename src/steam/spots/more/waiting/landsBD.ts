@@ -65,10 +65,10 @@ export const WAITING: Waiting[] = [
   // ---- E226.1c, E226.1a. One audience with the head of the sect, through the door, and one thing for tamers
   { id: 'throughTheDoor', more: [{
     id: HEAD,
-    people: { xiaobo: { offers: [`${HEAD}.audience`] } },
-    topics: [{ id: `${HEAD}.after`, place: HEAD, name: 'How one leads a strong beast', says: 'Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.' }],
+    // Told by the steward afterwards, and no topic: nobody anywhere asks about it.
+    people: { xiaobo: { offers: [`${HEAD}.audience`], asks: [{ id: 'after', when: [{ did: `${HEAD}.audience` }], ask: 'How one leads a strong beast', says: 'Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.' }] } },
     tasks: [{
-      id: `${HEAD}.audience`, title: 'One question, through the door', land: 'venomJungle', gives: { topic: `${HEAD}.after` }, when: { sect: 'myriadBeast', sectRank: 4, hours: [9, 20], done: [`${HEAD}.long`] },
+      id: `${HEAD}.audience`, title: 'One question, through the door', land: 'venomJungle', when: { sect: 'myriadBeast', sectRank: 4, hours: [9, 20], done: [`${HEAD}.long`] },
       asks: ['“He will see you,” says Steward Bo Shan. “That is to say, he will hear you. He is at dinner, and when he is at dinner he does not like to be looked at. It is on account of the soup.” He puts down a mat before the door. “One question. He counts.”'],
       parts: [
         { is: 'marks', inOrder: true, says: 'Sit down where one sits.', marks: [at('mat', 'Behind the door somebody puts down a spoon. It is quiet. Then something very large breathes out, and it is not the head of the sect. “Never mind her,” says the voice of Ba Tieshan. “Ask.”')] },

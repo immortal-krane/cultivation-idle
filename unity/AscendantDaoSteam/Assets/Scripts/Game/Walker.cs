@@ -235,6 +235,14 @@ namespace AscendantDao.Game
 
         const float Lift = 8f;
 
+        /// <summary>Flight is learnt at Foundation (the owner, 29 December 2026). Off until every early way has been walked: -learnflight turns it on. Only the key asks; the checks call Fly() as ever.</summary>
+        public static readonly bool MustLearn = Route.Flag("-learnflight");
+        public const int FlightRealm = 2;
+        const string NotYet = "You cannot stand on a sword yet. That is learnt at Foundation Establishment.";
+        /// <summary>Their realm as it is now (SaveKeeper), or below nought where nobody knows it: then nothing is refused.</summary>
+        public System.Func<int> realmNow;
+        public bool KnowsFlight { get { if (!MustLearn || realmNow == null) return true; int r = realmNow(); return r < 0 || r >= FlightRealm; } }
+
         /// <summary>A cliff takes only the speed that went into it: the sword goes on along its face, and does not lean there.</summary>
         void OnControllerColliderHit(ControllerColliderHit hit)
         {
@@ -329,7 +337,7 @@ namespace AscendantDao.Game
                 input = controls.Move.ReadValue<Vector2>();
                 run = controls.Run.IsPressed();
                 rise = controls.Rise.ReadValue<float>();
-                if (controls.Fly.WasPressedThisFrame() && (Flying || !Hunts.Pinned())) Fly();
+                if (controls.Fly.WasPressedThisFrame()) { if (!Flying && !KnowsFlight) { var folk = Folk.Here; if (folk != null && folk.keeper != null) folk.keeper.Hud.Toast(NotYet, 4f); } else if (Flying || !Hunts.Pinned()) Fly(); }
                 if (controls.Draw.WasPressedThisFrame() && !handsFull) ToggleSword();
             }
             if (input.sqrMagnitude > 1) input.Normalize();

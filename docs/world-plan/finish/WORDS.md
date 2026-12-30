@@ -258,13 +258,14 @@ Owner: [ ] yes  [ ] changes:
 
 ## takeBack
 
-S1211. An order at a craftsman can be taken back before it is ready. All materials return, in their plainest grade; the stones only in the first hour, before the work begins (in the first half for what takes under two hours). A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
+S1211. An order at a craftsman can be taken back before it is ready. All materials return, in their plainest grade; the stones only in the first hour, before the work begins, whatever is made. The owner asked for this one rule on 29 December and said yes to its lines the same evening. A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
 
 Owner: [ ] yes  [ ] changes:
 
-- You can take the order back until it is ready, and get all your materials, in their plainest grade. The stones come back only in the first hour, before the work begins. (or: in the first half of the time)
+- You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins.
 - Take an order back
-- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, of the plainest grade. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, and what you paid for it is not returned.)
+- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, in the plainest grade. If you gave better ones, the difference is lost. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, so the 60 spirit stones that you paid are lost.)
+- Once it is ready, in place of taking it back: Fetch what is ready
 - Take it back / Leave it
 - You take the order back, and your materials with it. (or: You take the order back, with your materials and 60 spirit stones.)
 

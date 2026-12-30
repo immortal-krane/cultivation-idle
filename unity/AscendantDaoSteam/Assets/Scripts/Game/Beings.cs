@@ -37,6 +37,10 @@ namespace AscendantDao.Game
         public static bool Room(Vector3 p, float wide = 0.28f) { return !Physics.CheckCapsule(p + Vector3.up * 0.65f, p + Vector3.up * 1.5f, wide, Solid, QueryTriggerInteraction.Ignore); }
 
         /// <summary>One of the people from Resources/Cast, brought in when somebody is near and let go when nobody is.</summary>
+        static readonly bool noOwn = Route.Flag("-noownclips");
+        /// <summary>Whether a body has been given one of the clips that are still to come: Bow, PourTea, Eat, PlayZither, PlayFlute (docs/world-plan/finish/patches/e5-clip-hooks.md).</summary>
+        public static bool OwnClip(Figure f, string clip) { return !noOwn && f != null && f.Has(clip); }
+
         public sealed class Body
         {
             readonly string who; ResourceRequest coming; string clip = ""; float rate = 1f; public Transform t; public Figure figure;
@@ -51,6 +55,8 @@ namespace AscendantDao.Game
                 var go = Object.Instantiate((GameObject)coming.asset, at, Quaternion.Euler(0f, yaw, 0f), under); coming = null; t = go.transform; figure = go.GetComponentInChildren<Figure>(); clip = ""; Out++; foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false; return true;
             }
             public void Go() { if (t != null) { Out--; Object.Destroy(t.gameObject); } t = null; figure = null; coming = null; }
+            /// <summary>A clip of the owner's where this body has it, else what was played until now (-noownclips: always that).</summary>
+            public void Own(string clip, string until, float blend = 0.35f, float speed = 1f) { Do(OwnClip(figure, clip) ? clip : until, blend, speed); }
             public void Do(string name, float blend = 0.35f, float speed = 1f)
             {
                 if (figure == null || clip == name && Mathf.Abs(rate - speed) < 0.05f) return; bool first = clip == ""; clip = name; rate = speed; if (!figure.Has(name)) name = "Stand"; if (first) figure.BeginLoop(name, Random.value); figure.Loop(name, first ? 0f : blend, speed);

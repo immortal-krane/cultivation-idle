@@ -30,6 +30,7 @@ namespace AscendantDao.Game
         const string Pale = "#e2d6bd", Dark = "#26221f";
         const float Shine = 0.35f; // how much of its own light an ore that has any gives off
         const int Tris = 56, Corners = 30; // a lump of rock as the kit makes one (country.py _rock): seven sides, four rings and two tips. By its faces alone an old shield's rim would pass for one
+        const float Back = 0.13f, BackSharp = 0.26f; // how far a worked seam's lumps stand back into the rock, and those that grow in points (SeamNode.cs)
         const float Near = 2.5f; // how far from where one stands to work a seam its lumps lie
 
         /// <summary>A cavern's mesh without its lumps of ore, and the lumps, in the cavern's own frame.</summary>
@@ -76,10 +77,18 @@ namespace AscendantDao.Game
             foreach (var kv in inWall)
             {
                 string act = kv.Key; var lumps = kv.Value; var c = HandColours.Of[act]; bool shines = c[3].Length > 0; string bed = shines ? Dark : Bed(c[2], wall, lamp);
-                var go = new GameObject("Ore " + act); go.transform.SetParent(plan.transform, false);
-                go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("ore " + cavern + " " + land + " " + act, h => Seam(h, lumps, s.faces, wall.linear, c[0] == "crystal", HandMesh.Ink(c[2], shines ? 0.5f : 0f), HandMesh.Ink(bed)));
-                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = HandMesh.Paint; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                if (shines) { block.Clear(); block.SetColor(HandMesh.Glow, HandMesh.Ink(c[3]) * Shine); r.SetPropertyBlock(block); }
+                // In parts, all made in one go: what stays in the wall and in the carts, and for each seam its lumps, which stand back once it has been worked.
+                HandMesh[] made = null; bool sharp = c[0] == "crystal"; int count = plan.places.Length;
+                System.Func<int, HandMesh> part = n => { if (made == null) { made = new HandMesh[count + 1]; for (int i = 0; i <= count; i++) made[i] = new HandMesh(); Seam(made, lumps, s.faces, wall.linear, sharp, HandMesh.Ink(c[2], shines ? 0.5f : 0f), HandMesh.Ink(bed)); } return made[n]; };
+                for (int n = 0; n <= count; n++)
+                {
+                    int one = n; if (n > 0 && !lumps.Exists(l => l.Value == one - 1)) continue; string which = act + (n > 0 ? " " + (n - 1) : "");
+                    var go = new GameObject("Ore " + which); go.transform.SetParent(plan.transform, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("ore " + cavern + " " + land + " " + which, h => h.Add(part(one)));
+                    var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = HandMesh.Paint; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    if (shines) { block.Clear(); block.SetColor(HandMesh.Glow, HandMesh.Ink(c[3]) * Shine); r.SetPropertyBlock(block); }
+                    if (n > 0) SeamNode.On(go, plan, plan.places[n - 1], sharp ? BackSharp : Back);
+                }
                 said.Add(act.Substring(5).Replace('_', ' '));
             }
             return string.Join(", ", said.ToArray());
@@ -133,12 +142,13 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ what is put there instead
 
-        static void Seam(HandMesh h, List<KeyValuePair<Vector3[], int>> lumps, Face[] faces, Color wall, bool sharp, Color ore, Color bed)
+        /// <summary>The first of `to` takes the beds, the lines and what lies loose; each of the others the lumps of the seam of the place before it by number.</summary>
+        static void Seam(HandMesh[] to, List<KeyValuePair<Vector3[], int>> lumps, Face[] faces, Color wall, bool sharp, Color ore, Color bed)
         {
-            var rnd = new System.Random(5); var light = Color.Lerp(ore, Color.white, 0.35f); light.a = ore.a; int nth = 0; var under = Color.Lerp(bed, wall, 0.2f); under.a = bed.a;
+            var h = to[0]; var rnd = new System.Random(5); var light = Color.Lerp(ore, Color.white, 0.35f); light.a = ore.a; int nth = 0; var under = Color.Lerp(bed, wall, 0.2f); under.a = bed.a;
             foreach (var one in lumps)
             {
-                var lump = one.Key; var c = Middle(lump); var face = one.Value < 0 ? null : faces[one.Value]; bool set = face != null; var into = set ? face.into : Vector3.zero; float deep = 0f;
+                var own = to[one.Value + 1]; var lump = one.Key; var c = Middle(lump); var face = one.Value < 0 ? null : faces[one.Value]; bool set = face != null; var into = set ? face.into : Vector3.zero; float deep = 0f;
                 foreach (var p in lump) deep = Mathf.Max(deep, set ? Mathf.Abs(Vector3.Dot(p - c, into)) : p.y - c.y);
                 bool bare = set; if (set) { nth++; var held = Let(h, rnd, face, lump, c, deep, nth, under); if (held != null) { lump = held; c = Middle(lump); bare = false; } }
                 // Where no rock was found behind it, the bed is the same lump wider and not so thick.
@@ -146,9 +156,9 @@ namespace AscendantDao.Game
                 for (int i = 0; i < lump.Length; i += 3)
                 {
                     var shade = rnd.Next(7) == 0 ? light : ore * (0.88f + 0.24f * (float)rnd.NextDouble()); shade.a = ore.a;
-                    h.Tri(lump[i], lump[i + 1], lump[i + 2], shade);
+                    own.Tri(lump[i], lump[i + 1], lump[i + 2], shade);
                 }
-                if (sharp) for (int k = 0; k < 3; k++) Point(h, rnd, c, set ? -into : Vector3.up, deep, ore, light);
+                if (sharp) for (int k = 0; k < 3; k++) Point(own, rnd, c, set ? -into : Vector3.up, deep, ore, light);
             }
         }
 

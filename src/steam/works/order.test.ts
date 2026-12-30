@@ -1,5 +1,6 @@
 // Something made to order, by an invented keeper through the engine's way in, as the Steam client uses it.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { gradedItemId, gradesOf, isGraded, ITEMS } from '../../data/items';
 import { ORDERS_MOST, type MakerDef } from '../../data/steamWorks';
 import { priceOf } from '../../engine/systems/world/commission';
 import type { GameState } from '../../engine/state';
@@ -91,7 +92,7 @@ describe('something made to order', () => {
     press(press(c, 'Cold Iron Sword'), 'Order it');
     const stones = state().spiritStones;
     expect(press(c, 'Cold Iron Sword').page!.buttons.map((b) => b.label)).not.toContain('Take an order back');
-    answer('work:0>undo:2:iron_sword');
+    answer(`work:0>undo:2:${priceOf(MAKER.makes[0])}:iron_sword`);
     expect(state().kept.world.orders).toHaveLength(2);
     READ.push('takeBack');
     expect(press(c, 'Cold Iron Sword').page!.notes.join(' ')).toContain('only in the first hour');
@@ -106,8 +107,73 @@ describe('something made to order', () => {
     expect([state().bank.spirit_wood, state().spiritStones]).toEqual([47, stones]);
     pass(6);
     expect(press(speak(), 'Have something made').page!.buttons[0].label).toBe('Fetch it');
-    answer('work:0>undo:1:iron_sword');
+    answer('work:0>undo:1:0:iron_sword');
     expect(state().kept.world.orders).toHaveLength(1);
+  });
+
+  it('says what is lost before the yes, and asks again when the first hour ran out over the page', () => {
+    READ.push('takeBack');
+    const price = priceOf(MAKER.makes[0]), stones = state().spiritStones;
+    let c = press(press(press(speak(), 'Have something made'), 'Cold Iron Sword'), 'Order it');
+    c = press(press(c, 'Cold Iron Sword'), 'Take an order back');
+    expect(c.page!.notes.join(' ')).toContain('the difference is lost');
+    expect(c.page!.notes.join(' ')).toContain('you get back your');
+    const early = find(c, 'Take it back').id;
+    pass(1);
+    c = answer(early);
+    expect([c.toast, state().kept.world.orders.length]).toEqual(['', 1]);
+    expect(c.page!.notes.join(' ')).toContain('that you paid are lost');
+    expect(press(c, 'Take it back').toast).toBe('You take the order back, and your materials with it.');
+    expect([state().bank.spirit_wood, state().spiritStones, state().kept.world.orders]).toEqual([50, stones - price, []]);
+  });
+
+  it('gives the price of a short order back until it is ready, and then offers to hand it over', () => {
+    READ.push('takeBack');
+    const short = MAKER.makes.find((m) => m.what === 'thin_cane')!, stones = state().spiritStones;
+    const page = () => answer('work:0>pick:thin_cane');
+    answer('work:0>make:0:thin_cane');
+    change((s) => { s.time.worldSec = s.kept.world.orders[0].since + 3599; });
+    expect(press(page(), 'Take an order back').page!.notes.join(' ')).toContain('you get back your');
+    const late = find(press(page(), 'Take an order back'), 'Take it back').id;
+    change((s) => { s.time.worldSec = s.kept.world.orders[0].since + 3600; });
+    const c = answer(late);
+    expect([c.toast, c.page!.buttons[0].label]).toEqual(['', 'Fetch it']);
+    expect(page().page!.buttons.map((b) => b.label)).not.toContain('Take an order back');
+    expect(press(page(), 'Fetch what is ready').toast).toMatch(/^You fetch/);
+    expect([state().spiritStones, state().kept.world.orders]).toEqual([stones - priceOf(short), []]);
+  });
+
+  it('says the three lines as the owner read them', () => {
+    READ.push('takeBack');
+    const price = priceOf(MAKER.makes[0]).toLocaleString('en-US');
+    let c = press(press(speak(), 'Have something made'), 'Cold Iron Sword');
+    expect(c.page!.notes).toContain('You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins.');
+    press(c, 'Order it');
+    pass(1);
+    c = press(answer('work:0>pick:iron_sword'), 'Take an order back');
+    expect(c.page!.notes).toEqual(['You get back 3 Spirit Wood, in the plainest grade. If you gave better ones, the difference is lost.', `The work has begun, so the ${price} spirit stones that you paid are lost.`]);
+  });
+
+  it('gives a better grade back in the plainest, and nobody gains by ordering and taking back', () => {
+    READ.push('takeBack');
+    const pill = Object.values(ITEMS).find((i) => i.pill && !i.baseId && isGraded(i.id))!.id;
+    const grades = gradesOf(pill).map((_, i) => gradedItemId(pill, i)).filter((id) => ITEMS[id]).sort((a, b) => ITEMS[a].sellPrice - ITEMS[b].sellPrice);
+    expect(ITEMS[grades.at(-1)!].sellPrice).toBeGreaterThan(ITEMS[grades[0]].sellPrice);
+    undo();
+    undo = addDefs({ makers: [{ ...MAKER, makes: [{ what: 'iron_sword', n: 1, uses: [[pill, 3]], hours: 6 }] }, HOUSE] });
+    change((s) => { s.bank = { [grades.at(-1)!]: 3 }; });
+    const worth = () => { const s = state(); return s.spiritStones + Object.entries(s.bank).reduce((n, [id, q]) => n + (ITEMS[id]?.sellPrice ?? 0) * q, 0); };
+    let had = worth();
+    for (let i = 0; i < 8; i++) {
+      answer('work:0>make:0:iron_sword');
+      expect(state().kept.world.orders).toHaveLength(1);
+      if (i % 2) pass(1);
+      press(press(answer('work:0>pick:iron_sword'), 'Take an order back'), 'Take it back');
+      expect(state().kept.world.orders).toEqual([]);
+      expect(state().bank).toEqual({ [grades[0]]: 3 });
+      expect(worth()).toBeLessThanOrEqual(had);
+      had = worth();
+    }
   });
 
   it('is kept for whom the maker knows well enough', () => {

@@ -153,6 +153,14 @@ namespace AscendantDao.Game
             return below_;
         }
 
+        static Sites.Site VeinOf(Underground u, RoomPlan.Place q, Sites land)
+        {
+            string ore = u.Ore(q); if (ore == null || land == null || Array.Exists(u.Plan.places, o => o.look == "miner" && Flat(o.at, q.at) < 0.9f)) return null;
+            return Array.Find(land.sites, s => s.kind == "ore" && s.look == ore);
+        }
+        /// <summary>The id of the vein a seam of a mine goes by, wherever the player is (SeamNode.cs); null where Seam gives none, or while the land's kept places are not in.</summary>
+        internal static string Vein(Underground u, RoomPlan.Place q) { var land = Land.At(u.transform.position); var vein = land != null ? VeinOf(u, q, land.sites) : null; return vein != null ? vein.id : null; }
+
         /// <summary>
         /// A seam in the wall of a mine. It is no vein of its own: it is one of the land's own veins of that ore come up to from below, and goes by that one's id. So the
         /// engine counts the two as one: the same level, time and yield, and what comes away in the hand first is had once in three days, up there or down here.
@@ -160,8 +168,7 @@ namespace AscendantDao.Game
         /// </summary>
         static Sites.Site Seam(Underground u, RoomPlan.Place q)
         {
-            string ore = u.Ore(q); var here = Sites.Here; if (ore == null || here == null || Array.Exists(u.Plan.places, o => o.look == "miner" && Flat(o.at, q.at) < 0.9f)) return null;
-            var vein = Array.Find(here.sites, s => s.kind == "ore" && s.look == ore); if (vein == null) return null;
+            string ore = u.Ore(q); var vein = VeinOf(u, q, Sites.Here); if (vein == null) return null;
             var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing); face.y = 0f; face.Normalize(); RaycastHit wall;
             if (!Physics.Raycast(stand + Vector3.up * 1.1f, face, out wall, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return null;
             var from = wall.point - face; from.y = stand.y; // a pick's length from the rock

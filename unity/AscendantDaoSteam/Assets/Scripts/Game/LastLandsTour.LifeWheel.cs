@@ -2,12 +2,15 @@
 //   -only storm -account <..>/storm-stands      heaven's lightning at the door of Core Formation, stood through
 //   -only storm -account <..>/storm-breaks      the same, and struck down
 //   -only lifeend -account <..>/oldage          their years are spent: what is said, and what they can still do after it
-//   -only nextlife -account <..>/next           the same cultivator after the website's wheel: born again here
+//   -only nextlife -account <..>/next           the same cultivator after the website's wheel, not born yet: nothing breaks, and nothing is written
 // It proves what is said and what can be pressed; the pictures (-shots) tell what the eye is given.
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
 using AscendantDao.Crossplay;
 
@@ -15,7 +18,7 @@ namespace AscendantDao.Game
 {
     public sealed partial class LastLandsTour
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LifeWheelPart() { More["storm"] = t => t.StormRun(); More["lifeend"] = t => t.LifeEndRun(); More["nextlife"] = t => t.NextLifeRun(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LifeWheelPart() { More["storm"] = t => t.StormRun(); More["lifeend"] = t => t.LifeEndRun(); More["nextlife"] = t => t.NextLifeRun(); NextLifeBefore(); }
 
         /// <summary>A button to be pressed now, by its name or by how its words begin.</summary>
         static Button Pressable(string name) { foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None)) { if (!b.isActiveAndEnabled || !b.interactable) continue; var t = b.GetComponentInChildren<Text>(); if (b.name == name || t != null && t.text.StartsWith(name, StringComparison.Ordinal)) return b; } return null; }
@@ -49,13 +52,33 @@ namespace AscendantDao.Game
             var sit = Pressable("Cultivate"); if (sit != null) { sit.onClick.Invoke(); yield return new WaitForSeconds(1.5f); var on = k.Engine.View["cultivating"]; bool sits = on != null && on.Kind == JsonKind.Bool && on.Bool; Say(!sits, "lifeend: one whose life is over does not go on cultivating" + (sits ? ": they DO, by one press" : "")); } else Say(true, "lifeend: one whose life is over is not offered to go on cultivating"); k.Hud.CloseAll();
         }
 
+        // Taken before anything of the game is awake: what the save was, byte for byte, and what breaks from the first frame on.
+        static byte[] nextWas; static int nextBroke; static string nextFirst = "";
+        static string NextFile { get { var folder = Route.Arg("-account"); return folder == null ? null : Path.Combine(folder, "slot0.json"); } }
+        static void NextLifeBefore()
+        {
+            var only = Route.Arg("-only"); if (only == null || !only.Contains("nextlife") || NextFile == null || !File.Exists(NextFile)) return; nextWas = File.ReadAllBytes(NextFile);
+            Application.logMessageReceived += (what, where, type) => { if (type == LogType.Exception) { nextBroke++; if (nextFirst.Length == 0) nextFirst = what; } };
+        }
+        /// <summary>The save is the one it was, and no copy of it was put aside, which every write does.</summary>
+        static string NextSame()
+        {
+            if (nextWas == null) return "what it was before is not known: start with -only nextlife"; if (!File.Exists(NextFile)) return "it is gone"; foreach (var end in new[] { ".bak", ".tmp", ".damaged" }) if (File.Exists(NextFile + end)) return "slot0.json" + end + " lies beside it";
+            var now = File.ReadAllBytes(NextFile); if (now.Length != nextWas.Length) return nextWas.Length + " bytes before, " + now.Length + " now"; for (int i = 0; i < now.Length; i++) if (now[i] != nextWas[i]) return "byte " + i + " is another"; return "";
+        }
+
         IEnumerator NextLifeRun()
         {
-            if (!Throwaway("nextlife")) yield break; int broke = 0; string first = ""; Application.LogCallback heard = (what, where, type) => { if (type == LogType.Exception) { broke++; if (first.Length == 0) first = what; } }; Application.logMessageReceived += heard; yield return new WaitForSeconds(5f); Application.logMessageReceived -= heard;
-            var made = k.Engine.View?["created"]; bool unborn = k.Engine.State == EngineState.Birth || made != null && made.Kind == JsonKind.Bool && !made.Bool; if (!unborn) { said.Add("LOOK nextlife: this cultivator is born already (the account next is not)"); yield break; }
-            yield return Shot("nextlife-1"); string page = k.Cultivation != null ? k.Cultivation.Showing : "nothing"; bool birth = page.StartsWith("creation", StringComparison.Ordinal);
-            Say(birth, "nextlife: one who comes from the wheel is born here, page by page" + (birth ? "" : ": NOT, the screen shows " + page + " and the engine is " + k.Engine.State)); Say(broke == 0, "nextlife: and nothing breaks while they wait to be born" + (broke == 0 ? "" : ": " + broke + " errors in 5 s, the first: " + first));
-            if (!birth) yield break; k.Cultivation.ChooseForTest("Check", "female"); k.Cultivation.BeginForTest(); yield return Until(() => k.Living && k.Engine.View?["name"] != null, 30f); Say(k.Living, "nextlife: they are born and stand in the world"); yield return Shot("nextlife-2"); k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
+            if (!Throwaway("nextlife")) yield break; if (!k.Session.Unborn) { said.Add("LOOK nextlife: this cultivator is born already (the account next is not)"); yield break; }
+            Hands_(); Say(k.Engine.State == EngineState.Unborn && !k.Living && k.Engine.View == null, "nextlife: one who is not born yet is not taken for living: the engine is " + k.Engine.State);
+            // The tour shuts every page as it begins: the key of their cultivation brings theirs again, and shuts it.
+            yield return HuntsTour.Tap(Key.Tab, 0.8f); bool open = k.BetweenOpen, leave = Pressable("Save and leave the game") != null; yield return Shot("nextlife-1"); Say(open && leave, "nextlife: a page says what they are, with a way out of the game" + (open ? leave ? "" : ": NOT, it has no way out" : ": NOT, no page")); yield return HuntsTour.Tap(Key.Tab, 0.5f); Say(!k.Hud.MenuOpen, "nextlife: and it can be shut");
+            var from = w.transform.position; w.steerTo = from + w.transform.forward * 12f; yield return new WaitForSeconds(4f); w.steerTo = null; float went = Level_(w.transform.position - from).magnitude; Say(went > 1f, "nextlife: they can walk: " + went.ToString("0.0") + " m"); yield return Shot("nextlife-2");
+            foreach (var key in new[] { Key.M, Key.F10, Key.E, Key.Q, Key.Q, Key.Space, Key.Digit1, Key.F, Key.F, Key.Escape, Key.Enter }) { yield return HuntsTour.Tap(key, 0.7f); if (key == Key.F10) yield return Shot("nextlife-3-settings"); k.Hud.CloseAll(); } yield return Hit(MouseButton.Left); yield return Hit(MouseButton.Right);
+            // Every way a save is written: asked for, the eye leaving the window, the place alone, the minute's own, and the closing.
+            bool wrote = k.Save(); k.SendMessage("OnApplicationFocus", false); wrote |= k.Session.LeaveAt(null); wrote |= k.Session.LeaveAt(new SteamPlace { RegionId = "azureFoothills", Spot = SaveKeeper.Arrival }); Say(!wrote, "nextlife: asked to save, the game does not"); float end = Time.realtimeSinceStartup + k.every + 10f; while (Time.realtimeSinceStartup < end) yield return null;
+            k.SendMessage("OnApplicationQuit"); yield return new WaitForSecondsRealtime(1f); string off = NextSame(); Say(off.Length == 0, "nextlife: their save is what it was, byte for byte, after " + (k.every + 10f).ToString("0") + " s, every key and the closing" + (off.Length == 0 ? "" : ": NOT, " + off));
+            Say(nextBroke == 0, "nextlife: nothing breaks from the first frame on" + (nextBroke == 0 ? "" : ": " + nextBroke + " errors, the first: " + nextFirst)); said.Add("LOOK nextlife: the real closing comes after this line: node unity/tools/same-save.cjs <the account as made> <the account as played>. To be born here is not in the game; that is the owner's to decide");
         }
     }
 }

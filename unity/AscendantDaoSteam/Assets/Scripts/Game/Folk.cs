@@ -353,13 +353,17 @@ namespace AscendantDao.Game
             string key = near.Key;
             if (Time.unscaledTime >= ask || toldOf != key && askedOf != key)
             {
-                ask = Time.unscaledTime + 0.6f; askedOf = key; Ask(near.kind, near.id, key);
+                if (askedOf != key) askedAt = Time.unscaledTime; ask = Time.unscaledTime + 0.6f; askedOf = key; Ask(near.kind, near.id, key);
             }
             if (told == null || toldOf != key) { Hush(); return; }
             said = true; if (SecondAct.Tells(key, told, keeper)) return; // its own words ask for something first
             if (Time.unscaledTime < spokeUntil && spokeOf == key) { keeper.Hud.Say(near.title ?? (near.kind == "towns" ? "They say" : Named(S(told, "line"))), spoke, false); return; }
             keeper.Hud.Say(S(told, "line"), near.title == null ? S(told, "under") : Titled(near.title, S(told, "under")), B(told, "key"));
+            if (eager.Length > 0) { bool now = eager == key && Time.unscaledTime < askedAt + Waits; eager = ""; if (now) Use(); }
         }
+        /// <summary>The first answer about whoever is near is on its way, on foot. Never for long: an engine that is slow does not keep the key.</summary>
+        bool Asking { get { return near != null && walker.riding == null && askedOf == near.Key && toldOf != near.Key && Time.unscaledTime < askedAt + Waits; } }
+        const float Waits = 1f; float askedAt = -10f; string eager = "";
         /// <summary>What they are, before what the engine has to say. Put together only when one of the two is new.</summary>
         string Titled(string title, string under) { if (title != titleOf || under != underOf) { titleOf = title; underOf = under; titled = title + (under.Length > 0 ? ". " + under : ""); } return titled; }
         string titleOf, underOf, titled = "";
@@ -391,6 +395,8 @@ namespace AscendantDao.Game
 
         bool Use()
         {
+            // Somebody is right here and the engine is still being asked what to say of them: the press is theirs, and is done when the line comes. It called the beast.
+            if (Asking) { eager = near.Key; return true; }
             if (!said || near == null || told == null || toldOf != near.Key) return false;
             if (FriendlyBout.On) return true;
             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;

@@ -238,6 +238,17 @@ describe('the words of the kinds', () => {
       }
     }
   });
+  it('at the shipwright’s bench opens the page of their own boat, for whoever has one', () => {
+    const bench = 'leviathanCoast/tidewatch/boatyard/counter@14.5#3071', boat = (own: boolean) => open('leviathanCoast', [], 4, (s) => { s.kept.boat.own = own; s.bank.boat_sail = 1; });
+    boat(false);
+    expect(labels(speak(bench))).toContain('Have something made for a boat');
+    expect(labels(speak(bench))).not.toContain('Your boat');
+    boat(true);
+    const page = answer(bench, speak(bench).page!.buttons.find((b) => b.label === 'Your boat')!.id);
+    expect(page.page!.title).toBe('Your boat');
+    expect(answer(bench, page.page!.buttons.find((b) => b.label === 'Fit a small sail')!.id).toast).toContain('quicker');
+    expect(state().kept.boat.sail).toBe(true);
+  });
   it('spreads its answers', () => {
     const n = [0, 0, 0, 0];
     for (let i = 0; i < 400; i++) n[pick(`farm#${i}`, 4)]++;

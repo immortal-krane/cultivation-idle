@@ -182,7 +182,7 @@ describe('the five journeys', () => {
     ['Materials', FOOT],
     ['Feed', () => { self('beast', 'list', 'beast:1', 'foods:'); }],
     ['Train', () => { self('beast', 'list', 'beast:1', 'Take it with you'); expect(state().beasts.companions).toContain(1); }],
-    ['Purity', () => { const was = state().beasts.owned[0].purity; self('beast', 'list', 'beast:1', 'foods:', 'food:1:beast_core_1', 'feed:'); expect(state().beasts.owned[0].purity).toBeGreaterThan(was); }],
+    ['Purity', () => { const was = state().beasts.owned[0].purity!; expect(was).toBe(40); self('beast', 'list', 'beast:1', 'foods:', 'food:1:beast_core_1', 'feed:'); expect(state().beasts.owned[0].purity).toBeGreaterThan(was); }],
     ['Evolve', () => { change((s) => { s.beasts.owned[0].purity = 70; s.bank[evolveCore(1)] = 2000; }); self('beast', 'list', 'beast:1', 'evolve:', 'evolved:'); expect(state().beasts.owned[0].form).toBe(1); }],
   ]);
 

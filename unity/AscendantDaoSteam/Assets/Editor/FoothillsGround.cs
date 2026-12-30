@@ -872,13 +872,13 @@ namespace AscendantDao.EditorTools
         {
             float frozen = land.plan["ice"] != null ? Num(land.plan, "ice", 9999f) : 9999f;
             var sheet = WaterSheet(a, b, "Water", waterMat, lv => lv < frozen); if (sheet != null) Depths(sheet, a, b, false); LavaTile(a, b);
-            if (sheet != null) HearWater(sheet, a, b);
+            if (sheet != null) { HearWater(sheet, a, b); LeavesOnCanals(sheet, a, b); }
             if (sheet != null) Spray(sheet.transform, (p, q) => waterAt[(b * Size - (int)Z0 + q) * FW + a * Size - (int)X0 + p], Size + 1, new Vector2(a * Size, b * Size));
             if (frozen > 9000f) return;
             var ice = WaterSheet(a, b, "Ice", iceMat, lv => lv >= frozen); if (ice != null) ice.AddComponent<MeshCollider>().sharedMesh = ice.GetComponent<MeshFilter>().sharedMesh;
         }
 
-        /// <summary>Which way the water runs and how fast, metres a second: down its own slope, felt over a few strides. A lake lies still.</summary>
+        /// <summary>Which way the water runs and how fast, metres a second: down its own slope, felt over a few strides. A lake lies still, and a dug canal whose plan says that it runs goes along its own line (LandWater.cs, Along).</summary>
         static Vector2 Stream(int gx, int gz)
         {
             System.Func<int, int, float> at = (x, z) => x < 0 || z < 0 || x >= FW || z >= FH ? float.NaN : waterAt[z * FW + x];
@@ -889,7 +889,7 @@ namespace AscendantDao.EditorTools
                 float there = at(gx + Mathf.RoundToInt(d.x * r), gz + Mathf.RoundToInt(d.y * r)), over = at(gx - Mathf.RoundToInt(d.x * r), gz - Mathf.RoundToInt(d.y * r));
                 if (float.IsNaN(there)) continue; float drop = float.IsNaN(over) ? (here - there) / r : (over - there) / (2f * r); slope += d * drop; weight += 0.5f;
             }
-            if (weight < 1f) return Vector2.zero; slope /= weight; float steep = slope.magnitude; if (steep < 0.0002f) return Vector2.zero;
+            if (weight < 1f) return Along(gx, gz, here); slope /= weight; float steep = slope.magnitude; if (steep < 0.0002f) return Along(gx, gz, here);
             return slope / steep * Mathf.Min(7f, 0.35f + 11f * Mathf.Sqrt(steep)); // a river of 1 in 1000 goes at a walk, one in a hundred runs
         }
 

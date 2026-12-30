@@ -192,7 +192,7 @@ export const WAITING: Waiting[] = [
     people: { ge: { offers: [`${ORCHARD}.windfall`] } },
     tasks: [{
       id: `${ORCHARD}.windfall`, title: 'What the wind has let go', land: 'redDust', again: true, when: { every: { days: 10, on: 4 }, hours: [6, 19], done: [`${ORCHARD}.bank`] }, pay: { itemId: 'ironwood' },
-      asks: ['“I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”'],
+      asks: ['“I prune,” says Old Ge. “That is for the tree. No tree here is felled for timber. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”'],
       parts: [{ is: 'marks', inOrder: true, holding: 'bundle', says: 'Go along the rows, and take up what lies there.', marks: [
         at('thick', 'A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.'),
         at('thin', 'Here one is hanging by a strip of bark. You put your hands behind your back and go on.'),
@@ -273,11 +273,14 @@ export const WAITING: Waiting[] = [
     } },
     { id: SWORD, people: { heng: { asks: [{ id: 'rope', ask: 'Ask whether the rope is long enough', when: [{ lent: `${SHELVES}.store.rope` }], says: '“For what?” The rope is looked at, and then the edge. “To the first ledge. There are eleven swords lying on it that somebody let go of. You may look at them. They stay there. Everybody who comes here ought to see once what it looks like when one holds on to the wrong thing.”' }] } } },
     { id: MOUNT, people: {
-      qing: { asks: [{ id: 'shoes', ask: 'Ask her about the shoes with iron teeth', when: [{ lent: `${MOUNT}.sticks.shoes` }], says: '“For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”' }] },
       lu: { asks: [{ id: 'stick', ask: 'Ask whose the nine notches are', when: [{ lent: `${MOUNT}.sticks.stick` }], says: '“She came every autumn,” says Innkeeper Lou. “After the ninth she stayed up there. I had the stick by the door for a year, in case. Then a boy came who had a bad knee, and I gave it to him. He brought it back. They all bring it back.”' }] },
       mao: { asks: [{ id: 'hat', ask: 'Go past him in the broad hat', when: [{ lent: `${MOUNT}.sticks.hat` }], says: 'Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”' }] },
     } },
   ] },
+  // The eighth of them, a group of its own since the owner read it a second time: the game has no months of ours.
+  { id: 'ironShoes', more: [{ id: MOUNT, people: {
+      qing: { asks: [{ id: 'shoes', ask: 'Ask her about the shoes with iron teeth', when: [{ lent: `${MOUNT}.sticks.shoes` }], says: '“For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in midwinter, between the bell and the landing. I went down that bit once on my back. I was very fast.”' }] },
+  } }] },
   // ---- E031.3. The gate of the Withered Bone while it is open
   { id: 'gateIsOpen', more: [{ id: BONE, things: { seal: { text: [
     { when: [{ open: 'witheredBone' }], says: ['It is open. There is a light between the ribs, low down, and the stone is warm. You can read it without standing still: who may go in, and until when, and that it is sorry about the smell. The smell is really quite strong today.'] },
@@ -308,7 +311,7 @@ export const WAITING: Waiting[] = [
     }],
   }] },
   // ---- E117.1. The mirror has learned what you have learned
-  { id: 'mirrorKnows', more: [{ id: 'soulValley:lampMirror', people: { heng: { asks: [{ id: 'arts', ask: 'Ask whether it knows what you have learned', says: '“All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke on Tuesday, then it can do it on Tuesday. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”', when: [{ did: 'soulValley:lampMirror.face' }] }] } } }] },
+  { id: 'mirrorKnows', more: [{ id: 'soulValley:lampMirror', people: { heng: { asks: [{ id: 'arts', ask: 'Ask whether it knows what you have learned', says: '“All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke in the morning, then it can do it in the morning. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”', when: [{ did: 'soulValley:lampMirror.face' }] }] } } }] },
   // ---- What somebody without a beast to ride is told. The words stand with their conditions (tasks/run.ts, spots/run.ts), so nothing is laid
   // over a place here. Whatever asks for a mount needs this yes as well (waiting.test.ts): the first is nightInTheStable.
   { id: 'riders', more: [] },

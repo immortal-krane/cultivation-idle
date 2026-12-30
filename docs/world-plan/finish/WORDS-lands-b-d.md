@@ -56,7 +56,7 @@ E226, the Beast Head. For tamers of the sect from the fourth rank on: one talk w
 
 Owner: [ ] yes  [ ] changes:
 
-- Something to know, **How one leads a strong beast**: Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.
+- beastHead, xiaobo, afterwards. **How one leads a strong beast** Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.
 
 **One question, through the door**
 

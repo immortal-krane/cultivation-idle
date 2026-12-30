@@ -43,6 +43,9 @@ namespace AscendantDao.Game
         public int Count { get { return at.Count; } }
         public HandMesh Move(int since, Vector3 by, float turn, float size) { var q = Quaternion.Euler(0, turn, 0); for (int i = since; i < at.Count; i++) at[i] = by + q * (at[i] * size); return this; }
 
+        /// <summary>All of another shape, as it is.</summary>
+        public HandMesh Add(HandMesh o) { int n = at.Count; at.AddRange(o.at); colour.AddRange(o.colour); foreach (int i in o.tri) tri.Add(n + i); return this; }
+
         // ------------------------------------------------------------ the shapes
 
         public HandMesh Tri(Vector3 a, Vector3 b, Vector3 c, Color col) { int n = at.Count; at.Add(a); at.Add(b); at.Add(c); colour.Add(col); colour.Add(col); colour.Add(col); tri.Add(n); tri.Add(n + 1); tri.Add(n + 2); return this; }

@@ -16,7 +16,8 @@ using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public enum EngineState { Starting, CatchingUp, Birth, Ready, Failed }
+    /// <summary>Unborn: a save between two lives was opened. Nobody lives in it, so there is no view, nothing goes on and nothing is asked.</summary>
+    public enum EngineState { Starting, CatchingUp, Birth, Ready, Failed, Unborn }
 
     public sealed class EngineHost : IDisposable
     {
@@ -253,8 +254,8 @@ namespace AscendantDao.Game
                     while ((part = Num(api.InvokeMethod("catchUp", SliceMs))) < 1 && !stop) Volatile.Write(ref caughtUp, (float)part);
                     if (stop) return;
                     Volatile.Write(ref caughtUp, 1f);
-                    view = JsonValue.Parse(Text("view"));
-                    state = EngineState.Ready;
+                    var first = JsonValue.Parse(Text("view")); var made = first["created"];
+                    if (made != null && made.Kind == JsonKind.Bool && !made.Bool) state = EngineState.Unborn; else { view = first; state = EngineState.Ready; }
                 }
                 else
                 {
@@ -268,7 +269,7 @@ namespace AscendantDao.Game
                 {
                     Action a;
                     bool acted = false;
-                    while (asked.TryDequeue(out a)) { a(); acted = true; }
+                    while (asked.TryDequeue(out a)) { if (state == EngineState.Unborn) continue; a(); acted = true; }
                     if (state == EngineState.Ready)
                     {
                         if (!still) api.InvokeMethod("tick");
@@ -299,7 +300,7 @@ namespace AscendantDao.Game
             if (said.Length > 0) Debug.LogWarning("[Engine] " + said);
         }
 
-        void Ask(Action a) { if (state == EngineState.Failed) return; asked.Enqueue(a); wake.Set(); }
+        void Ask(Action a) { if (state == EngineState.Failed || state == EngineState.Unborn) return; asked.Enqueue(a); wake.Set(); }
 
         // ---- What the player presses.
 

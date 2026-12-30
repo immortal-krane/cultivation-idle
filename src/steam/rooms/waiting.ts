@@ -8,7 +8,7 @@ import { MORE } from './waitingMore';
 import type { RoomAct, RoomKind, RoomKindId } from './types';
 
 /** What the owner has read and said yes to, by its name in ADDED. */
-export const APPROVED_ADDED: string[] = [];
+export const APPROVED_ADDED: string[] = ['merchantAtTable', 'supper', 'denBeasts', 'furnaceForHire', 'viewingTheSale', 'sideChambers', 'rareOre', 'bookStall', 'pledges', 'cavesApart', 'craftToCraft', 'seasonDishes', 'elderHour', 'teaQuestion', 'shrineBlessing', 'craftLessons', 'permit', 'plays'];
 
 /** `at`: the kind of house, the thing in it, and the button that comes last on its page. */
 export interface Added { id: string; at: [kind: RoomKindId, thing: string, act: RoomAct][]; defs?: Partial<Defs> }

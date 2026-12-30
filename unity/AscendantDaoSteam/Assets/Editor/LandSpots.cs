@@ -115,6 +115,7 @@ namespace AscendantDao.EditorTools
             var need = d["buildings"]; if (need == null || !need.IsObject) return; var e = p != null ? p["entries"] : null; JsonValue left = null;
             foreach (string model in need.Keys)
             {
+                if (model.StartsWith("boardwalk")) continue; // lengths of a walk, which the layout lays over the water: counted as houses, twenty of them stood about the Blood Moon's dry ground
                 int n = (int)need[model].Number; if (e != null) foreach (var what in new[] { "places", "posts", "afloat", "waiting" }) if (e[what] != null) n -= e[what].Items.Count(j => j["model"] != null && j["model"].AsString() == model);
                 if (n <= 0) continue; if (left == null) left = JsonValue.NewObject(); left[model] = JsonValue.Of(n);
             }

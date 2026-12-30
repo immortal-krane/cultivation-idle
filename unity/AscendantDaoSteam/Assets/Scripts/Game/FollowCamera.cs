@@ -188,7 +188,7 @@ namespace AscendantDao.Game
             float dt = Time.deltaTime; if (straight || dt <= 0f) return side; if (calm) { sideTo = 0f; }
             else if (Time.time >= sideLook)
             {
-                sideLook = Time.time + 0.06f; float want = 0f;
+                sideLook = Time.time + (indoors && !late ? 0f : 0.06f); float want = 0f; // in a room at every picture: in a house built narrow the jamb is on the view before the next look
                 if ((flier == null || !flier.Flying) && Doorway.By(target.position, !late) && Clear(focus, Quaternion.Euler(tilt, yaw, 0f) * Vector3.back, dist, target) < TooNear)
                 {
                     float best = 0f, first = Clear(focus, Quaternion.Euler(tilt, yaw, 0f) * Vector3.back, dist, target);

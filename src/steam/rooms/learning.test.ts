@@ -14,11 +14,13 @@ import { DEFS } from './drafts/learning';
 import { ROOM_BY_ID } from './run';
 import type { RoomAct, RoomThing } from './types';
 import { ROOM_KINDS } from './uses';
+import { addedDefs } from './waiting';
 
 const MINE = ['arena', 'shrine', 'library', 'sect', 'home', 'farm', 'barn', 'cavern', 'academy', 'chamber', 'pavilion', 'exam', 'discipline', 'clanhall', 'garden', 'stable', 'nursery', 'bathhouse'];
 const kinds = ROOM_KINDS.filter((k) => MINE.includes(k.id));
 const acts = kinds.flatMap((k) => k.things.flatMap((x) => (x.does ?? []).map((a) => ({ k, x, a }))));
-const defs: Defs = { ...emptyDefs(), ...DEFS } as Defs;
+/** With what the owner has said yes to since (waiting.ts) for these houses; the crafts’ and shops’ are in houses.test.ts. */
+const defs: Defs = { ...emptyDefs(), ...DEFS, grounds: [...(DEFS.grounds ?? []), ...(addedDefs().grounds ?? []).filter((d) => JSON.stringify(kinds).includes(`"${d.id}"`))] } as Defs;
 const uses = acts.filter((y): y is typeof y & { a: Extract<RoomAct, { is: 'use' }> } => y.a.is === 'use');
 /** What the lands' own places teach. */
 const theirs = (JSON.parse(readFileSync('docs/world-plan/improve/topics.json', 'utf8')) as { id: string }[]).map((t) => t.id);

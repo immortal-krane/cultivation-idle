@@ -217,12 +217,12 @@ namespace AscendantDao.Game
                     else if (p.stage == 1) { if (Goes(p, scene.line[1], Pace, you)) { p.stage = 2; p.since = Time.time; } }
                     else if (p.stage == 2)
                     {
-                        p.body.Do("Stand", 0.4f); Turn(p, Beings.Yaw(scene.look - p.body.t.position)); bool pours = stood > 1f && stood < 4f || stood > 5f && stood < 7.5f; p.tilt = Mathf.MoveTowards(p.tilt, pours ? 1f : 0f, Time.deltaTime * 1.6f); int cup = stood > 5f ? 2 : stood > 1f ? 1 : 0; if (pours && p.stroke != cup) { p.stroke = cup; Poured++; }
+                        bool pours = stood > 1f && stood < 4f || stood > 5f && stood < 7.5f; if (pours) p.body.Own("PourTea", "Stand", 0.4f); else p.body.Do("Stand", 0.4f); Turn(p, Beings.Yaw(scene.look - p.body.t.position)); p.tilt = Mathf.MoveTowards(p.tilt, pours ? 1f : 0f, Time.deltaTime * 1.6f); int cup = stood > 5f ? 2 : stood > 1f ? 1 : 0; if (pours && p.stroke != cup) { p.stroke = cup; Poured++; }
                         if (stood > 8.6f) { p.stage = 3; p.stroke = 0; p.tilt = 0f; }
                     }
                     else if (Goes(p, scene.line[0], Pace, you)) { p.stage = 0; p.since = Time.time; }
                     return true;
-                case "flute": p.body.Do("Meditate", 0.4f); p.tilt = Mathf.MoveTowards(p.tilt, quiet ? 1f : 0f, Time.deltaTime * 0.7f); return true;
+                case "flute": if (quiet) p.body.Do("Meditate", 0.4f); else p.body.Own("PlayFlute", "Meditate", 0.4f); p.tilt = Mathf.MoveTowards(p.tilt, quiet ? 1f : 0f, Time.deltaTime * 0.7f); return true;
                 case "well":
                     if (near < 11f) { none_.Add(scene.key); foreach (var q in scene.parts) Send(q, you, q == scene.parts[0] ? -70f : 70f, false); return true; }
                     p.body.Do(Mathf.FloorToInt(Time.time / 6f) % 2 == i ? "Talk" : "Wait", 0.5f, 0.85f); return true;

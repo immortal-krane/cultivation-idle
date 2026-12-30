@@ -63,7 +63,7 @@ namespace AscendantDao.Game
         void Awake()
         {
             if (Bench.Active || FindAnyObjectByType<CharacterCheck>() != null) { enabled = false; return; }
-            body = rig.walker.GetComponent<CharacterController>(); rig.tell = words => { if (Hud != null) Hud.Toast(words, 3f); }; // without a save there is no screen to say it on
+            body = rig.walker.GetComponent<CharacterController>(); rig.walker.realmNow = Realm; rig.tell = words => { if (Hud != null) Hud.Toast(words, 3f); }; // without a save there is no screen to say it on
             Open();
         }
 
@@ -189,7 +189,7 @@ namespace AscendantDao.Game
             menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
             if (Engine != null && !engineStopped)
             {
-                Cultivation.Tick();
+                Cultivation.Tick(); if (Engine.State == EngineState.Unborn) Between();
                 if (Living && Session.Engine == null) Session.Engine = steam => Engine.Row(steam);
                 if (Engine.State == EngineState.Failed) EngineStopped();
             }
@@ -203,17 +203,24 @@ namespace AscendantDao.Game
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
                 bool anew = false;
                 foreach (var p in places)
-                    if (Reaches(p, firm) && found.Add(Known(p))) { anew = true; if (Session.Data != null || Living) Hud.Toast(p.title + " found."); }
+                    if (Reaches(p, firm) && found.Add(Known(p))) { anew = true; if (Session.Data != null && !Session.Unborn || Living) Hud.Toast(p.title + " found."); }
                 if (anew || Time.unscaledTime >= nextSave && (Living || (firm - saved).sqrMagnitude > 4f || Session.State == SyncState.Offline)) Save();
             }
             if (Living && Engine.TakeWantsSave()) Save();
             var note = Session.TakeNote();
             if (note != null) { Bare.Show(); Hud.Toast(note, 10f); }
             Card();
-            Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
+            Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays, rig.walker.KnowsFlight);
             if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Errand.Says && !Rest.Says && !Peek.Says && !AbodeHome.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) { air.realm = (int)Session.Data["player"]["realm"].Number; air.element = SwordFlight.Purest(Session.Data["player"]); } }
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
+        }
+
+        /// <summary>Their realm now: by the engine while it runs, for they may have broken through since the save was opened. -1 when nobody knows.</summary>
+        int Realm()
+        {
+            var v = Living ? Engine.View : null; var m = v != null ? v["map"] : null; if (m != null && m.IsObject) return (int)m["realm"].Number;
+            return Session != null && Session.Hero != null ? (int)Session.Hero.Realm : -1;
         }
 
         /// <summary>What a place is called among those found: by its land too, since two lands may use one id.</summary>
@@ -260,7 +267,7 @@ namespace AscendantDao.Game
         /// <summary>Write where they last stood firmly. False when nothing may be written.</summary>
         public bool Save()
         {
-            if (Session == null) return false;
+            if (Session == null || Session.Unborn) return false; // between two lives: the save is the website's to go on with
             // The time away is still being caught up, or a cultivator still being made: the save is as it was
             // until then, and the engine counts the same time again from it.
             if (Engine != null && !engineStopped && !Living) return false;
@@ -296,7 +303,22 @@ namespace AscendantDao.Game
             var where = place != null ? place.title : regionName;
             if (v != null) Hud.SetCard(v["name"].AsString(), v["stage"].AsString() + "\n" + where + "\n" + Cultivation.CardLine(), Line());
             else if (Engine != null && Engine.State == EngineState.CatchingUp) Hud.SetCard(h.Name, where + "\n" + Cultivation.CardLine(), Line(), true);
-            else if (h == null) Hud.SetCard(where, "", Line()); else Hud.SetCard(h.Name, content.Realm(h) + "\n" + where, Line());
+            else if (h == null || Session.Unborn) Hud.SetCard(where, "", Line()); else Hud.SetCard(h.Name, content.Realm(h) + "\n" + where, Line());
+        }
+
+        /// <summary>What a save between two lives says of itself, in the owner's approved words (29 December). Empty: the page says what the Chronicle says already.</summary>
+        const string NextLife = "This cultivator is between two lives. Choose the next life on the website, then come back here.";
+        Transform between; bool betweenSaid;
+        /// <summary>The page of one who is between two lives is open (the check asks).</summary>
+        public bool BetweenOpen { get { return between != null && Hud.MenuOpen; } }
+
+        /// <summary>Nobody is born yet: said once as the world comes in, and again by the key that would lead to their cultivation. They can walk, and leave.</summary>
+        void Between()
+        {
+            bool asks = rig.controls.IdleMenu.WasPressedThisFrame(); if (rig.Holding) return;
+            if (Hud.MenuOpen) { if (asks && between != null) Hud.CloseAll(); return; } if (betweenSaid && !asks) return; betweenSaid = true;
+            between = Hud.OpenMenu("Reincarnation", NextLife.Length > 0 ? NextLife : "The soul drifts toward the wheel of reincarnation.", 900);
+            Hud.Button(between, "Save and leave the game", () => { Hud.CloseAll(); Application.Quit(); }); Hud.Button(between, "Close", () => Hud.Close());
         }
 
         public string Line()

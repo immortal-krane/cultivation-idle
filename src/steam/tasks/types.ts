@@ -62,6 +62,8 @@ export interface When {
   sky?: string[];
   /** Every so many days of the calendar, on this one of them. */
   every?: { days: number; on: number };
+  /** Only in this season of the calendar. */
+  season?: 'spring' | 'summer' | 'autumn' | 'winter';
   realm?: number;
   /** Tasks that must have been finished before. */
   done?: string[];

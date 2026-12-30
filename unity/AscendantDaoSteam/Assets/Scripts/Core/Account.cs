@@ -190,6 +190,9 @@ namespace AscendantDao.Game
             return true;
         }
 
+        /// <summary>Opened between two lives: the website's wheel has turned and nobody is born of it yet. Only the website goes on from there, so nothing is ever written over such a save here, whoever asks.</summary>
+        public bool Unborn { get { var made = Data != null ? Data["created"] : null; return made != null && made.Kind == JsonKind.Bool && !made.Bool; } }
+
         public ReturnSpot ReturnSpot(IDictionary<string, double> realmReq) { return Places.Return(Data, realmReq); }
 
         // One write at a time, off the main thread: copying and signing a late-game save takes long
@@ -220,7 +223,7 @@ namespace AscendantDao.Game
         {
             lock (gate)
             {
-                if (Data == null && !fresh || State == SyncState.UpdateRequired || State == SyncState.Conflict || State == SyncState.Unreadable) return false;
+                if (Data == null && !fresh || Unborn || State == SyncState.UpdateRequired || State == SyncState.Conflict || State == SyncState.Unreadable) return false;
                 waiting = true;
                 waitingPlace = place;
                 waitingFound = found == null ? null : new List<string>(found);

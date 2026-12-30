@@ -74,11 +74,11 @@ namespace AscendantDao.EditorTools
                 }
                 else
                 {
-                    string town = j["town"].AsString(), which = j["which"] != null ? j["which"].AsString() : "large"; if (!villages.Exists(v => v.id == town)) town = "city"; // a walled city is no village
+                    string town = j["town"].AsString(), which = j["which"] != null ? j["which"].AsString() : "large"; Vector2 near = which == "near" ? new Vector2(-(float)j["at"].Items[0].Number, -(float)j["at"].Items[1].Number) : Vector2.zero; if (!villages.Exists(v => v.id == town)) town = "city"; // a walled city is no village
                     foreach (string kind in j["of"].AsString().Split(' ')) { if (got != null) break; float best = float.MinValue; foreach (var p in kitPicks)
                     {
                         string id2, sort; Vector2 mid; float rad; if (used.Contains(p) || InSect(p.f.c)) continue; TownOf(p.f.c, out id2, out sort, out mid, out rad); if (id2 != town) continue; var open = OpenOf(p); if (open == null || p.f.cat != kind && !open.name.StartsWith(kind, System.StringComparison.Ordinal)) continue;
-                        float d = Vector2.Distance(p.f.c, mid), s = which == "centre" ? -d : which == "edge" ? d : p.f.w * p.f.d - d * 0.01f; if (s > best) { best = s; got = p; }
+                        float d = Vector2.Distance(p.f.c, mid), s = which == "near" ? -Vector2.Distance(p.f.c, near) : which == "centre" ? -d : which == "edge" ? d : p.f.w * p.f.d - d * 0.01f; if (s > best) { best = s; got = p; }
                     } }
                 }
                 if (got == null) { report.Add("  houses: " + id + ": " + why + "; nothing is changed"); continue; }

@@ -1,5 +1,6 @@
 // How a ground's animals pass the time while nobody hunts them: they go down to drink, some lie down for the night, a hunter
-// creeps up on a grazer, rushes it and gives up, and the others start when one of them is struck.
+// creeps up on a grazer, rushes it and gives up, and the others start when one of them is struck. A grazer much bigger than
+// the hunter does not run: it turns and stands, and it is the hunter that goes (off with -nostandsto).
 //
 // All of it happens inside Mode.Roam, after Herd.One has looked whether they see you: a fight begins there and nowhere
 // else, from as far off as ever, whatever they were at. No hunter ever gets to what it is after, no beast is wounded here,
@@ -13,7 +14,7 @@ namespace AscendantDao.Game
     {
         public enum Doing { Nothing, ToWater, Drinks, Creeps, Rushes, Bolts, Looks, Sleeps }
 
-        const float CreepPace = 0.8f, RushFrom = 5.5f, Short = 2.4f, StartsAt = 28f, Low = 0.4f, Settles = 10f;
+        const float CreepPace = 0.8f, RushFrom = 5.5f, Short = 2.4f, StartsAt = 28f, Low = 0.4f, Settles = 10f, RunsFrom = 1.15f, Dares = 1.6f;
         const int Rays = 16, Walk = 30; // to water: no further than the slowest gets before it would give up
         readonly List<Vector3> banks = new List<Vector3>(), deeps = new List<Vector3>(); int looked, nextBank; float nextCreep, nextDrink;
 
@@ -22,6 +23,9 @@ namespace AscendantDao.Game
         /// <summary>For the check, to see that it can fail: they only wander and graze, as before (`-dullherd`).</summary>
         static bool Dull { get { if (!asked) { asked = true; dull = Route.Flag("-dullherd"); } return dull; } }
         static bool asked, dull;
+        /// <summary>For the check, to see that it can fail: a hunter goes for nothing bigger than itself, as before (`-nostandsto`).</summary>
+        static bool Meek { get { if (!meekAsked) { meekAsked = true; meek = Route.Flag("-nostandsto"); } return meek; } }
+        static bool meekAsked, meek;
         /// <summary>How many places to drink this ground has (the check asks).</summary>
         internal int Banks { get { return banks.Count; } }
         internal bool Looked { get { return looked >= Rays; } }
@@ -68,14 +72,18 @@ namespace AscendantDao.Game
             }
             if (q.beast.way == Beast.Way.Prowls && q.beast.hover <= 0f && (wish == Doing.Creeps || Time.time > nextCreep && r > 0.55f))
             {
-                Quarry prey = null; float near = 24f; foreach (var o in all) { if (o == q || !Hunted(q, o)) continue; float d = Flat(o.At, q.At); if (d > RushFrom + 1.5f && d < near) { near = d; prey = o; } }
+                Quarry prey = null; float near = 24f; foreach (var o in all) { if (o == q || !Hunted(q, o)) continue; float d = Flat(o.At, q.At); if (d > Shows(q, o) + 1.5f && d < near) { near = d; prey = o; } }
                 if (prey != null) { Take(q, Doing.Creeps, 0f); q.after = prey; nextCreep = Time.time + 45f + 45f * Random.value; return true; }
             }
             return false;
         }
 
-        /// <summary>What a hunter would go for: a grazer at its ease, and no bigger than itself.</summary>
-        internal static bool Hunted(Quarry q, Quarry o) { return o.Alive && o.mode == Quarry.Mode.Roam && !o.breed.king && o.beast.way == Beast.Way.Grazes && o.beast.hover <= 0f && o.doing != Doing.Bolts && o.beast.Weight <= q.beast.Weight * 1.05f; }
+        /// <summary>What a hunter would go for: a grazer at its ease, and not so big that it would be folly.</summary>
+        internal static bool Hunted(Quarry q, Quarry o) { return o.Alive && o.mode == Quarry.Mode.Roam && !o.breed.king && o.beast.way == Beast.Way.Grazes && o.beast.hover <= 0f && o.doing != Doing.Bolts && o.beast.Weight <= q.beast.Weight * (Meek ? 1.05f : Dares); }
+        /// <summary>So much bigger than the hunter that it does not run from it.</summary>
+        internal static bool StandsTo(Quarry q, Quarry o) { return o.beast.Weight > q.beast.Weight * RunsFrom; }
+        /// <summary>From how near the hunter shows itself, middle to middle: before a big one's head, not under it.</summary>
+        static float Shows(Quarry q, Quarry o) { return RushFrom + (StandsTo(q, o) ? o.beast.deep * 0.5f : 0f); }
 
         /// <summary>A moment of what it is at. False: nothing, and it wanders and grazes as ever.</summary>
         bool Lives(Quarry q, float dt)
@@ -93,6 +101,7 @@ namespace AscendantDao.Game
                 case Doing.Creeps:
                     if (q.after == null || !Hunted(q, q.after) || q.timer < -GiveUp) { Idle(q, 2f); return true; }
                     float off = Flat(q.At, q.after.At); q.beast.Low(Low);
+                    if (off <= Shows(q, q.after) && StandsTo(q, q.after)) { var big = q.after; Rouse(big); big.goal = big.At; big.from = q.At; Take(big, Doing.Looks, 4f); Bolt(q, big.At, 2.2f); return true; } // seen: the big one turns on it, and it goes
                     if (off <= RushFrom) { Take(q, Doing.Rushes, 1.2f); q.beast.Low(0f); q.from = q.after.At; Bolt(q.after, q.At, 2.6f); return true; }
                     if (Step(q, q.after.At, CreepPace, dt) <= 0f) Idle(q, 2f); return true;
                 case Doing.Rushes:

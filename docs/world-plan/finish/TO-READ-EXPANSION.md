@@ -84,9 +84,10 @@ In every pawnshop you can borrow stones on something of your own.
 
 You can cancel an order with any craftsman.
 
-- You can take the order back until it is ready, and get all your materials, in their plainest grade. The stones come back only in the first hour, before the work begins. (or: in the first half of the time)
+- You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins.
 - Take an order back
-- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, of the plainest grade. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, and what you paid for it is not returned.)
+- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, in the plainest grade. If you gave better ones, the difference is lost. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, so the 60 spirit stones that you paid are lost.)
+- Once it is ready, in place of taking it back: Fetch what is ready
 - Take it back / Leave it
 - You take the order back, and your materials with it. (or: You take the order back, with your materials and 60 spirit stones.)
 
@@ -578,11 +579,11 @@ In Red Dust City you swap a sheet of Xuan paper for a strip of a map that shows 
 
 In the Arrow Orchard you gather fallen ironwood, every tenth day.
 
-★ *New to the story of the world:* Old Ge prunes the red trees, but nobody has ever cut one for its wood.
+★ *New to the story of the world:* Old Ge prunes the red trees, but no tree here is felled for timber.
 
 **What the wind has let go**
 
-- “I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
+- “I prune,” says Old Ge. “That is for the tree. No tree here is felled for timber. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
 - *Go along the rows, and take up what lies there.*
   - A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.
   - Here one is hanging by a strip of bark. You put your hands behind your back and go on.
@@ -668,7 +669,7 @@ At the Beast Head, a tamer of the sect from the fourth rank on may ask Ba Tiesha
 
 ★ *New to the story of the world:* Ba Tieshan’s dragon ride as it really was: he was nine, the dragon was as long as he was, and hurt, and he carried it.
 
-- Something to know, **How one leads a strong beast**: Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.
+- *Steward Bo Shan, afterwards.* **How one leads a strong beast** Do not go in front. Go beside it, a little behind the shoulder, and want to go where it is going. After a year it will ask you.
 
 **One question, through the door**
 

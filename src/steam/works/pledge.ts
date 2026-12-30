@@ -22,7 +22,7 @@ function home(s: GameState): Page {
 }
 function list(s: GameState, n: number): Page {
   const all = Object.keys(s.bank).filter((id) => ITEMS[id] && pledgePays(id) > 0 && ITEMS[id].category !== 'currency').sort((a, b) => pledgePays(b) - pledgePays(a)), { shown, more } = part(all, n, (p) => `give:${p}`);
-  return { title: 'Leave something here', sub: 'Pledges', text: all.length ? [] : ['You have nothing with you that they would lend for.'], notes: [], buttons: [...shown.map((id) => { const why = pledgeWhy(s, id); return button(`ask:${id}`, itemName(id), why ?? `They lend ${stones(pledgePays(id))}`, !why); }), ...more, button('home', 'Back')] };
+  return { title: 'Leave something here', sub: 'Pledges', text: all.length ? [] : ['You have nothing with you that they would lend for.'], notes: [], buttons: [...shown.map((id) => { const why = pledgeWhy(s, id); return button(`ask:${id}`, itemName(id), why ?? `They lend ${stones(pledgePays(id))}`, !why); }), ...more] };
 }
 const ask = (s: GameState, id: string): Page => ({
   title: itemName(id), sub: 'Pledges', text: [`They give you ${stones(pledgePays(id))} for it now. To have it back costs ${stones(redeemCosts(id))}.`], notes: ['Nothing that is pledged comes with you into another life.'],

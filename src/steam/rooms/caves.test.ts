@@ -8,6 +8,7 @@ import { deserialize, serialize } from '../../engine/save';
 import { createInitialState } from '../../engine/state';
 import { eyeRank, lotNow, tellLot } from '../../engine/systems/world/eye';
 import { sitDown, understand } from '../../engine/systems/world/ground';
+import { roomPress } from '../doorRoom';
 import { DEFS } from './drafts/learning';
 import { ROOM_BY_ID } from './run';
 
@@ -31,9 +32,24 @@ const reopened = (): void => { now += DAY; g.state.time.worldSec += 1440 * 60; c
 const daos = (): string => JSON.stringify(Object.values(g.state.daos).map((d) => [d.level, d.percent, d.banked]));
 const goods = (): string => JSON.stringify([g.state.spiritStones, g.state.bank]);
 
+/** What only tells them something. */
+const TOLD = ['look', 'dug', 'roams'];
+
 describe('a cave', () => {
+  it('gives nothing for what is only told there', () => {
+    let told = 0;
+    for (const t of cavern.things) (t.does ?? []).forEach((a, i) => {
+      if (!TOLD.includes(a.is)) return;
+      const id = `azureFoothills/town/${a.uses?.[0] ?? 'cavern'}/${t.id}@12#3`, had = [daos(), goods(), JSON.stringify([g.state.known, g.state.kept, g.state.player])];
+      expect(roomPress(g, id, `do:${i}`).page?.title, `${t.id}: ${a.is}`).toBe(a.label);
+      expect([daos(), goods(), JSON.stringify([g.state.known, g.state.kept, g.state.player])], `${t.id}: ${a.is}`).toEqual(had);
+      told++;
+    });
+    expect(told).toBeGreaterThanOrEqual(5);
+  });
+
   it('pays no stones and holds nothing to carry off', () => {
-    for (const a of acts) expect(['sit', 'wall', 'water', 'books', 'use'], a.is).toContain(a.is);
+    for (const a of acts) expect(['sit', 'wall', 'water', 'books', 'use', ...TOLD], a.is).toContain(a.is);
     for (const w of works) expect(['dwell', 'judge']).toContain(w.is);
     expect(JSON.stringify([grounds.map((d) => d.depths), eyes.map((d) => d.gives)])).not.toMatch(/"(stones|item|items|bank)":/);
     expect([grounds.length, eyes.length]).toEqual([4, 2]);

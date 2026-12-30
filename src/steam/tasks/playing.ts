@@ -15,7 +15,7 @@ import { weatherAt } from '../../world3d/sky';
 import * as steam from '../engine';
 import type { Came, Near, Page } from '../page';
 import { TASK_BY_ID } from './list';
-import { endOf, gainOf, inHours, isDone, keepOf, orderOf, rightToday, type Hand } from './run';
+import { daysToSeason, endOf, gainOf, inHours, isDone, keepOf, orderOf, rightToday, type Hand } from './run';
 import type { Mark, Part, Task } from './types';
 
 export interface Seen { pages: Page[]; words: string[] }
@@ -55,8 +55,10 @@ export function open(land: string, done: string[] = [], realm = 0, change?: (s: 
 }
 export function nextDay(days = 1) { const s = state(); s.time.worldSec += WALK_DAY_SEC * days; reopen(s); }
 
-/** Go on to a day on which the sky is right for it at some hour, if it asks for one. */
+/** Go on to its season, and to a day on which the sky is right for it at some hour, if it asks for them. */
 function findSky(t: Task): void {
+  const wait = t.when?.season ? daysToSeason(state(), t.when.season) : 0;
+  if (wait) nextDay(wait);
   const { sky, hours } = t.when ?? {};
   if (!sky) return;
   const s = state();

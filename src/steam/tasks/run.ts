@@ -16,12 +16,12 @@ import { fairOrder, orderWhy, type Order } from '../../engine/systems/orders';
 import { craftRank } from '../../engine/systems/steamCraft';
 import type { CourseHand } from '../../data/steamWorks';
 import { courseOf, ranCourse } from '../../engine/systems/world/course';
-import { calendar } from '../../engine/systems/time';
+import { calendar, calendarAt } from '../../engine/systems/time';
 import { weatherAt } from '../../world3d/sky';
 import { LAND } from '../../world3d/regions';
 import { hasMount } from '../mounts';
 import { refused } from '../page';
-import type { Guess, Hours, Mark, Marks, Part, Task } from './types';
+import type { Guess, Hours, Mark, Marks, Part, Task, When } from './types';
 
 /** What came of it. `ended`: the last part is done. `fresh`: a part was finished, and another waits. */
 export interface Told { words: string; ended?: true; fresh?: true }
@@ -52,6 +52,15 @@ const triesOf = (t: Task): string => `${t.id}.tries`;
 /** One wrong guess of today's, written down so that putting it down gives no new tries. */
 const tryOf = (t: Task, part: number, i: number): string => `${triesOf(t)}${part}.${i}`;
 
+/** How many of the walk's days until the calendar has this season: 0 while it has. */
+export function daysToSeason(s: GameState, season: NonNullable<When['season']>): number {
+  if (calendar(s).season === season) return 0;
+  let d = 1;
+  while (calendarAt((walkDay(s) + d) * WALK_DAY_SEC).season !== season) d++;
+  return d;
+}
+const notFor = (days: number): string => (days === 1 ? 'Not today. Come tomorrow.' : `Not today. Come in ${days} days.`);
+
 /** Why it cannot be begun, or gone on with, at this hour of the walk's day. Empty when it can. */
 export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) => Task | undefined): string {
   if (isDone(s, t) && !t.again) return 'You have done this.';
@@ -73,9 +82,10 @@ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) =
   if ((isDone(s, t) || p.nextDay) && metToday(s, t.id) && !t.course) return 'That is enough for today. Come back tomorrow.';
   if (p.is === 'guess' && metToday(s, triesOf(t))) return 'You have had your tries today. Come back tomorrow.';
   if (w?.every && walkDay(s) % w.every.days !== w.every.on) {
-    const days = (w.every.on - (walkDay(s) % w.every.days) + w.every.days) % w.every.days;
-    return days === 1 ? 'Not today. Come tomorrow.' : `Not today. Come in ${days} days.`;
+    return notFor((w.every.on - (walkDay(s) % w.every.days) + w.every.days) % w.every.days);
   }
+  const season = w?.season ? daysToSeason(s, w.season) : 0;
+  if (season) return notFor(season);
   if (w?.hours && !inHours(hour, w.hours)) return only(w.hours);
   // Asked before they set out: what they carry, and whether the board still has work this week.
   if (t.order) { const no = orderWhy(s, orderOf(t)); if (no) return no; }

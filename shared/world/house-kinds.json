@@ -1,5 +1,5 @@
 {
-  "about": "New houses made of buildings that stand already, land by land (docs/world-plan/improve/HOUSES.md). The world builder (unity/AscendantDaoSteam/Assets/Editor/HouseDeal.cs) uses only those whose id is in \"approved\": the 73 the owner said yes to on 28 December 2026. Not among them: Reed Landing's ferry and the shipyard at Tidewatch. town: the id of the settlement in shared/world/town-spots.json; of: which of its houses, best first: the beginning of a kit model's name or what the plan keeps it as (home, noble, craft, guard...); which: the largest of them, or the one nearest to the centre or the edge. place: the id of a place in the land's own plan instead. word: the engine's word for the house (CALLED in src/steam/rooms/run.ts).",
+  "about": "New houses made of buildings that stand already, land by land (docs/world-plan/improve/HOUSES.md). The world builder (unity/AscendantDaoSteam/Assets/Editor/HouseDeal.cs) uses only those whose id is in \"approved\": the 73 the owner said yes to on 28 December 2026. Since then the owner has also said yes to the shipyard at Tidewatch (card c81, 29 December). town: the id of the settlement in shared/world/town-spots.json; of: which of its houses, best first: the beginning of a kit model's name or what the plan keeps it as (home, noble, craft, guard...); which: the largest of them, or the one nearest to the centre or the edge, or \"near\": the one nearest to \"at\" (metres east and north). place: the id of a place in the land's own plan instead. word: the engine's word for the house (CALLED in src/steam/rooms/run.ts).",
   "approved": [
     "azureFoothills:martialAcademy",
     "azureFoothills:duelHall",
@@ -47,6 +47,7 @@
     "mirageSands:camelYard",
     "leviathanCoast:ferry",
     "leviathanCoast:spiritKitchen",
+    "leviathanCoast:boatyard",
     "leviathanCoast:messenger",
     "leviathanCoast:terraceGarden",
     "soulValley:ancestralHall",
@@ -123,7 +124,7 @@
     {"id":"mirageSands:camelYard","land":"mirageSands","town":"saltferry","word":"camelYard","of":"hmMirage home","which":"edge","why":"The salt goes on by camel."},
     {"id":"leviathanCoast:ferry","land":"leviathanCoast","town":"tidewatch","word":"ferry","of":"hmCoastLongHouse home","which":"edge","why":"The boats to the islands."},
     {"id":"leviathanCoast:spiritKitchen","land":"leviathanCoast","town":"tidewatch","word":"spiritKitchen","of":"hmCoastHouse home","which":"centre","why":"Whatever the sea gave that morning."},
-    {"id":"leviathanCoast:boatyard","land":"leviathanCoast","town":"tidewatch","word":"boatyard","of":"hmCoastHouse home","which":"edge","why":"Whoever sails from Tidewatch Pier has a boat, and every boat has a leak."},
+    {"id":"leviathanCoast:boatyard","land":"leviathanCoast","town":"tidewatch","word":"boatyard","of":"home","which":"near","at":[9923,278],"why":"Whoever sails from Tidewatch Pier has a boat, and every boat has a leak."},
     {"id":"leviathanCoast:messenger","land":"leviathanCoast","town":"gullwatch","word":"messenger","of":"hmCoast home","which":"edge","why":"The last house with news of the ships."},
     {"id":"leviathanCoast:terraceGarden","land":"leviathanCoast","town":"dewfield","word":"terraceGarden","of":"hmCoast home","which":"edge","why":"The one village of the coast where something grows."},
     {"id":"soulValley:ancestralHall","land":"soulValley","town":"lanternRest","word":"ancestralHall","of":"hmSoulHall noble home","which":"large","why":"In this valley the dead have more visitors than the living."},

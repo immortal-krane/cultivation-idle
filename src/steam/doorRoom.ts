@@ -23,7 +23,7 @@ import { eyeOf, eyeRank } from '../engine/systems/world/eye';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { describeModifier, duration } from '../ui/format';
 import { purse, stones, viewing } from './doorAuction';
-import { slept } from './doorCraft';
+import { boatPress, slept } from './doorCraft';
 import { readPress } from './doorRead';
 import { sitPress } from './doorSit';
 import { doorAt, doorClosed, doorPage, doorPress, ownPage, ownPress, under, type Door, type Keeps } from './doors';
@@ -118,7 +118,7 @@ function offered(g: Game, r: Room, act: RoomAct): boolean {
   if (act.is === 'cart') return !!doorOf(r, 'merchant') && !!cartsAt(g.state).length;
   if (act.is === 'dug') return !!rareOre(g.state, r.land);
   if (act.is === 'roams') return !!groundsOf(r.land).length;
-  if (act.is === 'own') return isUnlocked(g.state, OWNS[act.page]);
+  if (act.is === 'own') return act.page === 'boat' ? g.state.kept.boat.own : isUnlocked(g.state, OWNS[act.page]);
   if (act.is === 'hire') return daysKnown(g.state, r) < act.until || hired(g.state, r, act);
   if (act.is === 'viewing') return !!doorOf(r, 'auction');
   if (act.is === 'wall') return !!Math.round(g.state.player.karma) && isUnlocked(g.state, 'meridians') && isUnlocked(g.state, 'seclusion');
@@ -209,7 +209,7 @@ function done(g: Game, r: Room, act: RoomAct, inner: string | null): RoomCame | 
       const c = inner === 'doctor' ? doorPress(g, doorOf(r, 'market'), 'doctor') : null;
       return came({ toast: c?.toast ?? '', page: doctorPage(g.state) });
     }
-    case 'own': return inner === null ? ownPage(g, act.page) : ownPress(g, act.page, inner);
+    case 'own': return act.page === 'boat' ? boatPress(g, inner) : inner === null ? ownPage(g, act.page) : ownPress(g, act.page, inner);
     case 'bench': return { ...came({}), bench: act.craft };
     case 'hire': {
       if (hired(s, r, act)) return { ...came({}), bench: act.craft };

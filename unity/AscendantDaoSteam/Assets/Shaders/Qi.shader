@@ -21,7 +21,7 @@ Shader "AscendantDao/Qi"
             float4 _Qi;     // how many of the motes (0 to 1), how fast the draught, the ring's age (0 to 1, less than 0 none), how bright
             float4 _QiTint; // the colour of the ground they sit on, and how much of all this is meant (0: the plain look)
             float4 _QiFrom; // where the motes set out there: how high over the body's middle, over how much height, how far out, how much they turn
-            float4 _QiShape; // what they are there: x 0 motes, 1 embers, 2 flakes of frost, 3 wisps, 4 rings as on water among the motes; y how large; z how much of what lies behind they cover
+            float4 _QiShape; // what they are there: x 0 motes, 1 embers, 2 flakes of frost, 3 wisps, 4 rings as on water among the motes; y how large; z how much of what lies behind they cover; w 1 with the calm setting: no flicker, and slow turning and waving
             struct Attributes { float3 seed : POSITION; float3 corner : TEXCOORD0; };
             struct Varyings { float4 cs : SV_POSITION; float3 uv : TEXCOORD0; half a : TEXCOORD1; };
 
@@ -44,8 +44,8 @@ Shader "AscendantDao/Qi"
                 [branch] if (_QiShape.x > 0.5)
                 {
                     float what = _QiShape.x; size *= _QiShape.y; float2 along = normalize(run + float2(0.001, 0));
-                    if (what < 1.5) { q = c * size * float2(0.75, 1.7 - 0.5 * in_); flicker = 0.7 + 0.3 * sin(_Time.y * 17 + own * 50); }
-                    else if (what < 2.5) { float s, k; sincos(_Time.y * (own - 0.5) * 1.6 + own * 40, s, k); q = float2(c.x * k - c.y * s, c.x * s + c.y * k) * size * (1 - 0.5 * in_); }
+                    if (what < 1.5) { q = c * size * float2(0.75, 1.7 - 0.5 * in_); flicker = _QiShape.w > 0.5 ? 0.8 : 0.7 + 0.3 * sin(_Time.y * 17 + own * 50); }
+                    else if (what < 2.5) { float s, k; sincos(_Time.y * (own - 0.5) * (_QiShape.w > 0.5 ? 0.4 : 1.6) + own * 40, s, k); q = float2(c.x * k - c.y * s, c.x * s + c.y * k) * size * (1 - 0.5 * in_); }
                     else if (what < 3.5) q = (along * c.x * 5.5 + float2(-along.y, along.x) * c.y * 1.2) * size;
                     else if (frac(own * 57.3) < 0.2)
                     {
@@ -72,7 +72,7 @@ Shader "AscendantDao/Qi"
                         float t = abs(frac(atan2(c.y, c.x) / 1.0472 + 0.5) - 0.5) * 1.0472; float2 arm = float2(cos(t), sin(t)) * r;
                         a = smoothstep(0.13, 0.04, arm.y) * smoothstep(1, 0.85, r); a = max(a, smoothstep(0.12, 0.04, abs(arm.y - (arm.x - 0.42) * 0.8)) * step(0.42, arm.x) * smoothstep(0.8, 0.7, arm.x)); a = max(a, saturate(1 - r) * 0.25);
                     }
-                    else if (i.uv.z < 4.5) { float y = c.y + 0.35 * sin(c.x * 3.2 + _Time.y * 1.3); a = exp(-y * y * 14) * saturate(1 - c.x * c.x) * 0.8; } // a wisp: a thread that waves
+                    else if (i.uv.z < 4.5) { float y = c.y + 0.35 * sin(c.x * 3.2 + _Time.y * (_QiShape.w > 0.5 ? 0.3 : 1.3)); a = exp(-y * y * 14) * saturate(1 - c.x * c.x) * 0.8; } // a wisp: a thread that waves
                     else if (i.uv.z < 5.5) a = smoothstep(0.74, 0.9, r) * smoothstep(1, 0.92, r) + smoothstep(0.4, 0.52, r) * smoothstep(0.62, 0.55, r) * 0.45, a *= 0.65; // a ring, and a fainter one in it
                     else a = saturate(1 - r) * 0.6 + smoothstep(0.4, 0.15, r) * 0.6;
                     a = saturate(a * i.a); return half4(_QiTint.rgb * a * _Qi.w, a * _QiShape.z * saturate(_Qi.w));

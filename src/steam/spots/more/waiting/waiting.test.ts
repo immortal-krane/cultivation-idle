@@ -57,7 +57,7 @@ afterEach(() => { for (const [id, t] of was.splice(0).reverse()) if (t) TASK_BY_
 
 describe('what waits for the places', () => {
   it('is in no place without its yes, and each group has its words in the list to read', () => {
-    const now = JSON.stringify(base), dir = 'docs/world-plan/finish', read = readdirSync(dir).filter((f) => /^WORDS.*\.md$/.test(f)).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
+    const now = JSON.stringify(base), dir = 'docs/world-plan/finish', read = readdirSync(dir).filter((f) => /^WORDS.*\.md$/.test(f)).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n').replaceAll('\r\n', '\n');
     expect(layOver(base, still, [])).toEqual(base);
     for (const t of still.flatMap((w) => w.more.flatMap((m) => m.tasks ?? []))) expect(now).not.toContain(`"${t.id}"`);
     for (const id of names) expect(read, id).toContain(`## ${id}\n`);

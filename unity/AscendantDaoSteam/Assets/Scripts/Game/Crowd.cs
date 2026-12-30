@@ -590,13 +590,16 @@ namespace AscendantDao.Game
             t.rotation = Quaternion.Euler(0, l.yaw, 0);
         }
 
+        static bool Meal { get { var c = DayClock.Now; return c != null && (DayClock.Within(c.hour, 11.5f, 13.5f) || DayClock.Within(c.hour, 17.5f, 19.5f)); } }
+
         /// <summary>Two people talk by turns: one speaks while the other listens, and a keeper now and then sees to the goods.</summary>
         void Together(Live l, Act act, int with)
         {
             int low = Mathf.Min(l.id, with);
             int turn = Mathf.FloorToInt(Time.time / (4.5f + 3f * Chance(low, 3)) + low * 0.37f);
             bool speaks = turn % 2 == 0 == (l.id == low), sits = act == Act.SitTalk || act == Act.Sit;
-            Do(l, sits ? (speaks ? "SitTalk" : "Sit") : speaks ? "Talk" : "Wait", 0.5f);
+            bool eats = sits && !speaks && act == Act.SitTalk && Meal && Beings.OwnClip(l.body.figure, "Eat"); // whoever listens at a table eats, once there is a clip of it
+            Do(l, eats ? "Eat" : sits ? (speaks ? "SitTalk" : "Sit") : speaks ? "Talk" : "Wait", 0.5f);
             if (turn == l.turn) return;
             if (l.turn >= 0 && act == Act.Keep && !speaks && Chance(low, turn) < 0.45f) l.body.figure.Once("Use", 0.25f);
             l.turn = turn;

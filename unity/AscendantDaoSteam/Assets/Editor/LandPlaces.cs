@@ -269,6 +269,12 @@ namespace AscendantDao.EditorTools
                 var go = KitStreet.Place(root.transform, wheel, kitMat, new Vector3(at.x, f.y + (canal ? 0.35f : silent ? 2f : 1f), at.y), YawOfDir(front), false);
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
                 var turn = go.AddComponent<AscendantDao.Game.Turning>(); turn.degreesASecond = silent ? 6f : 16f;
+                if (!canals.Exists(c => c.runs > 0f)) continue; // in a land whose canals run, its lowest paddles go the way the water goes, and no faster than it
+                int gx = Mathf.RoundToInt(at.x - X0), gz = Mathf.RoundToInt(at.y - Z0); if (gx < 0 || gz < 0 || gx >= FW || gz >= FH) continue;
+                var runs = Stream(gx, gz); if (runs.magnitude < 0.05f) { report.Add("    mill wheel at " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N: no water runs by it"); continue; }
+                var side = go.transform.right; float by = runs.x * side.x + runs.y * side.z; // turned about its own +Z, a wheel's foot goes to its own right
+                turn.degreesASecond = Mathf.Sign(by) * Mathf.Clamp(Mathf.Abs(by) / 2.5f * Mathf.Rad2Deg, 4f, 16f);
+                report.Add("    mill wheel at " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N: turns with the water, " + turn.degreesASecond.ToString("0") + " degrees a second (the water goes " + runs.magnitude.ToString("0.00") + " m a second, " + by.ToString("0.00") + " of it along the wheel)");
             }
         }
 

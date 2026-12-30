@@ -268,7 +268,7 @@ namespace AscendantDao.Game
         bool Use()
         {
             var folk = Folk.Here; if (folk == null || folk.keeper == null) return false;
-            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
+            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { if (telling.beat.story != b.story || telling.beat.verb.Length == 0) cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
             if (!folk.Says) return false;
             string near = folk.Near_;
             foreach (var b in here)

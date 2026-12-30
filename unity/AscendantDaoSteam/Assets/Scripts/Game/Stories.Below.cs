@@ -85,7 +85,7 @@ namespace AscendantDao.Game
                 See("mast", 0.9f, 4.8f, 0f, 1.4f, "Look up", "A square of sky, where a mast once stood."),
                 See("line", 0f, 12.4f, -0.24f, 1.8f, "Look at the walls", "A dark line runs round the hold, as high as your knee. The tide comes up to it.") } }
         };
-        const bool AllCaves = false;
+        const bool AllCaves = true;
         static bool HeldWords { get { return heldWords ?? (heldWords = AllCaves || Route.Flag("-waitingwords")).Value; } } static bool? heldWords;
 
         static bool Dumb { get { return dumb ?? (dumb = Route.Flag("-noreads")).Value; } } static bool? dumb; // to see the game, and the check, without them

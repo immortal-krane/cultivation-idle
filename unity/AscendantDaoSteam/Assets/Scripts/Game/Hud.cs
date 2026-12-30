@@ -91,17 +91,17 @@ namespace AscendantDao.Game
         }
 
         /// <summary>The same line for the streamed world: its one menu, once there is a cultivator to open it for.</summary>
-        public void HelpWorld(bool menu, bool flying, string use)
+        public void HelpWorld(bool menu, bool flying, string use, bool flies = true)
         {
             if (help == null || controls == null) return;
-            inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; if (Asking) use = ""; // the prompt says what the key does
+            inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; helpFlies = flies; if (Asking) use = ""; // the prompt says what the key does
             var c = controls;
             if (KnownKeys.Never || !KnownKeys.Wanted && !flying) { Keys(use == "ride" && !flying ? c.Label(c.Interact) + " ride" : ""); return; } // nothing else says that the beast can be mounted here
             if (flying) { Keys("Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"); return; }
-            Keys((menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly"));
+            Keys((menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad || !flies ? "" : "   " + c.Label(c.Fly) + " fly"));
         }
 
-        bool inWorld, helpMenu, helpFlying, asked; string helpUse;
+        bool inWorld, helpMenu, helpFlying, helpFlies = true, asked; string helpUse;
         /// <summary>The prompt offers something the use key does.</summary>
         bool Asking { get { return prompt != null && prompt.gameObject.activeSelf && !string.IsNullOrEmpty(saidKey); } }
         /// <summary>The line of keys and the lines of the card, as they are written now (the check asks).</summary>
@@ -141,7 +141,7 @@ namespace AscendantDao.Game
         }
 
         /// <summary>The line of keys is written again as a prompt comes or goes, and not only at the next look round.</summary>
-        void Reask() { if (Asking == asked) return; asked = !asked; if (inWorld) HelpWorld(helpMenu, helpFlying, helpUse); }
+        void Reask() { if (Asking == asked) return; asked = !asked; if (inWorld) HelpWorld(helpMenu, helpFlying, helpUse, helpFlies); }
 
         string written, saidLine, saidUnder, saidKey;
         void Write(string line, string under)

@@ -371,7 +371,7 @@ export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken:
 /** One file of the second layer. `broken`: why it could not be read at all. */
 export interface MoreDraft { file: string; more: More[]; broken: string[] }
 /** New words for places whose second layer they have read already (more/waiting/, docs/world-plan/finish/WORDS*.md), group by group. */
-export const APPROVED_WAITING: string[] = [];
+export const APPROVED_WAITING: string[] = ['lentInTheHills', 'fiveThingsTold', 'nightInTheStable', 'rodAndNet', 'stripInTheWindow', 'eelSupper', 'throughTheDoor', 'twineOnTheNail', 'supperOfRazors', 'lettingOut', 'boxInTheVault', 'atHerFeet', 'lampsOfTheGuests', 'shardThatSweats', 'postsAsYouLike', 'lowestStep', 'gateIsOpen', 'offTheCart', 'ownBeastInThePens', 'sluiceIsTold', 'priceInSilk', 'lampOfBone', 'theGoodColumn', 'lentAndUseful', 'redWindfall', 'loadTheCart', 'dressTheStone', 'fieldLunch', 'greyToWhite', 'doorInLine', 'riders', 'redSnowInWinter', 'vinegarToOrder', 'ironShoes', 'mirrorKnows'];
 const WAITING: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/waiting/*.ts', '!./more/waiting/*.test.ts', '!./more/waiting/lay.ts']);
 const MORE: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/*.ts', '!./more/*.test.ts']);
 /** The second layer as its writers leave it: `export const MORE: More[]` in each file. */

@@ -63,8 +63,8 @@ export type RoomAct = { label?: string; wants?: Wants; /** Not shown at any othe
   | { is: 'roams' }
   /** Something to go and see: it is told, and that is all. */
   | { is: 'look'; text: string }
-  /** One of their own pages: the ring, their home, their beasts (doors.ts, OWN). */
-  | { is: 'own'; page: 'bag' | 'home' | 'beast' }
+  /** One of their own pages: the ring, their home, their beasts (doors.ts, OWN); or their boat's (doorCraft.ts), for whoever has one. */
+  | { is: 'own'; page: 'bag' | 'home' | 'beast' | 'boat' }
   | { is: 'bed' }
   /** The mission board and the treasury of the sect that holds the land. */
   | { is: 'sect' }

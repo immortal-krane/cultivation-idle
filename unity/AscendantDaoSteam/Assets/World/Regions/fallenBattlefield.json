@@ -1,5 +1,5 @@
 {
-  "loose": {"bushes": 0.9, "stone": "75695f", "scree": 0.4, "soil": 0.5, "stand": [{"what": "brokenBanner", "at": [2522,-3871], "face": 3}, {"what": "kilnChimney", "at": [819,-3440], "face": 214}, {"what": "wardWell", "at": [3860,-4005], "face": 8}]},
+  "loose": {"bushes": 0.9, "stone": "75695f", "scree": 0.4, "soil": 0.5, "stand": [{"what": "brokenBanner", "at": [2522,-3871], "face": 3}, {"what": "kilnChimney", "at": [819,-3440], "face": 214}, {"what": "wardWell", "at": [3860,-4005], "face": 8}, {"what": "treeSnapped", "at": [2476,-4179], "face": 145, "within": 6, "rise": 2.5}, {"what": "treeSnapped", "at": [2447,-4202], "face": 160, "within": 6, "rise": 2.5}, {"what": "brokenBanner", "at": [2474,-4202], "face": 230, "within": 6, "rise": 2}], "untouched": [{"at": [2460,-4189.4], "in": 7.5, "out": 20, "clear": 36, "ring": 5.4, "what": "nature/flowers", "high": 0.9}]},
   "newFloors": "after", "newSites": "after",
   "land": "fallenBattlefield",
   "spots": ["all"],
@@ -99,16 +99,16 @@
     { "set": "where nothing was trodden", "why": "a hollow no road goes to: flowers in a ring, green grass, a seat", "things": [
       {"what":"nature/flowers","at":[2460,-4185.9],"face":0,"size":0.9},
       {"what":"nature/flowers","at":[2462.3,-4185.1],"face":50,"size":0.9},
-      {"what":"nature/flowersTall","at":[2463.2,-4187.4],"face":100,"size":1.1},
+      {"what":"nature/flowers","at":[2463.2,-4187.4],"face":100,"size":0.9},
       {"what":"nature/flowers","at":[2465.3,-4188.8],"face":150,"size":0.9},
       {"what":"nature/flowers","at":[2464,-4190.9],"face":200,"size":0.9},
-      {"what":"nature/flowersTall","at":[2464.2,-4193.4],"face":250,"size":1.1},
+      {"what":"nature/flowers","at":[2464.2,-4193.4],"face":250,"size":0.9},
       {"what":"nature/flowers","at":[2461.8,-4193.7],"face":300,"size":0.9},
       {"what":"nature/flowers","at":[2460,-4195.4],"face":350,"size":0.9},
-      {"what":"nature/flowersTall","at":[2458.2,-4193.7],"face":40,"size":1.1},
+      {"what":"nature/flowers","at":[2458.2,-4193.7],"face":40,"size":0.9},
       {"what":"nature/flowers","at":[2455.8,-4193.4],"face":90,"size":0.9},
       {"what":"nature/flowers","at":[2456,-4190.9],"face":140,"size":0.9},
-      {"what":"nature/flowersTall","at":[2454.7,-4188.8],"face":190,"size":1.1},
+      {"what":"nature/flowers","at":[2454.7,-4188.8],"face":190,"size":0.9},
       {"what":"nature/flowers","at":[2456.8,-4187.4],"face":240,"size":0.9},
       {"what":"nature/flowers","at":[2457.7,-4185.1],"face":290,"size":0.9},
       {"what":"stoneBench","at":[2460,-4188.5],"face":180}

@@ -248,7 +248,7 @@ namespace AscendantDao.Game
             {
                 new Beat { name = "du", spoke = "cast|duZhanhun", needs = "cast|duZhanhun", unless = "hidden|hpDrownedGate", who = "Du Zhanhun", line = "There is a gate in the surf south of the black sand. No city. Go before dawn, when the water is lowest, and read what it still says." },
                 new Beat { name = "found", found = "hpDrownedGate", line = "A city gate standing in the surf, and no city behind it." },
-                new Beat { name = "low", site = "hpDrownedGate", within = 40f, dry = true, from = 4f, until = 5.5f, verb = "look", ask = "Look at the lintel", needs = "hidden|hpDrownedGate", line = "The water is down. Barnacles on the lintel, grown in the shape of the old characters. You can nearly read them.", note = End },
+                new Beat { name = "low", site = "hpDrownedGate", within = 40f, dry = true, from = 4f, until = 5.5f, verb = "look", ask = "Look at the piers", needs = "hidden|hpDrownedGate", line = "The water is down. Barnacles on the piers, grown in the shape of the old characters. You can nearly read them.", note = End },
             } },
             new Story { id = "bellsTide", land = "leviathanCoast", title = "The Bells Nobody Rings", beats = new[]
             {
@@ -348,6 +348,15 @@ namespace AscendantDao.Game
                 new Beat { name = "told", spoke = "towns", needs = "landmark|pearlQuay", unless = "landmark|wreckPool", line = "The children dive to touch its nose for luck. So do we. At night, when they can't see." },
                 // The nose is 13 m from the wreck's middle, off her bow, and the divers' stage beside it 12 m: 14 m reaches all of the stage, and not the shore (21 m).
                 new Beat { name = "night", site = "wreckPool", within = 14f, from = 22f, until = 4f, verb = "look", ask = "Reach down and touch the figurehead", needs = "landmark|wreckPool", line = "Cold, smooth, and worn bright by a great many hands. Nobody saw you.", note = End },
+            } },
+            new Story { id = "mapOneLie", land = "thousandIsles", title = "The Map with One Lie", beats = new[] // the chest's own hint: "One wrote it down, badly."
+            {
+                new Beat { name = "told", spoke = "towns", unless = "secret|isleChest", line = "Three marks on that pirate's map. The stone with the many hands, the girl under the water, and the harbour bell. Two of them are true." },
+                new Beat { name = "stone", site = "lighthouseStele", within = 12f, after = "told", needs = "landmark|lighthouseStele", unless = "secret|isleChest", line = "The stone stands where the map says. That is one." },
+                new Beat { name = "girl", site = "wreckPool", within = 24f, after = "told", needs = "landmark|wreckPool", unless = "secret|isleChest", line = "She lies where the map says, looking up. That is two." },
+                // The rock the harbour bell stands on. The chest is on the shore east of the Wreck Pool.
+                new Beat { name = "bell", point = true, en = new Vector2(9288f, -2264f), within = 20f, after = "girl", unless = "secret|isleChest", line = "Bare rock under the bell. Nobody ever buried anything here. So he stayed by the girl, and walked along the shore, toward the sunrise." },
+                new Beat { name = "end", found = "isleChest", line = "Whoever buried this drew a map to it, and put one lie in the map. He was afraid somebody would read it.", note = End },
             } },
 
             // ================================================================ Ghostlight Fens
@@ -452,7 +461,11 @@ namespace AscendantDao.Game
             {
                 new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(9030f, -4912f), within = 250f, unless = "hidden|hpWatchersPlatform", line = "Up in the oldest tree west of here there's a book. Sixty years of beasts, all in one hand. Read it. Don't add to it." },
                 new Beat { name = "found", found = "hpWatchersPlatform", line = "A platform high in the tree. A stool, a bow, and a book." },
-                new Beat { name = "read", site = "hpWatchersPlatform", within = 17f, verb = "read", ask = "Read the watcher's book", needs = "hidden|hpWatchersPlatform", line = "Page after page of beasts, each one dated and drawn small. The last page says only: \"Antlers. Did not draw it.\"", note = End },
+                new Beat { name = "read", site = "hpWatchersPlatform", within = 17f, verb = "read", ask = "Read the watcher's book", needs = "hidden|hpWatchersPlatform", line = "Page after page of beasts, each one dated and drawn small, all in one hand." },
+                new Beat { name = "tusker", site = "hpWatchersPlatform", within = 17f, verb = "turn", ask = "Turn a page", needs = "hidden|hpWatchersPlatform", after = "read", line = "\"The Hunters' Trails, first light. An ancient tusker with one tusk worn short. I kept still. It knew I was there and did not mind.\"" },
+                new Beat { name = "tiger", site = "hpWatchersPlatform", within = 17f, verb = "turn", ask = "Turn a page", needs = "hidden|hpWatchersPlatform", after = "tusker", line = "\"The same trails, after dark. The tuskers lie down. The shadow tiger does not. I did not go down until morning.\"" },
+                new Beat { name = "hollow", site = "hpWatchersPlatform", within = 17f, verb = "turn", ask = "Turn a page", needs = "hidden|hpWatchersPlatform", after = "tiger", line = "\"The Giants' Hollow. What I had drawn as an old tree got up and walked. I have had to go back and look at all my trees.\"" },
+                new Beat { name = "last", site = "hpWatchersPlatform", within = 17f, verb = "turn", ask = "Turn to the last page", needs = "hidden|hpWatchersPlatform", after = "hollow", line = "The last page says only: \"Antlers. Did not draw it.\"", note = End },
             } },
             new Story { id = "tamerSouth", land = "southernWilds", title = "The Tamer Who Came South", beats = new[]
             {

@@ -1,5 +1,5 @@
 // What qi looks like on four grounds (QiSigns.cs, Shaders/Qi.shader; -only qishapes -shots): embers by hot rock, flakes on the snow, threads over the Battlefield, rings by the river; by day and
-// at dusk, near enough to judge. It says that each ground was known and has a shape of its own. With -samemotes it must say FAIL.
+// at dusk, near enough to judge. It says that each ground was known and has a shape of its own. With -samemotes or -lavaonly it must say FAIL.
 using System.Collections;
 using UnityEngine;
 
@@ -24,6 +24,7 @@ namespace AscendantDao.Game
                 }
                 if (!found) Say(false, "qishapes: no seat in " + one.Item1 + " stands on \"" + one.Item2 + "\"");
             }
+            Say(qi.Calm == Settings.CalmCamera, "qishapes: the calm setting is " + (Settings.CalmCamera ? "on" : "off") + ", and they are " + (qi.Calm ? "still" : "lively"));
             qi.Always = false; Say(seen.Count >= 4 && !seen.Contains(0), "qishapes: " + seen.Count + " grounds, each with a sign of its own");
         }
     }

@@ -69,7 +69,7 @@ describe('something made to order', () => {
     expect(takeOrders(g, SMITH)).toHaveLength(1);
   });
   it('taken back before the work has begun costs nothing and brings nothing, however often and on whatever day', () => {
-    const was = structuredClone([s().bank, s().spiritStones, s().history, s().stats]);
+    const was = structuredClone([s().bank, s().spiritStones, s().stats]);
     for (let i = 0; i < 40; i++) {
       placeOrder(g, SMITH, SWORD, 5);
       expect(feeBack(s(), SMITH, SWORD)).toBe(priceOf(SWORD));
@@ -77,16 +77,27 @@ describe('something made to order', () => {
       expect(takeBack(g, SMITH, SWORD)).toEqual({ fee: priceOf(SWORD) });
       wait(23.5);
     }
-    expect([s().bank, s().spiritStones]).toEqual(was.slice(0, 2));
+    expect([s().bank, s().spiritStones, s().stats]).toEqual(was);
+    // Nor does the book of stones keep any of it: what was spent came back off the spending, and nothing counts as earned.
+    expect(s().ledger.flatMap((h) => Object.values(h.spent)).reduce((sum, x) => sum + x, 0)).toBe(0);
+    expect(s().ledger.flatMap((h) => Object.values(h.earned))).toEqual([]);
     // Two orders of the same thing: the newest goes first, and the older one has begun by then.
     placeOrder(g, SMITH, SWORD, 0);
     wait(2);
     placeOrder(g, SMITH, SWORD, 0);
     expect([takeBack(g, SMITH, SWORD), takeBack(g, SMITH, SWORD)]).toEqual([{ fee: priceOf(SWORD) }, { fee: 0 }]);
-    // What takes an hour in all is begun after half of it.
-    placeOrder(g, SMITH, RICE, 0);
-    wait(0.5);
-    expect([canTakeBack(s(), SMITH, RICE), feeBack(s(), SMITH, RICE)]).toEqual([true, 0]);
+  });
+  it.each([1, 1.5, 2, 6])('follows one rule when it takes %s hours: the price for the first hour, the materials until it is ready', (hours) => {
+    const made: MadeDef = { ...SWORD, hours }, to = (sec: number): void => { s().time.worldSec = s().kept.world.orders[0].since + sec; }, ready = hours * 3600;
+    expect(placeOrder(g, SMITH, made, 0)).toBe(true);
+    const now = (sec: number) => { to(sec); return [canTakeBack(s(), SMITH, made), feeBack(s(), SMITH, made)]; };
+    expect(now(0)).toEqual([true, priceOf(made)]);
+    expect(now(3599)).toEqual([true, priceOf(made)]);
+    expect(now(3600)).toEqual([hours > 1, 0]);
+    expect(now(ready - 1)).toEqual([true, hours > 1 ? 0 : priceOf(made)]);
+    expect(now(ready)).toEqual([false, 0]);
+    expect(takeBack(g, SMITH, made)).toBeNull();
+    expect(takeOrders(g, SMITH)).toHaveLength(1);
   });
 
   it('takes nothing at all when something is missing: a material, the stones, the bond, a free place', () => {

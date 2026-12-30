@@ -113,8 +113,8 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime));
-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || flash != shownFlash) Apply(evening);
+            Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime)); string here = TileStreamer.HereId; lanterns = Mathf.MoveTowards(lanterns, nightOn && (here == "soulValley" || here == "ghostlightFens") ? 1f : 0f, Time.deltaTime * 0.1f);
+            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || Moved(lanterns, shownLanterns) || flash != shownFlash) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
             under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
@@ -156,7 +156,7 @@ namespace AscendantDao.Game
         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
         public void Apply(float t)
         {
-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom;
+            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom; shownLanterns = lanterns;
             float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
             float dim = gloom * (1f - Dark(now)); // the night is dark already, and one has to see what one fights
             if (sun != null)
@@ -197,10 +197,13 @@ namespace AscendantDao.Game
         }
 
         static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards"), LowId = Shader.PropertyToID("_AirLow");
-        static readonly bool NoLow = Route.Flag("-nolowmist");
+        /// <summary>Off until it is known to be cheap enough: -lowmist lays it on the water on misty days and round sunrise. The check turns it on for itself.</summary>
+        internal static bool lowOn = Route.Flag("-lowmist");
         /// <summary>For the checks: how much of the shallow mist lies on the water now, 0 to 1; and none of it, to compare.</summary>
         internal static float Low { get; private set; }
         internal static bool noLow;
+        /// <summary>In the two lands of lanterns it lies on the water through clear nights too (the owner asked for it, 29 December). Off until it is known to be cheap enough: -nightmist turns it on, with -lowmist or without. `lanterns`: how much of such a land one is in, 0 to 1.</summary>
+        internal static bool nightOn = Route.Flag("-nightmist"); float lanterns, shownLanterns; const float NightMist = 0.5f;
 
         /// <summary>
         /// By night the light in the shade is a fortieth of white, and dark cloth or fur gives back a twelfth of that: people and
@@ -220,7 +223,8 @@ namespace AscendantDao.Game
             Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open));
             float add = 0.34f * Mathf.Min(1f, now.strength) * clear * open; Shader.SetGlobalVector(SunId, new Vector4(glow.r * add, glow.g * add, glow.b * add, 0f));
             Shader.SetGlobalVector(FarId, new Vector4(high.r, high.g, high.b, 0.34f * open));
-            Low = NoLow || noLow ? 0f : open * Mathf.Clamp01(mist + 0.75f * clear * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, now.mist))); Shader.SetGlobalVector(LowId, new Vector4(Low, 0f, 0f, 0f)); // on misty days, and round sunrise on clear ones
+            float dawn = !lowOn ? 0f : 0.75f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, now.mist)), night = NightMist * lanterns * Dark(now);
+            Low = noLow ? 0f : open * Mathf.Clamp01((lowOn ? mist : 0f) + clear * Mathf.Max(dawn, night)); Shader.SetGlobalVector(LowId, new Vector4(Low, night > dawn ? lanterns * Dark(now) : 0f, 0f, 0f)); // y: by night it keeps further from one's feet // on misty days, and round sunrise on clear ones
             Shader.SetGlobalVector(TowardsId, Quaternion.Euler(now.sunInSky) * Vector3.back);
         }
 

@@ -59,6 +59,7 @@ namespace AscendantDao.EditorTools
             if (!File.Exists(FoothillsBuilder.WorldScene)) FoothillsBuilder.BuildAll();
             var dir = Path.GetFullPath(folder);
             Directory.CreateDirectory(dir);
+            PlasterWalls.Put(); // lands that are not built again wear it too
             PlayerSettings.bakeCollisionMeshes = true; // the shapes one stands on are worked out here, not while walking
             var options = new BuildPlayerOptions
             {

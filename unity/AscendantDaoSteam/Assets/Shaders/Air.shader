@@ -24,22 +24,31 @@ Shader "AscendantDao/Air"
             float4 _AirSun;         // what the sun adds to it, looking that way
             float4 _AirFar;         // the far hills' colour; alpha: how far they turn to it
             float4 _AirTowards;     // towards the sun
-            float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); 0 with -nolowmist
+            float4 _AirLow;         // x: how much of the shallow mist lies on the water near by (DayLight.cs); y: by night it begins further off, so that the edge one walks by is seen; 0 without -lowmist or -nightmist
             TEXTURE2D(_NearWater); float4 _NearWaterAt; // how high the water stands round the eye (WatersNear.cs); x the height times y, y how much of it is known
+
+            float4 _NearWaterSpan; // x: the lowest water in that picture, y: the highest
 
             static const int Steps = 10;
             static const float Nearest = 35, Farthest = 2600, Deep = 13; // metres; Deep: how quickly it thins with height
 
             // The shallow mist on rivers, ponds and lakes within a hundred metres: thick at the water's face, gone two metres over it, in drifting patches with clear
             // water between them. It goes by the water's own height, so it lies as flat on a tarn as on the marsh, and a little way over the bank.
+            // Only the part of a look that runs between the lowest water and two and a half metres over the highest is walked: the sky and the hills cost next to nothing.
             float LowMist(float3 eye, float3 dir, float end)
             {
-                const int Near = 9; const float Thin = 0.75, Reach = 104; float thick = 0, was = 2, wasUp = 0, wasMuch = 0; end = min(end, Reach); if (end <= was) return 0;
-                for (int k = 0; k <= Near; k++)
+                const int Near = 7; const float Thin = 0.75, Reach = 104; float tilt = abs(dir.y) < 0.0001 ? 0.0001 : dir.y, p0 = (_NearWaterSpan.x - 0.1 - eye.y) / tilt, p1 = (_NearWaterSpan.y + 2.5 - eye.y) / tilt;
+                float from = max(2, min(p0, p1)); end = min(min(end, Reach), max(p0, p1)); if (end <= max(from, 4)) return 0;
+                float thick = 0, was = from, wasUp = 0, wasMuch = 0;
+                [loop] for (int k = 0; k <= Near; k++)
                 {
-                    float s = (float)k / Near, at = lerp(2, end, s * s); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
-                    float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); float patch = SnowNoise(drift) * 0.65 + SnowNoise(drift * 3.1 + 4.7) * 0.35;
-                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(3, 16, at) * smoothstep(Reach, 60, at);
+                    float s = (float)k / Near, at = lerp(from, end, s * s); float3 p = eye + dir * at; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, (p.xz - _NearWaterAt.xy) * _NearWaterAt.z, 0).rg;
+                    float patch = 0.5; [branch] if (h.y > 0.02) // no patches are worked out where no water is
+                    {
+                        float2 drift = p.xz * 0.05 + _Time.y * float2(0.022, 0.011); patch = SnowNoise(drift) * 0.65; float fine = 0.5;
+                        [branch] if (at < 50) fine = lerp(SnowNoise(drift * 3.1 + 4.7), 0.5, smoothstep(30, 50, at)); patch += fine * 0.35; // the small ones are lost from further off
+                    }
+                    float up = h.y > 0.02 ? (p.y - h.x / h.y) / (Thin * (0.6 + 0.8 * patch)) : 8, much = h.y * smoothstep(0.28, 0.72, patch) * smoothstep(lerp(3, 8, _AirLow.y), lerp(16, 26, _AirLow.y), at) * smoothstep(Reach, 60, at);
                     if (k > 0 && max(wasUp, up) > 0)
                     {
                         // Under the water's face there is none: only the part of the step over it counts.

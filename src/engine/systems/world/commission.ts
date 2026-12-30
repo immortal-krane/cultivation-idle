@@ -21,7 +21,7 @@ import { isKey, type MadeOrder } from './state';
 export const FINE_CHANCE = [0.04, 0.08, 0.13, 0.19, 0.26, 0.35];
 /** The maker's own work costs at least this share of what is made. */
 export const WORK_SHARE = 0.1;
-/** The work begins an hour after the order, or half way through what takes no two hours. Until then the price comes back as well. */
+/** The work begins an hour after the order, whatever it is and however long it takes. Until then the price comes back as well. */
 export const BEGINS = 1;
 export const HOURS_MOST = 72, MADE_MOST = 10;
 
@@ -91,12 +91,13 @@ const undone = (s: GameState, maker: string, made: MadeDef): MadeOrder | undefin
   s.legacy.seasonal || !fairMade(made) ? undefined : s.kept.world.orders.findLast((o) => o.maker === maker && o.what === made.what && o.n === made.n && o.hours === made.hours && readyAt(o) > s.time.worldSec);
 export const canTakeBack = (s: GameState, maker: string, made: MadeDef): boolean => undone(s, maker, made) !== undefined;
 /**
- * What comes back of the price now: all of it until the work has begun, then nothing. The price is one number for a thing, the same on
+ * What comes back of the price now: all of it in the first hour, before the work has begun, then nothing. What is ready is not taken
+ * back at all, so of a thing that takes an hour the price comes back until it is ready. The price is one number for a thing, the same on
  * every day and for everybody, so it can never be more than was paid.
  */
 export function feeBack(s: GameState, maker: string, made: MadeDef): number {
   const o = undone(s, maker, made);
-  return o && s.time.worldSec < o.since + Math.min(BEGINS, o.hours / 2) * 3600 ? priceOf(made) : 0;
+  return o && s.time.worldSec < o.since + BEGINS * 3600 ? priceOf(made) : 0;
 }
 /**
  * Take an order back before it is ready. Every material returns, each in its poorest grade, for the save does not say in which they

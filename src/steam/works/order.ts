@@ -4,7 +4,7 @@ import { itemName } from '../../data/itemNames';
 import { BOND_NAMES, type MadeDef, type MakerDef } from '../../data/steamWorks';
 import type { Game } from '../../engine/game';
 import { haveAnyGrade } from '../../engine/systems/inventory';
-import { BEGINS, canTakeBack, feeBack, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders, type OrderView } from '../../engine/systems/world/commission';
+import { canTakeBack, feeBack, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders, type OrderView } from '../../engine/systems/world/commission';
 import { PLEDGED } from '../../engine/systems/world/state';
 import { about, fmtInt } from '../../ui/format';
 import { tells } from '../doorAuction';
@@ -55,7 +55,7 @@ function home(g: Game, c: Ctx, def: MakerDef, page: number, says = def.says): Pa
   };
 }
 function pick(g: Game, c: Ctx, def: MakerDef, m: MadeDef): Page {
-  const s = g.state, why = orderedWhy(s, keyOf(c, def), m, stage(g, c, def));
+  const s = g.state, why = orderedWhy(s, keyOf(c, def), m, stage(g, c, def)), waits = wasRead('takeBack') && views(g, c, def).some((v) => v.ready && v.what === m.what);
   const [words = '', ...numbers] = tells(m.what);
   return {
     title: itemName(m.what), sub: def.name, text: [words, numbers.join('; ')].filter(Boolean),
@@ -63,20 +63,21 @@ function pick(g: Game, c: Ctx, def: MakerDef, m: MadeDef): Page {
       `It takes ${and(m.uses.map(([id, n]) => `${n} ${itemName(id)} (you have ${fmtInt(haveAnyGrade(s, id))})`))}.`,
       `The work costs ${fmtInt(priceOf(m))} spirit stones, and you have ${fmtInt(s.spiritStones)}. It takes ${about(m.hours * 3600)}, and then it waits for you.`,
       def.who ? 'Now and then it turns out better than you asked. For a friend it does so more often.' : 'Now and then it turns out better than you asked.',
-      ...(wasRead('takeBack') ? [`You can take the order back until it is ready, and get all your materials, in their plainest grade. The stones come back only in the first ${m.hours < 2 * BEGINS ? 'half of the time' : 'hour'}, before the work begins.`] : []),
+      ...(wasRead('takeBack') ? ['You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins.'] : []),
     ],
     // How many are being made stands in the press: a second press of the same page orders nothing more.
-    buttons: [button(`make:${s.kept.world.orders.length}:${m.what}`, m.n > 1 ? `Order ${m.n} of them` : 'Order it', why ?? '', !why), ...(wasRead('takeBack') && canTakeBack(s, keyOf(c, def), m) ? [button(`back:${m.what}`, 'Take an order back')] : []), button('home', 'See the rest')],
+    buttons: [button(`make:${s.kept.world.orders.length}:${m.what}`, m.n > 1 ? `Order ${m.n} of them` : 'Order it', why ?? '', !why), ...(waits ? [button('take', 'Fetch what is ready')] : []), ...(wasRead('takeBack') && canTakeBack(s, keyOf(c, def), m) ? [button(`back:${m.what}`, 'Take an order back')] : []), button('home', 'See the rest')],
   };
 }
-/** Asked once more, for the stones may be lost. */
+/** Asked once more, with all that is lost by it. */
 function back(g: Game, c: Ctx, def: MakerDef, m: MadeDef): Page {
   const fee = feeBack(g.state, keyOf(c, def), m);
   return {
     title: 'Take an order back', sub: def.name, text: [`${m.n} ${itemName(m.what)}, not ready yet.`],
-    notes: [`You get back ${and(m.uses.map(([id, n]) => `${n} ${itemName(id)}`))}, of the plainest grade.`, fee ? `The work has not begun, so you get back your ${fmtInt(fee)} spirit stones too.` : 'The work has begun, and what you paid for it is not returned.'],
-    // As with ordering: a second press of the same page takes nothing more back.
-    buttons: [button(`undo:${g.state.kept.world.orders.length}:${m.what}`, 'Take it back'), button('home', 'Leave it')],
+    notes: [`You get back ${and(m.uses.map(([id, n]) => `${n} ${itemName(id)}`))}, in the plainest grade. If you gave better ones, the difference is lost.`, fee ? `The work has not begun, so you get back your ${fmtInt(fee)} spirit stones too.` : `The work has begun, so the ${fmtInt(priceOf(m))} spirit stones that you paid are lost.`],
+    // As with ordering: a second press of the same page takes nothing more back. What comes back stands in the press too, so that nobody
+    // loses stones by a page that still promised them.
+    buttons: [button(`undo:${g.state.kept.world.orders.length}:${fee}:${m.what}`, 'Take it back'), button('home', 'Leave it')],
   };
 }
 
@@ -97,13 +98,14 @@ export const order: Handler<'order'> = {
       const toast = got.length ? [`You fetch ${and(got.map((x) => `${x.qty} ${itemName(x.itemId)}`))}.`, ...(got.some((x) => x.fine) ? ['It turned out better than you asked.'] : [])].join(' ') : '';
       return came({ toast, page: home(g, c, def, 0, got.length ? def.done : def.says) });
     }
-    const counted = verb === 'make' || verb === 'undo', what = (counted ? rest.slice(1) : rest).join(':'), m = def.makes.find((x) => x.what === what);
+    const counted = verb === 'make' || verb === 'undo', what = rest.slice(verb === 'undo' ? 2 : counted ? 1 : 0).join(':'), m = def.makes.find((x) => x.what === what);
     const undoes = wasRead('takeBack') && (verb === 'back' || verb === 'undo');
     if (!m || (verb !== 'pick' && verb !== 'make' && !undoes)) return came({ page: home(g, c, def, 0) });
     if (verb === 'pick') return came({ page: pick(g, c, def, m) });
     if (verb === 'back') return came({ page: canTakeBack(g.state, keyOf(c, def), m) ? back(g, c, def, m) : home(g, c, def, 0) });
     if (Number(rest[0]) !== g.state.kept.world.orders.length) return came({ page: home(g, c, def, 0) });
     if (verb === 'undo') {
+      if (canTakeBack(g.state, keyOf(c, def), m) && Number(rest[1]) !== feeBack(g.state, keyOf(c, def), m)) return came({ page: back(g, c, def, m) });
       const got = g.world((x) => takeBack(x, keyOf(c, def), m));
       return came({ toast: !got ? '' : got.fee ? `You take the order back, with your materials and ${fmtInt(got.fee)} spirit stones.` : 'You take the order back, and your materials with it.', page: home(g, c, def, 0) });
     }

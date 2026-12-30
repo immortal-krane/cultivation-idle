@@ -45,7 +45,7 @@ namespace AscendantDao.Game
             for (int i = 0; i < all.Length; i++)
             {
                 // Down together, all but a breath; up again when they are done.
-                if (!all[i].Here) continue; float s = Mathf.Repeat(Time.time - i * 0.6f, Round); bool down = s < 7.5f; if (i == 0) Bows = down; all[i].Do(down ? "Crouch" : "Stand", 0.8f);
+                if (!all[i].Here) continue; float s = Mathf.Repeat(Time.time - i * 0.6f, Round); bool down = s < 7.5f; if (i == 0) Bows = down; if (down) all[i].Own("Bow", "Crouch", 0.8f); else all[i].Do("Stand", 0.8f);
             }
         }
 

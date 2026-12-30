@@ -107,6 +107,8 @@ namespace AscendantDao.Game
         };
 
         public static Wonders Here { get; private set; }
+        /// <summary>For the checks: when the watcher's drum was last beaten.</summary>
+        internal static float Drummed = -100f;
         /// <summary>For the checks: what is awake.</summary>
         public IEnumerable<string> Awake_ { get { foreach (var w in awake) yield return w.Key; } }
         /// <summary>For the checks: every one this land has wakes at once, however far.</summary>
@@ -950,7 +952,8 @@ namespace AscendantDao.Game
         sealed class WatchersPlatform : Wonder
         {
             const float Deck = 8.6f;
-            AudioSource drum, page; Light lantern; Vector3 seat, crown; float leaf, beat = -100f; bool under, turned = true;
+            AudioSource drum, page; Light lantern; Vector3 seat, crown, wasAt; Vector2 goes; float leaf, beat = -100f; bool under, turned = true;
+            const float Trunk = 5f, Before = 3f, Slowest = 9f, Farthest = 125f; static readonly bool NoLead = Route.Flag("-nodrumlead"); // the old way: at 17 m, at any speed
             public override float Reach { get { return 260f; } }
 
             public override void Begin()
@@ -981,12 +984,20 @@ namespace AscendantDao.Game
                 else if (WakeAll) Debug.Log("[Wonders] the watcher's deck was not found under " + floor.ToString("0.0"));
             }
 
+            /// <summary>Whether they will be at the tree in about three seconds, as they go now, on foot, riding or in the air; or stand close by already. One who goes past is not greeted.</summary>
+            bool Comes(float dt, float by)
+            {
+                var you = Feet(); var step = you - wasAt; wasAt = you; var now = dt > 0f ? new Vector2(step.x, step.z) / dt : Vector2.zero; if (now.sqrMagnitude > 120f * 120f) now = Vector2.zero; // set down there, not come
+                goes = Vector2.Lerp(goes, now, 1f - Mathf.Exp(-8f * dt)); if (NoLead) return by < 17f; if (by < Slowest) return true; if (by > Farthest) return false;
+                var to = new Vector2(at.x - you.x, at.z - you.z) / by; float closes = Vector2.Dot(goes, to), aside = Mathf.Abs(goes.x * to.y - goes.y * to.x); return closes > 0.5f && by - Trunk < closes * Before && aside * by < closes * 12f; // it passes the tree within 12 m
+            }
+
             public override void Tick(float dt, float near, float hour)
             {
                 lantern.intensity = Dark(hour) * (1.6f + 0.25f * Mathf.Sin(Time.time * 2.3f) * Mathf.Sin(Time.time * 0.7f));
-                float by = Flat(Feet(), at); bool now = WakeAll ? Mathf.Repeat(Time.time, 11f) < 5f : by < 17f; Color gold = new Color(0.93f, 0.74f, 0.22f, 0.9f), pale = new Color(0.98f, 0.86f, 0.42f, 0.9f);
-                if (now && !under) { beat = Time.time; turned = false; drum.pitch = UnityEngine.Random.Range(0.96f, 1.04f); drum.Play(); all.bits.Throw(HandBits.Sort.Petals, crown + Vector3.down * 4f, Vector3.down * 1.1f, 6f, 0.5f, 0.16f, 11f, gold, pale, at.y); }
-                if (!now && by > 24f || WakeAll && !now) under = false; else if (now) under = true;
+                float by = Flat(Feet(), at); bool comes = Comes(dt, by), now = WakeAll ? Mathf.Repeat(Time.time, 11f) < 5f : comes; Color gold = new Color(0.93f, 0.74f, 0.22f, 0.9f), pale = new Color(0.98f, 0.86f, 0.42f, 0.9f);
+                if (now && !under) { beat = Drummed = Time.time; turned = false; drum.pitch = UnityEngine.Random.Range(0.96f, 1.04f); drum.minDistance = NoLead ? 8f : Mathf.Clamp(by * 0.7f, 8f, 80f); /* begun from further off, it carries as far */ drum.Play(); all.bits.Throw(HandBits.Sort.Petals, crown + Vector3.down * 4f, Vector3.down * 1.1f, 6f, 0.5f, 0.16f, 11f, gold, pale, at.y); }
+                if (!now && by > 24f && (NoLead || Time.time - beat > 8f) || WakeAll && !now) under = false; else if (now) under = true;
                 if (!turned && Time.time - beat > 1.6f) { turned = true; page.transform.position = seat; page.Play(); }
                 if (near > 120f && !WakeAll || Time.time < leaf) return; leaf = Time.time + 6f;
                 all.bits.Throw(HandBits.Sort.Petals, crown, Vector3.down * 0.9f, 9f, 0.22f, 0.15f, 14f, gold, pale, at.y); // it sheds a little all year, as the old ones do

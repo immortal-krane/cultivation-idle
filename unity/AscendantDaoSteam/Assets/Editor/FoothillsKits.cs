@@ -594,7 +594,7 @@ namespace AscendantDao.EditorTools
             string matPath = dst + name + ".mat";
             var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(matPath);
             if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); UnityEditor.AssetDatabase.CreateAsset(mat, matPath); }
-            mat.shader = Shader.Find(name == "roofTiles" ? "AscendantDao/Snowy" : "Universal Render Pipeline/Lit");
+            mat.shader = Shader.Find(name == "roofTiles" ? "AscendantDao/Snowy" : name == "plaster" ? PlasterWalls.Wears : "Universal Render Pipeline/Lit");
             Texture2D t;
             mat.SetColor("_BaseColor", maps.ContainsKey("albedo") ? Color.white : plain);
             mat.SetTexture("_BaseMap", maps.TryGetValue("albedo", out t) ? t : null);

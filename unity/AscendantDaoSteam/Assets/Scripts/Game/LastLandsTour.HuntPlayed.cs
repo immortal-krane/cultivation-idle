@@ -71,15 +71,22 @@ namespace AscendantDao.Game
             yield return Until(() => Life_(k) > 0.6f || h.Herd == null, 1f); if (!foe.Alive) yield return Fighter(h, 60f, q => foe = q);
             if (foe != null)
             {
-                if (foe.Edge(w.transform.position) > 1.4f) yield return UpTo(foe, 1.1f, 10f); yield return Until(() => !foe.Alive || foe.mode == Quarry.Mode.Wind, 12f); float part = foe.part; bool wound = foe.Alive && foe.mode == Quarry.Mode.Wind; k.rig.follow.yaw = foe.beast != null ? Turn_(Level_(foe.At - w.transform.position)) : k.rig.follow.yaw;
-                yield return Hit(MouseButton.Right); yield return new WaitForSeconds(0.25f); Snap("huntplayed-great-blow"); yield return Until(() => !foe.Alive || foe.part < part, 2.5f); bool told = !foe.Alive || foe.part < part; if (wound) Say(told, "huntplayed: the great blow, thrown as it draws back, " + (told ? "takes it from " + part.ToString("0.00") + " to " + (foe.Alive ? foe.part.ToString("0.00") : "nothing") : "tells nothing in 2.5 s")); else said.Add("LOOK huntplayed: it did not draw back in 12 s, so the great blow was thrown at one that stood: " + (told ? "it told" : "it told nothing"));
+                // One great blow may miss, and the game says so: then the next one, till one lands. A miss that is not said counts as nothing told.
+                int thrown = 0, missed = 0, silent = 0; float from = 1f, to = 1f; bool landed = false; for (float end = Time.realtimeSinceStartup + 90f; thrown < 6 && !landed && foe != null && Time.realtimeSinceStartup < end;)
+                {
+                    if (!foe.Alive) { yield return Fighter(h, 30f, q => foe = q); if (foe == null) break; } if (foe.Edge(w.transform.position) > 1.4f) yield return UpTo(foe, 1.1f, 10f);
+                    yield return Until(() => { var can = k.Engine.View?["hunt"]?["burst"]?["can"]; return !foe.Alive || can == null || can.Kind != AscendantDao.Crossplay.JsonKind.Bool || can.Bool; }, 10f); yield return Until(() => !foe.Alive || foe.mode == Quarry.Mode.Wind, 12f); if (!foe.Alive || foe.mode != Quarry.Mode.Wind || foe.beast == null) continue;
+                    float part = foe.part; bool says = false; k.rig.follow.yaw = Turn_(Level_(foe.At - w.transform.position)); yield return Hit(MouseButton.Right); yield return new WaitForSeconds(0.25f); if (thrown == 0) Snap("huntplayed-great-blow"); thrown++;
+                    yield return Until(() => { landed = !foe.Alive || foe.part < part; says = Array.Exists(FindObjectsByType<UnityEngine.UI.Text>(FindObjectsSortMode.None), x => x.isActiveAndEnabled && x.text == "missed"); return landed || says; }, 2.5f); if (landed) { from = part; to = foe.Alive ? foe.part : 0f; } else if (says) missed++; else silent++; if (!landed) yield return new WaitForSeconds(1.8f);
+                }
+                if (thrown == 0) said.Add("LOOK huntplayed: it did not draw back in all that time, so no great blow was thrown into it"); else Say(landed && silent == 0, "huntplayed: the great blow, thrown as it draws back, " + (landed ? "takes it from " + from.ToString("0.00") + " to " + to.ToString("0.00") : "never lands") + "; thrown " + thrown + " times, " + missed + " missed and said so" + (silent > 0 ? ", " + silent + " TOLD NOTHING in 2.5 s" : ""));
             }
 
             // A kill: what lies there, and what is said.
             if (foe == null || !foe.Alive) yield return Fighter(h, 60f, q => foe = q); if (foe == null) { Say(false, "huntplayed: nothing came that could be brought down"); yield break; }
             if (Life_(k) < 0.6f) { yield return Put(near.stand, near.yaw); yield return Until(() => Life_(k) > 0.6f, 240f); yield return Fighter(h, 60f, q => foe = q); if (foe == null) yield break; yield return UpTo(foe, 6f, 20f); yield return BladeOut(); }
-            int felled = h.Felled; float tall = Tall_(foe); StartCoroutine(Falling(foe)); yield return ToTheEnd(h, foe, 150f); string word = k.Hud.Toasted; yield return new WaitForSeconds(1.6f); float lies = foe.beast != null ? Tall_(foe) : 0f;
-            Say(h.Felled > felled, "huntplayed: a " + foe.breed.name + " falls" + (h.Felled > felled ? "" : ": NOT in 150 s")); if (h.Felled > felled) { Say(word.Contains("falls"), "huntplayed: and it is said: \"" + word + "\""); Say(lies < tall * 0.75f, "huntplayed: and seen: its body is " + lies.ToString("0.0") + " m high where it stood " + tall.ToString("0.0") + " m"); }
+            int felled = h.Felled; StartCoroutine(Falling(foe)); yield return ToTheEnd(h, foe, 150f); string word = k.Hud.Toasted; yield return new WaitForSeconds(1.6f); string lies = Lies_(foe);
+            Say(h.Felled > felled, "huntplayed: a " + foe.breed.name + " falls" + (h.Felled > felled ? "" : ": NOT in 150 s")); if (h.Felled > felled) { Say(word.Contains("falls"), "huntplayed: and it is said: \"" + word + "\""); Say(lies.Length > 0, "huntplayed: and seen: " + (lies.Length > 0 ? "its body lies, " + lies : "NOT, its body stands as it stood")); }
 
             // Driven off, which is all the death there is in the world: carried back, whole again in time, and the hunt goes on.
             var far = sites.Find("moonshadowRidge"); var lair = sites.Find("moonshadowRidgeKing"); if (far == null || lair == null) { Say(false, "huntplayed: the ridge and its king's lair are not in this build"); yield break; }
@@ -88,11 +95,16 @@ namespace AscendantDao.Game
             int off = h.DrivenOff; yield return BladeOut(); for (float end = Time.realtimeSinceStartup + 180f; h.DrivenOff == off && Time.realtimeSinceStartup < end;) { if (king.Alive && king.Edge(w.transform.position) > 1.4f && !k.rig.Holding) yield return UpTo(king, 1f, 3f); yield return null; }
             Say(h.DrivenOff > off, "huntplayed: " + king.breed.name + " brings them down"); if (h.DrivenOff == off) yield break; yield return new WaitForSeconds(0.5f); Snap("huntplayed-down-1"); yield return new WaitForSeconds(0.6f); Snap("huntplayed-down-2"); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(2.5f); Snap("huntplayed-down-3");
             string line = k.Hud.Toasted; float back = Level_(w.transform.position - gate.at).magnitude, low = Life_(k); Say(back < 12f && w.enabled && !w.frozen && !w.Drawn, "huntplayed: they stand " + back.ToString("0") + " m from where one comes into the land, on their own feet, the sword away; said: \"" + line + "\"");
-            yield return Put(near.stand, near.yaw); float began = Time.realtimeSinceStartup; yield return Until(() => Life_(k) > 0.6f, 300f); said.Add("LOOK huntplayed: vitality " + low.ToString("0.00") + " after it, " + Life_(k).ToString("0.00") + " after " + (Time.realtimeSinceStartup - began).ToString("0") + " s more");
+            yield return Put(near.stand, near.yaw); float began = Time.realtimeSinceStartup; yield return Until(() => Life_(k) > 0.6f, 300f); said.Add("LOOK huntplayed: vitality " + (low < 0f ? "not told where no hunt is" : low.ToString("0.00")) + " after it, " + Life_(k).ToString("0.00") + " after " + (Time.realtimeSinceStartup - began).ToString("0") + " s more");
             Quarry again = null; yield return Fighter(h, 60f, q => again = q); felled = h.Felled; if (again != null) { yield return UpTo(again, 6f, 20f); yield return BladeOut(); yield return ToTheEnd(h, again, 150f); } Say(h.Felled > felled, "huntplayed: and after it they hunt as before" + (h.Felled > felled ? "" : ": NOT, nothing fell in 150 s"));
         }
 
-        static float Tall_(Quarry q) { float top = float.MinValue; if (q.beast == null) return 0f; foreach (var r in q.beast.GetComponentsInChildren<Renderer>()) if (r.enabled && (r is SkinnedMeshRenderer || r is MeshRenderer)) top = Mathf.Max(top, r.bounds.max.y); return top - q.At.y; }
+        /// <summary>How a fallen beast lies, or nothing if it stands. Not by the box about it, which is as high for a coil laid on its side as for one upright: by its own turn, its clip, or how flat it has gone.</summary>
+        static string Lies_(Quarry q)
+        {
+            if (q.beast == null) return "gone already"; var b = q.beast; if (b.figure != null && b.figure.Has("Die")) return b.figure.TargetClip == "Die" ? "by its own clip for it" : ""; if (b.body == null) return "";
+            float turned = Vector3.Angle(b.body.up, Vector3.up); return turned > 45f ? "turned over by " + turned.ToString("0") + " degrees" : b.body.localScale.y < 0.5f ? "sunk to " + b.body.localScale.y.ToString("0.00") + " of its height" : "";
+        }
         /// <summary>Four pictures from the player's own eyes as it goes down.</summary>
         IEnumerator Falling(Quarry q) { float end = Time.realtimeSinceStartup + 160f; while (q.Alive && Time.realtimeSinceStartup < end) yield return null; if (q.beast == null) yield break; for (int i = 0; i < 4; i++) { Snap("huntplayed-falls-" + i); yield return new WaitForSeconds(0.4f); } }
 
@@ -138,18 +150,25 @@ namespace AscendantDao.Game
             yield return Put(at + Vector3.up * 0.2f, k.rig.follow.yaw); if (h.Herd == null || !q.Alive) { said.Add("LOOK " + head + ": the ground let go of it"); yield break; } int mask = FollowCamera.Solid & ~(1 << 2); RaycastHit hit; var spot = Vector3.zero; bool found = false; float lies = at.y;
             for (int i = 0; i < 24 && !found; i++) { var p = w.transform.position + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * (3.5f + q.beast.half); found = Physics.Raycast(p + Vector3.up * 2.5f, Vector3.down, out hit, 5f, mask, QueryTriggerInteraction.Ignore) && (what == "wood" || !(hit.collider is TerrainCollider)) && !Physics.CheckSphere(hit.point + Vector3.up * 1.2f, 0.6f, mask, QueryTriggerInteraction.Ignore); if (found) spot = hit.point; }
             if (!found) { said.Add("LOOK " + head + ": no room there for a " + q.breed.name); yield break; }
-            var home = q.home; q.home = spot; q.goal = spot; q.beast.transform.SetPositionAndRotation(spot, Quaternion.LookRotation(Level_(w.transform.position - spot))); yield return BladeOut(); int blows = q.blows, felled = h.Felled, off = h.DrivenOff; float part = q.part, stood = 0f, hid = 0f, all = 0f, sank = 0f, yours = 0f, theirs = 0f; int seen = 0; bool shot = false; Vector3 was = q.At; float next = 0f;
+            var home = q.home; q.home = spot; q.goal = spot; q.beast.transform.SetPositionAndRotation(spot, Quaternion.LookRotation(Level_(w.transform.position - spot))); yield return BladeOut(); int blows = q.blows, felled = h.Felled, off = h.DrivenOff; float part = q.part, stood = 0f, hid = 0f, all = 0f, sank = 0f, yours = 0f, theirs = 0f; int seen = 0; bool shot = false; var stands = new Dictionary<string, float>(); Vector3 was = q.At; float next = 0f;
             StartCoroutine(ToTheEnd(h, q, 60f)); for (float end = Time.realtimeSinceStartup + 60f; q.Alive && h.Herd != null && h.DrivenOff == off && Time.realtimeSinceStartup < end;)
             {
-                yield return null; if (q.beast == null) break; float dt = Time.deltaTime; all += dt; var you = w.transform.position; if (q.mode == Quarry.Mode.Chase && q.Edge(you) > h.Herd.rules.foeReach && (q.At - was).magnitude < 0.2f * dt) stood += dt; was = q.At; var eye = Camera.main.transform.position; var chest = you + Vector3.up * 1.2f; if (Physics.Linecast(eye, chest, mask, QueryTriggerInteraction.Ignore)) hid += dt;
+                yield return null; if (q.beast == null) break; float dt = Time.deltaTime; all += dt; var you = w.transform.position; if (q.mode == Quarry.Mode.Chase && q.Edge(you) > h.Herd.rules.foeReach && (q.At - was).magnitude < 0.2f * dt) stood += dt; was = q.At; var eye = Camera.main.transform.position; var chest = you + Vector3.up * 1.2f; var before = Between_(eye, chest, mask, q); if (before != null) { hid += dt; string of = before.name; float n; stands.TryGetValue(of, out n); stands[of] = n + dt; }
                 RaycastHit foot; if (what != "wood" && Physics.Raycast(q.At + Vector3.up * 2.5f, Vector3.down, out foot, 5f, mask, QueryTriggerInteraction.Ignore)) sank = Mathf.Max(sank, foot.point.y - q.At.y);
                 if (all > next && Seen.Can) { next = all + 2f; yield return Seen.Of(w.figure.transform, v => yours += v); yield return Seen.Of(q.beast != null ? q.beast.transform : null, v => theirs += v); seen++; } if (!shot && all > 2.5f && q.Fights) { shot = true; Snap("huntplaces-" + what); }
             }
             Snap("huntplaces-" + what + "-end"); bool both = q.blows > blows && (!q.Alive || q.part < part);
             Say(both, head + " (" + q.breed.name + ", " + all.ToString("0") + " s): it struck " + (q.blows - blows) + " times and " + (q.Alive ? "was brought to " + q.part.ToString("0.00") : "fell") + (h.DrivenOff > off ? "; they were driven off" : "")); Say(sank < 0.35f, head + ": its feet stay on what it stands on, at the most " + sank.ToString("0.00") + " m under it"); Say(stood < 4f, head + ": it stood " + stood.ToString("0.0") + " s without a way to them");
-            Say(hid < all * 0.15f, head + ": something solid stood between the eye and them for " + (all > 0f ? hid / all * 100f : 0f).ToString("0") + "% of it"); if (seen > 0) Say(yours / seen > 0.35f, head + ": on the average " + (yours / seen * 100f).ToString("0") + "% of them and " + (theirs / seen * 100f).ToString("0") + "% of it was to be seen, trunks, leaves and bushes counted");
+            Say(hid < all * 0.15f, head + ": something solid stood between the eye and them for " + (all > 0f ? hid / all * 100f : 0f).ToString("0") + "% of it" + Most_(stands)); if (seen > 0) Say(yours / seen > 0.35f, head + ": on the average " + (yours / seen * 100f).ToString("0") + "% of them and " + (theirs / seen * 100f).ToString("0") + "% of it was to be seen, trunks, leaves and bushes counted");
             q.home = home; if (q.Alive && h.Herd != null) h.Herd.Calm(); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f);
         }
+
+        /// <summary>What is solid between the eye and their chest: not they themselves, whose own body the line ends in, nor the beast they fight.</summary>
+        static Collider Between_(Vector3 eye, Vector3 chest, int mask, Quarry q)
+        {
+            var way = chest - eye; foreach (var hit in Physics.RaycastAll(eye, way.normalized, way.magnitude, mask, QueryTriggerInteraction.Ignore)) if (!(hit.collider is CharacterController) && (q.beast == null || !hit.collider.transform.IsChildOf(q.beast.transform))) return hit.collider; return null;
+        }
+        static string Most_(Dictionary<string, float> stands) { string most = ""; float best = 0f; foreach (var s in stands) if (s.Value > best) { best = s.Value; most = s.Key; } return most.Length > 0 ? ", the most of it: " + most : ""; }
 
         // ------------------------------------------------------------ close, by night
 

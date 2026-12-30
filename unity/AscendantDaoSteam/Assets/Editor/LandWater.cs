@@ -1,6 +1,7 @@
 // What people have made of water in a region, out of its own plan (Assets/World/Regions/<region>.json):
 //
-//   "canals"   { id (ending in "Canal"), half, level, points }: dug straight-sided, a stone quay to walk on along each side
+//   "canals"   { id (ending in "Canal"), half, level, points, runs }: dug straight-sided, a stone quay to walk on along each side. A canal is level, so nothing
+//              but "runs" (metres a second, from its first point to its last) sets its water going; without it the water lies still
 //   "paddies"  { at, reach, turn }: flooded rice on level ground: fields in rows between low earth banks, some green, some
 //              ripe, some just planted out, each level of its own
 using System.Collections.Generic;
@@ -12,14 +13,15 @@ namespace AscendantDao.EditorTools
     {
         // ------------------------------------------------------------------ canals
 
-        sealed class Dug { public string id; public List<Vector2> pts; public float[] half, level; }
+        sealed class Dug { public string id; public List<Vector2> pts; public float[] half, level; public float runs; }
         static readonly List<Dug> canals = new List<Dug>();
         const float Quay = 2.4f; // how wide the stone is along each side
 
         /// <summary>A flat bed between upright sides; the ground stands back level behind them, under the quay.</summary>
         static void DigCanal(string id, List<Vector2> pts, float[] half, float[] level, Dictionary<int, RiverHit> near)
         {
-            canals.Add(new Dug { id = id, pts = pts, half = half, level = level }); int cells = 0;
+            float runs = 0f; if (land.plan["canals"] != null) foreach (var j in land.plan["canals"].Items) if (j["id"].AsString() == id) runs = Num(j, "runs", 0f);
+            canals.Add(new Dug { id = id, pts = pts, half = half, level = level, runs = runs }); int cells = 0;
             foreach (var kv in near)
             {
                 int k = kv.Key; var h = kv.Value; float x = h.d - h.hw; if (x > 14f) continue;
@@ -29,7 +31,46 @@ namespace AscendantDao.EditorTools
                 field[k] = Mathf.Lerp(top, field[k], Mathf.SmoothStep(0, 1, (x - 3.5f) / 10f));
                 if (x < 1.4f) waterAt[k] = h.wl; // under the edge of the stone
             }
-            report.Add("  canal " + id + ": " + (cells / 10000f).ToString("0.00") + " ha of water, " + level[FirstIn(pts)].ToString("0.0") + " to " + level[LastIn(pts)].ToString("0.0") + " m");
+            report.Add("  canal " + id + ": " + (cells / 10000f).ToString("0.00") + " ha of water, " + level[FirstIn(pts)].ToString("0.0") + " to " + level[LastIn(pts)].ToString("0.0") + " m" + (runs > 0f ? ", runs at " + runs.ToString("0.00") + " m a second" : ""));
+        }
+
+        /// <summary>How level water runs at a point of the field: along the canal it lies in, if that one's plan says that it runs, a little slower by the stone; where two meet, by how
+        /// far it is in each. Any other level water, a lake or a pond, lies still: it is in no canal, or stands at another height.</summary>
+        static Vector2 Along(int gx, int gz, float level)
+        {
+            var sum = Vector2.zero; float all = 0f; var p = new Vector2(X0 + gx, Z0 + gz);
+            foreach (var c in canals)
+            {
+                if (c.runs <= 0f || Mathf.Abs(c.level[0] - level) > 0.02f) continue; // cheap, and first: most level water of a land is the lake
+                float near = float.MaxValue, wide = 1f; var way = Vector2.zero;
+                for (int i = 1; i < c.pts.Count; i++) { float d = SegDist(p, c.pts[i - 1], c.pts[i]); if (d < near) { near = d; wide = c.half[i]; way = (c.pts[i] - c.pts[i - 1]).normalized; } }
+                float x = near / (wide + 1.4f); if (x >= 1f) continue; // the water goes on under the edge of the stone
+                float w = 1f - x; sum += way * (c.runs * (1f - 0.35f * x * x) * w); all += w;
+            }
+            return all > 0f ? sum / all : Vector2.zero;
+        }
+
+        /// <summary>What drifts on a tile's share of each canal that runs: its line through this tile, and how far along the canal that begins, so that a leaf goes on over the seam.</summary>
+        static void LeavesOnCanals(GameObject sheet, int a, int b)
+        {
+            var tile = new Rect(a * Size, b * Size, Size, Size);
+            foreach (var c in canals)
+            {
+                if (c.runs <= 0f) continue; float arc = 0f, whole = 0f; for (int i = 1; i < c.pts.Count; i++) whole += Vector2.Distance(c.pts[i - 1], c.pts[i]);
+                List<Vector4> line = null; float from = 0f;
+                for (int i = 1; i < c.pts.Count; i++)
+                {
+                    float step = Vector2.Distance(c.pts[i - 1], c.pts[i]); bool here = tile.Contains((c.pts[i - 1] + c.pts[i]) * 0.5f); // each length belongs to one tile
+                    if (here)
+                    {
+                        if (line == null) { line = new List<Vector4> { new Vector4(c.pts[i - 1].x, c.level[i - 1], c.pts[i - 1].y, c.half[i - 1]) }; from = arc; }
+                        line.Add(new Vector4(c.pts[i].x, c.level[i], c.pts[i].y, c.half[i]));
+                    }
+                    arc += step;
+                    if (line == null || here && i < c.pts.Count - 1) continue;
+                    var on = sheet.AddComponent<Game.CanalLeaves>(); on.line = line.ToArray(); on.from = from; on.whole = whole; on.runs = c.runs; line = null;
+                }
+            }
         }
 
         static bool OnQuay(Vector2 p)

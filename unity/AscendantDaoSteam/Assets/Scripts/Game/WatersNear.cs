@@ -9,7 +9,7 @@ namespace AscendantDao.Game
     public sealed class WatersNear : MonoBehaviour
     {
         const int N = 64, Rows = 8; const float Snap = 32f, None = -1000f; // None: so far under any land that nothing there is wet
-        static readonly int MapId = Shader.PropertyToID("_NearWater"), AtId = Shader.PropertyToID("_NearWaterAt");
+        static readonly int MapId = Shader.PropertyToID("_NearWater"), AtId = Shader.PropertyToID("_NearWaterAt"), SpanId = Shader.PropertyToID("_NearWaterSpan");
         float[] level = new float[N * N], next = new float[N * N]; readonly Vector2[] sent = new Vector2[N * N]; // a height where one is known, and 1 there
         Texture2D map; int row; bool drawing, shown; float x, z; int tiles; readonly List<Waters> round = new List<Waters>(32); Vector2 corner;
 
@@ -40,10 +40,10 @@ namespace AscendantDao.Game
             for (int end = Mathf.Min(N, row + Rows); row < end; row++) for (int i = 0; i < N; i++) { float h = Waters.At(round, corner.x + i * Waters.Step, corner.y + row * Waters.Step); level[row * N + i] = h == float.MinValue ? None : h; }
             if (row < N) return;
             if (row++ < N + 2) { Spread(); return; } // a frame for each, and the picture in the next
-            drawing = false; round.Clear(); bool any = false; foreach (float h in level) if (h > None) { any = true; break; }
+            drawing = false; round.Clear(); bool any = false; float lowest = float.MaxValue, highest = float.MinValue; foreach (float h in level) if (h > None) { any = true; if (h < lowest) lowest = h; if (h > highest) highest = h; }
             if (!any && !shown) return; shown = any; if (!any) { Shader.SetGlobalVector(AtId, Vector4.zero); return; }
             for (int k = 0; k < sent.Length; k++) sent[k] = level[k] > None ? new Vector2(level[k], 1f) : Vector2.zero; // so that a blend of known and unknown can be told apart, and the known height had back whole
-            map.SetPixelData(sent, 0); map.Apply(false); Shader.SetGlobalTexture(MapId, map);
+            map.SetPixelData(sent, 0); map.Apply(false); Shader.SetGlobalTexture(MapId, map); Shader.SetGlobalVector(SpanId, new Vector4(lowest, highest, 0f, 0f)); // for the shallow mist (Air.shader): it lies nowhere else
             Shader.SetGlobalVector(AtId, new Vector4(corner.x - Waters.Step * 0.5f, corner.y - Waters.Step * 0.5f, 1f / (N * Waters.Step), 0f)); // a height stands in the middle of its point of the picture
         }
 
