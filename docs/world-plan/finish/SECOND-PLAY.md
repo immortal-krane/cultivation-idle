@@ -468,3 +468,14 @@ The Envoys' Tomb stands where it should: 24 m from its middle, on the border, an
 - Another picture is wanted for five places that were not to be seen: Azure's Seclusion Terrace, the Ember Vents and the Blue Fire (it burns from 20 to 23 in rain) by the list `views-by-hand-e5.txt`; the Ashen Wanderers' Fire and the Ram With the Medicine Bag at the stop where they are that day.
 - Six of Kunlun's rows stay open although all was played: their row asks whether something stands where one presses, and the pictures do not show it (E295, E299, E302, E309, E310, E311). The same list has each such thing from five metres, also those of the places still open for other reasons.
 - Five walks stuck: Azure's Shelves (25 m short), its Inner Court (three stops, about 3 m each), Cloudrest (at 0/-10.7), the Warm Snow Hermitage (11 m) and the Twin Basin Baths (19 m). Not yet known whether it is the land or the check's line.
+
+### 30 Dec, afternoon: four more lands walked (World-e5)
+
+| Land | Lack only a look | Open | Pictures |
+|---|---|---|---|
+| azureFoothills | 13 of 22 | 9 | `inside-azureFoothills`, 88 |
+| emberWastes | 20 of 26 | 6 | `inside-emberWastes`, 104 |
+| kunlun | 12 of 18 | 6 | `inside-kunlun`, 72 |
+| leviathanCoast | 10 of 18 | 8 | `inside-leviathanCoast`, 72 |
+
+Nothing lost on opening again, no exception in the picture runs. Stuck: `azureShelves`, `azureInner`, `townCloudrest` (its middle is the drum tower), `warmSnowHermitage`, `twinBasinBaths`. Their ways, and those up to the sect's peaks, are laid by hand now (`play-places-hand.json`, stairs and bridges read from the built land) and are being walked again. **The Abandoned Spur** (`azureSpur`) has no way up on foot by the ground's own heights; its plan says "path". Not decided yet: a fault, or a place for flyers.

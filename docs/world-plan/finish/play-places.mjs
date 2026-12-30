@@ -38,7 +38,7 @@ const OUT = 120, OVER = 60, COLD = 40 // metres of road, or of open ground, befo
 const kind = (p) => (/^hidden/.test(p.why) ? 'clue' : p.by === 'boat' || p.by === 'flight' ? 'water or air' : 'walk')
 
 function plan() {
-  const out = {}, none = []
+  const out = {}, none = [], HAND = read(path.join(here, 'play-places-hand.json'))
   for (const land of [...new Set(Object.keys(rowsOf).map((p) => p.split(':')[0]))]) {
     const spots = read(`${root}/shared/world/spots/${land}.json`).places, file = `${root}/unity/out/${land === 'azureFoothills' ? '' : land + '-'}roads.txt`
     if (!fs.existsSync(file)) throw new Error('no roads of ' + land + ': ' + file)
@@ -60,6 +60,8 @@ function plan() {
         const b = a + (turn * Math.PI) / 180, way = []; for (let m = OVER; m >= 0; m -= 4) way.push([r1(door[0] + Math.sin(b) * m), r1(door[1] + Math.cos(b) * m)])
         const up = way.map((q) => height('ours', land, ...q)); if (up.every((h, i) => h > 0.3 && (i === 0 || Math.abs(h - up[i - 1]) < 2))) { p.route = way; p.metres = OVER; p.over = true; break }
       }
+      // Laid by hand where the reckoned way ran into a wall or knew no stair (play-places-hand.json: the sect's stairs and bridges, taken from the built land).
+      if (HAND[id]) { p.route = HAND[id]; p.metres = Math.round(p.route.slice(1).reduce((n, q, i) => n + far(q, p.route[i]), 0)); delete p.over }
       if (!p.route) none.push(id); const g = height('ours', land, door[0], door[1]); p.up = Number.isFinite(g) ? r1(Math.max(g, 0.9)) : 3; if (!(g > 0.2)) p.wet = true
       const built = JSON.stringify(s.run ?? {}); if (/"inside":"/.test(built)) p.below = true; if (Object.keys(s.run?.rooms ?? {}).length) p.rooms = true
       out[id] = p

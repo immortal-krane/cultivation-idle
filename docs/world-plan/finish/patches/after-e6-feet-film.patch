@@ -28,7 +28,7 @@ index 0000000..38b86c6
 +                var part = name.Split(':'); if (part.Length != 3) { Say(false, "feetwalk: " + name + " is not land:place:person"); continue; }
 +                k.clock.running = false; k.clock.hour = 10f; var gate = k.Spot(part[0], SaveKeeper.Arrival); if (gate == null) { Say(false, "feetwalk: no way into " + part[0]); continue; }
 +                yield return Put(gate.at, gate.facing); yield return Until(() => School.Here != null && School.Here.Land_ == part[0], 90f);
-+                School.Place place = null; if (School.Here != null) foreach (var q in School.Here.All) if (q.name == part[1]) place = q; if (place == null) { Say(false, "feetwalk: no place " + part[1] + " in " + part[0]); continue; }
++                School.Place place = null; if (School.Here != null) foreach (var q in School.Here.All) if (q.name == part[1] || q.name == part[0] + ":" + part[1]) place = q; if (place == null) { Say(false, "feetwalk: no place " + part[1] + " in " + part[0]); continue; }
 +                // Near the place first, for its plan is read only then; then eight metres to the side of them, so that they do not stop for company.
 +                var near = place.at != Vector3.zero ? place.at : place.middle; near.y = w.world != null ? w.world.CoarseHeight(near.x, near.z) + 0.5f : gate.at.y; yield return Put(near, 0f); School.One one = null; yield return Until(() => { foreach (var p in place.people) if (p.id == part[2]) one = p; return one != null && one.now != null; }, 20f);
 +                if (one == null || one.now == null || one.now.walk == null) { Say(false, "feetwalk: " + name + " has no walk at ten o'clock, or is not here today"); continue; }
