@@ -447,7 +447,7 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
 **The traders and Green Eye's lake, judged:** six of the seven trader rows closed for World-e6: every counter that was asked in the Soul Valley opens and sold one thing, and Bao's sale is right in the save. The stationer of E128.2b comes on one day only and was not asked: back to ready. The lake is there (E205.1 closed); its steps are still to be walked (E205.r1).
 | Azure's benches with their mend (`lent-azure`) | 10 of 10: jade, iron and spirit wood to the bag, spirit grass sown; kept after a second opening |
 | The new deeds, each done once to its end, three sittings on one account (`newdeeds-1`, `-2`, `-3`; World-e5 with the check) | 54 pass (37, 13, 4), no fail, no exception. Orders given and fetched, pledge, permit, furnace, the two hours of sitting, both suppers, the side chamber on foot. The marks of tasks are told to the engine, not walked to |
-| The walks to the places of the Venom Jungle (`places-venomJungle`, 54 min) | 26 of 36 have all they need but a look at their pictures; 10 open, none with anything lost |
+| The walks to the places of the Venom Jungle (`places-venomJungle`, 54 min) | 24 of 36 have all they need but a look at their pictures; 12 open, none with anything lost; three walks stuck (ropewater, beastCamp, leechDoctorsOfTanglehouse) |
 
 Still to play in World-e6 from these: the stationer's counter on the day of the big sheets (E128.2b), the walk down Green Eye's steps to the water (E205.r1), the gallery at the mine's mouth, Dun at Verdigris Cut.
 And at the Mining hamlet: a picture three metres from Foreman Kong, and one Cold Iron Ingot of the twins ordered and fetched (E048.1c).
