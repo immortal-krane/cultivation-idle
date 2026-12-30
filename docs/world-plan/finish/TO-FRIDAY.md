@@ -5,11 +5,11 @@ Made by `node docs/world-plan/finish/to-friday.mjs --write`; do not edit. Sorted
 | Closed by | Rows |
 | --- | --- |
 | Saves and results that exist already | 147 |
-| One run that closes many | 1750 |
+| One run that closes many | 1645 |
 | One picture | 297 |
-| A build first | 44 |
+| A build first | 45 |
 | The owner | 42 |
-| **Open together** | **2280** |
+| **Open together** | **2176** |
 
 ## Runs, the most rows for a minute first
 
@@ -18,7 +18,6 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | Run | Rows | Minutes | Rows a minute | PC | Pack | Minutes are |
 | --- | --- | --- | --- | --- | --- | --- |
 | uses-venomJungle | 36 | 3 | 12.0 | this | World-e5 or e6 | measured |
-| tests | 117 | 15 | 7.8 | either | none | guess; no game |
 | sitting-willowmere | 46 | 6 | 7.7 | second | World-e5 or e6 | measured |
 | uses-soulValley | 20 | 3 | 6.7 | this | World-e6 | measured |
 | sitting-soulValley | 36 | 6 | 6.0 | this | World-e6 | measured |
@@ -83,6 +82,7 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | places-leviathanCoast | 2 | 2 | 1.0 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | lasting | 19 | 20 | 0.9 | either | World-e5 or e6 | guess |
 | festivals-fallenBattlefield | 5 | 6 | 0.8 | this | World-e5 or e6 | measured |
+| tests | 12 | 15 | 0.8 | either | none | guess; no game |
 | places-emberWastes | 7 | 10 | 0.7 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-azureFoothills | 8 | 12 | 0.7 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | festivals-ghostlightFens | 4 | 6 | 0.7 | second | World-e5 or e6 | measured |
@@ -515,8 +515,9 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - E445.2a: progressive underwater access | After Thursday: the nine flooded rooms are not built, and swimming in a cavern is not in the client
 - E445.r1: Code: swimming in a cavern: School.Waters.cs lets one swim only in the open air | After Thursday: the nine flooded rooms are not built, and swimming in a cavern is not in the client
 
-**World-e6, then a look** (5)
+**World-e6, then a look** (6)
 
+- E021.o1: On purpose: flour is no goods | the line is out of date: the owner said yes to flour and the Millrace Cake for World-e6; the expansion says how it should read
 - E048.1c: independent mining and processing | The mining is proven with the mend (World-e6): six Cold Iron Ore by going in with the shift, in the save (lent-azure). Still the processing: order one ingot of the twins 
 - E077.1a: accessible mines | The bench works with the mend (World-e6): seven cold iron ore in the bag. But "The upper gallery" stands at the corner of a brick house in a yard, no mine to be seen (FAU
 - E128.2b: limited materials | World-e6, on the stationer's day: open the counter, buy one thing
@@ -582,7 +583,6 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 ## The rows of each run
 
 - **uses-venomJungle**: E197.1a, E197.1b, E197.2, E197.o1, E199.o1, E200.1c, E200.o1, E203.o1, E206.1b, E206.1e, E206.o1, E208.o1, E209.2b, E210.2c, E215.1a, E215.1c, E216.1a, E217.1a, E217.1b, E217.2, E222.1e, E222.o1, E224.1a, E225.o1, E226.1a, E227.o1, E230.1b, E230.o1, E231.1a, E233.2a, E234.1b, E235.1a, E235.1b, E235.1c, E235.1d, E235.1e
-- **tests**: E001.1, E002.1, E002.5, E003.o1, E005.o1, E006.3, E008.o1, E009.o1, E013.4, E013.o1, E018.o1, E019.o1, E021.3, E021.o1, E021.r1, E022.o1, E023.3, E026.1a, E026.1b, E026.1c, E026.2b, E027.4, E030.4, E033.r1, E034.r1, E038.o2, E039.2, E040.2, E041.o1, E042.o1, E043.o1, E044.o1, E051.2, E052.1, E052.2, E055.o1, E059.o1, E065.o1, E066.o2, E069.2, E073.o1, E075.o1, E076.o1, E081.2, E081.o1, E085.o1, E095.o1, E096.o1, E097.o1, E098.2b, E102.o1, E104.o1, E106.o1, E109.o1, E112.o1, E113.o1, E114.o1, E115.o1, E116.3, E119.o1, E123.o1, E124.o1, E125.o1, E129.2, E170.o1, S1306, S1308, S1310, S1331, S1333, S1335, S1428, S1433, S1435, S1437, S1458, S1505, S1508, S1509, S1510, S1511, S1512, S1513, S1514, S1515, S1516, S1517, S1518, S1519, S1520, S1521, S1522, S1523, S1524, S1525, S1526, S1527, S1528, S1529, S1530, S1531, S1532, S1533, S1534, S1535, S1536, S1537, S1538, S1539, S1540, S1541, S1554, S1555, S1556, W05, W11, W14
 - **sitting-willowmere**: E001.4d, E001.5, E002.4, E003.2b, E003.3, E005.2d, E005.2e, E006.1b, E007.1, E007.2d, E007.2e, E008.2b, E008.2c, E008.4, E009.2a, E011.2a, E011.2b, E011.2c, E011.2d, E013.2, E013.3, E014.1c, E015.1a, E015.2a, E015.2c, E016.2c, E016.3b, E016.3c, E017.2b, E017.3b, E018.3, E019.1a, E019.1b, E019.1c, E020.1a, E020.1b, E020.1c, E020.2, E021.2a, E022.1b, E023.2, E025.1, E025.3, S1558, S1565, W06
 - **uses-soulValley**: E085.1, E087.1, E090.1, E091.1a, E091.1b, E094.2d, E095.1b, E097.1c, E099.3c, E103.1c, E104.1a, E104.2, E108.1c, E116.2b, E117.2, E119.2c, E120.1c, E121.1a, E121.1c, E124.1b
 - **sitting-soulValley**: E084.1a, E084.1c, E085.2b, E087.2b, E087.2c, E088.1b, E088.1c, E088.1d, E089.2a, E089.2c, E090.2b, E091.1c, E093.1a, E094.2a, E094.2b, E095.1c, E099.3a, E099.3b, E101.1a, E102.3b, E105.1a, E106.1c, E106.1d, E109.1, E110.1, E110.2b, E110.2c, E110.2e, E113.2, E114.1c, E118.1a, E118.1b, E118.1c, E122.1d, E129.1, S1567
@@ -647,6 +647,7 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **places-leviathanCoast**: E395.play, E402.play
 - **lasting**: E011.3, E012.2, E012.4, E022.2, E056.2, E065.2, E088.r2, E090.r2, E272.r1, E301.1d, E301.r1, E311.r1, E430.1d, E430.r1, E452.r1, S1197, S1227, S1229, W19
 - **festivals-fallenBattlefield**: E334.1, E335.1, E335.2, E336.1, E336.2
+- **tests**: E018.o1, E075.o1, E076.o1, S1310, S1335, S1428, S1433, S1435, S1555, S1556, W11, W14
 - **places-emberWastes**: E363.play, E364.play, E368.play, E371.play, E372.play, E377.play, E379.play
 - **places-azureFoothills**: E036.play, E037.play, E038.play, E039.play, E041.play, E042.play, E049.play, E052.play
 - **festivals-ghostlightFens**: E291.1, E291.2, E292.1, S1399
