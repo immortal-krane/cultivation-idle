@@ -1,0 +1,321 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewDeeds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewDeeds.cs
+new file mode 100644
+index 0000000..92a417f
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewDeeds.cs
+@@ -0,0 +1,307 @@
++// The deeds behind the words that came in with World-e5, each done once by the buttons of its page (-only newdeeds). NewWords presses the first button and reads
++// what comes; this one goes on to the end: it leaves the pledge and fetches it, buys the book, sits the question out, gives the order and takes what was made.
++//
++//   node docs/world-plan/finish/test-account.mjs <account> deeds azureFoothills          (the game closed; then start within a quarter of an hour)
++//   AscendantDao.exe -savecheck lastlands -only newdeeds -account <that account> -out <dir> [-shots] [-land willowmere,redDust]
++//   node docs/world-plan/finish/test-account.mjs <account> deeds azureFoothills on       (and start again: orders are ready, a new day has come)
++//
++// PASS: it was done, and the save says so; the line names what changed: stones paid, the thing in the bag, what is remembered. NOT OPEN is a LOOK and says why not
++// today; it is never a PASS. FAIL: it should be there and is not, or was pressed and nothing changed. What has passed is written into the account's folder
++// (newdeeds-played.txt) and is left alone in the next sitting. Everything is asked of the engine in the pack, by the ids the use key would send. The marks of a
++// task are told to it and NOT walked to: that they can be walked to is -places -play and -savecheck road. Only the side chamber is gone into on foot.
++// The pictures (-shots) are the page as the game draws it, drawn by this check. It pays and gives away: never on a player's own save.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using System.Threading.Tasks;
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void NewDeedsPart() { More["newdeeds"] = t => t.NewDeedsRun(); }
++
++        /// <summary>name, land, who offers it, the task, how many parts it has, what its end has to change ("bag:x+", "" for nothing but the task itself), and what it waits for when nobody offers it today.</summary>
++        static readonly string[][] deedTasks =
++        {
++            new[] { "slowPosts", "azureFoothills:azureTrial.walk", "azureFoothills:azureTrial.slowPosts", "1", "", "" }, new[] { "oddPosts", "azureFoothills:azureTrial.walk", "azureFoothills:azureTrial.oddPosts", "1", "", "" },
++            new[] { "quickPosts", "azureFoothills:azureTrial.walk", "azureFoothills:azureTrial.quickPosts", "1", "", "" },
++            new[] { "redWindfall", "redDust:arrowOrchard.ge", "redDust:arrowOrchard.windfall", "1", "bag:ironwood+", "" }, new[] { "nightInTheStable", "redDust:townCaravanRest.gan", "redDust:townCaravanRest.boarder", "2", "", "a beast to ride" },
++            new[] { "stripInTheWindow", "redDust:townRedDustCity.mapStall", "redDust:townRedDustCity.strip", "2", "bag:xuan_sheet-", "" }, new[] { "boxInTheVault", "redDust:ironAbacusHall.mu", "redDust:ironAbacusHall.box", "2", "", "" },
++            new[] { "lettingOut", "frostpeak:townWarmwater.bo", "frostpeak:townWarmwater.plug", "2", "", "" },
++            new[] { "fieldLunch", "willowmere:townPaddyford.ji", "willowmere:townPaddyford.lunch", "2", "", "" }, new[] { "loadTheCart", "willowmere:townPaddyford.cart", "willowmere:townPaddyford.sheaves", "2", "", "autumn" },
++            new[] { "dressTheStone", "willowmere:townMillrace.hao", "willowmere:townMillrace.dress", "2", "", "" }, new[] { "eelSupper", "willowmere:townReedLanding.bian", "willowmere:townReedLanding.supper", "3", "", "" },
++            new[] { "supperOfRazors", "leviathanCoast:townSaltgrass.twig", "leviathanCoast:townSaltgrass.supper", "1", "bag:lotus_root_congee+", "" },
++            new[] { "atHerFeet", "venomJungle:townSaltvine.vine", "venomJungle:townSaltvine.feet", "1", "bag:dew_lotus+", "" }, new[] { "doorInLine", "venomJungle:tombWithItsDoorOutside.paintedDoor", "venomJungle:tombWithItsDoorOutside.line", "2", "", "" },
++            new[] { "throughTheDoor", "venomJungle:beastHead.xiaobo", "venomJungle:beastHead.audience", "3", "", "rank 4 among the Myriad Beasts, which another sitting has" },
++            new[] { "lampsOfTheGuests", "soulValley:townLanternRest.painter", "soulValley:townLanternRest.mend", "2", "", "" }, new[] { "shardThatSweats", "mirageSands:townPottersShade.potter", "mirageSands:townPottersShade.shard", "2", "", "" },
++            new[] { "theGoodColumn", "blackwindMarsh:moonPiles.zhang", "blackwindMarsh:moonPiles.column", "1", "stones+", "the Blood Moon, which another sitting has" }, new[] { "greyToWhite", "emberWastes:townSaltash.yan", "emberWastes:townSaltash.boil", "2", "stones+", "" },
++        };
++        /// <summary>name, who makes it, the button, and how the maker's name ends.</summary>
++        static readonly string[][] deedOrders =
++        {
++            new[] { "vinegarToOrder", "redDust:zhuoFamilyVinegarCourt.mai", "Bring her rice for vinegar", "zhuoFamilyVinegarCourt.yard" }, new[] { "twoThreads", "thousandIsles:townNetmend.knot", "Have fur spun into twine", "townNetmend.twine" },
++            new[] { "priceInSilk", "blackwindMarsh:quietLoomHouse.baosi", "Pay the house’s own price, in silk", "quietLoomHouse.ownPrice" }, new[] { "lampOfBone", "leviathanCoast:townRibstead.gu", "Ask for something for the house", "townRibstead.lamps" },
++            new[] { "saltJar", "venomJungle:townSaltvine.wife", "Have something put up in the salt", "townSaltvine.jar" },
++        };
++        static readonly string[] deedDishes = { "Order from the spring pot", "Order from the summer basket", "Order from the autumn pan", "Order from the winter pot" };
++        static readonly string[] deedLands = { "azureFoothills", "redDust", "frostpeak", "willowmere", "thousandIsles", "blackwindMarsh", "leviathanCoast", "venomJungle", "soulValley", "mirageSands", "emberWastes", "southernWilds" };
++
++        Action<string, int, string> deedTell; HashSet<string> deedPlayed;
++
++        // ---- What the save says, before and after
++
++        /// <summary>The save as it is now, asked for off the main thread (EngineHost.Row waits for the engine).</summary>
++        IEnumerator DeedState(Action<JsonValue> then) { var ask = Task.Run(() => JsonValue.Parse(k.Engine.Row(""))); yield return Until(() => ask.IsCompleted, 30f); then(ask.Status == TaskStatus.RanToCompletion ? ask.Result : null); }
++
++        static JsonValue DeedAt(JsonValue v, params string[] way) { foreach (string one in way) { if (v == null || !v.IsObject) return null; v = v[one]; } return v; }
++        static IEnumerable<JsonValue> DeedItems(JsonValue v) { return v != null && v.IsArray ? v.Items : Enumerable.Empty<JsonValue>(); }
++        /// <summary>What of it a deed can change, one number to a name.</summary>
++        static Dictionary<string, double> DeedCounts(JsonValue s)
++        {
++            var all = new Dictionary<string, double>(StringComparer.Ordinal); Action<string, double> add = (name, n) => { double was; all.TryGetValue(name, out was); all[name] = was + n; };
++            Action<string, JsonValue> each = (head, v) => { if (v != null && v.IsObject) foreach (string one in v.Keys) add(head + one, v[one].AsNumber() ?? 0.0); };
++            add("stones", DeedAt(s, "spiritStones")?.AsNumber() ?? 0.0); each("bag:", DeedAt(s, "bank")); each("done:", DeedAt(s, "known", "steps")); each("mark:", DeedAt(s, "kept", "world", "shelf", "marks"));
++            foreach (var day in DeedItems(DeedAt(s, "ledger"))) each("paid:", DeedAt(day, "spent"));
++            foreach (var l in DeedItems(DeedAt(s, "kept", "world", "loans"))) add("lent:" + Hunts.S(l, "thing"), 1); foreach (var b in DeedItems(DeedAt(s, "kept", "world", "shelf", "copied"))) add("book:" + b.AsString(), 1);
++            foreach (var o in DeedItems(DeedAt(s, "kept", "world", "orders"))) add("order:" + Hunts.S(o, "maker") + " " + Hunts.S(o, "what"), Math.Max(1.0, Hunts.F(o, "n")));
++            var people = DeedAt(s, "known", "people"); if (people != null && people.IsObject) foreach (string one in people.Keys) add("known:" + one, Hunts.F(people[one], "met"));
++            var bonds = DeedAt(s, "kept", "world", "bonds"); if (bonds != null && bonds.IsObject) foreach (string one in bonds.Keys) add("bond:" + one, Hunts.F(bonds[one], "p"));
++            var grounds = DeedAt(s, "kept", "world", "grounds"); if (grounds != null && grounds.IsObject) foreach (string one in grounds.Keys) { add("understood:" + one, Hunts.F(grounds[one], "depth")); add("sat:" + one, Hunts.F(grounds[one], "since") > 0f ? 1 : 0); }
++            return all;
++        }
++        /// <summary>What is different, in words; and which of the changes that were to come did not ("bag:ironwood+": more of it, "stones-": fewer).</summary>
++        static string DeedChanged(JsonValue before, JsonValue after, string wants, out string missing)
++        {
++            var a = DeedCounts(before); var b = DeedCounts(after); var moved = new SortedDictionary<string, double[]>(StringComparer.Ordinal);
++            foreach (string one in a.Keys.Union(b.Keys)) { double was, now; a.TryGetValue(one, out was); b.TryGetValue(one, out now); if (was != now) moved[one] = new[] { was, now }; }
++            missing = string.Join(", ", wants.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Where(x => { string head = x.Substring(0, x.Length - 1); bool up = x[x.Length - 1] == '+'; return !moved.Any(m => m.Key.StartsWith(head, StringComparison.Ordinal) && m.Value[1] > m.Value[0] == up); }).ToArray());
++            var says = moved.Where(m => !m.Key.StartsWith("known:raw.", StringComparison.Ordinal)).Select(m => m.Key + " " + DeedNumber(m.Value[0]) + " to " + DeedNumber(m.Value[1])).ToArray();
++            return says.Length == 0 ? "nothing in the save changed" : string.Join(", ", says.Take(9).ToArray()) + (says.Length > 9 ? " and " + (says.Length - 9) + " more" : "");
++        }
++        static string DeedNumber(double n) { return Math.Round(n, 1).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture); }
++
++        // ---- Pressing
++
++        /// <summary>The page as the game shows it (Folk.Open), for its picture; what only says a line gets the line.</summary>
++        IEnumerator DeedPicture(string name, JsonValue came)
++        {
++            if (!shots || came == null) yield break; k.Hud.CloseAll(); var page = NewPage(came); string toast = Hunts.S(came, "toast") + Hunts.S(came, "says"), sub = page != null ? Hunts.S(page, "sub") : "";
++            var sheet = k.Hud.OpenMenu(page != null ? Hunts.S(page, "title") : name, sub.Length > 0 ? sub : null, 1200f); if (toast.Length > 0) k.Hud.Line(sheet, toast, Paper.Cinnabar);
++            if (page != null)
++            {
++                foreach (var l in page["text"].Items) if ((l.AsString() ?? "").Length > 0) k.Hud.Line(sheet, l.AsString()); foreach (var l in page["notes"].Items) k.Hud.Aside(sheet, l.AsString());
++                foreach (var b in NewRows(page)) { var row = k.Hud.Button(sheet, Hunts.S(b, "label"), () => { }); row.interactable = Hunts.B(b, "can"); string under = Hunts.S(b, "under"); if (under.Length > 0) k.Hud.Aside(sheet, under); }
++            }
++            yield return new WaitForSeconds(0.6f); yield return Shot("newdeeds-" + name); k.Hud.CloseAll(); yield return null;
++        }
++
++        static bool DeedFits(JsonValue row, string step) { return Hunts.S(row, "label") == step || Hunts.S(row, "id").Contains(step); }
++        static string DeedFurther(JsonValue page, HashSet<string> been) { return NewRows(page).Where(b => Hunts.S(b, "label").StartsWith("More (", StringComparison.Ordinal) || Hunts.S(b, "id").StartsWith("rows:", StringComparison.Ordinal) || Hunts.S(b, "id").Contains(">more:")).Select(b => Hunts.S(b, "id")).FirstOrDefault(b => been.Add(b)); }
++        /// <summary>Every row of a list that a step fits, over all its pages.</summary>
++        IEnumerator DeedRows(string kind, string id, JsonValue came, string step, bool first, Action<List<JsonValue>> then)
++        {
++            var found = new List<JsonValue>(); var been = new HashSet<string>(); var now = came;
++            for (int deep = 0; deep < 8 && NewPage(now) != null; deep++) { found.AddRange(NewRows(NewPage(now)).Where(b => DeedFits(b, step))); if (first && found.Count > 0) break; string next = DeedFurther(NewPage(now), been); if (next == null) break; yield return NewReply(kind, id, next, q => now = q); }
++            then(found);
++        }
++
++        sealed class DeedCame { public JsonValue came; public string stop = ""; public bool shut; public string way = ""; }
++        /// <summary>The buttons one after another: a label, or a part of the button's id. With a * behind it every row that fits is tried until one leads on to the next.
++        /// `stop`: what was not there, or why it is shut.</summary>
++        IEnumerator DeedPress(string kind, string id, string[] steps, Action<DeedCame> then)
++        {
++            var r = new DeedCame(); yield return NewSpeak(kind, id, q => r.came = q); if (NewPage(r.came) == null) { bool b_; r.stop = "no page: " + NewTold(r.came, out b_); then(r); yield break; }
++            for (int i = 0; i < steps.Length; i++)
++            {
++                bool any = steps[i].EndsWith("*", StringComparison.Ordinal); string step = any ? steps[i].Substring(0, steps[i].Length - 1) : steps[i]; List<JsonValue> rows = null; yield return DeedRows(kind, id, r.came, step, !any, q => rows = q);
++                if (rows.Count == 0) { bool b_; r.stop = "\"" + step + "\" is not on the page (" + NewTold(r.came, out b_) + ")"; then(r); yield break; }
++                var row = rows.FirstOrDefault(q => Hunts.B(q, "can")); if (row == null) { r.shut = true; r.stop = Hunts.S(rows[0], "label") + ": " + (Hunts.S(rows[0], "under").Length > 0 ? Hunts.S(rows[0], "under") : "shut without a word"); then(r); yield break; }
++                if (any && i + 1 < steps.Length) // the first that leads on
++                {
++                    string why = null; JsonValue on = null; row = null; foreach (var one in rows.Where(q => Hunts.B(q, "can")).Take(30)) { JsonValue v = null; yield return NewReply(kind, id, Hunts.S(one, "id"), q => v = q); var next = NewRows(NewPage(v)).FirstOrDefault(b => DeedFits(b, steps[i + 1])); if (next != null && Hunts.B(next, "can")) { row = one; on = v; break; } if (next != null) why = why ?? Hunts.S(one, "label") + ": " + Hunts.S(next, "under"); }
++                    if (row == null) { r.shut = why != null; r.stop = why ?? "none of the " + rows.Count + " rows leads on to \"" + steps[i + 1] + "\""; then(r); yield break; }
++                    r.came = on; r.way += (r.way.Length > 0 ? " > " : "") + Hunts.S(row, "label"); continue;
++                }
++                r.way += (r.way.Length > 0 ? " > " : "") + Hunts.S(row, "label"); yield return NewReply(kind, id, Hunts.S(row, "id"), q => r.came = q); if (r.came == null) { r.stop = "no answer to " + Hunts.S(row, "label"); then(r); yield break; }
++            }
++            then(r);
++        }
++        static string DeedRoom(string land, string what) { return land + "/" + land + "/" + what + "@" + School.Hour + "#7"; }
++
++        /// <summary>One deed at one thing: pressed to its end, and what changed. `waits`: why it may not be offered today, or "". `wants`: what has to change.</summary>
++        IEnumerator Deed(string name, string kind, string id, string[] steps, string wants, string waits, Action<DeedCame> then = null)
++        {
++            if (deedPlayed.Contains(name)) { said.Add("LOOK newdeeds: " + name + ": played in an earlier sitting of this account"); if (then != null) then(null); yield break; }
++            JsonValue before = null, after = null; DeedCame r = null; yield return DeedState(q => before = q); yield return DeedPress(kind, id, steps, q => r = q); string at = id.Split('@')[0] + ": ";
++            if (r.stop.Length > 0) { bool shut = r.shut && !r.stop.EndsWith("shut without a word", StringComparison.Ordinal); deedTell(name, shut || waits.Length > 0 ? 1 : 2, at + (shut ? "NOT OPEN, the game says why: " : waits.Length > 0 ? "NOT OPEN, it waits for " + waits + ": " : "") + (r.way.Length > 0 ? r.way + " > " : "") + r.stop); if (then != null) then(null); yield break; }
++            yield return DeedState(q => after = q); yield return DeedPicture(name, r.came); if (before == null || after == null) { deedTell(name, 2, at + "the save could not be read"); if (then != null) then(null); yield break; }
++            string missing, changed = DeedChanged(before, after, wants, out missing); bool bare; string words = NewTold(r.came, out bare); bool good = missing.Length == 0 && !bare && (words.Length > 0 || r.came.Has("bench") || Hunts.B(r.came, "sits"));
++            deedTell(name, good ? 0 : 2, at + r.way + ": " + changed + (missing.Length > 0 ? ". IT DID NOT CHANGE: " + missing : "") + (words.Length > 0 ? ". It says: " + words : ". NO WORDS CAME OF IT") + (bare ? " A ROW WITHOUT WORDS" : "")); if (then != null) then(good ? r : null);
++        }
++
++        /// <summary>The hour at which somebody has a button, on any page of their rows; NaN when never.</summary>
++        IEnumerator DeedHour(string who, string step, Action<float> then)
++        {
++            foreach (float h in newHours) { k.clock.hour = h; yield return null; JsonValue v = null; yield return NewSpeak("spot", who + "@" + School.Hour, q => v = q); if (NewPage(v) == null) continue; List<JsonValue> rows = null; yield return DeedRows("spot", who + "@" + School.Hour, v, step, true, q => rows = q); if (rows.Count > 0) { then(h); yield break; } }
++            then(float.NaN);
++        }
++        IEnumerator DeedAtSpot(string name, string who, string[] steps, string wants, string waits)
++        {
++            if (deedPlayed.Contains(name)) { yield return Deed(name, "spot", who, steps, wants, waits); yield break; } float h = float.NaN; yield return DeedHour(who, steps[0], q => h = q);
++            if (float.IsNaN(h)) { deedTell(name, waits.Length > 0 ? 1 : 2, who + ": " + (waits.Length > 0 ? "NOT OPEN, it waits for " + waits : "\"" + steps[0] + "\" is offered at no hour")); yield break; }
++            yield return Deed(name, "spot", who + "@" + School.Hour, steps, wants, waits);
++        }
++
++        /// <summary>An order: what is ready is fetched; what is being made is left alone; else the first that can be paid for is ordered. Its two halves are two deeds, for hours of the world lie between them.</summary>
++        IEnumerator DeedOrder(string name, string kind, string id, string label, string maker, string waits)
++        {
++            if (deedPlayed.Contains(name + ".fetched")) { said.Add("LOOK newdeeds: " + name + ": ordered and fetched in earlier sittings of this account"); yield break; }
++            JsonValue s = null, home = null; yield return DeedState(q => s = q); var mine = DeedItems(DeedAt(s, "kept", "world", "orders")).FirstOrDefault(o => Hunts.S(o, "maker").EndsWith(maker, StringComparison.Ordinal)); DeedCame r = null;
++            yield return DeedPress(kind, id, new[] { label }, q => r = q); home = r.came; bool ready = r.stop.Length == 0 && NewRows(NewPage(home)).Any(b => Hunts.S(b, "id").Contains(">take"));
++            if (ready) { yield return Deed(name + ".fetched", kind, id, new[] { label, ">take" }, "order:-" + (mine != null ? ";bag:" + Hunts.S(mine, "what") + "+" : ""), ""); yield break; }
++            if (mine != null) { deedTell(name + ".fetched", 1, id.Split('@')[0] + ": NOT OPEN, it is still being made: " + (NewPage(home) == null ? "" : string.Join(" / ", NewPage(home)["notes"].Items.Select(n => n.AsString()).ToArray()))); yield break; }
++            bool given = false; yield return Deed(name + ".ordered", kind, id, new[] { label, ">pick:*", ">make:" }, "order:+;stones-;bag:-", waits, q => given = q != null);
++            if (given) deedTell(name + ".fetched", 1, id.Split('@')[0] + ": NOT OPEN today, it takes hours of the world: test-account.mjs, deeds, on, and another sitting");
++        }
++
++        /// <summary>A sitting for something to become clear: sat down, waited out in full, and looked at.</summary>
++        IEnumerator DeedSit(string name, string id, string label)
++        {
++            if (deedPlayed.Contains(name)) { said.Add("LOOK newdeeds: " + name + ": played in an earlier sitting of this account"); yield break; } DeedCame first = null; yield return DeedPress("room", id, new[] { label }, q => first = q);
++            string shut = NewPage(first.came) == null ? "" : string.Join(" / ", NewPage(first.came)["notes"].Items.Select(n => n.AsString()).ToArray()); if (first.stop.Length == 0 && shut.Contains("until tomorrow")) { deedTell(name, 1, id.Split('@')[0] + ": NOT OPEN, the game says why: " + shut); yield break; } // one thing becomes clear on a day, wherever it was
++            // Whoever sat down in a sitting that was cut short has the minutes they had, or finds it clear already.
++            bool sat = NewRows(NewPage(first.came)).Any(b => Hunts.S(b, "id").Contains(">see")); if (!sat && deedPlayed.Contains(name + ".sat")) { DeedCame again = null; yield return DeedPress("room", id, new[] { label, ">sit" }, q => again = q); sat = again.stop.Length == 0; }
++            else if (!sat) yield return Deed(name + ".sat", "room", id, new[] { label, ">sit" }, "sat:+", "", q => sat = q != null); if (!sat) yield break;
++            float began = Time.realtimeSinceStartup; bool clear = false; string notes = ""; while (!clear && Time.realtimeSinceStartup - began < 780f)
++            {
++                yield return new WaitForSeconds(5f); DeedCame r = null; yield return DeedPress("room", id, new[] { label }, q => r = q); if (NewPage(r.came) == null) continue; clear = NewRows(NewPage(r.came)).Any(b => Hunts.S(b, "id").Contains(">see")); notes = string.Join(" / ", NewPage(r.came)["notes"].Items.Select(n => n.AsString()).ToArray());
++            }
++            float took = Time.realtimeSinceStartup - began; if (!clear) { deedTell(name, 1, id.Split('@')[0] + ": sat for " + took.ToString("0") + " s, and nothing had become clear: " + notes); yield break; }
++            said.Add("LOOK newdeeds: " + name + ": " + took.ToString("0") + " s were sat out before something became clear"); yield return Deed(name, "room", id, new[] { label, ">see" }, "understood:+", "");
++        }
++
++        /// <summary>A task taken up at the hour that lets it be, and played by its own answers, as PlacesTour does with -play. The marks are told and not walked to.</summary>
++        IEnumerator DeedTask(string[] a)
++        {
++            string name = a[0], who = a[1], task = a[2], row = "task:" + task, head = task + ": "; int parts = int.Parse(a[3]); if (deedPlayed.Contains(name)) { said.Add("LOOK newdeeds: " + name + ": played in an earlier sitting of this account"); yield break; }
++            JsonValue before = null, after = null, came = null; string why = ""; bool open = false;
++            foreach (float h in newHours)
++            {
++                k.clock.hour = h; yield return null; string at = who + "@" + School.Hour; yield return NewSpeak("spot", at, q => came = q); if (NewPage(came) == null) continue; List<JsonValue> rows = null; yield return DeedRows("spot", at, came, row, true, q => rows = q); if (rows.Count == 0) continue;
++                yield return NewReply("spot", at, row, q => came = q); if (NewPage(came) == null) continue; open = NewRows(NewPage(came)).Any(b => Hunts.S(b, "id") == row + ">begin"); if (open) break; why = string.Join(" ", NewPage(came)["notes"].Items.Select(n => n.AsString()).ToArray());
++            }
++            if (!open) { deedTell(name, why.Length > 0 || a[5].Length > 0 ? 1 : 2, head + (why.Length > 0 ? "NOT OPEN, the game says why: " + why : a[5].Length > 0 ? "NOT OPEN, it waits for " + a[5] : "nobody offers it at any hour")); yield break; }
++            yield return DeedState(q => before = q); yield return DeedPicture(name + "-asked", came); string spot = who + "@" + School.Hour, stuck = null, words = ""; bool errands = Errand.Here != null && Errand.Here.enabled; if (errands) Errand.Here.enabled = false; // it would tell of the same marks
++            yield return NewReply("spot", spot, row + ">begin", q => came = q); int marks = 0, presses = 0, place = 0; var right = new List<string>(); var wrong = new HashSet<string>(); string asked = null; var last = came;
++            while (stuck == null)
++            {
++                JsonValue hand = null; bool got = false; k.Engine.InHand(v => { hand = v; got = true; }); yield return Until(() => got, 15f); if (!got) { stuck = "the engine does not say what is in hand"; break; } if (hand == null || !hand.IsObject || Hunts.S(hand, "id") != task) break; // done, or let go
++                if (marks + presses > 300) { stuck = "it goes on and on"; break; }
++                if (Hunts.F(hand, "of") > 0f)
++                {
++                    bool hit = false; float end = Time.realtimeSinceStartup + 100f; var left = hand["left"].Items.Select(m => m.AsString()).ToList();
++                    while (!hit && Time.realtimeSinceStartup < end) // a mark may want some seconds to go by first
++                    {
++                        foreach (string mark in left) { JsonValue told = null; yield return NewReply("task", task + "@" + School.Hour, "did:" + mark, q => told = q); string t = told == null ? "" : Hunts.S(told, "toast"); if (t.Length == 0 || t == "Not yet.") continue; words = t; last = told; hit = true; break; }
++                        if (!hit) yield return new WaitForSeconds(1f);
++                    }
++                    if (!hit) stuck = "none of its marks counts: " + string.Join(", ", left.ToArray()); else marks++; continue;
++                }
++                yield return NewReply("spot", spot, row, q => came = q); var rows = NewRows(NewPage(came)).Where(b => { string b_ = Hunts.S(b, "id"); return b_.StartsWith(row + ">", StringComparison.Ordinal) && !b_.EndsWith(">down", StringComparison.Ordinal) && !b_.EndsWith(">begin", StringComparison.Ordinal); }).ToList(); if (rows.Count == 0) { stuck = "its page has nothing to press"; break; }
++                bool turns = Hunts.S(rows[0], "id").Contains(">turn:"); string set = string.Join(",", rows.Select(b => Hunts.S(b, "id")).ToArray()); if (set != asked) { asked = set; right.Clear(); wrong.Clear(); place = 0; }
++                // The right turns in the right order: a wrong one starts it over, so what was right is pressed again and the next one tried behind it.
++                var press = !turns ? rows.FirstOrDefault(b => Hunts.B(b, "can")) : place < right.Count ? rows.FirstOrDefault(b => Hunts.S(b, "id") == right[place]) : rows.FirstOrDefault(b => Hunts.B(b, "can") && !wrong.Contains(place + Hunts.S(b, "id")));
++                if (press == null) { stuck = "it waits: " + string.Join(", ", rows.Select(b => Hunts.S(b, "label") + " (" + Hunts.S(b, "under") + ")").ToArray()); break; }
++                string id = Hunts.S(press, "id"); yield return NewReply("spot", spot, id, q => came = q); presses++; if (came == null) { stuck = "no answer to " + Hunts.S(press, "label"); break; } last = came; bool b2; string said_ = NewTold(came, out b2); if (said_.Length > 0) words = said_;
++                if (turns) { if (Hunts.S(came, "toast").Length == 0) { if (place >= right.Count) right.Add(id); place++; } else { wrong.Add(place + id); place = 0; } }
++            }
++            if (stuck != null) yield return NewReply("spot", spot, row + ">down", q => { }); if (errands && Errand.Here != null) Errand.Here.enabled = true;
++            yield return DeedState(q => after = q); if (before == null || after == null) { deedTell(name, 2, head + "the save could not be read"); yield break; }
++            double was, now; DeedCounts(before).TryGetValue("done:" + task, out was); DeedCounts(after).TryGetValue("done:" + task, out now); string missing, changed = DeedChanged(before, after, now >= parts ? a[4] : "", out missing); string did = head + marks + " marks told and " + presses + " presses: " + changed + (words.Length > 0 ? ". It says: " + words : "");
++            yield return DeedPicture(name, last);
++            if (stuck != null) deedTell(name, 2, did + ". STUCK: " + stuck); else if (now >= parts) deedTell(name, missing.Length == 0 ? 0 : 2, did + (missing.Length > 0 ? ". IT DID NOT CHANGE: " + missing : ""));
++            else if (now > was) deedTell(name, 1, did + ". Part " + now + " of " + parts + " is done; the rest is NOT OPEN before another day"); else deedTell(name, 1, did + ". It was let go undone, and is NOT OPEN again before another day");
++        }
++
++        // ---- The town, and the one that is walked
++
++        /// <summary>Everything in Azure's own town and hills. The orders come last: a pledge and an order given back want room among the four that may be in the making.</summary>
++        IEnumerator DeedsInAzure()
++        {
++            const string land = "azureFoothills"; k.clock.hour = 11f; yield return null; Func<string, string> room = what => DeedRoom(land, what);
++            bool left = false; yield return Deed("pledge.left", "room", room("antiques/counter"), new[] { "Leave something as a pledge", ">give:0", ">ask:*", ">leave:" }, "order:house.pledges+;bag:-;paid:Pledges-", "", q => left = q != null);
++            if (left || deedPlayed.Contains("pledge.left")) yield return Deed("pledge.fetched", "room", room("antiques/counter"), new[] { "Leave something as a pledge", ">fetch:" }, "order:house.pledges-;bag:+;paid:Pledges+", "");
++            yield return Deed("bookBought", "room", room("paperShop/ropes"), new[] { "Look at the books he sells", ">floor:0:0", ">book:*", ">buy:" }, "book:+;stones-", "");
++            bool lent = false; yield return Deed("permit.borrowed", "room", room("office/records"), new[] { "Ask for a permit", ">thing:", ">take:" }, "lent:house.shelfPermit+", "", q => lent = q != null);
++            if (lent) { yield return Deed("permit.read", "room", room("office/records"), new[] { "Go to the closed shelf", ">floors", ">floor:1:0", ">book:*", ">read:" }, "", ""); yield return Deed("permit.back", "room", room("office/records"), new[] { "Ask for a permit", ">thing:", ">back:" }, "lent:house.shelfPermit-", ""); }
++            yield return Deed("blessing", "room", room("shrine/figure"), new[] { "Ask for a blessing", ">bless" }, "known:room.shrine.blessing+", "");
++            DeedCame hired = null; const string hire = "Hire the furnace for a day"; yield return Deed("furnace.hired", "room", room("herbs/furnace"), new[] { hire, ">hire" }, "stones-;known:" + land + ":room." + land + ".hire.alchemy+", "somebody the town has known for fewer than six days, which the first sitting has", q => hired = q);
++            if (hired != null) yield return DeedBrew(room("herbs/furnace"), hire);
++            if (!deedPlayed.Contains("takeBack")) yield return NewTakeBack(land, deedTell);
++            yield return DeedAtSpot("shardShown", "azureFoothills:blueBowlKiln.sun", new[] { "keep:mirageSands:townPottersShade.shard" }, "done:mirageSands:townPottersShade.shard.used+", "the shard from the sands, which an earlier sitting brings");
++            yield return DeedAtSpot("shardAsked", "azureFoothills:blueBowlKiln.sun", new[] { "ask:shard" }, "", "the shard from the sands, shown to her");
++            foreach (var a in deedTasks.Where(x => x[2].StartsWith(land + ":", StringComparison.Ordinal))) yield return DeedTask(a);
++            k.clock.hour = 18f; yield return null; bool ate = false; yield return Deed("supperAtTheFarm", "room", room("farm/table"), new[] { "Stay to supper" }, "known:" + land + ":room." + land + ".meal+", "somebody the town has known for six days, which the second sitting has", q => ate = q != null);
++            if (ate) { DeedCame r = null; yield return DeedPress("room", room("home/door"), new[] { "Stay to supper" }, q => r = q); deedTell("supperAtHomeAfterIt", r.shut ? 0 : 2, "the farm came first, and the table at home " + (r.shut ? "is shut for today: " + r.stop : "lays a second supper on one evening: " + r.stop + r.way)); }
++            k.clock.hour = 11f; yield return null; yield return DeedSit("teaQuestion", room("teahouse/tea"), "Take the chair by the wall"); yield return DeedSit("elderHour", room("sect/mat"), "Wait for the elder");
++            string dish = null; foreach (string one in deedDishes) { DeedCame r = null; yield return DeedPress("room", room("stallSteamers/counter"), new[] { one }, q => r = q); if (r.stop.Length == 0) { dish = one; break; } }
++            if (dish == null) deedTell("seasonsDish.ordered", 2, "the steamer's stall has no dish for this season"); else yield return DeedOrder("seasonsDish", "room", room("stallSteamers/counter"), dish, new[] { "springPot", "summerBasket", "autumnPan", "winterPot" }[Array.IndexOf(deedDishes, dish)], "");
++            yield return DeedSideChamber();
++        }
++
++        /// <summary>The hired furnace is worked at: the same button now opens the bench, and one brew is made on it.</summary>
++        IEnumerator DeedBrew(string id, string label)
++        {
++            const string recipe = "brew_withering_coating", pill = "bag:withering_coating"; DeedCame r = null; yield return DeedPress("room", id, new[] { label }, q => r = q); string bench = r.came == null ? "" : Hunts.S(r.came, "bench"); if (bench != "alchemy") { deedTell("furnace.brewed", 2, "hired, and the same button does not open the furnace: " + r.stop); yield break; }
++            JsonValue before = null, after = null; yield return DeedState(q => before = q); k.Engine.TakeWord(); k.Engine.Work("room_alchemy_newdeeds", "bench", "alchemy", recipe); yield return Until(() => !k.Engine.Waiting, 15f); string word = k.Engine.TakeWord(); if (!string.IsNullOrEmpty(word)) { deedTell("furnace.brewed", 1, "NOT OPEN, the furnace says: " + word); yield break; }
++            string missing = "", changed = ""; float end = Time.realtimeSinceStartup + 40f; do { yield return new WaitForSeconds(3f); yield return DeedState(q => after = q); if (after != null) changed = DeedChanged(before, after, pill + "+", out missing); } while ((after == null || missing.Length > 0) && Time.realtimeSinceStartup < end);
++            k.Engine.Leave(); yield return new WaitForSeconds(0.5f); deedTell("furnace.brewed", missing.Length == 0 && after != null ? 0 : 2, "at the hired furnace, " + recipe + ": " + changed + (missing.Length > 0 ? ". NOTHING CAME OF THE FIRE in 40 s" : ""));
++        }
++
++        /// <summary>On foot out of the round hall of the hermit's cave into the cell beside it, where the scrolls lie (caverns.py, hermit: the ways as the plan has them, and the plan lies turned about).</summary>
++        IEnumerator DeedSideChamber()
++        {
++            const string name = "sideChamber"; if (deedPlayed.Contains(name)) { said.Add("LOOK newdeeds: " + name + ": played in an earlier sitting of this account"); yield break; } k.Hud.CloseAll(); k.clock.hour = 10f; Underground u = null;
++            foreach (var p in k.places.Where(q => q.underground && q.region == "azureFoothills" && q.title.IndexOf("Hermit", StringComparison.OrdinalIgnoreCase) >= 0)) { yield return Put(p.at, p.facing); yield return Until(() => (u = Underground.All.FirstOrDefault(o => o != null && o.room != null && o.room.EndsWith("cavernHermit", StringComparison.Ordinal))) != null, 30f); if (u != null) break; }
++            if (u == null) { deedTell(name, 2, "no way into the hermit's cave was found"); yield break; } yield return Until(() => u.Loaded, 20f); float yaw = u.transform.eulerAngles.y + 180f;
++            w.Teleport(u.transform.TransformPoint(new Vector3(0f, 0.3f, MouthGround.Before(u, 7f))), yaw); k.rig.follow.yaw = yaw; yield return new WaitForSeconds(1.5f); w.enabled = true; w.steerTo = u.transform.TransformPoint(new Vector3(0f, 0f, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 40f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
++            if (Underground.Now != u) { deedTell(name, 2, "walked at the mouth of the hermit's cave and was not taken in"); yield break; }
++            foreach (var way in new[] { new Vector2(0.8f, 6f), new Vector2(-1f, 12f), new Vector2(-0.4f, 16.5f), new Vector2(-1.9f, 20.2f), new Vector2(-2.8f, 22.3f), new Vector2(-5.9f, 23.1f) })
++            {
++                var to = u.Plan.transform.TransformPoint(new Vector3(-way.x, 0f, -way.y)); w.steerTo = to; Func<float> off = () => new Vector2(w.transform.position.x - to.x, w.transform.position.z - to.z).magnitude; yield return Until(() => off() < 0.7f, 15f); w.steerTo = null;
++                if (off() >= 0.7f) { var stood = u.Plan.transform.InverseTransformPoint(w.transform.position); deedTell(name, 2, "on the way to " + way.x + ", " + way.y + " of the cave's plan the cultivator stopped at " + (-stood.x).ToString("0.0") + ", " + (-stood.z).ToString("0.0")); yield return Shot("newdeeds-" + name + "-stopped"); yield break; }
++            }
++            var now = u.Plan.transform.InverseTransformPoint(w.transform.position); yield return new WaitForSeconds(1f); yield return Shot("newdeeds-" + name); bool floor = Mathf.Abs(now.y - 1.6f) < 0.7f;
++            deedTell(name, floor ? 0 : 2, "walked in at the mouth, up the stair, round the mat and into the side cell of the hermit's cave" + (floor ? "" : ", but not on its floor: " + now.y.ToString("0.0") + " m")); yield return Put(u.Mouth, u.MouthFacing); yield return Until(() => Underground.Now == null, 10f);
++        }
++
++        IEnumerator NewDeedsRun()
++        {
++            string home = Route.Arg("-account"), kept = home == null ? null : Path.Combine(home, "newdeeds-played.txt"); if (home == null) { Say(false, "newdeeds: it pays and gives away, and wants an -account of its own"); yield break; }
++            deedPlayed = new HashSet<string>(File.Exists(kept) ? File.ReadAllLines(kept).Where(l => l.Length > 0) : Enumerable.Empty<string>()); var tally = new SortedDictionary<string, int>(StringComparer.Ordinal);
++            deedTell = (name, how, what) => { tally[name] = how; string line = "newdeeds: " + name + ": " + what; if (how == 1) said.Add("LOOK " + line); else Say(how == 0, line); if (how == 0 && deedPlayed.Add(name)) File.AppendAllText(kept, name + "\n"); };
++            float wasHour = k.clock.hour; bool wasRunning = k.clock.running; k.clock.running = false; var some = Route.Arg("-land");
++            foreach (string land in deedLands.Where(l => some == null || some.Split(',').Contains(l)))
++            {
++                k.Hud.CloseAll(); var gate = k.Spot(land, SaveKeeper.Arrival); if (gate == null) { Say(false, "newdeeds: " + land + " is not in this build"); continue; }
++                yield return Put(gate.at, gate.facing); k.Engine.TakeTravelled(); k.Engine.Travel(land, false); string why = null; yield return Until(() => (why = k.Engine.TakeTravelled()) != null, 15f); if (!string.IsNullOrEmpty(why)) said.Add("LOOK newdeeds: " + land + ": the journey there: " + why);
++                yield return new WaitForSeconds(1.5f); yield return Until(() => !MapScreen.Carried && !k.rig.Holding, 90f); w.enabled = true; if (land == "azureFoothills") { yield return DeedsInAzure(); continue; }
++                if (land == "willowmere") yield return DeedAtSpot("handNet", "willowmere:heronwatch.cao", new[] { "Give them something", ">give:hand_net" }, "bag:hand_net-;bond:willowmere:heronwatch.cao+", "");
++                if (land == "southernWilds") yield return DeedAtSpot("ownBeastInThePens", "southernWilds:hallOfSharedBreath.bo", new[] { "ask:mine" }, "", "");
++                if (land == "soulValley") yield return DeedAtSpot("mirrorKnows", "soulValley:lampMirror.heng", new[] { "ask:arts" }, "", "");
++                foreach (var a in deedTasks.Where(x => x[2].StartsWith(land + ":", StringComparison.Ordinal))) yield return DeedTask(a);
++                foreach (var a in deedOrders.Where(x => x[1].StartsWith(land + ":", StringComparison.Ordinal)))
++                {
++                    float h = float.NaN; yield return DeedHour(a[1], a[2], q => h = q); if (float.IsNaN(h)) { deedTell(a[0] + ".ordered", 2, a[1] + ": \"" + a[2] + "\" is offered at no hour"); continue; } yield return DeedOrder(a[0], "spot", a[1] + "@" + School.Hour, a[2], a[3], "");
++                }
++            }
++            said.Add("LOOK newdeeds, in short: " + tally.Count(t => t.Value == 0) + " done, " + tally.Count(t => t.Value == 2) + " failed, " + tally.Count(t => t.Value == 1) + " not open today" + (tally.ContainsValue(1) ? ": " + string.Join(", ", tally.Where(t => t.Value == 1).Select(t => t.Key).ToArray()) : "") + "; " + deedPlayed.Count + " done on this account in all");
++            k.clock.hour = wasHour; k.clock.running = wasRunning; k.Hud.CloseAll();
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewDeeds.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewDeeds.cs.meta
+new file mode 100644
+index 0000000..86e7c94
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.NewDeeds.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 736d9fab16e4394d85227546ecaf7930

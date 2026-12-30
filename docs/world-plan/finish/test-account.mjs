@@ -7,6 +7,11 @@
 //   node docs/world-plan/finish/test-account.mjs <account folder> words <land>
 //        for the check of the new words (-only newwords), whichever land is named: what the account has borrowed is brought back, for the game lends three things and
 //        no more; the tasks after which Heronwatch, Reed Landing and the Borrowers' Market lend anything are given; and Azure's town has known them for six days
+//   node docs/world-plan/finish/test-account.mjs <account folder> deeds <land> [on]
+//        for the check that does things once (-only newdeeds), whichever land is named: nothing in the making, nothing borrowed, almost a stranger in Azure's town,
+//        100,000 stones and the goods for every order. The tasks it plays are put back to not done, those before them are given. Then the day on which the
+//        most of it is open is chosen, and the time until then goes by as the game opens the save: start the game within a quarter of an hour.
+//        "on" is for each sitting after the first: it keeps what is in the making and what was played (newdeeds-played.txt), and lets the days go by.
 //   node docs/world-plan/finish/test-account.mjs <account folder> next <land> [days, 30] [--engine <engine.js>]
 //        "they were away since": looks up to 30 days of the game ahead, takes the day on which most of what is left is offered, and puts the save's last
 //        moment back by that much. The game itself lets the time go by when it opens the save (at most 60 days). Says 0 when nothing is left to wait for.
@@ -79,6 +84,46 @@ export function words(s) {
   return { said: `${had} borrowed things brought back; done: ${given.join(' ') || 'nothing more'}; known in Azure's town`, given }
 }
 
+/** What -only newdeeds plays out, by the name it writes down when it is played (LastLandsTour.NewDeeds.cs), and what has to be done before any of it is offered. */
+export const DEED_TASKS = {
+  slowPosts: 'azureFoothills:azureTrial.slowPosts', oddPosts: 'azureFoothills:azureTrial.oddPosts', quickPosts: 'azureFoothills:azureTrial.quickPosts', redWindfall: 'redDust:arrowOrchard.windfall', nightInTheStable: 'redDust:townCaravanRest.boarder',
+  stripInTheWindow: 'redDust:townRedDustCity.strip', boxInTheVault: 'redDust:ironAbacusHall.box', lettingOut: 'frostpeak:townWarmwater.plug', fieldLunch: 'willowmere:townPaddyford.lunch', loadTheCart: 'willowmere:townPaddyford.sheaves',
+  dressTheStone: 'willowmere:townMillrace.dress', eelSupper: 'willowmere:townReedLanding.supper', supperOfRazors: 'leviathanCoast:townSaltgrass.supper', atHerFeet: 'venomJungle:townSaltvine.feet', doorInLine: 'venomJungle:tombWithItsDoorOutside.line',
+  throughTheDoor: 'venomJungle:beastHead.audience', lampsOfTheGuests: 'soulValley:townLanternRest.mend', shardThatSweats: 'mirageSands:townPottersShade.shard', theGoodColumn: 'blackwindMarsh:moonPiles.column', greyToWhite: 'emberWastes:townSaltash.boil',
+}
+const DEED_AFTER = ['blackwindMarsh:quietLoomHouse.signs', 'redDust:zhuoFamilyVinegarCourt.turn', 'leviathanCoast:townRibstead.healed', 'thousandIsles:townNetmend.hole', 'southernWilds:hallOfSharedBreath.chosen', 'soulValley:lampMirror.face']
+const DEED_GOODS = ['hand_net', 'moon_koi', 'whale_bone', 'mud_eel', 'venomfin', 'ember_ginseng'], WEAVER = 'blackwindMarsh:quietLoomHouse.baosi', GROUNDS = ['teahouse.house.teaQuestion', 'sect.house.elderHour'].map((x) => `azureFoothills:room.azureFoothills.${x}`)
+/** One is in one sect at a time, so each sitting has the sect of the first of these that has not been played. */
+const DEED_SECTS = [['theGoodColumn', 'bloodMoon'], ['elderHour', 'azureCloud'], ['throughTheDoor', 'myriadBeast']]
+export function deeds(s, on, played = new Set()) {
+  const said = [], given = [], w = s.kept.world, day = Math.floor(s.time.worldSec / DAY), task = (id) => TASKS.find((t) => t.id === id)
+  const know = (id, met) => { if ((s.known.people[id]?.met ?? 0) !== met) given.push(`known ${met} days: ${id}`); s.known.people[id] = { met, day: Math.min(day, s.known.people[id]?.day ?? day) - 1 } }
+  if (!on) {
+    said.push(`${w.orders.length} orders and pledges and ${w.loans.length} borrowed things taken off`); w.orders = []; w.loans = []; s.spiritStones = 1e5
+    // Played before, they could not all be played again: they are put back to not done, with what was answered.
+    let back = 0; for (const id of Object.values(DEED_TASKS)) { if (s.known.steps[id]) back++; for (const o of [s.known.steps, s.known.chose, s.known.people]) for (const k of Object.keys(o)) if (k === id || k.startsWith(id + '.')) delete o[k] }
+    s.known.doing = null; said.push(`${back} tasks put back to not done`)
+    for (const k of GROUNDS) delete w.grounds[k]
+    const before = new Set([...DEED_AFTER, ...Object.values(DEED_TASKS).flatMap((id) => task(id).when?.done ?? [])])
+    for (const id of before) { const t = task(id); if (!Object.values(DEED_TASKS).includes(id) && !isDone(s.known.steps, t)) { s.known.steps[id] = t.parts.length; given.push(id) } }
+    stock(s); for (const id of DEED_GOODS) s.bank[id] = Math.max(s.bank[id] ?? 0, 60)
+    if ((s.known.people[WEAVER]?.met ?? 0) < 2) know(WEAVER, 2)
+  }
+  // Fewer than six days: the furnace is for hire, the clerk already lends. From the second sitting on they are known, and may stay to supper.
+  know(HOMES, on ? 6 : 4)
+  delete s.known.people['ground.deeper'] // one thing becomes clear on a real day, and two sittings of the check may be on the same one
+  const [, sect] = DEED_SECTS.find(([n]) => !played.has(n)) ?? DEED_SECTS[0]; if (s.sect.id !== sect || s.sect.rank < 5) { s.sect.id = sect; s.sect.rank = 5; given.push(`of ${sect}, rank 5`) } said.push(`of ${sect}, rank 5`)
+  // The day on which the most is open: what comes round every so many days, what wants a season, what will be ready to fetch.
+  const waits = Object.entries(DEED_TASKS).filter(([n]) => !played.has(n)).map(([, id]) => task(id)).filter((t) => t.when?.every || t.when?.season)
+  const open = (t, d) => (!t.when.every || d % t.when.every.days === t.when.every.on) && (!t.when.season || ['spring', 'summer', 'autumn', 'winter'][Math.floor(((d * DAY) / 240 / 30 % 12) / 3)] === t.when.season)
+  let best = { d: day + 1, n: -1 }
+  for (let d = day + 1; d < day + 59; d++) { const n = waits.filter((t) => open(t, d)).length + w.orders.filter((o) => o.since + o.hours * 3600 <= d * DAY).length; if (n > best.n) best = { d, n } }
+  s.lastUpdate = Date.now() - (best.d * DAY + 60 - s.time.worldSec) * 1000
+  said.push(`${best.d - day} days go by, to day ${best.d}: ${waits.filter((t) => open(t, best.d)).map((t) => t.id).join(' ') || 'nothing that keeps days'} open`)
+  s.edited = true
+  return { said: said.join('; '), given }
+}
+
 /** The pack's own engine, on a clock that can be put on. */
 export function engineAt(file) {
   let on = 0
@@ -127,12 +172,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // What was finished before anything was given: only that shows that a player gets there (close-from-saves.mjs keeps the two apart).
   if (!s.edited && how !== 'festivals') fs.writeFileSync(path.join(dir, 'plain.json'), JSON.stringify({ done: TASKS.filter((t) => isDone(s.known.steps, t)).map((t) => t.id) }))
   const i = process.argv.indexOf('--engine')
-  if (how === 'ready' || how === 'words') { const r = how === 'words' ? words(s) : ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said) }
+  if (how === 'ready' || how === 'words' || how === 'deeds') {
+    const was = path.join(dir, 'newdeeds-played.txt'), again = how === 'deeds' && n === 'on'; if (how === 'deeds' && !again) fs.rmSync(was, { force: true })
+    const r = how === 'words' ? words(s) : how === 'deeds' ? deeds(s, again, new Set(fs.existsSync(was) ? fs.readFileSync(was, 'utf8').split(/\r?\n/).filter(Boolean) : [])) : ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said)
+  }
   else if (how === 'stock') console.log(stock(s))
   else if (how === 'next') {
     const b = next(s, land, /^\d+$/.test(n ?? '') ? +n : 30, i > 0 ? process.argv[i + 1] : 'F:/AscendantDao-expansion/Builds/World-e2/AscendantDao_Data/StreamingAssets/engine/engine.js')
     console.log(b.days, b.days ? `days away; ${b.open.length} tasks can be taken up then` : 'nothing left that another day would open')
-  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, words, next or festivals?')
+  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, words, deeds, next or festivals?')
   delete s.csum // it was right for the save as it was; the mark "edited" says the rest
   fs.writeFileSync(file, JSON.stringify(row))
 }
