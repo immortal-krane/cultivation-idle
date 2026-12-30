@@ -1,0 +1,385 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+index 23c39e7c..c8d1f0a0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+@@ -70,17 +70,32 @@ namespace AscendantDao.Game
+             else if (at != null) Stay();
+             if (at != null && rig.controls.World.enabled && rig.controls.Draw.WasPressedThisFrame()) Other();
+             if (at == null && Time.unscaledTime >= look) { look = Time.unscaledTime + 0.15f; near = Find(walker.transform.position); }
+-            if (lent != null && at == null && (Flat(lent.stand, walker.transform.position) > 2.6f || Mathf.Abs(lent.stand.y - walker.transform.position.y) > Level)) lent = null; if (lent != null && at == null) near = lent;
++            if (lent != null && at == null && (Flat(lentFrom, walker.transform.position) > 2.6f && Flat(lent.stand, walker.transform.position) > 2.6f || Mathf.Abs(lentFrom.y - walker.transform.position.y) > Level)) lent = null; if (lent != null && at == null) near = lent;
+             var by = at ?? near;
+             if (by != null) Engine.By(by.id, by.kind, by.look); else Engine.By(null, null, null);
+             Tell(by);
+             if (lent == null || lentUntil < 0f || keeper.Hud.MenuOpen) return;
+-            var t = Told(lent); if (t != null && !Engine.Waiting) { lentUntil = -1f; if (B(t, "open") && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page")); else if (S(t, "needs").Length > 0) keeper.Hud.Toast("Not yet. " + S(t, "needs")); } else if (Time.unscaledTime > lentUntil) lentUntil = -1f;
++            var t = Told(lent);
++            if (t != null && !Engine.Waiting && LentWork.Is(lent))
++            {
++                // The land's own veins and trees, one after the other, until there is one they may work at. What the nearest asks for is said if there is none.
++                if (!B(t, "open")) { if (lentNeeds.Length == 0) lentNeeds = S(t, "needs"); if (more.Count > 0) { lent = near = more.Dequeue(); lentUntil = Time.unscaledTime + 3f; return; } lentUntil = -1f; if (lentNeeds.Length > 0) keeper.Hud.Toast("Not yet. " + lentNeeds); return; }
++                if (S(t, "page").Length == 0) { lentUntil = -1f; if (settle < 0f && !walker.frozen) Begin(""); return; }
++            }
++            if (t != null && !Engine.Waiting) { lentUntil = -1f; if (B(t, "open") && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page")); else if (S(t, "needs").Length > 0) keeper.Hud.Toast("Not yet. " + S(t, "needs")); } else if (Time.unscaledTime > lentUntil) lentUntil = -1f;
+         }
+ 
+-        Sites.Site lent; float lentUntil = -1f;
++        Sites.Site lent; float lentUntil = -1f; Vector3 lentFrom; string lentNeeds = ""; readonly Queue<Sites.Site> more = new Queue<Sites.Site>();
++        /// <summary>The bench they were given last, while they are by it (for the checks).</summary>
++        internal static Sites.Site Lent { get { return Here != null ? Here.lent : null; } }
+         /// <summary>A stove, an anvil or a desk of an ordinary room (Folk.cs): the page of its craft opens, and while they stand there it is a bench like any other.</summary>
+-        internal static void Bench(Sites.Site s) { var h = Here; if (h == null || h.at != null || !h.Able || !Known(s)) return; h.lent = s; h.lentUntil = Time.unscaledTime + 3f; }
++        internal static void Bench(Sites.Site s)
++        {
++            var h = Here; if (h == null || h.at != null || !h.Able) return; h.more.Clear(); h.lentNeeds = "";
++            if (LentWork.KindOf(s.look).Length > 0) { foreach (var q in LentWork.For(h.keeper, s)) h.more.Enqueue(q); if (h.more.Count == 0) { h.lent = null; return; } h.lentFrom = s.stand; s = h.more.Dequeue(); } // no page of its own: the land's own vein, tree or bank, or their own field
++            else if (!Known(s)) return; else h.lentFrom = s.stand;
++            h.lent = s; h.lentUntil = Time.unscaledTime + 3f;
++        }
+ 
+         // ------------------------------------------------------------ finding it
+ 
+@@ -298,7 +313,7 @@ namespace AscendantDao.Game
+             walker.Teleport(anchor + Vector3.up * 0.02f, Mathf.LerpAngle(fromYaw, toYaw, t));
+             if (walker.Drawn) walker.ToggleSword(); // it could not be while a blow was still being dealt
+             if (since < Turning || walker.Drawn && since < 3f) return;
+-            settle = -1f; if (at.kind != "seat") hands.Begin(rig, at);
++            settle = -1f; if (at.kind != "seat") { LentWork.Began(at); hands.Begin(rig, at); }
+         }
+ 
+         // ------------------------------------------------------------ being at work there
+@@ -322,7 +337,7 @@ namespace AscendantDao.Game
+             }
+         }
+ 
+-        void Rise() { at = null; settle = -1f; walker.pose = null; walker.handsFull = false; look = 0f; hands.End(); }
++        void Rise() { at = null; settle = -1f; walker.pose = null; walker.handsFull = false; look = 0f; hands.End(); LentWork.Ended(); }
+ 
+         void Leave() { Rise(); Engine.Leave(); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index a52ca31f..9894e3bc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -487,7 +487,7 @@ namespace AscendantDao.Game
+             bool back = false;
+             foreach (var b in Items(p, "buttons"))
+             {
+-                string id = S(b, "id"), under = S(b, "under"); if (id == "back") back = true; bool taste = id.StartsWith("give:");
++                string id = S(b, "id"), under = S(b, "under"); if (id == "back") back = true; if (t.kind == "spot" && LentWork.Hidden(t.id, id, walker.transform.position)) continue; bool taste = id.StartsWith("give:");
+                 var go = hud.Button(sheet, S(b, "label") + (taste && under.Length > 0 ? "   " + under : ""), () => Answer(t, id)); go.name = id; go.interactable = B(b, "can"); if (held.Length > 0 && id == held && go.interactable) same = go;
+                 if (under.Length > 0 && !taste) hud.Aside(sheet, under);
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandScenes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandScenes.cs
+index 2d5eb918..c2124e87 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandScenes.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandScenes.cs
+@@ -43,7 +43,7 @@ namespace AscendantDao.Game
+                 bool met = Physics.Raycast(eye, aim - eye, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && hit.point.y > low + 0.1f;
+                 at = met ? hit.point : aim; if (met) off = hit.normal;
+             }
+-            else if (Underground.Now != null) // the seam in a mine's wall (Acts.Seam)
++            else if (Underground.Now != null || LentWork.Is(site)) // the seam in a mine's wall (Acts.Seam), or rock at a new place (LentWork.cs)
+             {
+                 RaycastHit hit; bool met = Physics.Raycast(eye, site.at - eye, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && hit.point.y > low + 0.1f;
+                 at = met ? hit.point : site.at; if (met) off = hit.normal;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Asks.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Asks.cs
+index 3cf68bbf..2e32e4c8 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Asks.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Asks.cs
+@@ -84,7 +84,14 @@ namespace AscendantDao.Game
+             benches++; k.Hud.CloseAll(); yield return null; w.enabled = true; Vector3 stand = w.transform.position, on = w.transform.forward; float yaw = w.transform.eulerAngles.y;
+             // The number at the end: work laid down at a bench is gone on with there, and then no page opens. Each of these is a bench of its own.
+             var site = new Sites.Site { id = "room_" + craft + "_" + Mathf.RoundToInt(stand.x) + "_" + Mathf.RoundToInt(stand.z) + "_" + benches, kind = "bench", look = craft, name = "", at = stand + on * 0.9f, stand = stand, yaw = yaw, room = 1f, way = new Vector3[0] };
+-            Acts.Bench(site); yield return Until(() => k.Hud.MenuOpen, 6f);
++            Acts.Bench(site); if (LentWork.Led.Length > 0 && LentWork.KindOf(craft).Length > 0) { Used("  BENCH " + head + "no water here, and the compass shows " + LentWork.Led); yield break; }
++            yield return Until(() => k.Hud.MenuOpen || Acts.Working, 6f); if (Acts.Lent != null) site = Acts.Lent; // the land's own vein or tree (LentWork.cs)
++            if (!k.Hud.MenuOpen && Acts.Working)
++            {
++                string first = ""; yield return Until(() => { var q = k.Engine.Place; if (q != null && Hunts.S(q, "id") == site.id) first = Hunts.S(q, "got"); return first.Length > 0 || !Acts.Working; }, 60f); yield return Snap("bench-" + craft + "-at-work", who, work);
++                if (first.Length > 0) made_++; Used((first.Length > 0 ? "  MADE " : "  BENCH ") + head + site.id + ": " + (first.Length > 0 ? first : "nothing came of it in a minute"));
++                w.Teleport(stand - on * 4f + Vector3.up * 0.3f, yaw); yield return Until(() => !Acts.Working, 5f); k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = gate.at, facing = gate.facing } }); yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; yield break;
++            }
+             if (!k.Hud.MenuOpen) { var p = k.Engine.Place; Used("  BENCH " + head + "NO PAGE" + (p != null && Hunts.S(p, "id") == site.id && Hunts.S(p, "needs").Length > 0 ? ", it needs " + Hunts.S(p, "needs") : "")); yield break; }
+             yield return new WaitForSecondsRealtime(0.5f); yield return Snap("bench-" + craft, who, work);
+             var list = k.Engine.Panel; string recipe = null; var live = list == null ? null : list["live"];
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs
+new file mode 100644
+index 0000000000..a0caf99e49
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs
+@@ -0,0 +1,158 @@
++// Work offered at a new place that has no page of recipes of its own: mining, cutting wood, fishing, and seeing to one's fields. What is
++// begun there is never a work of its own. It is one of the land's own veins, trees or banks, or a bed of the player's own, and goes by
++// that one's id, as a seam in a mine does (Acts.Seam). So the engine counts the two as one: the same level, tool, time and yield, and what
++// comes away in the hand first is had once in three days, here or there. It ends when they walk away.
++//
++// A line is only ever let down into water that is there. Where none lies near enough, the compass shows the land's nearest bank instead.
++using System;
++using System.Collections.Generic;
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public static class LentWork
++    {
++        /// <summary>Each craft that is lent, and the kind of place it is lent from.</summary>
++        static readonly string[,] Gathers = { { "mining", "ore" }, { "woodcutting", "wood" }, { "fishing", "fish" }, { "farming", "field" } };
++
++        /// <summary>Fishing offered in a land that has no bank to lead to: its button is shown only where water lies near.</summary>
++        static readonly string[] OnlyByWater = { "cloudpiercer:sunkenStream.bank" };
++
++        /// <summary>How far they may walk from where they asked, to stand by the water.</summary>
++        const float Steps = 6f;
++
++        /// <summary>Where the last press led instead, for the check, or empty.</summary>
++        public static string Led { get; private set; } = "";
++
++        static readonly List<Sites.Site> lent = new List<Sites.Site>(); static GameObject bed;
++
++        public static string KindOf(string craft) { for (int i = 0; i < Gathers.GetLength(0); i++) if (Gathers[i, 0] == craft) return Gathers[i, 1]; return ""; }
++
++        /// <summary>This very site was made here, and is not the land's own.</summary>
++        public static bool Is(Sites.Site s) { return s != null && lent.Contains(s); }
++
++        /// <summary>A button that would lead to nothing (Folk.Open).</summary>
++        public static bool Hidden(string thing, string button, Vector3 you)
++        {
++            int end = thing.IndexOf('@'); if (end >= 0) thing = thing.Substring(0, end);
++            if (!button.StartsWith("work:", StringComparison.Ordinal) || Array.IndexOf(OnlyByWater, thing) < 0) return false;
++            Vector3 stand; float yaw; return !Water(you, 0f, out stand, out yaw);
++        }
++
++        /// <summary>What can be done for this craft where they stand, the nearest of the land's own first. Empty where they were led elsewhere.</summary>
++        public static List<Sites.Site> For(SaveKeeper keeper, Sites.Site asked)
++        {
++            lent.Clear(); Led = ""; string kind = KindOf(asked.look); var here = Sites.Here; var land = TileStreamer.HereId; float yaw = asked.yaw; Vector3 at, stand = asked.stand;
++            if (kind == "field")
++            {
++                var turn = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; at = stand + turn * FieldBed.Reach; Vector3 floor; if (HandWork.Floor(at, out floor)) at = floor;
++                lent.Add(new Sites.Site { id = "field_azureFoothills_" + Bed(keeper), kind = "bench", look = "farming", name = "your field", at = at, stand = stand, yaw = yaw, room = 1f, way = new Vector3[0] });
++                return new List<Sites.Site>(lent);
++            }
++            var own = new List<Sites.Site>(); if (here != null) foreach (var s in here.sites) if (s.kind == kind) own.Add(s);
++            own.Sort((a, b) => (a.stand - stand).sqrMagnitude.CompareTo((b.stand - stand).sqrMagnitude));
++            if (kind == "fish")
++            {
++                var bank = own.Count > 0 ? own[0] : null;
++                if (!Water(stand, yaw, out stand, out yaw)) { if (bank != null) Lead(keeper, bank, land); return new List<Sites.Site>(); }
++                Lend(bank ?? new Sites.Site { id = "fish_" + land + "_0", kind = "fish", look = "stream", name = "" }, stand + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 2f, stand, yaw);
++                return new List<Sites.Site>(lent);
++            }
++            at = kind == "ore" ? Rock(stand, ref yaw) : Clear(stand, ref yaw);
++            var had = new HashSet<string>(); foreach (var q in own) if (had.Add(q.look)) Lend(q, at, stand, yaw); // one of each ore or wood: whether they may take it, the engine says
++            return new List<Sites.Site>(lent);
++        }
++
++        static void Lend(Sites.Site q, Vector3 at, Vector3 stand, float yaw)
++        {
++            lent.Add(new Sites.Site { id = q.id, kind = q.kind, look = q.look, name = q.name, at = at, stand = stand, yaw = yaw, room = 1f, way = new Vector3[0] });
++        }
++
++        /// <summary>The bed to see to first: a ripe one, then an empty one, then the first.</summary>
++        static int Bed(SaveKeeper keeper)
++        {
++            var all = keeper.Engine.View?["place"]?["fields"]; if (all == null || !all.IsArray) return 0; int empty = -1;
++            for (int i = 0; i < all.Items.Count; i++)
++            {
++                string look = all.Items[i]["look"].AsString() ?? ""; if (look.Length > 0 && all.Items[i]["part"].Number >= 1.0) return i; if (look.Length == 0 && empty < 0) empty = i;
++            }
++            return Mathf.Max(0, empty);
++        }
++
++        // ------------------------------------------------------------ where the hands do it
++
++        static Vector3 Way(float yaw) { return Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; }
++        /// <summary>First straight on, then ever further to both sides.</summary>
++        static float Aside(int i, float step) { return (i + 1) / 2 * step * ((i & 1) == 0 ? 1f : -1f); }
++
++        /// <summary>Rock or a wall within a pick's length, and else the ground before them.</summary>
++        static Vector3 Rock(Vector3 stand, ref float yaw)
++        {
++            RaycastHit hit;
++            for (int i = 0; i < 12; i++)
++            {
++                float a = yaw + Aside(i, 30f);
++                if (Physics.Raycast(stand + Vector3.up * 0.7f, Way(a), out hit, 1.7f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && Mathf.Abs(hit.normal.y) < 0.8f && hit.distance > 0.5f) { yaw = a; return hit.point; }
++            }
++            return Clear(stand, ref yaw) + Vector3.up * 0.12f;
++        }
++
++        /// <summary>Free ground a step before them, not on the feet of whoever offered it.</summary>
++        static Vector3 Clear(Vector3 stand, ref float yaw)
++        {
++            Vector3 floor;
++            for (int i = 0; i < 12; i++) { float a = yaw + Aside(i, 30f); if (HandWork.Floor(stand + Way(a), out floor) && Mathf.Abs(floor.y - stand.y) < 0.4f && HandWork.Room(floor)) { yaw = a; return floor; } }
++            return HandWork.Floor(stand + Way(yaw), out floor) ? floor : stand + Way(yaw);
++        }
++
++        /// <summary>A dry spot within a few steps from which a line reaches water, and the way to face there.</summary>
++        static bool Water(Vector3 from, float yaw, out Vector3 stand, out float face)
++        {
++            for (int ring = 0; ring * 2f <= Steps; ring++)
++                for (int i = 0; i < (ring == 0 ? 1 : 12); i++)
++                {
++                    var p = from + Way(yaw + Aside(i, 30f)) * (ring * 2f); bool hot;
++                    if (ring > 0)
++                    {
++                        Vector3 floor; if (!HandWork.Floor(p, out floor) || Mathf.Abs(floor.y - from.y) > 1f || !HandWork.Room(floor)) continue; p = floor;
++                        if (Physics.Linecast(from + Vector3.up * 0.9f, p + Vector3.up * 0.9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
++                    }
++                    if (Waters.Over(p, out hot) > p.y - 0.02f) continue;
++                    for (int k = 0; k < 24; k++) { float a = yaw + Aside(k, 15f); if (!Reaches(p, a)) continue; stand = p; face = a; return true; }
++                }
++            stand = from; face = yaw; return false;
++        }
++
++        /// <summary>Whether a cast that way falls into water, by the rule of the cast itself (WaterScene.Aim), with nothing in between.</summary>
++        static bool Reaches(Vector3 p, float yaw)
++        {
++            for (float d = 2.5f; d <= 8.5f; d += 1.5f)
++            {
++                var q = p + Way(yaw) * d; bool hot; float over = Waters.Over(q, out hot); if (hot || over < p.y - 6f || over > p.y + 0.4f) continue;
++                Vector3 floor; if (HandWork.Floor(q, out floor, over - q.y + 0.5f, 8f) && floor.y > over - 0.12f) continue;
++                q.y = over + 0.1f; if (!Physics.Linecast(p + Vector3.up * 1.5f, q, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return true;
++            }
++            return false;
++        }
++
++        /// <summary>The nearest bank goes on the compass, as a place chosen on the map does, and its name is said.</summary>
++        static void Lead(SaveKeeper keeper, Sites.Site bank, string land)
++        {
++            Led = bank.id; string name = bank.name.Length > 0 ? char.ToUpperInvariant(bank.name[0]) + bank.name.Substring(1) : ""; if (name.Length > 0) keeper.Hud.Toast(name + ".");
++            var compass = UnityEngine.Object.FindAnyObjectByType<Compass>(); if (compass != null) compass.Mark(new MapMark { region = land, id = bank.id, title = name, kind = MapKind, east = -bank.stand.x, north = -bank.stand.z, state = MarkState.Found }, bank.stand.y);
++        }
++        const MarkKind MapKind = MarkKind.Wild;
++
++        // ------------------------------------------------------------ a bed to kneel at
++
++        /// <summary>The hands begin: away from the player's own plot, a bed is there to be sown.</summary>
++        public static void Began(Sites.Site s)
++        {
++            Ended(); if (!Is(s) || s.look != "farming") return;
++            bed = new GameObject("Field lent"); bed.transform.SetPositionAndRotation(s.at, Quaternion.Euler(0f, s.yaw, 0f)); bed.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("field bed", FieldBed.Soil); bed.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
++        }
++
++        public static void Ended() { if (bed != null) UnityEngine.Object.Destroy(bed); bed = null; }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs.meta
+new file mode 100644
+index 0000000000..c83870cd51
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LentWork.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: a62babac7f283bb12db7226680c77527
+diff --git a/src/steam/works/benchOpens.test.ts b/src/steam/works/benchOpens.test.ts
+new file mode 100644
+index 0000000000..d20bd9e0d4
+--- /dev/null
++++ b/src/steam/works/benchOpens.test.ts
+@@ -0,0 +1,102 @@
++// Every bench of every place opens something. In World-e5 seventeen did nothing when pressed: they were for fishing, mining, woodcutting
++// and farming, which have no page of recipes of their own, and the client dropped them without a word. Such a bench now goes by one of the
++// land's own veins or trees, by its water, or by the player's own field (LentWork.cs, Acts.cs), and so by the rules of that.
++import { existsSync, readFileSync } from 'node:fs';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
++import { CROP_BY_ID } from '../../data/farming';
++import { xpForLevel } from '../../engine/xp';
++import * as steam from '../engine';
++import { landOf, SPOT_BY_ID } from '../spots/run';
++import { open, setClock, state } from '../tasks/playing';
++
++const GAME = 'unity/AscendantDaoSteam/Assets/Scripts/Game/';
++const code = (file: string) => (existsSync(GAME + file) ? readFileSync(GAME + file, 'utf8') : '');
++/** The crafts the client opens a page for, and those it lends the land's own work to, as it has them written down. */
++const PAGES = [...(/string\[\] Crafts = \{([^}]*)\}/.exec(code('Acts.cs'))?.[1] ?? '').matchAll(/"(\w+)"/g)].map((m) => m[1]);
++const LENT = new Map([...(/string\[,\] Gathers = \{(.*?)\};/s.exec(code('LentWork.cs'))?.[1] ?? '').matchAll(/\{ "(\w+)", "(\w+)" \}/g)].map((m) => [m[1], m[2]]));
++
++const BENCHES = [...SPOT_BY_ID.values()].flatMap((s) => [...s.people, ...s.things].flatMap((w) => (w.works ?? []).flatMap((x) => (x.is === 'bench' ? [{ id: `${s.id}.${w.id}`, land: landOf(s), craft: x.craft }] : []))));
++const GATHERED = BENCHES.filter((b) => ['fishing', 'mining', 'woodcutting', 'farming', 'herbGathering'].includes(b.craft));
++
++interface World { regions: { id: string; spots: { i: number; action: string }[] }[] }
++const world = JSON.parse(readFileSync('shared/world/world-sites.json', 'utf8')) as World;
++/** The veins or the trees that the land has, as the world is built with them. */
++const own = (land: string, skill: string) => world.regions.find((r) => r.id === land)!.spots.filter((x) => SKILL_ACTIONS[x.action].skill === skill);
++const told = (id: string, kind: string, look: string) => JSON.parse(steam.place(id, kind, look)) as { open: boolean; busy: boolean; page: string; bare: boolean };
++const recipes = (which: string) => (JSON.parse(steam.panel(which) || 'null') as { recipes: { id: string; open: boolean }[] }).recipes;
++
++/** Somebody who may do all of it, in this land, with bait and seed. */
++const able = (land: string) => open(land, [], 20, (s) => {
++  for (const k of Object.keys(s.skills) as (keyof typeof s.skills)[]) s.skills[k].xp = xpForLevel(120);
++  s.tutorial.announced = [...new Set([...s.tutorial.announced, ...Object.keys(SKILLS).map((k) => `skill:${k}`)])];
++  for (const id of ['bait_worms', 'spirit_grass']) s.bank[id] = 50;
++});
++const total = () => Object.values(state().bank).reduce((n, x) => n + x, 0);
++
++beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); setClock(); });
++afterEach(() => { vi.useRealTimers(); });
++
++describe('a bench of a place', () => {
++  it('is for a craft that the client opens something for, each of them', () => {
++    expect(GATHERED.length).toBeGreaterThanOrEqual(17);
++    expect(PAGES.length).toBeGreaterThanOrEqual(9);
++    expect(BENCHES.filter((b) => !PAGES.includes(b.craft) && !LENT.has(b.craft)).map((b) => `${b.id}: ${b.craft}`)).toEqual([]);
++  });
++  it.each(GATHERED.map((b) => [b.id, b] as const))('%s begins work that its land has', (_, b) => {
++    able(b.land);
++    const kind = LENT.get(b.craft);
++    if (b.craft === 'mining' || b.craft === 'woodcutting') {
++      const all = own(b.land, b.craft);
++      expect(kind).toBe(b.craft === 'mining' ? 'ore' : 'wood');
++      expect(all.length).toBeGreaterThan(0);
++      for (const x of all) {
++        const at = [`spot_${b.land}_${x.i}`, kind!, x.action] as const;
++        expect(told(...at)).toMatchObject({ open: true, page: '' });
++        expect(steam.work(...at, '')).toBe('');
++        expect(told(...at).busy).toBe(true);
++        steam.leave();
++      }
++      return;
++    }
++    const at = b.craft === 'fishing' ? ([`fish_${b.land}_0`, 'fish', 'stream'] as const) : (['field_azureFoothills_0', 'bench', 'farming'] as const);
++    expect(kind).toBe(b.craft === 'fishing' ? 'fish' : 'field');
++    const can = recipes(told(...at).page).filter((r) => r.open).map((r) => r.id);
++    expect(can.some((id) => steam.work(...at, id) === '')).toBe(true);
++    expect(told(...at).busy).toBe(true);
++    steam.leave();
++  });
++});
++
++describe('work that is lent', () => {
++  it('leads to a bank of the land where no water lies near, and where the land has none the button waits for water', () => {
++    const banks = (land: string) => (JSON.parse(readFileSync(`unity/AscendantDaoSteam/Assets/World/Regions/${land}.json`, 'utf8')) as { banks?: unknown[] }).banks ?? [];
++    const waits = [...(/OnlyByWater = \{([^}]*)\}/.exec(code('LentWork.cs'))?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]);
++    expect(waits).toEqual(GATHERED.filter((b) => b.craft === 'fishing' && banks(b.land).length === 0).map((b) => b.id));
++    for (const id of waits) {
++      const spot = SPOT_BY_ID.get(id.split('.')[0])!, thing = spot.things.find((x) => x.id === id.split('.')[1])!;
++      expect((thing.offers ?? []).length + (thing.works ?? []).length).toBeGreaterThan(1); // the page keeps another row
++    }
++  });
++  it('goes by the id of the land’s own vein or tree, never by one of its own', () => {
++    expect(code('LentWork.cs')).toMatch(/new Sites\.Site \{ id = q\.id, kind = q\.kind, look = q\.look/);
++  });
++  it('gives the first of it into the hand once in three days, at the bench and at the vein together', () => {
++    able('venomJungle');
++    const at = ['spot_venomJungle_7', 'ore', 'mine_spirit_jade'] as const, had = total();
++    steam.work(...at, '');
++    const first = total() - had;
++    expect(first).toBeGreaterThan(0);
++    for (let i = 0; i < 5; i++) { steam.leave(); steam.work(...at, ''); }
++    expect(total() - had).toBe(first);
++    expect(told(...at).bare).toBe(true);
++  });
++  it('sows a field of their own once, and not again while something grows there', () => {
++    able('fallenBattlefield');
++    const at = ['field_azureFoothills_0', 'bench', 'farming'] as const, crop = Object.values(CROP_BY_ID).find((c) => c.seed === 'spirit_grass')!;
++    expect(steam.work(...at, crop.id)).toBe('');
++    steam.leave();
++    expect(steam.work(...at, crop.id)).toBe('Something grows in this bed already.');
++    expect(steam.work(...at, '')).toBe('There is nothing to bring in here yet.');
++  });
++});

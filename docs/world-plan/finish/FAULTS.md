@@ -135,3 +135,4 @@ Smaller ones, each with its mend:
   - woodcutting: `leviathanCoast:driftrow.yard`, `southernWilds:silentSawyard.bench`, `azureFoothills:townCloudrest.mu`, `cloudpiercer:townPinegate.saw`, `venomJungle:highLoosetop.cao`
   - farming: `fallenBattlefield:secondPlanting.heap`, `azureFoothills:townFarming.xie`
   - Mend, two ways: such a bench begins the work itself where one stands, as a vein, a tree or a bank does; or, smaller, `bench.ts` hides a choice whose craft has no page. The first keeps what the places promise. Not written, not tried.
+  - A mend is written and compiled, not played: `patches/after-e5-lent-work`. One stays open after it: "Fish it, by feel" (`cloudpiercer:sunkenStream.bank`) shows only where the game finds water, for Cloudpiercer has no bank to lead to.
