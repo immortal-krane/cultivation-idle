@@ -184,13 +184,14 @@ test.describe("a phone's page headers", () => {
   });
 
   test('and over the compact band (Settings, Compact page headers)', async ({ page }) => {
-    // The same ink behind the same words in a shorter band: the five the audit found brightest.
-    const worst = ['Martial Stage', 'The World', 'Codex', 'Body · Physique', 'Policies'];
+    // The same ink behind the same words in a shorter band: the brightest the audit found. (Body · Physique
+    // was one of them until it took the Qi page's seat in place of a painted header.)
+    const worst = ['Martial Stage', 'The World', 'Codex', 'Policies'];
     await page.setViewportSize({ width: 390, height: 844 });
     await enter(page, { compactHeader: true });
     await expect(page.locator(':root[data-header="compact"]')).toHaveCount(1);
     const { painted, faults } = await walk(page, worst);
-    expect(painted, 'the five pages, each with its painting').toBe(worst.length);
+    expect(painted, 'each of these pages with its painting').toBe(worst.length);
     expect(faults, 'compact headers whose words run onto the bright part of their painting').toEqual([]);
   });
 });

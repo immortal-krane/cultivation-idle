@@ -64,6 +64,10 @@ test('a season’s storm faced by hand says how every bolt strikes', async ({ pa
     s.player.stage = 8;
     s.player.cultivation = 1e12;
     s.storm = null;
+    // The storm only comes if the breakthrough's own roll holds, about one time in eight here: a master's
+    // favour makes it certain, so this checks the storm's words and not the dice.
+    s.lineage.masterId = 'fallingStarMistress';
+    s.lineage.favourArmed = true;
   });
   await page.getByRole('button', { name: /Face it by hand/ }).click();
   const anyway = page.getByRole('button', { name: 'Face it anyway' });
