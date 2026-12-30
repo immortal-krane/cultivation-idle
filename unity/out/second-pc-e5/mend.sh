@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Only when World-e5's folder was copied to the second PC before 30 December, noon: brings the mended walks to the places over. Start it between two parts, never while play.sh runs.
+# Only when World-e5's folder was copied to the second PC before 30 December, 18:00: brings the mended walks to the places over. Start it between two parts, never while play.sh runs.
 # Usage, in the repo folder, after setup.sh and git fetch (through git show, because a checkout may give Windows line ends): git show origin/main:unity/out/second-pc-e5/mend.sh | bash -s -- [folder]
 set -e
 cd /c/Users/keife/Project/cultivation-idle; D=${1:-/c/AscendantDao-second-pc-e5}; L=unity/out/second-pc-e5/lore; W=df3071c2; V=735c8f52; PACKED=010ca306
@@ -10,5 +10,6 @@ put() { mkdir -p "$L/$(dirname "$2")"; git show "$1:$2" > "$L/$2.new"; mv "$L/$2
 for f in play-places.mjs play-places-start.py play-places.json; do put $W docs/world-plan/finish/$f; done; put $V docs/world-plan/finish/views-inside.mjs
 for f in ground.mjs ground-patches.json; do git show origin/main:unity/out/second-pc-e5/$f > "$L/docs/world-plan/improve/tools/$f"; done # the heights round each place; the whole ground is only on the main PC
 for f in $(git ls-tree --name-only $PACKED shared/world/spots/ | grep json); do put $PACKED $f; done
-for f in play.sh START-HERE.md; do git show origin/main:unity/out/second-pc-e5/$f > "$D/$f.new"; mv "$D/$f.new" "$D/$f"; done
+for f in tasks.py report.py quiet.py; do git show origin/main:unity/out/second-pc-e5/$f > "$(dirname "$L")/$f"; done
+for f in play.sh START-HERE.md from-old-pack.sh; do git show origin/main:unity/out/second-pc-e5/$f > "$D/$f.new"; mv "$D/$f.new" "$D/$f"; done
 echo "MENDED: the walks to the places are the ones of $W, their pictures of $V"

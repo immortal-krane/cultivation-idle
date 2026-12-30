@@ -1,9 +1,10 @@
 """One sitting of every task of one land (PlacesTour, -play -rounds 6), on an account that is kept from sitting to sitting.
-   python out/overhaul/c1/quiet.py run <this file> <pack name> <land> <1, 2, 3, 4, festivals or uses>     from quiet.py only: it puts the pack's folder in and guards the PC
+   python out/overhaul/c1/quiet.py run <this file> <pack name> <land> <1, 2, 3, 4, 5, festivals, uses or asks>     from quiet.py only: it puts the pack's folder in and guards the PC
    1 begins with a new account; for World-e5 the main PC has played it, and its accounts come with the folder (out/second-pc/e5/accounts/<land>-1). 2 goes on with it at least 25 minutes later, for what says "come back tomorrow". Both are plain play.
    3 and 4 are readied by the expansion's test-account.mjs: 3 gets the goods, rank and crafts the tasks ask for, and both wake on the day on which most is offered.
    festivals: one more sitting for each festival of the real calendar on which the land has a task, in the order of the dates.
    uses: everything the pages of the land offer is pressed through once (-use), twice over with at least 21 days of the game between, from the last sitting there is. Both accounts are kept (accounts/<land>-uses and -uses-again).
+   5: the next sitting on the newest account there is, readied again. asks: the asking tour (-use -asks -pagepics) on the newest account, stocked first: every craft at 30, 60 of each good.
    Each sitting plays a copy of what the one before it left, so nothing is spoilt when one is cut off.
    What is done is read from the save afterwards, not from the tour's word. Results: unity/out/second-pc/<pack>/tasks-<land>-<sitting>/, and all lands in tasks.md beside it."""
 import json, os, shutil, subprocess, sys, time
@@ -31,6 +32,7 @@ def keep(acc, n): shutil.rmtree(kept(n), ignore_errors=True); shutil.copytree(ac
 def before_(n):
     if not os.path.exists(kept(n) + '/slot0.json'): sys.exit('MISSING sitting %s of %s was never played to its end' % (n, land))
     return kept(n)
+def newest(but=()): return max((d for d in os.listdir(base + '/accounts') if d.startswith(land + '-') and not any(b in d for b in but) and os.path.exists(base + '/accounts/' + d + '/slot0.json')), key=lambda d: os.path.getmtime(base + '/accounts/' + d + '/slot0.json'), default=land + '-3')[len(land) + 1:]
 def sit(name, come_from, how=(), extra=()):
     out = '%s/tasks-%s-%s' % (base, land, name); shutil.rmtree(out, ignore_errors=True); os.makedirs(out); acc = out + '/account'; before = {}
     if come_from:
@@ -57,17 +59,19 @@ elif which == '2':
     sit('2', kept(1))
 elif which == '3': sit('3', before_(2), ('ready', 'next'))
 elif which == '4': sit('4', before_(3), ('next',))
+elif which in ('5', 'asks'):
+    come = newest(); print('goes on from sitting', come); sit(which, before_(come), ('ready', 'next') if which == '5' else ('stock', 'next'), () if which == '5' else ('-use', '-asks', '-pagepics'))
 elif which == 'festivals':
-    t = base + '/dates-' + land; shutil.rmtree(t, ignore_errors=True); shutil.copytree(before_(4), t); days = []
+    come = 5 if os.path.exists(kept(5) + '/slot0.json') else 4; t = base + '/dates-' + land; shutil.rmtree(t, ignore_errors=True); shutil.copytree(before_(come), t); days = []
     for l in tool(t, 'festivals').split('\n'):
         if l.strip() and l.split()[0] not in days: days.append(l.split()[0])
-    shutil.rmtree(t); come = 4
+    shutil.rmtree(t)
     if not days: print('PASS no task of this land waits for a festival')
     for d in days: sit('festival-' + d, kept(come), (), ('-wallday', d)); come = 'festival-' + d
 elif which == 'uses':
     for n in ('uses', 'uses-again'): # what was ordered, sown or sat down to at the first is fetched at the second
-        come = 'uses' if n == 'uses-again' else max((d for d in os.listdir(base + '/accounts') if d.startswith(land + '-') and '-uses' not in d), key=lambda d: os.path.getmtime(base + '/accounts/' + d + '/slot0.json'), default=land + '-3')[len(land) + 1:]
+        come = 'uses' if n == 'uses-again' else newest(('-uses',))
         print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n == 'uses-again' else ('next',), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
         if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
         print('places-uses.txt: %d lines' % len(open(f, encoding='utf8', errors='replace').read().split('\n')))
-else: sys.exit('which sitting? 1, 2, 3, 4, festivals or uses')
+else: sys.exit('which sitting? 1, 2, 3, 4, 5, festivals, uses or asks')

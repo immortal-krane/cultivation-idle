@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Checks of the pack World-e5 (steam-lore) on the second PC. Usage: bash play.sh [stops|checks|patches|tasks|uses|places|more|lands|houses|walks|spare|mouse|long|list]
+# Checks of the pack World-e5 (steam-lore) on the second PC. Usage: bash play.sh [friday|places|stops|checks|patches|tasks|uses|more|lands|houses|walks|spare|mouse|long|list]
 # Finished runs are skipped when it is started again; a run that was cut off is played again whole.
 # To stop: make a file STOP beside this script (it ends after the run), or end python and AscendantDao.exe that this script started.
 HERE=$(cd "$(dirname "$0")" && pwd); export PACK=$(cygpath -m "$HERE/World-e5") FRONT=0
 cd /c/Users/keife/Project/cultivation-idle/unity || exit 1
 PY=; for p in python "py -3" py; do [ "$($p -c 'print(42)' 2>/dev/null | tr -d '\r')" = 42 ] && { PY=$p; break; }; done # on some PCs "python" only opens the Store
 [ -n "$PY" ] || { echo "MISSING: a working Python"; exit 1; }
-N=second-pc/e5; X=out/$N; H=out/handover; Q="$PY out/overhaul/c1/quiet.py"; V="$(cygpath -m "$PWD")/$H/world-overhaul/prep/views"; PART=${1:-stops}
+N=second-pc/e5; X=out/$N; H=out/handover; Q="$PY out/second-pc-e5/quiet.py"; V="$(cygpath -m "$PWD")/$H/world-overhaul/prep/views"; PART=${1:-friday}
 [ "$PART" = list ] || mkdir -p $X
 tell() { $PY out/second-pc-e5/report.py e5 $1 | grep -v ^written; } # into the notes after every run; sent at most every 30 minutes, and at the end of every part
 trap '[ "$PART" = list ] || tell send' EXIT # also when it is stopped or a game broke off
@@ -34,6 +34,28 @@ one() { local n=$1 a=$2; shift 2; run $n $Q run out/second-pc-e5/one.py $N/$n $a
 made() { [ "$PART" = list ] || [ -e $X/made/$1/slot0.json ] || { mkdir -p $X/made; local d=$1; shift; echo "== makes the account $d"; rm -rf "$X/made/$d"; node "$@" || echo "MISSING: the account $d was not made"; }; }
 have() { [ "$PART" != list ] || return 1; local k; for k in 2 3 4; do [ $k -ge $2 ] && [ -e $X/accounts/$1-$k/slot0.json ] && return; done; return 1; } # that sitting or a later one is there
 LANDS="mirageSands ghostlightFens blackwindMarsh southernWilds thousandIsles cloudpiercer frostpeak willowmere" # agreed with the expansion; the main PC plays the other eight
+if is friday; then # until Friday 1 January, 2:00: what closes the most rows for a minute (docs/world-plan/finish/TO-FRIDAY.md on steam-lore, 30 Dec). After it: places
+  while read -r -u 3 l s; do [ "$PART" = list ] || ls $X/accounts/$l-*/slot0.json >/dev/null 2>&1 && sitting $l $s; done 3<<'ORDER'
+frostpeak asks
+cloudpiercer asks
+mirageSands asks
+thousandIsles asks
+willowmere 5
+frostpeak 5
+willowmere uses
+thousandIsles 5
+willowmere festivals
+frostpeak uses
+thousandIsles uses
+mirageSands 5
+cloudpiercer uses
+ghostlightFens uses
+cloudpiercer 5
+ghostlightFens 5
+mirageSands uses
+ghostlightFens festivals
+ORDER
+fi
 if is stops; then # the owner's walk with their points, ledger/STOPS-9-16.md: lands-13-16 judges the pictures
   for f in $H/world-overhaul/prep/views/e4-stops-*.txt; do [ -e "$f" ] && tour stops-$(basename $f .txt) views -views "$(cygpath -m "$PWD")/$f"; done
   for f in $H/world-overhaul/prep/routes/stops-*.txt; do [ -e "$f" ] && for r in $(grep -o '^stop-[a-zA-Z0-9]*' $f); do tour road-$r road -route "$(cygpath -m "$PWD")/$f" -only $r -every 25; done; done
@@ -88,7 +110,7 @@ places() { local l=$1 n=places-$1 a t="$(cygpath -m "$PWD")/out/second-pc-e5/lor
   [ "$PART" = list ] && { echo "$n: node play-places.mjs run $l --sit 5 --ready, on the newest account of the land"; return; }
   [ -e "$X/$n.done" ] && { inside $l "$o"; return; }; [ -e "$HERE/STOP" ] && { echo "STOP is there: ended before $n"; exit; }
   a=$(ls -td $X/accounts/$l-*/ 2>/dev/null | head -1); [ -n "$a" ] || { echo "MISSING: no account of $l"; return; }
-  echo "== $n $(date '+%a %T'), from $a"; node "$t" run $l --pack "$PACK" --account "$a" --out "$o" --sit 5 --ready --quiet "$(cygpath -m "$PWD")/out/overhaul/c1/quiet.py" >> $X/$n.log 2>&1; local c=$?; tail -3 $X/$n.log
+  echo "== $n $(date '+%a %T'), from $a"; node "$t" run $l --pack "$PACK" --account "$a" --out "$o" --sit 5 --ready --quiet "$(cygpath -m "$PWD")/out/second-pc-e5/quiet.py" >> $X/$n.log 2>&1; local c=$?; tail -3 $X/$n.log
   [ $c = 0 ] || { echo "NOT FINISHED: $n, see $X/$n.log; start the part again and it goes on"; grep -qi 'fortnite' <(tail -3 $X/$n.log) && exit 1; return; }
   tail -1 $X/$n.log | grep -q '^played' || { echo "NOT FINISHED: $n was stopped"; exit; }
   node "$t" judge "$o" > $X/$n-judged.txt 2>&1 || { echo "NOT JUDGED: $n, see $X/$n-judged.txt"; return; }
