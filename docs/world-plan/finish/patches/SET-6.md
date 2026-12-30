@@ -72,3 +72,5 @@ One let out looks at the open door and can walk straight out. To look at in the 
 **`after-e5-stair-shots`** is last in the list, after `burst`: `-stairshots` in the room tour takes two pictures a second on each flight inside a great building and says for each flight how long the camera is too near, up and down. A check only; it compiles over World-e5's code (0 errors) and is played today at the cross tower. The set is 25 patches.
 
 **`after-e5-mine-way` has a second line** (30 December, 08:40): the walk to the Soul Valley's mine starts at -1519 E, 2276 N, straight before the mouth. Walked in the copy of World-e5: there at once, no drop, the steepest ground 18 degrees, round nothing. A check only.
+
+**`after-e5-drum-feet`** (living-world, 2e125b65) is last in the list: the drum is measured with the walker's own feet off. A check only; compiles over World-e5's code with the others (0 errors, by me). The set is 26 patches.

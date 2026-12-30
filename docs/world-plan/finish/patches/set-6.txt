@@ -23,3 +23,4 @@ after-e5-mine-way
 after-e5-four-checks
 after-e5-rest-first
 after-e5-stair-shots
+after-e5-drum-feet
