@@ -1,618 +1,452 @@
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
-index 3b6c1f6..14e9bb7 100644
---- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
-@@ -16,7 +16,7 @@ namespace AscendantDao.Game
-         /// <summary>The loose stone in the floor of the Dead King's Sundial: 7.2 m out from its middle (7060, -2560), where the dial's own shadow lies at noon (DayHours.cs, the sun of the day).</summary>
-         static readonly Vector2 DialStoneAt = new Vector2(7056.4f, -2553.8f);
- 
--        internal static readonly Story[] Book =
-+        static readonly Story[] Old = // with the two halves of the small stories (Stories.First.cs, Stories.Second.cs) it makes the Book (Stories.cs)
-         {
-             // ================================================================ Azure Foothills
-             new Story { id = "cupStillWarm", land = "azureFoothills", title = "The Cup Still Warm", beats = new[]
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Second.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Second.cs
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
 new file mode 100644
-index 0000000..4d4f8dd
+index 0000000..f78f114
 --- /dev/null
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Second.cs
-@@ -0,0 +1,331 @@
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
+@@ -0,0 +1,433 @@
 +// The second half of the small stories, numbers 40 to 84, as the owner approved them on 29 December 2026 (the first half
-+// is Stories.First.cs). The form is the one of Stories.Book.cs. They pay nothing, ask for nothing and keep nothing in
-+// the save: a line already told, and what one has done to a thing, last until the game is closed.
++// is Stories.SmallA.cs; the form, the small things and the people are in Stories.cs and Stories.Things.cs). They pay
++// nothing, ask for nothing and keep nothing in the save: a line already told lasts until the game is closed.
 +//
-+// A story or a beat with `waits` speaks of something that does not stand in the world yet, or of a sound the owner has
-+// not heard. It stays shut, and the words say what it waits for; whoever builds the thing takes them out.
 +// 57 and 80 have no words of their own, and 84 is the way in which 67 is played, so none of the three is here.
++// A story that crosses lands is several here, each after the one before. `things` that nobody has keep a piece shut: a
++// name that begins with "sound" waits for the owner's ear, the others for something to be built.
 +//
-+// Points are east and north as the land reports write them (29 December 2026). In what waits they are only the place asked
-+// for: they are put right when the thing stands.
-+using System.Collections.Generic;
++// Points are east and north as the land reports write them (29 December 2026). The small things' own places are what was
++// asked for in docs/world-plan/finish/SMALL-STORIES-PROPS.md, and are put right when the things are seen in the game.
 +using UnityEngine;
 +
 +namespace AscendantDao.Game
 +{
 +    public sealed partial class Stories
 +    {
-+        /// <summary>By the kind of thing (Beat.things): the land it stands in, and where, east and north. Filled from the builder's own list when that is written out.</summary>
-+        internal static readonly Dictionary<string, KeyValuePair<string, Vector2>[]> Things = new Dictionary<string, KeyValuePair<string, Vector2>[]>();
-+
-+        /// <summary>The nearest thing of a kind to the walker, in the land they are in.</summary>
-+        static bool Thing_(string kind, string land, out Vector3 at)
++        static Story[] SmallB()
 +        {
-+            at = Vector3.zero; KeyValuePair<string, Vector2>[] all; var folk = Folk.Here; if (folk == null || folk.keeper == null || folk.keeper.rig == null || folk.keeper.rig.walker == null || !Things.TryGetValue(kind, out all)) return false;
-+            var you = folk.keeper.rig.walker.transform.position; float least = float.MaxValue;
-+            foreach (var one in all) { if (one.Key != land) continue; var p = Unity(one.Value); float d = Flat(p, you); if (d < least) { least = d; at = p; } }
-+            return least < float.MaxValue;
++            return new[]
++            {
++                // ================================================================ Mirage Sands
++                new Story { id = "fiveShovels", land = "mirageSands", title = "Five Shovels", beats = new[] // 40
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(6518f, -3836f), within = 250f, needs = "secret|sandChest", line = "That charm was on Old Sha's belt. Five of them went out at the new moon with shovels. They paid for their beds a week ahead, which robbers never do." },
++                    new Beat { name = "gate", site = "halfBuriedGate", within = 13f, verb = "look", ask = "Look at the sand by the gate", after = "told", line = "Somebody has dug here, five holes in a row, and stopped at the same depth in all five. Then they went on west." },
++                    new Beat { name = "tomb", point = true, en = new Vector2(5408f, -3386f), within = 14f, from = 11.5f, until = 13f, after = "gate", line = "Out of the wind, just inside, the sand has kept five people's footprints. They all go in." },
++                    new Beat { name = "beds", spoke = "towns", point = true, en = new Vector2(6518f, -3836f), within = 250f, after = "tomb", line = "Five beds, paid for a week. We have kept them made up. It seemed rude not to.", note = End },
++                } },
++                new Story { id = "whyLooksAway", land = "mirageSands", title = "Why She Looks Away", beats = new[] // 41: comes after From Her Shoulder
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(6518f, -3836f), within = 250f, needs = "secret|sandUrn", line = "My grandmother said she was told to watch the water. My grandfather said she had seen how they lived in the palace, and turned round. They were married for fifty years and never settled it." },
++                } },
++
++                // ================================================================ Leviathan Coast
++                new Story { id = "isItDead", land = "leviathanCoast", title = "Is It Dead?", beats = new[] // 42
++                {
++                    new Beat { name = "ribstead", spoke = "towns", point = true, en = new Vector2(10540f, 1135f), within = 130f, line = "My mother dried her washing on the third rib. If it is alive, it has been very patient about the washing." },
++                    new Beat { name = "ledger", spoke = "cast|shangYinniang", needs = "cast|shangYinniang", who = "Shang Yinniang", line = "Teeth, sold. Oil, forty barrels, sold. I have the page. Nobody ever entered a heart." },
++                    new Beat { name = "stoneshelf", spoke = "towns", point = true, en = new Vector2(9436f, 462f), within = 130f, line = "My father put his ear to the tail once. He never told us what he heard. He moved us up the hill." },
++                    new Beat { name = "hand", point = true, en = new Vector2(10735f, 850f), within = 18f, verb = "look", ask = "Put a hand on the bone", after = "ribstead,ledger,stoneshelf", line = "Cold, dry, and rough as a doorstep. You leave your hand there longer than you meant to. Dead, you decide. You say it quietly.", note = End },
++                } },
++                new Story { id = "underTheBoat", land = "leviathanCoast", title = "Under the Boat", things = "sound_underTheTide", beats = new[] // 43
++                {
++                    new Beat { name = "gullwatch", spoke = "towns", point = true, en = new Vector2(9735f, -165f), within = 130f, line = "On a still night you hear it under the boat. It is no voice. It is like somebody moving a cupboard in the room below." },
++                    new Beat { name = "stoneshelf", spoke = "towns", point = true, en = new Vector2(9436f, 462f), within = 130f, line = "Three times, and then it stops. We take the nets in after the second." },
++                    new Beat { name = "seat", seat = "the seat on the north shore", sat = 12f, from = 22f, until = 2f, sky = "still", after = "gullwatch,stoneshelf", line = "Low, under the tide, three times. When it stops, you find that you have lifted your feet off the ground.", note = End },
++                } },
++                new Story { id = "clearingBell", land = "leviathanCoast", title = "Clearing the Bell", things = "bellWeed,sound_tideBell", beats = new[] // 44
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(9865f, 323f), within = 220f, needs = "landmark|tideBell", line = "She rang flat last time. It will be the weed. We go out and clear her every year, and this year each of us thought it was somebody else." },
++                    new Beat { name = "weed", site = "tideBell", within = 8f, verb = "look", ask = "Pull out the weed", after = "told", line = "It comes away in long wet ropes. A crab comes with it, and looks at you as one looks at a landlord." },
++                    new Beat { name = "rain", site = "tideBell", within = 30f, sky = "wet", after = "weed", line = "One clear note, and nobody near it. Along the shore, shutters are closing before the first drop.", note = End },
++                } },
++                new Story { id = "patientGoose", land = "leviathanCoast", title = "The Patient Goose", things = "gooseStern,gooseJar", beats = new[] // 45
++                {
++                    new Beat { name = "ledger", spoke = "cast|shangYinniang", needs = "cast|shangYinniang", who = "Shang Yinniang", line = "The Patient Goose. Nine aboard, and salt. Eleven days late. I have not had the plank cut yet." },
++                    new Beat { name = "crates", point = true, en = new Vector2(10671.2f, 567.1f), within = 3.2f, verb = "look", ask = "Look at the crates", after = "ledger", line = "Two crates, one on top of the other, and a jar, all on dry sand. The sea does not stack things." },
++                    new Beat { name = "stern", prop = "gooseStern", within = 7f, verb = "look", ask = "Look at the stern", after = "ledger", line = "A goose is carved there, and somebody has given it a very calm face. There is no salt left in her, and nobody." },
++                    new Beat { name = "again", spoke = "cast|shangYinniang", after = "crates,stern", who = "Shang Yinniang", line = "\"Stacked? Neatly?\" She puts the chisel back in the drawer. \"Then we shall wait a little longer.\"", note = End },
++                } },
++                new Story { id = "byHand", land = "leviathanCoast", title = "By Hand", things = "sound_tideBell", beats = new[] // 72
++                {
++                    new Beat { name = "ring", site = "tideBell", within = 8f, sky = "dry", verb = "ring", ask = "Ring it by hand", needs = "landmark|tideBell", line = "One deep note, a long way out over the water. The gulls go up. The sky stays blue." },
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(9865f, 323f), within = 220f, after = "ring", line = "Was that you? Half the town has taken its washing in.", note = End },
++                } },
++                new Story { id = "matterOfGate", land = "leviathanCoast", title = "The Matter of the Gate", beats = new[] // 81
++                {
++                    new Beat { name = "one", spoke = "towns", point = true, en = new Vector2(10150f, 1420f), within = 140f, line = "We have not spoken to them since the matter of the gate. That was my great-grandfather. I do not know which gate." },
++                    new Beat { name = "other", spoke = "towns", point = true, en = new Vector2(10150f, 1420f), within = 140f, after = "one", line = "They think that it was about a gate? It was about a goat. No, we shall not tell them. Then we should have to talk.", note = End },
++                } },
++
++                // ================================================================ Valley of Wailing Souls
++                new Story { id = "wordsLeadOn", land = "soulValley", title = "Words That Lead On", beats = new[] // 46: the same two lines are the third of 48 and the second of 49
++                {
++                    new Beat { name = "top", site = "hpLastWord", within = 8f, verb = "read", ask = "Read near the top", needs = "hidden|hpLastWord", line = "Cut with a soldier's knife, deep and in a hurry: 'Count the armour again.'" },
++                    new Beat { name = "low", site = "hpLastWord", within = 8f, verb = "read", ask = "Read low down", needs = "hidden|hpLastWord", line = "Small, neat characters: 'Ren Daoyi. I was not cold. Eat without me.'" },
++                } },
++                new Story { id = "lastFlag", land = "soulValley", title = "The Last Flag", things = "flagDown,flagUp", beats = new[] // 47
++                {
++                    new Beat { name = "set", prop = "flagDown", within = 6f, verb = "look", ask = "Set the last flag", needs = "secret|soulUrn", line = "You put it where her line was going. For a moment the wind stops to look." },
++                    new Beat { name = "xuan", spoke = "elder|xuanJi", after = "set", who = "Xuan Ji", line = "\"Then it closes. Good. We can shut the hall door tonight.\" She does not get up. \"Or tomorrow.\"", note = End },
++                } },
++                new Story { id = "countAgain", land = "soulValley", title = "Count Them Again", beats = new[] // 48
++                {
++                    new Beat { name = "ranks", point = true, en = new Vector2(-1069f, 2476f), within = 13f, verb = "look", ask = "Look at the ranks", line = "Two ranks of armour, at attention, and nobody in it. Not one suit leans. Somebody has kept them very straight, or they have." },
++                    new Beat { name = "muster", point = true, en = new Vector2(-3150f, 2150f), within = 13f, verb = "look", ask = "Look at the muster list", after = "ranks", line = "The night guard's list for the armoury. Every night the same number, in the same bored hand. On the last night, one more." },
++                    new Beat { name = "back", point = true, en = new Vector2(-1069f, 2476f), within = 13f, after = "ranks,muster,wordsLeadOn/top", line = "You count them. You are nearly sure of the number. You do not count them again.", note = End },
++                } },
++                new Story { id = "eatWithoutMe", land = "soulValley", title = "Eat Without Me", beats = new[] // 49
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(-2608f, 1960f), within = 230f, line = "If you go up the slope, look for Ren Daoyi. He went to sit with the mourners in the autumn. His mother still puts a bowl out." },
++                    new Beat { name = "seat", seat = "the seat under the needles", sat = 10f, after = "wordsLeadOn/low", line = "A dry place, out of the wind, with the whole valley below it. He chose well." },
++                    new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(-2608f, 1960f), within = 230f, after = "told,seat", line = "\"Eat without me. Yes, that is how he talks.\" A pause. \"She has put the bowl away. Then she took it out again, to wash it.\"", note = End },
++                } },
++                new Story { id = "firstSentence", land = "soulValley", title = "First the Sentence", beats = new[] // 50
++                {
++                    new Beat { name = "seal", point = true, en = new Vector2(-3150f, 2150f), within = 13f, verb = "look", ask = "Look at the seal", unless = "lair|terror_soulValley", line = "Every character on it faces the right way. Pressed on paper, they would all come out backwards." },
++                    new Beat { name = "judgement", point = true, en = new Vector2(-3150f, 2150f), within = 13f, verb = "read", ask = "Read the judgement", unless = "lair|terror_soulValley", line = "It begins with the sentence. The crime comes after it. The name was put in last, in a different ink." },
++                    new Beat { name = "xuan", spoke = "elder|xuanJi", unless = "lair|terror_soulValley", after = "seal,judgement", who = "Xuan Ji", line = "Qi goes the way the mind goes. He began with the sentence and walked back from there to look for the crime. Do that for forty years.", note = End },
++                } },
++                new Story { id = "missingPage", land = "soulValley", title = "The Missing Page", beats = new[] // 83
++                {
++                    new Beat { name = "lin", spoke = "elder|linShou", who = "Lin Shou", line = "There is a page missing from every copy that we have. An old master cut it out, so that nobody should ever learn it. That left one person who knew it. The old master slept very badly." },
++                } },
++
++                // ================================================================ Myriad Venom Jungle
++                new Story { id = "threePlants", land = "venomJungle", title = "Not Three of the First", beats = new[] // 51
++                {
++                    new Beat { name = "ning", spoke = "elder|ningXiu", who = "Ning Xiu", line = "For a sting I need three plants. One has never seen the light. One has never touched the ground. One is never out of the sun. People bring me three of the first. It is easier to kneel." },
++                    new Beat { name = "root", site = "motherTree", within = 16f, verb = "look", ask = "Look under the root", after = "ning", line = "A white root, as thick as your thumb, without a leaf on it. It smells of cellars." },
++                    new Beat { name = "bark", point = true, en = new Vector2(4806f, -5305f), within = 8f, verb = "look", ask = "Look at the bark", after = "ning", line = "Grey moss, half way up, in the one place where the rain runs past without stopping." },
++                    new Beat { name = "leaves", site = "hpHangedGarden", within = 16f, verb = "look", ask = "Look at the top leaves", needs = "hidden|hpHangedGarden", after = "ning", line = "One red leaf, higher than all the others. It is as warm as a cup." },
++                    new Beat { name = "again", spoke = "elder|ningXiu", after = "root,bark,leaves", who = "Ning Xiu", line = "Good. Now chew them, in that order. Tell me when you can feel your lips again.", note = End },
++                } },
++                new Story { id = "sheMovedOver", land = "venomJungle", title = "She Moved Over", things = "fallsBeast", beats = new[] // 52
++                {
++                    new Beat { name = "shan", spoke = "elder|shanHu", who = "Shan Hu", line = "One stall is empty. The rope is not broken. It has been undone. I have told them for years not to tie knots in front of her." },
++                    new Beat { name = "stall", point = true, en = new Vector2(4864f, -5464f), within = 16f, verb = "look", ask = "Look into the stall", after = "shan", line = "Clean straw, a full bowl, and one row of prints that leads toward the falls. They are not the prints of anything in a hurry." },
++                    new Beat { name = "pool", point = true, en = new Vector2(5147f, -4619f), within = 12f, after = "stall", line = "She is sitting in the spray with her eyes shut. She opens one of them, looks at you, and moves over." },
++                    new Beat { name = "again", spoke = "elder|shanHu", after = "pool", who = "Shan Hu", line = "Under the falls? She goes every year when it gets hot. I only wanted to know that she had company.", note = End },
++                } },
++                new Story { id = "tastesOfMud", land = "venomJungle", title = "It Tastes of Mud Again", things = "greenThread,venomSeep", beats = new[] // 53
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(4975f, -5010f), within = 140f, line = "The water has been sweet since yesterday. Do not drink it. Our water has never been sweet." },
++                    new Beat { name = "water", prop = "greenThread", within = 9f, verb = "look", ask = "Look at the water", after = "told", line = "One green thread runs down the middle of the stream, as thin as silk. It comes from further up." },
++                    new Beat { name = "gap", prop = "venomSeep", within = 9f, verb = "look", ask = "Stop the gap", after = "water", line = "The pool has found itself a new way out, no wider than a finger. It takes four stones. The last one has to be exactly right." },
++                    new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(4975f, -5010f), within = 140f, after = "gap", line = "It tastes of mud again. You cannot think how good that is.", note = End },
++                } },
++
++                // ================================================================ Thousand Isles
++                new Story { id = "rudeToIt", land = "thousandIsles", title = "We Have Been Rude to It", things = "tidePost,tidePostHole", beats = new[] // 54
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8835f, -2010f), within = 130f, line = "The tide is wrong here. Since the spring it comes a hand higher than it should. Only here. We have spoken to it." },
++                    new Beat { name = "post", prop = "tidePost", within = 5f, verb = "look", ask = "Look at the tide post", after = "told", line = "The marks are old and exact. Two steps further up the beach is the hole in which the post used to stand." },
++                    new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(8835f, -2010f), within = 130f, after = "post", line = "\"My nephew moved it? For his nets?\" A long look at the sea. \"Since the spring. And we have been so rude to it.\"", note = End },
++                } },
++
++                // ================================================================ Ghostlight Fens
++                new Story { id = "nearlyReady", land = "ghostlightFens", title = "Nearly Ready", things = "openLantern", beats = new[] // 55
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(-2124f, -5120f), within = 180f, line = "She finishes eleven every night, and stops half way through the twelfth. It has been thirty years. If you ask her, she says that she got tired." },
++                    new Beat { name = "bench", prop = "openLantern", within = 7f, from = 19f, until = 5f, verb = "look", ask = "Look at the lantern on the bench", after = "told", line = "Three sides have their paper. The fourth is open. The brush that lies across it is still wet." },
++                    new Beat { name = "tree", site = "lanternTree", within = 18f, from = 19f, until = 5f, after = "bench", line = "Every branch is full. On the lowest one there is a gap, just wide enough for one more. No moss has grown there. Somebody wipes it." },
++                    new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(-2124f, -5120f), within = 180f, after = "tree", line = "A lamp on the tree is for somebody the fen has kept. Her husband went out for reeds. She says that his is nearly ready.", note = End },
++                } },
++                new Story { id = "leftEarly", land = "ghostlightFens", title = "He Left Early", beats = new[] // 56: before Are You Him?, in any order
++                {
++                    new Beat { name = "wedding", spoke = "towns", point = true, en = new Vector2(-1330f, -4655f), within = 140f, unless = "lair|terror_ghostlightFens", line = "I was at that wedding. I was six. There were forty lanterns, and I was allowed to carry one. We sang until it was light, and then we stopped, one after another." },
++                    new Beat { name = "chair", prop = "plainChair", within = 12f, from = 7f, until = 18f, verb = "look", ask = "Look at the chair", unless = "lair|terror_ghostlightFens", line = "One chair, turned to the water. The boards in front of it are worn in two places, where the feet go." },
++                    new Beat { name = "late", spoke = "towns", point = true, en = new Vector2(-150f, -5300f), within = 140f, unless = "lair|terror_ghostlightFens", line = "People say that he was late. He was not. He set out early, so as to be there on time. He took the short way." },
++                } },
++                new Story { id = "noTaxCollector", land = "ghostlightFens", title = "Thirty Years Without a Tax Collector", beats = new[] // 82
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(-150f, -5300f), within = 140f, line = "They say in Lampwick that this village is cursed. We say so too. We have not had a tax collector here for thirty years." },
++                } },
++
++                // ================================================================ Cloudpiercer Peaks
++                new Story { id = "roomForName", land = "cloudpiercer", title = "Room for a Name", things = "landingNames1,landingNames2,landingNames3,landingChisel", beats = new[] // 58
++                {
++                    new Beat { name = "first", prop = "landingNames1", within = 7f, verb = "look", ask = "Look at the names", line = "Hundreds of them. They were cut by people who still had the breath for it." },
++                    new Beat { name = "second", prop = "landingNames2", within = 7f, verb = "look", ask = "Look at the names", after = "first", line = "Fewer. Some are the same names as below, cut smaller." },
++                    new Beat { name = "third", prop = "landingNames3", within = 7f, verb = "look", ask = "Look at the names", after = "second", line = "'Lu Ping was here.' Under it, in another hand: 'So was his mother.'" },
++                    new Beat { name = "last", prop = "landingChisel", within = 7f, after = "third", line = "No names at all. On the ledge lies a chisel.", note = End },
++                } },
++                new Story { id = "rollsIt", land = "cloudpiercer", title = "When He Is Not Well He Rolls It", beats = new[] // 59
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8480f, 2915f), within = 230f, line = "Are you going up past the hut? Then take the hermit his rice. He never says thank you. He says what the weather will be." },
++                    new Beat { name = "rice", point = true, en = new Vector2(7633f, 2589f), within = 11f, verb = "look", ask = "Put the rice down", after = "told", line = "An empty bag hangs by the door, washed and folded. You leave the full one, and take the empty one with you." },
++                    new Beat { name = "wind", point = true, en = new Vector2(7633f, 2589f), within = 25f, after = "rice", line = "Wind from the west by evening." },
++                    new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(8480f, 2915f), within = 230f, after = "wind", line = "Folded? Then he is well. When he is not well, he only rolls it.", note = End },
++                } },
++                new Story { id = "outOfHabit", land = "cloudpiercer", title = "Out of Habit", things = "pineBridgeGap", beats = new[] // 60
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(6690f, 2640f), within = 140f, line = "There is a plank out of the pine bridge. It has been out since before I was born. One steps over. That is why nobody mends it." },
++                    new Beat { name = "plank", point = true, en = new Vector2(8783f, 3279.5f), within = 6f, verb = "look", ask = "Lay the plank", after = "told", line = "It has been leaning against the rail all this time, with the nails beside it in a twist of paper. It fits." },
++                    new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(6690f, 2640f), within = 140f, after = "plank", line = "Mended? I was up there this morning. I stepped over it.", note = End },
++                } },
++                new Story { id = "blueThread", land = "cloudpiercer", title = "The One With the Blue Thread", beats = new[] // 61
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8480f, 2915f), within = 230f, line = "An old woman with an umbrella went up in the spring, on her own. She sang. We could hear her for two days, a little higher each time." },
++                    new Beat { name = "seat", seat = "the seat at the edge of the cloud", sat = 8f, after = "told", line = "Somebody has tied a blue thread to a twig, at the height of a small person's hand. There is another where the cloud begins." },
++                    new Beat { name = "umbrellas", point = true, en = new Vector2(8287f, 3262f), within = 8f, verb = "look", ask = "Look at the umbrellas", after = "seat", line = "Umbrellas in a jar, for whoever comes next. One has a blue thread round its handle. It is dry. It does not rain up here.", note = End },
++                } },
++                new Story { id = "tenGrooves", land = "cloudpiercer", title = "Ten Grooves", beats = new[] // 62
++                {
++                    new Beat { name = "edge", point = true, en = new Vector2(8461f, 3197f), within = 9f, verb = "look", ask = "Look at the edge", needs = "lair|terror_cloudpiercer", line = "A hundred years of scuffs, all going out. Under them, on the lip of the stone, are ten grooves, a finger deep. Somebody hung here once, one step from the top, and nobody came down.", note = End },
++                } },
++
++                // ================================================================ Southern Wilds
++                new Story { id = "halfDone", land = "southernWilds", title = "Half Done, and Very Good", beats = new[] // 63: after the last page of The Watcher's Book, read in the same sitting
++                {
++                    new Beat { name = "roots", site = "terror_southernWilds", within = 20f, verb = "look", ask = "Look among the roots", needs = "lair|terror_southernWilds", after = "watchersBook/last", line = "A drawing stick, sharpened at both ends, and one page. Antlers. So it was drawn after all. It is half done, and very good.", note = End },
++                } },
++                new Story { id = "begunToKnock", land = "southernWilds", title = "It Has Begun to Knock", things = "reedNest", beats = new[] // 64
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, needs = "secret|wildsChest", line = "My boy brought home an egg. It is warm, and since last night it knocks. I should like it to be gone before its mother learns where we live." },
++                    new Beat { name = "nest", prop = "reedNest", within = 5f, verb = "look", ask = "Put the egg back", after = "told", line = "A hollow as wide as a cartwheel, lined with down. You lay it with the others, and turn it the way they lie." },
++                    new Beat { name = "seat", seat = "the seat in the reeds", sat = 8f, after = "nest", line = "Something large settles down, out there in the reeds, and sighs." },
++                    new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, after = "seat", line = "He wants to know whether she counted them. I said that she did.", note = End },
++                } },
++                new Story { id = "countedTrees", land = "southernWilds", title = "Nobody Counted the Trees", things = "thornStump", beats = new[] // 65
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(10560f, -4830f), within = 140f, line = "The boar used to run from us. Now they stand and look at us first." },
++                    new Beat { name = "stump", prop = "thornStump", within = 4f, verb = "look", ask = "Look at a cut stump", after = "told", line = "Cut clean, with a good axe. It has put up a new shoot, and the shoot has thorns. This kind of tree has none." },
++                    new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(10560f, -4830f), within = 140f, after = "stump", line = "My grandfather sold that wood. He counted the money twice. He never said how many trees it was.", note = End },
++                } },
++                new Story { id = "whoseTree", land = "southernWilds", title = "Whose Tree It Was", beats = new[] // 66
++                {
++                    new Beat { name = "paths", site = "terror_southernWilds", within = 24f, from = 7f, until = 18f, verb = "look", ask = "Look at the ground round the stump", line = "Paths come in from every side, worn deep, and none of them goes on. The hunters go to the Elder. This is where everybody else went.", note = End },
++                } },
++                new Story { id = "pathFirst", land = "southernWilds", title = "The Path Was First", things = "boarPit,looseFence,openFence", beats = new[] // 67: one does one of two things, and both are answers (84)
++                {
++                    new Beat { name = "pitDug", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, line = "Boar. Every night, straight through the field. We have dug a pit on their path. One night, and it is over." },
++                    new Beat { name = "mother", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, after = "pitDug", line = "My mother laid out that field across their path. The path was first. She said so herself." },
++                    new Beat { name = "pit", prop = "boarPit", within = 4f, verb = "look", ask = "Leave the pit open", after = "mother", bar = "fence", line = "You step round it. It has been dug with great care." },
++                    new Beat { name = "fence", prop = "looseFence", within = 4f, verb = "look", ask = "Take down two lengths of fence", after = "mother", bar = "pit", line = "One on this side, one on that. It leaves a way through the middle, as wide as a boar and a little polite." },
++                    new Beat { name = "quiet", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, after = "pit", nights = 1, line = "A quiet night. The field is whole. The path has grass on it already.", note = End },
++                    new Beat { name = "row", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, after = "fence", nights = 1, line = "They walk through in a row now, and eat the edges. He counts them. He gave up last night at forty-three.", note = End },
++                } },
++
++                // ================================================================ across the lands
++                new Story { id = "ofEachOther", land = "azureFoothills", title = "What They Say of Each Other", beats = new[] // 68: six lines, each once one knows both
++                {
++                    new Beat { name = "yun", spoke = "cast|yunQingxuan", needs = "cast|huaLian", who = "Yun Qingxuan", line = "Hua Lian says that my music upsets the herbs. And then hums it all afternoon, on that rope." },
++                } },
++                new Story { id = "ofEachOtherMarsh", land = "blackwindMarsh", title = "What They Say of Each Other", beats = new[] // 68, goes on
++                {
++                    new Beat { name = "mu", spoke = "cast|muChengfeng", needs = "cast|heiYao", who = "Mu Chengfeng", line = "Hei Yao never pays, and I never ask. One of us owes the other something. We have both forgotten which." },
++                } },
++                new Story { id = "ofEachOtherFrost", land = "frostpeak", title = "What They Say of Each Other", beats = new[] // 68, goes on
++                {
++                    new Beat { name = "luo", spoke = "cast|luoQingtian", needs = "cast|baiLuoxue", who = "Luo Qingtian", line = "Bai Luoxue walks up. I fly up. Guess which of us is there first, with the tea made." },
++                } },
++                new Story { id = "ofEachOtherSoul", land = "soulValley", title = "What They Say of Each Other", beats = new[] // 68, goes on
++                {
++                    new Beat { name = "geng", spoke = "cast|gengWuyou", needs = "cast|shenYue", who = "Geng Wuyou", line = "Shen Yue knows how my work will end. I have asked not to be told. I now check everything twice." },
++                } },
++                new Story { id = "ofEachOtherField", land = "fallenBattlefield", title = "What They Say of Each Other", beats = new[] // 68, goes on
++                {
++                    new Beat { name = "feng", spoke = "cast|fengXiao", needs = "cast|weiZhaoyan", who = "Feng Xiao", line = "Wei Zhaoyan has never laughed at anything I said. I practise on the spears first now." },
++                    new Beat { name = "qiao", spoke = "cast|qiaoWanqing", needs = "cast|fengXiao", who = "Qiao Wanqing", line = "Feng Xiao drinks to every stone here by name, and gets half of the names wrong. I have stopped correcting it. The stones do not mind." },
++                } },
++                new Story { id = "sameCup", land = "kunlun", title = "The Same Cup", things = "cupStep,cupWell", beats = new[] // 69
++                {
++                    new Beat { name = "step", prop = "cupStep", within = 8f, needs = "hidden|hpHermitsCave", line = "A cup beside the footprint, half full. Like the one in the hermit's cave. The tea is warm." },
++                } },
++                new Story { id = "sameCupWell", land = "cloudpiercer", title = "The Same Cup", things = "cupStep,cupWell", beats = new[] // 69, goes on
++                {
++                    new Beat { name = "well", prop = "cupWell", within = 8f, after = "sameCup/step", line = "On the well's rim, the same cup. Still warm. Whoever drinks from it is always one step ahead." },
++                } },
++                new Story { id = "sameCupCave", land = "azureFoothills", title = "The Same Cup", things = "cupStep,cupWell", beats = new[] // 69, goes on
++                {
++                    new Beat { name = "cave", site = "hpHermitsCave", within = 3f, after = "sameCup/step,sameCupWell/well", line = "The cup stands where it stood. There is a little less in it.", note = End },
++                } },
++                new Story { id = "wrongPlace", land = "frostpeak", title = "In the Wrong Place", beats = new[] // 70
++                {
++                    new Beat { name = "fans", body = "pedlarFanFrost", verb = "talk", ask = "Speak with the pedlar", who = "Pedlar Fan", line = "Fans! Good fans. Yes, I know. That is why they are cheap." },
++                } },
++                new Story { id = "wrongPlaceSands", land = "mirageSands", title = "In the Wrong Place", beats = new[] // 70, goes on
++                {
++                    new Beat { name = "umbrellas", body = "pedlarFanSands", verb = "talk", ask = "Speak with the pedlar", who = "Pedlar Fan", line = "Umbrellas. It did rain here once. My father sold eleven." },
++                } },
++                new Story { id = "wrongPlaceCoast", land = "leviathanCoast", title = "In the Wrong Place", beats = new[] // 70, goes on
++                {
++                    new Beat { name = "salt", body = "pedlarFanCoast", verb = "talk", ask = "Speak with the pedlar", who = "Pedlar Fan", line = "Sea salt, from a very long way inland. I had not thought that through." },
++                } },
++                new Story { id = "wrongPlaceFens", land = "ghostlightFens", title = "In the Wrong Place", beats = new[] // 70, goes on
++                {
++                    new Beat { name = "lamps", body = "pedlarFanFens", verb = "talk", ask = "Speak with the pedlar", who = "Pedlar Fan", line = "Lamps. They were extremely kind about it." },
++                } },
++                new Story { id = "wrongPlaceDust", land = "redDust", title = "In the Wrong Place", beats = new[] // 70, goes on
++                {
++                    new Beat { name = "again", body = "pedlarFanDust", verb = "talk", ask = "Speak with the pedlar", after = "wrongPlace/fans,wrongPlaceSands/umbrellas,wrongPlaceCoast/salt,wrongPlaceFens/lamps", least = 3, who = "Pedlar Fan", line = "You again! You get about a great deal, for somebody who never buys a fan." },
++                } },
++                new Story { id = "wrongPlaceHome", land = "willowmere", title = "In the Wrong Place", beats = new[] // 70, goes on
++                {
++                    new Beat { name = "home", body = "pedlarFanHome", verb = "talk", ask = "Speak with the pedlar", after = "wrongPlace/fans,wrongPlaceSands/umbrellas,wrongPlaceCoast/salt,wrongPlaceFens/lamps,wrongPlaceDust/again", who = "Pedlar Fan", line = "I am going home for a week. They say there that everything I sell is in the wrong place. I think they mean me.", note = End },
++                } },
++                new Story { id = "neverRusted", land = "kunlun", title = "The Sword That Never Rusted", beats = new[] // 71: after the bright sword of The Unrusted Sword has been found
++                {
++                    new Beat { name = "cliff", site = "swordCliff", within = 14f, needs = "secret|fieldSword", line = "Every sword in this cliff has rusted. The one in the southern grave had not. Somebody kept it." },
++                } },
++                new Story { id = "neverRustedAzure", land = "azureFoothills", title = "The Sword That Never Rusted", beats = new[] // 71, goes on
++                {
++                    new Beat { name = "cut", site = "swordTestingStone", within = 9f, verb = "look", ask = "Look into the cut", needs = "secret|fieldSword", after = "neverRusted/cliff", line = "Straight, narrow, and not one chip. You think of the bright sword in the south. The cut is about as wide." },
++                    new Beat { name = "lu", spoke = "elder|luChangfeng", needs = "secret|fieldSword", after = "cut", who = "Lu Changfeng", line = "A sword that does not rust has been kept by somebody. Swords do not keep themselves.", note = End },
++                } },
++                new Story { id = "fourBells", land = "frostpeak", title = "Four Bells", things = "sound_fourBells", beats = new[] // 73: heard in the order of the verse, in one sitting
++                {
++                    new Beat { name = "verse", spoke = "elder|jingYuan", who = "Jing Yuan", line = "My teacher had a verse. 'Rain has the first. The storm has the second. The third is for nothing. The fourth keeps the hour.' He said that one should hear them in that order. He did not say why. He was like that." },
++                    new Beat { name = "three", site = "hpFrozenBell", within = 15f, from = 5f, until = 7f, after = "fourBellsTide/two", line = "Three. Now you find that you are waiting for something." },
++                } },
++                new Story { id = "fourBellsWest", land = "kunlun", title = "Four Bells", things = "sound_fourBells", beats = new[] // 73, goes on
++                {
++                    new Beat { name = "one", site = "westwindBell", within = 20f, sky = "wet", after = "fourBells/verse", line = "One. It is very low, and it goes on after you have stopped hearing it." },
++                } },
++                new Story { id = "fourBellsTide", land = "leviathanCoast", title = "Four Bells", things = "sound_fourBells", beats = new[] // 73, goes on
++                {
++                    new Beat { name = "two", site = "tideBell", within = 30f, sky = "wet", after = "fourBellsWest/one", line = "Two. It is higher than the first, by about a step." },
++                } },
++                new Story { id = "fourBellsFen", land = "ghostlightFens", title = "Four Bells", things = "sound_fourBells", beats = new[] // 73, goes on
++                {
++                    new Beat { name = "four", site = "sunkenShrine", within = 40f, from = 20.5f, until = 3.5f, sky = "still", after = "fourBells/three", line = "Four. It is the beginning of a tune. You go on humming where it stops, and get it wrong, and it does not matter.", note = End },
++                } },
++                new Story { id = "songAddress", land = "redDust", title = "The Song With an Address", beats = new[] // 74
++                {
++                    new Beat { name = "song", body = "citySinger", verb = "talk", ask = "Speak with the singer", line = "'Begin where all the roads are counted. / Ask the man who is not in. / Pay the dead what you still owe them, / and then sit down, and then begin.'" },
++                    new Beat { name = "milestone", site = "milestoneOfRoads", within = 12f, after = "song", line = "Here the roads are counted. You catch yourself humming." },
++                    new Beat { name = "customs", site = "oldCustomsHouse", within = 14f, after = "song", line = "Nobody is in. You ask all the same." },
++                    new Beat { name = "well", site = "hpDebtorsWell", within = 6f, after = "milestone,customs", line = "You sit down on the edge. The song has no second verse. From here one can hear why: the wind does that part." },
++                    new Beat { name = "again", body = "citySinger", verb = "talk", ask = "Speak with the singer", after = "well", line = "You went? Most people only clap.", note = End },
++                } },
++                new Story { id = "beenTold", land = "fallenBattlefield", title = "He Has Been Told", beats = new[] // 75
++                {
++                    new Beat { name = "morning", prop = "blankGrave", within = 4f, from = 6f, until = 10f, verb = "read", ask = "Read the stone", line = "'Here lies a good husband.'" },
++                    new Beat { name = "noon", prop = "blankGrave", within = 4f, from = 11f, until = 14f, verb = "read", ask = "Read the stone", line = "'Here lies a husband.'" },
++                    new Beat { name = "dusk", prop = "blankGrave", within = 4f, from = 17f, until = 19.5f, verb = "read", ask = "Read the stone", line = "'Here lies.'" },
++                    new Beat { name = "night", prop = "blankGrave", within = 4f, from = 20f, until = 5f, verb = "read", ask = "Read the stone", line = "The stone is blank. It is still warm from the sun." },
++                    new Beat { name = "told", prop = "blankGrave", within = 4f, from = 6f, until = 10f, verb = "read", ask = "Read the stone", after = "morning,noon,dusk,night", nights = 1, line = "'Here lies a good husband. He has been told.'", note = End },
++                } },
++                new Story { id = "everybodyKnows", land = "redDust", title = "What Everybody Knows", beats = new[] // 76
++                {
++                    new Beat { name = "title", prop = "stallBook", within = 3f, verb = "read", ask = "Open the book", line = "'What Everybody Knows. All of it was told to the author by somebody who was quite sure.'" },
++                    new Beat { name = "azure", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn a page", after = "title", line = "'Azure Foothills. Cloudrest was built on a cloud. It came down slowly, and nobody was hurt.'" },
++                    new Beat { name = "willow", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn a page", after = "azure", line = "'Willowmere. All the carp there are the same carp.'" },
++                    new Beat { name = "marsh", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn a page", after = "willow", line = "'Blackwind Marsh. There is no lamp in the reeds. (See also: the lamp in the reeds.)'" },
++                    new Beat { name = "ember", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn a page", after = "marsh", line = "'Ember Wastes. The giant comes nearer to the town by a finger's width in a hundred years. It is about the noise.'" },
++                    new Beat { name = "frost", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn a page", after = "ember", line = "'Frostpeak. If one strikes the abbot, he rings.'" },
++                    new Beat { name = "mirage", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn a page", after = "frost", line = "'Mirage Sands. There are eight wells. One was counted twice.'" },
++                    new Beat { name = "coast", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn a page", after = "mirage", line = "'Leviathan Coast. The leviathan was about as big as a cow.'" },
++                    new Beat { name = "stair", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn a page", after = "coast", line = "'Cloudpiercer. The stair has more steps going up than coming down.'" },
++                    new Beat { name = "last", prop = "stallBook", within = 3f, verb = "turn", ask = "Turn to the last page", after = "stair", line = "'Two of these are true. The author no longer knows which.'", note = End },
++                } },
++                new Story { id = "kettlefold", land = "kunlun", title = "Kettlefold", things = "kettlefold", beats = new[] // 77. "Core Formation at that age?" is only for who has reached it: that has to be asked of the engine before this opens
++                {
++                    new Beat { name = "board", point = true, en = new Vector2(5731f, 560f), within = 8f, line = "'Swords in the barrel, please.'" },
++                    new Beat { name = "rule", spoke = "towns", point = true, en = new Vector2(5731f, 520f), within = 70f, after = "board", line = "Nobody flies here. It is the one rule. We walk to the well, and complain about our knees." },
++                    new Beat { name = "kindling", spoke = "towns", point = true, en = new Vector2(5731f, 520f), within = 70f, after = "rule", line = "He used to split mountains. Now he splits kindling. He says that it is harder. One has to stop." },
++                    new Beat { name = "thunder", spoke = "towns", point = true, en = new Vector2(5731f, 520f), within = 70f, after = "kindling", line = "We had a thunderstorm in the autumn. We all went out to look at it, and nobody asked whose it was." },
++                    new Beat { name = "soup", spoke = "towns", point = true, en = new Vector2(5731f, 520f), within = 70f, after = "thunder", line = "Core Formation at that age? No, no, I am not impressed. I am sorry for you. Have some soup." },
++                    new Beat { name = "leaving", point = true, en = new Vector2(5731f, 560f), within = 8f, after = "thunder", line = "Come again when you are tired. Not before.", note = End },
++                } },
++                new Story { id = "handsSoul", land = "soulValley", title = "Small things to do with one's hands", beats = new[] // 78: wherever such a thing stands (`things`), the second line at another of its kind
++                {
++                    new Beat { name = "stick", prop = "burnerSoul", within = 2.5f, verb = "look", ask = "Light a stick", line = "The smoke goes straight up, and then thinks better of it." },
++                } },
++                new Story { id = "handsCoast", land = "leviathanCoast", title = "Small things to do with one's hands", beats = new[] // 78, goes on
++                {
++                    new Beat { name = "crooked", prop = "burnerCoast", within = 2.5f, verb = "look", ask = "Light a stick", line = "Three sticks are burning already. Yours is the crooked one." },
++                } },
++                new Story { id = "handsDust", land = "redDust", title = "Small things to do with one's hands", beats = new[] // 78, goes on
++                {
++                    new Beat { name = "red", prop = "chessDust", within = 2.5f, verb = "look", ask = "Look at the board", line = "Red wins in four moves. It has been red's turn for a long time." },
++                } },
++                new Story { id = "handsAzure", land = "azureFoothills", title = "Small things to do with one's hands", beats = new[] // 78, goes on
++                {
++                    new Beat { name = "pebble", prop = "chessAzure", within = 2.5f, verb = "look", ask = "Look at the board", line = "Somebody has put a pebble in place of the lost general. The pebble is winning." },
++                } },
++                new Story { id = "handsPeaks", land = "cloudpiercer", title = "Small things to do with one's hands", beats = new[] // 78, goes on
++                {
++                    new Beat { name = "goose", prop = "noticesPeaks", within = 2.5f, verb = "read", ask = "Read the notices", line = "'Lost: one goose, grey. Answers to nobody.' Below it: 'Found: one goose. Please come. Please come soon.'" },
++                } },
++                new Story { id = "handsIsles", land = "thousandIsles", title = "Small things to do with one's hands", beats = new[] // 78, goes on
++                {
++                    new Beat { name = "ladder", prop = "noticesIsles", within = 2.5f, verb = "read", ask = "Read the notices", line = "'Whoever took my ladder: I am on the roof.' The paper is quite old." },
++                } },
++                new Story { id = "handsField", land = "fallenBattlefield", title = "Small things to do with one's hands", beats = new[] // 78, goes on
++                {
++                    new Beat { name = "weeds", prop = "weedyGraveField", within = 2.5f, verb = "look", ask = "Pull out the weeds", line = "There are not many. Somebody else does this too." },
++                } },
++                new Story { id = "handsFens", land = "ghostlightFens", title = "Small things to do with one's hands", beats = new[] // 78, goes on
++                {
++                    new Beat { name = "name", prop = "weedyGraveFens", within = 2.5f, verb = "look", ask = "Pull out the weeds", line = "You read the name aloud. It costs nothing, and it is a good name." },
++                } },
++                new Story { id = "cameFor", land = "azureFoothills", title = "What Was It You Came For?", things = "ridgeTemple", beats = new[] // 79
++                {
++                    new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(0f, 0f), within = 450f, line = "Is that smoke, up on the ridge? Nobody lives there. My mother used to say so every evening, at about this time." },
++                    new Beat { name = "yard", site = "ridgeTemple", within = 14f, line = "Weeds, as high as your knee. The doorstep has been swept." },
++                    new Beat { name = "altar", site = "ridgeTempleAltar", within = 4f, verb = "look", ask = "Look behind the altar", after = "yard", line = "Steps, going down. The dust lies thick on them, and there is not one footprint in it. The smoke comes up from here." },
++                    new Beat { name = "foot", site = "ridgeTempleRoom", within = 6f, after = "altar", line = "Somebody sat down here to think, a very long time ago, and is sitting here still, quite straight, with open hands. In a dish beside them an ember has not gone out." },
++                    new Beat { name = "wall", site = "ridgeTempleRoom", within = 5f, verb = "read", ask = "Read the wall", after = "foot", line = "'I have nothing to leave you. I had a great deal once. It was heavy, and I put it down somewhere, and have been well since. If you came for it, sit down first. The mat is dry.'" },
++                    new Beat { name = "mat", seat = "the mat under the ridge temple", sat = 20f, after = "wall", line = "When you get up, it is evening. You had gone out for something. Herbs, was it?", note = End },
++                } },
++            };
 +        }
 +
-+        internal static readonly Story[] Second =
++        static Prop[] PropsB()
 +        {
-+            // ================================================================ Mirage Sands
-+            new Story { id = "fiveShovels", land = "mirageSands", title = "Five Shovels", beats = new[] // 40
++            return new[]
 +            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(6518f, -3836f), within = 250f, needs = "secret|sandChest", line = "That charm was on Old Sha's belt. Five of them went out at the new moon with shovels. They paid for their beds a week ahead, which robbers never do." },
-+                new Beat { name = "gate", site = "halfBuriedGate", within = 13f, verb = "look", ask = "Look at the sand by the gate", after = "told", line = "Somebody has dug here, five holes in a row, and stopped at the same depth in all five. Then they went on west." },
-+                new Beat { name = "tomb", point = true, en = new Vector2(5408f, -3386f), within = 14f, from = 11.5f, until = 13f, after = "gate", line = "Out of the wind, just inside, the sand has kept five people's footprints. They all go in." },
-+                new Beat { name = "beds", spoke = "towns", point = true, en = new Vector2(6518f, -3836f), within = 250f, after = "tomb", line = "Five beds, paid for a week. We have kept them made up. It seemed rude not to.", note = End },
-+            } },
-+            new Story { id = "whyLooksAway", land = "mirageSands", title = "Why She Looks Away", beats = new[] // 41: comes after From Her Shoulder
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(6518f, -3836f), within = 250f, needs = "secret|sandUrn", line = "My grandmother said she was told to watch the water. My grandfather said she had seen how they lived in the palace, and turned round. They were married for fifty years and never settled it." },
-+            } },
++                new Prop { id = "bellWeed", land = "leviathanCoast", model = "bellWeed", en = new Vector2(10868f, 1060f), face = 0f, bar = "clearingBell/weed" }, // long wet weed hanging in the Tide Bell's mouth
++                new Prop { id = "gooseStern", land = "leviathanCoast", model = "gooseStern", en = new Vector2(10683f, 557.5f), face = 320f }, // the other end of the hull whose bow lies there
++                new Prop { id = "gooseJar", land = "leviathanCoast", model = "potClay", en = new Vector2(10672.4f, 566.2f), face = 0f }, // the jar beside the two crates
++                new Prop { id = "flagDown", land = "soulValley", model = "smallFlagDown", en = new Vector2(-1984.4f, 3107.6f), face = 0f, bar = "lastFlag/set" },
++                new Prop { id = "flagUp", land = "soulValley", model = "smallFlagUp", en = new Vector2(-1984.4f, 3107.6f), face = 0f, after = "lastFlag/set" },
++                new Prop { id = "greenThread", land = "venomJungle", model = "greenThread", en = new Vector2(5058f, -5131f), face = 60f, bar = "tastesOfMud/gap" },
++                new Prop { id = "venomSeep", land = "venomJungle", model = "venomSeep", en = new Vector2(4470f, -5092f), face = 0f }, // above the falls whose water runs down to Fernwater (campFalls)
++                new Prop { id = "tidePost", land = "thousandIsles", model = "tidePost", en = new Vector2(8806f, -2000f), face = 0f },
++                new Prop { id = "tidePostHole", land = "thousandIsles", model = "postHole", en = new Vector2(8807.4f, -2000.6f), face = 0f }, // two steps up the beach
++                new Prop { id = "openLantern", land = "ghostlightFens", model = "openLantern", en = new Vector2(-2268f, -5116f), face = 0f }, // with its bench
++                new Prop { id = "plainChair", land = "ghostlightFens", model = "chairOnBoards", en = new Vector2(-905f, -6468.5f), face = 180f }, // before the shrine's step, turned to the water
++                new Prop { id = "landingNames1", land = "cloudpiercer", model = "cutNames", en = new Vector2(8572f, 3078f), face = 0f, up = 140f }, // full of names
++                new Prop { id = "landingNames2", land = "cloudpiercer", model = "cutNamesFew", en = new Vector2(8486f, 3120f), face = 0f, up = 170f },
++                new Prop { id = "landingNames3", land = "cloudpiercer", model = "cutNamesTwo", en = new Vector2(8574f, 3162f), face = 0f, up = 200f },
++                new Prop { id = "landingChisel", land = "cloudpiercer", model = "chiselOnLedge", en = new Vector2(8490f, 3204f), face = 0f, up = 230f },
++                new Prop { id = "reedNest", land = "southernWilds", model = "reedNest", en = new Vector2(7935f, -6470f), face = 0f },
++                new Prop { id = "thornStump", land = "southernWilds", model = "thornStump", en = new Vector2(7845f, -4935f), face = 0f },
++                new Prop { id = "boarPit", land = "southernWilds", model = "boarPit", en = new Vector2(8133f, -6405f), face = 0f },
++                new Prop { id = "looseFence", land = "southernWilds", model = "looseFence", en = new Vector2(8145f, -6413f), face = 0f, bar = "pathFirst/fence" },
++                new Prop { id = "openFence", land = "southernWilds", model = "openFence", en = new Vector2(8145f, -6413f), face = 0f, after = "pathFirst/fence" },
++                new Prop { id = "cupStep", land = "kunlun", model = "teaCup", en = new Vector2(8262.2f, 1031.8f), face = 0f }, // beside the footprint
++                new Prop { id = "cupWell", land = "cloudpiercer", model = "teaCup", en = new Vector2(8943f, 3181.4f), face = 0f, up = 259f }, // on the well's rim
++                new Prop { id = "blankGrave", land = "fallenBattlefield", model = "blankGrave", en = new Vector2(2431f, -3850f), face = 90f },
++                new Prop { id = "stallBook", land = "redDust", model = "bookOnStand", en = new Vector2(2392f, -1230f), face = 0f },
++                new Prop { id = "burnerSoul", land = "soulValley", model = "incenseBurner", en = new Vector2(-2600f, 1975f), face = 0f },
++                new Prop { id = "burnerCoast", land = "leviathanCoast", model = "incenseBurnerLit", en = new Vector2(10158f, 1425f), face = 0f }, // three sticks burning
++                new Prop { id = "chessDust", land = "redDust", model = "chessLeft", en = new Vector2(1675f, -339f), face = 0f }, // red to move
++                new Prop { id = "chessAzure", land = "azureFoothills", model = "chessPebble", en = new Vector2(-1082f, 1198f), face = 0f }, // a pebble for the lost general
++                new Prop { id = "noticesPeaks", land = "cloudpiercer", model = "noticeBoard", en = new Vector2(8492f, 2925f), face = 0f },
++                new Prop { id = "noticesIsles", land = "thousandIsles", model = "noticeBoard", en = new Vector2(8840f, -2014f), face = 0f },
++                new Prop { id = "weedyGraveField", land = "fallenBattlefield", model = "weedyGrave", en = new Vector2(2425f, -3856f), face = 90f },
++                new Prop { id = "weedyGraveFens", land = "ghostlightFens", model = "weedyGrave", en = new Vector2(-1310f, -4690f), face = 0f },
++                new Prop { id = "musterList", land = "soulValley", model = "musterList", en = new Vector2(-3150f, 2150f), face = 235f }, // on the desk; better with, open without (48)
++                new Prop { id = "sealAndSheet", land = "soulValley", model = "sealAndSheet", en = new Vector2(-3150f, 2150f), face = 235f }, // on the desk; better with, open without (50)
++                new Prop { id = "foldedBag", land = "cloudpiercer", model = "foldedBag", en = new Vector2(7633f, 2589f), face = 228f, bar = "rollsIt/rice" }, // by the door; better with, open without (59)
++                new Prop { id = "stickAndPage", land = "southernWilds", model = "stickAndPage", en = new Vector2(7812f, -4958f), face = 0f }, // among the roots; better with, open without (63)
++            };
++        }
 +
-+            // ================================================================ Leviathan Coast
-+            new Story { id = "isItDead", land = "leviathanCoast", title = "Is It Dead?", beats = new[] // 42
-+            {
-+                new Beat { name = "ribstead", spoke = "towns", point = true, en = new Vector2(10540f, 1135f), within = 130f, line = "My mother dried her washing on the third rib. If it is alive, it has been very patient about the washing." },
-+                new Beat { name = "ledger", spoke = "cast|shangYinniang", needs = "cast|shangYinniang", who = "Shang Yinniang", line = "Teeth, sold. Oil, forty barrels, sold. I have the page. Nobody ever entered a heart." },
-+                new Beat { name = "stoneshelf", spoke = "towns", point = true, en = new Vector2(9436f, 462f), within = 130f, line = "My father put his ear to the tail once. He never told us what he heard. He moved us up the hill." },
-+                new Beat { name = "hand", point = true, en = new Vector2(10735f, 850f), within = 18f, verb = "look", ask = "Put a hand on the bone", after = "ribstead,ledger,stoneshelf", line = "Cold, dry, and rough as a doorstep. You leave your hand there longer than you meant to. Dead, you decide. You say it quietly.", note = End },
-+            } },
-+            new Story { id = "underTheBoat", land = "leviathanCoast", title = "Under the Boat", waits = "a low sound from under the tide, three times, that the owner has heard", beats = new[] // 43
-+            {
-+                new Beat { name = "gullwatch", spoke = "towns", point = true, en = new Vector2(9735f, -165f), within = 130f, line = "On a still night you hear it under the boat. It is no voice. It is like somebody moving a cupboard in the room below." },
-+                new Beat { name = "stoneshelf", spoke = "towns", point = true, en = new Vector2(9436f, 462f), within = 130f, line = "Three times, and then it stops. We take the nets in after the second." },
-+                new Beat { name = "seat", seat = "the seat on the north shore", sat = 12f, from = 22f, until = 2f, sky = "still", after = "gullwatch,stoneshelf", line = "Low, under the tide, three times. When it stops, you find that you have lifted your feet off the ground.", note = End },
-+            } },
-+            new Story { id = "clearingBell", land = "leviathanCoast", title = "Clearing the Bell", waits = "weed in the Tide Bell that goes away, and the bell's own note, heard by the owner", beats = new[] // 44
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(9865f, 323f), within = 220f, needs = "landmark|tideBell", line = "She rang flat last time. It will be the weed. We go out and clear her every year, and this year each of us thought it was somebody else." },
-+                new Beat { name = "weed", site = "tideBell", within = 8f, verb = "look", ask = "Pull out the weed", after = "told", line = "It comes away in long wet ropes. A crab comes with it, and looks at you as one looks at a landlord." },
-+                new Beat { name = "rain", site = "tideBell", within = 30f, sky = "wet", after = "weed", line = "One clear note, and nobody near it. Along the shore, shutters are closing before the first drop.", note = End },
-+            } },
-+            new Story { id = "patientGoose", land = "leviathanCoast", title = "The Patient Goose", waits = "the hull's stern, with a goose carved on it, where the bow lies now", beats = new[] // 45
-+            {
-+                new Beat { name = "ledger", spoke = "cast|shangYinniang", needs = "cast|shangYinniang", who = "Shang Yinniang", line = "The Patient Goose. Nine aboard, and salt. Eleven days late. I have not had the plank cut yet." },
-+                new Beat { name = "crates", point = true, en = new Vector2(10671.2f, 567.1f), within = 3.2f, verb = "look", ask = "Look at the crates", after = "ledger", line = "Two crates, one on top of the other, and a jar, all on dry sand. The sea does not stack things." },
-+                new Beat { name = "stern", point = true, en = new Vector2(10676.2f, 563.1f), within = 7f, verb = "look", ask = "Look at the stern", after = "ledger", line = "A goose is carved there, and somebody has given it a very calm face. There is no salt left in her, and nobody." },
-+                new Beat { name = "again", spoke = "cast|shangYinniang", after = "crates,stern", who = "Shang Yinniang", line = "\"Stacked? Neatly?\" She puts the chisel back in the drawer. \"Then we shall wait a little longer.\"", note = End },
-+            } },
-+            new Story { id = "byHand", land = "leviathanCoast", title = "By Hand", waits = "the Tide Bell's own note, heard by the owner", beats = new[] // 72
-+            {
-+                new Beat { name = "ring", site = "tideBell", within = 8f, sky = "dry", verb = "ring", ask = "Ring it by hand", needs = "landmark|tideBell", line = "One deep note, a long way out over the water. The gulls go up. The sky stays blue." },
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(9865f, 323f), within = 220f, after = "ring", line = "Was that you? Half the town has taken its washing in.", note = End },
-+            } },
-+            new Story { id = "matterOfGate", land = "leviathanCoast", title = "The Matter of the Gate", beats = new[] // 81
-+            {
-+                new Beat { name = "one", spoke = "towns", point = true, en = new Vector2(10150f, 1420f), within = 140f, line = "We have not spoken to them since the matter of the gate. That was my great-grandfather. I do not know which gate." },
-+                new Beat { name = "other", spoke = "towns", point = true, en = new Vector2(10150f, 1420f), within = 140f, after = "one", line = "They think that it was about a gate? It was about a goat. No, we shall not tell them. Then we should have to talk.", note = End },
-+            } },
-+
-+            // ================================================================ Valley of Wailing Souls
-+            new Story { id = "wordsLeadOn", land = "soulValley", title = "Words That Lead On", beats = new[] // 46: the same two lines are the third of 48 and the second of 49
-+            {
-+                new Beat { name = "top", site = "hpLastWord", within = 8f, verb = "read", ask = "Read near the top", needs = "hidden|hpLastWord", line = "Cut with a soldier's knife, deep and in a hurry: 'Count the armour again.'" },
-+                new Beat { name = "low", site = "hpLastWord", within = 8f, verb = "read", ask = "Read low down", needs = "hidden|hpLastWord", line = "Small, neat characters: 'Ren Daoyi. I was not cold. Eat without me.'" },
-+            } },
-+            new Story { id = "lastFlag", land = "soulValley", title = "The Last Flag", waits = "a small flag at the formation master's kit that stands up when it is set", beats = new[] // 47
-+            {
-+                new Beat { name = "set", site = "soulUrn", within = 6f, verb = "look", ask = "Set the last flag", needs = "secret|soulUrn", line = "You put it where her line was going. For a moment the wind stops to look." },
-+                new Beat { name = "xuan", spoke = "elder|xuanJi", after = "set", who = "Xuan Ji", line = "\"Then it closes. Good. We can shut the hall door tonight.\" She does not get up. \"Or tomorrow.\"", note = End },
-+            } },
-+            new Story { id = "countAgain", land = "soulValley", title = "Count Them Again", beats = new[] // 48
-+            {
-+                new Beat { name = "ranks", point = true, en = new Vector2(-1069f, 2476f), within = 13f, verb = "look", ask = "Look at the ranks", line = "Two ranks of armour, at attention, and nobody in it. Not one suit leans. Somebody has kept them very straight, or they have." },
-+                new Beat { name = "muster", point = true, en = new Vector2(-3150f, 2150f), within = 13f, verb = "look", ask = "Look at the muster list", after = "ranks", line = "The night guard's list for the armoury. Every night the same number, in the same bored hand. On the last night, one more." },
-+                new Beat { name = "back", point = true, en = new Vector2(-1069f, 2476f), within = 13f, after = "ranks,muster,wordsLeadOn/top", line = "You count them. You are nearly sure of the number. You do not count them again.", note = End },
-+            } },
-+            new Story { id = "eatWithoutMe", land = "soulValley", title = "Eat Without Me", beats = new[] // 49
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(-2608f, 1960f), within = 230f, line = "If you go up the slope, look for Ren Daoyi. He went to sit with the mourners in the autumn. His mother still puts a bowl out." },
-+                new Beat { name = "seat", seat = "the seat under the needles", sat = 10f, after = "wordsLeadOn/low", line = "A dry place, out of the wind, with the whole valley below it. He chose well." },
-+                new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(-2608f, 1960f), within = 230f, after = "told,seat", line = "\"Eat without me. Yes, that is how he talks.\" A pause. \"She has put the bowl away. Then she took it out again, to wash it.\"", note = End },
-+            } },
-+            new Story { id = "firstSentence", land = "soulValley", title = "First the Sentence", beats = new[] // 50
-+            {
-+                new Beat { name = "seal", point = true, en = new Vector2(-3150f, 2150f), within = 13f, verb = "look", ask = "Look at the seal", unless = "lair|terror_soulValley", line = "Every character on it faces the right way. Pressed on paper, they would all come out backwards." },
-+                new Beat { name = "judgement", point = true, en = new Vector2(-3150f, 2150f), within = 13f, verb = "read", ask = "Read the judgement", unless = "lair|terror_soulValley", line = "It begins with the sentence. The crime comes after it. The name was put in last, in a different ink." },
-+                new Beat { name = "xuan", spoke = "elder|xuanJi", unless = "lair|terror_soulValley", after = "seal,judgement", who = "Xuan Ji", line = "Qi goes the way the mind goes. He began with the sentence and walked back from there to look for the crime. Do that for forty years.", note = End },
-+            } },
-+            new Story { id = "missingPage", land = "soulValley", title = "The Missing Page", beats = new[] // 83
-+            {
-+                new Beat { name = "lin", spoke = "elder|linShou", who = "Lin Shou", line = "There is a page missing from every copy that we have. An old master cut it out, so that nobody should ever learn it. That left one person who knew it. The old master slept very badly." },
-+            } },
-+
-+            // ================================================================ Myriad Venom Jungle
-+            new Story { id = "threePlants", land = "venomJungle", title = "Not Three of the First", beats = new[] // 51
-+            {
-+                new Beat { name = "ning", spoke = "elder|ningXiu", who = "Ning Xiu", line = "For a sting I need three plants. One has never seen the light. One has never touched the ground. One is never out of the sun. People bring me three of the first. It is easier to kneel." },
-+                new Beat { name = "root", site = "motherTree", within = 16f, verb = "look", ask = "Look under the root", after = "ning", line = "A white root, as thick as your thumb, without a leaf on it. It smells of cellars." },
-+                new Beat { name = "bark", point = true, en = new Vector2(4806f, -5305f), within = 8f, verb = "look", ask = "Look at the bark", after = "ning", line = "Grey moss, half way up, in the one place where the rain runs past without stopping." },
-+                new Beat { name = "leaves", site = "hpHangedGarden", within = 16f, verb = "look", ask = "Look at the top leaves", needs = "hidden|hpHangedGarden", after = "ning", line = "One red leaf, higher than all the others. It is as warm as a cup." },
-+                new Beat { name = "again", spoke = "elder|ningXiu", after = "root,bark,leaves", who = "Ning Xiu", line = "Good. Now chew them, in that order. Tell me when you can feel your lips again.", note = End },
-+            } },
-+            new Story { id = "sheMovedOver", land = "venomJungle", title = "She Moved Over", waits = "one of the sect's tame beasts, sitting by the pool under the falls", beats = new[] // 52
-+            {
-+                new Beat { name = "shan", spoke = "elder|shanHu", who = "Shan Hu", line = "One stall is empty. The rope is not broken. It has been undone. I have told them for years not to tie knots in front of her." },
-+                new Beat { name = "stall", point = true, en = new Vector2(4864f, -5464f), within = 16f, verb = "look", ask = "Look into the stall", after = "shan", line = "Clean straw, a full bowl, and one row of prints that leads toward the falls. They are not the prints of anything in a hurry." },
-+                new Beat { name = "pool", point = true, en = new Vector2(5147f, -4619f), within = 12f, after = "stall", line = "She is sitting in the spray with her eyes shut. She opens one of them, looks at you, and moves over." },
-+                new Beat { name = "again", spoke = "elder|shanHu", after = "pool", who = "Shan Hu", line = "Under the falls? She goes every year when it gets hot. I only wanted to know that she had company.", note = End },
-+            } },
-+            new Story { id = "tastesOfMud", land = "venomJungle", title = "It Tastes of Mud Again", waits = "a thin green thread in the water at Fernwater, and a pool above it that the stream runs from", beats = new[] // 53
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(4975f, -5010f), within = 140f, line = "The water has been sweet since yesterday. Do not drink it. Our water has never been sweet." },
-+                new Beat { name = "water", point = true, en = new Vector2(5058f, -5131f), within = 9f, verb = "look", ask = "Look at the water", after = "told", line = "One green thread runs down the middle of the stream, as thin as silk. It comes from further up." },
-+                new Beat { name = "gap", point = true, en = new Vector2(3740f, -5620f), within = 9f, verb = "look", ask = "Stop the gap", after = "water", line = "The pool has found itself a new way out, no wider than a finger. It takes four stones. The last one has to be exactly right." },
-+                new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(4975f, -5010f), within = 140f, after = "gap", line = "It tastes of mud again. You cannot think how good that is.", note = End },
-+            } },
-+
-+            // ================================================================ Thousand Isles
-+            new Story { id = "rudeToIt", land = "thousandIsles", title = "We Have Been Rude to It", waits = "a tide post with old marks on the shore below Netmend, and its old hole two steps up the beach", beats = new[] // 54
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8835f, -2010f), within = 130f, line = "The tide is wrong here. Since the spring it comes a hand higher than it should. Only here. We have spoken to it." },
-+                new Beat { name = "post", point = true, en = new Vector2(8806f, -2000f), within = 5f, verb = "look", ask = "Look at the tide post", after = "told", line = "The marks are old and exact. Two steps further up the beach is the hole in which the post used to stand." },
-+                new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(8835f, -2010f), within = 130f, after = "post", line = "\"My nephew moved it? For his nets?\" A long look at the sea. \"Since the spring. And we have been so rude to it.\"", note = End },
-+            } },
-+
-+            // ================================================================ Ghostlight Fens
-+            new Story { id = "nearlyReady", land = "ghostlightFens", title = "Nearly Ready", waits = "a lantern with one open side on a bench in the lamp makers' hall", beats = new[] // 55
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(-2124f, -5120f), within = 180f, line = "She finishes eleven every night, and stops half way through the twelfth. It has been thirty years. If you ask her, she says that she got tired." },
-+                new Beat { name = "bench", point = true, en = new Vector2(-2268f, -5116f), within = 7f, from = 19f, until = 5f, verb = "look", ask = "Look at the lantern on the bench", after = "told", line = "Three sides have their paper. The fourth is open. The brush that lies across it is still wet." },
-+                new Beat { name = "tree", site = "lanternTree", within = 18f, from = 19f, until = 5f, after = "bench", line = "Every branch is full. On the lowest one there is a gap, just wide enough for one more. No moss has grown there. Somebody wipes it." },
-+                new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(-2124f, -5120f), within = 180f, after = "tree", line = "A lamp on the tree is for somebody the fen has kept. Her husband went out for reeds. She says that his is nearly ready.", note = End },
-+            } },
-+            new Story { id = "leftEarly", land = "ghostlightFens", title = "He Left Early", beats = new[] // 56: before Are You Him?, in any order
-+            {
-+                new Beat { name = "wedding", spoke = "towns", point = true, en = new Vector2(-1330f, -4655f), within = 140f, unless = "lair|terror_ghostlightFens", line = "I was at that wedding. I was six. There were forty lanterns, and I was allowed to carry one. We sang until it was light, and then we stopped, one after another." },
-+                new Beat { name = "chair", waits = "a plain chair turned to the water at the bride's shrine, on worn boards (what stands there is a closed sedan chair on stone)", point = true, en = new Vector2(-905f, -6459f), within = 12f, from = 7f, until = 18f, verb = "look", ask = "Look at the chair", unless = "lair|terror_ghostlightFens", line = "One chair, turned to the water. The boards in front of it are worn in two places, where the feet go." },
-+                new Beat { name = "late", spoke = "towns", point = true, en = new Vector2(-150f, -5300f), within = 140f, unless = "lair|terror_ghostlightFens", line = "People say that he was late. He was not. He set out early, so as to be there on time. He took the short way." },
-+            } },
-+            new Story { id = "noTaxCollector", land = "ghostlightFens", title = "Thirty Years Without a Tax Collector", beats = new[] // 82
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(-150f, -5300f), within = 140f, line = "They say in Lampwick that this village is cursed. We say so too. We have not had a tax collector here for thirty years." },
-+            } },
-+
-+            // ================================================================ Cloudpiercer Peaks
-+            new Story { id = "roomForName", land = "cloudpiercer", title = "Room for a Name", waits = "names cut in the stone at three landings of the Long Stair, and a chisel at the fourth", beats = new[] // 58
-+            {
-+                new Beat { name = "first", point = true, en = new Vector2(8572f, 3078f), within = 7f, verb = "look", ask = "Look at the names", line = "Hundreds of them. They were cut by people who still had the breath for it." },
-+                new Beat { name = "second", point = true, en = new Vector2(8486f, 3120f), within = 7f, verb = "look", ask = "Look at the names", after = "first", line = "Fewer. Some are the same names as below, cut smaller." },
-+                new Beat { name = "third", point = true, en = new Vector2(8574f, 3162f), within = 7f, verb = "look", ask = "Look at the names", after = "second", line = "'Lu Ping was here.' Under it, in another hand: 'So was his mother.'" },
-+                new Beat { name = "last", point = true, en = new Vector2(8490f, 3204f), within = 7f, after = "third", line = "No names at all. On the ledge lies a chisel.", note = End },
-+            } },
-+            new Story { id = "rollsIt", land = "cloudpiercer", title = "When He Is Not Well He Rolls It", beats = new[] // 59
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8480f, 2915f), within = 230f, line = "Are you going up past the hut? Then take the hermit his rice. He never says thank you. He says what the weather will be." },
-+                new Beat { name = "rice", point = true, en = new Vector2(7633f, 2589f), within = 11f, verb = "look", ask = "Put the rice down", after = "told", line = "An empty bag hangs by the door, washed and folded. You leave the full one, and take the empty one with you." },
-+                new Beat { name = "wind", point = true, en = new Vector2(7633f, 2589f), within = 25f, after = "rice", line = "Wind from the west by evening." },
-+                new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(8480f, 2915f), within = 230f, after = "wind", line = "Folded? Then he is well. When he is not well, he only rolls it.", note = End },
-+            } },
-+            new Story { id = "outOfHabit", land = "cloudpiercer", title = "Out of Habit", waits = "the pine bridge with one plank out and one leaning on the rail, and the same bridge whole", beats = new[] // 60
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(6690f, 2640f), within = 140f, line = "There is a plank out of the pine bridge. It has been out since before I was born. One steps over. That is why nobody mends it." },
-+                new Beat { name = "plank", point = true, en = new Vector2(8783f, 3279.5f), within = 6f, verb = "look", ask = "Lay the plank", after = "told", line = "It has been leaning against the rail all this time, with the nails beside it in a twist of paper. It fits." },
-+                new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(6690f, 2640f), within = 140f, after = "plank", line = "Mended? I was up there this morning. I stepped over it.", note = End },
-+            } },
-+            new Story { id = "blueThread", land = "cloudpiercer", title = "The One With the Blue Thread", beats = new[] // 61
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8480f, 2915f), within = 230f, line = "An old woman with an umbrella went up in the spring, on her own. She sang. We could hear her for two days, a little higher each time." },
-+                new Beat { name = "seat", seat = "the seat at the edge of the cloud", sat = 8f, after = "told", line = "Somebody has tied a blue thread to a twig, at the height of a small person's hand. There is another where the cloud begins." },
-+                new Beat { name = "umbrellas", point = true, en = new Vector2(8287f, 3262f), within = 8f, verb = "look", ask = "Look at the umbrellas", after = "seat", line = "Umbrellas in a jar, for whoever comes next. One has a blue thread round its handle. It is dry. It does not rain up here.", note = End },
-+            } },
-+            new Story { id = "tenGrooves", land = "cloudpiercer", title = "Ten Grooves", beats = new[] // 62
-+            {
-+                new Beat { name = "edge", point = true, en = new Vector2(8461f, 3197f), within = 9f, verb = "look", ask = "Look at the edge", needs = "lair|terror_cloudpiercer", line = "A hundred years of scuffs, all going out. Under them, on the lip of the stone, are ten grooves, a finger deep. Somebody hung here once, one step from the top, and nobody came down.", note = End },
-+            } },
-+
-+            // ================================================================ Southern Wilds
-+            new Story { id = "halfDone", land = "southernWilds", title = "Half Done, and Very Good", beats = new[] // 63: after the last page of The Watcher's Book, read in the same sitting
-+            {
-+                new Beat { name = "roots", site = "terror_southernWilds", within = 20f, verb = "look", ask = "Look among the roots", needs = "lair|terror_southernWilds", after = "watchersBook/last", line = "A drawing stick, sharpened at both ends, and one page. Antlers. So it was drawn after all. It is half done, and very good.", note = End },
-+            } },
-+            new Story { id = "begunToKnock", land = "southernWilds", title = "It Has Begun to Knock", waits = "a nest as wide as a cartwheel, with eggs in it, in the reeds by Reedmere", beats = new[] // 64
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, needs = "secret|wildsChest", line = "My boy brought home an egg. It is warm, and since last night it knocks. I should like it to be gone before its mother learns where we live." },
-+                new Beat { name = "nest", point = true, en = new Vector2(7935f, -6470f), within = 5f, verb = "look", ask = "Put the egg back", after = "told", line = "A hollow as wide as a cartwheel, lined with down. You lay it with the others, and turn it the way they lie." },
-+                new Beat { name = "seat", seat = "the seat in the reeds", sat = 8f, after = "nest", line = "Something large settles down, out there in the reeds, and sighs." },
-+                new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, after = "seat", line = "He wants to know whether she counted them. I said that she did.", note = End },
-+            } },
-+            new Story { id = "countedTrees", land = "southernWilds", title = "Nobody Counted the Trees", waits = "a cut stump with a thorned shoot, one can walk up to, near the stump of the eldest tree", beats = new[] // 65
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(10560f, -4830f), within = 140f, line = "The boar used to run from us. Now they stand and look at us first." },
-+                new Beat { name = "stump", point = true, en = new Vector2(7845f, -4935f), within = 4f, verb = "look", ask = "Look at a cut stump", after = "told", line = "Cut clean, with a good axe. It has put up a new shoot, and the shoot has thorns. This kind of tree has none." },
-+                new Beat { name = "again", spoke = "towns", point = true, en = new Vector2(10560f, -4830f), within = 140f, after = "stump", line = "My grandfather sold that wood. He counted the money twice. He never said how many trees it was.", note = End },
-+            } },
-+            new Story { id = "whoseTree", land = "southernWilds", title = "Whose Tree It Was", beats = new[] // 66
-+            {
-+                new Beat { name = "paths", site = "terror_southernWilds", within = 24f, from = 7f, until = 18f, verb = "look", ask = "Look at the ground round the stump", line = "Paths come in from every side, worn deep, and none of them goes on. The hunters go to the Elder. This is where everybody else went.", note = End },
-+            } },
-+            new Story { id = "pathFirst", land = "southernWilds", title = "The Path Was First", waits = "a pit on a boar path by the plot at Reedmere, and a fence with two loose lengths", beats = new[] // 67: one does one of two things, and both are answers (84)
-+            {
-+                new Beat { name = "pitDug", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, line = "Boar. Every night, straight through the field. We have dug a pit on their path. One night, and it is over." },
-+                new Beat { name = "mother", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, after = "pitDug", line = "My mother laid out that field across their path. The path was first. She said so herself." },
-+                new Beat { name = "pit", point = true, en = new Vector2(8133f, -6405f), within = 4f, verb = "look", ask = "Leave the pit open", after = "mother", not = "fence", line = "You step round it. It has been dug with great care." },
-+                new Beat { name = "fence", point = true, en = new Vector2(8145f, -6413f), within = 4f, verb = "look", ask = "Take down two lengths of fence", after = "mother", not = "pit", line = "One on this side, one on that. It leaves a way through the middle, as wide as a boar and a little polite." },
-+                new Beat { name = "quiet", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, after = "pit", later = 8f, line = "A quiet night. The field is whole. The path has grass on it already.", note = End },
-+                new Beat { name = "row", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 140f, after = "fence", later = 8f, line = "They walk through in a row now, and eat the edges. He counts them. He gave up last night at forty-three.", note = End },
-+            } },
-+
-+            // ================================================================ across the lands
-+            new Story { id = "ofEachOther", land = "azureFoothills", title = "What They Say of Each Other", beats = new[] // 68: six lines, each once one knows both
-+            {
-+                new Beat { name = "yun", spoke = "cast|yunQingxuan", needs = "cast|yunQingxuan,cast|huaLian", who = "Yun Qingxuan", line = "Hua Lian says that my music upsets the herbs. And then hums it all afternoon, on that rope." },
-+                new Beat { name = "mu", on = "blackwindMarsh", spoke = "cast|muChengfeng", needs = "cast|muChengfeng,cast|heiYao", who = "Mu Chengfeng", line = "Hei Yao never pays, and I never ask. One of us owes the other something. We have both forgotten which." },
-+                new Beat { name = "luo", on = "frostpeak", spoke = "cast|luoQingtian", needs = "cast|luoQingtian,cast|baiLuoxue", who = "Luo Qingtian", line = "Bai Luoxue walks up. I fly up. Guess which of us is there first, with the tea made." },
-+                new Beat { name = "geng", on = "soulValley", spoke = "cast|gengWuyou", needs = "cast|gengWuyou,cast|shenYue", who = "Geng Wuyou", line = "Shen Yue knows how my work will end. I have asked not to be told. I now check everything twice." },
-+                new Beat { name = "feng", on = "fallenBattlefield", spoke = "cast|fengXiao", needs = "cast|fengXiao,cast|weiZhaoyan", who = "Feng Xiao", line = "Wei Zhaoyan has never laughed at anything I said. I practise on the spears first now." },
-+                new Beat { name = "qiao", on = "fallenBattlefield", spoke = "cast|qiaoWanqing", needs = "cast|qiaoWanqing,cast|fengXiao", who = "Qiao Wanqing", line = "Feng Xiao drinks to every stone here by name, and gets half of the names wrong. I have stopped correcting it. The stones do not mind." },
-+            } },
-+            new Story { id = "sameCup", land = "kunlun", title = "The Same Cup", waits = "a cup of tea at the First Step in Kunlun, and the same cup on the rim of the Well Into the Sky", beats = new[] // 69
-+            {
-+                new Beat { name = "step", site = "hpFirstStep", within = 8f, needs = "hidden|hpHermitsCave", line = "A cup beside the footprint, half full. Like the one in the hermit's cave. The tea is warm." },
-+                new Beat { name = "well", on = "cloudpiercer", site = "hpSkyWell", within = 8f, after = "step", line = "On the well's rim, the same cup. Still warm. Whoever drinks from it is always one step ahead." },
-+                new Beat { name = "cave", on = "azureFoothills", site = "hpHermitsCave", within = 3f, after = "step,well", line = "The cup stands where it stood. There is a little less in it.", note = End },
-+            } },
-+            new Story { id = "wrongPlace", land = "frostpeak", title = "In the Wrong Place", waits = "Pedlar Fan with a barrow, in another of the six lands every few days", beats = new[] // 70
-+            {
-+                new Beat { name = "fans", spoke = "pedlar|fan", who = "Pedlar Fan", line = "Fans! Good fans. Yes, I know. That is why they are cheap." },
-+                new Beat { name = "umbrellas", on = "mirageSands", spoke = "pedlar|fan", who = "Pedlar Fan", line = "Umbrellas. It did rain here once. My father sold eleven." },
-+                new Beat { name = "salt", on = "leviathanCoast", spoke = "pedlar|fan", who = "Pedlar Fan", line = "Sea salt, from a very long way inland. I had not thought that through." },
-+                new Beat { name = "lamps", on = "ghostlightFens", spoke = "pedlar|fan", who = "Pedlar Fan", line = "Lamps. They were extremely kind about it." },
-+                new Beat { name = "again", on = "redDust", spoke = "pedlar|fan", after = "fans,umbrellas,salt,lamps", least = 3, who = "Pedlar Fan", line = "You again! You get about a great deal, for somebody who never buys a fan." },
-+                new Beat { name = "home", on = "willowmere", spoke = "pedlar|fan", after = "fans,umbrellas,salt,lamps,again", who = "Pedlar Fan", line = "I am going home for a week. They say there that everything I sell is in the wrong place. I think they mean me.", note = End },
-+            } },
-+            new Story { id = "neverRusted", land = "kunlun", title = "The Sword That Never Rusted", beats = new[] // 71: after the bright sword of The Unrusted Sword has been found
-+            {
-+                new Beat { name = "cliff", site = "swordCliff", within = 14f, needs = "secret|fieldSword", line = "Every sword in this cliff has rusted. The one in the southern grave had not. Somebody kept it." },
-+                new Beat { name = "cut", on = "azureFoothills", site = "swordTestingStone", within = 9f, verb = "look", ask = "Look into the cut", needs = "secret|fieldSword", after = "cliff", line = "Straight, narrow, and not one chip. You think of the bright sword in the south. The cut is about as wide." },
-+                new Beat { name = "lu", on = "azureFoothills", spoke = "elder|luChangfeng", needs = "secret|fieldSword", after = "cut", who = "Lu Changfeng", line = "A sword that does not rust has been kept by somebody. Swords do not keep themselves.", note = End },
-+            } },
-+            new Story { id = "fourBells", land = "frostpeak", title = "Four Bells", waits = "a note for each of the four bells, low to high, that the owner has heard", beats = new[] // 73: heard in the order of the verse, in one sitting
-+            {
-+                new Beat { name = "verse", spoke = "elder|jingYuan", who = "Jing Yuan", line = "My teacher had a verse. 'Rain has the first. The storm has the second. The third is for nothing. The fourth keeps the hour.' He said that one should hear them in that order. He did not say why. He was like that." },
-+                new Beat { name = "one", on = "kunlun", site = "westwindBell", within = 20f, sky = "wet", after = "verse", line = "One. It is very low, and it goes on after you have stopped hearing it." },
-+                new Beat { name = "two", on = "leviathanCoast", site = "tideBell", within = 30f, sky = "wet", after = "one", line = "Two. It is higher than the first, by about a step." },
-+                new Beat { name = "three", site = "hpFrozenBell", within = 15f, from = 5f, until = 7f, after = "two", line = "Three. Now you find that you are waiting for something." },
-+                new Beat { name = "four", on = "ghostlightFens", site = "sunkenShrine", within = 40f, from = 20.5f, until = 3.5f, sky = "still", after = "three", line = "Four. It is the beginning of a tune. You go on humming where it stops, and get it wrong, and it does not matter.", note = End },
-+            } },
-+            new Story { id = "songAddress", land = "redDust", title = "The Song With an Address", waits = "a singer in Red Dust City", beats = new[] // 74
-+            {
-+                new Beat { name = "song", spoke = "singer|redDust", line = "'Begin where all the roads are counted. / Ask the man who is not in. / Pay the dead what you still owe them, / and then sit down, and then begin.'" },
-+                new Beat { name = "milestone", site = "milestoneOfRoads", within = 12f, after = "song", line = "Here the roads are counted. You catch yourself humming." },
-+                new Beat { name = "customs", site = "oldCustomsHouse", within = 14f, after = "song", line = "Nobody is in. You ask all the same." },
-+                new Beat { name = "well", site = "hpDebtorsWell", within = 6f, after = "milestone,customs", line = "You sit down on the edge. The song has no second verse. From here one can hear why: the wind does that part." },
-+                new Beat { name = "again", spoke = "singer|redDust", after = "well", line = "You went? Most people only clap.", note = End },
-+            } },
-+            new Story { id = "beenTold", land = "fallenBattlefield", title = "He Has Been Told", waits = "one gravestone without letters at the edge of Banner's Rest, where one can stand", beats = new[] // 75
-+            {
-+                new Beat { name = "morning", point = true, en = new Vector2(2431f, -3850f), within = 4f, from = 6f, until = 10f, verb = "read", ask = "Read the stone", line = "'Here lies a good husband.'" },
-+                new Beat { name = "noon", point = true, en = new Vector2(2431f, -3850f), within = 4f, from = 11f, until = 14f, verb = "read", ask = "Read the stone", line = "'Here lies a husband.'" },
-+                new Beat { name = "dusk", point = true, en = new Vector2(2431f, -3850f), within = 4f, from = 17f, until = 19.5f, verb = "read", ask = "Read the stone", line = "'Here lies.'" },
-+                new Beat { name = "night", point = true, en = new Vector2(2431f, -3850f), within = 4f, from = 20f, until = 5f, verb = "read", ask = "Read the stone", line = "The stone is blank. It is still warm from the sun." },
-+                new Beat { name = "told", point = true, en = new Vector2(2431f, -3850f), within = 4f, from = 6f, until = 10f, verb = "read", ask = "Read the stone", after = "morning,noon,dusk,night", later = 5f, line = "'Here lies a good husband. He has been told.'", note = End },
-+            } },
-+            new Story { id = "everybodyKnows", land = "redDust", title = "What Everybody Knows", waits = "a book one can lay hands on, on a bookstall in Red Dust City", beats = new[] // 76
-+            {
-+                new Beat { name = "title", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "read", ask = "Open the book", line = "'What Everybody Knows. All of it was told to the author by somebody who was quite sure.'" },
-+                new Beat { name = "azure", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn a page", after = "title", line = "'Azure Foothills. Cloudrest was built on a cloud. It came down slowly, and nobody was hurt.'" },
-+                new Beat { name = "willow", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn a page", after = "azure", line = "'Willowmere. All the carp there are the same carp.'" },
-+                new Beat { name = "marsh", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn a page", after = "willow", line = "'Blackwind Marsh. There is no lamp in the reeds. (See also: the lamp in the reeds.)'" },
-+                new Beat { name = "ember", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn a page", after = "marsh", line = "'Ember Wastes. The giant comes nearer to the town by a finger's width in a hundred years. It is about the noise.'" },
-+                new Beat { name = "frost", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn a page", after = "ember", line = "'Frostpeak. If one strikes the abbot, he rings.'" },
-+                new Beat { name = "mirage", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn a page", after = "frost", line = "'Mirage Sands. There are eight wells. One was counted twice.'" },
-+                new Beat { name = "coast", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn a page", after = "mirage", line = "'Leviathan Coast. The leviathan was about as big as a cow.'" },
-+                new Beat { name = "stair", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn a page", after = "coast", line = "'Cloudpiercer. The stair has more steps going up than coming down.'" },
-+                new Beat { name = "last", point = true, en = new Vector2(2392f, -1230f), within = 3f, verb = "turn", ask = "Turn to the last page", after = "stair", line = "'Two of these are true. The author no longer knows which.'", note = End },
-+            } },
-+            new Story { id = "kettlefold", land = "kunlun", title = "Kettlefold", waits = "Kettlefold itself: six small houses in a fold of the western grass, a board at its gate, and its people", beats = new[] // 77
-+            {
-+                new Beat { name = "board", point = true, en = new Vector2(5731f, 560f), within = 8f, line = "'Swords in the barrel, please.'" },
-+                new Beat { name = "rule", spoke = "towns", point = true, en = new Vector2(5731f, 520f), within = 70f, after = "board", line = "Nobody flies here. It is the one rule. We walk to the well, and complain about our knees." },
-+                new Beat { name = "kindling", spoke = "towns", point = true, en = new Vector2(5731f, 520f), within = 70f, after = "rule", line = "He used to split mountains. Now he splits kindling. He says that it is harder. One has to stop." },
-+                new Beat { name = "thunder", spoke = "towns", point = true, en = new Vector2(5731f, 520f), within = 70f, after = "kindling", line = "We had a thunderstorm in the autumn. We all went out to look at it, and nobody asked whose it was." },
-+                new Beat { name = "soup", waits = "a way to ask whether they have reached Core Formation: the line says so", spoke = "towns", point = true, en = new Vector2(5731f, 520f), within = 70f, after = "thunder", line = "Core Formation at that age? No, no, I am not impressed. I am sorry for you. Have some soup." },
-+                new Beat { name = "leaving", point = true, en = new Vector2(5731f, 560f), within = 8f, after = "thunder", line = "Come again when you are tired. Not before.", note = End },
-+            } },
-+            new Story { id = "withOnesHands", land = "", title = "Small things to do with one's hands", waits = "the places of the incense burners, chess boards, notice boards and graves that stand in the world", beats = new[] // 78: wherever such a thing stands (`things`), the second line at another of its kind
-+            {
-+                new Beat { name = "stick", things = "incenseBurner", within = 2.5f, verb = "look", ask = "Light a stick", line = "The smoke goes straight up, and then thinks better of it." },
-+                new Beat { name = "crooked", things = "incenseBurner", within = 2.5f, verb = "look", ask = "Light a stick", after = "stick", later = 1f, line = "Three sticks are burning already. Yours is the crooked one." },
-+                new Beat { name = "red", things = "chessBoard", within = 2.5f, verb = "look", ask = "Look at the board", line = "Red wins in four moves. It has been red's turn for a long time." },
-+                new Beat { name = "pebble", things = "chessBoard", within = 2.5f, verb = "look", ask = "Look at the board", after = "red", later = 1f, line = "Somebody has put a pebble in place of the lost general. The pebble is winning." },
-+                new Beat { name = "goose", things = "noticeBoard", within = 2.5f, verb = "read", ask = "Read the notices", line = "'Lost: one goose, grey. Answers to nobody.' Below it: 'Found: one goose. Please come. Please come soon.'" },
-+                new Beat { name = "ladder", things = "noticeBoard", within = 2.5f, verb = "read", ask = "Read the notices", after = "goose", later = 1f, line = "'Whoever took my ladder: I am on the roof.' The paper is quite old." },
-+                new Beat { name = "weeds", things = "grave", within = 2.5f, verb = "look", ask = "Pull out the weeds", line = "There are not many. Somebody else does this too." },
-+                new Beat { name = "name", things = "grave", within = 2.5f, verb = "look", ask = "Pull out the weeds", after = "weeds", later = 1f, line = "You read the name aloud. It costs nothing, and it is a good name." },
-+            } },
-+            new Story { id = "cameFor", land = "azureFoothills", title = "What Was It You Came For?", waits = "the ruined temple on the ridge above Cloudrest: its smoke, the way down behind the altar, the room and the one who sits there", beats = new[] // 79
-+            {
-+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(0f, 0f), within = 450f, line = "Is that smoke, up on the ridge? Nobody lives there. My mother used to say so every evening, at about this time." },
-+                new Beat { name = "yard", site = "ridgeTemple", within = 14f, line = "Weeds, as high as your knee. The doorstep has been swept." },
-+                new Beat { name = "altar", site = "ridgeTempleAltar", within = 4f, verb = "look", ask = "Look behind the altar", after = "yard", line = "Steps, going down. The dust lies thick on them, and there is not one footprint in it. The smoke comes up from here." },
-+                new Beat { name = "foot", site = "ridgeTempleRoom", within = 6f, after = "altar", line = "Somebody sat down here to think, a very long time ago, and is sitting here still, quite straight, with open hands. In a dish beside them an ember has not gone out." },
-+                new Beat { name = "wall", site = "ridgeTempleRoom", within = 5f, verb = "read", ask = "Read the wall", after = "foot", line = "'I have nothing to leave you. I had a great deal once. It was heavy, and I put it down somewhere, and have been well since. If you came for it, sit down first. The mat is dry.'" },
-+                new Beat { name = "mat", seat = "the mat under the ridge temple", sat = 20f, after = "wall", line = "When you get up, it is evening. You had gone out for something. Herbs, was it?", note = End },
-+            } },
-+        };
++        /// <summary>Not yet: Pedlar Fan (70, in another of six lands every few days: pedlarFanFrost, Sands, Coast, Fens, Dust, Home) and the singer in Red Dust City (74, citySinger) need a figure of today's and the pedlar a day. Until they are here, their stories are shut.</summary>
++        static Body[] BodiesB() { return new Body[0]; }
 +    }
 +}
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Second.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Second.cs.meta
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs.meta
 new file mode 100644
 index 0000000..54c5581
 --- /dev/null
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Second.cs.meta
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs.meta
 @@ -0,0 +1,2 @@
 +fileFormatVersion: 2
 +guid: 06ca6bae9da312a3d1d7b94a719174c5
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
-index 7c76cf6..2e987ab 100644
---- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
-@@ -35,10 +35,22 @@ namespace AscendantDao.Game
-             public string seat = ""; public float sat = 4f;
-             /// <summary>Just spoken with: "towns" (anybody of this land's crowd), "cast|id" or "elder|id". The line follows theirs.</summary>
-             public string spoke = "";
--            /// <summary>"kind|id" the engine says is done (landmark or hidden found, secret searched, cast met). `unless`: past it, the beat is not shown.</summary>
-+            /// <summary>"kind|id" the engine says is done (landmark or hidden found, secret searched, cast met); several with commas, and then all of them. `unless`: past it, or past any of several, the beat is not shown.</summary>
-             public string needs = "", unless = "";
--            /// <summary>A beat of the same story shown earlier in this sitting.</summary>
--            public string after = "";
-+            /// <summary>A beat of the same story shown earlier in this sitting ("story/beat" for one of another story); several with commas, and then all of them, or at least `least` of them.</summary>
-+            public string after = ""; public int least;
-+            /// <summary>The same form: once one of these has been shown, this one stays shut. So one does one thing or the other.</summary>
-+            public string not = "";
-+            /// <summary>Hours of the world's own clock that must have gone by since the last of its `after` was shown.</summary>
-+            public float later;
-+            /// <summary>The land of this beat, where a story crosses lands; empty for the story's own.</summary>
-+            public string on = "";
-+            /// <summary>Wherever a thing of this kind stands (Things, in Stories.Second.cs).</summary>
-+            public string things = "";
-+            /// <summary>What has to stand in the world, or be heard by the owner, before this may be told. Until these words are taken out it stays shut.</summary>
-+            public string waits = "";
-+            /// <summary>Done as it is shown: a sound, a thing that moves. It writes nothing into the save and pays nothing.</summary>
-+            public Action then;
-             /// <summary>The moment a find is made (Folk.Found turns to this id): once in a life, as the engine answers a find once.</summary>
-             public string found = "";
-             /// <summary>Asked with the use key: "read", "look" or "ring", and the words beside the key. Only once the place is found.</summary>
-@@ -52,9 +64,19 @@ namespace AscendantDao.Game
-             /// <summary>A thing in a cavern (Stories.Below.cs): where, in the cavern's own frame.</summary>
-             internal Vector3 cave;
-             internal string key, story, land; internal int place;
-+            /// <summary>One of the small stories: what somebody says waits for another talk while any other line is still to be told, so nobody says three things in a row.</summary>
-+            internal bool yields;
-         }
- 
--        public sealed class Story { public string id, land, title; public Beat[] beats; }
-+        public sealed class Story { public string id, land, title, waits = ""; public Beat[] beats; }
-+
-+        static Story[] book;
-+        /// <summary>All of them. Joined when first asked for: the order in which the files' own lists are made is not fixed.</summary>
-+        internal static Story[] Book { get { if (book == null) { var all = new List<Story>(Old); all.AddRange(Second); book = all.ToArray(); } return book; } }
-+
-+        /// <summary>What this beat still waits for, or nothing. With -waitingprops nothing waits: the words can be tried before the things stand.</summary>
-+        internal static string Waits(Story s, Beat b) { return Unwaited ? "" : s.waits.Length > 0 ? s.waits : b.waits; }
-+        static bool Unwaited { get { return (unwaited ?? (unwaited = Route.Flag("-waitingprops"))).Value; } } static bool? unwaited;
- 
-         public static Stories Here { get; private set; }
-         /// <summary>For the checks (-stories): every beat is written to the log as it shows, and the seat waits are short.</summary>
-@@ -73,6 +95,7 @@ namespace AscendantDao.Game
-         public bool Waits_(string key) { foreach (var d in due) if (d.Value.key == key) return true; return false; }
- 
-         readonly HashSet<string> shown = new HashSet<string>();
-+        readonly Dictionary<string, float> shownAt = new Dictionary<string, float>(); float lived, hourWas = -1f; // in hours of the world's clock since the game was started
-         readonly Dictionary<string, bool> done = new Dictionary<string, bool>();
-         readonly Dictionary<string, int> held = new Dictionary<string, int>();
-         readonly List<KeyValuePair<float, Beat>> due = new List<KeyValuePair<float, Beat>>();
-@@ -98,7 +121,7 @@ namespace AscendantDao.Game
-             foreach (var s in Book)
-             {
-                 byId[s.id] = s;
--                for (int i = 0; i < s.beats.Length; i++) { var b = s.beats[i]; b.story = s.id; b.land = s.land; b.key = s.id + "/" + b.name; b.place = i; }
-+                for (int i = 0; i < s.beats.Length; i++) { var b = s.beats[i]; b.story = s.id; b.land = b.on.Length > 0 ? b.on : s.land; b.key = s.id + "/" + b.name; b.place = i; b.yields = b.spoke.Length > 0 && Array.IndexOf(Old, s) < 0; }
-             }
-         }
- 
-@@ -116,12 +139,13 @@ namespace AscendantDao.Game
-             if (id != land)
-             {
-                 Quiet(keeper); LetSights(); land = id; poll = 0f; done.Clear(); here.Clear();
--                if (id.Length > 0) due.RemoveAll(d => d.Value.land != id && d.Value.found.Length == 0 && d.Value.spoke.Length == 0); // a find and what somebody said are still told; a line about where one stands comes again there
--                foreach (var s in Book) if (s.land == land) here.AddRange(s.beats);
-+                if (id.Length > 0) due.RemoveAll(d => d.Value.land.Length > 0 && d.Value.land != id && d.Value.found.Length == 0 && d.Value.spoke.Length == 0); // a find and what somebody said are still told; a line about where one stands comes again there
-+                foreach (var s in Book) foreach (var b in s.beats) if ((b.land == land || b.land.Length == 0 && land.Length > 0) && Waits(s, b).Length == 0) here.Add(b);
-             }
-             Pour(keeper);
-             if (land.Length == 0) return;
-             float hour = keeper.clock != null ? keeper.clock.hour : 10f;
-+            float gone = hourWas < 0f ? 0f : Mathf.Repeat(hour - hourWas, 24f); hourWas = hour; if (gone < 23f) lived += gone; // a clock put right by a moment is no day gone by
-             Sights(hour);
-             if (here.Count == 0 && below.Length == 0 && Underground.Now == null) return;
- 
-@@ -141,7 +165,7 @@ namespace AscendantDao.Game
- 
-         void Ask(EngineHost engine)
-         {
--            foreach (var b in here) { Want(engine, b.needs); Want(engine, b.unless); }
-+            foreach (var b in here) { foreach (var one in Each(b.needs)) Want(engine, one); foreach (var one in Each(b.unless)) Want(engine, one); }
-         }
- 
-         void Want(EngineHost engine, string what)
-@@ -153,6 +177,22 @@ namespace AscendantDao.Game
- 
-         bool Done(string what) { bool d; return what.Length > 0 && done.TryGetValue(what, out d) && d; }
- 
-+        static readonly string[] None = new string[0]; static readonly Dictionary<string, string[]> split = new Dictionary<string, string[]>();
-+        /// <summary>One or several, with commas between.</summary>
-+        internal static string[] Each(string list) { if (list.Length == 0) return None; string[] all; if (!split.TryGetValue(list, out all)) split[list] = all = list.Split(','); return all; }
-+        bool AllDone(string list) { foreach (var one in Each(list)) if (!Done(one)) return false; return true; }
-+        bool AnyDone(string list) { foreach (var one in Each(list)) if (Done(one)) return true; return false; }
-+        /// <summary>The full name of a beat that another one names: "story/beat", or a beat of its own story.</summary>
-+        internal static string Full(Beat b, string named) { return named.IndexOf('/') >= 0 ? named : b.story + "/" + named; }
-+        /// <summary>Whether the beats it comes after have been shown, and long enough ago.</summary>
-+        bool Come(Beat b)
-+        {
-+            var all = Each(b.after); if (all.Length == 0) return true; int n = 0; float last = float.MinValue;
-+            foreach (var one in all) { float at; if (!shown.Contains(Full(b, one))) continue; n++; if (shownAt.TryGetValue(Full(b, one), out at) && at > last) last = at; }
-+            return n >= (b.least > 0 ? b.least : all.Length) && (b.later <= 0f || lived - last >= b.later);
-+        }
-+        bool Barred(Beat b) { foreach (var one in Each(b.not)) if (shown.Contains(Full(b, one))) return true; return false; }
-+
-         // ------------------------------------------------------------ the beats
- 
-         void Look(Folk folk, SaveKeeper keeper, float hour)
-@@ -161,13 +201,13 @@ namespace AscendantDao.Game
-             var you = rig.walker.transform.position; var sites = Sites.Here;
-             var acts = Acts.Here; var sitting = acts != null && acts.At != null && acts.At.kind == "seat" ? acts.At.name ?? "" : "";
-             if (sitting != seatAt) { seatAt = sitting; seatSince = Time.unscaledTime; }
--            Companion.Waits = sitting.Length > 0 && here.Exists(b => b.alone && string.Equals(sitting, b.seat, StringComparison.OrdinalIgnoreCase) && (shown.Contains(b.key) || !Done(b.unless)));
-+            Companion.Waits = sitting.Length > 0 && here.Exists(b => b.alone && string.Equals(sitting, b.seat, StringComparison.OrdinalIgnoreCase) && (shown.Contains(b.key) || !AnyDone(b.unless)));
-             Beat ask = null; if (folk.Near_.Length > 0) lastNear = folk.Near_; else if (!folk.PageOpen && folk.Spoke.Length == 0) lastNear = ""; // Folk forgets who is beside while their page is open
-             foreach (var b in here)
-             {
-                 if (b.found.Length > 0 || b.hold > 0 || shown.Contains(b.key) || Waiting(b)) continue;
--                if (b.unless.Length > 0 && Done(b.unless) || b.needs.Length > 0 && !Done(b.needs)) continue;
--                if (b.after.Length > 0 && !shown.Contains(b.story + "/" + b.after)) continue;
-+                if (AnyDone(b.unless) || !AllDone(b.needs) || !Come(b) || Barred(b)) continue;
-+                if (b.yields && (telling != null || cut.Count > 0 || due.Count > 0)) continue;
-                 if (b.from >= 0f && !DayClock.Within(hour, b.from, b.until)) continue;
-                 if (!Sky(b.sky)) continue;
-                 if (b.dry && Waters.Over(you, out _) - you.y > 0.1f) continue;
-@@ -203,6 +243,7 @@ namespace AscendantDao.Game
-         {
-             at = Vector3.zero;
-             if (b.point) { at = Unity(b.en); return true; }
-+            if (b.things.Length > 0) return Thing_(b.things, land, out at);
-             if (b.cast.Length > 0) { foreach (var p in Folk.Places(land)) if (p.Key == b.cast) { at = p.Value; return true; } return false; }
-             if (b.site.Length > 0) { var s = sites != null ? sites.Find(b.site) : null; if (s == null) return false; at = b.verb.Length > 0 ? s.at : s.stand; return true; }
-             return b.seat.Length > 0; // a seat is found by Acts, wherever it is
-@@ -239,7 +280,8 @@ namespace AscendantDao.Game
- 
-         void Show(SaveKeeper keeper, Beat b)
-         {
--            if (!shown.Add(b.key)) return;
-+            if (!shown.Add(b.key)) return; shownAt[b.key] = lived;
-+            if (b.then != null) try { b.then(); } catch (Exception e) { Debug.LogWarning("[Stories] " + b.key + ": " + e.Message); }
-             Debug.Log("[Stories] beat " + b.key + (Loud ? " at " + (keeper.clock != null ? keeper.clock.hour.ToString("0.00") : "?") : ""));
-             if (b.line.Length == 0) { Named(keeper, b); return; }
-             string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; float asks = Hurry ? 1.2f : Reading(words);
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
-index edd154b..468dace 100644
---- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
-@@ -2,6 +2,8 @@
- // sky the beat asks for, sits, talks or presses, and says which beats showed. Start it with -stories so seat waits are short.
- //
- //   AscendantDao.exe -savecheck stories -stories -account <dir> -out <dir> [-only <part of a story id>] [-shots]
-+//   ... -waitingprops: with the stories whose things do not stand in the world yet (Beat.waits); without it each is written down as WAIT.
-+//   ... -other: where one does one thing or the other, the other.
- //   ... -turns: only this, with lines as long as in play: two tales that speak in the same moment each have their turn.
- //
- // savecheck-stories.txt: PASS when the beat showed ([Stories] beat line), FAIL when it did not, LOOK when the tour could not
-@@ -74,14 +76,24 @@ namespace AscendantDao.Game
-             int tried = 0;
-             foreach (var story in Stories.Book)
-             {
--                if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand) continue;
--                if (Land.Now == null || Land.Now.id != story.land)
-+                if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand && !(story.land.Length == 0 && Stories.Waits(story, story.beats[0]).Length == 0)) continue; // one that crosses lands is played from the land it begins in
-+                var open = story.beats.Where(q => Stories.Waits(story, q).Length == 0).ToArray(); foreach (var q in story.beats) if (!open.Contains(q)) said.Add("WAIT " + q.key + ": " + Stories.Waits(story, q));
-+                if (open.Length == 0) { tried++; continue; }
-+                if (Route.Flag("-other")) { var some = open.Where(q => q.not.Length > 0).Reverse().ToArray(); int at = 0; open = open.Select(q => q.not.Length > 0 ? some[at++] : q).ToArray(); }
-+                string start = open[0].land; if (start.Length == 0) start = Land.Now != null ? Land.Now.id : "azureFoothills";
-+                if (Land.Now == null || Land.Now.id != start)
-                 {
--                    var gate = Array.Find(k.places, q => q.region == story.land && q.id == SaveKeeper.Arrival); if (gate == null) { said.Add("LOOK " + story.id + ": nowhere to arrive in " + story.land); continue; }
--                    yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(story.land) != null && f.Land_ == story.land, 90f);
-+                    var gate = Array.Find(k.places, q => q.region == start && q.id == SaveKeeper.Arrival); if (gate == null) { said.Add("LOOK " + story.id + ": nowhere to arrive in " + start); continue; }
-+                    yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(start) != null && f.Land_ == start, 90f);
-+                }
-+                var land = Land.Of(start); if (land == null) { said.Add("LOOK " + story.id + ": " + start + " is not in this build"); continue; }
-+                tried++;
-+                foreach (var b in open)
-+                {
-+                    if (b.land.Length > 0 && (Land.Now == null || Land.Now.id != b.land)) { yield return Arrive(b.land); yield return new WaitForSeconds(6f); } // a story that goes on in another land; Stories asks the engine again every 5 s
-+                    land = Land.Of(b.land.Length > 0 ? b.land : Land.Now != null ? Land.Now.id : start); if (land == null) { said.Add("LOOK (could not set up) " + b.key + ": " + b.land + " is not in this build"); continue; }
-+                    yield return Beat(story, b, land, st);
-                 }
--                var land = Land.Of(story.land); if (land == null) { said.Add("LOOK " + story.id + ": " + story.land + " is not in this build"); continue; }
--                tried++; foreach (var b in story.beats) yield return Beat(story, b, land, st);
-                 Weather.Here?.Hold("clear"); k.clock.hour = 10f;
-             }
-             if (tried == 0) said.Add("FAIL no story was tried" + (only != null ? ", asked for \"" + only + "\"" : "") + (onLand != null ? ", asked for the land " + onLand : "")); // a LOOK above says so where its land is not in this build
-@@ -101,7 +113,10 @@ namespace AscendantDao.Game
-         IEnumerator Beat(Stories.Story story, Stories.Beat b, Land land, Stories st)
-         {
-             string key = story.id + "/" + b.name, how = "";
--            if (b.needs.Length > 0) { yield return Make(b.needs, land); var back = Land.Of(story.land); if (back != null) land = back; } // a need in another land goes there and comes home
-+            // The other thing was done, so this one has to stay shut, and so has whatever comes only after it.
-+            bool shut = Stories.Each(b.not).Any(q => st.Shown_.Contains(Stories.Full(b, q))) || Stories.Each(b.after).Any(q => barred.Contains(Stories.Full(b, q))); if (shut) barred.Add(key);
-+            string home = land.id; foreach (var need in Stories.Each(b.needs)) { yield return Make(need, land); var back = Land.Of(home); if (back != null) land = back; } // a need in another land goes there and comes home
-+            for (float left = b.later; left > 0f; left -= 6f) { k.clock.hour = Mathf.Repeat(k.clock.hour + 6f, 24f); yield return new WaitForSeconds(0.2f); } // the hours that have to go by
-             Weather.Here?.Hold(b.sky == "wet" ? "rain" : "clear");
-             k.clock.hour = b.from >= 0f ? Mathf.Repeat(b.from + 0.2f, 24f) : 10f;
-             if (b.found.Length > 0)
-@@ -124,10 +139,10 @@ namespace AscendantDao.Game
-                 yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
-             }
-             else if (b.spoke.Length > 0) { var talked = new string[1]; yield return Talk(b.spoke, land, talked, b.point ? new Vector3(-b.en.x, 0f, -b.en.y) : (Vector3?)null); how = talked[0]; }
--            else if (b.cast.Length > 0) { var p = Folk.Places(story.land).FirstOrDefault(q => q.Key == b.cast); yield return Near(p.Value, 0f); how = "stood by " + b.cast; }
-+            else if (b.cast.Length > 0) { var p = Folk.Places(home).FirstOrDefault(q => q.Key == b.cast); yield return Near(p.Value, 0f); how = "stood by " + b.cast; }
-             else if (b.point)
-             {
--                yield return Near(new Vector3(-b.en.x, 0f, -b.en.y), 0f); how = "stood at " + b.en;
-+                float up; High.TryGetValue(key, out up); yield return Near(new Vector3(-b.en.x, up, -b.en.y), 0f); how = "stood at " + b.en;
-                 if (b.verb.Length > 0) { yield return Until(() => Stories.Speaking, 4f); how += Stories.Speaking ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; yield return Tap(Key.E, 1f); }
-             }
-             else if (b.site.Length > 0)
-@@ -145,7 +160,12 @@ namespace AscendantDao.Game
-                     if (!asked && ByAir.Contains(key)) { w.Teleport(s.at + Vector3.up * 12f, s.yaw); w.Fly(); yield return Until(() => Stories.Speaking, 4f); asked = Stories.Speaking; how += ", flown over it"; }
-                     yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
-             }
-+            if (shut) { yield return Until(() => Showed(st, b), 6f); said.Add((Showed(st, b) ? "FAIL " : "PASS ") + key + ": stays shut, the other was done"); k.Hud.CloseAll(); yield break; }
-             yield return Until(() => Showed(st, b), 30f); // the engine's own words are read first
-+            for (int again = 0; b.spoke.Length > 0 && !Showed(st, b) && again < 4; again++) // whoever has more than one thing to say says one at each talk
-+            {
-+                yield return Until(() => !st.Busy_, 40f); var more = new string[1]; yield return Talk(b.spoke, land, more, b.point ? new Vector3(-b.en.x, 0f, -b.en.y) : (Vector3?)null); how = more[0] + " (talk " + (again + 2) + ")"; yield return Until(() => Showed(st, b), 20f);
-+            }
-             bool ok = Showed(st, b), unset = b.spoke.Length > 0 && how.StartsWith("nobody") || b.spoke == "towns" && how.EndsWith(": "); said.Add((ok ? "PASS " : unset ? "LOOK (could not set up) " : "FAIL ") + key + ": " + how + " at " + k.clock.hour.ToString("0.0") + (b.sky.Length > 0 ? ", sky " + b.sky : ""));
-             if (ok && (b.verb.Length > 0 || b.seat.Length > 0 || b.note.Length > 0)) yield return Shot(story.id + "-" + b.name);
-             // Things a story sets out at an hour (the rice bowl, the idol's bowl): with -shots, a picture from the stand and one close, at each hour asked.
-@@ -200,7 +220,11 @@ namespace AscendantDao.Game
-         /// </summary>
-         static readonly Dictionary<string, Vector2> Onto = new Dictionary<string, Vector2> { { "unpaintedBoards/bare", new Vector2(9205f, -2119f) } };
-         /// <summary>What a beat needs that lies in another land, and which.</summary>
--        static readonly Dictionary<string, string> Abroad = new Dictionary<string, string> { { "secret|wildsChest", "southernWilds" } };
-+        static readonly Dictionary<string, string> Abroad = new Dictionary<string, string> { { "secret|wildsChest", "southernWilds" }, { "secret|fieldSword", "fallenBattlefield" }, { "hidden|hpHermitsCave", "azureFoothills" } };
-+        /// <summary>How high a point lies, metres (the land reports): from 0 the game would look for the ground under a landing, or take a roof for the floor.</summary>
-+        static readonly Dictionary<string, float> High = new Dictionary<string, float> { { "tenGrooves/edge", 231f }, { "blueThread/umbrellas", 263f }, { "roomForName/first", 141f }, { "roomForName/second", 171f }, { "roomForName/third", 201f }, { "roomForName/last", 231f }, { "outOfHabit/plank", 261f },
-+            { "fiveShovels/tomb", 37.5f }, { "isItDead/hand", 2.5f }, { "countAgain/ranks", 60.8f }, { "countAgain/back", 60.8f }, { "countAgain/muster", 59.8f }, { "firstSentence/seal", 59.8f }, { "firstSentence/judgement", 59.8f }, { "threePlants/bark", 63.3f }, { "rollsIt/rice", 110.3f }, { "rollsIt/wind", 110.3f } };
-+        readonly HashSet<string> barred = new HashSet<string>();
- 
-         IEnumerator Arrive(string id)
-         {
-@@ -216,7 +240,7 @@ namespace AscendantDao.Game
-             else
-             {
-                 yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Uncover(what); yield return Tap(Key.E, 1.5f); bool? done = null;
--                for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside("secret", id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
-+                for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside(what.Substring(0, what.IndexOf('|')), id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
-                 said.Add((done == true ? "PASS " : "LOOK (could not set up) ") + what + " searched in " + there);
-             }
-             yield return Arrive(home); yield return new WaitForSeconds(6f); // Stories asks the engine again every 5 s
 diff --git a/unity/out/handover/stories/story-check.py b/unity/out/handover/stories/story-check.py
-index 55842b5..d228f9d 100644
+index 55842b5..382f0f2 100644
 --- a/unity/out/handover/stories/story-check.py
 +++ b/unity/out/handover/stories/story-check.py
 @@ -13,7 +13,8 @@ args = sys.argv[2:]; extra = args[args.index('--') + 1:] if '--' in args else []
@@ -620,8 +454,8 @@ index 55842b5..d228f9d 100644
  turns = 'turns' in lands; lands = ['slain', 'fallenBattlefield'] if turns else lands; extra += ['-turns'] if turns else []
  slain = 'slain' in lands; qi = 'qi' in lands; lands = [l for l in lands if l not in ('slain', 'qi')]; extra += ['-pages'] if qi else []
 -book = open(repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs', encoding='utf8').read()
-+game = repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/' # the 84 small stories are in two files of their own (Stories.First.cs, Stories.Second.cs)
-+book = ''.join(open(game + f, encoding='utf8').read() for f in ('Stories.Book.cs', 'Stories.First.cs', 'Stories.Second.cs') if os.path.exists(game + f))
++game = repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/' # the 84 small stories are in two files of their own (Stories.SmallA.cs, Stories.SmallB.cs)
++book = ''.join(open(game + f, encoding='utf8').read() for f in ('Stories.Book.cs', 'Stories.SmallA.cs', 'Stories.SmallB.cs') if os.path.exists(game + f))
  only = extra[extra.index('-only') + 1] if '-only' in extra[:-1] else None # without a land named, only the lands that have such a story: in the others it would try nothing, which is a FAIL
  if not lands:
      lands = list(dict.fromkeys(land for story, land in re.findall(r'id = "(\w+)", land = "([a-zA-Z]+)"', book) if not only or only in story))
@@ -631,7 +465,7 @@ index 55842b5..d228f9d 100644
  # What a chain of stories needs from another land: the tour finds things only in the land it stands in, so this save has them already.
 -HAVE = {'frostpeak': ['landmark|westwindBell'], 'leviathanCoast': ['hidden|hpFrozenBell', 'hidden|hpDebtorsWell'], 'ghostlightFens': ['landmark|tideBell'], 'redDust': ['cast|duZhanhun']}
 +HAVE = {'frostpeak': ['landmark|westwindBell'], 'leviathanCoast': ['hidden|hpFrozenBell', 'hidden|hpDebtorsWell'], 'ghostlightFens': ['landmark|tideBell'], 'redDust': ['cast|duZhanhun'],
-+    'kunlun': ['secret|fieldSword', 'hidden|hpHermitsCave'], 'azureFoothills': ['cast|' + who for who in ('yunQingxuan', 'huaLian', 'muChengfeng', 'heiYao', 'luoQingtian', 'baiLuoxue', 'gengWuyou', 'shenYue', 'fengXiao', 'weiZhaoyan', 'qiaoWanqing')]} # What They Say of Each Other goes on through five lands from Azure
++    'kunlun': ['secret|fieldSword', 'hidden|hpHermitsCave'], 'azureFoothills': ['secret|fieldSword']}
  if turns: HAVE['fallenBattlefield'] = ['cast|weiZhaoyan'] # met before, so that both lines wait for the same word
 -KEPT = {'landmark': ('walk', 'landmarks'), 'hidden': ('roads', 'found'), 'cast': ('companions', 'met')}
 +KEPT = {'secret': ('walk', 'secrets'), 'landmark': ('walk', 'landmarks'), 'hidden': ('roads', 'found'), 'cast': ('companions', 'met')}
@@ -640,37 +474,42 @@ index 55842b5..d228f9d 100644
      if qi: d['player'].update(realm=1, stage=7)
 diff --git a/unity/tools/stories.mjs b/unity/tools/stories.mjs
 new file mode 100644
-index 0000000..d66da14
+index 0000000..15166fd
 --- /dev/null
 +++ b/unity/tools/stories.mjs
-@@ -0,0 +1,36 @@
-+// node unity/tools/stories.mjs [--words <file>] : reads the side stories as they are written (Stories.Book.cs, First, Second) without Unity.
-+//   Every beat's name is its own; whatever `after` and `not` name is there; every kept place, seat, elder and named person exists; every
-+//   point lies in its land; nothing that waits is left without a word for what it waits for. With --words: each line of the small stories is
+@@ -0,0 +1,41 @@
++// node unity/tools/stories.mjs [--words <file>] : reads the side stories as they are written (Stories.Book.cs, SmallA, SmallB) without Unity.
++//   Every beat's name is its own; whatever `after` and `bar` name is there; every kept place, seat, elder and named person exists; every
++//   point lies in its land; every small thing lies in its land and names beats that are there. With --words: each line of the small stories is
 +//   word for word in the owner's own answers (a local file, never in the repository). It ends with 1 when something is wrong.
 +import fs from 'node:fs';
 +const G = 'unity/AscendantDaoSteam/Assets/Scripts/Game/', R = 'unity/out/', at = process.argv.indexOf('--words'), said = at > 0 ? fs.readFileSync(process.argv[at + 1], 'utf8').replace(/\r/g, '') : null;
 +const wrong = [], beats = new Map(), stories = [], str = (s, k) => { const m = s.match(new RegExp('[ {]' + k + ' = "((?:[^"\\\\]|\\\\.)*)"')); return m ? m[1].replace(/\\"/g, '"') : ''; };
-+for (const f of ['Stories.Book.cs', 'Stories.First.cs', 'Stories.Second.cs']) {
++const props = new Map(), bodies = new Set();
++for (const f of ['Stories.Book.cs', 'Stories.SmallA.cs', 'Stories.SmallB.cs']) {
 +  if (!fs.existsSync(G + f)) { console.log('no ' + f + ' yet'); continue; } let story = null, small = f !== 'Stories.Book.cs';
 +  for (const line of fs.readFileSync(G + f, 'utf8').split(/\r?\n/)) {
-+    if (/new Story \{/.test(line)) { story = { id: str(line, 'id'), land: str(line, 'land'), title: str(line, 'title'), waits: str(line, 'waits'), small, n: 0 }; if (stories.some((s) => s.id === story.id)) wrong.push('two stories are called ' + story.id); stories.push(story); }
++    if (/new Story \{/.test(line)) { story = { id: str(line, 'id'), land: str(line, 'land'), title: str(line, 'title'), waits: str(line, 'things'), small, n: 0 }; if (stories.some((s) => s.id === story.id)) wrong.push('two stories are called ' + story.id); stories.push(story); }
++    if (/new Prop \{/.test(line)) { const id = str(line, 'id'), en = line.match(/en = new Vector2\((-?[\d.]+)f, (-?[\d.]+)f\)/); if (props.has(id)) wrong.push('two things are called ' + id); props.set(id, { land: str(line, 'land'), model: str(line, 'model'), bar: str(line, 'bar'), after: str(line, 'after'), en: en && [+en[1], +en[2]] }); }
++    if (/new Body \{/.test(line)) bodies.add(str(line, 'id'));
 +    if (!/new Beat \{/.test(line)) continue; story.n++;
-+    const b = { story, key: story.id + '/' + str(line, 'name'), land: str(line, 'on') || story.land, line: str(line, 'line'), waits: story.waits || str(line, 'waits') }; for (const k of ['site', 'seat', 'spoke', 'needs', 'unless', 'after', 'not', 'found', 'verb', 'ask', 'things', 'cast']) b[k] = str(line, k);
++    const b = { story, key: story.id + '/' + str(line, 'name'), land: str(line, 'on') || story.land, line: str(line, 'line'), waits: story.waits || str(line, 'prop') || str(line, 'body') }; for (const k of ['site', 'seat', 'spoke', 'needs', 'unless', 'after', 'bar', 'found', 'verb', 'ask', 'prop', 'body', 'cast']) b[k] = str(line, k);
 +    const en = line.match(/en = new Vector2\((-?[\d.]+)f, (-?[\d.]+)f\)/); b.en = en && [+en[1], +en[2]]; if (beats.has(b.key)) wrong.push('two beats are called ' + b.key); beats.set(b.key, b);
 +  }
 +}
 +const folk = fs.readFileSync(G + 'Folk.cs', 'utf8'), stand = Object.fromEntries([...folk.matchAll(/\{ "(\w+)", new Stand\("(\w+)"/g)].map((m) => [m[1], m[2]])), kept = {}, everywhere = new Set();
 +for (const f of fs.readdirSync(R).filter((f) => f.endsWith('-report.txt'))) { const l = f.replace('-report.txt', ''), k = kept[l] = { ids: new Set(), seats: new Set(), box: [1e9, -1e9, 1e9, -1e9] };
 +  for (const m of fs.readFileSync(R + f, 'utf8').matchAll(/^ +(\w+): (.+?) \((\w+)\) at (-?\d+) E, (-?\d+) N/gm)) { k.ids.add(m[3]); everywhere.add(m[3]); if (m[1] === 'seat') k.seats.add(m[2].toLowerCase()); k.box = [Math.min(k.box[0], +m[4]), Math.max(k.box[1], +m[4]), Math.min(k.box[2], +m[5]), Math.max(k.box[3], +m[5])]; } }
++for (const [id, p] of props) { for (const n of [...p.after.split(','), ...p.bar.split(',')].filter(Boolean)) if (!beats.has(n)) wrong.push('the thing ' + id + ' names no beat: ' + n); const k = kept[p.land]; if (!p.model || !p.en || !k || p.en[0] < k.box[0] - 700 || p.en[0] > k.box[1] + 700 || p.en[1] < k.box[2] - 700 || p.en[1] > k.box[3] + 700) wrong.push('the thing ' + id + ' has no model or lies outside ' + p.land); }
 +let words = 0, open = 0;
 +for (const b of beats.values()) {
 +  const say = (t) => wrong.push(b.key + ': ' + t), full = (n) => (n.includes('/') ? n : b.story.id + '/' + n), k = kept[b.land];
-+  for (const n of [...b.after.split(','), ...b.not.split(',')].filter(Boolean)) if (!beats.has(full(n))) say('no beat ' + full(n));
-+  for (const n of b.after.split(',').filter(Boolean)) if (beats.get(full(n))?.waits && !b.waits) say('comes after ' + full(n) + ', which waits, and says nothing of it');
++  for (const n of [...b.after.split(','), ...b.bar.split(',')].filter(Boolean)) if (!beats.has(full(n))) say('no beat ' + full(n));
++  if (b.prop && props.get(b.prop)?.land !== b.land) say('its thing ' + b.prop + ' is not in ' + b.land); if (b.body && bodies.size && !bodies.has(b.body)) say('nobody is called ' + b.body);
 +  if (b.verb && !b.ask) say('asks the key and has no words beside it'); if (b.verb && b.spoke) say('is spoken and asks the key');
 +  if (said && b.story.small && b.line) { words++; if (!said.includes(b.line)) say('is not word for word in the answers: ' + b.line); }
-+  if (b.waits) continue; open++; if (!k) { if (b.land) say('no report of ' + b.land); continue; }
++  const held = !!b.waits; if (!held) open++; if (!k) { if (b.land) say('no report of ' + b.land); continue; }
++  if (b.story.waits.split(",").some((t) => t && !t.startsWith("sound") && !props.has(t))) continue; // its place is not built yet, so it is not looked for
 +  for (const s of [b.site, b.found].filter(Boolean)) if (!k.ids.has(s)) say('no kept place ' + s + ' in ' + b.land);
 +  if (b.seat && !k.seats.has(b.seat.toLowerCase())) say('no seat "' + b.seat + '" in ' + b.land);
 +  for (const n of [...b.needs.split(','), ...b.unless.split(',')].filter(Boolean)) { const [kind, id] = n.split('|'); if (kind === 'cast' ? !stand[id] : !everywhere.has(id)) say('nothing in the world is ' + n); }
@@ -678,5 +517,5 @@ index 0000000..d66da14
 +  if (b.en && (b.en[0] < k.box[0] - 700 || b.en[0] > k.box[1] + 700 || b.en[1] < k.box[2] - 700 || b.en[1] > k.box[3] + 700)) say('its point lies outside ' + b.land);
 +}
 +for (const s of stories.filter((s) => s.small && said)) if (!said.includes('\n' + s.title + ' [')) wrong.push(s.id + ': no such title in the answers: ' + s.title);
-+console.log(stories.length + ' stories, ' + beats.size + ' beats; small ones: ' + stories.filter((s) => s.small).length + '; ' + open + ' beats open, ' + (beats.size - open) + ' waiting' + (said ? '; ' + words + ' lines held against the answers' : ''));
++console.log(stories.length + ' stories, ' + beats.size + ' beats; small ones: ' + stories.filter((s) => s.small).length + '; ' + open + ' beats need nothing built, ' + (beats.size - open) + ' stand by a thing, a person or a sound; ' + props.size + ' things' + (said ? '; ' + words + ' lines held against the answers' : ''));
 +for (const w of wrong) console.log('WRONG ' + w); process.exitCode = wrong.length ? 1 : 0;
