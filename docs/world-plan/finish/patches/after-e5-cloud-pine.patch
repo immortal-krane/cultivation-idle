@@ -1,0 +1,21 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+index a5f8687..c306d01 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+@@ -21,6 +21,7 @@ namespace AscendantDao.EditorTools
+         {
+             // The Steam game's own plum goes by its own name: lands built before it keep the old mesh, and the size they wrote down for it (steamkit/trees.py).
+             if (name == "trees/plumBlossom") name = "trees/plumTree";
++            if (name == "trees/huangshanPine") name = "trees/cloudPine"; // the same with the Cloud Pine (steamkit/cloudpine.py): the woods and the woodcutter's tree go on asking for it by the old name
+             PlantModel m;
+             if (plantModels.TryGetValue(name, out m)) return m;
+             bool ofKit = name.StartsWith("kit/"); var mine = ofKit ? AnyVariant(name.Substring(4)) : null; // LandStands.cs
+@@ -47,7 +48,7 @@ namespace AscendantDao.EditorTools
+         /// <summary>How far a tree's top goes in a gale, as a share of its height. What is not named stands still: stones, lotus, a wisteria on its frame.</summary>
+         static readonly Dictionary<string, float> Bends = new Dictionary<string, float>
+         {
+-            { "trees/greenPine", 0.03f }, { "trees/greenPineTall", 0.03f }, { "trees/greenPineDark", 0.03f }, { "trees/huangshanPine", 0.022f }, { "trees/tallPine", 0.022f }, { "trees/roundLeaf", 0.028f },
++            { "trees/greenPine", 0.03f }, { "trees/greenPineTall", 0.03f }, { "trees/greenPineDark", 0.03f }, { "trees/huangshanPine", 0.022f }, { "trees/cloudPine", 0.022f }, { "trees/tallPine", 0.022f }, { "trees/roundLeaf", 0.028f },
+             { "trees/roundLeafTall", 0.028f }, { "trees/twisted", 0.022f }, { "trees/twistedTall", 0.022f }, { "trees/redTwisted", 0.022f }, { "trees/blossom", 0.022f }, { "trees/wisteriaBloom", 0.022f },
+             { "trees/banyan", 0.012f }, { "trees/deadTree", 0.012f }, { "trees/bamboo", 0.07f }, { "trees/willow", 0.025f }, { "trees/plumBlossom", 0.022f }, { "trees/plumTree", 0.022f },
+             { "trees/seaPalm", 0.045f }, { "trees/datePalm", 0.04f }, { "trees/fanPalm", 0.045f }, { "trees/jungleGiant", 0.008f }, { "nature/reedClump", 0.1f }, { "trees/saxaul", 0.03f }, { "trees/desertPoplar", 0.03f },

@@ -1,0 +1,52 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LairTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LairTour.cs
+index 65f68fa..7318998 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LairTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LairTour.cs
+@@ -24,7 +24,7 @@ namespace AscendantDao.Game
+                 for (int round = 1; round <= 2; round++)
+                 {
+                     var fault = ""; yield return Lair(k, l, round, off, shots ? Path.Combine(dir, "lair-" + l.room + "-" + round) : null, f => fault += f); if (fault != "") bad++;
+-                    said.Add((fault == "" ? "PASS " : "FAIL ") + l.title + ", time " + round + ":" + (fault == "" ? (l.open != null ? " shut at 11:00 and 13:30, in at noon," : " in,") + " four things read, and out" + (l.open != null ? " after the door had shut" : "") : fault));
++                    said.Add((fault == "" ? "PASS " : "FAIL ") + l.title + ", time " + round + ":" + (fault == "" ? (l.open != null ? " shut at 11:00 and 13:30, in at noon," : " in,") + " " + l.reads + " things read, and out" + (l.open != null ? " after the door had shut" : "") : fault));
+                     File.WriteAllLines(Path.Combine(dir, "savecheck-lairs-sofar.txt"), said);
+                 }
+             if (Hunts.Here != null) Hunts.Here.Quiet_(false);
+@@ -52,7 +52,8 @@ namespace AscendantDao.Game
+             if (shot != null) { ScreenCapture.CaptureScreenshot(shot + "-inside.png"); yield return new WaitForSeconds(0.5f); }
+ 
+             Stories.Beat[] things; if (!k.Living) wrong(" the account has nobody living, so nothing can be read;");
+-            else if (!Stories.Sights(u, out things) || things.Length != 4) wrong(" not four things to look at;");
++            else if ((Stories.Sights(u, out things) ? things.Length : 0) != l.reads) wrong(" not " + l.reads + " things to look at;");
++            else if (l.reads == 0) { }
+             else yield return Reads(k, u, shot != null ? shot + "-read-" : null, wrong);
+             var line = k.Where; if (Vector3.Distance(line, u.Mouth) > 1f) wrong(" a save here would stand " + N(Vector3.Distance(line, u.Mouth)) + " m from the mouth;");
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Lairs.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Lairs.cs
+index bdeaafd..71d5e1c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Lairs.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Lairs.cs
+@@ -1,5 +1,5 @@
+-// The two places where a terror lives that have rooms behind them (lairs.py): Whitefang's ice cave in Frostpeak and the noon tomb in the
+-// Mirage Sands. Their mouths have stood shut in the built lands; here each gets its way in as its ground comes in, and loses it with it.
++// The places where a terror lives that have rooms behind them: Whitefang's ice cave in Frostpeak, the noon tomb in the Mirage Sands (lairs.py)
++// and the hall under the Grandmother's hollow tree in the Venom Jungle (cellars.py). Their mouths have stood shut in the built lands; here each gets its way in as its ground comes in, and loses it with it.
+ //
+ // It goes by the terror's own lair and by nothing else: the other mouths that are made after the same two models stay what they are. No
+ // land is built again for it, nothing in one is moved, and nothing is kept in a save: one made down there is made at the mouth, as in any
+@@ -18,6 +18,8 @@ namespace AscendantDao.Game
+             /// <summary>How high the cavern lies: clear below the lowest ground and water of its land, where the land's mine lies too.</summary>
+             public float level;
+             public System.Func<bool> open;
++            /// <summary>How many things in it have words of their own (Stories.Below.cs).</summary>
++            public int reads = 4;
+             internal Underground way; internal bool told;
+         }
+ 
+@@ -25,6 +27,7 @@ namespace AscendantDao.Game
+         {
+             new Lair { land = "frostpeak", site = "terror_frostpeak", model = "iceDen", room = "cavernIceDen", title = "the ice cave above the last cairn", dark = -1.6f, outside = 2.2f, level = -37.9f },
+             new Lair { land = "mirageSands", site = "terror_mirageSands", model = "tombMouth", room = "cavernNoonTomb", title = "the tomb that shows at noon", dark = -0.2f, outside = 3.4f, level = -70.5f, open = () => NoonTomb.Noon },
++            new Lair { land = "venomJungle", site = "terror_venomJungle", model = "hollowTree", room = "cavernHollowTree", title = "the hall in the hollow tree", dark = -5.6f, outside = -2.5f, level = -71f, reads = 0 },
+         };
+ 
+         const float Near = 170f;

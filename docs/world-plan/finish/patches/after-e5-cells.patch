@@ -1,0 +1,54 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+index 17c86ca..0de1b9f 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -183,6 +183,7 @@ namespace AscendantDao.EditorTools
+             { "fallMouth", new KeyValuePair<string, Vector2>("cavernFall", new Vector2(-2.4f, 0.6f)) }, { "millTrap", new KeyValuePair<string, Vector2>("cavernMillCellar", new Vector2(0f, 1.1f)) },
+             { "mouthFurnace", new KeyValuePair<string, Vector2>("cavernColdFurnace", new Vector2(-2.4f, 0.6f)) }, { "hatchCustoms", new KeyValuePair<string, Vector2>("cavernCustoms", new Vector2(0f, 1.1f)) },
+             { "hullDoor", new KeyValuePair<string, Vector2>("cavernWreckHold", new Vector2(0.1f, 1.6f)) }, { "mouthJaw", new KeyValuePair<string, Vector2>("cavernJaw", new Vector2(-2.4f, 0.6f)) },
++            { "cellStair", new KeyValuePair<string, Vector2>("cavernCells", new Vector2(-0.1f, 1.7f)) }, // cellars.py: a door in a brick head against a wall, 1.24 m wide, its dark 0.25 m behind the middle
+             { "rootDoor", new KeyValuePair<string, Vector2>("cavernMother", new Vector2(-0.35f, 1.5f)) } // set mines.py: a hollow root, shut until its find has been met (FoothillsDress.cs)
+         };
+ 
+@@ -191,13 +192,13 @@ namespace AscendantDao.EditorTools
+         {
+             { "fallMouth", "the cave behind the fall" }, { "millTrap", "the mill cellar" }, { "mouthFurnace", "the cold furnace" },
+             { "hatchCustoms", "the passage under the customs house" }, { "hullDoor", "the wreck's hold" }, { "mouthJaw", "the cave under the Great Jaw" },
+-            { "rootDoor", "the hollow under the Mother Tree" }
++            { "rootDoor", "the hollow under the Mother Tree" }, { "cellStair", "the cells under the discipline house" }
+         };
+ 
+         /// <summary>What takes one in, in the mouth's own frame: as wide as a cave, a door in a hull or a hatch.</summary>
+         static Bounds Dark(string mouth, float at)
+         {
+-            if (mouth == "millTrap" || mouth == "hatchCustoms") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1f, 1.8f, 1f));
++            if (mouth == "millTrap" || mouth == "hatchCustoms" || mouth == "cellStair") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1f, 1.8f, 1f));
+             if (mouth == "rootDoor") return new Bounds(new Vector3(0, 1.2f, at), new Vector3(1.4f, 2.4f, 1.3f));
+             return new Bounds(new Vector3(0, 1.5f, at), new Vector3(mouth == "hullDoor" ? 1.9f : 3.4f, 3f, 1.3f));
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseTrades.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseTrades.cs
+index 36dde6c..6f86b5a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseTrades.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseTrades.cs
+@@ -109,6 +109,7 @@ namespace AscendantDao.Game
+         public static string Cave(string room, string title)
+         {
+             room = room ?? ""; string t = (title ?? "").ToLowerInvariant(); if (room.EndsWith("Mine", StringComparison.Ordinal)) return "mine"; if (room.EndsWith("Spring", StringComparison.Ordinal)) return "spring"; if (room.EndsWith("Hermit", StringComparison.Ordinal)) return "hermit"; if (room.EndsWith("Den", StringComparison.Ordinal)) return "den";
++            if (room.EndsWith("Cells", StringComparison.Ordinal)) return "silentCells"; // under a discipline house
+             if (t.Contains("tomb") || t.Contains("grave") || t.Contains("mound")) return "tomb"; return room.EndsWith("Court", StringComparison.Ordinal) || t.Contains("ruin") ? "ruin" : "cave";
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+index 8dda4ab..3f5820c 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+@@ -4,6 +4,9 @@
+   "spots": ["all"], "newFloors": "after", "newSites": "after",
+   "town": {"name": "Red Dust City", "at": [2320, -1152], "reach": 255, "arrive": [2320, -1330], "facing": 0},
+   "stands": [
++    { "set": "the way down to the cells", "why": "c74: against the end wall of the discipline house, away from its door", "things": [
++      {"what":"cellStair","at":[2537.36,-1071.27],"face":150}
++    ] },
+     { "set": "the six gates, each with its trade", "why": "L1780", "things": [
+       {"what":"tradePostGrain","at":[2077.6,-1018.1],"face":50},
+       {"what":"goodsCartSacks","at":[2088.2,-1013.7],"face":224},
