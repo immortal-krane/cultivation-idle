@@ -1,6 +1,6 @@
 # The tour asks, opens what is kept, works at the benches, and takes pictures of pages
 
-A check only: no player's game comes to any of it. For World-e5 if it is compiled in time, else for the pack after it. **Not compiled and not played yet** (30 December).
+A check only: no player's game comes to any of it. In the set of World-e5. **Compiled on that whole set on 30 December (0 errors); not played yet.**
 
 - **Rows:** the 155 of `PAGES-READ.md`: 17 want a question asked, 20 something opened that somebody keeps, 80 something done on a page that was only opened.
 - **Files:** `PlacesTour.Uses.cs` (six small changes), new `PlacesTour.Asks.cs`, new `Folk.Drawn.cs` (two methods that only the tour calls: they draw a page the engine has told already with the code a player's page is drawn with). Needs nothing else, and no layout or engine change.
