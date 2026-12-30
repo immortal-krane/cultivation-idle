@@ -450,6 +450,7 @@ No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
 
 Still to play in World-e6 from these: the stationer's counter on the day of the big sheets (E128.2b), the walk down Green Eye's steps to the water (E205.r1), the gallery at the mine's mouth, Dun at Verdigris Cut.
 And at the Mining hamlet: a picture three metres from Foreman Kong, and one Cold Iron Ingot of the twins ordered and fetched (E048.1c).
+From the new deeds: round the Gate and into the tomb with the painted door on foot (E216.1b); ask `beastHead.after` after the talk through the door (E226.1a); "See to a beast of your own" with Bo Lin and an own beast (E343.o1). In their time: the travelling merchant (E460.1g, E461.1g), a sale (E462.1c), the red snow in winter (E143.3).
 
 **Azure's four benches with the mend (`lent-azure`), judged:** all four work, and the save has it (jade 4, cold iron 6, spirit wood 8, one seed sown). Two rows closed for World-e6 (E028.1a, E045.1a); E048.1c wants one ingot made. Twelve of the seventeen are now pressed with the mend. Two things seen in the pictures are in `FAULTS.md`.
 
