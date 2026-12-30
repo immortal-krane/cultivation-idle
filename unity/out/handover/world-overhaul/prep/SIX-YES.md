@@ -75,7 +75,7 @@ One Blender at a time, in a trial folder, only after World-e4 stands. What is no
 - **Code:** `PlantOf` reads the new model under the old name, as it does for the plum. Lands built before keep the old tree until they are built again.
 - **To look at:** both side by side at 5, 30 and 150 m; one harvested; snow on it.
 
-## Names for the owner's page, to be read first
+## Names, approved by the owner on 29 December, word for word
 
 These stand over a way in. Besides them only the two lines below are new.
 
@@ -85,7 +85,7 @@ These stand over a way in. Besides them only the two lines below are new.
 | Cells | the cells under the discipline house |
 | Round room | the round room under the Circle |
 
-Two lines for the round room, new, **not approved**:
+Two lines for the round room, approved by the owner on 29 December, word for word:
 
 | When | Line |
 | --- | --- |
@@ -97,4 +97,4 @@ Two lines for the round room, new, **not approved**:
 - **Built in Blender and walked on paper, not in the game:** hollow tree hall, cells and their stair, round room and its kerb (`cellars.py`), practice room (`practice-room.patch` beside this file; it goes in once World-e5 has its caves), Cloud Pine (`cloudpine.py`, 1,383 triangles, the old box).
 - **Round stair moved** to 2791.4 W, 2165.8 N, facing 190: the Circle stands on a round stone floor 15.2 m in radius, so the first place lay on paving.
 - **Code written, compiled by prep-code before the stair moved, not tried:** `after-e5-tree-hall`, `-cells`, `-round-room`, `-practice-posts`, `-cloud-pine` in the patches of steam-lore.
-- **Waits for the owner:** the three names and the two lines above.
+- **The three names and the two lines above:** approved by the owner on 29 December, word for word (told by the coordinator).
