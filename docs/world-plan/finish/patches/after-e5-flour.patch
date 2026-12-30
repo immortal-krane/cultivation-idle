@@ -1,0 +1,186 @@
+diff --git a/src/data/flour.test.ts b/src/data/flour.test.ts
+new file mode 100644
+index 0000000..3f48e3a
+--- /dev/null
++++ b/src/data/flour.test.ts
+@@ -0,0 +1,91 @@
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { setClock } from '../engine/clock';
++import { Game } from '../engine/game';
++import { deserialize, serialize } from '../engine/save';
++import { createInitialState, SAVE_VERSION, type GameState } from '../engine/state';
++import { itemCount } from '../engine/systems/inventory';
++import { madeGoods, placeOrder, priceOf, takeOrders } from '../engine/systems/world/commission';
++import { SHIPPED_DEFS } from '../steam/works/shipped';
++import { consignmentValue } from './auction';
++import { ITEMS } from './items';
++import { STARTER_MANUALS } from './manuals';
++import { marketStock, restaurantMenu, SETTLEMENTS } from './settlements';
++import { SKILL_ACTIONS } from './skills';
++import { PIECE_BY_ID } from './steamCrafts';
++
++// From the rice to the cake (card c84): a miller grinds, a beekeeper bakes, and nobody grows rich by it.
++
++const MILLS = ['house.miller', 'willowmere:townMillrace.stones'];
++const ground = (id: string) => SHIPPED_DEFS.makers.find((d) => d.id === id)!.makes.find((m) => m.what === 'flour')!;
++const CAKE = PIECE_BY_ID['bees.millrace'];
++
++describe('flour and the Millrace Cake', () => {
++  it('are ground at every mill alike, and baked of that flour', () => {
++    expect([ITEMS.flour.name, ITEMS.millrace_cake.name]).toEqual(['Flour', 'Millrace Cake']);
++    for (const m of MILLS) expect(ground(m), m).toEqual({ what: 'flour', n: 4, uses: [['spirit_rice', 6]], hours: 3 });
++    expect(SHIPPED_DEFS.makers.filter((d) => d.makes.some((m) => m.what === 'flour')).map((d) => d.id).sort()).toEqual([...MILLS].sort());
++    expect([CAKE.uses, CAKE.makes]).toEqual([[['flour', 2], ['pale_honey', 1]], ['millrace_cake', 1]]);
++  });
++
++  it('are never seen on the website: no recipe names them and nobody sells them', () => {
++    for (const id of ['flour', 'millrace_cake']) {
++      expect(ITEMS[id].steam, id).toBe(true);
++      expect(Object.values(SKILL_ACTIONS).filter((a) => [...a.inputs, ...a.outputs].some((x) => x.itemId === id)), id).toEqual([]);
++      for (const town of SETTLEMENTS) expect([...marketStock(town), ...restaurantMenu(town)].map((x) => x.itemId), `${id} ${town.id}`).not.toContain(id);
++    }
++  });
++
++  it('sell for no more than went into them, at each step and all the way, even when every order comes out better and the auction house takes it all', () => {
++    const sold = (id: string, qty: number): number => Math.max(ITEMS[id].sellPrice * qty, consignmentValue(ITEMS[id].sellPrice, qty));
++    // The rice at what it sells for: nobody has it for less, for who grew it could have sold it.
++    const rice = Math.min(ITEMS.spirit_rice.sellPrice, ...SETTLEMENTS.flatMap((t) => marketStock(t).filter((x) => x.itemId === 'spirit_rice').map((x) => x.price)));
++    expect(rice).toBe(2);
++    for (const mill of MILLS) for (const fine of [false, true]) {
++      const made = ground(mill), [id, qty] = madeGoods('flour', made.n, fine), paid = rice * 6 + priceOf(made);
++      expect(sold(id, qty * 100), `${mill} ${fine}`).toBeLessThanOrEqual(paid * 100);
++      const cake = (paid / qty) * 2 + ITEMS.pale_honey.sellPrice;
++      expect(sold('millrace_cake', 100), `${mill} ${fine}`).toBeLessThanOrEqual(cake * 100);
++    }
++  });
++
++  it('heal more than plain steamed rice, and far less than braised meat', () => {
++    expect(ITEMS.millrace_cake.food!.heal).toBeGreaterThan(ITEMS.steamed_spirit_rice.food!.heal);
++    expect(ITEMS.millrace_cake.food!.heal).toBeLessThan(ITEMS.herb_braised_meat.food!.heal / 2);
++  });
++});
++
++describe('from the rice to the cake', () => {
++  let g: Game;
++  const s = (): GameState => g.state;
++  beforeEach(() => {
++    const now = Date.UTC(2026, 11, 29, 12);
++    setClock(() => now);
++    g = new Game(createInitialState(7, now), 'flour-test');
++    g.createCharacter({ name: 'Wei Lan', root: { grade: 'human', elements: [{ element: 'wood', purity: 50 }] }, physique: null, luck: 50, manual: STARTER_MANUALS[0], path: 'jian' });
++  });
++  afterEach(() => { g.dispose(); setClock(null); });
++
++  it('takes the rice and the price, gives the flour after three hours, and lets only a beekeeper of some practice bake', () => {
++    const made = ground('house.miller');
++    Object.assign(s().bank, { spirit_rice: 6, pale_honey: 2 });
++    s().spiritStones = priceOf(made);
++    expect(placeOrder(g, 'house.miller', made, 0)).toBe(true);
++    expect([itemCount(s(), 'spirit_rice'), s().spiritStones]).toEqual([0, 0]);
++    expect(takeOrders(g, 'house.miller')).toEqual([]);
++    s().time.worldSec += made.hours * 3600;
++    // It waits in the save, whose shape is what it was.
++    expect(SAVE_VERSION).toBe(172);
++    expect(deserialize(serialize(s())).kept.world.orders).toEqual(s().kept.world.orders);
++    expect(takeOrders(g, 'house.miller').map((x) => x.itemId)).toEqual(['flour']);
++    const flour = itemCount(s(), 'flour');
++    expect([4, 5]).toContain(flour);
++    expect(g.makePiece(CAKE.id)).toEqual([]);
++    g.beginCraft('bees');
++    expect(g.makePiece(CAKE.id)).toEqual([]);
++    for (const id of ['bees.pale', 'bees.clear', 'bees.dark']) s().known.steps[`made.${id}`] = 1;
++    g.makePiece(CAKE.id);
++    expect([itemCount(s(), 'millrace_cake'), itemCount(s(), 'flour'), itemCount(s(), 'pale_honey')]).toEqual([1, flour - 2, 1]);
++    const kept = deserialize(serialize(s()));
++    expect([kept.bank.millrace_cake, kept.bank.flour]).toEqual([1, flour - 2]);
++  });
++});
+diff --git a/src/data/steamCrafts.ts b/src/data/steamCrafts.ts
+index d712a62..9ec79f9 100644
+--- a/src/data/steamCrafts.ts
++++ b/src/data/steamCrafts.ts
+@@ -87,6 +87,8 @@ export const PIECES: Piece[] = [
+   bees('seal', 'Wax jar seals', 1, { uses: [['beeswax', 1]], makes: ['jar_seal', 2] }),
+   bees('cake', 'Honey cakes', 1, { uses: [['pale_honey', 1], ['spirit_rice', 1]], makes: ['honey_cake', 2] }),
+   bees('rice', 'Honeyed rice', 2, { uses: [['pale_honey', 1], ['spirit_rice', 2]], makes: ['honeyed_rice', 1] }),
++  // The flour comes from a miller and from nowhere else.
++  bees('millrace', 'A Millrace cake', 2, { uses: [['flour', 2], ['pale_honey', 1]], makes: ['millrace_cake', 1] }),
+   bees('candle', 'Wax candles', 2, { uses: [['beeswax', 2]], makes: ['furn_waxCandle', 1] }),
+   bees('salve', 'Honey salve', 2, { skill: 'alchemy', uses: [['clear_honey', 1], ['spirit_grass', 1], ['medicine_jar', 1]], makes: ['honey_salve', 2] }),
+   bees('swarm', 'A wild swarm brought home', 3),
+diff --git a/src/data/steamGoods.ts b/src/data/steamGoods.ts
+index b03d7bf..7f65c67 100644
+--- a/src/data/steamGoods.ts
++++ b/src/data/steamGoods.ts
+@@ -86,6 +86,9 @@ export const STEAM_GOODS: ItemDef[] = [
+   good('honey_salve', 'Honey Salve', '🫙', 5, 'Honey, a herb and patience. It closes a scratch without asking how you came by it.', { category: 'pill', pill: { toxicity: 0, heal: 50 } }),
+   good('honeyed_rice', 'Honeyed Rice', '🍚', 6, 'Sweet at the bottom of the bowl, for those who finish.', { category: 'food', food: { heal: 70 } }),
+   good('honey_cake', 'Honey Cakes', '🍘', 3, 'They were for later. They are always for later.', { category: 'food', food: { heal: 35 } }),
++  // From the mill
++  good('flour', 'Flour', '🌾', 2, 'Rice that has been between two stones. It gets into everything, and a beekeeper knows what to do with it.'),
++  good('millrace_cake', 'Millrace Cake', '🥮', 6, 'Flat, sweet and heavy, as they bake it beside the wheel. You have to chew, and by then you feel better.', { category: 'food', food: { heal: 75 } }),
+   // Brewing
+   good('wine_yeast', 'Yeast Cake', '🟤', 2, 'Grey, dry and alive. Keep it away from the vinegar.'),
+   good('rice_vinegar', 'Rice Vinegar', '🍶', 2, 'The famous mistake. It is better than what it was going to be.'),
+diff --git a/src/steam/rooms/drafts/learning.ts b/src/steam/rooms/drafts/learning.ts
+index ff5f854..637a99b 100644
+--- a/src/steam/rooms/drafts/learning.ts
++++ b/src/steam/rooms/drafts/learning.ts
+@@ -528,7 +528,7 @@ export const DEFS: Partial<Defs> = {
+   makers: [
+     {
+       id: 'house.miller', place, name: 'The miller', says: 'He grinds what is brought to him, and is paid for it. What he hears over the stone he answers with a nod, so it is as well to show him.', done: 'It is still warm from the stone. He has tied the sack with a knot that you will have to cut.',
+-      makes: [{ what: 'beast_feed', n: 6, uses: [['spirit_rice', 6], ['spirit_grass', 6]], hours: 3 }, { what: 'bait_dough', n: 2, uses: [['spirit_rice', 6], ['spirit_grass', 4]], hours: 4 }, { what: 'wine_yeast', n: 3, uses: [['spirit_rice', 4]], hours: 12 }, { what: 'steamed_spirit_rice', n: 3, uses: [['spirit_rice', 9]], hours: 5 }],
++      makes: [{ what: 'beast_feed', n: 6, uses: [['spirit_rice', 6], ['spirit_grass', 6]], hours: 3 }, { what: 'bait_dough', n: 2, uses: [['spirit_rice', 6], ['spirit_grass', 4]], hours: 4 }, { what: 'wine_yeast', n: 3, uses: [['spirit_rice', 4]], hours: 12 }, { what: 'steamed_spirit_rice', n: 3, uses: [['spirit_rice', 9]], hours: 5 }, { what: 'flour', n: 4, uses: [['spirit_rice', 6]], hours: 3 }],
+     },
+     {
+       id: 'house.loom', place, name: 'The loom of the house', says: 'She does not weave to sell, but she will do it for people who know where the cups are. Bring what it is made of, and do not stand in the light.', done: 'It lies folded on the bench, with a dried flower in it. You are not to say anything about the third row.',
+diff --git a/src/steam/rooms/houses.test.ts b/src/steam/rooms/houses.test.ts
+index 5d0d161..7ec91f4 100644
+--- a/src/steam/rooms/houses.test.ts
++++ b/src/steam/rooms/houses.test.ts
+@@ -86,7 +86,8 @@ describe('the definitions of the ordinary houses', () => {
+       ...Object.values(SKILL_ACTIONS).flatMap((a): Way[] => (a.outputs ?? []).map((o) => ({ to: o.itemId, n: o.qty ?? 1, uses: (a.inputs ?? []).map((i) => [i.itemId, i.qty]) }))),
+       ...PIECES.flatMap((p): Way[] => (p.makes ? [{ to: p.makes[0], n: p.makes[1], uses: p.uses ?? [] }] : [])),
+     ];
+-    const cheap = (TRADES.makers ?? []).flatMap((d) => d.makes.filter((m) => !ways.some((w) => w.to === m.what && w.uses.length === m.uses.length
++    // Flour is ground by a miller and by nobody's own hands, so no craft has it to measure by. What it costs: src/data/flour.test.ts.
++    const cheap = (TRADES.makers ?? []).flatMap((d) => d.makes.filter((m) => m.what !== 'flour' && !ways.some((w) => w.to === m.what && w.uses.length === m.uses.length
+       && w.uses.every(([u, qty]) => (m.uses.find(([id]) => id === u)?.[1] ?? 0) * w.n >= qty * m.n))).map((m) => `${d.id} ${m.what}`));
+     expect(cheap).toEqual([]);
+   });
+diff --git a/src/steam/spots/more/willowmereTowns.ts b/src/steam/spots/more/willowmereTowns.ts
+index 4e5ac25..2157e97 100644
+--- a/src/steam/spots/more/willowmereTowns.ts
++++ b/src/steam/spots/more/willowmereTowns.ts
+@@ -417,7 +417,7 @@ export const MORE: More[] = [
+       id: `${MILL}.stones`, place: MILL, who: 'hao', name: 'Ground by Miller Hao',
+       says: 'He puts his arm into your sack up to the elbow, and looks at the ceiling. “He says that it is good,” says Mrs Hao, “and he says, what is it to be? You must show him. No, larger. He cannot see it if you are shy.”',
+       done: 'It is warm. He has tied it with your own knot. He lays his hand on it before he gives it to you, as one lays a hand on a child that is going out.',
+-      makes: [{ what: 'bait_dough', n: 1, uses: [['spirit_rice', 2], ['spirit_grass', 1]], hours: 3 }, { what: 'beast_feed', n: 1, uses: [['spirit_rice', 1], ['spirit_grass', 1]], hours: 3 }, { what: 'wine_yeast', n: 1, uses: [['spirit_rice', 1]], hours: 6 }],
++      makes: [{ what: 'bait_dough', n: 1, uses: [['spirit_rice', 2], ['spirit_grass', 1]], hours: 3 }, { what: 'beast_feed', n: 1, uses: [['spirit_rice', 1], ['spirit_grass', 1]], hours: 3 }, { what: 'wine_yeast', n: 1, uses: [['spirit_rice', 1]], hours: 6 }, { what: 'flour', n: 4, uses: [['spirit_rice', 6]], hours: 3 }],
+     }],
+   },
+ 
+diff --git a/src/steam/works/shipped.ts b/src/steam/works/shipped.ts
+index eaaa613..2f5c59c 100644
+--- a/src/steam/works/shipped.ts
++++ b/src/steam/works/shipped.ts
+@@ -133,7 +133,7 @@ export const SHIPPED_DEFS: Defs = JSON.parse(String.raw`{
+ {"id":"willowmere:whistlingCanes.loom","place":"willowmere:whistlingCanes","who":"lan","name":"Woven by Zhu Lan","says":"“Bring me cane, and I shall see what is in it,” says Zhu Lan. “If you want it to be round, say so now. Afterwards I am always told that it was to be round.”","done":"It has come over the wall. You nearly caught it. There is a strand of your own pattern in one corner, where only you would look for it.","makes":[{"what":"furn_caneMat","n":1,"uses":[["lake_reed",2],["thin_cane",1]],"hours":6},{"what":"furn_caneBlind","n":1,"uses":[["thin_cane",2],["lake_reed",1]],"hours":10},{"what":"furn_caneScreen","n":1,"uses":[["purple_bamboo",2],["lake_reed",2]],"hours":24,"bond":2}]},
+ {"id":"willowmere:thornappleHideout.pot","place":"willowmere:thornappleHideout","who":"kuo","name":"Out of Doctor Kuo’s pot","says":"“You have my note. You can do it yourself, with clean hands,” says Doctor Kuo. “If your hands are not clean, bring me the things, and go and sit with the thorns for a while. They are very restful.”","done":"“It is bitter,” he says. “If it is ever not bitter, throw it away, and move house.”","makes":[{"what":"plain_antidote","n":1,"uses":[["spirit_grass",2],["rice_vinegar",1],["medicine_jar",1]],"hours":6}]},
+ {"id":"willowmere:gooseBlueClayPits.kilnCart","place":"willowmere:gooseBlueClayPits","who":"nie","name":"By cart to the Blue Bowl Kiln","says":"“I go up there with clay, and come down with nothing,” says Carter Nie. “It hurts me, all that empty cart. If you want something thrown, give me the clay for it, and tell me how high it is to be. I show them with my hand.”","done":"It is on the cart, in straw, and his daughter is sitting next to it. She has held it with both arms, the whole way down. “It is still warm,” she says. It was a two hours’ drive.","makes":[{"what":"roof_tile","n":2,"uses":[["blue_clay",1]],"hours":8},{"what":"medicine_jar","n":1,"uses":[["blue_clay",2]],"hours":8},{"what":"furn_clayVase","n":1,"uses":[["blue_clay",2]],"hours":12},{"what":"wine_jar","n":1,"uses":[["blue_clay",3]],"hours":16,"bond":2}]},
+-{"id":"willowmere:townMillrace.stones","place":"willowmere:townMillrace","who":"hao","name":"Ground by Miller Hao","says":"He puts his arm into your sack up to the elbow, and looks at the ceiling. “He says that it is good,” says Mrs Hao, “and he says, what is it to be? You must show him. No, larger. He cannot see it if you are shy.”","done":"It is warm. He has tied it with your own knot. He lays his hand on it before he gives it to you, as one lays a hand on a child that is going out.","makes":[{"what":"bait_dough","n":1,"uses":[["spirit_rice",2],["spirit_grass",1]],"hours":3},{"what":"beast_feed","n":1,"uses":[["spirit_rice",1],["spirit_grass",1]],"hours":3},{"what":"wine_yeast","n":1,"uses":[["spirit_rice",1]],"hours":6}]},
++{"id":"willowmere:townMillrace.stones","place":"willowmere:townMillrace","who":"hao","name":"Ground by Miller Hao","says":"He puts his arm into your sack up to the elbow, and looks at the ceiling. “He says that it is good,” says Mrs Hao, “and he says, what is it to be? You must show him. No, larger. He cannot see it if you are shy.”","done":"It is warm. He has tied it with your own knot. He lays his hand on it before he gives it to you, as one lays a hand on a child that is going out.","makes":[{"what":"bait_dough","n":1,"uses":[["spirit_rice",2],["spirit_grass",1]],"hours":3},{"what":"beast_feed","n":1,"uses":[["spirit_rice",1],["spirit_grass",1]],"hours":3},{"what":"wine_yeast","n":1,"uses":[["spirit_rice",1]],"hours":6},{"what":"flour","n":4,"uses":[["spirit_rice",6]],"hours":3}]},
+ {"id":"house.backMedicine","place":"","name":"The second cupboard","says":"It stands behind the first one, and has no labels. “I know what is in it,” they say, “and now you do.” These are the things that take somebody a whole evening.","done":"It comes in a cup without a handle, which you are to bring back. Nobody brings them back.","makes":[{"what":"eye_drops","n":2,"hours":2,"uses":[["glass_vial",1],["dew_lotus",1],["spirit_grass",1]]},{"what":"honey_salve","n":2,"hours":2,"uses":[["clear_honey",1],["spirit_grass",1],["medicine_jar",1]]},{"what":"toad_breath_pill","n":1,"hours":6,"uses":[["toad_venom",1],["spirit_grass",3]]},{"what":"ginseng_extract","n":1,"hours":10,"uses":[["jade_ginseng",4]]},{"what":"silk_step_pill","n":1,"hours":12,"uses":[["spider_silk",2],["dew_lotus",2]]}]},
+ {"id":"house.backIron","place":"","name":"What does not hang on the wall","says":"They take down a roll of leather, and untie it, and look round once to see who is in the shop. “That we make for people,” they say. “The wall is for customers.”","done":"It is wrapped in a rag that has been washed for it.","makes":[{"what":"iron_knife","n":1,"hours":4,"uses":[["iron_ore",3],["spirit_wood",1]]},{"what":"iron_leash","n":1,"hours":5,"uses":[["iron_ore",5],["spirit_wood",2]]},{"what":"iron_banded_staff","n":1,"hours":24,"uses":[["iron_ore",8],["spirit_jade",3],["ironwood",2],["beast_core_1",1]]},{"what":"coiled_iron_whip","n":1,"hours":24,"uses":[["iron_ore",8],["spirit_jade",3],["ironwood",2],["beast_core_1",1]]},{"what":"iron_ribbed_fan","n":1,"hours":24,"uses":[["iron_ore",8],["spirit_jade",3],["ironwood",2],["beast_core_1",1]]}]},
+ {"id":"house.backStone","place":"","name":"The drawer with the glyphs","says":"It is a flat drawer with a felt bottom, and it squeaks, so that one always hears when somebody is at it. “These I cut on evenings that I have not got,” she says.","done":"She breathes on it, and holds it to the lamp, and then lets you have it, one finger at a time.","makes":[{"what":"seal_stone","n":1,"hours":1,"uses":[["shelf_stone",1]]},{"what":"cutters_lens","n":1,"hours":4,"uses":[["clear_pane",1]]},{"what":"glyph_iron_1","n":1,"hours":6,"uses":[["copper_ore",2],["spirit_grass",2]]},{"what":"glyph_clear_1","n":1,"hours":6,"uses":[["copper_ore",2],["spirit_grass",2]]},{"what":"glyph_fortune_1","n":1,"hours":8,"uses":[["copper_ore",2],["spirit_grass",2]]}]},
+@@ -167,7 +167,7 @@ export const SHIPPED_DEFS: Defs = JSON.parse(String.raw`{
+ {"id":"house.feeds","place":"","name":"Mixed for one beast","says":"“What does it like?” says the feed seller. “Not what should it eat. If it does not like it, you will be eating it.”","done":"The sack has a paw print on it, to say who it is for. Something has been at one corner already.","makes":[{"what":"beast_feed","n":2,"hours":1,"uses":[["spirit_grass",2],["spirit_rice",1]]},{"what":"lotus_seed_cake","n":1,"hours":2,"uses":[["dew_lotus",2],["spirit_rice",2]]},{"what":"bloodvine_jerky","n":1,"hours":4,"uses":[["beast_meat",2],["bloodvine",1]]},{"what":"spirit_beast_feed","n":1,"hours":6,"uses":[["beast_meat",2],["jade_ginseng",1]]}]},
+ {"id":"house.nets","place":"","name":"Lines, nets and pots","says":"He goes on knotting while he talks, and never looks at it. “What are you after?” he says. “Do not tell me it is peace and quiet. That is what they all say.”","done":"“The fish have seen it now,” he says. “Give them a day to forget.”","makes":[{"what":"iron_rod","n":1,"hours":5,"uses":[["iron_ore",5],["spirit_wood",2]]},{"what":"hand_net","n":1,"hours":4,"uses":[["twisted_rope",1],["spirit_thread",1]]},{"what":"crab_pot","n":1,"hours":4,"uses":[["thin_cane",2],["twisted_rope",1]]},{"what":"bait_worms","n":5,"hours":1,"uses":[["spirit_grass",2]]},{"what":"bait_dough","n":5,"hours":2,"uses":[["spirit_rice",2],["spirit_grass",1]]}]},
+ {"id":"house.boatGoods","place":"","name":"For a boat","says":"The ribs of a boat stand in the shed, with a man asleep in them. “Planks, pitch, rope,” says the shipwright. “Everything else about a boat is talk.”","done":"“Now keep the water on the outside,” says the shipwright. It is what he says to everybody.","makes":[{"what":"twisted_rope","n":1,"hours":1,"uses":[["lake_reed",2]]},{"what":"boat_pitch","n":1,"hours":2,"uses":[["pine_resin",1]]},{"what":"boat_plank","n":1,"hours":3,"uses":[["spirit_wood",2]]},{"what":"boat_lantern","n":1,"hours":4,"uses":[["thin_cane",1],["beeswax",1]]},{"what":"boat_sail","n":1,"hours":12,"uses":[["twisted_rope",1],["spirit_thread",2]]},{"what":"boat_tank","n":1,"hours":12,"uses":[["boat_plank",2],["boat_pitch",1]]}]},
+-{"id":"house.miller","place":"","name":"The miller","says":"He grinds what is brought to him, and is paid for it. What he hears over the stone he answers with a nod, so it is as well to show him.","done":"It is still warm from the stone. He has tied the sack with a knot that you will have to cut.","makes":[{"what":"beast_feed","n":6,"uses":[["spirit_rice",6],["spirit_grass",6]],"hours":3},{"what":"bait_dough","n":2,"uses":[["spirit_rice",6],["spirit_grass",4]],"hours":4},{"what":"wine_yeast","n":3,"uses":[["spirit_rice",4]],"hours":12},{"what":"steamed_spirit_rice","n":3,"uses":[["spirit_rice",9]],"hours":5}]},
++{"id":"house.miller","place":"","name":"The miller","says":"He grinds what is brought to him, and is paid for it. What he hears over the stone he answers with a nod, so it is as well to show him.","done":"It is still warm from the stone. He has tied the sack with a knot that you will have to cut.","makes":[{"what":"beast_feed","n":6,"uses":[["spirit_rice",6],["spirit_grass",6]],"hours":3},{"what":"bait_dough","n":2,"uses":[["spirit_rice",6],["spirit_grass",4]],"hours":4},{"what":"wine_yeast","n":3,"uses":[["spirit_rice",4]],"hours":12},{"what":"steamed_spirit_rice","n":3,"uses":[["spirit_rice",9]],"hours":5},{"what":"flour","n":4,"uses":[["spirit_rice",6]],"hours":3}]},
+ {"id":"house.loom","place":"","name":"The loom of the house","says":"She does not weave to sell, but she will do it for people who know where the cups are. Bring what it is made of, and do not stand in the light.","done":"It lies folded on the bench, with a dried flower in it. You are not to say anything about the third row.","makes":[{"what":"spirit_thread","n":2,"uses":[["rabbit_fur",6]],"hours":6},{"what":"furn_caneMat","n":1,"uses":[["lake_reed",3],["thin_cane",1]],"hours":8},{"what":"furn_cushion","n":1,"uses":[["rabbit_fur",5],["spirit_thread",1]],"hours":18},{"what":"woven_silk","n":1,"uses":[["spider_silk",2],["spirit_thread",1]],"hours":36}]}
+ ],
+ "libraries": [

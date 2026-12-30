@@ -89,17 +89,17 @@ The wreck in the Thousand Isles is also reached by flying only, by the owner's c
 
 ## 4. c84: grain, flour, one dish
 
-Next batch of goods. Every name here is a draft for the coordinator.
+For the pack after World-e5. The owner approved the names Flour and Millrace Cake on 29 December.
 
 | Step | In | Out | Worth, in and out (selling price) |
 |---|---|---|---|
 | The miller grinds, three hours | 6 Spirit Rice | 4 Flour, 2 each | 12 to 8 |
-| One dish at the kitchen | 2 Flour, 1 Pale Honey | 1 Millrace Cake, 6, heals 75 | 7 to 6 |
+| One dish at the beekeeper's bench | 2 Flour, 1 Pale Honey | 1 Millrace Cake, 6, heals 75 | 7 to 6 |
 
 - From grain to cake a loss at every step, so there is no loop, even with rice sold at the price it is bought for. It must hold against the cheapest market price too: `src/data/steamCrafts.test.ts` has that rule, and flour and cake join it.
 - 75 is above steamed rice (50) and well under braised meat (220).
 - Flour is one more line in the miller's list (`house.miller`), in every mill of the world.
-- **The dish** goes among the kitchen's own recipes, since "Cook with what it has ground" opens that kitchen. The website shares the list and has no flour, so there the recipe must stay hidden, and it must not count as missing or be sold in a restaurant. That filter is new and is tested first. Two new goods need no change of the save.
+- **The dish** is a piece of beekeeping, not a kitchen recipe as first planned: the website shares the kitchen's list. Written: `patches/after-e5-flour.md`. Two new goods need no change of the save.
 
 ## 5. c83: the mirror hall by hand
 
