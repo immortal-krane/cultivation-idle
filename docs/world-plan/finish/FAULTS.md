@@ -146,4 +146,4 @@ Balance, also on the website; nothing changes in World-e6. The coordinator puts 
 - **Hemp Robe** at the Unity of Destruction: 7 paid (6 in a city), about 8.7 back.
 - **Iron Sword** at the same Unity: 48 paid in a city, 49.8 back.
 - Before steam-lore joins main: `rankedArgs.test.ts` fails, for `Game.world` is not in its list. `world` has to be shut to web pages by name. **Nobody runs `npm run ranked-args` on this branch**: it would let a page send it.
-- **"The upper gallery" at Cinnabar Cut stands at the corner of a brick house, in a yard** (1393/-1633, `lent-dust/lastlands-lent-gallery-0-asked.png`): "Take a lamp, and go in", and there is nothing to go into. The work itself runs. It wants a place at the rock and the land built again: after Thursday.
+- **"The upper gallery" at Cinnabar Cut stands at the corner of a brick house, in a yard** (1393/-1633, `lent-dust/lastlands-lent-gallery-0-asked.png`): "Take a lamp, and go in", and there is nothing to go into. The work itself runs. A patch is ready for World-e6 (`patches/after-e5-upper-gallery`): before the mouth of the village's own mine, 1476.1/-1589.1. Open until it is built and played.
