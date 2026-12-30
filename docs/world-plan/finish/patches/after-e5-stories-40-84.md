@@ -1,7 +1,7 @@
 # The small stories 40 to 84, for the pack after World-e5
 
 `after-e5-stories-40-84.patch` holds one book file, `Stories.SmallB.cs`, and its checks. **It does not compile alone**: the hook (`Stories.cs`,
-`Stories.Things.cs`, the tour) is ex-lands-1's patch, which goes on first. The two halves do not need each other. This replaces the
+`Stories.Things.cs`, the tour) is ex-lands-1's patch, `after-e5-small-stories.patch`, which goes on first. The two halves do not need each other. This replaces the
 first form of this patch (8b7cd64e), which had a hook of its own.
 
 The owner said yes to every line on 29 December 2026. 42 pieces, 154 lines (57 and 80 have no words; 84 is the way 67 is played).

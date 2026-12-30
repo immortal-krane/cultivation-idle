@@ -1,6 +1,6 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
 new file mode 100644
-index 0000000..95f1c33
+index 0000000..5780db0
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
 @@ -0,0 +1,444 @@
@@ -393,15 +393,15 @@ index 0000000..95f1c33
 +
 +            things.AddRange(new[]
 +            {
-+                new Prop { id = "clearingBell/bellWeed", land = "leviathanCoast", model = "bellWeed", en = new Vector2(10868f, 1060f), face = 0f, bar = "clearingBell/weed", hand = true }, // long wet weed hanging in the Tide Bell's mouth
++                new Prop { id = "clearingBell/bellWeed", land = "leviathanCoast", model = "bellWeed", en = new Vector2(10868f, 1060f), face = 0f, bar = "clearingBell/weed", hand = true, through = true }, // long wet weed hanging in the Tide Bell's mouth
 +                new Prop { id = "patientGoose/stern", land = "leviathanCoast", model = "gooseStern", en = new Vector2(10683f, 557.5f), face = 320f }, // the other end of the hull whose bow lies there
 +                new Prop { id = "patientGoose/jar", land = "leviathanCoast", model = "potClay", en = new Vector2(10672.4f, 566.2f), face = 0f }, // the jar beside the two crates
-+                new Prop { id = "lastFlag/down", land = "soulValley", model = "smallFlagDown", en = new Vector2(-1984.4f, 3107.6f), face = 0f, bar = "lastFlag/set", hand = true },
++                new Prop { id = "lastFlag/down", land = "soulValley", model = "smallFlagDown", en = new Vector2(-1984.4f, 3107.6f), face = 0f, bar = "lastFlag/set", hand = true, through = true },
 +                new Prop { id = "lastFlag/up", land = "soulValley", model = "smallFlagUp", en = new Vector2(-1984.4f, 3107.6f), face = 0f, after = "lastFlag/set", hand = true },
-+                new Prop { id = "tastesOfMud/thread", land = "venomJungle", model = "greenThread", en = new Vector2(5058f, -5131f), face = 60f, bar = "tastesOfMud/gap" },
-+                new Prop { id = "tastesOfMud/seep", land = "venomJungle", model = "venomSeep", en = new Vector2(4470f, -5092f), face = 0f }, // above the falls whose water runs down to Fernwater (campFalls)
++                new Prop { id = "tastesOfMud/thread", land = "venomJungle", model = "greenThread", en = new Vector2(5058f, -5131f), face = 60f, bar = "tastesOfMud/gap", through = true },
++                new Prop { id = "tastesOfMud/seep", land = "venomJungle", model = "venomSeep", en = new Vector2(4470f, -5092f), face = 0f, through = true }, // above the falls whose water runs down to Fernwater (campFalls)
 +                new Prop { id = "rudeToIt/post", land = "thousandIsles", model = "tidePost", en = new Vector2(8806f, -2000f), face = 0f },
-+                new Prop { id = "rudeToIt/hole", land = "thousandIsles", model = "postHole", en = new Vector2(8807.4f, -2000.6f), face = 0f }, // two steps up the beach
++                new Prop { id = "rudeToIt/hole", land = "thousandIsles", model = "postHole", en = new Vector2(8807.4f, -2000.6f), face = 0f, through = true }, // two steps up the beach
 +                new Prop { id = "nearlyReady/lantern", land = "ghostlightFens", model = "openLantern", en = new Vector2(-2268f, -5116f), face = 0f }, // with its bench
 +                new Prop { id = "leftEarly/chair", land = "ghostlightFens", model = "chairOnBoards", en = new Vector2(-905f, -6468.5f), face = 180f }, // before the shrine's step, turned to the water
 +                new Prop { id = "roomForName/names1", land = "cloudpiercer", model = "cutNames", en = new Vector2(8572f, 3078f), face = 0f, high = 140f }, // full of names
@@ -412,7 +412,7 @@ index 0000000..95f1c33
 +                new Prop { id = "countedTrees/stump", land = "southernWilds", model = "thornStump", en = new Vector2(7845f, -4935f), face = 0f },
 +                new Prop { id = "pathFirst/pit", land = "southernWilds", model = "boarPit", en = new Vector2(8133f, -6405f), face = 0f },
 +                new Prop { id = "pathFirst/loose", land = "southernWilds", model = "looseFence", en = new Vector2(8145f, -6413f), face = 0f, bar = "pathFirst/fence", hand = true },
-+                new Prop { id = "pathFirst/open", land = "southernWilds", model = "openFence", en = new Vector2(8145f, -6413f), face = 0f, after = "pathFirst/fence", hand = true },
++                new Prop { id = "pathFirst/open", land = "southernWilds", model = "openFence", en = new Vector2(8145f, -6413f), face = 0f, after = "pathFirst/fence", hand = true, through = true },
 +                new Prop { id = "sameCup/cup", land = "kunlun", model = "teaCup", en = new Vector2(8262.2f, 1031.8f), face = 0f }, // beside the footprint
 +                new Prop { id = "sameCupWell/cup", land = "cloudpiercer", model = "teaCup", en = new Vector2(8943f, 3181.4f), face = 0f, high = 259f }, // on the well's rim
 +                new Prop { id = "beenTold/stone", land = "fallenBattlefield", model = "blankGrave", en = new Vector2(2431f, -3850f), face = 90f },
@@ -425,10 +425,10 @@ index 0000000..95f1c33
 +                new Prop { id = "handsIsles/notices", land = "thousandIsles", model = "noticeBoard", en = new Vector2(8840f, -2014f), face = 0f },
 +                new Prop { id = "handsField/grave", land = "fallenBattlefield", model = "weedyGrave", en = new Vector2(2425f, -3856f), face = 90f },
 +                new Prop { id = "handsFens/grave", land = "ghostlightFens", model = "weedyGrave", en = new Vector2(-1310f, -4690f), face = 0f },
-+                new Prop { id = "countAgain/list", land = "soulValley", model = "musterList", en = new Vector2(-3150f, 2150f), face = 235f, high = 59.8f }, // on the desk; better with, open without (48)
-+                new Prop { id = "firstSentence/sheet", land = "soulValley", model = "sealAndSheet", en = new Vector2(-3150f, 2150f), face = 235f, high = 59.8f }, // on the desk; better with, open without (50)
-+                new Prop { id = "rollsIt/bag", land = "cloudpiercer", model = "foldedBag", en = new Vector2(7633f, 2589f), face = 228f, bar = "rollsIt/rice", hand = true, high = 110f, up = 1.5f }, // by the door; better with, open without (59)
-+                new Prop { id = "halfDone/page", land = "southernWilds", model = "stickAndPage", en = new Vector2(7812f, -4958f), face = 0f }, // among the roots; better with, open without (63)
++                new Prop { id = "countAgain/list", land = "soulValley", model = "musterList", en = new Vector2(-3150f, 2150f), face = 235f, high = 59.8f, through = true }, // on the desk; better with, open without (48)
++                new Prop { id = "firstSentence/sheet", land = "soulValley", model = "sealAndSheet", en = new Vector2(-3150f, 2150f), face = 235f, high = 59.8f, through = true }, // on the desk; better with, open without (50)
++                new Prop { id = "rollsIt/bag", land = "cloudpiercer", model = "foldedBag", en = new Vector2(7633f, 2589f), face = 228f, bar = "rollsIt/rice", hand = true, high = 110f, up = 1.5f, through = true }, // by the door; better with, open without (59)
++                new Prop { id = "halfDone/page", land = "southernWilds", model = "stickAndPage", en = new Vector2(7812f, -4958f), face = 0f, through = true }, // among the roots; better with, open without (63)
 +                // Pedlar Fan's cart, beside them in each land and gone the morning after they have spoken
 +                new Prop { id = "wrongPlace/cart", land = "frostpeak", model = "goodsCartSacks", en = new Vector2(4068.2f, 2825.6f), bar = "fans", barNights = 1 },
 +                new Prop { id = "wrongPlaceSands/cart", land = "mirageSands", model = "goodsCartSacks", en = new Vector2(6516.2f, -3835.4f), bar = "umbrellas", barNights = 1 },
