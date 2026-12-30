@@ -17,6 +17,8 @@ Put in with `git apply --ignore-whitespace e3-more-checks.patch`.
 Routes in `../routes/routes.txt` (made by `make-routes.mjs` from the builder's own lists; make them again if a land's roads change):
 `sect`, `marsh`, `causeway`, `longStair`, 21 `road-<land>-<land>` (250 minutes one way at a run: spread them over spare time),
 16 `lair-<land>` (under 2 minutes each). The lairs of the Coast and the Isles end in water: there "stuck" is no fault.
+The last leg of a `lair-` walk is a straight line from the road to the lair, and the roads are from lists older than World-e4: a FAIL there says where to look, not that
+a player is stopped (read for World-e4 in [lair-tree-and-throne.md](../faults/lair-tree-and-throne.md)). To prove a lair can be come to: `-savecheck sites -only terror_ -from 20`.
 The times are reckoned, not measured.
 
 # Checks for the owner's walk, for World-e5 (29 December 2026)
