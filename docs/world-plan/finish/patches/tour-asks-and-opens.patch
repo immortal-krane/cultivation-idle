@@ -32,15 +32,17 @@ index 0000000..18a5e24
 \ No newline at end of file
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Asks.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Asks.cs
 new file mode 100644
-index 0000000..7aa7865
+index 0000000..3cf68bb
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Asks.cs
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,129 @@
 +// The rest of what a page offers, for the tour that uses it (-places ... -use), and what the pages look like on the screen.
 +//
-+//   -use        also asks every question ("ask:", and what they have heard), opens whatever somebody keeps ("serve:": a counter, a meal, tea, a bed, the doctor, the
++// Without -asks and -pagepics, -use does just what it did before.
++//
++//   -asks       with -use: asks every question ("ask:", and what they have heard), opens whatever somebody keeps ("serve:": a counter, a meal, tea, a bed, the doctor, the
 +//               boats, a town's own pages) and does one small thing there, and works at the benches until something is made.
-+//   -noworks    with -use: the works are opened and their benches worked at, but nothing else of them is pressed. For a land where -use has been played already.
++//   -noworks    with -use -asks: the works are opened and their benches worked at, but nothing else of them is pressed. For a land where -use has been played already.
 +//   -pagepics   with -use: a picture of one page of each kind, drawn by the same code as for a player. -allpagepics: of every page that is opened.
 +//
 +// places-uses.txt has the lines ASKED, SERVES, SERVED, MADE (or BENCH, when nothing was made) and PICTURE. A check only: no player's game comes here.
@@ -57,15 +59,15 @@ index 0000000..7aa7865
 +{
 +    public sealed partial class PlacesTour
 +    {
-+        const int BenchesMost = 12, PicturesMost = 400; int asked_, served_, servedPresses, benches, made_, pictures; bool noWorks, pagePics, allPics;
++        const int BenchesMost = 12, PicturesMost = 400; int asked_, served_, servedPresses, benches, made_, pictures; bool asks, noWorks, pagePics, allPics;
 +        readonly HashSet<string> drawn = new HashSet<string>(); // for the whole run: one of each kind is enough
 +
 +        void Begun()
 +        {
-+            var args = Environment.GetCommandLineArgs(); noWorks = Array.IndexOf(args, "-noworks") >= 0; allPics = Array.IndexOf(args, "-allpagepics") >= 0; pagePics = allPics || Array.IndexOf(args, "-pagepics") >= 0; asked_ = served_ = servedPresses = benches = made_ = 0;
++            var args = Environment.GetCommandLineArgs(); asks = Array.IndexOf(args, "-asks") >= 0; noWorks = asks && Array.IndexOf(args, "-noworks") >= 0; allPics = Array.IndexOf(args, "-allpagepics") >= 0; pagePics = allPics || Array.IndexOf(args, "-pagepics") >= 0; asked_ = served_ = servedPresses = benches = made_ = 0;
 +        }
 +
-+        static bool Offered(string id) { return id == "hear" || id.StartsWith("work:", StringComparison.Ordinal) || id.StartsWith("ask:", StringComparison.Ordinal) || id.StartsWith("serve:", StringComparison.Ordinal); }
++        bool Offered(string id) { return id.StartsWith("work:", StringComparison.Ordinal) || asks && (id == "hear" || id.StartsWith("ask:", StringComparison.Ordinal) || id.StartsWith("serve:", StringComparison.Ordinal)); }
 +
 +        // ---- Questions, and what somebody keeps
 +
@@ -115,7 +117,7 @@ index 0000000..7aa7865
 +
 +        IEnumerator Bench(NamedPlace gate, string who, string work, JsonValue came)
 +        {
-+            string craft = Hunts.S(came, "bench"); var page = came["page"]; if (craft.Length == 0 || page != null && page.IsObject) yield break; // as in Folk.Show
++            if (!asks) yield break; string craft = Hunts.S(came, "bench"); var page = came["page"]; if (craft.Length == 0 || page != null && page.IsObject) yield break; // as in Folk.Show
 +            string head = who + " [" + work + "] " + craft + ": "; if (benches >= BenchesMost) { Used("  BENCH " + head + "not tried, there were " + BenchesMost + " before it"); yield break; }
 +            benches++; k.Hud.CloseAll(); yield return null; w.enabled = true; Vector3 stand = w.transform.position, on = w.transform.forward; float yaw = w.transform.eulerAngles.y;
 +            // The number at the end: work laid down at a bench is gone on with there, and then no page opens. Each of these is a bench of its own.
@@ -173,7 +175,7 @@ index 0000000..88d3a65
 +guid: fd7b39230bbc31948be6071de485614c
 \ No newline at end of file
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Uses.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Uses.cs
-index cf37e9d..c31bd02 100644
+index cf37e9d..8e764a8 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Uses.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.Uses.cs
 @@ -3,7 +3,7 @@
@@ -218,7 +220,7 @@ index cf37e9d..c31bd02 100644
              }
              foreach (var s in shut.Values) Used("SHUT " + s); hour = k.clock.hour = was;
 -            Look(land + ": " + usedWorks + " works used with " + usedPresses + " presses, " + shut.Count + " shut, in " + ((Time.realtimeSinceStartup - begun) / 60f).ToString("0") + " minutes (places-uses.txt)");
-+            Look(land + ": " + usedWorks + " works used with " + usedPresses + " presses, " + shut.Count + " shut, " + asked_ + " questions asked, " + served_ + " services opened with " + servedPresses + " presses, " + made_ + " of " + benches + " benches worked at, " + pictures + " pictures of pages, in " + ((Time.realtimeSinceStartup - begun) / 60f).ToString("0") + " minutes (places-uses.txt)");
++            Look(land + ": " + usedWorks + " works used with " + usedPresses + " presses, " + shut.Count + " shut, " + (!asks ? "" : asked_ + " questions asked, " + served_ + " services opened with " + servedPresses + " presses, " + made_ + " of " + benches + " benches worked at, ") + (!pagePics ? "" : pictures + " pictures of pages, ") + "in " + ((Time.realtimeSinceStartup - begun) / 60f).ToString("0") + " minutes (places-uses.txt)");
          }
  
          /// <summary>One work: what was seen last is pressed first, so that a page is used while it stands. A button seen earlier can be pressed later too: the engine goes by its id.</summary>
