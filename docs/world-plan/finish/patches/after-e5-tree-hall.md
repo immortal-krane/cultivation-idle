@@ -1,6 +1,6 @@
 # The hall in the hollow tree (card c74), for the pack AFTER World-e5
 
-**Hold it** until the kit has `cavernHollowTree` (set `cellars`, recipe `cellars.py` on main) and the name over the way in is read by the owner: "the hall in the hollow tree".
+**Hold it** until the kit has `cavernHollowTree` (set `cellars`, recipe `cellars.py` on main). The name "the hall in the hollow tree" is approved by the owner on 29 December, word for word.
 
 - **Files:** `Lairs.cs` (one row, one new number `reads`), `LairTour.cs` (the check asks for as many things to read as the row says: 4 in the two old ones, none here).
 - **No land is built again.** The way in is made when the ground comes in, at the black doorway at the back of the hollow bole.
