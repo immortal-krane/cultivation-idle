@@ -371,3 +371,19 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - First looks judged (prep-6-8): the canals' water and leaves and the west mill's wheel go one way (L1379 closed); the untouched flowers (L2661 closed). The silent mill's wheel was not seen: `willowmere-w2-silent-wheel eye -1638 -976 3 135 12 0 hour=10 burst=12 every=0.5`, with the next run in Willowmere.
 - Still the owner's to say: what is strange about the Miller's Silent Wheel. It turned with no water before; since World-e5 water runs past it, so by day it looks like any mill, while the people of Millrace call it the mill that stands still.
 - **Kunlun's mine in World-e5, three visits (`unity/out/e5/mines-kunlun`, `-again`, `-later`): no ore taken, so black iron stays unproven.** Passed: 53.5 m on foot from the road to the mouth, off both benches and home again, out into daylight, saved before the mouth, opened again 0.1 m from it. Failed on all three: the one seam was never reached, with falls of 56 to 206 m. By the plans (read by the expansion, nobody has walked it as a player) the check's own point (-3.5, 45.2) lies inside a stone block, and it set the walker down in the stone. Mended in `after-e5-mine-way`, for World-e6; the three visits are played again there. S1616 and E472.5 (mining) stay open.
+
+## World-e5, the short checks (30 December, 05:28 to 06:56)
+
+No exception in any log. Reports: `unity/out/e5/<name>/savecheck-*.txt`.
+
+| Check | Result |
+| --- | --- |
+| Two lives, one save | 7 of 7; the save is the same byte for byte after the game closed |
+| Mines | Battlefield 20, 16, 16, all pass. Soul Valley 26 of 27, 21, 21: ore taken on all three visits; **open:** the way from the road, "no floor for three seconds" at -1520.7 E, 2228.5 N. Kunlun: no ore, by the check's own point in a stone block (SET-6.md) |
+| Camera in the houses of Red Dust | mended 94 pass 9 fail, without the mend 20 pass 10 fail; `resRichC` still blinks 0.2 to 0.3 s; the cells 20 of 20 |
+| Forges, lamps, grounds, the Sage's seat, bow | 21 of 22 (Frostpeak 1: no room before its anvil), 12, 6, 3, 4: pass |
+| A day walked | 5 of 6: out up to 4.3 m from their own door |
+| The Watcher's drum | not checked: `hpWatchersPlatform` has no spot |
+| Must fail, and did | old smith 10, lava only 2, lamps by walls 9 |
+| A hunt by hand | 8 of 9: **after being brought down nothing fell in 150 s** (game or check, not known) |
+| Hunting places, herds | 5; Wilds 18, Cloudpiercer 12, Azure 23: pass |
