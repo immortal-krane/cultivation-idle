@@ -14,6 +14,7 @@ after-e5-last-lands
 after-e5-one-full-stop
 after-e5-label-waits
 main:unity/out/handover/world-overhaul/prep/checks/look-cost
+main:unity/out/handover/world-overhaul/prep/faults/camera-post-in-room
 after-e5-mist-for-less
 after-e5-no-lone-walk
 after-e5-sage-tree
