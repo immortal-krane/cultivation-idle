@@ -391,10 +391,10 @@ function climbIfReady(ctx: GameContext, inst: TreasureInstance): boolean {
 export const TEMPER_POINTS = 0.5;
 export const TEMPER_CORES = 5;
 
-/** What tempering this treasure takes: the beast cores of its band, and stones by your realm. */
-export function temperCost(state: GameState, inst: TreasureInstance): { core: string; cores: number; stones: number } {
+/** What tempering this treasure takes: the beast cores of its band, and stones by its own realm. */
+export function temperCost(_state: GameState, inst: TreasureInstance): { core: string; cores: number; stones: number } {
   const def = treasureDef(inst);
-  return { core: coreOfRealm(Math.max(2, def.realmReq)), cores: TEMPER_CORES, stones: Math.round(300 * Math.pow(4, state.player.realm)) };
+  return { core: coreOfRealm(Math.max(2, def.realmReq)), cores: TEMPER_CORES, stones: Math.round(300 * Math.pow(4, def.realmReq)) };
 }
 
 function treasureDay(state: GameState): number {

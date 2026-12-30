@@ -259,7 +259,7 @@ describe('the doors of the Steam world', () => {
 
   it('claims a finished mission once, and counts a delivery’s goods', () => {
     disciple((s) => {
-      s.sect.missions[0] = { uid: 900, type: 'deliver', target: 'spirit_grass', qty: 5, base: 0, contribution: 60, stones: 40 };
+      s.sect.missions[0] = { uid: 900, type: 'deliver', target: 'spirit_grass', qty: 5, base: 0, contribution: 60, stones: 40, stat: null };
       s.bank.spirit_grass = 7;
     });
     const page = answer('elder', HEAD, 'mission:900').page!;

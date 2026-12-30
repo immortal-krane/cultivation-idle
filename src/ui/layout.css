@@ -1275,19 +1275,32 @@ a { color: var(--jade); }
   object-fit: contain;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
 }
-.monster-portrait.painted.boss { overflow: hidden; }
-/* A boss is framed in gold, and breathes. Reduced motion keeps the frame and drops the breathing. */
+.monster-portrait.painted.boss img { border-radius: 10px; }
+/* A boss is framed in gold, and breathes. Reduced motion keeps the frame and drops the breathing.
+   The bright glow is drawn once and faded in and out: opacity costs a slow machine nothing, where
+   a shadow that grows is redrawn every frame. */
 .monster-portrait.boss {
+  position: relative;
+  overflow: visible;
   border: 2px solid var(--gold);
-  box-shadow: 0 0 14px rgba(216, 180, 74, 0.35);
+  box-shadow: 0 0 10px rgba(216, 180, 74, 0.25);
+}
+.monster-portrait.boss::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 22px rgba(216, 180, 74, 0.5);
+  opacity: 0.4;
+  pointer-events: none;
   animation: boss-breathe 3.2s ease-in-out infinite;
 }
 @keyframes boss-breathe {
-  0%, 100% { box-shadow: 0 0 10px rgba(216, 180, 74, 0.25); }
-  50% { box-shadow: 0 0 22px rgba(216, 180, 74, 0.5); }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .monster-portrait.boss { animation: none; }
+  .monster-portrait.boss::after { animation: none; }
 }
 
 /* ── The fight (CombatPage's BattlePanel) ──────────────────────────
@@ -1990,8 +2003,7 @@ details > summary { transition: color 0.15s; }
 
 /* A boss card leads with its painting, edge to edge across the top. */
 .boss-card { border-color: rgba(216, 180, 74, 0.55); padding-top: 0; overflow: hidden; }
-/* A painted scene across the top of a panel (art/OTHER-ART-PROMPTS.txt): an opportunity's moment, a
-   fight's battleground. Above the words, never under them, and fading into the panel at its foot. */
+/* A fight's battleground fades into the panel above the words. */
 .scene-band {
   display: block;
   width: calc(100% + 40px);
@@ -2006,8 +2018,6 @@ details > summary { transition: color 0.15s; }
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
-/* A companion's meeting painting standing in for an encounter: their face is near the top. */
-.scene-band.face { object-position: 50% 12%; }
 .boss-banner {
   display: block;
   width: calc(100% + 2 * var(--card-pad, 12px));
@@ -2046,8 +2056,12 @@ details > summary { transition: color 0.15s; }
 /* Beside the sidebar, not under it: laid across the whole window, the painting's seated figure fell
    behind the sidebar on a desktop and only dark sky showed past it, so the page looked bare where a
    narrower window had the painting (the owner, 2026-11-25). */
-@media (min-width: 761px) { .app-backdrop { left: 220px; width: auto; } }
-@media (min-width: 1201px) { .app-backdrop { left: 236px; } }
+/* The game is its own stacking context, so z-index -1 means behind the pages and no further. Without
+   it, the backdrop sat under the body's background and a desktop saw plain black (a phone's .app is
+   fixed, which is why only phones ever showed the painting). */
+.app { isolation: isolate; }
+@media (min-width: 761px) { .app-backdrop { left: 220px; width: calc(100% - 220px); } }
+@media (min-width: 1201px) { .app-backdrop { left: 236px; width: calc(100% - 236px); } }
 
 /* ── A place, opened from the map ─────────
    Wide enough for a market, and tall: most of the screen, so the map behind reads as where you
@@ -2769,22 +2783,8 @@ textarea.bio {
 /* A dialog closed from its own ✕, backdrop or Escape steps back before it goes (ui/components.tsx,
    Modal). Its contents stay at full strength: the colour of the backdrop fades, and the dialog only
    moves, as it does arriving (DESIGN.md: never dim text with opacity). */
-.modal-backdrop.closing { animation: backdrop-out 0.14s ease-in forwards; }
-.modal.closing { animation: modal-out 0.14s ease-in forwards; pointer-events: none; }
-@keyframes backdrop-out {
-  from { background-color: rgba(0, 0, 0, 0.6); }
-  to { background-color: rgba(0, 0, 0, 0); }
-}
-@keyframes modal-out {
-  from { transform: none; }
-  to { transform: translateY(8px) scale(0.98); }
-}
-
-/* A dialog closed from its own ✕, backdrop or Escape steps back before it goes (ui/components.tsx,
-   Modal). Its contents stay at full strength: the colour of the backdrop fades, and the dialog only
-   moves, as it does arriving (DESIGN.md: never dim text with opacity). */
-.modal-backdrop.closing { animation: backdrop-out 0.14s ease-in forwards; }
-.modal.closing { animation: modal-out 0.14s ease-in forwards; pointer-events: none; }
+.modal-backdrop.closing { animation: backdrop-out 0.14s var(--ease-out) forwards; }
+.modal.closing { animation: modal-out 0.14s var(--ease-out) forwards; pointer-events: none; }
 @keyframes backdrop-out {
   from { background-color: rgba(0, 0, 0, 0.6); }
   to { background-color: rgba(0, 0, 0, 0); }
@@ -3274,7 +3274,11 @@ textarea.bio {
 }
 .away-strip .away-note-text { flex: 1 1 auto; min-width: 0; }
 .away-strip > .row { flex: none; }
-@media (max-width: 760px) { .away-strip { margin: 8px 0 6px; } }
+/* A phone gives the note as little of the screen as its two presses allow. */
+@media (max-width: 760px) {
+  .away-strip { margin: 6px 0 2px; padding: 2px 4px 2px 8px; }
+  .away-strip .away-note-text { font-size: var(--text-xs); line-height: 1.3; }
+}
 
 /* The Dungeons tab's search (CombatPage DungeonList): a label and a box that takes the width. */
 .dungeon-find { max-width: 36rem; }
@@ -3399,3 +3403,25 @@ textarea.bio {
 .jump-target { scroll-margin-top: 12px; }
 .jump-target:focus { outline: none; }
 .jump-target:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ── Working pages reach their choices (UI review, 2026-12-28) ── you come to Combat, a profession or
+   Opportunities to act, so the painting and the notices above the first choice take less room. */
+.app:is(.page-combat, .page-skill, .page-opportunities) .page-banner { margin-bottom: 12px; padding-top: 14px; padding-bottom: 10px; }
+.app:is(.page-combat, .page-skill, .page-opportunities) .page-banner.has-art { min-height: 104px; }
+.combat-weapon { flex-direction: row; gap: 6px 12px; justify-content: space-between; }
+.combat-weapon > span:first-child { flex: 1 1 30em; }
+.place-folds { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.place-folds > details { margin: 0; min-width: 0; max-width: 100%; }
+.place-folds > details[open] { flex-basis: 100%; }
+@media (max-width: 760px) {
+  .app:is(.page-combat, .page-skill, .page-opportunities) .page-banner.has-art { min-height: 80px; }
+  .app:is(.page-combat, .page-skill, .page-opportunities) .page-banner-sub { display: none; }
+  .combat-weapon > span:first-child { flex-basis: 100%; }
+  .combat-weapon-how { display: none; }
+  /* All four sections in one row: still all in view, half the height of two columns (idle.css). */
+  .app.page-combat .main .tabs[role='tablist'][role='tablist'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .app.page-combat .main .tabs[role='tablist'][role='tablist'] > button { padding-inline: 2px; font-size: var(--text-sm); line-height: 1.15; }
+}
+
+/* The breakthrough's small print ran 130 characters to a line on a wide screen. */
+.breakthrough-panel .faint.text-xs { max-width: 76ch; }

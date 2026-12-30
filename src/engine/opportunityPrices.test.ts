@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MERCHANT_REALM_PRICE, MERCHANTS } from '../data/merchants';
+import { MERCHANTS } from '../data/merchants';
 import { ITEMS } from '../data/items';
 import { OPPORTUNITIES } from '../data/opportunities';
 import { REALMS } from '../data/realms';
@@ -13,13 +13,14 @@ describe('encounter stalls price goods by their worth', () => {
 
   it('finds the stalls', () => expect(buys.length).toBeGreaterThan(0));
 
-  it('never asks more than the goods are worth at the dearest merchant markup and realm rise, at every realm', () => {
+  it('never asks more than the goods are worth at the dearest merchant markup, at every realm', () => {
     for (const { o, c } of buys) {
       const worth = c.success.items!.reduce((n, it) => n + ITEMS[it.itemId].sellPrice * it.qty, 0);
       for (let realm = 0; realm < REALMS.length; realm++) {
         const price = choiceCost(c, realm).stones;
-        expect(price, `${o.id}/${c.id} at realm ${realm}`).toBeLessThanOrEqual(Math.ceil(worth * dearest * Math.pow(MERCHANT_REALM_PRICE, realm)));
+        expect(price, `${o.id}/${c.id} at realm ${realm}`).toBeLessThanOrEqual(Math.ceil(worth * dearest));
         expect(price).toBeGreaterThan(0);
+        expect(price).toBe(choiceCost(c, 0).stones);
       }
     }
   });

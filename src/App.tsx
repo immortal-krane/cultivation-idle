@@ -15,6 +15,7 @@ import { LazyPageWait, QuickSearchShell } from './ui/LazyWait';
 import { lazyPart } from './ui/lazyPart';
 import { SessionSplash } from './ui/auth/Splash';
 import { AwayHeadline, AwayNote } from './ui/AwayHeadline';
+import { awayCounted } from './ui/awayNote';
 import { forgetAwayOpened, useAwayOpened } from './ui/awayOpened';
 import { duration, fmt, fmtInt, fmtBar } from './ui/format';
 import { PathGlyph, SkillGlyph, PageGlyph, RealmEmblem } from './ui/art/Art';
@@ -1257,6 +1258,7 @@ function OfflineModal() {
       <AwayHeadline o={o} onDone={done} />
       {/* The absence as a passage first (engine/systems/away.ts), and the numbers folded beneath it
           for anyone who wants them. At the simplest level of detail, the passage is all there is. */}
+      {o.simulatedSeconds < o.seconds && <p className="faint text-sm">{awayCounted(o)}. The days below are the world&rsquo;s.</p>}
       <div className="away-story">
         {keyed(o.story, (line) => line).map(({ item: line, key }) => (
           <p key={key}>{line}</p>
@@ -1327,10 +1329,8 @@ function AwayNumbers({ o }: { o: OfflineSummary }) {
   return (
     <details className="detail-2 away-numbers">
       <summary className="muted text-sm">The numbers</summary>
-      <div className="faint text-xs">
-        You were away for {duration(o.seconds)}
-        {o.simulatedSeconds < o.seconds && ` (${duration(o.simulatedSeconds)} counted)`}.
-      </div>
+      {/* Past the cap the head of the report has already said how long, and how much counted. */}
+      {o.simulatedSeconds >= o.seconds && <div className="faint text-xs">You were away for {duration(o.seconds)}.</div>}
       <div className="kv">
         {rows.map(([label, value]) => (
           <Fragment key={label}>

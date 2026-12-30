@@ -928,5 +928,5 @@ export function lowestEdibleRank(eaterRank: number): number {
 export const MAX_LEADS = 3;
 /** How many kills in the region a lead takes. */
 export const LEAD_KILLS = 60;
-/** What a rumour costs on the Treasures page, before the realm (×4 a realm, as encounters pay). */
+/** What a rumour costs on the Treasures page, before discounts or a targeted search. */
 export const LEAD_PRICE_BASE = 150;

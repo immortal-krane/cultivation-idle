@@ -9,6 +9,9 @@ describe('numbers a player reads', () => {
   it('groups small amounts and shortens big ones', () => {
     expect(amount(12_500)).toBe((12_500).toLocaleString());
     expect(amount(270_000_000_000)).toBe('270.0B');
+    expect(shortNumber(8.747106444164172e224)).toBe('8.7e224');
+    expect(shortNumber(Number.MAX_VALUE, 2)).toBe('1.80e308');
+    expect(shortNumber(2e63)).toBe('2.0Vg');
     expect(shortNumber(4.3e21)).toBe('4.3Sx');
     expect(amount(-2_500_000)).toBe('-2.5M');
   });

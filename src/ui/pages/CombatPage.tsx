@@ -187,7 +187,6 @@ export function CombatPage({ region: opening }: { region?: string }) {
 
       {section === 'hunting' && (
         <>
-      <HuntSupplies />
       <FoeSearch regions={[...reachable, ...below]} perJob={perJob} setPerJob={setPerJob} keepHeal={keepHeal} setKeepHeal={setKeepHeal} />
 
       <div className="tabs">
@@ -198,9 +197,11 @@ export function CombatPage({ region: opening }: { region?: string }) {
         ))}
       </div>
 
+      {/* The other places fold side by side, so the beasts are not three rows further down. */}
+      <div className="place-folds mb-3">
       {easier.length > 0 && (
-        <details className="section-fold mb-3">
-          <summary className="faint text-sm">Places below you ({easier.length})</summary>
+        <details className="section-fold">
+          <summary className="faint text-sm">Below you ({easier.length})</summary>
           <div className="tabs" style={{ marginTop: 8 }}>
             {easier.map((r) => (
               <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
@@ -212,21 +213,21 @@ export function CombatPage({ region: opening }: { region?: string }) {
       )}
 
       {below.length > 0 && (
-        <div className="mb-3">
-          <span className="faint text-sm">The world below, through the Ghost Gate</span>
-          <div className="tabs" style={{ marginTop: 4 }}>
+        <details className="section-fold">
+          <summary className="faint text-sm">World below ({below.length}){region?.below ? ` · ${region.name}` : ''}</summary>
+          <div className="tabs" style={{ marginTop: 8 }}>
             {below.map((r) => (
               <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
                 {r.name}
               </button>
             ))}
           </div>
-        </div>
+        </details>
       )}
 
       {beyond.length > 0 && (
-        <details className="section-fold mb-3">
-          <summary className="faint text-sm">Places far above you ({beyond.length})</summary>
+        <details className="section-fold">
+          <summary className="faint text-sm">Far above ({beyond.length})</summary>
           <div className="tabs" style={{ marginTop: 8 }}>
             {beyond.map((r) => (
               <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
@@ -236,17 +237,20 @@ export function CombatPage({ region: opening }: { region?: string }) {
           </div>
         </details>
       )}
+      </div>
       {region ? (
         <>
-          <div className="muted mb-3">
-            {region.description} <span className="faint">({region.realmBand})</span>
-          </div>
           {belowLocked && <div className="panel mb-3 warning-text text-sm">{belowLocked}</div>}
           <div className="grid">
             {region.monsters.map((id) => (
               <MonsterCard key={id} regionId={region.id} monsterId={id} perJob={perJob} keepHeal={keepHeal} />
             ))}
           </div>
+          {/* The place's own words come after its beasts, which are what you came for. */}
+          <div className="muted mt-3">
+            {region.description} <span className="faint">({region.realmBand})</span>
+          </div>
+          <HuntSupplies />
         </>
       ) : null}
         </>
@@ -607,8 +611,8 @@ function BattlePanel() {
             </div>
             <strong>{s.player.name}</strong>
             {wornTitle(s) && <span className="text-xs"><TitleTag state={s} /></span>}
-            <BesideYou attack={stats.attack} blows={blows} />
           </div>
+          <BesideYou attack={stats.attack} blows={blows} />
           <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} />
           <Bar kind="gold" value={resourceValue(s)} max={path.resourceMax} label={`${path.resourceName} ${Math.floor(resourceValue(s))} / ${path.resourceMax}`} />
@@ -1209,10 +1213,10 @@ function WeaponBehind() {
   const behind = weaponBehind(s);
   if (!behind) return null;
   return (
-    <div className="card row wrap text-sm mb-3" role="status" style={{ gap: 6 }}>
+    <div className="card row wrap text-sm mb-3 combat-weapon" role="status">
       <span>
         Your {itemName(behind.itemId)} {behind.natal ? 'is tempered to' : 'was made for'} {realmTitle(behind.realm)}, and hits like a weapon of that realm.{' '}
-        {behind.natal ? 'Temper your natal treasure to your realm.' : 'A weapon of your realm, forged or bought, hits far harder.'}
+        <span className="combat-weapon-how">{behind.natal ? 'Temper your natal treasure to your realm.' : 'A weapon of your realm, forged or bought, hits far harder.'}</span>
       </span>
       <span className="row" style={{ gap: 4 }}>
         <button className="small" onClick={() => go(behind.natal ? 'bank' : 'skill:forging')}>

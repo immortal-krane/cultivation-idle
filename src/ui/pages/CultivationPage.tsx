@@ -16,7 +16,7 @@ import { DEMON_STEP, disfavourDemon, disfavourSteps, heavenFavour, OVERCOME_DAO_
 import { effectiveLuck } from '../../engine/systems/luck';
 import { RealmTrialPanel } from './RealmTrial';
 import { HandStorm } from '../HandStorm';
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useScrollCue } from '../useScrollCue';
 import { Term } from '../Term';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
@@ -69,7 +69,7 @@ import { beforeBreakthrough } from '../../engine/systems/beforeYouGo';
 import { atFullPeak, BREAKTHROUGH_GRADES, COURT_STEPS, courtBlocker, courtStep, currentDeed, deedFromName, gradeChecks, gradeNow, PEAK_DEED_CHANCE, plainGraded, PERFECTION_PCT, perfectionFound, perfectionName, perfectionNeed, perfectionQi, PUSH_PCT, PUSH_STEPS, pushNow } from '../../engine/systems/peak';
 import { SceneChoice } from '../BreakthroughScene';
 import { EnlightenmentCard } from '../Enlightenment';
-import { headerArt, sceneArt } from '../art/gameArt';
+import { headerArt } from '../art/gameArt';
 import { PAGE_SEAL } from '../han';
 import { useOpenGuide } from '../pageKey';
 import { RoadSwitch } from '../RoadSwitch';
@@ -187,7 +187,6 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
   const meditating = s.action?.type === 'meditate';
   const openGuide = useOpenGuide();
   const art = headerArt('cultivation');
-  const scene = sceneArt('cultivation');
   const rate = cultivationRate(s, game.mods());
   const med = meditationRate(s, game.mods());
   const trickle = rate.total * PASSIVE_CULTIVATION;
@@ -254,9 +253,7 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
 
         <SeatBase />
 
-        {/* The night painting behind the seated figure. A narrow window shows it through the page's
-            own backdrop; a wide one keeps it here, where the open space is (seat.css). */}
-        <div className="cult-figure" style={scene ? ({ '--seat-scene': `url(${scene})` } as CSSProperties) : undefined}>
+        <div className="cult-figure">
           <BodyMap seated />
         </div>
       </div>
@@ -1089,6 +1086,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const setSelected = (ids: string[]) => game.setBreakthroughPicks(ids);
   const next = REALMS[s.player.realm + 1];
   const walkOn = useOutdoor();
+  const go = useGo();
 
   if (!nextRealmAvailable(s)) {
     return (
@@ -1131,6 +1129,12 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         {preview.requirements.map((r) => (
           <li key={r.label} className={r.met ? 'met' : ''}>
             {r.label}
+            {/* A verb where the information is (DESIGN.md §4a). */}
+            {!r.met && r.go && (
+              <button className="small" style={{ marginInlineStart: 8 }} onClick={() => go(r.go!, r.focus)}>
+                {r.go === 'dao' ? 'Go to Dao' : r.go === 'legacy' ? 'Go to Legacy' : 'Go there'}
+              </button>
+            )}
           </li>
         ))}
       </ul>

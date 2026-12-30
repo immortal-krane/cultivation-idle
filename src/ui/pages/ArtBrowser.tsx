@@ -73,6 +73,11 @@ function saveFilters(f: { path: string; role: string; show: string }): void {
   }
 }
 
+// Family chapters are assigned by realm, path level and then original list order.
+export function byArtProgression(a: TechniqueDef, b: TechniqueDef) {
+  return (a.realm ?? 0) - (b.realm ?? 0) || a.pathLevel - b.pathLevel;
+}
+
 export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentType<{ t: TechniqueDef }> }) {
   const s = useGame().state;
   const saved = savedFilters();
@@ -100,8 +105,8 @@ export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentTy
 
   return (
     <div className="col" style={{ gap: 8 }}>
-      <div className="row wrap" style={{ gap: 12 }}>
-        <label className="row text-sm" style={{ gap: 6 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 12 }}>
+        <label className="col text-sm" style={{ gap: 4 }}>
           <span className="muted">Path</span>
           <select aria-label="Path" value={path} onChange={(e) => setPath(e.target.value as PathId | 'all')}>
             <option value="all">Every path</option>
@@ -113,7 +118,7 @@ export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentTy
             ))}
           </select>
         </label>
-        <label className="row text-sm" style={{ gap: 6 }}>
+        <label className="col text-sm" style={{ gap: 4 }}>
           <span className="muted">Role</span>
           <select aria-label="Role" value={role} onChange={(e) => setRole(e.target.value as TechniqueRole | 'all')}>
             <option value="all">Every role</option>
@@ -124,7 +129,7 @@ export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentTy
             ))}
           </select>
         </label>
-        <label className="row text-sm" style={{ gap: 6 }}>
+        <label className="col text-sm" style={{ gap: 4 }}>
           <span className="muted">Show</span>
           <select aria-label="Show" value={show} onChange={(e) => setShow(e.target.value as Show)}>
             {SHOW.map(([id, label]) => (
@@ -134,7 +139,7 @@ export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentTy
             ))}
           </select>
         </label>
-        <label className="row text-sm" style={{ gap: 6 }}>
+        <label className="col text-sm" style={{ gap: 4 }}>
           <span className="muted">Name</span>
           <input type="search" aria-label="Name" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
@@ -146,7 +151,7 @@ export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentTy
           key={`${realm}-${path}-${role}-${show}-${q}`}
           realm={realm}
           here={realm === s.player.realm}
-          arts={byRealm.get(realm)!.sort((a, b) => (pathOrder.get(a.path) ?? 0) - (pathOrder.get(b.path) ?? 0))}
+          arts={byRealm.get(realm)!.sort((a, b) => (pathOrder.get(a.path) ?? 0) - (pathOrder.get(b.path) ?? 0) || byArtProgression(a, b))}
           known={byRealm.get(realm)!.filter((t) => learnedOf(s, t)).length}
           Card={Card}
         />

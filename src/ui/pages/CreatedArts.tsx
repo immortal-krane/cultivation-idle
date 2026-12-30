@@ -5,6 +5,7 @@ import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { createdArts, previewArt } from '../../engine/systems/createdArts';
 import { TECHNIQUES } from '../../data/combat';
+import { describeModifier, fmt } from '../format';
 import { useGame } from '../useGame';
 
 // Arts of your own, made from two mastered Daos at Dao Ancestor (players, 2026-11-21).
@@ -90,7 +91,7 @@ export function CreatedArtsSection() {
               <strong>{p.def.name}</strong>
               <span className="text-sm">
                 ×{p.def.damageMult}
-                {p.def.hits ? ` × ${p.def.hits} hits` : ''} {p.def.damageType ?? 'physical'} damage · every {p.def.cooldownSec}s · {p.def.qiCost} qi
+                {p.def.hits ? ` × ${p.def.hits} hits` : ''} {p.def.damageType ?? 'physical'} damage · every {p.def.cooldownSec}s · {fmt(p.def.qiCost)} qi
                 {p.def.cannotMiss ? ' · cannot miss' : ''}
                 {p.def.bossMult ? ` · ×${p.def.bossMult} on bosses` : ''}
                 {p.def.stunSec ? ` · stuns ${p.def.stunSec}s` : ''}
@@ -101,6 +102,11 @@ export function CreatedArtsSection() {
                 {p.def.healPctMaxHp ? ` · heals ${p.def.healPctMaxHp}%` : ''}
                 {p.def.hpCostPct ? ` · costs ${p.def.hpCostPct}% of your vitality` : ''}
               </span>
+              {p.def.buff && (
+                <span className="text-sm">
+                  For {p.def.buff.durationSec}s · {p.def.buff.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}
+                </span>
+              )}
               <ul className="text-xs muted" style={{ margin: 0, paddingLeft: 16 }}>
                 {p.says.map((x) => (
                   <li key={x}>{x}</li>

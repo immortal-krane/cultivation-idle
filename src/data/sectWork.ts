@@ -1,5 +1,5 @@
 import type { ItemCategory, SkillId } from './types';
-import { hallGiftCost, hallGoalReward } from './sectHalls';
+import { hallRewardUnit, hallGoalReward } from './sectHalls';
 
 /**
  * Work a sect hall does together (roadmap stage 44, release 2): expeditions with a role for each
@@ -58,7 +58,7 @@ export const expeditionScore = (strengths: number[]) => Math.min(1, strengths.re
  * every hour just for going, rising to the whole price for a full and able party.
  */
 export const expeditionShare = (score: number) => 0.25 + 0.75 * Math.max(0, Math.min(1, score));
-export const expeditionReward = (realm: number, hours: number, score: number) => Math.round(hallGiftCost(realm) * hours * expeditionShare(score));
+export const expeditionReward = (realm: number, hours: number, score: number) => Math.round(hallRewardUnit(realm) * hours * expeditionShare(score));
 
 /** The same words in the hall, the receipt and Online History: the score is not the share of the reward. */
 export const expeditionScoreText = (score: number) => `party strength ${Math.round(Math.max(0, Math.min(1, score)) * 100)}% · pays ${Math.round(expeditionShare(score) * 100)}% of the full reward`;

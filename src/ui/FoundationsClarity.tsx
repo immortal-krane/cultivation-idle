@@ -18,6 +18,12 @@ export function GuLarderPanel() {
   const s = useGame().state;
   const larder = guLarder(s);
   if (!larder.lines.length && !larder.protectedGu.length) return null;
+  const protectedBy = new Map<string, string[]>();
+  for (const { name, why } of larder.protectedGu) {
+    const names = protectedBy.get(why) ?? [];
+    names.push(name);
+    protectedBy.set(why, names);
+  }
   return (
     <section className="panel col stack-1 mb-4" aria-label="Your Gu's food">
       <h2 className="h3">Food left</h2>
@@ -46,10 +52,12 @@ export function GuLarderPanel() {
         </span>
       )}
       {larder.protectedGu.length > 0 && (
-        <span className="text-sm">
-          <span className="muted">Protected: </span>
-          {larder.protectedGu.map((p) => `${p.name} (${p.why})`).join('; ')}.
-        </span>
+        <details className="text-sm">
+          <summary>Protected Gu ({larder.protectedGu.length})</summary>
+          {Array.from(protectedBy, ([why, names]) => (
+            <p key={why}><strong>{names.join(', ')}</strong> <span className="muted">({why})</span></p>
+          ))}
+        </details>
       )}
     </section>
   );

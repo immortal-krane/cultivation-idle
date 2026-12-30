@@ -494,10 +494,10 @@ function resolveFight(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, 
 
 /**
  * The path level the Trial of the Path asks: ten levels a realm, but never more than three fifths of
- * what the realm lets a path reach. It was ten a realm without end, which from Earth Immortal asked
+ * what a path can reach when this secret realm first opens. It was ten a realm without end, which from Earth Immortal asked
  * for a level past 99 that no path can hold.
  */
-export function trialPathLevel(realm: number): number {
+export function trialPathLevel({ minRealm: realm }: Pick<SecretRealmDef, 'minRealm'>): number {
   return Math.min(10 + 10 * realm, Math.floor(REALMS[Math.min(realm, REALMS.length - 1)].skillCap * 0.6));
 }
 /** How far past your stage the will that sealed the realm stands, in realms. */
@@ -527,7 +527,7 @@ function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun):
     why = 'your Dao Heart wavered. A steadier heart (and luck) carries it.';
   } else if (kind === 'path') {
     name = 'Trial of the Path';
-    const need = trialPathLevel(s.player.realm);
+    const need = trialPathLevel(def);
     if (pathLevel(s, s.player.activePath) < need) {
       why = `your path is not yet level ${need}.`;
     } else {

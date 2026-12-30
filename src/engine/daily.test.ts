@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAILY_TASKS } from '../data/daily';
+import { REALMS, stageRequirement } from '../data/realms';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { checkDailyReset, dailyTaskProgress, localDateKey } from './systems/time';
@@ -94,4 +95,35 @@ describe('the day turning (idle audit, Phase 3 row 1)', () => {
     const grown = s.daily.tasks.filter((t) => (s.stats[DAILY_TASKS.find((d) => d.id === t.id)!.stat] ?? 0) > t.base);
     expect(grown.length).toBeGreaterThan(0);
   });
+});
+
+it('keeps daily action counts fixed and honours progress on older tasks', () => {
+  const g = newcomer(new Date(2026, 8, 20, 12).getTime());
+  for (const [id, count] of Object.entries({ cycles: 60, resonance: 30, kills: 40, crafts: 80 })) {
+    const def = DAILY_TASKS.find(t => t.id === id)!;
+    for (let realm = 0; realm <= 41; realm++) expect(def.target(realm)).toBe(count);
+    g.state.player.realm = 41;
+    g.state.daily.tasks = [{ id, target: 900, base: 5, claimed: false }];
+    g.state.stats[def.stat] = count + 5;
+    expect(dailyTaskProgress(g.state, 0)).toEqual({ target: count, value: count, done: true });
+  }
+});
+
+it('limits daily production goals and skips capped resources at the final stage', () => {
+  const now = new Date(2026, 8, 20, 12).getTime();
+  const g = newcomer(now);
+  const s = g.state;
+  for (const r of REALMS) {
+    expect(DAILY_TASKS.find(t => t.id === 'qi')!.target(r.index)).toBeLessThanOrEqual(Math.ceil(r.baseRate * 3600));
+    expect(DAILY_TASKS.find(t => t.id === 'insight')!.target(r.index)).toBe(150 * (r.index + 1));
+  }
+  s.player.realm = REALMS.length - 1;
+  s.player.stage = REALMS[s.player.realm].stageNames.length - 1;
+  s.player.cultivation = stageRequirement(s.player.realm, s.player.stage);
+  for (const dao of Object.values(s.daos)) dao.level = 9;
+  for (let day = 1; day <= 10; day++) {
+    expect(checkDailyReset(g, now + day * DAY)).toBe(true);
+    expect(s.daily.tasks).toHaveLength(3);
+    expect(s.daily.tasks.some(t => t.id === 'insight' || t.id === 'qi')).toBe(false);
+  }
 });

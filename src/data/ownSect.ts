@@ -17,7 +17,7 @@ export const TOURNAMENT_REPUTATION_CAP = 20;
 export const LECTURE_REPUTATION = 15;
 export const LECTURE_REPUTATION_CAP = 20;
 export const BANQUET_EVERY_DAYS = 10;
-/** Its price: this many kills' worth at your realm for each disciple, and never less than ten. */
+/** Its price: this many kills' worth at the sect founding realm for each disciple, and never less than ten. */
 export const BANQUET_KILLS_PER_DISCIPLE = 2;
 /** How loyalty drifts each day on its own: up while the sect's name stands or your karma is good. */
 export const LOYALTY_DRIFT_UP = 0.6;
@@ -135,12 +135,12 @@ export const MAX_HALL_LEVEL = 5;
 /**
  * The grounds (Zacksterkills: expand the sect as the abode expands). Each expansion lets every hall
  * rise a level higher, houses more disciples, and lets them climb a realm further. Stones only, and
- * priced by your realm, so it stays a sink however late you come to it.
+ * priced by expansion number at the founding realm.
  */
 export const MAX_GROUNDS = 5;
 export const DISCIPLES_PER_GROUND = 2;
-export function groundsCost(done: number, realm: number): number {
-  const raw = 2_000 * Math.pow(4, realm) * Math.pow(3, done);
+export function groundsCost(done: number, _realm: number): number {
+  const raw = 2_000 * Math.pow(4, FOUND_REALM_REQ) * Math.pow(3, done);
   const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(raw)) - 2));
   return Math.round(raw / p) * p;
 }
@@ -150,11 +150,8 @@ export function hallCap(grounds: number): number {
 }
 
 /** Cost of taking a hall from `level` to `level + 1`. */
-export function hallUpgradeCost(hall: HallDef, level: number, realm = 4): number {
-  // The levels past the first five, opened by the grounds, are priced by your realm as the grounds
-  // are: a mortal sum for an immortal's hall was no price at all.
-  const late = level >= MAX_HALL_LEVEL ? Math.pow(4, Math.max(0, realm - 4)) : 1;
-  return Math.round(hall.baseCost * Math.pow(1.85, level) * late);
+export function hallUpgradeCost(hall: HallDef, level: number, _realm = 4): number {
+  return Math.round(hall.baseCost * Math.pow(1.85, level));
 }
 
 export function hallUpgradeInputs(hall: HallDef, level: number): ItemQty[] {

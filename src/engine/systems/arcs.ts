@@ -83,7 +83,7 @@ export function ageCultivation(state: GameState): { pct: number; label: string }
 export function ownTownCost(state: GameState): number | null {
   const level = arcs(state).town?.level ?? 0;
   if (level >= OWN_TOWN_MAX) return null;
-  return Math.round(stonesPerKill(state.player.realm) * OWN_TOWN_COST_KILLS * (level + 1) ** 2);
+  return Math.round(stonesPerKill(4) * OWN_TOWN_COST_KILLS * (level + 1) ** 2);
 }
 
 export function ownTownTaxPerDay(state: GameState): number {
@@ -168,11 +168,11 @@ export function throneHeld(state: GameState): KingdomDef | null {
   return t ? (KINGDOMS.find((k) => k.id === t.kingdomId) ?? null) : null;
 }
 
-export function coronationCost(state: GameState): number {
-  return Math.round(stonesPerKill(state.player.realm) * CORONATION_KILLS);
+export function coronationCost(_state: GameState): number {
+  return Math.round(stonesPerKill(4) * CORONATION_KILLS);
 }
 
-/** A throne's tribute follows the cultivator who holds it, like its crown's price, so it never falls behind your realm. */
+/** A throne's tribute follows the cultivator who holds it, so it never falls behind your realm. */
 export function throneTaxPerDay(state: GameState, k: KingdomDef): number {
   const worth = Math.max(landKillWorth(k.capital), stonesPerKill(state.player.realm));
   return Math.round(worth * THRONE_TAX_KILLS * currentAge(state).taxMult);
@@ -297,7 +297,7 @@ export function innerHarmony(state: GameState): number {
 export function innerCost(state: GameState, phase: PhaseId): number | null {
   const level = arcs(state).inner[phase];
   if (level >= INNER_LAND_MAX) return null;
-  return Math.round(stonesPerKill(state.player.realm) * INNER_COST_KILLS * (level + 1) ** 2);
+  return Math.round(stonesPerKill(INNER_WORLD_REALM) * INNER_COST_KILLS * (level + 1) ** 2);
 }
 
 export function raiseBlocker(state: GameState, phase: PhaseId): string | null {

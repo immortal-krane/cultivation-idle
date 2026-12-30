@@ -70,8 +70,8 @@ export const ALMANAC_KINDS = ['herb', 'ore', 'material', 'wood'] as const;
 export const INCENSE_PLACES: Record<string, 'village' | 'caravan'> = { villagePlague: 'village', caravanBandits: 'caravan' };
 export const INCENSE_HELPED: Record<string, string> = { villagePlague: 'give', caravanBandits: 'defend' };
 export type IncenseAnswer = 'hospitality' | 'repairs' | 'amends' | 'leave';
-/** Spirit stones repairs or amends cost, by realm. */
-export const incenseCost = (realm: number) => Math.round(60 * Math.pow(3, realm));
+/** Spirit stones repairs or amends cost. */
+export const incenseCost = (_realm: number) => 60;
 export const INCENSE_KARMA = 8;
 export const INCENSE_REST_SEC = 3600;
 

@@ -2127,6 +2127,12 @@ export function tickCombat(g: GameContext, dt: number): void {
     c.trial.sec += dt;
   }
   const m = MONSTERS[c.monsterId];
+  // Old overflowed hunts saved NaN as null. Repair only the broken values,
+  // without replaying the opening, paying rewards or resetting cooldowns.
+  if (!Number.isFinite(c.enemyHp)) c.enemyHp = m.hp;
+  if (c.read && c.read.heldBack !== undefined && !Number.isFinite(c.read.heldBack)) {
+    c.read.heldBack = holdsBack(s, m) ? holdShare(g, m) : undefined;
+  }
   // What you know of this kind (data/beastLore.ts), from the kills of it you have made.
   const lore = beastLore(s, m.id);
   c.effects.loreGuardPct = lore.tier?.guardPct ?? 0;

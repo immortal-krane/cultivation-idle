@@ -2,12 +2,13 @@ import { DAO_LAWS, LAW_HOUR, lawLearnCost } from '../../data/daoLaws';
 import { insightIsSurplus } from '../../engine/systems/dao';
 import { lawCharges, lawDeedPreview, lawLearned, lawState, learnLawBlocker, wornLaw } from '../../engine/systems/daoLaws';
 import { ConfirmButton } from '../components';
+import { fmt } from '../format';
 import { useGame } from '../useGame';
 
 /** Surplus insight in words: the amount, and about how many hours of work it is. */
 function sayInsight(n: number): string {
   const hours = n / LAW_HOUR;
-  return `${Math.floor(n).toLocaleString()} (about ${hours < 10 ? hours.toFixed(1) : Math.round(hours)} hours of work)`;
+  return `${fmt(Math.floor(n))} (about ${hours < 10 ? hours.toFixed(1) : fmt(Math.round(hours))} hours of work)`;
 }
 
 /**
@@ -33,7 +34,7 @@ export function DaoLawsSection() {
         A Law is learned once and kept through every life. You wear one at a time; the worn Law turns surplus into its deed, as often as you
         like.
       </p>
-      <div className="kv mb-3">
+      <div className="spread wrap mb-3">
         <span>Surplus insight</span>
         <strong>{sayInsight(law.surplus)}</strong>
       </div>
@@ -64,11 +65,11 @@ export function DaoLawsSection() {
               ) : (
                 <ConfirmButton
                   className="primary"
-                  question={`Inscribe the ${def.name} for ${sayInsight(lawLearnCost(def))} of surplus insight? It is kept through every life. You will have ${Math.floor(law.surplus - lawLearnCost(def)).toLocaleString()} left.`}
+                  question={`Inscribe the ${def.name} for ${sayInsight(lawLearnCost(def))} of surplus insight? It is kept through every life. You will have ${fmt(Math.floor(law.surplus - lawLearnCost(def)))} left.`}
                   confirm="Inscribe it"
                   onConfirm={() => game.learnDaoLaw(def.id)}
                 >
-                  Inscribe for {Math.round(lawLearnCost(def)).toLocaleString()}
+                  Inscribe for {fmt(Math.round(lawLearnCost(def)))}
                 </ConfirmButton>
               )}
             </div>
@@ -81,7 +82,7 @@ export function DaoLawsSection() {
             <strong>{DAO_LAWS.find((d) => d.id === worn)!.deed}</strong>: {deed.does}
           </div>
           <div className="faint text-xs">
-            Costs {Math.round(deed.cost).toLocaleString()} surplus; {Math.floor(Math.max(0, law.surplus - deed.cost)).toLocaleString()} left after.
+            Costs {fmt(Math.round(deed.cost))} surplus; {fmt(Math.floor(Math.max(0, law.surplus - deed.cost)))} left after.
           </div>
           {deed.blocker ? (
             <span className="faint text-xs">{deed.blocker}</span>

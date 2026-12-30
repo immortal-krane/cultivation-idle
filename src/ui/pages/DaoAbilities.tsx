@@ -40,6 +40,7 @@ function SlotRow({ slot, index }: { slot: DaoAbilitySlot; index: number }) {
       </select>
       {def && (
         <div className={`text-sm ${abilityAwake(s, def.dao) ? '' : 'faint'}`}>
+          <strong className="compact-selection">{def.name} · {DAOS[def.dao].name}</strong>
           {abilityText(s, def)}
           {atUnity(s, def.dao) && ` ${DAO_UNITY[def.dao].name}: ${DAO_UNITY[def.dao].says}`}
           <AbilityStatusLine id={def.dao} />

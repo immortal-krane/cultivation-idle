@@ -1,4 +1,4 @@
-import { an } from '../engine/numText';
+import { amount, theName, an } from '../engine/numText';
 import { chancePct } from './oddsText';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -8,7 +8,6 @@ import {
   BEING_PARTS_MAX,
   CREATION_REALM,
   ETERNITY_REALM,
-  LADDER_BONUS_MAX,
   PACT_BY_ID,
   PACT_REALM,
   PACTS,
@@ -195,7 +194,7 @@ function RewriteFate() {
       <h2 className="h3" style={{ margin: 0 }}>Rewriting fate</h2>
       <span className="text-sm">
         Your thread is cut, and once in a life you can tie one thing you were born with differently: your race, your root (a grade better,
-        letting its weakest element go), or your physique. It costs {FATE_COST} {thread}s; you have {itemCount(s, 'severed_thread')}.
+        letting its weakest element go), or your physique. It costs {FATE_COST} {thread}s; you have {amount(itemCount(s, 'severed_thread'))}.
       </span>
       {done ? (
         <span className="jade text-sm">This life&rsquo;s {done} has been rewritten.</span>
@@ -286,7 +285,7 @@ function PrimordialForge() {
       <h2 className="h3" style={{ margin: 0 }}>Primordial qi</h2>
       <span className="text-sm">
         Around a {realmTitle(PRIMORDIAL_REALM)} who meditates, the qi from before heaven condenses: a {wisp} every {CONDENSE_SEC / 60} minutes. You
-        have {itemCount(s, PRIMORDIAL)}. Temper what you wear in it, {pct(FORGE_PER_LEVEL)} more of all a piece gives each time, {FORGE_LEVELS} times
+        have {amount(itemCount(s, PRIMORDIAL))}. Temper what you wear in it, {pct(FORGE_PER_LEVEL)} more of all a piece gives each time, {FORGE_LEVELS} times
         for each place. The tempering stays with the place, so a better piece takes it over.
       </span>
       {SLOTS.map(({ slot, name }) => {
@@ -334,7 +333,7 @@ function OwnRealm() {
         A {realmTitle(REALM_MAKER_REALM)} shapes realms like clay. Shape a secret realm of your own: {OWN_REALM_BEASTS.min} to {OWN_REALM_BEASTS.max} kinds of
         beast you have slain from the last few realms, a guardian you have slain, and how deep it goes. It yields what its beasts carry: their parts,
         and the rare drop of their realms. It opens among the secret realms in Combat, World Events, once a day. Each shaping takes {OWN_REALM_COST}{' '}
-        {ITEMS[PRIMORDIAL].name}s.
+        Wisps of Primordial Qi.
       </span>
       {made && (
         <span className="jade text-sm">
@@ -409,7 +408,7 @@ function ChaosBeasts() {
         return (
           <span key={b.id} className="text-sm">
             {b.icon} {b.name}, Beast Taming {b.tamingLevel}
-            {from ? `: its egg from the ${from}` : ''}
+            {from ? `: its egg from ${theName(from)}` : ''}
             {hatched && <span className="jade"> · hatched</span>}
           </span>
         );
@@ -590,7 +589,7 @@ function AcrossUniverses() {
         The walls between universes are rooms a {realmTitle(ACROSS_REALM)} has walked out of. Once a day you can step into a friend&rsquo;s universe and
         bring back one of the shapes it took, its bonus yours for a day.
       </span>
-      <ThresholdLink which="shapes" />
+      <ThresholdLink which="shapes" available={!!snap.cloudConfigured && !!me && !!friends?.length} />
       {!snap.cloudConfigured || !me ? (
         <span className="muted text-sm">
           {snap.cloudConfigured
@@ -659,6 +658,7 @@ function NameInDao() {
   const game = useGame();
   const s = game.state;
   const written = s.legacy.nameInDao;
+  const signed = written?.life === s.legacy.lives;
   const [dao, setDao] = useState<DaoId>(written?.dao ?? 'fire');
   const [name, setName] = useState(written?.name ?? s.player.name);
   const blocked = nameBlocker(s, dao, name);
@@ -669,33 +669,35 @@ function NameInDao() {
         At the end of the Dao there is a blank page, and the {realmTitle(NAME_REALM)} can write their name on it beside one Dao. In every life after,
         that Dao gives from birth as if it had {NAME_LEVELS} levels more. One writing a life.
       </span>
-      <ThresholdLink which="name" />
+      <ThresholdLink which="name" available={!signed} />
       {written && DAOS[written.dao] && (
         <span className="jade text-sm">
           {written.name}, written beside the {DAOS[written.dao].name}.
         </span>
       )}
-      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
-        <label className="col text-sm" style={{ gap: 4 }}>
-          The name
-          <input type="text" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <label className="col text-sm" style={{ gap: 4 }}>
-          Beside
-          <select value={dao} onChange={(e) => setDao(e.target.value as DaoId)}>
-            {ALL_DAO_ORDER.map((id) => (
-              <option key={id} value={id}>
-                {DAOS[id].name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button id={thresholdTarget('name')} className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.writeNameInDao(dao, name)}>
-          Write it
-        </button>
-      </div>
+      {!signed && (
+        <div className="row power-form" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+          <label className="col text-sm" style={{ gap: 4 }}>
+            The name
+            <input type="text" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <label className="col text-sm" style={{ gap: 4 }}>
+            Beside
+            <select value={dao} onChange={(e) => setDao(e.target.value as DaoId)}>
+              {ALL_DAO_ORDER.map((id) => (
+                <option key={id} value={id}>
+                  {DAOS[id].name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button id={thresholdTarget('name')} className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.writeNameInDao(dao, name)}>
+            Write it
+          </button>
+        </div>
+      )}
       {blocked && <span className="muted text-sm">{blocked}</span>}
-      <span className="muted text-sm">Past the last page there is a door, and it is shut. Whatever is beyond the Dao waits on the other side of it, for now.</span>
+      {s.player.realm === NAME_REALM && <span className="muted text-sm">Past the last page there is a door, and it is shut. Whatever is beyond the Dao waits on the other side of it, for now.</span>}
     </section>
   );
 }
@@ -831,8 +833,7 @@ function Unbinding() {
       {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
       <PathDecisionLead realm={UNBIND_REALM} />
       <span className="text-sm">
-        One of the rules has let go of an {realmTitle(UNBIND_REALM)}, and you choose which. Only one at a time, and it takes a day to change. Whatever the old rule was
-        giving room to goes back: a technique to your list, a beast to its pen, a treasure to your store.
+        When you change rules, an extra technique returns to your list, a beast to its pen or a treasure to your store.
       </span>
       <div className="col stack-1">
         {UNBINDINGS.map((u) => {
@@ -977,8 +978,7 @@ function EndlessLadder() {
       {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
       <PathDecisionLead realm={ETERNITY_REALM} />
       <span className="text-sm">
-        There is nothing above {realmTitle(ETERNITY_REALM)}, and there is a ladder anyway. Every rung is a fight harder than the last, and every rung you hold adds to your attack and vitality, up to
-        +{LADDER_BONUS_MAX}%. Climb as far as you can. When a rung beats you, the ladder is shut until tomorrow. It has no top, and the Heavenly Ranking keeps a board for it.
+        There is nothing above {realmTitle(ETERNITY_REALM)}, and there is a ladder anyway. The Heavenly Ranking records your highest rung.
       </span>
       <span className="text-sm">
         You stand on rung <span className="gold">{fmt(rung, 0)}</span>

@@ -29,6 +29,23 @@ async function enter(page: Page, section: string, edit: (save: Save) => void = (
 
 const noSideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 
+test('opportunity paintings show the full scene', async ({ page }) => {
+  await enter(page, 'Opportunities', (save) => {
+    save.opportunities.inbox = ['companionMeeting', 'spiritSpring', 'aCupFromTheSpring'].map((id, i) => ({
+      id, uid: i + 1, foundAt: Date.now(), realm: 0, rivalId: null, companionId: i ? null : 'duZhanhun',
+    }));
+  });
+  const paintings = page.locator('.opportunity-painting');
+  await expect(paintings).toHaveCount(3);
+  for (const painting of await paintings.all()) {
+    await expect(painting).toBeVisible();
+    await painting.evaluate((img: HTMLImageElement) => img.decode());
+    await expect(painting).toHaveCSS('object-fit', 'contain');
+    await expect(painting).toHaveCSS('mask-image', 'none');
+  }
+  expect(await noSideways(page)).toBe(true);
+});
+
 test('the Storage Ring shows only what gives the effect asked for', async ({ page }) => {
   await enter(page, 'Storage Ring', (s) => {
     s.bank = { spirit_grass: 5, minor_healing_pill: 3, qi_gathering_pill: 2 };
@@ -116,4 +133,19 @@ test('the Codex shows only what gives the effect asked for', async ({ page }) =>
   await expect(page.getByText('Copper Ore', { exact: true }).locator('visible=true')).toHaveCount(0);
   expect(await noSideways(page)).toBe(true);
   await page.screenshot({ path: `test-results/look-codex-${test.info().project.name}.png` });
+});
+
+test('late cultivation shows completed writing without dead jumps', async ({ page }) => {
+  await enter(page, 'Cultivation', (save) => {
+    save.player.realm = 41;
+    save.legacy.nameInDao = { name: 'Ink', dao: 'fire', life: save.legacy.lives };
+  });
+  await expect(page.getByText(/Ink, written beside/)).toBeVisible();
+  const inscription = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Your name in the Dao' }) }).last();
+  await expect(inscription).toBeVisible();
+  await expect(inscription.getByRole('button')).toHaveCount(0);
+  await expect(page.getByText(/Past the last page/)).toHaveCount(0);
+  const crossing = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Across universes' }) }).last();
+  await expect(crossing).toBeVisible();
+  await expect(crossing.getByRole('button')).toHaveCount(0);
 });

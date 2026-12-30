@@ -453,10 +453,10 @@ label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 24px; }
   input[type='checkbox'],
   input[type='radio'] { width: 20px; height: 20px; }
   /* A small button keeps its look and takes a taller tap, as the favourite star does (layout.css):
-     an unseen area 6px above and below it, about 34px in all (UI audit 2026-12-01). */
+     an unseen area 8px above and below it, 40px in all (UI review 2026-12-28). */
   /* :where(), so a small button placed by a rule of its own (absolute, sticky) keeps that placing. */
   :where(button.small) { position: relative; }
-  button.small::after { content: ''; position: absolute; inset: -6px 0; }
+  button.small::after { content: ''; position: absolute; inset: -8px 0; }
 }
 
 /* The title lockup. See Wordmark() in src/ui/art/Art.tsx. */
@@ -714,3 +714,6 @@ label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 24px; }
 .scene-beats li.hit::marker, .scene-beats li.hit { color: var(--jade); }
 .scene-beats li.miss { color: var(--text-dim); }
 .push-line { font-size: var(--text-sm); }
+
+/* The browser's own grey hint text is 4.1:1 on a field here, under the 4.5 text needs. */
+::placeholder { color: var(--text-faint); opacity: 1; }

@@ -27,6 +27,6 @@ export const WARD_GUARD_TARGETED = 0.15;
 export const WARD_GUARD_FORM = 0.75;
 /** Between bouts you catch your breath: this share of your vitality back. */
 export const GAUNTLET_BREATH = 0.1;
-/** Spirit stones for each round won, before the realm's price (MERCHANT_REALM_PRICE a realm). */
+/** Spirit stones for each round won, before the realm's price. */
 export const ARENA_PURSE_PER_ROUND = 300;
 export const ARENA_REALM_PRICE = 1.35;

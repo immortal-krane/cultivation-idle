@@ -9,7 +9,7 @@ import { PATHS } from '../../data/combat';
 import { atUnity, knottedThread } from './daoAbilities';
 import { daoOpen, DAOS, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
-import { MERCHANT_REALM_PRICE, MERCHANTS } from '../../data/merchants';
+import { MERCHANTS } from '../../data/merchants';
 import {
   OPPORTUNITIES,
   OPPORTUNITY_BY_ID,
@@ -330,20 +330,18 @@ export function passes(g: GameContext, check: Check, inst: OpportunityInstance):
 }
 
 /**
- * The most a stall may ask for goods it hands over, at a realm: the goods' worth at the dearest
- * travelling merchant's markup and realm rise (data/merchants.ts). Stones scale 4x a realm because
- * rewards do; an item's worth does not, so uncapped a tea cost a quadrillion at a late realm.
+ * A stall cannot exceed the dearest travelling merchant markup on the same goods.
  */
-export function itemPriceCeiling(items: { itemId: string; qty: number }[], realm: number): number {
+export function itemPriceCeiling(items: { itemId: string; qty: number }[], _realm: number): number {
   const worth = items.reduce((sum, it) => sum + (ITEMS[it.itemId]?.sellPrice ?? 0) * it.qty, 0);
   const markup = Math.max(...MERCHANTS.map((m) => m.markup));
-  return Math.ceil(worth * markup * Math.pow(MERCHANT_REALM_PRICE, realm));
+  return Math.ceil(worth * markup);
 }
 
 export function choiceCost(choice: Choice, realm: number): { stones: number; items: { itemId: string; qty: number }[]; hpPct: number } {
-  let stones = (choice.cost?.stones ?? 0) * Math.pow(STONE_SCALE, realm);
+  let stones = choice.cost?.stones ?? 0;
   const bought = choice.success.items;
-  // A choice that buys goods is priced by the goods, once the stone scale would pass what they are worth.
+  // A choice that buys goods is priced by the goods, up to the merchant ceiling.
   if (stones > 0 && bought?.length) stones = Math.min(stones, itemPriceCeiling(bought, realm));
   return {
     stones,
@@ -371,7 +369,7 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
   const gained: string[] = [];
   if (outcome.stones) {
     // A fine or a loss can take what you have, never more.
-    const stones = Math.max(-s.spiritStones, Math.round(outcome.stones * Math.pow(STONE_SCALE, realm)));
+    const stones = Math.max(-s.spiritStones, Math.round(outcome.stones > 0 ? outcome.stones * Math.pow(STONE_SCALE, realm) : outcome.stones));
     earnStones(s, stones, 'Encounters');
     gained.push(stones >= 0 ? `💠 ${amount(stones)} spirit stones` : `💠 −${amount(-stones)} spirit stones`);
   }

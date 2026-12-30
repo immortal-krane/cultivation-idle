@@ -113,14 +113,16 @@ export function WorldMap({
   const zoom = useMapZoom();
   // On a phone the whole map is a hand's width and its names are lettered to the painting, too
   // small to read from there: it opens closer in, on where you stand (drag or pinch for the rest).
-  const opened = useRef(false);
+  const opened = useRef<MapLayer | null>(null);
   const { focus, width } = zoom;
   useEffect(() => {
-    if (opened.current || !width) return;
-    opened.current = true;
+    if (opened.current === layer || !width) return;
+    opened.current = layer;
     const here = POS[hereId];
     if (width < PHONE_MAP_PX && here) focus(here.x / MAP_WIDTH, here.y / MAP_HEIGHT, PHONE_MAP_ZOOM);
-  }, [width, focus, POS, hereId]);
+    // Never carry the previous world’s pan and zoom into an unrelated landscape.
+    else focus(0.5, 0.5, 1);
+  }, [layer, width, focus, POS, hereId]);
   // Close up, each region's hunting grounds are named where they lie on the painting (GROUND_POS).
   const detail = zoom.detail;
   const grounds = upper || below || beyond ? [] : HUNTING_GROUNDS.filter((g) => POS[g.regionId]);
@@ -325,13 +327,17 @@ export function WorldMap({
             );
           })}
         </div>
-        {/* The scroll's darkened edges and its seal belong to the frame, so they stay put however
-            close the land is. So does the seal stamped when a tide begins (its colour lies on the land). */}
         <div className="map-edge" aria-hidden="true" />
+        {!hidden && <TideStamp />}
+      </div>
+      </div>
+      <span className="map-roller" aria-hidden="true" />
+      </div>
+      <div className="wm-tools">
         <span className="map-seal" aria-hidden="true">
           <span className="han">{MAP_SEAL}</span>
         </span>
-        {!hidden && <TideStamp />}
+        {children && <div className="wm-corner">{children}</div>}
         <div className="wm-zoom" role="group" aria-label="Zoom the map">
           <button type="button" className="small" onClick={zoom.zoomIn} disabled={zoom.z >= MAP_ZOOM_MAX} aria-label="Zoom in">
             +
@@ -345,16 +351,12 @@ export function WorldMap({
             </button>
           )}
         </div>
-        {children && <div className="wm-corner">{children}</div>}
+      </div>
         {travelling && goingTo && (
           <div className="wm-status" role="status">
             On the road to {regionName(goingTo)} · {daysText(travelDaysLeft(s))} left
           </div>
         )}
-      </div>
-      </div>
-      <span className="map-roller" aria-hidden="true" />
-      </div>
     </div>
   );
 }
