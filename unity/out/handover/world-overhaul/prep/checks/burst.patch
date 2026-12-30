@@ -1,0 +1,85 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+index bda73be..1d26242 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -9,6 +9,10 @@
+ //   -lookcost: nothing of the round. In the nearest of those houses they stand in the doorway between its side rooms, the view goes round them, and one
+ //     TIME line says what the frames take with the view looking for room at every picture, each 0.06 s, and at every picture again. Not with -lateview or -straight
+ //
++//   -burst: with -only. On the way in, at every turn of 30 degrees and more, a row of pictures 1/12 s apart, from 0.3 s before the turn to 0.9 s after it:
++//     room-<house>-<number>-turn<turn>-<picture>.png, and for each a line in savecheck-rooms-burst.txt: how near the camera is, and whether they are drawn.
++//     One house alone: -only "resRichC at 2533 E"
++//
+ // A name after -only that no door of the loaded land has is a FAIL, and the first line says how many doors were tried.
+ // savecheck-rooms.txt has a PASS or FAIL for each; `-savecheck look` afterwards says where the save opens.
+ using System.Collections;
+@@ -119,6 +123,41 @@ namespace AscendantDao.Game
+             w.Teleport(stood, yaw); yield return new WaitForSeconds(0.5f);
+         }
+ 
++        readonly List<string> frames = new List<string>(); int turnsMet, taken;
++
++        /// <summary>Whether the way bends by 30 degrees or more at that point of it. Ways have points twice and points close together: those are passed over.</summary>
++        static bool Bends(Vector3[] way, int i)
++        {
++            int a = i - 1, b = i + 1; while (a >= 0 && Flat(way[a] - way[i]) < 0.3f) a--; while (b < way.Length && Flat(way[b] - way[i]) < 0.3f) b++; if (a < 0 || b >= way.Length) return false;
++            Vector3 into = way[i] - way[a], on = way[b] - way[i]; into.y = on.y = 0f; return Vector3.Angle(into, on) >= 30f && (i == 0 || Flat(way[i] - way[i - 1]) >= 0.3f);
++        }
++
++        /// <summary>
++        /// `-burst`: the pictures at the turns of the way in. Every frame counts as 1/60 s however long its picture took to write, so the walk and the view go as they do without.
++        /// What is written down is read at the end of the very frame that is in the picture.
++        /// </summary>
++        IEnumerator Burst(string name, Vector3[] way)
++        {
++            var end = new WaitForEndOfFrame(); var skins = w.GetComponentsInChildren<SkinnedMeshRenderer>(); int next = 0, wait = 0, n = 0; float turn = -1f;
++            while (true)
++            {
++                yield return null;
++                if (next < way.Length)
++                {
++                    float eta = (Flat(w.transform.position - way[next]) - 0.15f) / w.walkSpeed; // Go counts it as reached 0.15 m before it
++                    if (!Bends(way, next)) next++; else if (eta <= 0.3f) { next++; turn = Time.time + Mathf.Max(0f, eta); turnsMet++; n = wait = 0; }
++                }
++                if (turn < 0f || Time.time > turn + 0.9f || wait-- > 0) continue;
++                wait = 4; float at = Time.time - turn; string file = "room-" + name + "-turn" + turnsMet + "-" + (n++).ToString("00") + ".png"; ScreenCapture.CaptureScreenshot(Path.Combine(dir, file)); taken++;
++                yield return end;
++                var f = k.rig.follow; bool drawn = false; foreach (var s in skins) drawn |= s != null && s.enabled && s.gameObject.activeInHierarchy && !s.forceRenderingOff;
++                frames.Add(file + "  " + at.ToString("+0.00;-0.00", CultureInfo.InvariantCulture) + " s from the turn, camera " + Vector3.Distance(f.transform.position, w.transform.position + Vector3.up * 1.5f).ToString("0.00", CultureInfo.InvariantCulture) + " m from the head, "
++                    + (drawn ? "drawn" : "NOT DRAWN") + ", looks past a jamb by " + N(f.Rounded) + " and down by " + N(f.Stooped) + " degrees, they stand at " + Within(w.transform.position));
++            }
++        }
++
++        Doorway burstIn; string Within(Vector3 at) { return burstIn != null ? burstIn.transform.InverseTransformPoint(at).ToString("0.00") : at.ToString("0.0"); }
++
+         IEnumerator Shot(string name) { if (shots) { yield return new WaitForSeconds(0.8f); ScreenCapture.CaptureScreenshot(Path.Combine(dir, "room-" + name + ".png")); yield return new WaitForSeconds(0.4f); } }
+ 
+         Vector3 Street(Doorway d, float out_)
+@@ -349,8 +388,19 @@ namespace AscendantDao.Game
+                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
+                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
+                 nearest = 99f; blocked = looked = hid = leafed = bent = 0f; against.Clear(); string fault = null; int blinks = k.rig.follow.Vanished;
++                Coroutine burst = null; int bends = 0, before = taken;
++                if (Route.Flag("-burst") && names.Length > 0)
++                {
++                    var way = System.Array.ConvertAll(to.way, q => d.transform.TransformPoint(q)); for (int i = 0; i < way.Length; i++) if (Bends(way, i)) bends++;
++                    turnsMet = 0; burstIn = d; frames.Add(d.title); Time.captureDeltaTime = 1f / 60f; burst = StartCoroutine(Burst(d.title.Split(' ')[0] + "-" + at, way));
++                }
+                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) { fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + " for " + q.ToString("0.00") + ", against " + Near(); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-stopped"); } }
+                 yield return new WaitForSeconds(0.6f);
++                if (burst != null)
++                {
++                    StopCoroutine(burst); Time.captureDeltaTime = 0f; File.WriteAllText(Path.Combine(dir, "savecheck-rooms-burst.txt"), string.Join("\n", frames) + "\n");
++                    if (bends == 0) said.Add("LOOK burst: " + d.title + ": its way in has no turn, no pictures"); else Say(turnsMet == bends && taken > before, "burst: " + d.title + ": " + (taken - before) + " pictures at " + turnsMet + " of " + bends + " turns");
++                }
+                 if (fault == null && !d.Occupied) fault = "not counted as inside";
+                 if (fault == null && Doorway.Hall != null) { float heard = Time.time + 2f; while (Time.time < heard && (Echoes.Here == null || Echoes.Here.Rings <= 0.05f)) yield return null; if (Echoes.Here == null || Echoes.Here.Rings <= 0.05f) fault = "a great hall with no echo"; }
+                 if (fault == null && !d.Great && Echoes.Here != null && Echoes.Here.Rings > 0.05f) fault = "it echoes in a small house";
+@@ -436,6 +486,7 @@ namespace AscendantDao.Game
+                 k.Save(); k.Session.Flush(); yield return new WaitForSeconds(1f);
+                 said.Add("left " + SaveCheck.At(w.transform.position) + ", inside the teahouse " + tea.Occupied);
+             }
++            if (Route.Flag("-burst") && names.Length == 0) Say(false, "burst: only with -only: no pictures were taken");
+             Unmet(names, open, joined); File.WriteAllText(file, bad + " wrong, " + tried + " doors tried\n" + string.Join("\n", said) + "\n");
+             Application.Quit();
+         }
