@@ -15,7 +15,7 @@
 
 **Tested:** `src/engine/rankedArgs.test.ts`, one worker: 8 of 8. Before the mend the old case failed and both new ones did. No case was loosened. Types: no error in these files. No other test was run.
 
-**Main:** has no `world` and so not this gap. Of all branches only `steam-lore` has it (since `25178a64`, 24 December). The script, the list and the rules are the same on both, so the script's weakness is on main too, asleep: no command there is handed a function that the list would show (the test passes with the same list).
+**Main:** has no `world` and so not this gap. Of all branches only `steam-lore` has it (since `25178a64`, 24 December). The script, the list and the rules are the same on both, so the script's weakness is on main too, asleep: no command of `Game` there is handed a function (read, the test was not run on main).
 
 **The server's copy** (`supabase/functions/ranked-ascent/engine.js`, built from this code):
 - For this mend alone it need not go out again. A server built from main has no `world`: it answers "not a command".
