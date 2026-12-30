@@ -12,3 +12,5 @@ File: `LastLandsTour.WatchDrum.cs`. **Goes after `after-e5-rest-first`, which it
 - With `-nodrumlead` it must still say FAIL.
 
 Not compiled and not run by me.
+
+**Played, 30 December, by the expansion: the cause is proved.** 5 of 5, 3.0 s at every speed with their feet off; with them on still 4.3 s, pushed aside by up to 1.14 m in one frame, 81 m from the tree. The drum was right.
