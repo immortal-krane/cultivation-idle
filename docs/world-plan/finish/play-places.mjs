@@ -50,7 +50,9 @@ function plan() {
       if (best && best.d <= Math.min(90, s.reach) + COLD) {
         const side = (step) => { const w = [best.r[best.i]]; let m = 0; for (let i = best.i + step; i >= 0 && i < best.r.length && m < OUT; i += step) { m += far(best.r[i], best.r[i - step]); w.push(best.r[i]) } return { w, m } }
         const [x, y] = [side(-1), side(1)], way = (x.m >= y.m ? x : y).w.reverse(), thin = way.filter((q, i) => i === 0 || i === way.length - 1 || i % 2 === 0)
-        if (best.d > Math.min(90, s.reach) * 0.9) thin.push(door) // the road ends outside: the last steps to where the land's build looks for a way in
+        // The road ends outside: the last steps go to the edge of the place that lies nearest to the road's end. The side it opens to may be the far one, with houses and rock between.
+        const end = way[way.length - 1], off = far(end, s.at), rim = Math.min(90, Math.max(12, s.reach)) * 0.85
+        if (off > rim) thin.push([s.at[0] + ((end[0] - s.at[0]) / off) * rim, s.at[1] + ((end[1] - s.at[1]) / off) * rim])
         if (thin.length > 1) { p.route = thin.map((q) => q.map(r1)); p.metres = Math.round(thin.slice(1).reduce((n, q, i) => n + far(q, thin[i]), 0)) }
       }
       // On foot, but no road is drawn to it: straight over open ground, the first way round from the side it opens to that is dry and not steep. If a wall is there, the walk says so.
