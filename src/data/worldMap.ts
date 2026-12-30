@@ -23,6 +23,29 @@ export const MAP_WIDTH = 1000;
 /** 3 : 2, the painting's own shape, so it fills the box with nothing trimmed. */
 export const MAP_HEIGHT = 667;
 
+/**
+ * Which way the walk's roads run out of each land (world3d/wilds.ts). The lands were built to these,
+ * so they stay put when the map painting changes and REGION_POS moves.
+ */
+export const WALK_POS: Record<string, MapPoint> = {
+  frostpeak: { x: 500, y: 110 },
+  soulValley: { x: 125, y: 137 },
+  azureFoothills: { x: 270, y: 243 },
+  emberWastes: { x: 693, y: 290 },
+  leviathanCoast: { x: 875, y: 213 },
+  blackwindMarsh: { x: 205, y: 430 },
+  fallenBattlefield: { x: 414, y: 500 },
+  venomJungle: { x: 610, y: 588 },
+  willowmere: { x: 125, y: 287 },
+  redDust: { x: 400, y: 307 },
+  kunlun: { x: 651, y: 184 },
+  cloudpiercer: { x: 740, y: 80 },
+  mirageSands: { x: 640, y: 462 },
+  thousandIsles: { x: 873, y: 385 },
+  ghostlightFens: { x: 135, y: 586 },
+  southernWilds: { x: 770, y: 567 },
+};
+
 /** Each region's town (its medallion's centre), or where its land is when nobody lives there. */
 export const REGION_POS: Record<string, MapPoint> = {
   // Measured on art/world/world-map.png (the 14 December painting) and scaled to the map's 1000 x 667 viewBox.

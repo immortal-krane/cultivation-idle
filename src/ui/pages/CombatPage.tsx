@@ -213,8 +213,8 @@ export function CombatPage({ region: opening }: { region?: string }) {
       )}
 
       {below.length > 0 && (
-        <details className="section-fold" open={!!region?.below}>
-          <summary className="faint text-sm">World below ({below.length})</summary>
+        <details className="section-fold">
+          <summary className="faint text-sm">World below ({below.length}){region?.below ? ` · ${region.name}` : ''}</summary>
           <div className="tabs" style={{ marginTop: 8 }}>
             {below.map((r) => (
               <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>

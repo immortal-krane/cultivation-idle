@@ -3,7 +3,7 @@ import { LANDMARKS, SECRETS, SPOTS_PER_REGION, spotAction, type LandmarkDef, typ
 import { GROUND_RADIUS, HUNTING_GROUNDS, type HuntingGroundDef } from '../data/hunt';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { SKILL_ACTIONS } from '../data/skills';
-import { REGION_POS } from '../data/worldMap';
+import { WALK_POS } from '../data/worldMap';
 import { angleDelta, inside, type Solid } from './controller';
 import type { LandProfile } from './regions';
 import { alongSegment, heightAt, slopeAt, type Road, type Shaped, WALK_RADIUS } from './terrain';
@@ -115,13 +115,13 @@ export function roadNotInWalk(a: string, b: string): boolean {
  * sect's way and spread so that no two roads run together.
  */
 export function wayBearings(regionId: string): { to: string; bearing: number }[] {
-  const here = REGION_POS[regionId];
+  const here = WALK_POS[regionId];
   const def = REGION_MAP_BY_ID[regionId];
   if (!here || !def) return [];
   const ways = def.neighbours
-    .filter((id) => REGION_POS[id] && !roadNotInWalk(regionId, id))
+    .filter((id) => WALK_POS[id] && !roadNotInWalk(regionId, id))
     // On the map, down is south; in the world, south is +z. So the bearing reads straight off.
-    .map((to) => ({ to, bearing: Math.atan2(REGION_POS[to].x - here.x, REGION_POS[to].y - here.y) }));
+    .map((to) => ({ to, bearing: Math.atan2(WALK_POS[to].x - here.x, WALK_POS[to].y - here.y) }));
   const clearNorth = !!def.heldBy;
   for (let pass = 0; pass < 40; pass++) {
     if (clearNorth) {
