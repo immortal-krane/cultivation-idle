@@ -86,16 +86,22 @@ fi
 # Every place of a land: played, walked to, saved in, opened again, seen by day and by night (docs/world-plan/finish/PLAY-PLACES.md, in e5-notes). It goes on where it stopped.
 places() { local l=$1 n=places-$1 a t="$(cygpath -m "$PWD")/out/second-pc-e5/lore/docs/world-plan/finish/play-places.mjs" o="$(cygpath -m "$PWD")/$X/places-$1"
   [ "$PART" = list ] && { echo "$n: node play-places.mjs run $l --sit 5 --ready, on the newest account of the land"; return; }
-  [ -e "$X/$n.done" ] && return; [ -e "$HERE/STOP" ] && { echo "STOP is there: ended before $n"; exit; }
+  [ -e "$X/$n.done" ] && { inside $l "$o"; return; }; [ -e "$HERE/STOP" ] && { echo "STOP is there: ended before $n"; exit; }
   a=$(ls -td $X/accounts/$l-*/ 2>/dev/null | head -1); [ -n "$a" ] || { echo "MISSING: no account of $l"; return; }
   echo "== $n $(date '+%a %T'), from $a"; node "$t" run $l --pack "$PACK" --account "$a" --out "$o" --sit 5 --ready --quiet "$(cygpath -m "$PWD")/out/overhaul/c1/quiet.py" >> $X/$n.log 2>&1; local c=$?; tail -3 $X/$n.log
   [ $c = 0 ] || { echo "NOT FINISHED: $n, see $X/$n.log; start the part again and it goes on"; grep -qi 'fortnite' <(tail -3 $X/$n.log) && exit 1; return; }
   tail -1 $X/$n.log | grep -q '^played' || { echo "NOT FINISHED: $n was stopped"; exit; }
   node "$t" judge "$o" > $X/$n-judged.txt 2>&1 || { echo "NOT JUDGED: $n, see $X/$n-judged.txt"; return; }
-  echo "LOOK $(grep -c '^LOOK' $X/$n-judged.txt), OPEN $(grep -c '^OPEN' $X/$n-judged.txt)"; touch $X/$n.done; tell send-if-old; }
+  echo "LOOK $(grep -c '^LOOK' $X/$n-judged.txt), OPEN $(grep -c '^OPEN' $X/$n-judged.txt)"; touch $X/$n.done; tell send-if-old; inside $l "$o"; }
+# Four more pictures of each place, from among its things: the two of the run stand at its edge and show only trees in a wood.
+inside() { local l=$1 o=$2 f="$2/views-inside.txt"; [ -e "$X/inside-$l.done" ] && return
+  node "$(cygpath -m "$PWD")/out/second-pc-e5/lore/docs/world-plan/finish/views-inside.mjs" "$o" "$f" && [ -s "$f" ] || { echo "NO PICTURES FROM INSIDE: $l"; return; }
+  one inside-$l "$o/account" views -views "$f"; }
 if is places && [ "$PART" != list ] && ! grep -q "^PLACES: yes" ../Reference/Second-PC-checks.md; then echo "places is not open yet: the main PC tries it first and then writes the line \"PLACES: yes\" into Reference/Second-PC-checks.md"; exit; fi
 if is places; then
-  for l in $LANDS; do places $l; done
+  for l in mirageSands ghostlightFens thousandIsles cloudpiercer frostpeak willowmere; do places $l # the Marsh and the Wilds are built again for World-e6: not in World-e5
+    [ "$PART" = list ] || [ -e $X/places-first-seen ] || [ ! -e $X/inside-$l.done ] || { echo "LOOK FIRST: the first land ends here. Look at its pictures and answers (START-HERE.md, places), write them into the notes, then: touch unity/$X/places-first-seen, and start the part again"; exit; }
+  done
 fi
 if is uses; then # -use is good, says the main PC (29 Dec): two visits to each land, at least 21 days apart, both accounts kept
   for l in $LANDS; do [ "$PART" = list ] || have $l 3 && sitting $l uses; done
