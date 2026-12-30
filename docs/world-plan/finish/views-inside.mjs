@@ -25,8 +25,10 @@ for (const p of read(out + '/state.json').places) {
   const d = Math.max(1, Math.hypot(stand[0] - mid[0], stand[1] - mid[1])), from = Math.atan2(stand[0] - mid[0], stand[1] - mid[1])
   // From that side, unless the ground there lies more than two metres higher or lower than the things (stillWood: its camp is on the rim, the way below it): then the next side round that is level.
   const round = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180].map((a) => { const b = from + (a * Math.PI) / 180, q = [mid[0] + Math.sin(b) * 12, mid[1] + Math.cos(b) * 12], off = Math.abs(height('ours', land, ...q) - height('ours', land, ...mid)); return { q, off: Number.isFinite(off) ? off : 99 } })
+  // Water there, by the land's own ground. Over a border that ground is not known: then no floor, or the cultivator falls under the world (envoysTomb).
+  const dry = (q) => { const h = height('ours', land, ...q); return !Number.isFinite(h) || h > 0.2 }
   const before = round.find((x) => x.off < 2)?.q ?? round.reduce((a, b) => (b.off < a.off ? b : a)).q
-  for (const [k, how, up, pitch, far] of [['a', 'eye', 2.5, 6, 0], ['b', 'stand', 0, 12, 7]]) for (const h of [10, 22]) lines.push([`${id}-${k}-${h === 10 ? 'day' : 'night'}`, how, ...before.map(r1), up, yaw(before, mid), pitch, far, 'hour=' + h, ...(plan[p].wet ? ['floor=0.1'] : [])].join(' '))
+  for (const [k, how, up, pitch, far] of [['a', 'eye', 2.5, 6, 0], ['b', 'stand', 0, 12, 7]]) for (const h of [10, 22]) lines.push([`${id}-${k}-${h === 10 ? 'day' : 'night'}`, how, ...before.map(r1), up, yaw(before, mid), pitch, far, 'hour=' + h, ...(dry(before) ? [] : ['floor=0.1'])].join(' '))
 }
 fs.writeFileSync(to, lines.join('\n') + '\n')
 console.log(lines.length, 'pictures of', lines.length / 4, 'places', none.length ? '; not walked yet: ' + none.join(' ') : '')
