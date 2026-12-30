@@ -17,3 +17,4 @@ main:unity/out/handover/world-overhaul/prep/checks/look-cost
 after-e5-mist-for-less
 after-e5-no-lone-walk
 after-e5-sage-tree
+after-e5-mine-way

@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mines.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mines.cs
+index e55358fe..e26471dd 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mines.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mines.cs
+@@ -27,7 +27,7 @@ namespace AscendantDao.Game
+         static readonly Dictionary<string, MineWay> mineWays = new Dictionary<string, MineWay>
+         {
+             { "kunlun", new MineWay { road = EN(7224.8f, 0f, 934.2f), inward = 7,
+-                way = new[] { V(0, 14, 0), V(9.5f, 20, 0), V(8.8f, 24.6f, 0), V(9.5f, 28, 0), V(9.5f, 36, -3), V(6.5f, 45, -3), V(-3.5f, 45.2f, -3),
++                way = new[] { V(0, 14, 0), V(9.5f, 20, 0), V(8.8f, 24.6f, 0), V(9.5f, 28, 0), V(9.5f, 36, -3), V(6.5f, 45, -3), V(-5.2f, 45.2f, -3),
+                     V(-4.6f, 50, -3), V(-9.5f, 50.1f, -3), V(-9.5f, 34, 2.4f), V(-14.6f, 34.6f, 2.4f), V(-18.1f, 33.4f, 2.4f), V(-18.1f, 30.7f, 2.4f), V(-23.5f, 30.8f, 2.4f), V(-18.1f, 30.7f, 2.4f), V(-17.7f, 21, 2.4f), V(-17.7f, 17, 2.4f), V(-18.6f, 13.9f, 2.4f), V(-14, 13.9f, 1.2f), V(-10, 13.9f, 0), V(0, 13, 0) },
+                 strays = new[] {
+                     new Stray { what = "down over the edges of both benches", to = new[] { V(0, 14, 0), V(-10, 13.9f, 0), V(-14, 13.9f, 1.2f), V(-18.6f, 13.9f, 2.4f), V(-17.7f, 23, 2.4f), V(-13.9f, 23, 1.2f), V(-9.5f, 22, 0) }, home = new[] { V(-7, 15, 0), V(0, 13, 0) } },
