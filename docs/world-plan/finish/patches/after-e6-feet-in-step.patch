@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/Watch.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/Watch.cs
-index ba708f2..f13b5d6 100644
+index ba708f2..b09a93b 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Core/Watch.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/Watch.cs
 @@ -47,6 +47,24 @@ namespace AscendantDao.Game
@@ -35,9 +35,8 @@ index ba708f2..f13b5d6 100644
 +        public static float ByTurns(float due, float length, float pace, out bool goes, float strides = Strides)
          {
              goes = true; if (length <= 0f || pace <= 0f || pace >= Least) return due;
--            float part = Math.Max(3f, 8f / (1f / pace - 1f / Strides)); int n = Math.Max(1, (int)Math.Round(length / part)); part = length / n; // three metres, or more where they would stand for less than eight seconds
+             float part = Math.Max(3f, 8f / (1f / pace - 1f / Strides)); int n = Math.Max(1, (int)Math.Round(length / part)); part = length / n; // three metres, or more where they would stand for less than eight seconds
 -            float along = Math.Max(0f, Math.Min(n, due / part)); int i = Math.Min(n - 1, (int)along); float gone = (along - i - 0.5f) * Strides / pace + 0.5f; // the walk lies in the middle of its share of the hours
-+            float part = Math.Max(3f, 8f / (1f / pace - 1f / strides)); int n = Math.Max(1, (int)Math.Round(length / part)); part = length / n; // three metres, or more where they would stand for less than eight seconds
 +            float along = Math.Max(0f, Math.Min(n, due / part)); int i = Math.Min(n - 1, (int)along); float gone = (along - i - 0.5f) * strides / pace + 0.5f; // the walk lies in the middle of its share of the hours
              if (gone <= 0f || gone >= 1f) { goes = false; return (gone <= 0f ? i : i + 1) * part; } return (i + gone) * part;
          }
