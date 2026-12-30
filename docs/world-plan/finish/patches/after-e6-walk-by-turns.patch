@@ -102,7 +102,7 @@ index b0b25e3..35f9a1a 100644
 -        /// <summary>Along their way by the clock, so they are where they should be whenever you come. They wait while you stand with them.</summary>
 +        /// <summary>Whether they go and stand by turns without being asked to: true once a pack has proven it. -turns puts it on, -noturns off: then a way of a few metres is spread over the whole day, with feet that walk on the spot.</summary>
 +        const bool TurnsByItself = false;
-+        static readonly bool Turns = Route.Flag("-turns") || TurnsByItself && !Route.Flag("-noturns"); const float Looks = 7f; // seconds they look one way
++        internal static bool Turns = Route.Flag("-turns") || TurnsByItself && !Route.Flag("-noturns"); const float Looks = 7f; // seconds they look one way
 +
 +        /// <summary>Along their way by the clock, so they are where they should be whenever you come: a few metres at a walk, and then they stand and look about (Watch.ByTurns). They wait while you stand with them.</summary>
          void Along(One p, float h, Vector3 you)
