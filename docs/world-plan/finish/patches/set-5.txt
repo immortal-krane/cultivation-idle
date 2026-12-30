@@ -13,6 +13,9 @@ e5-clip-hooks
 e5-cheaper-mist
 e5-night-mist
 e5-watch-drum
+e5-hammer-on-iron
+e5-embers-and-flakes
+e5-daywalked-door
 e5-worked-seams
 e5-mines-walked
 e5-hunters-dare

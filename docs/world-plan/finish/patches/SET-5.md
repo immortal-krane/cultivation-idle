@@ -1,8 +1,8 @@
 # The set for World-e5
 
-Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 27 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
+Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 30 patches, top to bottom, on `bba45229` (today's web release is in it). Two lie on main under the path given. Open until Wednesday 30 December, 14:00.
 
-**Three things kept apart.** *Compiled*: the first 25 together (the last two, `no-loose-boards` and `new-lights`, are not compiled with the set yet), outside Unity: game, editor and pack, 0 errors. *Tested*, 29 December about 23:00, after `ship-spots`: 14 test files, 1,028 cases, all pass (one only after the test itself could read Windows line ends). That covers the words, orders, pledges, places, rooms and the season, in the engine alone. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
+**Three things kept apart.** *Compiled*: all but five (`e5-hammer-on-iron`, `e5-embers-and-flakes`, `e5-daywalked-door`, `no-loose-boards`, `new-lights` came later and are not compiled with the set yet), outside Unity: game, editor and pack, 0 errors. *Tested*, 29 December about 23:00, after `ship-spots`: 14 test files, 1,028 cases, all pass (one only after the test itself could read Windows line ends). That covers the words, orders, pledges, places, rooms and the season, in the engine alone. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
 
 Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only, so nothing is known of them. `e5-hunters-dare` has Windows line ends in this checkout; it goes on here as it is, and elsewhere after `tr -d '\r'`.
 
@@ -22,6 +22,9 @@ Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only
 | `e5-clip-hooks` | living-world | pack | `-only bow` as before |
 | `e5-cheaper-mist`, `e5-night-mist` | living-world | shader import; **both off** without `-lowmist`, `-nightmist` | `-only lowmist -shots`, first thing and in quiet |
 | `e5-watch-drum` | living-world | pack | `-only watchdrum` |
+| `e5-hammer-on-iron` | living-world | pack | `-only openforge -shots`; `-oldsmith` must FAIL |
+| `e5-embers-and-flakes` | living-world | pack; after `e5-calm-qi` | `-only qishapes -shots`; `-lavaonly` must FAIL |
+| `e5-daywalked-door` | living-world | pack, a check only | `-only daywalked`: six of six |
 | `e5-worked-seams`, `e5-mines-walked` | lands-6-8 | pack | `-only mines` |
 | `e5-hunters-dare` | living-world | pack | `-savecheck herdlife` in three lands |
 | `plaster-marks` | structures | shader import, the kits built | its note |
