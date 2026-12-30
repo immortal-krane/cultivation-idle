@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
 new file mode 100644
-index 0000000..5780db0
+index 0000000..0b2c8be
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
-@@ -0,0 +1,444 @@
+@@ -0,0 +1,451 @@
 +// The second half of the small stories, numbers 40 to 84, as the owner approved them on 29 December 2026 (the first half
 +// is Stories.SmallA.cs; the form, the small things and the people are in Stories.cs and Stories.Things.cs). They pay
 +// nothing, ask for nothing and keep nothing in the save: a line already told lasts until the game is closed.
@@ -275,10 +275,10 @@ index 0000000..5780db0
 +                {
 +                    new Beat { name = "lamps", body = "wrongPlaceFens/fan", verb = "talk", ask = "Speak with the pedlar", who = "Pedlar Fan", line = "Lamps. They were extremely kind about it." },
 +                } },
-+                // "Once one has met the pedlar three times", in any three of the four lands above: the hook can ask only for all of them, so this line and the next wait.
++                // "Once one has met the pedlar three times": in any three of the four lands above
 +                new Story { id = "wrongPlaceDust", land = "redDust", title = "In the Wrong Place", beats = new[] // 70, goes on
 +                {
-+                    new Beat { name = "again", body = "wrongPlaceDust/fan", verb = "talk", ask = "Speak with the pedlar", after = "wrongPlace/fans, wrongPlaceSands/umbrellas, wrongPlaceCoast/salt, wrongPlaceFens/lamps", waits = true, who = "Pedlar Fan", line = "You again! You get about a great deal, for somebody who never buys a fan." },
++                    new Beat { name = "again", body = "wrongPlaceDust/fan", verb = "talk", ask = "Speak with the pedlar", after = "wrongPlace/fans, wrongPlaceSands/umbrellas, wrongPlaceCoast/salt, wrongPlaceFens/lamps", least = 3, who = "Pedlar Fan", line = "You again! You get about a great deal, for somebody who never buys a fan." },
 +                } },
 +                new Story { id = "wrongPlaceHome", land = "willowmere", title = "In the Wrong Place", beats = new[] // 70, goes on
 +                {
@@ -296,7 +296,6 @@ index 0000000..5780db0
 +                new Story { id = "fourBells", land = "frostpeak", title = "Four Bells", things = "sound_fourBells", beats = new[] // 73: heard in the order of the verse, in one sitting
 +                {
 +                    new Beat { name = "verse", spoke = "elder|jingYuan", who = "Jing Yuan", line = "My teacher had a verse. 'Rain has the first. The storm has the second. The third is for nothing. The fourth keeps the hour.' He said that one should hear them in that order. He did not say why. He was like that." },
-+                    new Beat { name = "three", site = "hpFrozenBell", within = 15f, from = 5f, until = 7f, after = "fourBellsTide/two", line = "Three. Now you find that you are waiting for something." },
 +                } },
 +                new Story { id = "fourBellsWest", land = "kunlun", title = "Four Bells", things = "sound_fourBells", beats = new[] // 73, goes on
 +                {
@@ -306,9 +305,13 @@ index 0000000..5780db0
 +                {
 +                    new Beat { name = "two", site = "tideBell", within = 30f, sky = "wet", after = "fourBellsWest/one", line = "Two. It is higher than the first, by about a step." },
 +                } },
++                new Story { id = "fourBellsStorm", land = "frostpeak", title = "Four Bells", things = "sound_fourBells", beats = new[] // 73, goes on
++                {
++                    new Beat { name = "three", site = "hpFrozenBell", within = 15f, from = 5f, until = 7f, after = "fourBellsTide/two", line = "Three. Now you find that you are waiting for something." },
++                } },
 +                new Story { id = "fourBellsFen", land = "ghostlightFens", title = "Four Bells", things = "sound_fourBells", beats = new[] // 73, goes on
 +                {
-+                    new Beat { name = "four", site = "sunkenShrine", within = 40f, from = 20.5f, until = 3.5f, sky = "still", after = "fourBells/three", line = "Four. It is the beginning of a tune. You go on humming where it stops, and get it wrong, and it does not matter.", note = End },
++                    new Beat { name = "four", site = "sunkenShrine", within = 40f, from = 20.5f, until = 3.5f, sky = "still", after = "fourBellsStorm/three", line = "Four. It is the beginning of a tune. You go on humming where it stops, and get it wrong, and it does not matter.", note = End },
 +                } },
 +                new Story { id = "songAddress", land = "redDust", title = "The Song With an Address", beats = new[] // 74
 +                {
@@ -434,6 +437,8 @@ index 0000000..5780db0
 +                new Prop { id = "wrongPlaceSands/cart", land = "mirageSands", model = "goodsCartSacks", en = new Vector2(6516.2f, -3835.4f), bar = "umbrellas", barNights = 1 },
 +                new Prop { id = "wrongPlaceCoast/cart", land = "leviathanCoast", model = "goodsCartSacks", en = new Vector2(9863.2f, 323.6f), bar = "salt", barNights = 1 },
 +                new Prop { id = "wrongPlaceFens/cart", land = "ghostlightFens", model = "goodsCartSacks", en = new Vector2(-2125.8f, -5119.4f), bar = "lamps", barNights = 1 },
++                new Prop { id = "wrongPlaceDust/cart", land = "redDust", model = "goodsCartSacks", en = new Vector2(2318.2f, -1151.4f), after = "wrongPlace/fans, wrongPlaceSands/umbrellas, wrongPlaceCoast/salt, wrongPlaceFens/lamps", least = 3, bar = "again", barNights = 1 },
++                new Prop { id = "wrongPlaceHome/cart", land = "willowmere", model = "goodsCartSacks", en = new Vector2(-1841.8f, -1231.4f), after = "wrongPlace/fans, wrongPlaceSands/umbrellas, wrongPlaceCoast/salt, wrongPlaceFens/lamps, wrongPlaceDust/again", bar = "home", barNights = 1 },
 +            });
 +
 +            // Today's figures. 52 waits for a tame beast that can sit somewhere for a story (fallsBeast): a person's model will not do.
@@ -443,6 +448,8 @@ index 0000000..5780db0
 +                new Body { id = "wrongPlaceSands/fan", land = "mirageSands", look = "merchant", en = new Vector2(6518f, -3836f), face = 180f, from = 7f, until = 19f, bar = "umbrellas", barNights = 1 },
 +                new Body { id = "wrongPlaceCoast/fan", land = "leviathanCoast", look = "merchant", en = new Vector2(9865f, 323f), face = 180f, from = 7f, until = 19f, bar = "salt", barNights = 1 },
 +                new Body { id = "wrongPlaceFens/fan", land = "ghostlightFens", look = "merchant", en = new Vector2(-2124f, -5120f), face = 180f, from = 7f, until = 19f, bar = "lamps", barNights = 1 },
++                new Body { id = "wrongPlaceDust/fan", land = "redDust", look = "merchant", en = new Vector2(2320f, -1152f), face = 180f, from = 7f, until = 19f, after = "wrongPlace/fans, wrongPlaceSands/umbrellas, wrongPlaceCoast/salt, wrongPlaceFens/lamps", least = 3, bar = "again", barNights = 1 },
++                new Body { id = "wrongPlaceHome/fan", land = "willowmere", look = "merchant", en = new Vector2(-1840f, -1232f), face = 180f, from = 7f, until = 19f, after = "wrongPlace/fans, wrongPlaceSands/umbrellas, wrongPlaceCoast/salt, wrongPlaceFens/lamps, wrongPlaceDust/again", bar = "home", barNights = 1 },
 +                new Body { id = "songAddress/singer", land = "redDust", look = "townswoman", en = new Vector2(2300f, -1190f), face = 180f, from = 10f, until = 22f },
 +            });
 +        }
