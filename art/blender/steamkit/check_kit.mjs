@@ -90,7 +90,7 @@ function parts({ at, tris }) {
 }
 
 const wrong = [], look = []
-const KNOWN = [/^steamKit(_\w+)?$/, /^mm_(plaster|darkTimber|redLacquer|roofTiles|stoneFoundation|doorsShutters|canopyFabric|avenuePaving)(_[0-9a-f]{6})?$/, /^glow_[0-9a-f]{6}$/, /^own_(pondWater|grassBlade|caveSky|flame|coals|(glass|ashRock)_[0-9a-f]{6}|cave(Rock|Floor)_[0-9a-f]{6})$/]
+const KNOWN = [/^steamKit(_\w+)?$/, /^mm_(plaster|darkTimber|redLacquer|roofTiles|stoneFoundation|doorsShutters|canopyFabric|avenuePaving)(_[0-9a-f]{6})?$/, /^glow_[0-9a-f]{6}$/, /^own_(pondWater|grassBlade|caveSky|cliffRock|flame|coals|(glass|ashRock)_[0-9a-f]{6}|cave(Rock|Floor)(_dry)?_[0-9a-f]{6})$/]
 let seen = 0
 for (const name of names.sort()) {
   const W = (s) => wrong.push([name, s]), L = (s) => look.push([name, s]), v = rows.get(name), path = join(KIT, name + '.glb')
@@ -154,7 +154,9 @@ for (const name of names.sort()) {
     if (n === 'COL_MESH' || n === 'COL_SHELL') continue
     const q = box(c.at)
     if ([0, 1, 2].some((k) => q[k + 3] - q[k] < 0.004)) W(`${n} is flat`)
-    if (!/_RAMP/.test(n) && parts(c).inside) W(`${n} is inside out`) // Unity wraps a ramp anew (KitStreet.cs, convex)
+    // Which way the faces look counts only where the game stands on the shape itself. KitStreet.cs (Place) wraps a _RAMP anew (convex) and makes a
+    // box of the bounds of every other COL_ but a _MESH
+    if (/_MESH/.test(n) && parts(c).inside) W(`${n} is inside out`)
     if (q[0] < b[0] - 1.5 || q[1] < b[1] - 1.5 || q[3] > b[3] + 1.5 || q[4] > b[4] + 1.5 || q[5] > b[5] + 1) L(`${n} stands out of the model`)
   }
   if (!cols.length && (v.kit === 'land' || v.kit === 'tea') && b[5] > 0.45 && Math.max(wide, deep) > 0.9) L('nothing to bump into')
