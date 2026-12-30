@@ -4,6 +4,9 @@
 //   node docs/world-plan/finish/test-account.mjs <account folder> stock <land>
 //        for the tour that uses pages (-use, -asks): every craft at level 30 or more, and 60 of what orders, benches and beds ask for. Before it, 72 of the pages
 //        of World-e4 could only be looked at, because a bed wanted Farming 6 or an order wanted rope.
+//   node docs/world-plan/finish/test-account.mjs <account folder> words <land>
+//        for the check of the new words (-only newwords), whichever land is named: what the account has borrowed is brought back, for the game lends three things and
+//        no more; the tasks after which Heronwatch, Reed Landing and the Borrowers' Market lend anything are given; and Azure's town has known them for six days
 //   node docs/world-plan/finish/test-account.mjs <account folder> next <land> [days, 30] [--engine <engine.js>]
 //        "they were away since": looks up to 30 days of the game ahead, takes the day on which most of what is left is offered, and puts the save's last
 //        moment back by that much. The game itself lets the time go by when it opens the save (at most 60 days). Says 0 when nothing is left to wait for.
@@ -65,6 +68,17 @@ export function stock(s) {
   return `${raised} crafts raised to level 30; 60 each of ${STOCK.length} goods`
 }
 
+/** What -only newwords wants of an account. The tasks are no proof of anything, so they are handed back by name (plain.json, `given`). */
+const LENDS_AFTER = ['willowmere:heronwatch.nets', 'willowmere:townReedLanding.eels', 'soulValley:borrowersMarket.loan'], HOMES = 'azureFoothills:room.azureFoothills.homes'
+export function words(s) {
+  const had = s.kept.world.loans.length, given = [], day = Math.floor(s.time.worldSec / DAY)
+  s.kept.world.loans = []
+  for (const id of LENDS_AFTER) { const t = TASKS.find((x) => x.id === id); if (!isDone(s.known.steps, t)) { s.known.steps[id] = t.parts.length; given.push(id) } }
+  if ((s.known.people[HOMES]?.met ?? 0) < 6) s.known.people[HOMES] = { met: 6, day: day - 1 }
+  s.edited = true
+  return { said: `${had} borrowed things brought back; done: ${given.join(' ') || 'nothing more'}; known in Azure's town`, given }
+}
+
 /** The pack's own engine, on a clock that can be put on. */
 export function engineAt(file) {
   let on = 0
@@ -113,12 +127,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // What was finished before anything was given: only that shows that a player gets there (close-from-saves.mjs keeps the two apart).
   if (!s.edited && how !== 'festivals') fs.writeFileSync(path.join(dir, 'plain.json'), JSON.stringify({ done: TASKS.filter((t) => isDone(s.known.steps, t)).map((t) => t.id) }))
   const i = process.argv.indexOf('--engine')
-  if (how === 'ready') { const r = ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said) }
+  if (how === 'ready' || how === 'words') { const r = how === 'words' ? words(s) : ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said) }
   else if (how === 'stock') console.log(stock(s))
   else if (how === 'next') {
     const b = next(s, land, /^\d+$/.test(n ?? '') ? +n : 30, i > 0 ? process.argv[i + 1] : 'F:/AscendantDao-expansion/Builds/World-e2/AscendantDao_Data/StreamingAssets/engine/engine.js')
     console.log(b.days, b.days ? `days away; ${b.open.length} tasks can be taken up then` : 'nothing left that another day would open')
-  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, next or festivals?')
+  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, words, next or festivals?')
   delete s.csum // it was right for the save as it was; the mark "edited" says the rest
   fs.writeFileSync(file, JSON.stringify(row))
 }
