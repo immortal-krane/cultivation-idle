@@ -52,6 +52,7 @@ function plan(n, rows) {
   const [what, l] = [n.split('-')[0], n.slice(n.indexOf('-') + 1)], pc = SECOND.includes(l) ? 'second' : PLACES[l] ? 'this' : 'either', pack = LATER.includes(l) ? 'World-e6' : 'World-e5 or e6'
   const walked = rows.filter((o) => /^walked to/.test(o.r.next ?? '')).length
   const t = { tests: [15, 'guess; no game', 'none', 'either'], houses: [180, 'guess', 'World-e6'], map: [10, 'guess'], sitting: [6, 'measured'], uses: [3, 'measured'], asks: [6, 'measured'], places: [walked ? walked * 2 : Math.round((PLACES[l] ?? rows.length) * 2.1), 'measured: 1.6 a walk, 0.5 for its pictures'], pictures: [Math.max(3, Math.round(rows.length * 2 * 6.6 / 60)), 'measured: 6.6 s a picture'], hand: [Math.max(10, rows.length * 4), 'guess: 4 a row'], ways: [Math.max(5, rows.length * 3), 'guess: 3 a row'], festivals: [6, 'measured'], people: [30, 'guess', undefined, 'either'], trade: [Math.max(20, rows.length), 'guess: 1 a row'], sit: [Math.max(10, rows.length), 'guess: 1 a row'], fights: [Math.max(15, rows.length * 2), 'guess: 2 a row'], lasting: [20, 'guess'] }[what] ?? [rows.length * 3, 'guess: 3 a row']
+  if (l === 'any' && what !== 'pictures') return { min: rows.length * 2, sure: 'guess: 2 a row, spread over many lands', pack: 'World-e6', pc: 'either' }
   return { min: t[0], sure: t[1], pack: t[2] ?? pack, pc: t[3] ?? pc }
 }
 /** What a picture has to show and where it stands: the thing that proof-views.txt aims at for the row, its spot from the layout, and the name of the view. */
@@ -67,7 +68,7 @@ function shows(o) {
   return !thing ? 'no thing named: read the row before going there' : thing === 'whole' ? `the place ${name}${where}, by day at ${v[4]}: the thing itself is not named, so read the row before going there` : `${name}.${thing}${where}${v ? `, view ${v[0].trim().slice(0, -2)}` : ', no view made yet'}`
 }
 const HOW = { tests: 'one Vitest run of the files that the rows name, one worker, no build at the same time', houses: '`play.sh houses` (rooms -each -shots), then `-pages` for bench and counter', map: '`-savecheck map` at every depth', sitting: 'the next sitting: `test-account.mjs next` or `ready`, then `tasks`', uses: '`places -use` on the newest account of the land, twice', asks: '`places -use -asks -pagepics`, on the newest account of the land', places: '`play-places.mjs run <land>`, `views-inside.mjs`, then `judge`', pictures: '`views` with proof-views.txt and what stands in the rows, on the account that played the land', hand: 'by hand, or a new line in a check: no run does it yet', ways: '`road -route`, or by hand', festivals: 'the festival sitting (`-wallday`)', people: '`last-followed`, `dusk-round`, `life`', trade: '`newwords` and the asking tour, then by hand', sit: 'by hand; `last-sageseat` shows one', fights: '`last-bouts`, `FightTour`', lasting: 'with set-up saves' }
-const runs = Object.entries(g.run ?? {}).map(([n, v]) => ({ n, v })), pics = {}; for (const v of Object.values(g.picture ?? {})) for (const o of v) (pics[o.s[1].split(', ')[1] ?? 'any'] ??= []).push(o)
+const runs = Object.entries(g.run ?? {}).map(([n, v]) => ({ n, v })), pics = {}; for (const v of Object.values(g.picture ?? {})) for (const o of v) (pics[/^old fault/.test(o.s[1]) ? 'old faults' : o.s[1].split(', ')[1] ?? 'any'] ??= []).push(o)
 for (const l in pics) runs.push({ n: 'pictures-' + l, v: pics[l] })
 for (const r of runs) Object.assign(r, plan(r.n, r.v), { each: 0 }), (r.each = r.v.length / r.min)
 runs.sort((a, b) => b.each - a.each)
@@ -102,6 +103,8 @@ ${Object.values(g.picture ?? {}).flat().map((o) => `- ${o.r.id} (${o.r.ask.slice
 ${Object.entries(g.exists ?? {}).map(([n, v]) => `- **${n}** (${v.length}): ${ids(v)}`).join('\n')}
 
 ## Builds
+
+New Blender pieces (to be named by Thursday, 9:00): ${rows.filter((x) => /Blender|new piece|carve|gallery at rock/i.test(x.next ?? '')).map((x) => x.id).join(', ')}. All were set down for after Thursday before.
 
 ${Object.entries(g.build ?? {}).map(([n, v]) => `**${n}** (${v.length})\n\n${v.map((o) => `- ${o.r.id}: ${o.r.ask.slice(0, 90)} | ${(o.r.next ?? '').slice(0, 170)}`).join('\n')}`).join('\n\n')}
 
