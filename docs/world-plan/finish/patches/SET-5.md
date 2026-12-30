@@ -1,8 +1,8 @@
 # The set for World-e5
 
-Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 38 patches, top to bottom, on `bba45229` (today's web release is in it). Four lie on main under the path given. Open until Wednesday 30 December, 14:00.
+Gathered by prep-code, 29 December 2026, late evening. Order: `set-5.txt`, 39 patches, top to bottom, on `bba45229` (today's web release is in it). Four lie on main under the path given. Open until Wednesday 30 December, 14:00.
 
-**Three things kept apart.** *Compiled*: all 38 together, 29 December, outside Unity: Core, game, editor and pack, 0 errors. *Tested*, in the engine alone, after `ship-spots`: every test file in `src/steam` and the order tests pass (the first full run had found five faults in the words; `e5-words-mended` mends them). That run was on 35 patches; after it only C# and check scripts changed, and the five test files that read the C# pass again on all 38 (70 cases). Two website tests in `src/data` could not run here, because this copy has neither the art nor `public/`. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
+**Three things kept apart.** *Compiled*: all 39 together, 30 December, outside Unity: Core, game, editor and pack, 0 errors. *Tested*, in the engine alone, after `ship-spots`: every test file in `src/steam` and the order tests pass (the first full run had found five faults in the words; `e5-words-mended` mends them). That run was on 35 patches; after it only C# and check scripts changed, and the five test files that read the C# pass again on all 38 (70 cases). Two website tests in `src/data` could not run here, because this copy has neither the art nor `public/`. **The C# patches have no tests of that kind: they are compiled and no more.** The project's typecheck has not been run by prep-code. *Seen in the game*: nothing.
 
 Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only, so nothing is known of them. `e5-hunters-dare` has Windows line ends in this checkout; it goes on here as it is, and elsewhere after `tr -d '\r'`.
 
@@ -42,6 +42,7 @@ Shaders (`Qi.shader`, `Plaster.shader`, `Air.shader`) are compiled by Unity only
 | `camera-every-picture` | prep-6-8 | pack; its cost in frame time is not measured | `-savecheck rooms -from 2533,-1064 -only resRichC -pages -shots`; with `-lateview` it must FAIL |
 | `e5-piers-not-lintel` | prep-code | pack | `-savecheck stories -stories -only lowestTide` |
 | `e5-between-two-lives`, `e5-between-lives-words` | living-world | pack; a **fresh** copy of the account `next` | `-only nextlife`, then `same-save.cjs` once the game has closed |
+| `tour-asks-and-opens` (3784042e) | ex-lands-3 | pack; a readied account with some thousands of stones | `-places -account <dir> -out <dir> -land <land> -use -asks -pagepics`, one land first. A check only: no player's game comes to it. Added on 30 December; it is the last in the list, so it comes out by leaving that line away |
 
 `CanalLeaves.cs` and the scripts of `walk-checks` come without a `.meta`; Unity writes them at the import, commit them then.
 
