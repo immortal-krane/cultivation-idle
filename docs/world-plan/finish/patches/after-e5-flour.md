@@ -1,6 +1,6 @@
 # Flour and the Millrace Cake (c84), for the pack after World-e5
 
-**The owner approved the two names, "Flour" and "Millrace Cake", on 29 December 2026.** By ex-shared. **Not in World-e5.** Not seen in the pack.
+**The owner approved the two names, "Flour" and "Millrace Cake", on 29 December 2026.** By ex-shared. **Not in World-e5; for World-e6.** Not seen in the pack.
 
 | Step | Where | In | Out |
 |---|---|---|---|
@@ -17,7 +17,7 @@
 `SIX-ANSWERS.md` put the cake among the kitchen's recipes. That list is shared with the website: its sects would ask for the cake and its pages would show it. So the cake is a piece of **beekeeping** instead, beside Honey Cakes and Honeyed Rice. Its honey comes from the hives in any case.
 So the millstone's "Cook with what it has ground" still opens the plain kitchen, which has no cake. The words on the flour say who can use it.
 
-## Words to be read (only the names have a yes)
+## Words, approved by the owner on 30 December 2026
 
 - Flour: "Rice that has been between two stones. It gets into everything, and a beekeeper knows what to do with it."
 - Millrace Cake: "Flat, sweet and heavy, as they bake it beside the wheel. You have to chew, and by then you feel better."
