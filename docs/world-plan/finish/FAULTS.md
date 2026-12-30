@@ -104,3 +104,10 @@ Smaller ones, each with its mend:
 | Novices' Court, the Foot of the Nine Hundred, the Man Who Owes a Boat | each begins past the bridge it shared with another lane |
 
 **14:55: all of it compiles and is laid out (0 WRONG lines, 2,003 place tests pass); nothing is built yet.** Final moves: Cold Row 0/50, Warm Snow Hermitage -22/-20, Undercliff 0/44; none of the six stands within 20 m of another land now. The Rod Terrace has a goods rope. Its two posts and a seat a quarter of the way up the Nine Hundred Steps are set down last, so that nothing else moved. Two houses at Twin Ropes (3566/414 and 3540/382) have level ground at the door in the layout now. Open: `resCommonI` in Azure and in Red Dust.
+
+## From the pictures of World-e4 (29 December, night)
+
+- **Blackwind Marsh, The Gate over the Water** (about -2480 E, -3115 N; `walk-e4/blackwindMarsh-w3-gate.png`): red rails with lamps stand in the mud and their boards are buried. The islet heaped up for the place is levelled at 1 m, the walks' deck is at 1 m too, and the stilt houses, with a boat at the stair, were made for water. No walk in `spots/blackwindMarsh.json` runs just there, so what lays these rails is not found yet. Lowering the islet so that water stands between the stilts may be the better mend. Needs the Marsh built again.
+- **Open smithies**: the hammer misses the iron by 0.11 to 0.29 m in nine of nine; Frostpeak's has no room before its anvil. With living-world.
+- **Ember Wastes**: no seat counts as "fire", so the embers of qi are never seen. With living-world.
+- **sageseat**: "and they get up again" FAIL; **roomlamps**: the room of cityCornerTower did not come in at four corners, so no lamp was seen.
