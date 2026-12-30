@@ -314,3 +314,8 @@ Takes the words the owner says yes to by Wednesday 14:00, the mends World-e4 ask
 - **World-e5, `new-lights`** (check only; `git apply --ignore-whitespace`): play `-only sageseat -shots`, `-only roomlamps -shots`, and `-only roomlamps -lampsbywalls`, which must FAIL.
 - **World-e5, living-world again** (4a448cb2), after its seven: `e5-hammer-on-iron`, then `e5-embers-and-flakes` (after e5-calm-qi). Play `-only openforge -shots` and `-only qishapes -shots`; with `-oldsmith` and `-lavaonly` they must FAIL. Send living-world the line about Frostpeak's forge, and look whether the bluer flakes show before snow and before dark trees.
 - **World-e5, the kit** (structures, 29 December, 23:05) is in: `cliffWalkOpen` (so `kunlun-open-walk` may go in), Kunlun's mine with a vein of black iron, `lastWordCuts`. Seen in Blender only. The Stone of the Last Word stands in **Soul Valley**: build it again as the sixth land if the time allows (15 minutes). Look at: the walk on its rim, both ends of its rope; the vein, that it is taken as black iron; the stone from near.
+
+## The pack after World-e5
+
+- `after-e5-last-lands` (7d80defd, ex-shared): more vitality for the eight common beasts of Cloudpiercer and the Southern Wilds, pay as it is. Not in World-e5. Not tested yet; the engine is built again for it.
+- Three small rooms, the round room under the Inward Circle, the Cloud Pine; words that no check has played; each mist that stays under 0.1 ms in World-e5.
