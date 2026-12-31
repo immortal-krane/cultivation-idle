@@ -1,6 +1,6 @@
 # after-e6-journey-root: the five journeys no longer hang on a roll of the birth
 
-**Written on 30 December, NOT RUN YET: it is run when the pack World-e6 stands.** It replaces the first version (b7bf558f), which held only the root's grade.
+**Written on 30 December and run the same night: the whole file five times, 8 of 8 each time.** It replaces the first version (b7bf558f), which held only the root's grade.
 
 - **What failed:** `journeys.test.ts`, "C. a sect, 20 steps", in the last run for World-e6. The game is right; the test made a cultivator by chance. Two rolls break it:
   1. **A Heavenly Root** (2 in 100): the sect takes them in as Inner Disciple (`entranceRank`), and steps 6, 18 and 20 expect less.

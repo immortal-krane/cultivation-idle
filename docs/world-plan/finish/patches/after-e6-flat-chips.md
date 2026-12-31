@@ -1,6 +1,6 @@
 # after-e6-flat-chips: no blue rims round the chips in the plaster, inside by night
 
-**Written on 30 December, row L5441. NOT COMPILED, NOT PLAYED: compiled when the pack World-e6 stands.** Asked for by prep-6-8.
+**Written on 30 December, row L5441. Compiled with World-e7's set, 0 errors. NOT PLAYED.** Asked for by prep-6-8.
 
 - **What a player saw:** upstairs by night, chips and cracks in a wall had dark blue rims where a lamp shines along it (`resCommonG`, pictures of World-e5). A wall the lamp meets squarely has none.
 - **Why:** the plaster's relief still stood at 0.3 inside. The steep rims turn from the lamp and take only the blue of the night.

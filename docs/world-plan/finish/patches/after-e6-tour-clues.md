@@ -1,6 +1,6 @@
 # after-e6-tour-clues: the tour reads the clue of a guess, and uses what it kept
 
-**Written on 30 December. NOT COMPILED, NOT PLAYED.** Found by ex-lands-2, asked for by ex-lands-3. Two sessions wrote it in the same minute; the code in the patch is prep-code's, this note has what both said.
+**Written on 30 December. Compiled with World-e7's set, 0 errors. NOT PLAYED.** Found by ex-lands-2, asked for by ex-lands-3. Two sessions wrote it in the same minute; the code in the patch is prep-code's, this note has what both said.
 
 - **Kind:** check only. It changes `PlacesTour.cs` and nothing that a player meets. Not worth a pack of its own.
 - **Rows it helps to prove:** E414.2d, E414.2e, E438.1a, E438.1b, E438.1c, E438.1f, E441.2c, and E414.2b (the library lies behind the same first guess).

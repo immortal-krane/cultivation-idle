@@ -3981,7 +3981,7 @@ index 0000000..eab0b5d
 +        }
 +
 +        /// <summary>What a walker has under their feet: a floor, a step or a board of 0.04 to 0.44 m where there is one, or else the ground. The ground alone let every low step swallow their feet.</summary>
-+        static bool Under(Vector3 want, out Vector3 at) { return !flat && Level(want, 0.24f, 0.2f, out at) || Level(want, 0f, out at); }
++        static bool UnderFoot(Vector3 want, out Vector3 at) { return !flat && Level(want, 0.24f, 0.2f, out at) || Level(want, 0f, out at); }
 +        static readonly bool flat = Route.Flag("-noways");
 +
 +        /// <summary>Up a step or down one within a quarter of a second or so, and not in one picture. What is further is where they are now to be.</summary>
@@ -4024,7 +4024,7 @@ index b00b580..416339d 100644
              var a = t.walk[i - 1]; var b = t.walk[i]; var at = Vector3.MoveTowards(a, b, s); Vector3 on;
              if (p.body.go == null) { p.body.at = at; return; } // the ground is looked for when they are drawn
 -            at.y = p.body.go.transform.position.y; if (Level(at, 0f, out on)) at.y = on.y; p.body.at = at; p.body.go.transform.position = at;
-+            at.y = p.body.go.transform.position.y; if (Under(at, out on)) at.y = Tread(at.y, on.y); p.body.at = at; p.body.go.transform.position = at;
++            at.y = p.body.go.transform.position.y; if (UnderFoot(at, out on)) at.y = Tread(at.y, on.y); p.body.at = at; p.body.go.transform.position = at;
              p.body.rest = waits || !goes ? null : "Walk"; var d = waits ? you - at : b - a; p.body.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
              if (!waits && !goes && t.does != Watching) { uint own = p.id.Length > 0 ? (uint)(p.id[0] * 31 + p.id.Length) : 7u; p.body.yaw += Watch.About((int)(Time.time / Looks + own % 7u), own); } // who keeps a watch goes on looking along their round
              if (!waits && goes && p.body.figure != null && !p.body.figure.Busy) p.body.figure.Loop("Walk", 0.35f, turns && pace < Watch.Least ? Watch.Goes(p.look) / Watch.Feet(p.look) : Mathf.Clamp(pace / 1.25f, 0.6f, 1.6f));
