@@ -2,7 +2,7 @@
 
 Of `prep/kit-d2/twelfth/LIST.md`. Built in Blender on 30 December, looked at there beside a person. **Not yet seen in the game.**
 
-- **`twelfth-list.patch`** is the recipes (`fallen.py`, `yonder.py`, `hollows.py`). It fits steam-lore and main as they are today. **`twelfth-list-mound.patch`** goes on after it (`swordGrave`). **`twelfth-list-tree.patch`** stands alone (`wildwood.py`, `hollowTree`).
+- **`twelfth-list.patch`** is the recipes (`fallen.py`, `yonder.py`, `hollows.py`). It fits steam-lore and main as they are today. **`twelfth-list-mound.patch`** goes on after it (`swordGrave`). **`twelfth-list-tree.patch`** stands alone (`wildwood.py`, `hollowTree`), and so does **`twelfth-list-spot.patch`** (`cave_blackwindMarsh.py`).
 - **The built models** are in the sessions' shared notes, folder `kit-twelfth`: `node take.mjs <.../art/models/steam/kit>` puts five .glb and five rows (`kit.json` and the four `sets/*.json`) in place. No sheet and no other row changes. Then import. **No land is built.**
 
 | Piece | Row | What is new | Triangles near |
@@ -22,6 +22,8 @@ Name, size, zero, turn and solid parts are the same (compared in the .glb files)
 - Whether anybody who lies on the third or fourth pallet looks right on the slats.
 
 - The way into the hollow tree's hall, from the picture `e6/first-look/hollow-tree-door`.
+
+**One spot moved, no model:** in `cavern_tombOfTheNinthSerpent` the spot `smallest` goes from 0/1.0 (before the door, past the line at y 1.7 where one is put outside) to 0/2.2, turned to `python1` (face 55): 0.88 m from `python1`, 1.85 m from `python2`. `take.mjs` changes that spot in the row and nothing else. The mesh does not depend on it, so there was no Blender run and nothing is imported anew. The room's prefab keeps its own copy of the spot: run "Make the rooms again" once, or build any land. To see: greet the smallest python and stay inside.
 
 **Off:** the old five .glb and their rows.
 
