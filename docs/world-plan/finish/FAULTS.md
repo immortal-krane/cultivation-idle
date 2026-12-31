@@ -186,3 +186,12 @@ Not mended; the first two are room plans, so no land has to be built for them.
 ## World-e6's lands, 30 Dec
 
 - **A townswoman of the Venom Jungle has no way home** (6833/-6832): no door with room within 1,100 m; she leaves out of sight in the evening. Everyone else in the four lands built that evening has one.
+
+## World-e6, the first look, 30 Dec, 23:50 (`unity/out/e6/first-look`, `hall`, `miao`, `lairs`)
+
+Good: the hall in the hollow tree is gone into and out of twice, the ice cave and the noon tomb too; the general's seat and banner; the Root Sage's Tree from the front and from inside; the way down to the cells stands against its wall; at the Circle nothing gives the turf away before the thirteenth stone is found; the hall of the Lamp Names walked through; He Miao walks, stops, talks and goes on, their way of 231 m clear, all lines PASS.
+
+- **The door in the hollow tree looks unfinished** (7154/-5058): a plain black square at the back of the hollow, a pale ball over it, no jamb and no lintel; and grass shows between the round floor and the wood. It works. For structures: roots or a plank frame round the dark, and the floor out to the wood; import only.
+- The cells and the round room are built and not yet gone into.
+
+**Frame times, two rounds in quiet, World-e5 beside World-e6, 15 spots:** middle frame 2.3 to 3.8 ms in both, no spot more than 0.2 ms apart, on average the same. **Low mist:** at most 0.1 ms, mostly 0.05 (marsh, river, and by night at the Soul Valley's river 0.05 and the bridge 0.02). **The camera's look for room at every picture indoors:** 0.16 ms in one round, -0.04 in the other: not settled, it lies within what two rounds differ.
