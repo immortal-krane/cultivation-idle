@@ -1,0 +1,37 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs
+index a95022599..073a23fa1 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs
+@@ -1,6 +1,7 @@
+ // The Eel Lantern Market on the water (School.Decks.cs; -only eelboards): at each of the three stops without boards of the land's own, whoever comes is set
+ // down on them, nobody of the market stands under water, somebody answers the key, and one walks down the gangway and up again. Any account will do, on any
+-// day: the check puts the market at the stop itself. With -noboards every stop fails.
++// day: the check puts the market at the stop itself. The seven with a name come together one night in four (`comes`, `with: judge`). On the other nights the
++// check has them come all the same, to see where they stand; to speak with them it takes one of their nights. With -noboards every stop fails.
+ using System.Collections;
+ using System.Collections.Generic;
+ using UnityEngine;
+@@ -24,17 +25,19 @@ namespace AscendantDao.Game
+                 float over = w.transform.position.y - Waters.Over(w.transform.position, out hot); Say(over > 0.2f && over < 0.8f && Flat_(w.transform.position - p.at).magnitude < 34f, head + "one is set down on the boards: " + over.ToString("0.00") + " m over the water, " + Flat_(w.transform.position - p.at).magnitude.ToString("0") + " m from the middle");
+ 
+                 // Everybody who is out at this hour: where are their feet?
+-                yield return Until(() => { foreach (var one in p.people) if (!one.absent && one.now != null && (one.body == null || one.body.go == null)) return false; return true; }, 25f);
+-                int seen = 0, out_ = 0, named = 0; var under = new List<string>(); School.One talk = null;
++                bool theirs = false; foreach (var one in p.people) theirs |= one.id.Length > 0 && !one.absent; // as the engine has it tonight
++                yield return Until(() => { foreach (var one in p.people) one.absent = false; foreach (var one in p.people) if (one.now != null && (one.body == null || one.body.go == null)) return false; return true; }, 25f);
++                foreach (var one in p.people) one.absent = false; int seen = 0, out_ = 0, named = 0; var under = new List<string>(); School.One talk = null;
+                 foreach (var one in p.people)
+                 {
+                     if (one.absent || one.now == null) continue; out_++; if (one.body == null || one.body.go == null) { under.Add((one.id.Length > 0 ? one.id : "one of the crowd") + " not to be seen"); continue; }
+                     seen++; if (one.id.Length > 0) named++; var at = one.body.go.transform.position; float dry = at.y - Waters.Over(at, out hot); if (dry < 0.2f || dry > 0.8f) under.Add((one.id.Length > 0 ? one.id : "one of the crowd") + " " + dry.ToString("0.00")); else if (talk == null && one.id.Length > 0 && one.now.walk == null) talk = one;
+                 }
+-                Say(seen > 0 && under.Count == 0, head + seen + " of " + out_ + " people stand on boards (" + named + " with a name)" + (under.Count == 0 ? "" : ": NOT " + string.Join(", ", under)));
++                Say(named > 0 && under.Count == 0, head + seen + " of " + out_ + " people stand on boards (" + named + " with a name)" + (under.Count == 0 ? "" : ": NOT " + string.Join(", ", under)));
+                 Snap("eel-" + stop + "-lane"); yield return new WaitForSecondsRealtime(0.5f);
+ 
+-                if (talk == null) Say(false, head + "nobody with a name to speak to");
++                if (!theirs) { School.Soon(); said.Add("LOOK " + head + "not one of their nights for the seven with a name, so nobody to speak to"); }
++                else if (talk == null) Say(false, head + "nobody with a name to speak to");
+                 else
+                 {
+                     TurnsStand(talk, 1.5f, 0f); yield return new WaitForSeconds(1.2f); string near = School.Eels + "."; yield return Until(() => Folk.Here.Says && Folk.Here.Near_.Contains(near), 3f);

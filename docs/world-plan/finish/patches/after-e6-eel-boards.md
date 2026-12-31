@@ -17,7 +17,7 @@
 
 ## How to look at each stop
 
-The stop hangs on the cultivator's days (`worldSec / 1440`, whole days), three days each, over and over: days 0-2 stakes, 3-5 eelgrass, 6-8 landing, 9-11 boot, 12-14 stakes again. The fresh test account (Lan Wuxie) is on day 0, so it only ever showed the stakes.
+The stop hangs on the cultivator's days (`worldSec / 1440`, whole days), three days each, over and over: days 0-2 stakes, 3-5 eelgrass, 6-8 landing, 9-11 boot, 12-14 stakes again. An account is moved on when it is opened, by the time since it was saved: 2.5 days for an hour, 60 at most. The fresh test account opens on day 60, which is the stakes again, so it only ever showed those.
 
 So there is a switch to look with: **`-eelstop stakes`, `landing`, `boot` or `eelgrass`** puts the market there on any day, with any account. Only the game is told, not the engine: what the newswoman says of the next stop then belongs to the account's own day. Nothing of it is saved.
 
@@ -26,7 +26,9 @@ So there is a switch to look with: **`-eelstop stakes`, `landing`, `boot` or `ee
 
 To look at in them: the planks lie under the bows and not through them; the oars of the far row come down through the gaps in the edge (if one goes through a plank instead, only the picture is wrong, say so and I turn the gap to the other side); nobody stands inside a boat's roof; the boards are not much brighter than the boats at night. And at `eelgrass` everything is as it was.
 
-The judge and the man in the last boat are there one day in four only, so a count of 20 instead of 22 is right.
+**Put right on 31 December:** all seven with a name, not only the judge and the man in the last boat, come together one night in four (`comes: { oneIn: 4, with: 'judge' }`). On the other three nights the market has its crowd of 15 and nobody to speak to; that is how the place was written, and this patch changes nothing in it. Their nights from day 57: 57, 62, 67, 68, 73, 78, 82, 85, 88, 95, 98, 101, 104, 111, 114, 117, 123, 124, 129, 134, 139, 140, 145, 150, 155, 156, 160, 167, 170.
+
+**`after-e6-eel-boards-check.patch`** (one file, the check alone; the game is the same with or without it): the first check failed with "nobody with a name to speak to" because its accounts opened on days 60, 159 and 120, none of them one of these nights. Now it has the seven come on any night to see where they stand, and asks for an answer to the key only on one of their nights; otherwise it says LOOK. To see that too, take a copy of `unity/out/e4/sittings/redDust` (opens on day 150, with 18 minutes of that day left).
 
 ## What was tried, and what was not
 
