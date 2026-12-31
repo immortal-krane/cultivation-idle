@@ -1,0 +1,541 @@
+diff --git a/shared/world/spots/soulValley.json b/shared/world/spots/soulValley.json
+index f1f9c4d..d53338a 100644
+--- a/shared/world/spots/soulValley.json
++++ b/shared/world/spots/soulValley.json
+@@ -421,6 +421,97 @@
+       "on": "level",
+       "exact": true,
+       "facing": 213.3
++     },
++     {
++      "id": "hallOfSmallNames3",
++      "name": "the boards of small names",
++      "of": "hallOfSmallNames",
++      "model": "nameBoards",
++      "size": [1.5, 0.35, 2.3],
++      "near": [-371.42, 1694.37],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 213.3
++     },
++     {
++      "id": "hallOfSmallNames4",
++      "name": "the boards of small names",
++      "of": "hallOfSmallNames",
++      "model": "nameBoards",
++      "size": [1.5, 0.35, 2.3],
++      "near": [-372.9, 1695.3],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 213.3
++     },
++     {
++      "id": "hallOfSmallNames5",
++      "name": "the boards of small names",
++      "of": "hallOfSmallNames",
++      "model": "nameBoards",
++      "size": [1.5, 0.35, 2.3],
++      "near": [-370, 1693.4],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 213.3
++     },
++     {
++      "id": "hallOfSmallNames6",
++      "name": "the boards of small names",
++      "of": "hallOfSmallNames",
++      "model": "nameBoards",
++      "size": [1.5, 0.35, 2.3],
++      "near": [-378.88, 1699.27],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 213.3
++     },
++     {
++      "id": "hallOfSmallNames7",
++      "name": "the boards of small names",
++      "of": "hallOfSmallNames",
++      "model": "nameBoards",
++      "size": [1.5, 0.35, 2.3],
++      "near": [-380.33, 1700.22],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 213.3
++     },
++     {
++      "id": "hallOfSmallNames8",
++      "name": "the boards of small names",
++      "of": "hallOfSmallNames",
++      "model": "nameBoards",
++      "size": [1.5, 0.35, 2.3],
++      "near": [-381.78, 1701.17],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 213.3
++     },
++     {
++      "id": "hallOfSmallNames9",
++      "name": "the bench the wrong way round",
++      "of": "hallOfSmallNames",
++      "model": "benchCut",
++      "size": [1.6, 0.34, 0.5],
++      "near": [-371.51, 1687.94],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 213
+      }
+     ]
+    },
+@@ -4668,9 +4759,9 @@
+       "on": "scoreWall#1"
+      },
+      "coldKiln": {
+-      "at": [-2744.85, 3049.99],
++      "at": [-2732.2, 3049.4],
+       "reach": 2.2,
+-      "facing": 58
++      "facing": 18
+      },
+      "first": {
+       "at": [-2748.3, 3066.64],
+@@ -4744,7 +4835,7 @@
+      {
+       "id": "kilnLamp",
+       "model": "oilLampLit",
+-      "at": [-2745.46, 3050.18],
++      "at": [-2733.3, 3046.4],
+       "facing": 107
+      },
+      {
+@@ -6486,7 +6577,7 @@
+      {
+       "id": "bucketLight",
+       "model": "lampHandLit",
+-      "at": [-4189.48, 3062.27],
++      "at": [-4207, 3040.4],
+       "facing": 128
+      }
+     ]
+@@ -6799,6 +6890,32 @@
+       "exact": true,
+       "facing": 214.1,
+       "room": "house10"
++     },
++     {
++      "id": "palewater13",
++      "name": "the learners' vat",
++      "of": "palewater",
++      "model": "pulpVat",
++      "size": [1.5, 0.7, 1.6],
++      "near": [-4180.3, 323.7],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 330
++     },
++     {
++      "id": "palewater14",
++      "name": "the board by the press house",
++      "of": "palewater",
++      "model": "wtNoticeBoard",
++      "size": [0.9, 0.4, 1.9],
++      "near": [-4180.9, 325],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 200
+      }
+     ],
+     "roads": [
+@@ -7554,6 +7671,104 @@
+     ]
+    },
+    "run": {
++    "motions": [
++     {
++      "piece": "matLamp1",
++      "model": "lampHandLit",
++      "at": [-676.94, 2015.5],
++      "facing": 238,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp2",
++      "model": "lampHandLit",
++      "at": [-678.91, 2018.64],
++      "facing": 238,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp3",
++      "model": "lampHandLit",
++      "at": [-680.96, 2023.13],
++      "facing": 238,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp4",
++      "model": "lampHandLit",
++      "at": [-682.84, 2024.91],
++      "facing": 238,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp5",
++      "model": "lampHandLit",
++      "at": [-684.81, 2028.04],
++      "facing": 238,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp6",
++      "model": "lampHandLit",
++      "at": [-681.28, 2029.4],
++      "facing": 238,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp7",
++      "model": "lampHandLit",
++      "at": [-679.99, 2012.17],
++      "facing": 58,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp8",
++      "model": "lampHandLit",
++      "at": [-683.23, 2017.34],
++      "facing": 58,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp9",
++      "model": "lampHandLit",
++      "at": [-684.01, 2019.81],
++      "facing": 58,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp10",
++      "model": "lampHandLit",
++      "at": [-685.98, 2022.94],
++      "facing": 58,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp11",
++      "model": "lampHandLit",
++      "at": [-690.18, 2022.89],
++      "facing": 58,
++      "how": "show",
++      "hours": [18, 23]
++     },
++     {
++      "piece": "matLamp12",
++      "model": "lampHandLit",
++      "at": [-688.78, 2015.89],
++      "facing": 58,
++      "how": "show",
++      "hours": [18, 23]
++     }
++    ],
+     "spot": "soulValley:borrowersMarket",
+     "land": "soulValley",
+     "rooms": {},
+@@ -10587,6 +10802,19 @@
+       "on": "level",
+       "exact": true,
+       "facing": 271.5
++     },
++     {
++      "id": "starWorks7",
++      "name": "the drawing bench",
++      "of": "starWorks",
++      "model": "drawingBoard",
++      "size": [1.3, 0.6, 1.5],
++      "near": [-1862, 3166.2],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 270
+      }
+     ]
+    },
+@@ -10606,7 +10834,7 @@
+        {
+         "hours": [8, 16.6],
+         "at": [-1862.97, 3165.91],
+-        "facing": 359,
++        "facing": 90,
+         "does": "stands"
+        },
+        {
+@@ -11867,6 +12095,22 @@
+     ]
+    },
+    "run": {
++    "motions": [
++     {
++      "piece": "oddLight",
++      "kind": "light",
++      "at": [-3179, 2160.05],
++      "up": 1.6,
++      "how": "wander",
++      "by": 2.2,
++      "every": 40
++     },
++     {
++      "piece": "oddLight",
++      "how": "show",
++      "hours": [20, 5]
++     }
++    ],
+     "spot": "soulValley:lampRoad",
+     "land": "soulValley",
+     "rooms": {
+@@ -13314,6 +13558,19 @@
+         "turn": 0.0
+        }
+       ]
++     },
++     {
++      "id": "lampNames9",
++      "name": "a shelf of lamps",
++      "of": "lampNames",
++      "model": "benchCut",
++      "size": [1.6, 0.34, 0.5],
++      "near": [-3543.59, 2556.67],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 223
+      }
+     ],
+     "roads": [
+@@ -13534,6 +13791,40 @@
+     ]
+    },
+    "run": {
++    "motions": [
++     {
++      "piece": "shelfLamp1",
++      "model": "oilLampLit",
++      "at": [-3544.03, 2557.08],
++      "up": 0.5,
++      "facing": 223,
++      "how": "show"
++     },
++     {
++      "piece": "shelfLamp2",
++      "model": "oilLampOut",
++      "at": [-3543.74, 2556.81],
++      "up": 0.5,
++      "facing": 223,
++      "how": "show"
++     },
++     {
++      "piece": "shelfLamp3",
++      "model": "oilLampLit",
++      "at": [-3543.44, 2556.53],
++      "up": 0.5,
++      "facing": 223,
++      "how": "show"
++     },
++     {
++      "piece": "shelfLamp4",
++      "model": "oilLampOut",
++      "at": [-3543.15, 2556.26],
++      "up": 0.5,
++      "facing": 223,
++      "how": "show"
++     }
++    ],
+     "spot": "soulValley:lampNames",
+     "land": "soulValley",
+     "rooms": {
+@@ -14746,6 +15037,32 @@
+       "on": "level",
+       "exact": true,
+       "facing": 140.0
++     },
++     {
++      "id": "lampCraft15",
++      "name": "the walker's legs on their trestle",
++      "of": "lampCraft",
++      "model": "walkerLegs",
++      "size": [1.4, 0.8, 1.1],
++      "near": [-3321.62, 2521.1],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 180
++     },
++     {
++      "id": "lampCraft16",
++      "name": "the end of the lamp bench",
++      "of": "lampCraft",
++      "model": "fineBench",
++      "size": [1.4, 0.65, 1.2],
++      "near": [-3328.43, 2511.85],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 180
+      }
+     ]
+    },
+@@ -15574,6 +15891,19 @@
+       "exact": true,
+       "facing": 354.3,
+       "room": "main"
++     },
++     {
++      "id": "lampMirror8",
++      "name": "the bench outside the mirror hall",
++      "of": "lampMirror",
++      "model": "stoneBench",
++      "size": [1.7, 0.45, 0.5],
++      "near": [-3553, 2714.5],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 200
+      }
+     ],
+     "roads": [
+@@ -15640,9 +15970,9 @@
+       "reach": 2.2
+      },
+      "waitBench": {
+-      "at": [-3549.29, 2725.71],
++      "at": [-3553, 2714.5],
+       "reach": 2.2,
+-      "facing": 225
++      "facing": 200
+      }
+     },
+     "marks": {},
+@@ -17852,6 +18182,15 @@
+    "wrong": [],
+    "entries": {},
+    "run": {
++    "motions": [
++     {
++      "piece": "plumJars",
++      "model": "plumJarRow",
++      "at": [-2389.07, 812.89],
++      "facing": 180,
++      "how": "show"
++     }
++    ],
+     "spot": "soulValley:townPlumbank",
+     "land": "soulValley",
+     "rooms": {},
+diff --git a/src/steam/checks/soulPieces.test.ts b/src/steam/checks/soulPieces.test.ts
+new file mode 100644
+index 0000000..618c7e9
+--- /dev/null
++++ b/src/steam/checks/soulPieces.test.ts
+@@ -0,0 +1,49 @@
++// Where one presses in the Soul Valley, something stands that one can see: boards of names, a vat, benches, jars, lamps.
++// Seen in the pictures of 31 December: bare ground at all of them, a market in the dark, and three lamps where nobody would look for them.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++type At = [number, number];
++interface Piece { id: string; model: string; near: At; facing: number; size: number[] }
++interface Motion { piece: string; model?: string; kind?: string; at?: At; how: string; hours?: number[] }
++interface Place { entries: { places?: Piece[] }; run: { things: Record<string, { at: At }>; marks: Record<string, { at: At }>; changed?: { id: string; at: At }[]; motions?: Motion[] } }
++const { places } = JSON.parse(readFileSync('shared/world/spots/soulValley.json', 'utf8')) as { places: Record<string, Place> };
++const kit = new Set((JSON.parse(readFileSync('art/models/steam/kit/kit.json', 'utf8')) as { variants: { name: string }[] }).variants.map((v) => v.name));
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++const pieces = (p: Place) => [...(p.entries.places ?? []).map((x) => ({ model: x.model, at: x.near })), ...(p.run.motions ?? []).flatMap((m) => (m.model && m.at ? [{ model: m.model, at: m.at }] : []))];
++
++describe('what one presses in the Soul Valley can be seen', () => {
++  it.each([
++    ['hallOfSmallNames', 'shelves', 'nameBoards'], ['hallOfSmallNames', 'bench', 'benchCut'], ['lampCraft', 'walkerBench', 'walkerLegs'], ['lampCraft', 'secondBench', 'fineBench'], ['lampMirror', 'waitBench', 'stoneBench'],
++    ['palewater', 'smallVat', 'pulpVat'], ['palewater', 'rule', 'wtNoticeBoard'], ['starWorks', 'drawing', 'drawingBoard'], ['lampNames', 'shelf', 'benchCut'], ['lampNames', 'shelf', 'oilLampLit'], ['townPlumbank', 'jarRow', 'plumJarRow'],
++  ])('%s, %s: a %s within reach', (place, thing, model) => {
++    const p = places[place];
++    expect(kit.has(model)).toBe(true);
++    expect(Math.min(...pieces(p).filter((x) => x.model === model).map((x) => far(x.at, p.run.things[thing].at)))).toBeLessThan(1.3);
++  });
++  it('six boards of thirty-six names hang along the hall', () => {
++    expect(pieces(places.hallOfSmallNames).filter((x) => x.model === 'nameBoards')).toHaveLength(6);
++  });
++  it('every mat of the night market has a lamp of its own, while the market is there', () => {
++    const p = places.borrowersMarket, lamps = p.run.motions!.filter((m) => m.piece.startsWith('matLamp')), main = p.entries.places![0] as Piece & { about: { what: string; at: At }[] }, a = (main.facing * Math.PI) / 180;
++    const mats: At[] = [main.near, ...main.about.filter((x) => x.what === 'goodsMat').map((x): At => [main.near[0] - Math.cos(a) * x.at[0] + Math.sin(a) * x.at[1], main.near[1] + Math.sin(a) * x.at[0] + Math.cos(a) * x.at[1]])];
++    expect(mats).toHaveLength(12);
++    for (const m of mats) expect(Math.min(...lamps.map((l) => far(l.at!, m)))).toBeLessThan(1.6);
++    expect(new Set(lamps.map((l) => String(l.hours)))).toEqual(new Set(['18,23']));
++  });
++  it('the cold kiln is a kiln: its seat and its lamp are in the mouth of a cave', () => {
++    const p = places.soulKilns, cave = p.entries.places!.find((x) => x.id === 'soulKilns1')!, lamp = p.run.changed!.find((c) => c.id === 'kilnLamp')!;
++    expect(far(lamp.at, cave.near)).toBeLessThan(1.5);
++    expect(far(p.run.things.coldKiln.at, cave.near)).toBeLessThan(4.5);
++  });
++  it('the light on the road below lies on the lane, well under the lip', () => {
++    const p = places.lipWhereNamesComeBack, light = p.run.changed!.find((c) => c.id === 'bucketLight')!, d = far(light.at, p.run.marks.edge.at);
++    expect(d).toBeGreaterThan(20);
++    expect(d).toBeLessThan(35);
++  });
++  it('a light goes to and fro on the lamp road at night', () => {
++    const m = places.lampRoad.run.motions!.filter((x) => x.piece === 'oddLight');
++    expect(m.map((x) => x.how)).toEqual(['wander', 'show']);
++    expect(far(m[0].at!, places.lampRoad.run.things.oddLamp.at)).toBeLessThan(2.2);
++  });
++});
+diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
+index 165ced3..b038aed 100644
+--- a/src/steam/mapShipped.ts
++++ b/src/steam/mapShipped.ts
+@@ -267,7 +267,7 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "soulValley:lampCraft": {"at":[-3325,2525],"reach":60,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","who":{"muqing":[-3322,2520],"xiaoman":[-3328,2511],"sheds":[-3328,2509],"secondBench":[-3328,2512],"walkerBench":[-3322,2521]}},
+   "soulValley:lampHead": {"at":[-3400,2760],"reach":40,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":4,"part":true,"who":{"yunfu":[-3430,2753],"gui":[-3418,2766],"shrine":[-3398,2761],"gallery":[-3424,2763]}},
+   "soulValley:lampInner": {"at":[-3750,2525],"reach":102,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":3,"who":{"shuian":[-3732,2522],"hushan":[-3732,2524],"cell":[-3744,2536],"doorSlate":[-3732,2523]}},
+-  "soulValley:lampMirror": {"at":[-3560,2725],"reach":55,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":3,"who":{"heng":[-3550,2725],"ring":[-3551,2726],"waitBench":[-3549,2726]}},
++  "soulValley:lampMirror": {"at":[-3560,2725],"reach":55,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":3,"who":{"heng":[-3550,2725],"ring":[-3551,2726],"waitBench":[-3553,2715]}},
+   "soulValley:lampNames": {"at":[-3550,2560],"reach":55,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","who":{"miao":[-3583,2547],"shelf":[-3544,2557],"steps":[-3591,2568],"tray":[-3569,2540]}},
+   "soulValley:lampNeedles": {"at":[-3193,2813],"reach":80,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","realm":4,"who":{"tiesuo":[-3193,2850],"suzhen":[-3207,2823],"lampwright":[-3206,2823],"view":[-3207,2822],"chainPost":[-3193,2850]}},
+   "soulValley:lampOld": {"at":[-3590,2050],"reach":60,"kind":"hall","zoom":2,"plain":true,"sect":"returningLamp","who":{"floor":[-3590,2038],"step":[-3598,2059],"pump":[-3578,2049],"larder":[-3590,2039],"swingTree":[-3598,2060],"gutter":[-3578,2050],"chalkKitchen":[-3578,2051],"chalkSchool":[-3577,2050],"chalkSleep":[-3579,2050],"chalkWork":[-3577,2051]}},
+@@ -285,7 +285,7 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "soulValley:nettleGlen": {"at":[-1750,700],"up":8,"reach":90,"kind":"under","zoom":2,"under":true,"who":{"river":[-1753,703],"hut":[-1745,700],"basin":[-1754,697],"seedlings":[-1749,705],"post":[-1753,704],"docks":[-1749,706],"soupPot":[-1745,701]}},
+   "soulValley:ninefoldArrayField": {"at":[-4000,1330],"up":55,"reach":125,"kind":"place","zoom":2,"by":["puzzle"],"who":{"geng":[-4004,1330],"stones":[-4001,1325],"heart":[-4003,1334],"chalk":[-4001,1326],"knees":[-4004,1331]}},
+   "soulValley:palewater": {"at":[-4180,330],"up":5,"reach":51,"kind":"village","zoom":1,"plain":true,"who":{"yulan":[-4198,333],"jiang":[-4182,327],"mi":[-4185,321],"qiao":[-4179,325],"zhi":[-4210,332],"pearl":[-4183,332],"papersman":[-4211,295],"wall":[-4212,296],"rule":[-4180,325],"reedBed":[-4182,326],"smallVat":[-4180,324],"longTable":[-4198,334],"writingTable":[-4178,326],"longVat":[-4181,325]}},
+-  "soulValley:soulKilns": {"at":[-2750,3060],"up":57,"reach":32,"kind":"place","zoom":2,"realm":3,"who":{"yard":[-2748,3066],"tally":[-2750,3050],"coldKiln":[-2745,3050],"first":[-2748,3067],"fourth":[-2747,3066],"flue":[-2747,3067]}},
++  "soulValley:soulKilns": {"at":[-2750,3060],"up":57,"reach":32,"kind":"place","zoom":2,"realm":3,"who":{"yard":[-2748,3066],"tally":[-2750,3050],"coldKiln":[-2732,3049],"first":[-2748,3067],"fourth":[-2747,3066],"flue":[-2747,3067]}},
+   "soulValley:spadeCamp": {"at":[-3420,960],"up":13,"reach":37,"kind":"wild","zoom":2,"who":{"gao":[-3428,949],"lu":[-3411,951],"kuang":[-3420,946],"pit":[-3429,947],"table":[-3422,941],"returns":[-3422,942]}},
+   "soulValley:starCourt": {"at":[-2050,3000],"reach":88,"kind":"hall","zoom":2,"plain":true,"sect":"nineStar","who":{"chimei":[-2056,2981],"beier":[-2041,2996],"mowen":[-2016,2996],"pupil":[-2039,2997],"sign":[-2016,2995],"hatch":[-2040,2996],"nought":[-2016,2994],"roster":[-2040,2997]}},
+   "soulValley:starGarden": {"at":[-2300,2890],"reach":60,"kind":"hall","zoom":2,"plain":true,"sect":"nineStar","rank":3,"part":true,"who":{"lu":[-2304,2910],"qin":[-2299,2905],"heart":[-2301,2921],"benches":[-2301,2922],"peaBed":[-2299,2906],"ribbons":[-2304,2911]}},

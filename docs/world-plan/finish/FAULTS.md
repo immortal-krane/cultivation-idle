@@ -241,6 +241,8 @@ For the client:
 - **Ding, the dog with the bell, Soul Valley (E125.r1):** no bell on him.
 - **The map mender's roof, Red Dust (E066.2):** no map on it. Mended in `patches/after-e6-roof-map` for World-e7.
 
+**Written on 31 December for World-e7, if the Soul Valley is built again:** `patches/after-e6-soul-to-see` mends E085.r1, E115.r1, E117.r2, E108.r1, E100.r2, E102.r1 and E111.r2, and in part E113.r1 (the shelf), E101.r1 (the vat), E095.r1 (the lamp) and E124.r1 (the jars). **Still open:** the tray of finds, the saucer and slate (E099.r2), the gate signs (E104.r1), the hollow (E087.r1), the turf over the pit (E088.r1), the larder steps (E121.r1), the plum trees, the pond's fences (E126.r1). The painter's lanterns are no fault: two lantern posts stand 2 and 3 m from the spot, outside the picture.
+
 ### The same, Kunlun, the Coast and the Venom Jungle (`unity/out/e6/aim-kunlun`, `aim-leviathanCoast`, `aim-venomJungle`)
 
 For the next build of the lands (layout), all seen in the pictures unless it says otherwise:

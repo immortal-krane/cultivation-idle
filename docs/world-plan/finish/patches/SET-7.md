@@ -21,6 +21,7 @@ World-e7 is made only if real faults or missing pieces need it. The list (`set-7
 | `after-e6-jungle-lamps-and-halls` (ex-lands-2) | lamps and halls in the Venom Jungle; the townswoman at Old Hundred Poisons has a cottage of her own 90 m off | **VENOM JUNGLE has to be built**, and the engine again (`mapShipped.ts`); if it is not built, leave the patch out |
 | `after-e6-eel-boards` (living-world; always last) | the Eel Lantern Market has boards and people at all four stops | compiled with the C# of the whole list on 31 December, 02:44, 0 errors; `-savecheck lastlands -only eelboards -shots`, and with `-noboards` it must FAIL |
 | `after-e6-roof-map` (ex-lands-1; after vent-cloud) | the map mender's roof in Red Dust carries its map | the two views `E066.2-map-11` of `views-aim-redDust.txt` |
+| `after-e6-soul-to-see` (ex-lands-1; last) | in the Soul Valley boards, benches, a vat, jars and lamps stand where one presses a key | **the SOUL VALLEY has to be built**, and the engine again (`mapShipped.ts`); if it is not built, leave the patch out |
 Off the list again (coordinator, 31 December): `after-e6-ember-on-the-wall`, until the Ember Wastes are built for more than one row.
 
 If both are proven, `TurnsByItself = true` in `School.cs` turns walking by turns on. The order of play is in `WALKERS-PLAY-ORDER.md`: runs 1 to 5 with `-turns` in World-e6, 6 to 10 in World-e7.
