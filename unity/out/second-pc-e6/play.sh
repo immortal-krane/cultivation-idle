@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks of the pack World-e6 (steam-lore) on the second PC. Usage: bash play.sh [friday|places|houses|stories|stops|checks|patches|tasks|uses|more|lands|walks|spare|mouse|long|pictures|list]
+# Checks of the pack World-e6 (steam-lore) on the second PC. Usage: bash play.sh [friday|pictures|places|houses|stories|stops|checks|patches|tasks|uses|more|lands|walks|spare|mouse|long|list]
 # Finished runs are skipped when it is started again; a run that was cut off is played again whole.
 # To stop: make a file STOP beside this script (it ends after the run), or end python and AscendantDao.exe that this script started.
 HERE=$(cd "$(dirname "$0")" && pwd); export PACK=$(cygpath -m "$HERE/World-e6") FRONT=0
@@ -202,7 +202,8 @@ is long && { tour last-uses lastlands -only uses -journey -shots; } # up to two 
 is long && run long $Q run $H/journey/long-check.py -minutes 120
 if is pictures; then # views aimed anew on 31 December; a land whose views are not here is left for later (mend.sh brings them)
   for l in $LANDS old-faults; do f="$V/e6-proof-$l.txt"; [ $l = old-faults ] && f="$V/e6-old-faults.txt"; [ -s "$f" ] || { echo "== pictures-$l: its new views are not here yet, see mend.sh"; continue; }
-    if [ $l = old-faults ]; then tour pictures-$l views -views "$f"; elif [ "$PART" = list ] || [ -n "$(newest $l)" ]; then one pictures-$l "$(newest $l)" views -views "$f"; fi; done
+    if [ $l = old-faults ]; then tour pictures-$l views -views "$f"; elif [ "$PART" = list ] || [ -n "$(newest $l)" ]; then one pictures-$l "$(newest $l)" views -views "$f"; fi
+    [ "$PART" = list ] || [ -e $X/pictures-first-seen ] || [ ! -e $X/pictures-$l.done ] || { echo "LOOK FIRST: the first land ends here ($l). Look at every picture of it and count how many show their thing (START-HERE.md, pictures). Half or more: touch unity/$X/pictures-first-seen, and start the part again. Fewer: leave this part, go on with places"; exit; }; done
   # what is there on one day only, or in one season
   for d in willowmere-raceDay=every:7:6 southernWilds-harbourDay=every:7:4 willowmere-ricePackets=; do f="$V/e6-day-${d%%=*}.txt"; l=${d%%-*}; [ -s "$f" ] || continue
     if [ -n "${d#*=}" ]; then ONDAY=${d#*=} one pictures-${d%%=*} "$(newest $l)" views -views "$f"; else one pictures-${d%%=*} "$(newest $l)" views -views "$f" -wallday 2027-06-09; fi; done
