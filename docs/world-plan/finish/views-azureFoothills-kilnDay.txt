@@ -1,0 +1,4 @@
+# Only on the day itself: kilnDay, every 10th game day, on day 6
+# E050.1b changed:openedRack, changed:openedCrates
+E050.1b-opened-11-a eye -273.6 652.4 2.4 270 14.3 0 hour=11 floor=41.33
+E050.1b-opened-11-b eye -276.3 657 2.4 210 13.7 0 hour=11 floor=41.26

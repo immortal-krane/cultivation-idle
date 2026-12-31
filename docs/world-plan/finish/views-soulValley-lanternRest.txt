@@ -1,0 +1,8 @@
+# Only on the day itself: lanternRest, -wallday 2027-02-20
+# E126.1 changed:restLampA, changed:restLampB, changed:restLampC
+E126.1-inn-20-a eye -2603.3 1963.7 2.4 345 15.9 0 hour=20 floor=56.18
+E126.1-inn-20-b eye -2608 1965 2.4 45 9.3 0 hour=20 floor=55.58
+
+# E126.r1 changed:motion:lamp1, changed:motion:lamp2, changed:motion:lamp4
+E126.r1-pond-20-a eye -2626.5 1987 2 105 37.5 0 hour=20 floor=56.43 burst=3 every=3
+E126.r1-pond-20-b eye -2624.4 1989.1 2 165 29.3 0 hour=20 floor=55.82 burst=3 every=3

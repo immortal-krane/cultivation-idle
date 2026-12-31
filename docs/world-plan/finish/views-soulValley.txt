@@ -1,0 +1,182 @@
+# E084.1b changed:motion:false1, changed:motion:false3
+E084.1b-lights-21-a eye -1449.7 293.2 2.4 45 5.1 0 hour=21 floor=19.36
+E084.1b-lights-21-b eye -1447.6 308.8 2.4 150 3.8 0 hour=21 floor=19.14
+
+# E084.1b changed:duskHouse
+E084.1b-house-21-a eye -1433 275 2.4 150 -0.4 0 hour=21 floor=22.10
+E084.1b-house-21-b eye -1444.4 263.9 2.4 75 1.9 0 hour=21 floor=22.70
+
+# E084.r2 thing:burrow, thing:root
+E084.r2-cub-18-a eye -1437.6 268.5 2.4 120 31.2 0 hour=18 floor=22.69
+E084.r2-cub-18-b eye -1437.6 265.5 2.4 60 33 0 hour=18 floor=22.82
+
+# E085.r1 thing:shelves, thing:boardHao, thing:boardLian, thing:drawer
+E085.r1-wall-11-a eye -373.9 1691.1 1.8 45 21.1 0 hour=11 floor=16.80
+E085.r1-wall-11-b eye -374.8 1694.5 1.8 105 21.1 0 hour=11 floor=16.80
+
+# E086.r1 model:arrowsInAir
+E086.r1-under-11-a eye -4112.2 757.1 1.2 315 -11.1 0 hour=11 floor=5.28 burst=3 every=1
+E086.r1-under-11-b eye -4113.5 762.2 1.2 195 -11.2 0 hour=11 floor=5.27 burst=3 every=1
+
+# E086.r1 thing:buckets
+E086.r1-among-11-a eye -4120.9 759.6 1.2 45 10.4 0 hour=11 floor=5.07
+E086.r1-among-11-b eye -4116.6 759.6 1.2 315 12.8 0 hour=11 floor=5.20
+
+# E087.r1 thing:goats, thing:terrace, thing:loft
+E087.r1-goats-11-a eye -3452 576.4 2.4 150 21.3 0 hour=11 floor=6.20
+E087.r1-goats-11-b eye -3452 567.7 2.4 30 21.3 0 hour=11 floor=6.20
+
+# E087.r1 thing:hollow, thing:shed
+E087.r1-hollow-11-a eye -3459.4 566.1 2.4 120 26 0 hour=11 floor=6.20
+E087.r1-hollow-11-b eye -3452.5 566.1 2.4 240 26 0 hour=11 floor=6.20
+
+# E088.r1 changed:pitTurfed
+E088.r1-turfed-11-a eye -3421.6 943.2 2.4 330 23 0 hour=11 floor=11.33
+E088.r1-turfed-11-b eye -3426.6 943.2 2.4 30 24.3 0 hour=11 floor=11.47
+
+# E089.2b also E089.r1: open by night
+E089.2b-night-22-a eye -2927.1 1016 2.4 105 34.9 0 hour=22 floor=11.69
+E089.2b-night-22-b eye -2925.8 1012.7 2.4 30 34.9 0 hour=22 floor=11.69
+
+# E089.r1 the same bed by day: shut or gone
+E089.r1-day-12-a eye -2927.1 1016 2.4 105 34.9 0 hour=12 floor=11.69
+E089.r1-day-12-b eye -2925.8 1012.7 2.4 30 34.9 0 hour=12 floor=11.69
+
+# E089.r2 seedling and ripe orchid side by side
+E089.r2-beds-11-a eye -2993 1003.3 2.4 30 10.5 0 hour=11 floor=11.69
+E089.r2-beds-11-b eye -2993 1020.6 2.4 150 10.5 0 hour=11 floor=11.69
+
+# E090.r1 changed:yourLampOnTheRoad
+E090.r1-bend-21-a eye -2237 1504.8 2.4 135 -1.5 0 hour=21 floor=56.78
+E090.r1-bend-21-b eye -2242.3 1492.1 2.4 90 -0.5 0 hour=21 floor=57.11
+
+# E093.r1 changed:tombDoorAjar
+E093.r1-ajar-12-a eye -3443.7 1492.1 2.4 180 -0.9 0 hour=12 floor=60.21
+E093.r1-ajar-12-b eye -3439.4 1486.6 2.4 240 -6.2 0 hour=12 floor=59.80
+
+# E095.r1 changed:kilnLamp
+E095.r1-lamp-21-a eye -2739.7 3051.7 2.4 255 -0.4 0 hour=21 floor=60.92
+E095.r1-lamp-21-b eye -2741.5 3043.3 2.4 330 4.2 0 hour=21 floor=61.56
+
+# E095.r1 changed:kilnsSwept
+E095.r1-brooms-12-a eye -2748.5 3070.9 3.6 180 50.2 0 hour=12 floor=58.60
+
+# E095.r1 model:kilnChimney@40
+E095.r1-chimneys-12-a eye -2720.8 3072.8 3 255 -7.9 0 hour=12 floor=58.84
+E095.r1-chimneys-12-b eye -2738 3090.1 3 195 5.3 0 hour=12 floor=64.53
+
+# E099.r2 thing:slate
+E099.r2-slate-22-a eye -2892.7 3398.8 2.4 180 6.2 0 hour=22 floor=39.81
+E099.r2-slate-22-b eye -2886.7 3392.8 2.4 270 -20.2 0 hour=22 floor=36.95
+
+# E099.r2 thing:cups
+E099.r2-saucer-22-a eye -2895.3 3387.8 2.4 225 32.2 0 hour=22 floor=41.74
+E099.r2-saucer-22-b eye -2896.6 3382.7 2.4 345 33 0 hour=22 floor=41.80
+
+# E100.r2 changed:bucketLight
+E100.r2-lamp-22-a eye -4192.5 3057.1 2.6 30 1.6 0 hour=22 floor=31.70
+E100.r2-lamp-22-b eye -4184.3 3059.3 1.8 300 18.3 0 hour=22 floor=34.32
+
+# E101.r1 person:qiao, person:jiang
+E101.r1-vat-11-a eye -4178.5 322.6 2.4 330 21.2 0 hour=11 floor=5.00 burst=2 every=1.5
+E101.r1-vat-11-b eye -4184.5 326.1 2.4 90 21.2 0 hour=11 floor=5.00 burst=2 every=1.5
+
+# E101.r1 person:pearl
+E101.r1-pearl-11-a eye -4185.5 329.6 2.4 45 27.3 0 hour=11 floor=5.00 burst=2 every=1.5
+E101.r1-pearl-11-b eye -4185.5 333.9 2.4 135 27.3 0 hour=11 floor=5.00 burst=2 every=1.5
+
+# E102.r1 person:ledger, person:buyer, person:relics
+E102.r1-mats-21-a eye -685.6 2017.4 2.4 45 12.9 0 hour=21 floor=36.09
+E102.r1-mats-21-b eye -684 2029.9 2.4 150 19.7 0 hour=21 floor=37.11
+
+# E102.r1 person:suyin
+E102.r1-suyin-21-a eye -683.9 2026.6 2.4 240 3.5 0 hour=21 floor=36.95
+E102.r1-suyin-21-b eye -691.7 2027.6 2.4 135 6.4 0 hour=21 floor=37.21
+
+# E104.r1 at:-2236.5,3198.7,1,3
+E104.r1-true-11-a eye -2238.2 3195.7 1.5 30 11.3 0 hour=11 floor=60.50
+E104.r1-true-11-b eye -2240 3198.7 2.2 90 21.8 0 hour=11 floor=60.50
+
+# E104.r1 at:-2249.7,3182.2,1,3
+E104.r1-false1-11-a eye -2247.9 3185.2 1.5 210 11.3 0 hour=11 floor=60.50
+E104.r1-false1-11-b eye -2246.2 3182.2 1.5 270 11.3 0 hour=11 floor=60.50
+
+# E104.r1 at:-2225.9,3190.3,1,3
+E104.r1-false2-11-a eye -2227.6 3187.3 1.5 30 11.3 0 hour=11 floor=60.50
+E104.r1-false2-11-b eye -2222.4 3190.3 1.5 270 11.3 0 hour=11 floor=60.50
+
+# E104.r1 at:-2239.1,3173.7,1,3
+E104.r1-false3-11-a eye -2240.9 3170.7 1.5 30 11.3 0 hour=11 floor=60.50
+E104.r1-false3-11-b eye -2235.6 3173.7 1.5 270 11.3 0 hour=11 floor=60.50
+
+# E105.r2 the lid seat and the rings; the sitting itself is with sitting-soulValley
+E105.r2-rings-185-a eye -2715 2328.3 2.4 90 11.1 0 hour=18.5 floor=60.00
+E105.r2-rings-185-b eye -2712.5 2332.6 2.4 150 11.1 0 hour=18.5 floor=60.00
+
+# E108.r1 person:panyi
+E108.r1-panyi-11-a eye -1860.1 3168.7 2.4 225 21.2 0 hour=11 floor=60.39 burst=2 every=1.5
+E108.r1-panyi-11-b eye -1860.1 3163.1 2.4 315 21.2 0 hour=11 floor=60.39 burst=2 every=1.5
+
+# E108.r1 person:mutou
+E108.r1-mutou-11-a eye -1854.1 3152 2.4 315 16 0 hour=11 floor=59.99 burst=2 every=1.5
+E108.r1-mutou-11-b eye -1854.1 3157.6 2.4 225 21.2 0 hour=11 floor=60.39 burst=2 every=1.5
+
+# E111.r2 thing:oddLamp
+E111.r2-odd-22-a eye -3184.7 2165.7 2.4 135 14.6 0 hour=22 floor=60.03 burst=3 every=2
+E111.r2-odd-22-b eye -3171.3 2162.1 2.4 255 10.9 0 hour=22 floor=59.49 burst=3 every=2
+
+# E111.r2 person:walker
+E111.r2-walker-22-a eye -3189.7 2219.5 2.4 0 11 0 hour=22 floor=59.40 burst=3 every=2
+E111.r2-walker-22-b eye -3197.7 2227.5 2.4 90 11 0 hour=22 floor=59.40 burst=3 every=2
+
+# E113.r1 thing:shelf, thing:lines_lit
+E113.r1-shelf-11-a eye -3545.9 2560.1 2.4 135 26 0 hour=11 floor=78.70
+E113.r1-shelf-11-b eye -3542 2561.1 2.4 195 26 0 hour=11 floor=78.70
+
+# E113.r1 thing:tray, thing:lines_great
+E113.r1-tray-11-a eye -3572.5 2536.5 2.4 45 17.6 0 hour=11 floor=78.70
+E113.r1-tray-11-b eye -3568.6 2535.5 2.4 345 17.6 0 hour=11 floor=78.70
+
+# E115.r1 thing:walkerBench, person:muqing
+E115.r1-walkerBench-11-a eye -3324.7 2518.5 2.4 60 21.5 0 hour=11 floor=58.78
+E115.r1-walkerBench-11-b eye -3324.7 2522 2.4 120 23.1 0 hour=11 floor=58.90
+
+# E117.r2 the bench and what one faces; sitting is with sitting-soulValley
+E117.r2-bench-11-a eye -3552.1 2722.9 2.4 45 26 0 hour=11 floor=59.80
+E117.r2-bench-11-b eye -3552.1 2728.5 2.4 135 26 0 hour=11 floor=59.80
+
+# E119.r1 before and after the wick is trimmed: the light where the great lamp is
+E119.r1-greatLamp-21-a eye -3427.3 2732.4 3 60 -25 0 hour=21 floor=65.52
+E119.r1-greatLamp-21-b eye -3388 2727.2 14 315 -3.4 0 hour=21 floor=67.22
+
+# E121.r1 changed:chalkLines
+E121.r1-chalk-7-a eye -3578.5 2053.2 2.4 210 9.2 0 hour=7 floor=57.53
+E121.r1-chalk-7-b eye -3587.5 2053.2 2.4 150 9.1 0 hour=7 floor=57.53
+
+# E121.r1 changed:signHooks
+E121.r1-signs-7-a eye -3577.2 2057.5 2.4 180 22.6 0 hour=7 floor=57.51
+E121.r1-signs-7-b eye -3580.6 2055.5 2.4 120 22.3 0 hour=7 floor=57.49
+
+# E121.r1 changed:larderSteps
+E121.r1-larder-7-a eye -3596 2034.6 2.4 30 29.3 0 hour=7 floor=58.48
+E121.r1-larder-7-b eye -3591.2 2035.2 2.4 315 30.6 0 hour=7 floor=58.60
+
+# E122.r1 person:painter, thing:lanterns
+E122.r1-lanterns-18-a eye -2607.7 1971.6 2.4 135 21.5 0 hour=18 floor=55.60
+E122.r1-lanterns-18-b eye -2603.8 1972.6 2.4 195 21.4 0 hour=18 floor=55.59
+
+# E124.r1 thing:trees
+E124.r1-trees-11-a eye -2380.4 816.9 2.4 240 13.2 0 hour=11 floor=11.97
+E124.r1-trees-11-b eye -2389.1 801.9 2.4 0 12.6 0 hour=11 floor=11.86
+
+# E124.r1 thing:jarRow
+E124.r1-jars-11-a eye -2385.2 811.9 2.4 285 25.5 0 hour=11 floor=11.57
+E124.r1-jars-11-b eye -2386.2 815.7 2.4 225 27.7 0 hour=11 floor=11.77
+
+# E125.r1 thing:bellDog
+E125.r1-dog-11-a eye -1553 1175.3 1.6 315 23.6 0 hour=11 floor=42.06
+E125.r1-dog-11-b eye -1553.5 1179.3 1.6 210 23.6 0 hour=11 floor=42.06
+
+# E092.r2 after dusk: can one see what one works at
+E092.r2-dusk-20-a eye -3178.4 1316.7 2.4 210 -12.2 0 hour=20 floor=82.11
+E092.r2-dusk-20-b eye -3176.1 1311.1 2.4 285 4 0 hour=20 floor=83.54

@@ -1,0 +1,91 @@
+# E004.2 changed:bothLanterns
+E004.2-lanterns-20-a eye -2658.5 194.4 2.4 210 13.5 0 hour=20 floor=6.83
+E004.2-lanterns-20-b eye -2651.8 193.3 2.4 255 5.8 0 hour=20 floor=6.78
+
+# E006.2 after the still night: the pale gleam in the whisker
+E006.2-gleam-21-a eye -4086.5 -0.3 1.8 195 -0.8 0 hour=21 floor=2.87
+E006.2-gleam-21-b eye -4084 -2.8 1.8 255 3 0 hour=21 floor=3.10
+
+# E008.1 model:greatScales@120, model:ropeWalk@120
+E008.1-scales-11-a eye -3704.7 -2211.9 3.6 120 4.5 0 hour=11 floor=3.30
+E008.1-scales-11-b eye -3700.8 -2226.6 2.4 30 3.7 0 hour=11 floor=4.36
+
+# E008.1 thing:scales, thing:raceBoard, thing:office
+E008.1-quay-11-a eye -3648.2 -2161.8 2.4 135 -4.8 0 hour=11 floor=-0.36
+E008.1-quay-11-b eye -3657.1 -2174.9 2.4 75 5.5 0 hour=11 floor=2.37
+
+# E009.2b only if the road was given back (white)
+E009.2b-white-20-a eye -3082.4 -2406.4 2.4 285 12.5 0 hour=20 floor=8.82
+E009.2b-white-20-b eye -3087.3 -2409.2 2.4 15 14.6 0 hour=20 floor=8.97
+
+# E009.2b only if black was chosen
+E009.2b-black-11-a eye -3091.8 -2373.7 2.4 270 28.1 0 hour=11 floor=9.32
+E009.2b-black-11-b eye -3093.8 -2377.2 2.4 330 27.7 0 hour=11 floor=9.28
+
+# E009.2b only if both was chosen
+E009.2b-both-11-a eye -3083.6 -2380 2.4 330 26.6 0 hour=11 floor=9.18
+E009.2b-both-11-b eye -3081.6 -2376.5 2.4 270 27.9 0 hour=11 floor=9.30
+
+# E011.1a beast:herd
+E011.1a-pasture-12-a eye -342.6 -1772.3 2.4 15 9 0 hour=12 floor=6.80
+E011.1a-pasture-12-b eye -349.7 -1765.2 2.4 75 8.5 0 hour=12 floor=6.72
+
+# E011.1a beast:inTheWallow
+E011.1a-wallow-12-a eye -350.1 -1769 2.4 270 16.3 0 hour=12 floor=6.58
+E011.1a-wallow-12-b eye -358.1 -1761 2.4 180 15.1 0 hour=12 floor=6.40
+
+# E011.1b after the birth: the calf on its straw
+E011.1b-calf-19-a eye -336.1 -1795.6 2.4 120 24.6 0 hour=19 floor=6.80
+E011.1b-calf-19-b eye -329.8 -1794.8 2.4 225 25.9 0 hour=19 floor=6.91
+
+# E011.1d also E011.o1: three geese by the hay
+E011.1d-geese-11-a eye -324.3 -1796.9 2.4 225 22.4 0 hour=11 floor=6.99
+E011.1d-geese-11-b eye -331.4 -1796.9 2.4 135 21.9 0 hour=11 floor=6.95
+
+# E013.1 changed:raisedHouse
+E013.1-house-11-a eye -2566.8 -1959.5 2.4 225 5.4 0 hour=11 floor=6.24
+E013.1-house-11-b eye -2574.8 -1957.3 2.4 165 2.4 0 hour=11 floor=5.79
+
+# E013.1 changed:streetTable
+E013.1-table-11-a eye -2603.4 -1946.3 2.4 30 18 0 hour=11 floor=5.99
+E013.1-table-11-b eye -2603.4 -1937 2.4 150 20.1 0 hour=11 floor=6.21
+
+# E013.1 changed:washingOut
+E013.1-washing-11-a eye -2572.7 -1940.5 2.4 135 19.6 0 hour=11 floor=5.61
+E013.1-washing-11-b eye -2566 -1942.3 2.4 255 24.8 0 hour=11 floor=6.04
+
+# E014.2 changed:runningWater
+E014.2-runnel-11-a eye -3125.1 -1883.6 2.4 225 30.5 0 hour=11 floor=6.80
+E014.2-runnel-11-b eye -3124 -1887.4 2.4 285 36.7 0 hour=11 floor=7.43
+
+# E015.2b also E017.3a: the eleven doors at the hall
+E015.2b-doors-11-a eye -1835.4 -1228.4 2.4 60 12.7 0 hour=11 floor=6.88
+E015.2b-doors-11-b eye -1831.9 -1234.4 2.4 0 6.7 0 hour=11 floor=6.91
+
+# E015.2b changed:bootsOnStep
+E015.2b-boots-11-a eye -2475.4 -2467.3 2.4 315 22.7 0 hour=11 floor=5.59
+E015.2b-boots-11-b eye -2473.8 -2461.5 2.4 255 23.7 0 hour=11 floor=5.71
+
+# E017.2a if the chest went to the school
+E017.2a-chairs-11-a eye -1838.6 -1292 2.4 150 31.1 0 hour=11 floor=7.05
+E017.2a-chairs-11-b eye -1833.1 -1293.5 2.4 240 30.7 0 hour=11 floor=7.01
+
+# E017.2a if the chest went to the gate; also E017.3a
+E017.2a-gate-11-a eye -1874.2 -1283.3 2.4 105 23.6 0 hour=11 floor=7.01
+E017.2a-gate-11-b eye -1868.3 -1280.9 2.4 210 22.3 0 hour=11 floor=6.90
+
+# E017.2c if the chest went to the bridge: the pale plank
+E017.2c-plank-11-a eye -1869.3 -1233.5 2.4 60 30.7 0 hour=11 floor=7.00
+E017.2c-plank-11-b eye -1865.8 -1235.5 2.4 0 31.5 0 hour=11 floor=7.07
+
+# E018.1 thing:netHouse, thing:yours, changed:seventhLamp
+E018.1-netHouse-19-a eye -2685 -1412.5 2.4 225 7.1 0 hour=19 floor=2.17
+E018.1-netHouse-19-b eye -2698.4 -1416.1 2.4 105 7.1 0 hour=19 floor=2.17
+
+# E018.1 fish racks and nets at work
+E018.1-racks-11-a eye -2657.3 -1439.3 2.4 330 6.9 0 hour=11 floor=2.21
+E018.1-racks-11-b eye -2649.4 -1420.9 2.4 240 5.2 0 hour=11 floor=2.20
+
+# E018.1 model:netRack@14
+E018.1-nets-11-a eye -2651.9 -1408.6 2.4 330 10.9 0 hour=11 floor=2.42
+E018.1-nets-11-b eye -2663.9 -1401.6 2.4 90 10.1 0 hour=11 floor=2.31

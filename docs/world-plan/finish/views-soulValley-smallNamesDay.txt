@@ -1,0 +1,4 @@
+# Only on the day itself: smallNamesDay, -wallday 2027-04-05
+# E127.r1 on the day: hands and cloth at the boards
+E127.r1-wash-11-a eye -372.5 1690.4 1.8 135 17.5 0 hour=11 floor=16.76
+E127.r1-wash-11-b eye -370.9 1684.6 1.8 15 15.7 0 hour=11 floor=16.64

@@ -1,0 +1,59 @@
+# E237.r1 his size, his belly on the ground, blind on the left
+E237.r1-king-232-a eye -3444.1 -3485.2 2.4 0 -0.7 0 hour=23.2 floor=1.00
+E237.r1-king-232-b eye -3433.7 -3467.2 2.4 240 -0.7 0 hour=23.2 floor=1.00
+
+# E239.1 model:wtMarshHouseA@60
+E239.1-livedIn-19-a eye -1494.5 -2552.8 3 0 -0.2 0 hour=19 floor=4.60
+E239.1-livedIn-19-b eye -1446.1 -2515.6 3 285 0 0 hour=19 floor=4.80
+
+# E239.1 model:ruinHut@12
+E239.1-empty-11-a eye -1499.9 -2494 2.4 165 2.1 0 hour=11 floor=4.78
+E239.1-empty-11-b eye -1486.1 -2502.2 2.4 225 3.1 0 hour=11 floor=4.81
+
+# E239.1 changed:roofNew, changed:roofMended, thing:dog
+E239.1-mended-11-a eye -1491.7 -2505.5 2.4 165 14.6 0 hour=11 floor=5.32
+E239.1-mended-11-b eye -1483.1 -2514.1 2.4 285 12.5 0 hour=11 floor=5.05
+
+# E240.1 model:stiltHouseB@60, model:stiltHouseA@60
+E240.1-quarter-11-a eye -2881.7 -3133.8 16 75 18.2 0 hour=11 floor=0.92
+E240.1-quarter-11-b eye -2835.4 -3169.3 16 0 16.9 0 hour=11 floor=-0.31
+
+# E240.1 person:leng, person:ningQue
+E240.1-lesson-11-a eye -2851.5 -3106 2.4 165 9.4 0 hour=11 floor=-0.20
+E240.1-lesson-11-b eye -2854.2 -3116 2.4 45 13.8 0 hour=11 floor=0.28
+
+# E251.r1 also E251.1b and E251.1c: the kite on its string, the gust over the reeds
+E251.r1-kite-175-a eye -184.4 -2226.5 1.8 15 -25 0 hour=17.5 floor=10.11 wind=0.9 burst=4 every=1.5
+E251.r1-kite-175-b eye -192.9 -2206 1.8 120 -25 0 hour=17.5 floor=9.71 wind=0.9 burst=4 every=1.5
+
+# E255.1 the town in the water seen from the shore, after 20
+E255.1-reflected-21-a eye -2563 -4515.5 3 90 6.8 0 hour=21 floor=1.52
+E255.1-reflected-21-b eye -2556 -4532.5 3 45 7.3 0 hour=21 floor=1.71
+
+# E257.1a model:bloodTower@60, model:bloodLongHall@60
+E257.1a-island-11-a eye -2481.2 -3232.7 20 210 15.4 0 hour=11 floor=-0.36
+E257.1a-island-11-b eye -2450.8 -3295.9 14 285 8.6 0 hour=11 floor=-0.36
+
+# E257.1a the nine towers and the hall that stand by themselves in the water
+E257.1a-south-11-a eye -2522 -3521 9 150 -1.6 0 hour=11 floor=-0.20
+E257.1a-south-11-b eye -2434 -3557.5 9 255 -0.4 0 hour=11 floor=1.08
+
+# E257.1e person:hongzhi
+E257.1e-hongzhi-17-a eye -2503 -3269.1 2.4 45 21.2 0 hour=17 floor=1.00
+E257.1e-hongzhi-17-b eye -2503 -3263.5 2.4 135 21.2 0 hour=17 floor=1.00
+
+# E257.1e person:shiyan
+E257.1e-shiyan-11-a eye -2515.7 -3261.7 2.4 225 21.2 0 hour=11 floor=1.00
+E257.1e-shiyan-11-b eye -2515.7 -3267.3 2.4 315 21.2 0 hour=11 floor=1.00
+
+# E260.1a at:-2289.3,-3426.1,16,14
+E260.1a-lanterns-21-a eye -2316.3 -3418.9 1.8 105 -12.1 0 hour=21 floor=1.22 burst=2 every=2
+E260.1a-lanterns-21-b eye -2303.3 -3450.3 1.8 30 -11.5 0 hour=21 floor=1.50 burst=2 every=2
+
+# E261.1c model:duelStand@60
+E261.1c-stands-11-a eye -2257.1 -3176.5 2.4 180 -0.2 0 hour=11 floor=1.50
+E261.1c-stands-11-b eye -2288.1 -3200.3 2.4 105 -3.8 0 hour=11 floor=-0.53
+
+# E261.1c thing:stand, person:baibu
+E261.1c-watching-11-a eye -2244.4 -3230 2.4 30 11.5 0 hour=11 floor=-0.28
+E261.1c-watching-11-b eye -2238.4 -3229.3 2.4 315 9.8 0 hour=11 floor=-0.44

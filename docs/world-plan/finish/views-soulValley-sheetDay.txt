@@ -1,0 +1,8 @@
+# Only on the day itself: sheetDay, every 6th game day, on day 3
+# E128.1 changed:sheetRackA, gather:0
+E128.1-wall-11-a eye -4202.5 300 2.4 240 1.8 0 hour=11 floor=5.00
+E128.1-wall-11-b eye -4218.4 302.1 2.4 135 1.8 0 hour=11 floor=5.00
+
+# E128.1 changed:sheetRackB, gather:1
+E128.1-vat-11-a eye -4188 332.5 2.4 165 2.2 0 hour=11 floor=5.00
+E128.1-vat-11-b eye -4176.2 327.6 3.6 240 8.7 0 hour=11 floor=5.00

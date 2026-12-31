@@ -1,0 +1,8 @@
+# Only on the day itself: riddleStreet, -wallday 2027-02-20
+# E049.1b gather:0, changed:riddleLamp1
+E049.1b-arch-20-a eye 3 14 2.4 60 6.9 0 hour=20 floor=42.28
+E049.1b-arch-20-b eye 3 21 2.4 120 8.4 0 hour=20 floor=42.47
+
+# E049.1b gather:1, changed:riddleLamp2
+E049.1b-notices-20-a eye -2.7 -19 2.4 330 6.4 0 hour=20 floor=41.42
+E049.1b-notices-20-b eye 0.5 -11.1 2.4 255 8.1 0 hour=20 floor=41.63

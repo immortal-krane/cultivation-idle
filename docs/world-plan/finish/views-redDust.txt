@@ -1,0 +1,63 @@
+# E057.2c changed:commonScale
+E057.2c-commonScale-11-a eye 3540.6 339.9 2.4 45 7.7 0 hour=11 floor=1.05
+E057.2c-commonScale-11-b eye 3545.2 338.6 2.4 345 11.2 0 hour=11 floor=1.35
+
+# E057.2c changed:weddingLampEast
+E057.2c-weddingLampEast-20-a eye 3593.6 359.5 2.4 60 3 0 hour=20 floor=2.10
+E057.2c-weddingLampEast-20-b eye 3593.6 363.5 2.4 120 27.1 0 hour=20 floor=3.93
+
+# E057.2c changed:weddingLampWest
+E057.2c-weddingLampWest-20-a eye 3522.7 356.1 2.4 225 -3.9 0 hour=20 floor=1.59
+E057.2c-weddingLampWest-20-b eye 3523.3 351.3 2.4 300 7.4 0 hour=20 floor=2.38
+
+# E057.2c changed:secondSeat
+E057.2c-secondSeat-11-a eye 3575.8 318 2.4 135 22.6 0 hour=11 floor=-0.01
+E057.2c-secondSeat-11-b eye 3580.7 322.9 2.4 195 15.6 0 hour=11 floor=0.56
+
+# E061.1b thing:oldest
+E061.1b-oldest-11-a eye 1459.4 -2387.1 2.4 225 17.6 0 hour=11 floor=6.47
+E061.1b-oldest-11-b eye 1459.4 -2395.6 2.4 315 18.8 0 hour=11 floor=6.61
+
+# E061.1b changed:lateTree
+E061.1b-late-11-a eye 1426.3 -2328.3 2.4 165 -24.6 0 hour=11 floor=9.83
+E061.1b-late-11-b eye 1409.8 -2389.8 2.4 45 -25 0 hour=11 floor=7.10
+
+# E062.1 changed:plugsOnGround
+E062.1-plugs-11-a eye 4437.1 -1941.3 2.4 345 32.3 0 hour=11 floor=28.50
+E062.1-plugs-11-b eye 4439.2 -1937.6 2.4 255 32.3 0 hour=11 floor=28.50
+
+# E062.1 model:windOrgan@60
+E062.1-organ-11-a eye 4496.5 -1920.4 2.4 240 -11.4 0 hour=11 floor=25.74 wind=0.9 burst=3 every=0.7
+E062.1-organ-11-b eye 4460.1 -2008.4 2.4 345 -8.9 0 hour=11 floor=28.46 wind=0.9 burst=3 every=0.7
+
+# E062.r1 also E062.2c: the ribbons lift
+E062.r1-windy-11-a eye 4441.2 -1936.1 2.4 240 15.4 0 hour=11 floor=28.50 wind=0.95 burst=3 every=0.7
+E062.r1-windy-11-b eye 4437.8 -1942.1 2.4 0 15.4 0 hour=11 floor=28.50 wind=0.95 burst=3 every=0.7
+
+# E062.r1 the same ribbons in still air
+E062.r1-still-11-a eye 4441.2 -1936.1 2.4 240 15.4 0 hour=11 floor=28.50 wind=0.05
+E062.r1-still-11-b eye 4437.8 -1942.1 2.4 0 15.4 0 hour=11 floor=28.50 wind=0.05
+
+# E062.2c thing:throat, thing:ox
+E062.2c-cleft-11-a eye 4427.3 -1943.9 2.4 60 21.3 0 hour=11 floor=28.50
+E062.2c-cleft-11-b eye 4427.3 -1938.9 2.4 120 21.3 0 hour=11 floor=28.50
+
+# E064.1 changed:cityFountain
+E064.1-fountain-11-a eye 1196.4 -1196.4 2.4 45 7.1 0 hour=11 floor=29.60
+E064.1-fountain-11-b eye 1202.1 -1196.4 2.4 315 7.1 0 hour=11 floor=29.60
+
+# E066.2 model:wtDustHouseA@6
+E066.2-map-11-a eye 428.4 -1817.4 9 75 25.6 0 hour=11 floor=11.43
+E066.2-map-11-b eye 431.5 -1805.8 9 135 28.4 0 hour=11 floor=12.18
+
+# E068.1c model:raceStand@80, model:awningRow@80
+E068.1c-stands-11-a eye 2110.9 -324.5 3 240 6.3 0 hour=11 floor=27.70
+E068.1c-stands-11-b eye 2048.6 -324.5 3 120 -5.2 0 hour=11 floor=20.40
+
+# E068.1c thing:line, changed:winnersPennant
+E068.1c-board-11-a eye 2084.8 -339.8 2.4 225 11.3 0 hour=11 floor=20.50
+E068.1c-board-11-b eye 2079 -338.2 2.4 165 10.4 0 hour=11 floor=20.40
+
+# E068.1c model:raceGate@80
+E068.1c-gate-11-a eye 2018.7 -319 2.4 90 -5.2 0 hour=11 floor=20.40
+E068.1c-gate-11-b eye 2028.8 -326.8 2.4 345 -5.2 0 hour=11 floor=20.40

@@ -1,0 +1,8 @@
+# Only on the day itself: raceDay, every 7th game day, on day 6
+# E023.1c changed:raceCrowdStand
+E023.1c-stand-12-a eye -3652.9 -2163.2 2.4 240 -0.3 0 hour=12 floor=0.30
+E023.1c-stand-12-b eye -3652.9 -2172.6 2.4 300 14.4 0 hour=12 floor=2.76
+
+# E023.1c changed:raceFlagRed, changed:raceFlagBlue, changed:raceRails
+E023.1c-finish-12-a eye -3646.1 -2166.2 2.4 150 -13.3 0 hour=12 floor=1.05
+E023.1c-finish-12-b eye -3649.7 -2172.6 2.4 90 -1.7 0 hour=12 floor=2.57

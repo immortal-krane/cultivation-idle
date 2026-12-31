@@ -1,0 +1,19 @@
+# E316.r1 person:shen
+E316.r1-shen-19-a eye 2895.9 -3187.2 2.4 105 1.4 0 hour=19 floor=50.00 burst=4 every=5
+E316.r1-shen-19-b eye 2904.4 -3178.7 2.4 165 4.6 0 hour=19 floor=50.66 burst=4 every=5
+
+# E317.1 model:graveRow@80, model:graveRowOld@80
+E317.1-rows-11-a eye 1305.3 -2753.3 2.4 180 6.5 0 hour=11 floor=23.80
+E317.1-rows-11-b eye 1322.6 -2783.3 2.4 300 6.5 0 hour=11 floor=23.80
+
+# E317.1 at:1291,-2764,1,20, at:1307,-2790,1,20
+E317.1-field-11-a eye 1316.5 -2807.3 3 330 4.1 0 hour=11 floor=23.80
+E317.1-field-11-b eye 1281.3 -2794.7 6 45 12.4 0 hour=11 floor=23.80
+
+# E329.1 beast:ease
+E329.1-ease-11-a eye 3484 -2725.3 2.4 225 17.1 0 hour=11 floor=1.87
+E329.1-ease-11-b eye 3481.7 -2739.9 2.4 345 8.5 0 hour=11 floor=1.21
+
+# E329.1 only if the dogs were set on watch
+E329.1-watch-11-a eye 3468.8 -2741.7 2.4 135 18.2 0 hour=11 floor=1.92
+E329.1-watch-11-b eye 3475.6 -2739.9 2.4 195 13.5 0 hour=11 floor=1.30

@@ -1,0 +1,38 @@
+# E339.1 model:wayMark@14
+E339.1-rings-9-a eye 7986.3 -6880.2 6 90 23.9 0 hour=9 floor=5.42
+
+# E342.1 beast:theOldOne
+E342.1-oldOne-205-a eye 10289.9 -5721.5 2.4 225 18.3 0 hour=20.5 floor=14.29
+E342.1-oldOne-205-b eye 10282.8 -5721.5 2.4 135 19.8 0 hour=20.5 floor=14.44
+
+# E342.1 beast:layer
+E342.1-layer-205-a eye 10279.5 -5744.7 2.4 300 15.5 0 hour=20.5 floor=14.70 burst=3 every=4
+E342.1-layer-205-b eye 10279.5 -5737.7 2.4 240 13.6 0 hour=20.5 floor=14.45 burst=3 every=4
+
+# E343.1 model:vineGate@90, at:8751.2,-5918.5,8,14
+E343.1-hall-11-a eye 8729.8 -5897.9 3 135 -11 0 hour=11 floor=61.67
+E343.1-hall-11-b eye 8751.8 -5892.1 3 195 -10.8 0 hour=11 floor=61.72
+
+# E343.1 model:beastPen@14
+E343.1-pens-11-a eye 8711 -5844.1 3 120 6 0 hour=11 floor=60.40
+E343.1-pens-11-b eye 8735.3 -5844.1 3 240 6 0 hour=11 floor=60.40
+
+# E345.1 model:cutBlocks@60, model:hmWildsHouseA@60, model:hmWildsLongHouse@60
+E345.1-yard-11-a eye 10010 -4972.9 8 165 3.2 0 hour=11 floor=54.65
+E345.1-yard-11-b eye 9998.3 -5016.7 4 45 3.5 0 hour=11 floor=58.79
+
+# E345.1 model:ruinHut@60
+E345.1-ruins-11-a eye 10022.8 -4974.2 4 195 -0.4 0 hour=11 floor=55.76
+E345.1-ruins-11-b eye 9995.7 -4981.5 8 135 6.1 0 hour=11 floor=54.93
+
+# E346.1a model:upperTreeHomes@100, model:upperTreeMarket@100
+E346.1a-settlement-11-a eye 8487.6 -5327.8 16 150 -7.7 0 hour=11 floor=61.00
+E346.1a-settlement-11-b eye 8541.9 -5334.9 16 225 -5.8 0 hour=11 floor=62.53
+
+# E346.1a person:cheng, person:guozi, person:mayor
+E346.1a-market-11-a eye 8515.8 -5419.1 13 105 9.6 0 hour=11 floor=61.13
+E346.1a-market-11-b eye 8532.9 -5408.7 13 210 15.5 0 hour=11 floor=63.60
+
+# S1396 at low water: the racks dry. Again at hour 0: under water
+S1396-low-12-a eye 8532.3 -3405.4 2.4 180 26.6 0 hour=12 floor=1.47
+S1396-low-12-b eye 8526.2 -3415.9 2.4 60 14.6 0 hour=12 floor=-0.20

@@ -1,0 +1,15 @@
+# E028.2 changed:greenWakes
+E028.2-second-12-a eye -1134.7 -395.3 2.4 285 13.3 0 hour=12 floor=24.25
+E028.2-second-12-b eye -1136.7 -387.6 2.4 225 14.5 0 hour=12 floor=24.43
+
+# E028.2 the green line in the pool
+E028.2-line-12-a eye -1135 -397.6 3.6 345 30.5 0 hour=12 floor=24.41
+E028.2-line-12-b eye -1132.6 -391.8 2.4 270 27.7 0 hour=12 floor=24.17
+
+# E031.3 only while Withered Bone is open; the same two again when it is shut
+E031.3-ribs-20-a eye -785.5 -820.9 2.4 285 -5.3 0 hour=20 floor=25.41
+E031.3-ribs-20-b eye -790.4 -814.6 2.4 180 -1 0 hour=20 floor=25.79
+
+# E046.3 also E046.o1: prints that one can tell apart in the sand
+E046.3-prints-9-a eye -782.5 636.1 1.8 240 26.5 0 hour=9 floor=55.24
+E046.3-prints-9-b eye -788 636.9 2.6 135 34.7 0 hour=9 floor=55.12
