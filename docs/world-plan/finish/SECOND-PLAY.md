@@ -577,3 +577,5 @@ Seen in the game, on pictures looked at one by one (`unity/out/e8`):
 For the last three the check's straight leg is the likely cause. **Not proven:** nobody has walked another way there yet.
 
 **The four again on new ways (`marsh-four`, 18:47):** Basking Banks, Blood Pool and the Tomb of the Ninth Serpent are walked to without once being stuck; for these it was the way of the check. Moon Piles: they come into the place, but stop at -2782.2/-3256.7, 5 m before the end of the way, at the foot of the houses on piles. Open there: whether one gets up on to the decks on foot at all.
+
+**The Wilds (`places-southernWilds`), paused 31 December, 18:57:** stopped in the second sitting; the first is in state.json, no place walked yet. Started again with the same line it goes on with sitting 2: `bash play/e8-day3b.sh` (the finished steps are passed over). The Marsh is through but for its rows' open points.
