@@ -156,10 +156,10 @@ namespace AscendantDao.EditorTools
             else if (eat) go.transform.localScale = Vector3.one * (p.sx * 9.1f / 14f); // eatery.py K
             else if (!tea) go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
             go.GetComponent<LODGroup>().RecalculateBounds();
-            CameraShape(go.transform, v); Weathered(go, p); // HouseWear.cs
+            CameraShape(go.transform, v); Weathered(go, p); PutOut(go, p); // HouseWear.cs
 
             var d = v.sockets.doors[0]; float half = -d.y; // the front wall, in front of the middle
-            var door = go.AddComponent<Doorway>();
+            var door = go.AddComponent<Doorway>(); door.left = LeftHouse(p);
             door.seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
             int room = RoomOf(of, p.f, door.seed); door.room = "Rooms/" + of + "Room" + room; door.use = roomsOf[of][room];
             door.kind = tea || eat ? Doorway.Kind.Teahouse /* a keeper, and a guest to every seat */ : inn ? Doorway.Kind.Inn : shop ? Doorway.Kind.Shop : Doorway.Kind.Home;

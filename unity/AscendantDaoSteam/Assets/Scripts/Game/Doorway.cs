@@ -21,6 +21,8 @@ namespace AscendantDao.Game
         public string title;
         /// <summary>The room's prefab, under a Resources folder.</summary>
         public string room;
+        /// <summary>Nobody lives here any more: after dusk no lamp is lit inside.</summary>
+        public bool left;
         public enum Kind { Home, Shop, Teahouse, Inn }
         public Kind kind;
         /// <summary>"guard", "hall" or "office" where the building is not a home, and a sect hall's purpose ("refectory", "dorm"...): who is in it.</summary>
@@ -268,7 +270,7 @@ namespace AscendantDao.Game
             {
                 // Seen from in there, or from before the front: from behind or beside, the walls hide it.
                 var eye = Camera.main; bool before = eye == null || transform.InverseTransformPoint(eye.transform.position).z > door.z - 0.6f;
-                plan.Show(Occupied || Ajar > 0f && before, Occupied || away < 14f);
+                plan.Show(Occupied || Ajar > 0f && before, (Occupied || away < 14f) && !(left && DayClock.Now != null && DayClock.Evening(DayClock.Now.hour) > 0.3f));
             }
             if (family != null && (kind == Kind.Shop || away < 12f || family.Count > 0)) family.Tick(Occupied, plan.Shown); // nobody is called up behind a door you pass by
         }

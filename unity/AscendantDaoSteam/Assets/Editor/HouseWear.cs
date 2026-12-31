@@ -1,6 +1,7 @@
 // So that a street is not one house over and over: what stands beside a plot already, how each house has weathered, and what a raised house stands
 // on by its land's ground. The choosing itself is in Assets/Scripts/Core/HouseLook.cs. No model is made here; no shared dice are thrown.
 using System.Collections.Generic;
+using System.IO;
 using AscendantDao.Game;
 using UnityEditor;
 using UnityEngine;
@@ -93,6 +94,41 @@ namespace AscendantDao.EditorTools
                 if (any) r.sharedMaterials = own;
             }
             Tally("houses: weathered");
+        }
+
+        /// <summary>Villages that people have left. No lamp hangs lit there and no window is bright by night, but at the house of whoever stayed: the room called main.</summary>
+        static readonly HashSet<string> Left = new HashSet<string> { "cloudpiercer:oldCloudsaddle" };
+        static bool LeftHouse(KitPick p)
+        {
+            foreach (var run in SpotRuns())
+            {
+                if (run["spot"] == null || run["rooms"] == null || !Left.Contains(run["spot"].AsString())) continue;
+                foreach (string id in run["rooms"].Keys) { if (id == "main") continue; var r = run["rooms"][id]; if ((U(EN(r.IsArray ? r : r["at"])) - p.f.c).sqrMagnitude < 4f) return true; }
+            }
+            return false;
+        }
+
+        /// <summary>Copies of what would light up at dusk, which DayLight does not know. Called left_ and not glow_, so that LanternTile counts no lantern there.</summary>
+        static void PutOut(GameObject go, KitPick p)
+        {
+            if (!LeftHouse(p)) return;
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var own = r.sharedMaterials; bool any = false;
+                for (int i = 0; i < own.Length; i++)
+                {
+                    var m = own[i]; if (m == null || !m.name.StartsWith("glow_") && (!m.HasProperty("_EmissionMap") || m.GetTexture("_EmissionMap") == null)) continue;
+                    string file = AssetDatabase.GetAssetPath(m); if (string.IsNullOrEmpty(file)) continue; string path = Path.GetDirectoryName(file).Replace('\\', '/') + "/left_" + Path.GetFileName(file); Material w;
+                    if (!wornOf.TryGetValue(path, out w) || w == null)
+                    {
+                        w = AssetDatabase.LoadAssetAtPath<Material>(path); if (w == null) { w = new Material(m); AssetDatabase.CreateAsset(w, path); } else { w.shader = m.shader; w.CopyPropertiesFromMaterial(m); w.shaderKeywords = m.shaderKeywords; }
+                        w.SetColor("_EmissionColor", new Color(0.01f, 0.01f, 0.01f)); EditorUtility.SetDirty(w); wornOf[path] = w;
+                    }
+                    own[i] = w; any = true;
+                }
+                if (any) r.sharedMaterials = own;
+            }
+            Tally("houses: left, and dark by night");
         }
 
         /// <summary>The worn copy of a material, kept beside it; null for one that does not weather. It stands in mmMats with the rest, so its windows light and its tiles shine in the rain.</summary>

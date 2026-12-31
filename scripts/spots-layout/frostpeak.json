@@ -1,5 +1,5 @@
 {
- "monkeysBath": {"beasts": [{"id": "bathers", "beast": "cliffApe", "tall": 0.6, "n": [5, 6], "how": "ring", "apart": 1.3, "hours": [5, 21], "at": "pool", "does": "lies"}, {"id": "grey", "beast": "cliffApe", "tall": 0.8, "hours": [5, 21], "at": "rock -1.2 -0.6", "facing": 60, "does": "looks"}, {"id": "asleep", "beast": "cliffApe", "tall": 0.6, "n": [6, 7], "how": "about", "apart": 0.9, "hours": [21, 5], "at": "rail 0.6 2.4", "does": "sleeps"}]},
+ "monkeysBath": {"beasts": [{"id": "bathers", "beast": "cliffApe", "tall": 0.6, "n": [5, 6], "how": "ring", "apart": 1.3, "hours": [5, 21], "at": [3137.8, 1857.9], "does": "lies"}, {"id": "grey", "beast": "cliffApe", "tall": 0.8, "hours": [5, 21], "at": "rock -1.2 -0.6", "facing": 60, "does": "looks"}, {"id": "asleep", "beast": "cliffApe", "tall": 0.6, "n": [6, 7], "how": "about", "apart": 0.9, "hours": [21, 5], "at": "rail 0.6 2.4", "does": "sleeps"}]},
  "lowthaw": {
   "why": "the pond had no water and no room between the houses: it lies on the open ground by its mark, frozen with a hole in winter, water in summer",
   "moved": [[3951.85,652.22,3939.3,671.9],[3951.85,651.22,3938.1,671.7]],

@@ -241,7 +241,7 @@ namespace AscendantDao.Game
                     if (d > reach * reach) continue;
                     int i = chosen.Count;
                     while (i > 0 && (new Vector3(chosen[i - 1].x, chosen[i - 1].y, chosen[i - 1].z) - near).sqrMagnitude > d) i--;
-                    if (i >= most) continue;
+                    if (i >= most || Changed.Hides(l)) continue; // its lamp is not there now
                     if (chosen.Count >= most) chosen.RemoveAt(chosen.Count - 1);
                     chosen.Insert(i, l);
                 }

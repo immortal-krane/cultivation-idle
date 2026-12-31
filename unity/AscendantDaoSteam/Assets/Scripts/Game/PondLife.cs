@@ -127,7 +127,7 @@ namespace AscendantDao.Game
             foreach (var set in LanternSet.All)
             {
                 if (set == null || set.at == null) continue;
-                foreach (var l in set.at) { var p = (Vector3)l; float d = (p - you).sqrMagnitude; if (d >= best || Served(p) >= 3) continue; best = d; lamp = p; found = true; }
+                foreach (var l in set.at) { var p = (Vector3)l; float d = (p - you).sqrMagnitude; if (d >= best || Served(p) >= 3 || Changed.Hides(p)) continue; best = d; lamp = p; found = true; }
             }
             if (!found) { mothRest = Time.time + 3f; return; }
             var centre = lamp + Vector3.up * 0.25f; RaycastHit hit; var off = Vector2.zero; // a lantern by a wall: they keep to its open side

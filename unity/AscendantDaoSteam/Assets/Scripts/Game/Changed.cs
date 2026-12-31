@@ -135,8 +135,23 @@ namespace AscendantDao.Game
         Light Shining(string name, float up, LightType how, float far) { var l = new GameObject(name).AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = Vector3.up * up; l.type = how; l.range = far; l.color = new Color(1f, 0.76f, 0.45f); l.shadows = LightShadows.None; return l; }
         float Lit { get { return kind == "light" || nightly ? 2.6f * (DayClock.Now != null ? DayClock.Evening(DayClock.Now.hour) : 0f) : 2f; } }
 
-        void OnEnable() { All.Add(this); next = 0f; }
-        void OnDisable() { All.Remove(this); if (smokes) smokes = !Hearths.Smoke(transform, false); }
+        /// <summary>Those with glowing paper or a flame of their own that are not to be seen now, and where that paper is: DayLight's few real lights come from a list the builder wrote, in which their lamps stand whether they are there or not. -lampsalways: as it was.</summary>
+        static readonly System.Collections.Generic.List<Changed> Unlit = new System.Collections.Generic.List<Changed>(); static readonly bool always = Route.Flag("-lampsalways"); Bounds[] paper;
+        void Papers()
+        {
+            var found = new System.Collections.Generic.List<Bounds>(); foreach (var r in skins) { if (r == null) continue; foreach (var m in r.sharedMaterials) if (m != null && (m.name.StartsWith("glow_", System.StringComparison.Ordinal) || m.name.StartsWith("own_flame", System.StringComparison.Ordinal))) { var b = r.bounds; b.Expand(new Vector3(0.6f, 1.2f, 0.6f)); found.Add(b); break; } }
+            paper = found.ToArray();
+        }
+        /// <summary>Whether the lamp the builder found there belongs to something that is out of sight. Asked only of the lamps close enough to be lit.</summary>
+        internal static bool Hides(Vector3 lamp)
+        {
+            if (always) return false; bool hidden = false; for (int i = 0; i < Unlit.Count && !hidden; i++) hidden = Unlit[i] != null && Unlit[i].Holds(lamp); if (!hidden) return false;
+            for (int i = 0; i < All.Count; i++) if (All[i].shown && All[i].Holds(lamp)) return false; return true; // the other one of the two that take turns there is lit
+        }
+        bool Holds(Vector3 lamp) { if (paper != null) for (int i = 0; i < paper.Length; i++) if (paper[i].Contains(lamp)) return true; return false; }
+
+        void OnEnable() { All.Add(this); next = 0f; if (!shown && paper != null && paper.Length > 0 && !Unlit.Contains(this)) Unlit.Add(this); }
+        void OnDisable() { All.Remove(this); Unlit.Remove(this); if (smokes) smokes = !Hearths.Smoke(transform, false); }
         void Update()
         {
             if (Time.time < next) return; next = Time.time + 0.5f; int now = Now(); if (now > 0 && Roofs && !laid) Lay(); if (now >= 0) Show(now > 0 && !veiled && (!Roofs || laid));
@@ -144,6 +159,6 @@ namespace AscendantDao.Game
             bool burns = kind == "smoke" || kind == "steam" ? shown : kind == "smokeOff" && !shown; if (smokes != burns && Hearths.Smoke(transform, burns, kind == "steam")) smokes = burns;
             if (shown) foreach (var l in lamps) l.intensity = Lit * dims;
         }
-        void Show(bool on) { if (on == shown) return; shown = on; foreach (var r in skins) if (r != null) r.enabled = on; foreach (var c in solids) if (c != null) c.enabled = on; foreach (var l in lamps) if (l != null) l.enabled = on; if (beam != null) beam.enabled = on; }
+        void Show(bool on) { if (on == shown) return; shown = on; if (paper == null) Papers(); if (paper.Length > 0) { if (on) Unlit.Remove(this); else if (!Unlit.Contains(this)) Unlit.Add(this); } foreach (var r in skins) if (r != null) r.enabled = on; foreach (var c in solids) if (c != null) c.enabled = on; foreach (var l in lamps) if (l != null) l.enabled = on; if (beam != null) beam.enabled = on; }
     }
 }

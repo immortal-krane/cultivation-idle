@@ -821,7 +821,7 @@ namespace AscendantDao.EditorTools
                 go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
                 var g = go.GetComponent<LODGroup>();
                 if (g != null) g.RecalculateBounds();
-                CameraShape(go.transform, p.v); Weathered(go, p); // HouseWear.cs
+                CameraShape(go.transform, p.v); Weathered(go, p); PutOut(go, p); // HouseWear.cs
                 Cavern(go.transform, p);
                 if (p.v.name == "turtleIsle") Breathes(go); else if (p.v.name == "grandfatherReef") Freed(go);
             }
