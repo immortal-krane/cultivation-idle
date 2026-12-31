@@ -312,3 +312,7 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 ## The marsh in World-e7 (31 December)
 
 - **The other town, Blackwind Marsh:** from the shore at 21 h it is six dark boards with hard edges and gaps that lie on the water, with yellow patches; it does not read as a town's reflection (`unity/out/e7`, E255.1-town-21-a and -b). Its row is E255.1.
+
+## Found in World-e7 by playing (31 December, afternoon)
+
+- **A stone heap lies on the hatch of the Dry Aqueduct** (Red Dust, 1240.6/-1194.6; picture `unity/out/e7/again-under-redDust/under-redDust-dryAqueduct-mouth.png`). A walker coming straight at it slides round the heap, misses the steps and is not taken in. Whether one gets in from the side is not tried. The heap is not in the layout: heaps of the same look lie scattered over that plain, so it is most likely strewn. Then nothing strewn may lie within about 4 m before a way down. Not mended. The 26 ways down of the new places are walked into next (`unity/out/e7/mouths`), to see where else.
