@@ -1,0 +1,253 @@
+diff --git a/shared/world/spots/willowmere.json b/shared/world/spots/willowmere.json
+index 201abd6..7f7d644 100644
+--- a/shared/world/spots/willowmere.json
++++ b/shared/world/spots/willowmere.json
+@@ -788,11 +788,6 @@
+         "what": "landingStage",
+         "at": [-52.98, 4.07],
+         "turn": 170.4
+-       },
+-       {
+-        "what": "crossingLanternOut",
+-        "at": [6.25, 2.57],
+-        "turn": 180.0
+        }
+       ]
+      },
+@@ -1083,8 +1078,7 @@
+      },
+      "lantern": {
+       "at": [-2659.65, 191.73],
+-      "reach": 2.2,
+-      "on": "crossingLanternOut#1"
++      "reach": 2.2
+      },
+      "stove": {
+       "at": [-2674.14, 198.32],
+@@ -1180,7 +1174,13 @@
+      {
+       "id": "bothLanterns",
+       "model": "crossingLanternLit",
+-      "at": [-2660.5, 190.98],
++      "at": [-2658.63, 192.62],
++      "facing": 49
++     },
++     {
++      "id": "not:bothLanterns",
++      "model": "crossingLanternOut",
++      "at": [-2658.63, 192.62],
+       "facing": 49
+      }
+     ],
+@@ -5320,7 +5320,7 @@
+     "changed": [
+      {
+       "id": "newCanes",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3096.09, -2373.48],
+       "facing": 118
+      },
+@@ -5358,7 +5358,7 @@
+     "motions": [
+      {
+       "piece": "cane1",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3097.32, -2419.79],
+       "facing": 20,
+       "how": "sway",
+@@ -5368,7 +5368,7 @@
+      },
+      {
+       "piece": "cane2",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3121.93, -2433.05],
+       "facing": 75,
+       "how": "sway",
+@@ -5378,7 +5378,7 @@
+      },
+      {
+       "piece": "cane3",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3142.62, -2388.2],
+       "facing": 140,
+       "how": "sway",
+@@ -5388,7 +5388,7 @@
+      },
+      {
+       "piece": "cane4",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3108.69, -2357.15],
+       "facing": 205,
+       "how": "sway",
+@@ -5398,7 +5398,7 @@
+      },
+      {
+       "piece": "cane5",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3056.38, -2411.8],
+       "facing": 260,
+       "how": "sway",
+@@ -5408,7 +5408,7 @@
+      },
+      {
+       "piece": "cane6",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3063.51, -2418.66],
+       "facing": 310,
+       "how": "sway",
+@@ -5418,7 +5418,7 @@
+      },
+      {
+       "piece": "cane7",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3127.66, -2436.49],
+       "facing": 35,
+       "how": "sway",
+@@ -5428,7 +5428,7 @@
+      },
+      {
+       "piece": "cane8",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3136.49, -2373.34],
+       "facing": 160,
+       "how": "sway",
+@@ -5438,35 +5438,35 @@
+      },
+      {
+       "piece": "still1",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3132.39, -2433.94],
+       "facing": 10,
+       "how": "show"
+      },
+      {
+       "piece": "still2",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3117.98, -2362.3],
+       "facing": 55,
+       "how": "show"
+      },
+      {
+       "piece": "still3",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3062.3, -2382.02],
+       "facing": 100,
+       "how": "show"
+      },
+      {
+       "piece": "still4",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3082.02, -2437.7],
+       "facing": 190,
+       "how": "show"
+      },
+      {
+       "piece": "still5",
+-      "model": "node_cut_purple_bamboo",
++      "model": "trees/bamboo",
+       "at": [-3137.7, -2417.98],
+       "facing": 285,
+       "how": "show"
+@@ -6346,7 +6346,7 @@
+       "n": [5, 5],
+       "how": "about",
+       "hours": [6, 19],
+-      "at": [-340, -1761],
++      "at": [-352, -1743],
+       "apart": 3.6,
+       "facing": 140,
+       "does": "grazes"
+diff --git a/src/steam/checks/canesAndLanterns.test.ts b/src/steam/checks/canesAndLanterns.test.ts
+new file mode 100644
+index 0000000..c7758eb
+--- /dev/null
++++ b/src/steam/checks/canesAndLanterns.test.ts
+@@ -0,0 +1,30 @@
++// Willowmere, seen in the pictures of 31 December: canes that were stumps, a dark lantern beside the one that burns, and a herd on a doorstep.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++type At = [number, number];
++interface Row { id?: string; piece?: string; model?: string; how?: string; at: At; by?: number }
++interface Place { entries: { places?: { near: At; about?: { what: string }[] }[] }; run: { things: Record<string, { at: At; on?: string }>; changed: Row[]; motions?: Row[]; beasts?: Row[] } }
++const { places } = JSON.parse(readFileSync('shared/world/spots/willowmere.json', 'utf8')) as { places: Record<string, Place> };
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++
++describe('what is to be told by eye in Willowmere can be told', () => {
++  it('the canes stand, eight sway and five are still', () => {
++    const { motions = [], changed } = places.whistlingCanes.run, canes = motions.filter((m) => /^(cane|still)\d$/.test(m.piece ?? ''));
++    expect(canes.map((m) => m.model)).toEqual(Array(13).fill('trees/bamboo'));
++    expect(canes.filter((m) => m.how === 'sway' && m.piece!.startsWith('cane'))).toHaveLength(8);
++    expect(canes.filter((m) => m.how === 'show' && m.piece!.startsWith('still'))).toHaveLength(5);
++    expect(changed.find((c) => c.id === 'newCanes')?.model).toBe('trees/bamboo');
++  });
++  it('the dark lantern of the crossing goes when the bright one comes, on the same foot', () => {
++    const { entries, run } = places.twoLanternCrossing, lit = run.changed.find((c) => c.id === 'bothLanterns')!, dark = run.changed.find((c) => c.id === 'not:bothLanterns');
++    expect(entries.places!.flatMap((p) => p.about ?? []).filter((a) => a.what === 'crossingLanternOut')).toHaveLength(0);
++    expect(dark?.model).toBe('crossingLanternOut');
++    expect(dark?.at).toEqual(lit.at);
++    expect(far(lit.at, run.things.lantern.at)).toBeLessThan(2.2);
++  });
++  it('the herd grazes well away from every house', () => {
++    const { entries, run } = places.hoofmarshStud, herd = run.beasts!.find((b) => b.id === 'herd')!;
++    expect(Math.min(...entries.places!.map((p) => far(p.near, herd.at)))).toBeGreaterThan(18);
++  });
++});
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandSpots.cs b/unity/AscendantDaoSteam/Assets/Editor/LandSpots.cs
+index b1c4e61..b81fe7e 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandSpots.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandSpots.cs
+@@ -354,15 +354,39 @@ namespace AscendantDao.EditorTools
+                 foreach (var j in ComesAndGoes(run))
+                 {
+                     if (j["inside"] != null) continue; /* Below */ if (j["moves"] != null) continue; /* DriftTile */ string id = run["spot"].AsString() + " " + j["id"].AsString(), kind = j["kind"] != null ? j["kind"].AsString() : ""; if (j["at"] == null) { unplaced.Add(id); continue; } var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue;
+-                    var v = AnyPiece(j); bool made = v == null && j["model"] == null && System.Array.IndexOf(Changed.Kinds, kind) >= 0; if (v == null && !made) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
++                    var v = AnyPiece(j); string plant = v == null && j["model"] != null && j["model"].AsString().StartsWith("trees/") ? j["model"].AsString() : null; bool made = v == null && j["model"] == null && System.Array.IndexOf(Changed.Kinds, kind) >= 0; if (v == null && !made && (plant == null || PlantOf(plant) == null)) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
+                     float y = Hat(c.x, c.y) + Num(j, "up", 0f); if (j["on"] != null && j["on"].AsString() == "water") { float level = waterAt[Cell(c.x, c.y)]; y = (float.IsNaN(level) ? SeaLevel : level) + Num(j, "up", 0f); }
+                     var stands = new Vector3(c.x, y, c.y); Vector3 opening; if (made && kind.StartsWith("smoke") && SmokeFrom(j, c, out opening)) stands = opening; // LandSmoke.cs
+                     var root = new GameObject("Changed " + id); root.transform.position = stands;
+                     if (made) { root.transform.rotation = Quaternion.Euler(0, Num(j, "facing", 0f) + 180f, 0); var by = root.AddComponent<Changed>(); by.place = run["spot"].AsString(); by.id = j["id"].AsString(); by.kind = kind; by.up = Num(j, "up", 0f); continue; }
++                    if (plant != null) { Sprout(root, plant, Num(j, "high", 5f), Num(j, "facing", 0f) + 180f, run["spot"].AsString(), j["id"].AsString()); continue; }
+                     var go = Come(root, v, Num(j, "facing", 0f) + 180f, run["spot"].AsString(), j["id"].AsString()); // it comes and goes
+                     if (v.name == "ferryBell" || v.name == "saucepan" || v.name == "ladderBellSwing") Bell(go.AddComponent<Moving>()); // hung up, it swings
+                 }
+             }
+         }
++
++        /// <summary>A plant that is there or not by what the player did, or that moves by the plan ("model": "trees/bamboo", "high" metres). It stands as the land's own do (GardenTile), but no wind bends it: among canes that all stir, the still one has to be still.</summary>
++        static void Sprout(GameObject root, string model, float high, float yaw, string place, string id)
++        {
++            var m = PlantOf(model); var go = new GameObject(model.Substring(model.LastIndexOf('/') + 1)); go.transform.SetParent(root.transform, false); float s = high / Mathf.Max(0.01f, m.box.size.y);
++            go.transform.localRotation = Quaternion.Euler(0, yaw, 0); go.transform.localScale = Vector3.one * s;
++            for (int i = 0; i < m.meshes.Count; i++)
++            {
++                var c = new GameObject("mesh", typeof(MeshFilter), typeof(MeshRenderer)); c.transform.SetParent(go.transform, false); var src = m.places[i];
++                c.transform.localPosition = src.position - Vector3.up * m.box.min.y; c.transform.localRotation = src.rotation; c.transform.localScale = src.lossyScale; c.GetComponent<MeshFilter>().sharedMesh = m.meshes[i];
++                var mats = new Material[m.mats[i].Length]; for (int k = 0; k < mats.Length; k++) mats[k] = Windless(m.mats[i][k]); c.GetComponent<MeshRenderer>().sharedMaterials = mats;
++            }
++            var col = go.AddComponent<CapsuleCollider>(); col.radius = 0.15f / s; col.height = Mathf.Min(high, 3f) / s; col.center = new Vector3(0, col.height * 0.5f, 0);
++            var it = root.AddComponent<Changed>(); it.place = place; it.id = id;
++        }
++
++        /// <summary>The same material, with no bend of the trunk and no flutter of the leaves in it (Stir.hlsl).</summary>
++        static Material Windless(Material src)
++        {
++            if (src == null || src.shader.name != "AscendantDao/Snowy") return src; string path = PlantMats + src.name + " windless.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
++            if (m == null) { m = new Material(src); AssetDatabase.CreateAsset(m, path); } else { m.shader = src.shader; m.CopyPropertiesFromMaterial(src); }
++            m.SetTextureOffset("_DetailAlbedoMap", new Vector2(0f, src.GetTextureOffset("_DetailAlbedoMap").y)); m.SetFloat("_ClearCoatSmoothness", 0f); EditorUtility.SetDirty(m); return m;
++        }
+     }
+ }

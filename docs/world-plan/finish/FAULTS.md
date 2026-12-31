@@ -328,16 +328,16 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 
 Nothing of it is written yet.
 
-1. **Red Dust:** nothing strewn on the way down into the Dry Aqueduct, (the other hatches are free); Arrow Orchard's old trees; the `cityFountain`.
+1. **Red Dust:** nothing strewn on the way down into the Dry Aqueduct, (the other hatches are free); Arrow Orchard's old trees; the `cityFountain`. Written: `after-e7-dust-ways-free` (the heap was in the land's own plan; the kit has no fountain, so the water falls down the wall).
 2. **Lights that burn without their lamp** (`DayLight.cs`): High Loosetop's bridges, the Ashen Wanderers' stops at the ridge and the ford. Written: `after-e7-lights-with-their-lamps`.
 3. **Ember:** the Ashen Wanderers' camp by the river out of Cooling Ford's vegetable beds.
 4. **From the second round of pictures:** Old Cloudsaddle dark by night but for one house; the bathing apes into a pool (both written: `after-e7-left-houses-dark`, `after-e7-frostpeak-quiet`); the deer before the sled (the kit has none); the birds of Ten Thousand Wings.
 
 ### Seen in World-e7: Willowmere, Soul Valley, Azure, Battlefield (31 December, evening, ex-lands-1)
 
-- **Two Lantern Crossing (E004.2):** once lit, the burning lantern stands beside the dark one (`crossingLanternOut`), which stays.
-- **Whistling Canes (E009.r1, E009.2b):** `cane1` to `cane8`, `still1` to `still5` and `newCanes` use `node_cut_purple_bamboo`, which is a purple stump and no cane.
-- **Reed Landing (E018.3):** `seventhLamp` (-2691.61/-1418.62) throws light on the ground, and no lamp is seen: perhaps the same as "Lights that burn without their lamp" above.
-- **Hoofmarsh Stud (E011.1a):** the herd grazes against the house, one buffalo on its doorstep; a little further out would be better.
+- **Two Lantern Crossing (E004.2):** once lit, the burning lantern stands beside the dark one (`crossingLanternOut`), which stays. Written: `after-e7-willow-to-see`.
+- **Whistling Canes (E009.r1, E009.2b):** `cane1` to `cane8`, `still1` to `still5` and `newCanes` use `node_cut_purple_bamboo`, which is a purple stump and no cane. Written: `after-e7-willow-to-see`.
+- **Reed Landing (E018.3):** `seventhLamp` (-2691.61/-1418.62) throws light on the ground, and no lamp is seen: perhaps the same as "Lights that burn without their lamp" above. Open: the post is built and the deed is done in that account, yet it was hidden. Once `after-e7-lights-with-their-lamps` is in, the light goes too. Ask the running game what `School.Shows` says of it.
+- **Hoofmarsh Stud (E011.1a):** the herd grazes against the house, one buffalo on its doorstep; a little further out would be better. Written: `after-e7-willow-to-see`.
 - **Lamp Road (E111.1a):** the twenty people with lanterns (4 to 6 h) are not there at half past four.
 - **Seclusion Terrace, Azure (E041.play):** a bare slope with firs; no terrace, bench or mat is seen.
