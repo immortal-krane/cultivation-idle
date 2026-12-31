@@ -274,3 +274,7 @@ For the client or a pose:
 ## In a cave, found on 31 December (World-e6 and its test copy)
 
 - **The python on the stair of the Tomb of the Ninth Serpent is as wide as the stair.** The cultivator goes through its body on the way in and on the way out (`unity/out/e6/new-dry-room/under-blackwindMarsh-tombOfTheNinthSerpent-0-arrive.png`, and the picture numbered 15). A smaller one, or one that lies at the foot of the stair and to one side. A row in the layout (`beasts`). Open; its row is E244.r1.
+
+## Falling under the world at Keelrest and the Shrine of the Whisker: not in the game (31 December)
+
+Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-b-day`) show the cultivator below the land. Tried in World-e6 (`unity/out/e6/fall`, 130 pictures, 0 exceptions): they stand at both places, and run off in all four directions for 16 seconds each. They cross the border on firm ground, wade or swim, or stop at a wall; nobody falls. The most likely cause is the picture tool: both places lie by a border, where `views-inside.mjs` does not know the ground (as at Envoy's Tomb). Not tried: coming by boat.
