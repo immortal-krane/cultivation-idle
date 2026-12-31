@@ -513,3 +513,7 @@ Pack `F:/AscendantDao-expansion/Builds/World-e7`, results `unity/out/e7`. 13 run
 | Porter Kuan | - | not played yet |
 
 Seen in passing: inside the Ninth Serpent's tomb one arrives among the coils of the pythons, and the cultivator stands partly in one.
+
+### The walks of the Soul Valley in World-e7 (06:10 to 06:59, `unity/out/e7/places-soulValley`, judged in `places-soulValley-judge`)
+
+To be judged by ex-lands-3 with the 13:00 batch. Three walks say stuck: `lampOuter`, `lampNames`, `lampHead`. In each the road was walked to its last point; the last step of the plan is a straight cut of 20 to 27 m from the road's end to the middle of the place, and a hall stands in between (15 to 19 m were left). So most likely the plan of the check, not the road; not walked round by hand. Open in the rest: the hidden places found from their clues (for a person), `families`, `cups`, `inward`, `nails`, `release` not done by the run.
