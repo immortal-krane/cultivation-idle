@@ -154,9 +154,9 @@ export function landPage({ title, spots, tasks, places, words, names }) {
 
 const ACTS = {
   market: 'the town’s market', restaurant: 'the town’s kitchen', teahouse: 'the town’s teahouse', auction: 'the town’s auction', board: 'the request board', union: 'the trade union', merchant: 'the travelling merchant',
-  feast: 'the feast', bed: 'a bed for the night, for the price of an inn', sect: 'the sect’s missions', wall: 'facing the wall, for whoever has karma to clear', water: 'the stone cup is filled', heal: 'wounds seen to, for what the town’s doctor asks',
+  feast: 'the feast', bed: 'a bed for the night, for the price of an inn', sect: 'the sect’s missions', wall: 'facing the wall, for whoever has karma to clear', water: 'the stone cup is filled', dug: 'where this land’s rarest ore is mined, and what the market says to it', roams: 'the land’s hunting grounds, and what roams them', cart: 'the cart of whichever travelling merchant is in this land today', viewing: 'the lots of the running sale, looked at before one bids; how much is told goes by the eye you have trained here', heal: 'wounds seen to, for what the town’s doctor asks',
 };
-const OWN = { bag: 'your own ring', home: 'your own home', beast: 'your own beasts' };
+const OWN = { bag: 'your own ring', home: 'your own home', beast: 'your own beasts', boat: 'your own boat' };
 /** The page of what the things in ordinary buildings answer, one kind of building after another. */
 export function roomsPage(kinds, names = null, defsOf = () => ({})) {
   const land = (x) => names?.lands?.[x] ?? x;
@@ -175,6 +175,9 @@ export function roomsPage(kinds, names = null, defsOf = () => ({})) {
     if (a.is === 'sit') return [`- ${named(`you sit down and cultivate. ${a.says}`)}`];
     if (a.is === 'bench') return [`- ${named(`the page of ${(names?.skills[a.craft] ?? a.craft).toLowerCase()}`)}`];
     if (a.is === 'hire') return [`- ${named(`the page of ${(names?.skills[a.craft] ?? a.craft).toLowerCase()} until tomorrow, for the price of ${a.beds} beds; free once this town has known you for ${a.until} days`)}`];
+    if (a.is === 'look') return [`- ${named(a.text)}`];
+    if (a.is === 'meal') return [`- ${named(`they ask you to stay and eat, ${hours(a.hours)}, once a day in a town. One of these is said:`)}`, ...a.says.map((x) => `   - ${x}`), `   - *Too early or too late:* ${a.early}`, `   - *A second time that day:* ${a.had}`];
+    if (a.is === 'play') return [`- ${named('the piece on the stage, another in each season, act by act:')}`, ...Object.entries(a.plays).flatMap(([season, p]) => [`   - **${capital(season)}: ${p.title}**`, ...p.acts.map((x) => `      - ${x}`)])];
     if (a.is === 'books') return [`- ${named(a.book ? 'opens one of the game’s own books' : 'opens a shelf of the game’s own books')}`];
     if (a.is === 'work') return [`- ${named(a.says)}`, ...a.among.map((x) => `   - **${x.label}:** ${x.tell}`), `   - *If it is wrong:* ${a.wrong}`, `   - *If it is right:* ${a.end}`];
     if (a.is === 'own') return [`- ${named(OWN[a.page])}`];
