@@ -1,0 +1,64 @@
+diff --git a/art/blender/steamkit/fallen.py b/art/blender/steamkit/fallen.py
+index b1a8bce..d41c910 100644
+--- a/art/blender/steamkit/fallen.py
++++ b/art/blender/steamkit/fallen.py
+@@ -19,6 +19,7 @@ import gathering as G
+ import market
+ import sectspans
+ import redland as R
++from wayside import lump
+ from soul import _begin as _start
+ 
+ GOD, GOD_DARK, GILT = '#8f8a80', '#6e6a64', '#b48a3c'  # his stone, what is under it, the gold let into his armour
+@@ -599,12 +600,50 @@ def _earth():
+     return P.flat('#6b4a38', name='fallenEarth')
+ 
+ 
++def _trodden(m, high, r, lod, name):
++    """The skin of a heap of earth, over the plain shape one stands on: lumpy, in patches of three tones, its foot running out in tongues and
++    crumbs instead of ending on a line. It keeps within a hand's breadth of `high`."""
++    odd = random.Random(name)
++    turn = [odd.uniform(0, 6.28) for _ in range(8)]
++    reach = lambda a: r * (0.865 + 0.035 * math.sin(3 * a + turn[0]) + 0.03 * math.sin(7 * a + turn[1]) + 0.022 * math.sin(13 * a + turn[2]) + 0.016 * math.sin(23 * a + turn[3]))
++    n, rings = ((72, 15), (36, 8), (18, 4))[lod]
++    v = [(0, 0, high(0, 0) + 0.02)]
++    for j in range(1, rings + 1):
++        for i in range(n):
++            a = 2 * math.pi * (i + 0.5 * (j % 2)) / n
++            q = reach(a) * (j / rings) ** 0.9 * (1 + (odd.uniform(-0.35, 0.35) / rings if j < rings else 0))
++            x, y = q * math.cos(a), q * math.sin(a)
++            v.append((x, y, high(x, y) + 0.05 + (odd.uniform(-0.035, 0.05) if lod == 0 else 0) if j < rings else -0.12))
++    f = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
++    for j in range(rings - 1):
++        for i in range(n):
++            a, b, c, d = 1 + j * n + i, 1 + j * n + (i + 1) % n, 1 + (j + 1) * n + (i + 1) % n, 1 + (j + 1) * n + i
++            f += [(a, d, c), (a, c, b)] if j % 2 else [(a, d, b), (b, d, c)]
++    tones = (_earth(), G.dot('#7a4b35'), G.dot('#4a2f26'))
++    lots = ([], [], [])
++    for t in f:
++        x, y = (sum(v[i][k] for i in t) / 3 for k in (0, 1))
++        p = math.sin(0.9 * x + turn[4]) * math.sin(0.8 * y + turn[5]) + 0.6 * math.sin(2.1 * x - 1.3 * y + turn[6]) + odd.uniform(-0.55, 0.55)
++        lots[2 if p < -1.15 else 1 if p > 0.55 else 0].append(t)
++    for mat, lot in zip(tones, lots):
++        if lot:
++            m.add(v, lot, mat, smooth=False, hint=(0, 0, 1))
++    for k in range((150, 40, 0)[lod]):  # clods on it, most of them at its foot and just beyond
++        a = odd.uniform(0, 2 * math.pi)
++        q = reach(a) * (odd.uniform(0.3, 0.95) if k % 4 == 0 else min(1.12, odd.uniform(0.93, 1.03) + abs(odd.gauss(0, 0.04))))
++        x, y, s = q * math.cos(a), q * math.sin(a), odd.uniform(0.05, 0.13) * (1.5 if k % 9 == 0 else 1)
++        if math.hypot(x, y) > r + 0.4:
++            continue
++        lump(m, odd, (x, y, max(0.0, high(x, y) + 0.04 if q < reach(a) else 0.0) - s * 0.1), (s, s * odd.uniform(0.7, 1), s * odd.uniform(0.5, 0.8)), tones[(0, 2, 1, 0, 0)[k % 5]], n=5, rings=2)
++
++
+ def sword_grave(spec, lod=0):
+     """The Sword Grave: a hill of red earth with the swords of two armies stood in it, and one in the middle that no one now
+     could lift."""
+     m, rnd = _begin(spec, lod)
+     cols, r = [], spec['w'] / 2 - 0.6
+-    high, solid = _mound(m, r, 2.9, _earth(), lod, 1.2)
++    high, solid = _mound(kit.Model('unseen'), r, 2.9, _earth(), lod, 1.2)  # what one stands on, as it was; what one sees lies over it
++    _trodden(m, high, r, lod, 'swordGrave')
+     old, bright = P.flat('#767a7e', name='fallenSteel'), P.flat('#9fa6ab', name='fallenBright')
+     M = Matrix.Translation((0, 0, 2.6)) @ Matrix.Rotation(0.07, 4, 'Y')  # the great one
+     blade = [(-0.62, 0, -1), (0, -0.2, -1), (0.62, 0, -1), (0, 0.2, -1), (-0.74, 0, 8.6), (0, -0.24, 8.6), (0.74, 0, 8.6), (0, 0.24, 8.6)]
