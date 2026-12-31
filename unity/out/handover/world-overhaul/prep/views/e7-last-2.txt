@@ -1,0 +1,52 @@
+# For World-e7 (31 December), the second half: only if there is time. Aimed on the built lands from e7-last.json with docs/world-plan/finish/aim-views.mjs (steam-lore); every eye stands free.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has walked every land> -out unity/out/e7/last-2
+# L1534 the ferry with its ferryman by day
+azureFoothills-L1534-ferry-11-a eye -562 245 2.4 15 6.8 0 hour=11 floor=8.98
+azureFoothills-L1534-ferry-11-b eye -567.6 250.6 2.4 75 6.8 0 hour=11 floor=8.98
+# L1534 a fish rack by the river
+azureFoothills-L1534-fishrack-11-a eye 246.4 -83 2.4 165 5.9 0 hour=11 floor=23.90
+azureFoothills-L1534-fishrack-11-b eye 243.8 -93 2.4 45 13.5 0 hour=11 floor=24.72
+# L1716_F067 the Blood Moon's stage before its hall, a compound one is afraid of
+blackwindMarsh-L1716_F067-stage-11-a eye -2208.9 -3200.3 9 210 26.2 0 hour=11 floor=1.50
+blackwindMarsh-L1716_F067-stage-11-b eye -2203.8 -3219.5 9 300 26.2 0 hour=11 floor=1.50
+# L1716_F067 the same by night
+blackwindMarsh-L1716_F067-stagenight-22-a eye -2210.2 -3233.7 2.4 345 -4.1 0 hour=22 floor=-0.36
+blackwindMarsh-L1716_F067-stagenight-22-b eye -2194.7 -3218.1 2.4 285 -1.5 0 hour=22 floor=0.62
+# L2659.2 a tunnel under the field, fallen in
+fallenBattlefield-L2659.2-tunnel-11-a eye 990.4 -4506.9 2.4 285 7.4 0 hour=11 floor=29.51
+# F120.1_L2001 the jade blocks by the smith at Coldforge
+frostpeak-F120.1_L2001-jade-11-a eye 2755.8 2564.6 2.4 345 20.7 0 hour=11 floor=157.06
+frostpeak-F120.1_L2001-jade-11-b eye 2752 2565.7 2.4 45 21.9 0 hour=11 floor=157.15
+# F215.6 a causeway broken off, one can see the gap
+ghostlightFens-F215.6-broken-11-a eye -3044.9 -5381 6 135 33.8 0 hour=11 floor=-0.36
+ghostlightFens-F215.6-broken-11-b eye -3047.5 -5390.7 6 75 33.8 0 hour=11 floor=-0.36
+# F128.2_L2053 statues fallen from their feet
+kunlun-F128.2_L2053-fallen-11-a eye 8040.8 1006.3 2.4 45 14.8 0 hour=11 floor=202.99
+kunlun-F128.2_L2053-fallen-11-b eye 8044.4 1019.6 2.4 165 14.8 0 hour=11 floor=202.99
+# F128.2_L2053 a statue sunk to the waist
+kunlun-F128.2_L2053-sunk-11-a eye 7937.7 1012.4 2.4 150 11.2 0 hour=11 floor=202.99
+kunlun-F128.2_L2053-sunk-11-b eye 7947.4 1011.1 2.4 225 11.2 0 hour=11 floor=202.99
+# F139.3_L2129 an oasis market with stalls in the shade of awnings
+mirageSands-F139.3_L2129-awnings-11-a eye 6305.2 -3615.1 2.4 180 4.2 0 hour=11 floor=4.93
+mirageSands-F139.3_L2129-awnings-11-b eye 6297.4 -3619.6 2.4 120 2.1 0 hour=11 floor=4.60
+# F136 a puff of sand by the staves as the wind goes over
+mirageSands-F136-staves-11-a eye 5072.8 -2648.6 2.4 225 -0.8 0 hour=11 floor=27.00 weather=clear wind=0.9 burst=3 every=0.5
+mirageSands-F136-staves-11-b eye 5065.6 -2675.3 2.4 345 -0.8 0 hour=11 floor=27.00 weather=clear wind=0.9 burst=3 every=0.5
+# L1792 the caravan beasts standing or lying in the yard
+redDust-L1792-yardbeasts-11-a eye 2433.6 -948.9 10 165 13 0 hour=11 floor=34.24
+redDust-L1792-yardbeasts-11-b eye 2412.4 -985.6 10 75 12.1 0 hour=11 floor=33.73
+# L5393 the board over the mine's mouth: written, not blank
+redDust-L5393-mine-11-a eye 1478.1 -1596.3 2.4 330 -3.5 0 hour=11 floor=29.40
+redDust-L5393-mine-11-b eye 1485.1 -1584.2 2.4 270 -0.4 0 hour=11 floor=30.14
+# L2473 a lonely island with a chest
+thousandIsles-L2473-chest-11-a eye 9790 -2871.9 2.4 210 5.4 0 hour=11 floor=-0.55
+thousandIsles-L2473-chest-11-b eye 9767.5 -2868.4 2.4 135 4 0 hour=11 floor=-0.33
+# F046.3_L1621 ducks and geese
+willowmere-F046.3_L1621-geese-17-a eye -2400 -253 2.4 180 12.6 0 hour=17 floor=8.27
+willowmere-F046.3_L1621-geese-17-b eye -2408 -261 2.4 90 13.2 0 hour=17 floor=8.36
+# L1605 the lie of the village, to set beside the others
+willowmere-L1605-paddyford-11-a eye -1099 -1825 24 30 19.2 0 hour=11 floor=7.32
+willowmere-L1605-paddyford-11-b eye -1017 -1803 24 300 19.5 0 hour=11 floor=7.58
+# L1605 the lie of the village, to set beside the others
+willowmere-L1605-goosewater-11-a eye -1978 -2030 24 240 19.1 0 hour=11 floor=7.47
+willowmere-L1605-goosewater-11-b eye -1978 -2090 24 300 19 0 hour=11 floor=7.45
