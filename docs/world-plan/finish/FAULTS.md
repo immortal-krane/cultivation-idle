@@ -292,7 +292,7 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 - **Plumbank, Soul Valley (E124.r1):** the shelf of jars turns its bare back to those who come from the other side; the plum trees are still missing.
 - **Court of Names, Soul Valley (E113.r1):** the tray of finds is still a bare stair.
 - **Lamp Road, Soul Valley (E111.r2):** the wandering light passes close before a house door, and may seem to belong to the house.
-- **Eighteen places have no picture that shows them by day and by night** (named in the `next` of their `.play` rows). Mostly the eye of the picture stands behind trees or a slope; at the Fordkeeper’s Rest it stands under the ground. It is the aim of the check, not proven to be the land. They are aimed anew in `views-e7-places-<land>.txt`. The Letter Cart is no fault: it moves on every two days between four stops, and the picture looked at one of them. The dogs lie at the other end of their place. Judged in the afternoon: sixteen of the eighteen are proven; the Lip wants one picture by day.
+- **Eighteen places have no picture that shows them by day and by night** (named in the `next` of their `.play` rows). Mostly the eye of the picture stands behind trees or a slope; at the Fordkeeper’s Rest it stands under the ground. It is the aim of the check, not proven to be the land. They are aimed anew in `views-e7-places-<land>.txt`. The Letter Cart is no fault: it moves on every two days between four stops, and the picture looked at one of them. The dogs lie at the other end of their place. Judged in the afternoon: seventeen of the eighteen are proven, the Lip in the evening.
 - **Arrow Orchard, Red Dust (E061.play, E061.1b):** a cairn, an old man and open meadow; no old tree stands at the spots `oldest` (1455/-2391) and `last`, and no orchard is seen.
 - **Dry Aqueduct, Red Dust (E064.1):** the `cityFountain` is a flat round basin with one white jet on the open field beside the channel; it looks like a stand-in.
 - **Needle Ladder, Soul Valley:** seen from the south-west, the rungs hang in the open air some way off the rock, with nothing that holds them.
@@ -332,3 +332,12 @@ Nothing of it is written yet.
 2. **Lights that burn without their lamp** (`DayLight.cs`): High Loosetop's bridges, the Ashen Wanderers' stops at the ridge and the ford.
 3. **Ember:** the Ashen Wanderers' camp by the river out of Cooling Ford's vegetable beds.
 4. **From the second round of pictures:** Old Cloudsaddle dark by night but for one house; the bathing apes into a pool; the deer before the sled; the birds of Ten Thousand Wings.
+
+### Seen in World-e7: Willowmere, Soul Valley, Azure, Battlefield (31 December, evening, ex-lands-1)
+
+- **Two Lantern Crossing (E004.2):** once lit, the burning lantern stands beside the dark one (`crossingLanternOut`), which stays.
+- **Whistling Canes (E009.r1, E009.2b):** `cane1` to `cane8`, `still1` to `still5` and `newCanes` use `node_cut_purple_bamboo`, which is a purple stump and no cane.
+- **Reed Landing (E018.3):** `seventhLamp` (-2691.61/-1418.62) throws light on the ground, and no lamp is seen: perhaps the same as "Lights that burn without their lamp" above.
+- **Hoofmarsh Stud (E011.1a):** the herd grazes against the house, one buffalo on its doorstep; a little further out would be better.
+- **Lamp Road (E111.1a):** the twenty people with lanterns (4 to 6 h) are not there at half past four.
+- **Seclusion Terrace, Azure (E041.play):** a bare slope with firs; no terrace, bench or mat is seen.
