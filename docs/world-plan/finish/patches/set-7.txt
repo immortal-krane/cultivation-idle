@@ -12,4 +12,3 @@ after-e6-snow-falls
 after-e6-vent-cloud
 after-e6-tomb-pool
 after-e6-kunlun-to-press
-after-e6-ember-on-the-wall

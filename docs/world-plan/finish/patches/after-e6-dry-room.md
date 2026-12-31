@@ -7,3 +7,5 @@
 **Played in the test copy, 31 December, 01:50 (`unity/out/e6/new-dry-room`):** in, past all 35 places, and out; the lamp in the window is reached. Before: 4 places, then outside.
 
 **To see after the pack:** the same check says PASS for the Roofs Below; one lights the lamp and stays inside; one goes out at the door as before.
+
+**The Tomb of the Ninth Serpent is another matter.** Its spot `smallest` (0/1.0) lies before the door itself, past the line at 1.7. Moving the line past it was tried in the test copy (`unity/out/e6/new-doors`) and **shut one in**: the wall stops one short of it. So the spot has to move into the room (about 0/2.2, turned to `python1`): asked of structures, with the five models of `kit-twelfth`. Until then `-savecheck under` says FAIL there; in play the smallest can be greeted from inside the line.
