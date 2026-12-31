@@ -31,6 +31,7 @@ one() { local n=$1 a=$2; shift 2; run "$n" $Q run "$ONE" "$UP/$n" "$a" -savechec
 
 if [ "$PART" = all ] || [ "$PART" = stands ] || [ "$PART" = list ]; then
   one stands-main - views -views "$P/views/e6-stands-main.txt" -testcultivator     # above each view: its rows, and what must be plain to see
+  one third - views -views "$P/views/e3-third.txt" -testcultivator               # L2141 L2814 L2818 L2812: aimed anew
   one stands-second - views -views "$P/views/e6-stands-second.txt" -testcultivator # the second PC's lands; every pack has all sixteen
 fi
 if [ "$PART" = all ] || [ "$PART" = stories ] || [ "$PART" = list ]; then

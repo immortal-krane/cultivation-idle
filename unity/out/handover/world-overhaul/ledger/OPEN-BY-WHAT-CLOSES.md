@@ -1,37 +1,37 @@
 # The open rows by what would close each (30 December 2026, evening; for Friday 1 January, 2:00)
 
 No row is closed by this table. Row numbers are those of `rows.json`; every open row stands once, at the foot.
-**1024 of 2,216 are done** (955 this afternoon; 69 closed today). 1111 are open, 81 are held by the owner's own words. The total stays 2,216.
+**1031 of 2,216 are done** (955 this afternoon; 76 closed today). 1104 are open, 81 are held by the owner's own words. The total stays 2,216.
 
 | What closes it | Rows | By Friday 2:00? |
 | --- | ---: | --- |
-| it has stood in its land since World-e4, its view is written now | 32 | yes, ten minutes of play: 2 |
-| its first picture missed the thing, another angle is written now | 21 | yes, seven minutes of play: 1 |
+| it has stood in its land since World-e4, its view is written now | 33 | yes, ten minutes of play: 2 |
+| aimed anew for a third round | 4 | yes, two and a half minutes of play: 1 |
 | the runs of World-e6: small stories | 77 | yes: 2 |
 | the runs of World-e6: others | 48 | most: 2 |
-| a place of the expansion, its whole answer | 171 | what the expansion judges: 3 |
+| a place of the expansion, its whole answer | 172 | what the expansion judges: 3 |
 | a place of the expansion, and one aimed look besides | 131 | few: 3 |
 | World-e7 | 36 | if somebody takes them tonight: 4 |
 | quiet for frame times | 13 | yes, half an hour of quiet on the main PC |
 | closes by itself with its parts | 202 | follows the others |
 | the owner's walk, by hand | 48 | only by the owner: 6 |
 | another look of the owner | 17 | only by the owner: 6 |
-| goes past Friday | 313 | no: 5 |
+| goes past Friday | 321 | no: 5 |
 | bookkeeping | 2 | with the last rows |
-| **all open** | **1111** | |
+| **all open** | **1104** | |
 
 That a row stands under "yes" is no promise: a run must pass and a picture must show the thing. Of this PC's one-picture views in World-e3, 22 rows closed and some fifty stayed open.
 
-## 1. The second PC's pictures: all 91 rows judged, 26 closed
+## 1. The second PC's pictures: all 91 rows judged, 33 closed
 
 The answers stand in `Reference/Second-PC-checks.md`, "World-e4: 91 rows by picture". Three of the "yes" pictures were looked at here as well, all right.
 
 - **Rooms with faults, still there on World-e5** (`steam-lore unity/out/e5/lamp-hall`, looked at here): blue rims on the chips (L5441, one number, World-e7); black holes between the log ends by the door (L5614), a dashed line of light in the tents (L5617), the same stove and table in every common house (L1307), bare landings (L5440): these four past Friday.
 - **No picture of the room, 3 rows:** L3057 L5612 L5613, now runs `room-bell`, `room-tide` and `room-longhouse` of the script.
-- **The picture missed the thing, 21 rows:** `-savecheck views -views prep/views/e3-second-again.txt`, 49 views, about 7 minutes, World-e5 or later, either PC. L5615 is already in `e6-stands-second.txt`.
+- **Second angles on World-e5, 20 rows:** 7 closed. **Four are aimed anew** (`prep/views/e3-third.txt`, 18 views, part `stands` of the script): L2141 (both rounds had looked at the Second Oasis, not at the lake of Ninewells), L2814, L2818, L2812. L5615 is in `e6-stands-second.txt`.
 - **A part of it is there, or it is not there, 25 rows of the lands and most of the rooms and streets:** a land's next build, past Friday. What was seen stands at each row.
 - **A real fault, L2756:** the monastery under the cloud has a broken wall, gate stumps, a dead tree and a bell, but its hall is the summit's own, whole and gilded. A ruined hall with Cloudpiercer's next build.
-- **L2715 is no fault by the plan:** the picture stood on top of the rock (204 m), so the pillar could not be seen. The new views look from beside and below.
+- **L2715** is a concern of the brief: a structure that looks as if nobody could get there. The pagoda on its pillar looks so; it closes with L2758, when the flight visits show that one lands there and gets something.
 - L2758: a place to land and something on it, 4 of 4; whether it rewards is for the flight visits.
 
 ## 2. The runs of World-e6, best first
@@ -102,7 +102,7 @@ Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, 
 
 **L5441, one number:** `RoomLife.cs`, `_BumpScale` for plaster in rooms from 0.3 to 0.
 
-## 5. Past Friday: 313 rows
+## 5. Past Friday: 321 rows
 
 - **Small stories still shut: 14.** They want something larger, a sound, or words that are not written: L2247 L2248 L2415 L2767 L3350 L3354 L3385 L4061 L2744.4 L4310 F158.2 F249.2 L2677 F235.3
 - **Kit, land and new rooms: 96.** Rooms of one's own home, fights under the ground, the Hanging Garden, the pirates' village, the inside of the Pearl Palace, gates that shut, light shafts, caravans under attack, and everything that asks all sixteen lands to be built again.
@@ -147,13 +147,13 @@ L0905 L3064 L3549 L3411 L1710 L5580 L4456 L4262 L4263 L3159 L3157 L3907 L1638 L1
 
 F073.1 L1736 F090.2 F120.2 L2004 F190.1 L2416 F222.3 F244.2 F248.2 F249.3 F263.3 L1546 L1563 L1564 L1565 L1566 L1567 L1651 L1652 L1653 L1735 L1813.1 L1821 L1912 L1914 L1915 L1916 L1917 L1994 L2000 L2002 L2003 L2005 L2057 L2077 L2078 L2080 L2162 L2165 L2246 L2249 L2322 L2329 L2330 L2331 L2333 L2414 L2509 L2591 L2596 L2744.5 L2766 L2768 L2769 L2847 L2850 L2851 L2852 L2853 L3141 L3322 L3328 L3340 L3375 L3381 L3384 L3838 L4312 L4313 L4314 L4641 L2835.1 L2835.2 F258.2 L2505 F139.6
 
-### E6: stands already, its picture is ready to be taken (32)
+### E6: stands already, its picture is ready to be taken (33)
 
-L1786 L2926 L5375 L1327 L1856 L1891 L1858 L3372 L4327 L1244 L1334 L1323 L1506 L5443 L2215 L2202 L4186 L2754 L1594 L1655 F058 L2542 L2800 L2813 L2112 F138.5 L1974 L5488 L1210 L1277 L1214.1 L1214.2
+L1786 L2926 L5375 L1327 L1856 L1891 L1858 L3372 L4327 L1244 L1334 L1323 L1506 L5443 L2215 L2202 L4186 L2754 L1594 L1655 F058 L2542 L2800 L2813 L2112 F138.5 L1974 L5488 L1210 L1277 L1214.1 L1214.2 L5615
 
-### E6: another angle is written, its first picture missed the thing (21)
+### E6: aimed anew, third round (4)
 
-L2756 L2744.1 L2715 L2714 L1623 L2540 L2552 L2598.1 L2562 L1702 L1705 L2796 L1282 L2812 L2814 L2839 L1361 L2811 L2818 L2141 L5615
+L2141 L2812 L2814 L2818
 
 ### E7: a land line or a small piece (4)
 
@@ -191,14 +191,14 @@ L2284 L1280 F136 L1218 L3264 L3505 L0035 L0037 F025.1 F025.3 F029.1 F030 F066 L0
 
 L0036 F206 F219 F257.2 F259.3 L1140 L1151.4 L1207 L1300 L1304 L1305 L1310 L1332 L1340 L1377 L1411 L1416 L1491 L1514 L1624 L1803 L1876 L1919 L1953 L1965 L1996.1 L1996.2 L2065 L2067 L2069 L2071 L2220 L2228 L2351 L2366 L2374 L2402 L2474 L2499 L2501 L2544 L2631 L2679 L2706 L2738 L2760 L2817 L2897 L2903 L2907 L2908 L2941 L2945 L2947 L3003 L3004 L3005 L3023.5 L3023.6 L3056 L3068 L3079 L3081 L3084 L3087 L3088 L3089 L3090 L3091 L3092 L3093 L3094 L3174 L3183 L3258 L3403 L3413 L3574 L3785 L3786 L3787 L3794 L3866 L3880 L3881 L3883 L3889 L3903 L4147 L4199.3 L4444 L4448 L4639 L5438 L5439 L5604
 
-### Past: one picture was looked at, a land must be built (77)
+### Past: one picture was looked at, a land must be built (85)
 
-L1224 L1353 L1362 L1440 L1508 L1511 L1512 L1513 L1553 L1778 L1793 L1881 L1884 L2240 L2250 L2282 L2286 L2296 L2335 L2356 L2357 L2376 L2381 L2389 L2408 L2625 L2627 L2636 L2640 L2642 L2646 L2651 L2653 L2655 L3086 L5388 L5394 L5448 L2734 L2713 L1274 L2732 L2733 L2742 L2744.3 L2744.2 L1471 L1599 L1618 L1625 L2557 L2561 L1696 L1698 L1720 L1328 L2824 L2123 L3908 L2472 L2471 L2456 L1335 F017 L1307 L1431 L1433 L1442 L3062 L3069 L3071 L5436 L5440 L5595 L5614 L5617 L5631
+L1224 L1353 L1362 L1440 L1508 L1511 L1512 L1513 L1553 L1778 L1793 L1881 L1884 L2240 L2250 L2282 L2286 L2296 L2335 L2356 L2357 L2376 L2381 L2389 L2408 L2625 L2627 L2636 L2640 L2642 L2646 L2651 L2653 L2655 L3086 L5388 L5394 L5448 L2734 L2713 L1274 L2732 L2733 L2742 L2744.3 L2744.2 L1471 L1599 L1618 L1625 L2557 L2561 L1696 L1698 L1720 L1328 L2824 L2123 L3908 L2472 L2471 L2456 L1335 F017 L1307 L1431 L1433 L1442 L3062 L3069 L3071 L5436 L5440 L5595 L5614 L5617 L5631 L1361 L1705 L2540 L2552 L2562 L2714 L2756 L2811
 
 ### Quiet: frame times (13)
 
 L0098 L3715 L3735 L3739 L3740 L3741 L3745 L3747 L3748 L3760 L3835 L3868 L4006
 
-### Tie (171)
+### Tie (172)
 
-F046.4 F048.1 F048.2 F057.1 F081.1 F081.2 F081.4 F082 F098.3 F100.1 F140.5 F140.6 F145.1 F145.4 F147.1 F147.3 F167 F174.2 F181.4 F182.2 F182.3 F182.4 F184 F185 F198.1 F199.1 F199.3 F199.6 F199.7 F200.2 F208 F209.3 F216.2 F229.4 F230.3 F230.5 F234.1 F241.4 F243.1 F243.3 F244.1 F248.1 F256.7 F257.4 L1622 L1640 L1649 L1703 L1787 L1789 L1790 L1890 L1896 L1972 L2131 L2136 L2161 L2164 L2295 L2301 L2310.2 L2310.3 L2310.4 L2332 L2378 L2379 L2380 L2387 L2394 L2396 L2404 L2448 L2464 L2468 L2476 L2479 L2480 L2485.2 L2507 L2581 L2583 L2594 L2644 L2648 L2671 L2736 L2822 L2825 L2916 L2918.3 L2928 L2929 L2930 L2931 L2932 L2933 L2936 L2937 L2938 L2939 L2940 L2942 L2943 L2944 L2946 L2948 L2952 L2989 L2992 L2994 L2995 L2997 L2999 L3000 L3001 L3002 L3045 L3049 L3052 L3053 L3055 L3117 L3123 L3124 L3126 L3129 L3134 L3162 L3175 L3178 L3179 L3180 L3185 L3187 L3188 L3261 L3262 L3265 L3266 L3267 L3272 L3273 L3274 L3275 L3276 L3277 L3279 L3300 L3301 L3302 L3303 L3304 L3307 L3308 L3309 L3311 L3312 L3402 L3405 L3406 L3407 L3415 L3423 L3611 L3614 L3618 L3788 L3789 L3790 L3792 L2758
+F046.4 F048.1 F048.2 F057.1 F081.1 F081.2 F081.4 F082 F098.3 F100.1 F140.5 F140.6 F145.1 F145.4 F147.1 F147.3 F167 F174.2 F181.4 F182.2 F182.3 F182.4 F184 F185 F198.1 F199.1 F199.3 F199.6 F199.7 F200.2 F208 F209.3 F216.2 F229.4 F230.3 F230.5 F234.1 F241.4 F243.1 F243.3 F244.1 F248.1 F256.7 F257.4 L1622 L1640 L1649 L1703 L1787 L1789 L1790 L1890 L1896 L1972 L2131 L2136 L2161 L2164 L2295 L2301 L2310.2 L2310.3 L2310.4 L2332 L2378 L2379 L2380 L2387 L2394 L2396 L2404 L2448 L2464 L2468 L2476 L2479 L2480 L2485.2 L2507 L2581 L2583 L2594 L2644 L2648 L2671 L2736 L2822 L2825 L2916 L2918.3 L2928 L2929 L2930 L2931 L2932 L2933 L2936 L2937 L2938 L2939 L2940 L2942 L2943 L2944 L2946 L2948 L2952 L2989 L2992 L2994 L2995 L2997 L2999 L3000 L3001 L3002 L3045 L3049 L3052 L3053 L3055 L3117 L3123 L3124 L3126 L3129 L3134 L3162 L3175 L3178 L3179 L3180 L3185 L3187 L3188 L3261 L3262 L3265 L3266 L3267 L3272 L3273 L3274 L3275 L3276 L3277 L3279 L3300 L3301 L3302 L3303 L3304 L3307 L3308 L3309 L3311 L3312 L3402 L3405 L3406 L3407 L3415 L3423 L3611 L3614 L3618 L3788 L3789 L3790 L3792 L2758 L2715
