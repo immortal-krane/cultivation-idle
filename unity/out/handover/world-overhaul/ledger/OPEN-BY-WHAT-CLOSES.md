@@ -1,35 +1,35 @@
 # The open rows by what would close each (30 December 2026, evening; for Friday 1 January, 2:00)
 
 No row is closed by this table. Row numbers are those of `rows.json`; every open row stands once, at the foot.
-**1017 of 2,216 are done** (955 this afternoon; 62 closed today). 1118 are open, 81 are held by the owner's own words. The total stays 2,216.
+**1024 of 2,216 are done** (955 this afternoon; 69 closed today). 1111 are open, 81 are held by the owner's own words. The total stays 2,216.
 
 | What closes it | Rows | By Friday 2:00? |
 | --- | ---: | --- |
-| pictures already taken on the second PC, not judged yet (rooms and streets) | 25 | yes, without a play: 1 |
 | it has stood in its land since World-e4, its view is written now | 32 | yes, ten minutes of play: 2 |
 | its first picture missed the thing, another angle is written now | 21 | yes, seven minutes of play: 1 |
 | the runs of World-e6: small stories | 77 | yes: 2 |
-| the runs of World-e6: others | 45 | most: 2 |
+| the runs of World-e6: others | 48 | most: 2 |
 | a place of the expansion, its whole answer | 171 | what the expansion judges: 3 |
 | a place of the expansion, and one aimed look besides | 131 | few: 3 |
-| World-e7 | 35 | if somebody takes them tonight: 4 |
+| World-e7 | 36 | if somebody takes them tonight: 4 |
 | quiet for frame times | 13 | yes, half an hour of quiet on the main PC |
 | closes by itself with its parts | 202 | follows the others |
 | the owner's walk, by hand | 48 | only by the owner: 6 |
 | another look of the owner | 17 | only by the owner: 6 |
-| goes past Friday | 299 | no: 5 |
+| goes past Friday | 313 | no: 5 |
 | bookkeeping | 2 | with the last rows |
-| **all open** | **1118** | |
+| **all open** | **1111** | |
 
 That a row stands under "yes" is no promise: a run must pass and a picture must show the thing. Of this PC's one-picture views in World-e3, 22 rows closed and some fifty stayed open.
 
-## 1. The second PC's pictures: 66 of 91 rows judged, 25 to come
+## 1. The second PC's pictures: all 91 rows judged, 26 closed
 
-The answers stand in `Reference/Second-PC-checks.md`, "World-e4: 91 rows by picture". Of the 66, **19 closed** (two of their pictures were looked at here as well, both right). The rooms and the streets are still to come: L1307 L1441 L3057 L3062 L3069 L3071 L5436 L5441 L5595 L5610 L5611 L5612 L5613 L5614 L5617 L5631 L5440 F017 L1430 L1431 L1433 L1438 L1442 L1445 L1448
-**What each picture must show: `prep/views/e3-one-picture-second-judge.md`.**
+The answers stand in `Reference/Second-PC-checks.md`, "World-e4: 91 rows by picture". Three of the "yes" pictures were looked at here as well, all right.
 
+- **Rooms with faults, still there on World-e5** (`steam-lore unity/out/e5/lamp-hall`, looked at here): blue rims on the chips (L5441, one number, World-e7); black holes between the log ends by the door (L5614), a dashed line of light in the tents (L5617), the same stove and table in every common house (L1307), bare landings (L5440): these four past Friday.
+- **No picture of the room, 3 rows:** L3057 L5612 L5613, now runs `room-bell`, `room-tide` and `room-longhouse` of the script.
 - **The picture missed the thing, 21 rows:** `-savecheck views -views prep/views/e3-second-again.txt`, 49 views, about 7 minutes, World-e5 or later, either PC. L5615 is already in `e6-stands-second.txt`.
-- **A part of it is there, or it is not there, 25 rows:** a land's next build, past Friday. What was seen stands at each row.
+- **A part of it is there, or it is not there, 25 rows of the lands and most of the rooms and streets:** a land's next build, past Friday. What was seen stands at each row.
 - **A real fault, L2756:** the monastery under the cloud has a broken wall, gate stumps, a dead tree and a bell, but its hall is the summit's own, whole and gilded. A ruined hall with Cloudpiercer's next build.
 - **L2715 is no fault by the plan:** the picture stood on top of the rock (204 m), so the pillar could not be seen. The new views look from beside and below.
 - L2758: a place to land and something on it, 4 of 4; whether it rewards is for the flight visits.
@@ -72,7 +72,7 @@ Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, 
 - **28 rows wait for no play, only for the expansion's S and W rows to be judged at a desk:** F200.2 F200.3 L2485.2 L2916 L3117 L3123 L3124 L3126 L3129 L3134 L3187 L3188 L3300 L3301 L3303 L3304 L3307 L3308 L3309 L3311 L3312 L3405 L3407 L3415 L3423 L3611 L3614 L3618. The rows to judge: S1197 S1213 S1214 S1215 S1227 S1229 S1231 S1235 S1237 S1300 S1301 S1305 S1308 S1326 S1331 S1343 S1344 S1346 S1347 S1357 S1360 S1361 S1409 S1475 S1477 S1483 S1485 S1486 S1488 S1490 S1511 S1531 W02 W19 W22 W26. **The most rows for no time on the game.**
 - **The 131 with an aimed look besides:** I looked at 50 of today's place pictures of five lands for 22 such rows. Two rows closed. The four pictures a place show that it stands and is lived in, not the one thing a row asks for. Each needs a view aimed at that thing.
 
-## 4. World-e7, the last pack: 35 rows
+## 4. World-e7, the last pack: 36 rows
 
 **List closes Thursday 15:00. Blender pieces named by Thursday 9:00.** Makers (the coordinator, 30 December): structures the Blender pieces, prep-code the shared code, ex-lands-1 and ex-lands-2 what stands in their lands, lands-13-16 what stands in w-9 to w-16.
 
@@ -100,7 +100,9 @@ Venom Jungle 15, Mirage Sands 14, Thousand Isles 14, Red Dust 8, Soul Valley 8, 
 **L3369**, the two skeletons at a board: the piece is in the kit and held. It wants the coordinator's word and one line in a land's plan.
 **Taken off this list:** the sunken ferry, Frostpeak's ropes and bell, the bridge's end and the Pool of Lights. They were built for World-e4 and only want their picture. So no land has to be built again for this list, except for L3369.
 
-## 5. Past Friday: 299 rows
+**L5441, one number:** `RoomLife.cs`, `_BumpScale` for plaster in rooms from 0.3 to 0.
+
+## 5. Past Friday: 313 rows
 
 - **Small stories still shut: 14.** They want something larger, a sound, or words that are not written: L2247 L2248 L2415 L2767 L3350 L3354 L3385 L4061 L2744.4 L4310 F158.2 F249.2 L2677 F235.3
 - **Kit, land and new rooms: 96.** Rooms of one's own home, fights under the ground, the Hanging Garden, the pirates' village, the inside of the Pearl Palace, gates that shut, light shafts, caravans under attack, and everything that asks all sixteen lands to be built again.
@@ -137,9 +139,9 @@ L0023 L0916
 
 F046.3 F046.5 F049 F051.2 F067 F069.2 F080.3 F081.5 F081.9 F090.1 F090.3 F097.10 F098.5 F099.2 F100.3 F112.2 F112.5 F113.1 F117.2 F117.3 F120.1 F128.2 F128.3 F128.5 F139.3 F140.2 F146 F153.3 F154.1 F154.2 F154.6 F156.1 F156.3 F158.1 F158.3 F166.1 F166.3 F166.4 F166.5 F168 F181.5 F181.6 F182.5 F183 F188 F191.1 F191.2 F199.4 F201 F209.2 F215.6 F215.7 F222.4 F223.1 F231.6 F232.1 F235.1 F242.4 F242.5 F243.2 F246.1 F247 F256.3 F256.9 F259.1 F263.2 L1306 L1605 L1621 L1626 L1716 L1728 L1792 L1795 L1819 L1822 L1823 L1882 L1888 L1913 L2001 L2054 L2134 L2168 L2238.1 L2238.2 L2298 L2305 L2306 L2310.1 L2450 L2467 L2473 L2485.3 L2487 L2508 L2563 L2567 L2659.1 L2659.2 L2674 L2737 L2746.2 L2827.4 L2898 L2927 L2934 L2935 L2991 L2993 L3039 L3046 L3054 L3058 L3073 L3135 L3305 L3374 L3401 L3408 L3409 L3410 L3581 L3622 L3623 L3791 L3793 L3796 L3798 L4638 L5386
 
-### E6: other runs (45)
+### E6: other runs (48)
 
-L0905 L3064 L3549 L3411 L1710 L5580 L4456 L4262 L4263 L3159 L3157 L3907 L1638 L1906 L2324 L2406 L2421 L2497 L2577 L3015 L1813.2 L1813.3 F085 L2512 L2906 L2909 L3466 L3826 L3828 L4452 L4522 L2320 L2587 L2771 L4402 L2253 L2598.2 L3163 L3442 L0047 L3211 L4461 L3834 L4485 L3898
+L0905 L3064 L3549 L3411 L1710 L5580 L4456 L4262 L4263 L3159 L3157 L3907 L1638 L1906 L2324 L2406 L2421 L2497 L2577 L3015 L1813.2 L1813.3 F085 L2512 L2906 L2909 L3466 L3826 L3828 L4452 L4522 L2320 L2587 L2771 L4402 L2253 L2598.2 L3163 L3442 L0047 L3211 L4461 L3834 L4485 L3898 L3057 L5612 L5613
 
 ### E6: small stories and the two already in (77)
 
@@ -161,9 +163,9 @@ L2645 L3369 L2639 L1874
 
 L1648 L4729 L1644 L1733 L1734 L4759 L1824 L1798 L1568 L4697 L2595
 
-### E7: code, small (20)
+### E7: code, small (21)
 
-L3621 L3589 L3534 L3643 L3645 L3575 L3550 L1412 L4462 L2899 L1904 L1522 L1826 L2200 L3376 L2564 L2855.1 L3597 L0893 L1523
+L3621 L3589 L3534 L3643 L3645 L3575 L3550 L1412 L4462 L2899 L1904 L1522 L1826 L2200 L3376 L2564 L2855.1 L3597 L0893 L1523 L5441
 
 ### Owner: a new look (17)
 
@@ -189,13 +191,9 @@ L2284 L1280 F136 L1218 L3264 L3505 L0035 L0037 F025.1 F025.3 F029.1 F030 F066 L0
 
 L0036 F206 F219 F257.2 F259.3 L1140 L1151.4 L1207 L1300 L1304 L1305 L1310 L1332 L1340 L1377 L1411 L1416 L1491 L1514 L1624 L1803 L1876 L1919 L1953 L1965 L1996.1 L1996.2 L2065 L2067 L2069 L2071 L2220 L2228 L2351 L2366 L2374 L2402 L2474 L2499 L2501 L2544 L2631 L2679 L2706 L2738 L2760 L2817 L2897 L2903 L2907 L2908 L2941 L2945 L2947 L3003 L3004 L3005 L3023.5 L3023.6 L3056 L3068 L3079 L3081 L3084 L3087 L3088 L3089 L3090 L3091 L3092 L3093 L3094 L3174 L3183 L3258 L3403 L3413 L3574 L3785 L3786 L3787 L3794 L3866 L3880 L3881 L3883 L3889 L3903 L4147 L4199.3 L4444 L4448 L4639 L5438 L5439 L5604
 
-### Past: one picture was looked at, a land must be built (63)
+### Past: one picture was looked at, a land must be built (77)
 
-L1224 L1353 L1362 L1440 L1508 L1511 L1512 L1513 L1553 L1778 L1793 L1881 L1884 L2240 L2250 L2282 L2286 L2296 L2335 L2356 L2357 L2376 L2381 L2389 L2408 L2625 L2627 L2636 L2640 L2642 L2646 L2651 L2653 L2655 L3086 L5388 L5394 L5448 L2734 L2713 L1274 L2732 L2733 L2742 L2744.3 L2744.2 L1471 L1599 L1618 L1625 L2557 L2561 L1696 L1698 L1720 L1328 L2824 L2123 L3908 L2472 L2471 L2456 L1335
-
-### Pictures in hand on the second PC (25)
-
-L1307 L1441 L3057 L3062 L3069 L3071 L5436 L5441 L5595 L5610 L5611 L5612 L5613 L5614 L5617 L5631 L5440 F017 L1430 L1431 L1433 L1438 L1442 L1445 L1448
+L1224 L1353 L1362 L1440 L1508 L1511 L1512 L1513 L1553 L1778 L1793 L1881 L1884 L2240 L2250 L2282 L2286 L2296 L2335 L2356 L2357 L2376 L2381 L2389 L2408 L2625 L2627 L2636 L2640 L2642 L2646 L2651 L2653 L2655 L3086 L5388 L5394 L5448 L2734 L2713 L1274 L2732 L2733 L2742 L2744.3 L2744.2 L1471 L1599 L1618 L1625 L2557 L2561 L1696 L1698 L1720 L1328 L2824 L2123 L3908 L2472 L2471 L2456 L1335 F017 L1307 L1431 L1433 L1442 L3062 L3069 L3071 L5436 L5440 L5595 L5614 L5617 L5631
 
 ### Quiet: frame times (13)
 

@@ -55,6 +55,9 @@ if [ "$PART" = all ] || [ "$PART" = runs ] || [ "$PART" = list ]; then
   one lamps-cloud "$T/travelled" rooms -from 8480,2895 -only hmCloudHouseF -shots           # L5580 L4456: "a wall gets", 9 is the most
   one lamps-fens "$T/travelled" rooms -from -2112,-5074 -only hmFensHouseD -shots
   one lamps-soul "$T/travelled" rooms -from -1566,1180 -only hmSoulHouseF -shots
+  one room-bell "$T/travelled" rooms -from 4150,2962 -only bellTemple -shots                # L3057: an altar and a bell
+  one room-tide "$T/travelled" rooms -from 10185,85 -only tideTower -shots                 # L5612: more than a stair in the room
+  one room-longhouse "$T/travelled" rooms -from 9450,1480 -only hmCoastLongHouse -shots    # L5613: no slit of light beside the door
   one under "$T/travelled" under -shots                                                     # L1638 L1906 L2324 L2406 L2421 L2497 L2577 L3015 L1813.2 L1813.3 F085
   one herd-willow "$T/travelled" herdlife -land willowmere -shots                           # L3159 L3157
   one stir-isles "$T/travelled" stir -only thousandIsles -shots                             # L2512
