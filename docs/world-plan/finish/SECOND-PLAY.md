@@ -557,9 +557,12 @@ Seen in the game, on pictures looked at one by one (`unity/out/e8`):
 | Reed Landing, the seventh lamp | stands and burns on an account that has finished the deed |
 | Lamps that are not there | no glow on High Loosetop's bridges nor on Ember's empty ridge; with `-lampsalways` both are back; on the night of the lamps the bridges are lit |
 | Old Cloudsaddle | dark by night, one house lit |
-| Two skeletons at chess | sit at their board; a tree hides them from the south and stands close by on the east |
+| Two skeletons at chess | sit at their board; clear from the south-east (`chess3`) and the east (`frost`), half hidden by a trunk from the west, not seen from the south and the north |
+| Two Lantern Crossing | one lantern on its post: dark on an account that has not done the deed (`lant0`), lit on one that has (`lant1`); no second one beside it |
+| Whistling Canes | tall green canes; over 6 seconds some clumps rock and one stands still (`cross`, canes-long) |
+| The bathing apes | **not right:** in the pool, but under water to the tips of their heads (`frost2`, apes-east). Mended in the plan, waits for a build of Frostpeak (FAULTS.md) |
 
-Not settled: the apes in the water, Two Lantern Crossing, which canes rock, and what the lamp mend costs a frame (`frost2`, `cross`, `cost-*`).
+**What the lamp mend costs a frame** (middle picture, three starts each, `cost-*`): Ember's two camps 2.9 to 3.1 ms with it, 2.9 ms without, one start without left out (4.0 and 4.2 ms, something else ran); High Loosetop's five views the same to 0.1 ms, twice 0.2 to 0.3 ms on one view either way.
 
 ### The walk of the Marsh, 32 places (`places-blackwindMarsh-judge`)
 17 wait only for their pictures to be judged, 15 are open. Nothing was lost by any save. Four walks stuck:
