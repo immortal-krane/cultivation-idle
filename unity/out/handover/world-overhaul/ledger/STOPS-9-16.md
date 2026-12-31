@@ -73,3 +73,12 @@ The value of a detour is for the walker. What can be said on paper is its length
 | Southern Wilds | hoard near, **the hunter 476 m, the egg box 492 m** |
 
 The five in bold are over 400 m from a road: look there first for a detour that is too long for what it gives. "Near" means that the land's report gives no distance.
+
+## Played again in World-e5 (second PC, 31 December)
+
+What a Claude on the second PC saw in the pictures. lands-13-16 has read its report, **not seen the pictures**. The owner's verdict stays pending on every card.
+
+- **Same as in World-e4:** the shell signs are seen from the landing (w-9). The Mother Tree is not seen from the camp or from the air, and the runner of `w11-run` still stands against rock (w-11). No sky in the well, by day or night (w-15). The Long Stair is clean both ways.
+- **Told otherwise than in World-e4:** the hand (w-14) "stands tall over the walker but does not leave the picture": in part, not no. The book (w-16) is in neither picture, where World-e4's report saw a small one in `w16-book-b`. Two reports differ, so the book is **open** until somebody here sees the picture.
+- **Not answered:** the three blank squares on the name board (w-9). The report does not speak of them.
+- So the mends above stay guesses, but the ones for w-11 and w-15 now rest on two rounds that say the same.
