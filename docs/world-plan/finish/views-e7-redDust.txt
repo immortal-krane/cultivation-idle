@@ -1,0 +1,12 @@
+# Only in World-e7 or later (patches/after-e6-hidden-rewards), on an account that has done the deed. -savecheck views -views <this file>
+# E064.1 water in the channel, over its bed
+E064.1-channelWater-12-a eye 1178.5 -1195.7 1.7 75 7.4 0 hour=12 floor=31.97
+E064.1-channelWater-12-b eye 1184.0 -1175.2 1.7 135 10.4 0 hour=12 floor=33.11
+
+# courierCap a courier bag on the stone bench
+courierCap-courierCap-12-a eye 479.9 -1371.3 1.7 105 11.1 0 hour=12 floor=16.40
+courierCap-courierCap-12-b eye 482.7 -1368.5 1.7 165 11.1 0 hour=12 floor=16.40
+
+# E057.2c a rock in midstream, and over its groove a strip of leather with blue and brown nails
+E057.2c-leatherOnTheRock-12-a eye 3567.2 318.3 3.6 0 12.5 0 hour=12 floor=-1.36
+E057.2c-leatherOnTheRock-12-b eye 3562.0 321.3 3.8 60 12.5 0 hour=12 floor=-1.52

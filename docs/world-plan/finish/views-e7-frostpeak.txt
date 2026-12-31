@@ -1,0 +1,14 @@
+# Only in World-e7 or later (patches/after-e6-hidden-rewards), on an account that has done the deed. -savecheck views -views <this file>
+# sledTrack runner tracks on the snow, not half in it; only where the sled is that day
+sledTrack-stoppond-12-a eye 3947.9 579.7 1.7 0 4.7 0 hour=12 floor=7.79
+sledTrack-stoppond-12-b eye 3937.8 585.5 1.7 60 4.0 0 hour=12 floor=7.64
+sledTrack-stopinn-12-a eye 415.1 1805.2 1.7 75 8.2 0 hour=12 floor=73.12
+sledTrack-stopinn-12-b eye 418.1 1816.5 1.7 135 18.4 0 hour=12 floor=75.32
+sledTrack-stopinnSpur-12-a eye 424.5 1797.0 1.7 0 7.7 0 hour=12 floor=72.39
+sledTrack-stopinnSpur-12-b eye 418.2 1800.7 1.7 60 8.9 0 hour=12 floor=72.56
+sledTrack-stopwood-12-a eye 1713.6 2312.1 1.7 0 33.8 0 hour=12 floor=168.34
+sledTrack-stopwood-12-b eye 1702.3 2326.8 1.7 105 1.8 0 hour=12 floor=160.92
+sledTrack-stopwoodSpur-12-a eye 1715.5 2320.3 1.7 0 25.4 0 hour=12 floor=163.10
+sledTrack-stopwoodSpur-12-b eye 1709.2 2324.0 1.7 60 18.3 0 hour=12 floor=162.05
+sledTrack-stopsteps-12-a eye -215.0 2048.0 1.7 45 31.4 0 hour=12 floor=77.47
+sledTrack-stopsteps-12-b eye -218.0 2059.4 1.7 105 9.2 0 hour=12 floor=72.18

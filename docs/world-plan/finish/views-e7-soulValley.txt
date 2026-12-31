@@ -1,0 +1,4 @@
+# Only in World-e7 or later (patches/after-e6-hidden-rewards), on an account that has done the deed. -savecheck views -views <this file>
+# E095.r1 baskets in the yard, by the hide rack
+E095.r1-basketsInARow-12-a eye -2741.0 3053.0 1.7 0 40.8 0 hour=12 floor=60.89
+E095.r1-basketsInARow-12-b eye -2744.5 3055.0 1.7 60 26.5 0 hour=12 floor=59.43

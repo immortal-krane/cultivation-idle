@@ -211,3 +211,12 @@ For the client:
 - **Snow and ash at the Warm Snow Hermitage (E368.1a, E368.r1):** they do fly, in every season, but nobody can tell. A mote of kind `blow` is a body about 3 cm wide, and white snow and grey ash both show as black specks (most likely the drawn outline covers so small a thing; not tried). They also blow level and never fall. Mend: no outline on motes, three times the size (`tall` in the layout, 0.05 now), and a slow fall for these two rows. The down at the Roc's Sill (E147.2a) is made the same way and will look the same.
 - **The cloud of the Ember Vents (E363.1a):** a stack of white, hard-edged lumps like crumpled paper, and at its end one thin white thread up into the sky. Softer lumps, and let it fade instead of growing thin (`School.Shown.Things.cs`, `Vent`).
 - **The water at the Salamander's Ember Tomb:** two flat rings of blue-green with a hard edge on the cracked ground, like a painted plate. It wants a rim of stones or wet earth.
+
+## From aiming the pictures anew, 31 Dec (ex-lands-1; Willowmere to the Wilds, the built lands read by aim-views.mjs)
+
+What could be moved without a build is in `patches/after-e6-hidden-rewards.md`. These want the land built again. None has been seen in a picture yet.
+
+- **The hunters' strip of tracks, Azure (E046.3, E046.o1):** a millet field ("Field 30") grows through the sand at -786/634. Keep the field out of the strip.
+- **The pond of Lantern Rest, Soul Valley (E126.r1):** the fences of the yards run through the pond and its lamps at -2624/1986. Keep the fences out, or move the pond.
+- **The temple of undelivered letters, Red Dust:** a second courier bag at 486.5/-1367.9, part of the place itself, hangs under the ground (its model hangs from its top). It wants `up` 1.4 at a wall, or the bench.
+- **Four spots with nothing at them:** `hallOfSmallNames` shelves and boards (E085.r1), `lampNames` shelf and tray (E113.r1), `lampCraft` walkerBench (E115.r1), `lampMirror` waitBench (E117.r2), all in Soul Valley. If the picture shows nothing there either, each wants a piece of the kit.

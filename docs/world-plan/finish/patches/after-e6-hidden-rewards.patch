@@ -1,0 +1,215 @@
+diff --git a/shared/world/spots/ghostlightFens.json b/shared/world/spots/ghostlightFens.json
+index 18c7fc5..8823725 100644
+--- a/shared/world/spots/ghostlightFens.json
++++ b/shared/world/spots/ghostlightFens.json
+@@ -2619,21 +2619,21 @@
+      {
+       "id": "did:set1+not:did:draw1",
+       "model": "pearlFloats",
+-      "at": [-1435.17, -5613.66],
++      "at": [-1411.2, -5625.7],
+       "facing": 40,
+       "on": "water"
+      },
+      {
+       "id": "did:set2+not:did:draw2",
+       "model": "pearlFloats",
+-      "at": [-1458.58, -5583.37],
++      "at": [-1472.6, -5561.4],
+       "facing": 40,
+       "on": "water"
+      },
+      {
+       "id": "did:set3+not:did:draw3",
+       "model": "pearlFloats",
+-      "at": [-1444.05, -5547.95],
++      "at": [-1460, -5545.9],
+       "facing": 40,
+       "on": "water"
+      }
+diff --git a/shared/world/spots/leviathanCoast.json b/shared/world/spots/leviathanCoast.json
+index 4f63d1e..76fc855 100644
+--- a/shared/world/spots/leviathanCoast.json
++++ b/shared/world/spots/leviathanCoast.json
+@@ -1018,7 +1018,8 @@
+        {
+         "id": "houseLamp",
+         "model": "hangLanternCream",
+-        "at": [9475.93, 1479.74],
++        "at": [9479.2, 1477],
++        "up": 1.64,
+         "facing": 170
+        }
+       ],
+diff --git a/shared/world/spots/redDust.json b/shared/world/spots/redDust.json
+index 91df099..ca6ead7 100644
+--- a/shared/world/spots/redDust.json
++++ b/shared/world/spots/redDust.json
+@@ -7472,7 +7472,8 @@
+      {
+       "id": "courierCap",
+       "model": "courierBag",
+-      "at": [483.44, -1366.5],
++      "at": [483.8, -1372.4],
++      "up": 1.33,
+       "facing": 322
+      }
+     ]
+diff --git a/shared/world/spots/soulValley.json b/shared/world/spots/soulValley.json
+index be95ebb..bb72b0f 100644
+--- a/shared/world/spots/soulValley.json
++++ b/shared/world/spots/soulValley.json
+@@ -4726,7 +4726,7 @@
+      {
+       "id": "basketsInARow",
+       "model": "goodsBaskets",
+-      "at": [-2756.35, 3057.53],
++      "at": [-2741, 3057],
+       "facing": 58
+      },
+      {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.Mended.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.Mended.cs
+new file mode 100644
+index 0000000..14cb74c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.Mended.cs
+@@ -0,0 +1,55 @@
++// Pieces of a new place that stood where nobody could see them: under the ground, inside a rock, in the bank instead of the water
++// (docs/world-plan/finish/patches/after-e6-hidden-rewards.md). A piece is put down when its land is built (Editor/LandSpots.cs), and a land takes
++// long to build. So the game moves what still stands at the old spot. A land built since then has the right spot from its plan, and is left alone.
++//
++// A line: place|piece|where it stood, "east,north"|where it belongs|how much higher|its size|how the ground falls there, by a metre along Unity's x and z.
++// The last two may be missing. -nomended: everything as it was.
++using System.Globalization;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    static class Mended
++    {
++        static readonly string[] Lines =
++        {
++            "ghostlightFens:eelward|did:set1+not:did:draw1|-1435.17,-5613.66|-1411.2,-5625.7|0",
++            "ghostlightFens:eelward|did:set2+not:did:draw2|-1458.58,-5583.37|-1472.6,-5561.4|0",
++            "ghostlightFens:eelward|did:set3+not:did:draw3|-1444.05,-5547.95|-1460,-5545.9|0",
++            "redDust:dryAqueduct|channelWater|1199.08,-1190.23|1199.08,-1190.23|1.35",
++            "redDust:templeOfUndeliveredLetters|courierCap|483.44,-1366.5|483.8,-1372.4|1.33",
++            "leviathanCoast:driftrow|houseLamp|9475.93,1479.74|9479.2,1477|1.6",
++            "soulValley:soulKilns|basketsInARow|-2756.35,3057.53|-2741,3057|-1.43",
++            "southernWilds:walkingGrove|stop:flat+ribbonTied|7581.26,-6557.42|7573.41,-6565.11|2.6|1.35",
++            "southernWilds:walkingGrove|stop:stream+ribbonTied|8004.86,-6823.8|7994.29,-6820.85|1.96|1.35",
++            "southernWilds:walkingGrove|stop:slope+ribbonTied|7486.2,-6456.86|7489.15,-6446.29|4.13|1.35",
++            "southernWilds:walkingGrove|stop:crest+ribbonTied|7729.14,-6124.2|7739.71,-6127.15|2.9|1.35",
++            "frostpeak:sledOfLittleBells|stop:pond|3947.89,591.37|3947.89,591.37|0.07|1|0.001,-0.062",
++            "frostpeak:sledOfLittleBells|stop:pond|3951.71,587.72|3951.71,587.72|0.07|1|-0.058,-0.075",
++            "frostpeak:sledOfLittleBells|stop:inn|426.41,1808.22|426.41,1808.22|0.15|1|-0.032,-0.103",
++            "frostpeak:sledOfLittleBells|stop:inn|426.53,1802.94|426.53,1802.94|0.15|1|-0.096,0.012",
++            "frostpeak:sledOfLittleBells|stop:wood|1713.59,2323.78|1713.59,2323.78|0.07|1|0.103,0.268",
++            "frostpeak:sledOfLittleBells|stop:wood|1713.47,2329.06|1713.47,2329.06|0.07|1|0.015,0.153",
++            "frostpeak:sledOfLittleBells|stop:steps|-206.66,2056.31|-206.66,2056.31|0.25|1|-0.17,0.08",
++            "frostpeak:sledOfLittleBells|stop:steps|-202.15,2059.06|-202.15,2059.06|0.25|1|-0.081,0.124",
++        };
++        static readonly bool off = Route.Flag("-nomended");
++
++        /// <summary>Before anything else is made of the piece.</summary>
++        internal static void Settle(Changed c)
++        {
++            if (off || string.IsNullOrEmpty(c.place) || c.id == null) return; string key = c.place + "|" + c.id + "|"; var go = c.transform;
++            foreach (string line in Lines)
++            {
++                if (!line.StartsWith(key, System.StringComparison.Ordinal)) continue; var r = line.Split('|'); Vector2 was = Pair(r[2]), now = Pair(r[3]);
++                if (new Vector2(go.position.x + was.x, go.position.z + was.y).sqrMagnitude > 0.25f) continue; // east is Unity's -x, north its -z
++                go.position = new Vector3(-now.x, go.position.y + Number(r[4]), -now.y); if (r.Length > 5) go.localScale *= Number(r[5]);
++                if (r.Length > 6) { Vector2 fall = Pair(r[6]); go.rotation = Quaternion.FromToRotation(Vector3.up, new Vector3(-fall.x, 1f, -fall.y)) * go.rotation; }
++                return;
++            }
++        }
++
++        static float Number(string s) { return float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture); }
++        static Vector2 Pair(string s) { int i = s.IndexOf(','); return new Vector2(Number(s.Substring(0, i)), Number(s.Substring(i + 1))); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.Mended.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.Mended.cs.meta
+new file mode 100644
+index 0000000..cff3beb
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.Mended.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5d2f0c7be4914a63b8a7e6c13f90d2b4
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
+index 4f8576f..d6f92f0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
+@@ -22,6 +22,7 @@ namespace AscendantDao.Game
+ 
+         void Awake()
+         {
++            Mended.Settle(this);
+             if (kind == "light") { Make("changed light", Errand.Lantern, true); var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = new Vector3(0f, 0.3f, 0.1f); l.type = LightType.Point; l.range = 9f; l.color = new Color(1f, 0.76f, 0.45f); l.shadows = LightShadows.None; }
+             else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { Make("changed water", Pool, false).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = Make("changed fall", Fall, false); fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
+             if (id != null && (id.IndexOf('+') >= 0 || id.StartsWith("not:", System.StringComparison.Ordinal))) ids = id.Split('+'); if (dark) Make("changed dark", h => h.Turned(new Vector3(0f, 0.06f, 0f), HandMesh.Ink("#0e0c0b"), 14, new Vector2(0f, 0f), new Vector2(1.15f, 0f)), false);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
+index 8fcaa5f..1c06537 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
+@@ -20,13 +20,14 @@ namespace AscendantDao.Game
+             { "ghostlightFens:grandfatherPeatsFarm", new[] {
+                 Cut("cut1", 1, "peatCut", "did:cut1"), Cut("cut2", 2, "peatCut", "did:cut2"), Cut("cut3", 3, "peatCut", "did:cut3"),
+                 Turves("stack1", "did:stack1"), Turves("stack2", "did:stack2"), Turves("stack3", "did:stack3") } },
++            { "ghostlightFens:townLampwick", new[] { new Show { name = "thirty-first pole", e = -2128.06f, n = -5110.39f, face = 122f, seen = 90f, any = If("twoCans"), mesh = TwoCans, glow = Warm * 1.5f } } },
+             { "ghostlightFens:unlitQuarter", new[] { new Show { by = "hook", name = "wall by ear", seen = 120f, moves = ByEar, gone = Quiet } } },
+ 
+             // ---- Blackwind Marsh
+             { "blackwindMarsh:whereTheWindIsBlack", new[] {
+                 Kite(0, "#a83a2c"), Kite(1, "#3b5f8c"), Kite(2, "#a88d5a"),
+                 new Show { by = "top", name = "gust", from = 17f, until = 20f, seen = 70f, moves = Gust, gone = GustGone } } },
+-            { "blackwindMarsh:otherLampwick", new[] { new Show { name = "town in the water", e = -2539f, n = -4515.5f, face = 90f, on = On.Water, up = 0.03f, from = 20f, until = 4f, seen = 70f, mesh = OtherTown, glow = Warm * 1.5f, moves = OnlyFromTheShore } } },
++            { "blackwindMarsh:otherLampwick", new[] { new Show { name = "town in the water", e = -2599.6f, n = -4487.9f, face = 306f /* the way the bench looks, over open water */, on = On.Water, up = 0.03f, from = 20f, until = 4f, seen = 70f, mesh = OtherTown, glow = Warm * 1.5f, moves = OnlyFromTheShore } } },
+ 
+             // ---- Kunlun
+             { "kunlun:brineSpring", new[] { Welling(0, "plank"), Welling(1, "lift"), Welling(2, "set") } },
+@@ -67,6 +68,10 @@ namespace AscendantDao.Game
+             { "southernWilds:drumHoles", new[] { new Show { by = "hands", name = "beat", under = true, moves = Beat } } },
+ 
+             // ---- Willowmere and Red Dust
++            { "willowmere:twoLanternCrossing", new[] { new Show { name = "spliced rope", e = -2671.64f, n = 210.85f, face = 45f, seen = 70f, any = If("newRope"), mesh = Spliced } } },
++            { "redDust:twinRopes", new[] {
++                new Show { by = "rock", name = "rock in midstream", face = 45f, on = On.Water, seen = 160f, mesh = Midstream },
++                new Show { by = "rock", name = "leather on the rock", face = 45f, on = On.Water, seen = 80f, any = If("ropeLeather"), mesh = Leather } } },
+             { "willowmere:shrineOfTheWhisker", new[] { new Show { name = "whisker gleam", e = -4087.39f, n = -3.74f, face = 51.3f, up = 1.3f, seen = 40f, any = If("did:still"), moves = Gleam } } },
+             { "redDust:compassThatWillNotSettle", new[] { new Show { by = "inlay", name = "needle peg", mesh = h => h.Rod(Vector3.zero, new Vector3(0f, 0.34f, 0f), 0.05f, 0.03f, HandMesh.Ink("#7c6a3a"), HandMesh.Ink("#a08a4c")), moves = Needle } } },
+             { "redDust:mapMendersRoof", new[] { new Show { name = "roof of the lands", e = 440f, n = -1814.2f, laid = LandsOnRoof, seen = 130f } } },
+@@ -182,6 +187,32 @@ namespace AscendantDao.Game
+ 
+         static void HookPost(HandMesh h) { Color wood = HandMesh.Ink("#4b3a2c"), iron = HandMesh.Ink("#2c2c2e"); h.Rod(new Vector3(0f, -0.4f, 0f), new Vector3(0f, 2.15f, 0f), 0.07f, 0.055f, wood, wood).Rod(new Vector3(0f, 2.02f, 0f), new Vector3(-0.42f, 2.06f, 0f), 0.018f, 0.014f, iron, iron).Rod(new Vector3(-0.42f, 2.06f, 0f), new Vector3(-0.42f, 1.96f, 0f), 0.012f, 0.012f, iron, iron); }
+ 
++        /// <summary>The ferry's new rope between two posts: one piece is lighter than the rest, with a splice in it as long as an arm.</summary>
++        static void Spliced(HandMesh h)
++        {
++            Color wood = HandMesh.Ink("#5a4433"), old = HandMesh.Ink("#7a6447"), fresh = HandMesh.Ink("#cdb27a"), knot = HandMesh.Ink("#b3945a"); const int Parts = 12;
++            for (int s = -1; s <= 1; s += 2) h.Rod(new Vector3(s * 2f, -0.4f, 0f), new Vector3(s * 2f, 1.12f, 0f), 0.09f, 0.075f, wood).Rod(new Vector3(s * 2f, 0.86f, 0f), new Vector3(s * 2f, 1.02f, 0f), 0.14f, 0.14f, old);
++            System.Func<int, Vector3> on = i => { float x = i / (float)Parts * 2f - 1f; return new Vector3(x * 2f, 0.94f - 0.2f * (1f - x * x), 0f); };
++            for (int i = 0; i < Parts; i++) h.Rod(on(i), on(i + 1), 0.045f, 0.045f, i > 2 && i < 9 ? fresh : old);
++            for (int i = 0; i < 6; i++) { var a = Vector3.Lerp(on(5), on(7), i / 6f); h.Lump(a, new Vector3(0.15f, 0.125f, 0.125f), i % 2 == 0 ? knot : fresh, i + 3); }
++        }
++
++        /// <summary>The rock that both ropes of the ferries rub on, with the groove they have cut. It looks out of the water by half a metre.</summary>
++        static void Midstream(HandMesh h) { Color a = HandMesh.Ink("#8d7c68"), b = HandMesh.Ink("#75654f"); h.Lump(new Vector3(0f, -0.55f, 0f), new Vector3(2.6f, 2.1f, 2.1f), a, 11).Lump(new Vector3(-1.2f, -0.6f, 0.4f), new Vector3(1.4f, 1.5f, 1.3f), b, 4).Box(new Vector3(0f, 0.42f, 0f), new Vector3(1.5f, 0.3f, 0.95f), a, Quaternion.identity, 0.86f, 0.8f).Box(new Vector3(0f, 0.575f, 0f), new Vector3(1.28f, 0.012f, 0.14f), HandMesh.Ink("#4c4034")); }
++        /// <summary>A strip of leather over the groove, held down with nails: half of the heads are blue, and half of them brown.</summary>
++        static void Leather(HandMesh h)
++        {
++            h.Box(new Vector3(0f, 0.595f, 0f), new Vector3(1.24f, 0.035f, 0.46f), HandMesh.Ink("#7b4526"));
++            for (int i = 0; i < 6; i++) for (int s = -1; s <= 1; s += 2) h.Lump(new Vector3(-0.5f + 0.2f * i, 0.62f, s * 0.18f), new Vector3(0.075f, 0.05f, 0.075f), HandMesh.Ink(s < 0 ? "#3f6fa8" : "#3d2616"), i + 7);
++        }
++
++        /// <summary>The pole that nobody had counted, with a can on each side.</summary>
++        static void TwoCans(HandMesh h)
++        {
++            Color wood = HandMesh.Ink("#4b3a2c"), iron = HandMesh.Ink("#2c2c2e"), lit = HandMesh.Ink("#f0bd6a", 1f); h.Rod(new Vector3(0f, -0.4f, 0f), new Vector3(0f, 2.7f, 0f), 0.08f, 0.06f, wood).Rod(new Vector3(-0.5f, 2.45f, 0f), new Vector3(0.5f, 2.45f, 0f), 0.025f, 0.025f, iron);
++            for (int s = -1; s <= 1; s += 2) h.Rod(new Vector3(s * 0.45f, 2.45f, 0f), new Vector3(s * 0.45f, 2.24f, 0f), 0.01f, 0.01f, iron).Rod(new Vector3(s * 0.45f, 2.2f, 0f), new Vector3(s * 0.45f, 2.25f, 0f), 0.13f, 0.05f, iron).Rod(new Vector3(s * 0.45f, 1.96f, 0f), new Vector3(s * 0.45f, 2.2f, 0f), 0.1f, 0.1f, lit, lit, 9).Rod(new Vector3(s * 0.45f, 1.92f, 0f), new Vector3(s * 0.45f, 1.96f, 0f), 0.12f, 0.12f, iron);
++        }
++
+         static void Burnt(HandMesh h)
+         {
+             Color coal = HandMesh.Ink("#1d1a19"), grey = HandMesh.Ink("#57524e"), ash = HandMesh.Ink("#7a756f"); h.Mound(Vector3.zero, 1.15f, 0.1f, ash, 14, 3);

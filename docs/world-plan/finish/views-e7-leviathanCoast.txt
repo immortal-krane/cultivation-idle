@@ -1,0 +1,4 @@
+# Only in World-e7 or later (patches/after-e6-hidden-rewards), on an account that has done the deed. -savecheck views -views <this file>
+# houseLamp a lamp on the wood pile, on the frame day only (Granny Seven raises the house)
+houseLamp-houseLamp-12-a eye 9478.2 1473.1 1.7 15 1.7 0 hour=12 floor=5.16
+houseLamp-houseLamp-12-b eye 9475.3 1478.0 1.7 105 2.1 0 hour=12 floor=5.19

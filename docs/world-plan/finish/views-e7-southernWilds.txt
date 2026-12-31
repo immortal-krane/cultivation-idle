@@ -1,0 +1,10 @@
+# Only in World-e7 or later (patches/after-e6-hidden-rewards), on an account that has done the deed. -savecheck views -views <this file>
+# walkRibbon a ribbon round the trunk; only at the stop where the grove is that day
+walkRibbon-stopflatribbonTied-12-a eye 7570.3 -6562.0 1.7 135 -8.5 0 hour=12 floor=4.90
+walkRibbon-stopflatribbonTied-12-b eye 7572.2 -6569.3 1.7 15 -8.5 0 hour=12 floor=4.90
+walkRibbon-stopstreamribbonTi-12-a eye 7990.5 -6823.0 1.7 60 -12.3 0 hour=12 floor=4.91
+walkRibbon-stopstreamribbonTi-12-b eye 7994.3 -6816.6 1.7 180 -9.9 0 hour=12 floor=5.11
+walkRibbon-stopsloperibbonTie-12-a eye 7487.0 -6442.5 1.7 150 -2.3 0 hour=12 floor=14.57
+walkRibbon-stopsloperibbonTie-12-b eye 7491.3 -6442.5 1.7 210 -11.9 0 hour=12 floor=13.83
+walkRibbon-stopcrestribbonTie-12-a eye 7738.6 -6131.3 1.7 15 -7.8 0 hour=12 floor=12.78
+walkRibbon-stopcrestribbonTie-12-b eye 7743.9 -6126.0 1.7 255 -9.7 0 hour=12 floor=12.64

@@ -1,0 +1,4 @@
+# Only in World-e7 or later (patches/after-e6-hidden-rewards), on an account that has done the deed. -savecheck views -views <this file>
+# E004.2 a rope between two posts, its middle lighter, with a splice
+E004.2-splicedRope-12-a eye -2672.9 206.0 1.7 15 12.9 0 hour=12 floor=6.71
+E004.2-splicedRope-12-b eye -2676.0 213.3 1.7 120 14.2 0 hour=12 floor=6.82
