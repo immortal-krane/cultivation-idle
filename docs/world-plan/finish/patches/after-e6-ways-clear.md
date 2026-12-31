@@ -16,6 +16,17 @@ All 486 ways were walked on paper through the lands as they are built on this PC
 - The faults are there today, with the switch off as well.
 - **Second making, 30 December, evening.** The first one let feet sink into steps and boards lower than 0.45 m, as ex-lands-1 found (`after-e5-miao-way.md`). Now people with a name step up on them, and the check looks for it. Miao is left out: `after-e5-miao-way` in set 6 has done it. No other way begins in a stair of an Open hall and goes through it: eight with a name still begin on a low step, 0.13 to 0.30 m, and one on a board, and stand on it now.
 - **Third, 31 December, on World-e6's lands as built:** one more was wrong there, a townsman without a name (11) in the Moth Market, through the awning of the tea stall at 6248.1/-5958.8. Led round it: 17.5 m to 17.7 m. They walk so once the Venom Jungle is built with this. The tables below are of 30 December and do not have them.
+- **Fourth, 31 December: places that move.** Run 2 of the walkers in World-e6 said that Porter Kuan's way goes "through scarecrow of Plants at 0.0/0.0". It is right: Unity gives 0/0 for what one stands in already. Kuan was at Starsilver Rest that day, and there the way begins in the scarecrow of a millet field. Neither the layout nor this check had looked at a place's stops. Now the check walks every way at every stop, round the tents and carts that are put out there too. It found **3 with a name and 8 without**, wrong at some stop:
+
+  | Who | Where | Now, clear at every stop |
+  | --- | --- | --- |
+  | Porter Kuan | The Porter with the Stove, stop `silver` | round, 5.5 → 9.7 m |
+  | Su Rina | Tents of the Long Grass, all stops: through tents and trees | round, 40 → 45 m |
+  | Xiao Shuo (part 2 of the day) | The Walking Medicine Cart, `saltvine` and `ropewater`: a fence, a palm | stands at 3615.13/-6598.89 of the plan |
+  | four without a name | The Ashen Wanderers' Fire, `river` and `ridge` | round |
+  | four without a name | Tents of the Long Grass | round; one of 20 m goes round the whole camp now, 143 m |
+
+  The nameless of a place that moves go along with it and are of `School.cs`, not of the crowd. So the game's list has them as well (no person in the row), and they need no land build. Two who stood in a tree at one stop (Tents of the Long Grass, crowd 10 and 16) stand 0.5 and 0.75 m beside it once the Southern Wilds are built.
 - A person walked at the height of the ground, or of a floor less than 0.45 m above it (`School.Level`). That is why Miao went through the stair and not over it. Whoever has a name now steps up on a floor, a step or a board of 0.04 to 0.44 m. What is higher they go round, and also benches, fires and troughs.
 
 ## What the patch does
@@ -23,7 +34,7 @@ All 486 ways were walked on paper through the lands as they are built on this PC
 | File | What |
 | --- | --- |
 | `shared/world/spots/*.json` (16) | the mended ways, for the lands' next builds. Only those lines change |
-| `Resources/WaysMended.txt` | the 57 with a name again, for the game to use at once |
+| `Resources/WaysMended.txt` | the 59 with a name again, and the nine nameless of places that move, for the game to use at once |
 | `School.Ways.cs` (new), one line in `School.cs` (`Read`) | lays them over a plan that still has the old way (as many points and as long). A land built anew has the right way already, and is left alone |
 | `School.cs` (`Along`), `UnderFoot` and `Tread` in `School.Ways.cs` | up on low floors, smoothly. One more ray a picture for each walker who is drawn and has only ground under them |
 | `src/steam/mapShipped.ts` | five places' marks on the map, made by `node scripts/ship-map.mjs`; the engine has to be built for it |
@@ -50,13 +61,22 @@ Then `node scripts/ship-map.mjs`, or a case of `mapMarks.test.ts` fails (found b
 - **Measured on World-e6's lands (31 December):** 191 ways with a name, 0 wrong; 270 without, 0 wrong; 16 in low steps. The same 46 cases pass again, and `ship-map.mjs` changes nothing.
 - **Measured:** both runs of the check above, on set 6 with `after-e6-feet-in-step` and this. On the old plans it finds what the film showed: Miao in the hall's stair, Pan at the fence at 9068/644.
 - **Run, in a copy with set 6:** `ways`, `mapMarks`, `laid`, `standing` and `lampNamesWay`: all 46 cases pass. The patch goes on after all of set 6 with `after-e6-feet-in-step`.
-- **Compiled by prep-code** (efbe3a81, 0 errors; `Under` became `UnderFoot`). Only two points of one way have changed since, no C#. **Not played, not seen.**
+- **Compiled by prep-code** (efbe3a81, 0 errors; `Under` became `UnderFoot`). **Since then one line of C# has changed** (`Mend` in `School.Ways.cs`: the nameless are looked up too), so it has to be compiled again. **Not played, not seen.**
 - **Not in the reckoning:** other people, carts and stalls that are put out while the game runs, and things that come and go.
 - Water counts from half a metre deep, a slope from 45.5 degrees (the game finds no floor on steeper ground). Up to that, some still go uphill steeply.
 - A mended way is often longer, so its person walks more often between two stops. The hours are the same, and so are the ends, but for the shorter ones (an end that lay in something moved by 3 m at most). A way of two points only used to end at its far end; a mended one comes back.
 
+## Found by the way, not mended here
+
+Read and measured on paper, not seen in the game. Both need a land built, so they are for after Thursday.
+
+- **The Eel Lantern Market stands on the bed of the lake at three of its four stops** (`stakes`, `landing`, `boot`). Its boards are built at `eelgrass` only. The other stops get 20 boats and 4 lanterns, and the people stand and walk between the boats, where the game finds nothing under them but the bed, 1.7 to 2.4 m under water. They need boards at each stop, and `up` for the people. The check leaves these three stops out.
+- **The camp of the Tents of the Long Grass is put up in the wood.** At its four stops 13, 23, 22 and 22 of 35 pieces have a trunk through them. The tents need other sites, or the trees taken out when the land is built. One without a name (crowd 5) works at a rail that lies in a giant tree at `rings`: left as they are.
+- Porter Kuan camps in a fenced millet field at Starsilver Rest. It does no harm, but looks odd.
+
 ## Look at
 
+0. Porter Kuan at Starsilver Rest (`-only turnsplay -turns -at 10 -who cloudpiercer:porterWithTheStove:kuan`, on a day when they are there): "their way … is clear" was NOT, has to be PASS.
 1. The voice under the awning, Eel Lantern Market (`blackwindMarsh:eelLanternMarket:news`), at 21 h: walks on the boards, not in them, and does not hop.
 2. Pan, Seafoot, at 10 h: `-only turnsplay -who kunlun:townSeafoot:pan -turns`: "their way … is clear" was NOT, has to be PASS.
 3. Sister Qiong, Lashed Market, after 20 h: stands on the boards, not in them (`up` 1.37).

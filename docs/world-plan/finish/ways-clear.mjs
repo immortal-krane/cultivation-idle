@@ -3,8 +3,9 @@
 //   node docs/world-plan/finish/ways-clear.mjs [land ...] [--spots <folder>] [--json <file>]     worst first; ends with 1 if anything is wrong
 // Where the game has them walk: people with a name on the ground, or up on a floor, a step or a board of at most 0.44 m (School.cs, Along). The nameless
 // keep to the ground (Editor/FoothillsWays.cs, Often), so what is over 0.12 m swallows their feet: told as "low steps", not counted as wrong. A bench or a
+// A place that moves ("stops", School.Roams.cs) takes everybody along: their ways are walked at every stop, round what is put out there. Not where it floats.
 // fire is no floor ("over a thing"). A body is 0.5 m wide and is looked at from 0.5 m over its feet to 1.6 m. Trees and stones of the wilds are asked of their own list.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Built, floors, gap } from './solids.mjs'
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Built, floors, gap, room } from './solids.mjs'
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, '../../..'), TILES = path.join(ROOT, 'unity/AscendantDaoSteam/Assets/World/Built')
 export const Each = 0.25, Wide = 0.25, Low = 0.12, FLOOR = /Open$|flatPine|boardwalk|terrace|landing|step|stair|Gate|Walls between|bridge|Colliders/i, wrong = f => f.kind !== 'brushes' && f.kind !== 'feet in', Steep = 45.5 /* the game itself finds no floor on steeper ground */, WORST = ['no ground', 'waist-deep in', 'through', 'in water', 'jumps up or down', 'steep ground', 'over a thing', 'feet in']
 export const SPOTS = path.join(ROOT, 'shared/world/spots'), landsOf = dir => fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5))
@@ -34,19 +35,33 @@ export function measure(land, walk, lift = true, r = Wide) {
   } }
   return { len, faults: [...marks.values()] }
 }
+/** Where a place is laid: as the plan has it, and at each of its stops, with what is put out there. */
+export function laid(p) {
+  const run = p.run, o = [{ name: '', to: v => v, out: [] }], mid = run.pivot ?? p.at; for (const [name, s] of Object.entries(run.stops ?? {})) {
+    const rows = (run.changed ?? []).filter(c => c.stop === name || c.id?.startsWith('stop:' + name + '+')); if (!s.at || rows.some(c => c.on === 'water')) continue; const a = (s.turn ?? 0) * Math.PI / 180, c = Math.cos(a), i = Math.sin(a)
+    o.push({ name, to: ([e, n]) => [s.at[0] + (e - mid[0]) * c + (n - mid[1]) * i, s.at[1] - (e - mid[0]) * i + (n - mid[1]) * c], out: rows.filter(q => q.model && q.at && !(q.up > 1.5)).map(q => ({ of: q.model, at: q.at, yaw: ((q.facing ?? 0) + 180) * Math.PI / 180, room: room(q.model) })).filter(q => q.room && q.room[4] > 0.5) })
+  } return o
+}
+const beside = (q, [e, n], r) => { const x = q.at[0] - e, z = q.at[1] - n, c = Math.cos(q.yaw), i = Math.sin(q.yaw), u = x * c - z * i, v = x * i + z * c; return Math.hypot(Math.max(q.room[0] - u, 0, u - q.room[2]), Math.max(q.room[1] - v, 0, v - q.room[3])) < r }
+/** The same as `stand`, [east, north], at every stop at once: the worst of it, and the height at each. */
+export function standAll(land, stops, p, r = Wide, lift = true) { const o = { bad: [], ys: [], steep: 0, floor: false }; for (const s of stops) { const q = s.to(p), a = stand(land, -q[0], -q[1], NaN, r, lift); o.ys.push(a.y); o.steep = Math.max(o.steep, a.steep ?? 90); o.floor ||= a.floor; o.bad.push(...a.bad); for (const t of s.out) if (beside(t, q, r)) o.bad.push(['through', t.of, 1]) } return o }
+/** The same as `measure`, at every stop at once. */
+export function measureAll(land, stops, walk, lift = true, r = Wide) {
+  let len = 0; const faults = []; for (const s of stops) { const w = walk.map(s.to), m = measure(land, w, lift, r); len = m.len; const put = new Map(); if (s.out.length) for (let i = 1; i < w.length; i++) { const l = Math.hypot(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1]); for (let d = 0; d <= l; d += Each) { const q = l ? w[i - 1].map((v, k) => v + (w[i][k] - v) * d / l) : w[i]; for (const t of s.out) if (beside(t, q, r)) { const f = put.get(t.of) ?? { kind: 'through', what: t.of, metres: 0, deep: 1, at: q.map(v => +v.toFixed(1)) }; f.metres += Each; put.set(t.of, f) } } } faults.push(...m.faults.concat([...put.values()]).map(f => s.name ? { ...f, stop: s.name } : f)) } return { len, faults }
+}
 /** Every way of a land: whose, and the object of the plan that holds it. */
 export function* ways(plan) {
-  for (const [place, p] of Object.entries(plan.places ?? {})) {
-    let who = 0; for (const q of p.run.people ?? []) { let n = 0; const path = `/places/${place}/run/people/${who++}`; for (const t of q.day ?? [q]) { if (t.walk) yield { path: q.day ? path + '/day/' + n : path, place, who: q.id, name: q.name ?? q.id, named: true, nth: n, turn: t }; n++ } }
-    let n = 0; for (const t of p.run.crowd ?? []) { if (t.walk) yield { path: `/places/${place}/run/crowd/${n}`, place, who: 'crowd ' + n, name: `a ${t.look} without a name (${n})`, named: false, nth: 0, turn: t }; n++ }
+  for (const [place, p] of Object.entries(plan.places ?? {})) { const stops = laid(p), goes = !!p.run.stops;
+    let who = 0; for (const q of p.run.people ?? []) { let n = 0; const path = `/places/${place}/run/people/${who++}`; for (const t of q.day ?? [q]) { if (t.walk) yield { path: q.day ? path + '/day/' + n : path, place, who: q.id, name: q.name ?? q.id, named: true, lift: true, stops, nth: n, turn: t }; n++ } }
+    let n = 0; for (const t of p.run.crowd ?? []) { if (t.walk) yield { path: `/places/${place}/run/crowd/${n}`, place, who: 'crowd ' + n, name: `a ${t.look} without a name (${n})`, named: false, lift: goes, goes, stops, nth: 0, turn: t }; n++ }
   }
 }
 const score = f => (WORST.length - WORST.indexOf(f.kind)) * 100 + Math.min(99, f.metres * f.deep)
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1] }, dir = opt('--spots') ?? SPOTS, json = opt('--json'), low = new Set(), all = [], sum = { true: [0, new Set()], false: [0, new Set()] }
-  for (const land of landsOf(dir)) { if (args.length && !args.includes(land)) continue; for (const w of ways(JSON.parse(fs.readFileSync(path.join(dir, land + '.json'), 'utf8')))) { const m = measure(land, w.turn.walk, w.named); sum[w.named][0]++; for (const f of m.faults) { if (!wrong(f)) { if (f.kind === 'feet in') low.add([land, w.place, w.who, w.nth].join()); continue } sum[w.named][1].add([land, w.place, w.who, w.nth].join()); all.push({ land, place: w.place, who: w.who, nth: w.nth, name: w.name, named: w.named, len: +m.len.toFixed(1), ...f }) } } }
+  for (const land of landsOf(dir)) { if (args.length && !args.includes(land)) continue; for (const w of ways(JSON.parse(fs.readFileSync(path.join(dir, land + '.json'), 'utf8')))) { const m = measureAll(land, w.stops, w.turn.walk, w.lift); sum[w.named][0]++; for (const f of m.faults) { if (!wrong(f)) { if (f.kind === 'feet in') low.add([land, w.place, w.who, w.nth].join()); continue } sum[w.named][1].add([land, w.place, w.who, w.nth].join()); all.push({ land, place: w.place, who: w.who, nth: w.nth, name: w.name, named: w.named, len: +m.len.toFixed(1), ...f }) } } }
   all.sort((p, q) => q.named - p.named || score(q) - score(p)); if (json) fs.writeFileSync(json, '[' + all.map(f => JSON.stringify(f)).join(',\n') + ']\n')
   console.log(`people with a name: ${sum.true[0]} ways, ${sum.true[1].size} wrong; without a name: ${sum.false[0]} ways, ${sum.false[1].size} wrong; ${low.size} in low steps`)
-  for (const f of all) console.log(`${f.land} ${f.place} ${f.name}: ${f.kind}${f.what && ' ' + f.what} at ${f.at.join('/')}, ${f.metres.toFixed(1)} m of ${f.len}, ${f.deep.toFixed(1)}`)
+  for (const f of all) console.log(`${f.land} ${f.place} ${f.name}: ${f.kind}${f.what && ' ' + f.what}${f.stop ? ' (stop ' + f.stop + ')' : ''} at ${f.at.join('/')}, ${f.metres.toFixed(1)} m of ${f.len}, ${f.deep.toFixed(1)}`)
   process.exitCode = all.length ? 1 : 0
 }

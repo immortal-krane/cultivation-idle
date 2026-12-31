@@ -19,6 +19,11 @@ function kitMesh(file, link) {
   if (!m.tris.has(link)) { const q = m.of.get(link); m.tris.set(link, q ? { name: q.part ?? q.name, t: q.shape().split('|').filter(Boolean).flatMap(f => f.split('/').flatMap(v => { const c = v.split(',').map(Number); return [-c[0] / 1000, c[1] / 1000, c[2] / 1000] })) } : null) }
   return m.tris.get(link)
 }
+const sizes = new Map()
+/** How much room a kit model takes, seen from above: [x0, z0, x1, z1, how high]; null for one the kit does not have. */
+export function room(model) {
+  if (!sizes.has(model)) { const f = model + '.glb'; let o = null; if (fs.existsSync(path.join(KIT, f))) { o = [1e9, 1e9, -1e9, -1e9, 0]; for (const k of meshes(fs.readFileSync(path.join(KIT, f))).keys()) { const t = kitMesh(f, k)?.t ?? []; for (let i = 0; i < t.length; i += 3) { o[0] = Math.min(o[0], t[i]); o[1] = Math.min(o[1], t[i + 2]); o[2] = Math.max(o[2], t[i]); o[3] = Math.max(o[3], t[i + 2]); o[4] = Math.max(o[4], t[i + 1]) } } } sizes.set(model, o) } return sizes.get(model)
+}
 /** A mesh the land's own build wrote as text beside its tiles. */
 function ownMesh(file) {
   const s = fs.readFileSync(file, 'latin1'); if (!s.startsWith('%YAML')) return null

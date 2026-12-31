@@ -16,12 +16,15 @@ Nobody in runs 1 to 4 has a way that goes through anything, so every line has to
 | 4 | Over midnight, with a real sleep | `-at 23.5 -who blackwindMarsh:bloodMoonOutpost:lantern`, then `-again` on the same account | where the hour has them, before and after 0 h |
 | 5 | What it costs, where most walk at once (six people) | `-cost -at 10 -who kunlun:unswornHouse:qiao` | under 0.1 ms, 0 garbage |
 
+**Played in World-e6, 31 December: runs 1 to 4, 84 PASS and 1 FAIL.** The FAIL is Porter Kuan's way (run 2), which begins in a scarecrow at one of their stops: a fault of the way and not of the turns, mended in `after-e6-ways-clear`. The ten pictures (runs 1 to 3) were looked at: whoever is spoken to stands still and faces the player, on the way as well as standing, and nobody is in a wall or in the ground. Where the player stands right in front, they hide the other's feet. Run 4 leaves no pictures. By hand the task of run 1 is still to be taken, and run 5 waits for a quiet hour.
+
 ## In World-e7
 
 | # | What | Run | Good when |
 | --- | --- | --- | --- |
 | 6 | All ways, on the lands as built | `node docs/world-plan/finish/ways-clear.mjs` | 0 and 0 wrong |
 | 7 | The feet, filmed | `-only feetwalk -shots -turns -who redDust:underArchMarket:duan,emberWastes:throat:ni,kunlun:townSeafoot:pan,soulValley:lampNames:miao` | slide under 0.4 m a second, a foot back 0.78 to 1.1 of the pace; somebody looks at the 12 pictures of each |
+| 7b | Run 2 once more, on a day when Kuan is at Starsilver Rest | as run 2 | all lines PASS, the way too |
 | 8 | Mended ways | `-only turnsplay -turns -at 10 -who soulValley:lampNames:miao,kunlun:townSeafoot:pan`; `-at 20.5 -who thousandIsles:lashedMarket:qiong,frostpeak:lowthaw:long` | "their way is clear" for three; Sister Qiong stands on the boards (the check will say that they have no way: right) |
 | 9 | A task with a mended walker at an hour: Ah Chang gives "Nobody has been here" from 4 to 7 h, and is out from 5.5 h | by hand, as run 1, at `redDust:underArchMarket` | as run 1 |
 | 10 | The old way is still there | `-only feetwalk -noturns -who redDust:underArchMarket:duan` | FAIL for walking on the spot, as today |
