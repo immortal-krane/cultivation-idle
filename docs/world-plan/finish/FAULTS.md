@@ -300,9 +300,9 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 
 ## Ember, Kunlun and the Venom Jungle in World-e7 (31 December)
 
-Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Seafoot's road, no rams in the long house, lamps on the boards at High Loosetop, posts at the Beast Track; the woman of the Venom Jungle has a way home (build report, 0 without).
+Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Seafoot's road, no rams in the long house, lamps on the boards at High Loosetop on the night of the bridges, posts at the Beast Track; the woman of the Venom Jungle has a way home (build report, 0 without).
 
-- **Two walks in Ember snag twice each** and still arrive: Warm Snow Hermitage at 6992.3/-11.0 and 6907.6/-1.0, Twin Basin Baths at 5445.6/297.1 and 5420.7/286.3. By the built land, not yet by a picture: ground of 41 to 68 degrees beside the way at the first three, a wood pile at the second, and at the fourth the way runs through the hot spring. So it looks like the check’s own hand-laid way, not the land. Pictures: `views-e7-rest.txt`.
+- **Two walks in Ember snag twice each** and still arrive: Warm Snow Hermitage at 6992.3/-11.0 and 6907.6/-1.0, Twin Basin Baths at 5445.6/297.1 and 5420.7/286.3. By the built land and by close pictures (`unity/out/e7/rest-emberWastes`): ground of 41 to 68 degrees beside the way at the first three, a wood pile at the second, and at the fourth the way runs through the hot spring. So it looks like the check’s own hand-laid way, not the land. Mend: lay the two ways of `play-places.json` round them.
 - **The Struck Table, Kunlun:** four folded robes are to be seen, fourteen were laid down.
 - **Hornfold, Kunlun:** the gatepost has no horns, and the wall of the fourth step is a broken stump free in the lane.
 - **The Beast Track, Venom Jungle:** still no rings.
@@ -316,3 +316,5 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 ## Found in World-e7 by playing (31 December, afternoon)
 
 - **A stone heap lies on the hatch of the Dry Aqueduct** (Red Dust, 1240.6/-1194.6; picture `unity/out/e7/again-under-redDust/under-redDust-dryAqueduct-mouth.png`). A walker coming straight at it slides round the heap, misses the steps and is not taken in. Whether one gets in from the side is not tried. The heap is not in the layout: heaps of the same look lie scattered over that plain, so it is most likely strewn. Then nothing strewn may lie within about 4 m before a way down. Not mended. The 26 ways down of the new places are walked into next (`unity/out/e7/mouths`), to see where else.
+- **A light burns on where its lamp or fire is not:** ten glows on the bridges of High Loosetop on every evening, though the lamps stand there on one night of the year; a glow on bare ground by night at the two stops of the Ashen Wanderers (ridge and ford) where the camp is not. Seen in `rest-emberWastes` (campRidge-22, campFord-22) and `new-venomJungle` (highLoosetop-dusk-b). `DayLight.cs` picks its lights from the built list (`set.at`), and no check there asks whether the thing is shown.
+- **Cooling Ford, Ember:** the camp of the Ashen Wanderers at its stop by the river (4632/138) stands in the town's fenced vegetable beds.
