@@ -1,0 +1,18 @@
+# Views for World-e7, second round (31 December, ex-lands-2): rows that lack only a picture. 11 pictures, one start.
+# AscendantDao.exe -savecheck views -views <this file> -account <a test cultivator of mirageSands> -out unity/out/e7/r2-mirageSands
+# E416.1a the kiln with nine chains to their posts
+mirageSands-nineChainKiln-chains-a eye 4519.6 -3126.6 2.5 190 -8 0 hour=11 floor=24.0
+# E419.2c the lens standing in its glass on the deck
+mirageSands-sandReadersTower-lens-11-a eye 6532.9 -2430.3 2.5 180 16 0 hour=11 floor=22.9
+mirageSands-sandReadersTower-lens-22-a eye 6532.9 -2430.3 2.5 180 16 0 hour=22 floor=22.9
+# E422.1a E422.r1 six small foxes lying about: small animals, not hunters?
+mirageSands-courtOfSmallFoxes-lying-a eye 5490.4 -2903.5 2.5 320 18 0 hour=18.5 burst=2 every=1 floor=32.8
+# E422.1a E422.r1 three foxes looking, two going round
+mirageSands-courtOfSmallFoxes-saddle-a eye 5484.3 -2891.6 2.5 60 18 0 hour=18.5 burst=2 every=1 floor=35.2
+# E424.1a the first pit: is there a hole with a digger's edge?
+mirageSands-diggersCamp-pit1-a eye 7527.4 -2712.6 2.5 180 19 0 hour=11 floor=23.2
+# E424.1a the second pit
+mirageSands-diggersCamp-pit2-a eye 7527.9 -2705.3 2.5 290 11 0 hour=11 floor=23.9
+# E420.play the dune that runs, with the bell
+mirageSands-duneThatRuns-10-a eye 7214.2 -3548.0 2.5 120 11 0 hour=10 floor=27.8
+mirageSands-duneThatRuns-22-b eye 7216.6 -3575.4 2.5 50 5 0 hour=22 floor=25.3

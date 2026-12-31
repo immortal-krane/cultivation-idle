@@ -1,0 +1,4 @@
+# Views for World-e7, second round (31 December, ex-lands-2): rows that lack only a picture. 4 pictures, one start.
+# AscendantDao.exe -savecheck views -views <this file> -account <a test cultivator of thousandIsles> -out unity/out/e7/r2-thousandIsles
+# E443.2a E443.r1 birds rising by the thousand as one runs through
+thousandIsles-tenThousandWings-rising run 8599 -1138 0 50 0 9 hour=11 burst=4 every=0.4
