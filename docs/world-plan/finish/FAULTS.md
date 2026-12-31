@@ -304,3 +304,7 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 - **The Beast Track, Venom Jungle:** still no rings.
 - **The Strangler Court, Venom Jungle:** the halls still look alike; only the kitchens have a thing of their own.
 - **Views that point at old places:** `pen` and `road` in `views-aim-kunlun.txt`, `newRope` in `views-aim-venomJungle.txt`; and the place views of the Ember Vents (into the hillside) and the Pill Terrace (behind a roof).
+
+## The marsh in World-e7 (31 December)
+
+- **The other town, Blackwind Marsh:** from the shore at 21 h it is six dark boards with hard edges and gaps that lie on the water, with yellow patches; it does not read as a town's reflection (`unity/out/e7`, E255.1-town-21-a and -b). Its row is E255.1.
