@@ -174,6 +174,7 @@ export function roomsPage(kinds, names = null, defsOf = () => ({})) {
     if (a.is === 'use') return [`- ${a.label ? `**${a.label}:** ` : ''}${names ? moreWork(a.work, names.find, names) : a.work.is}`];
     if (a.is === 'sit') return [`- ${named(`you sit down and cultivate. ${a.says}`)}`];
     if (a.is === 'bench') return [`- ${named(`the page of ${(names?.skills[a.craft] ?? a.craft).toLowerCase()}`)}`];
+    if (a.is === 'hire') return [`- ${named(`the page of ${(names?.skills[a.craft] ?? a.craft).toLowerCase()} until tomorrow, for the price of ${a.beds} beds; free once this town has known you for ${a.until} days`)}`];
     if (a.is === 'books') return [`- ${named(a.book ? 'opens one of the game’s own books' : 'opens a shelf of the game’s own books')}`];
     if (a.is === 'work') return [`- ${named(a.says)}`, ...a.among.map((x) => `   - **${x.label}:** ${x.tell}`), `   - *If it is wrong:* ${a.wrong}`, `   - *If it is right:* ${a.end}`];
     if (a.is === 'own') return [`- ${named(OWN[a.page])}`];
