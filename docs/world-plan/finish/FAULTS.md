@@ -241,3 +241,8 @@ For the client or a pose:
 
 - **The great serpent among its skins, Coast (E398.2b):** it rears with open jaws where it should sleep.
 - **The moths of the Loom Trees, Venom Jungle:** nearly black at dusk; a little light of their own would help.
+
+## Two moving places, found on 31 December (World-e6)
+
+- **The Eel Lantern Market is empty at a stop without boards.** Seen at `stakes`, 20.5 h (`unity/out/e6/eel-stops`): lit boats, no boards, nobody to be seen. Its boards are built at `eelgrass` only; by measurement its people stand on the bed at `stakes`, `landing` and `boot`, 1.7 to 2.4 m under water. Asked of living-world for World-e7, without a land built if that goes.
+- **The Tents of the Long Grass stand in the wood.** By measurement, not seen: 13, 23, 22 and 22 of the camp's 35 pieces have a trunk through them at its four stops. Wants other sites or trees taken out, so a build of the Wilds. Open.
