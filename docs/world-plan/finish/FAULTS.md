@@ -195,3 +195,19 @@ Good: the hall in the hollow tree is gone into and out of twice, the ice cave an
 - The cells and the round room are built and not yet gone into.
 
 **Frame times, two rounds in quiet, World-e5 beside World-e6, 15 spots:** middle frame 2.3 to 3.8 ms in both, no spot more than 0.2 ms apart, on average the same. **Low mist:** at most 0.1 ms, mostly 0.05 (marsh, river, and by night at the Soul Valley's river 0.05 and the bridge 0.02). **The camera's look for room at every picture indoors:** 0.16 ms in one round, -0.04 in the other: not settled, it lies within what two rounds differ.
+
+## From aiming the pictures anew, 31 Dec (ex-lands-2; the built lands read by aim.mjs, and `unity/out/e6/aim-emberWastes`)
+
+For the next build of the lands (layout). The first three are measured in the built land, not seen in a picture:
+
+- **Dewfield, Leviathan Coast (E406.1):** no water at the sluice (10162/1428, ground 8 m up); the nearest lies 82 m away at 10126/1498. The lotus wants a pond there.
+- **Goldsteps, Thousand Isles (E449.1):** the pier's spot (9643/-2099) lies 6.5 m up among the barns, 84 m from the sea (9643/-2183). Move it to the shore.
+- **Ropewater, Venom Jungle (E234.1c):** the new rope (3101/-5041) is put down inside a shop, 10 m from the bell post; the rope ferry hangs between its towers at 3050/-4958 and 3009/-4961.
+- **The Pill Terraces, Ember (E362.r1):** seen from below, a sect but not five steps; the whole rises about 5 m over 90 m. A question of taste too: higher terraces, or other words.
+- **Emberhook, Ember (E386.r1):** the small scorpions lie on the open ground and not on the walls (`does: lies`, meant was `clings`).
+
+For the client:
+
+- **Snow and ash at the Warm Snow Hermitage (E368.1a, E368.r1):** they do fly, in every season, but nobody can tell. A mote of kind `blow` is a body about 3 cm wide, so at ten metres the drawn outline covers it: white snow and grey ash are both black specks. They also blow level and never fall. Mend: no outline on motes, three times the size (`tall` in the layout, 0.05 now), and a slow fall for these two rows. The down at the Roc's Sill (E147.2a) is made the same way and will look the same.
+- **The cloud of the Ember Vents (E363.1a):** a stack of white, hard-edged lumps like crumpled paper, and at its end one thin white thread up into the sky. Softer lumps, and let it fade instead of growing thin (`School.Shown.Things.cs`, `Vent`).
+- **The water at the Salamander's Ember Tomb:** two flat rings of blue-green with a hard edge on the cracked ground, like a painted plate. It wants a rim of stones or wet earth.
