@@ -341,3 +341,5 @@ Nothing of it is written yet.
 - **Hoofmarsh Stud (E011.1a):** the herd grazes against the house, one buffalo on its doorstep; a little further out would be better. Written: `after-e7-willow-to-see`.
 - **Lamp Road (E111.1a):** the twenty people with lanterns (4 to 6 h) are not there at half past four.
 - **Seclusion Terrace, Azure (E041.play):** a bare slope with firs; no terrace, bench or mat is seen.
+- **The lane to the Basking Banks, Blackwind Marsh:** near -3254/-3404 the lane as built cuts a corner of the layout (which goes round by -3250/-3398) and runs through a gully, half a metre under the water with a bank of some 1.5 m behind it; the walk of World-e8 stuck there twice. The check now goes round it on dry ground; the lane itself is open.
+- **Moon Piles, Blackwind Marsh:** no lane or boardwalk leads on to its decks; on foot one comes there over open ground from the north (-2838/-3254 to -2778/-3254, wading at most). By the ground's heights, not walked yet.
