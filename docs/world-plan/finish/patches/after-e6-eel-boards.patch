@@ -1,0 +1,275 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs
+new file mode 100644
+index 000000000..a95022599
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs
+@@ -0,0 +1,58 @@
++// The Eel Lantern Market on the water (School.Decks.cs; -only eelboards): at each of the three stops without boards of the land's own, whoever comes is set
++// down on them, nobody of the market stands under water, somebody answers the key, and one walks down the gangway and up again. Any account will do, on any
++// day: the check puts the market at the stop itself. With -noboards every stop fails.
++using System.Collections;
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.InputSystem;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void EelBoardsPart() { More["eelboards"] = t => t.EelBoardsRun(); }
++
++        IEnumerator EelBoardsRun()
++        {
++            const string land = "blackwindMarsh"; string was = School.EelStop; Keys(); Weather.Here.Hold("clear"); k.clock.running = false; k.clock.hour = 21f;
++            var gate = k.Spot(land, SaveKeeper.Arrival) ?? System.Array.Find(k.places, q => q.region == land); if (gate == null) { Say(false, "eelboards: no way into the Marsh"); yield break; }
++            foreach (string stop in new[] { "stakes", "landing", "boot" })
++            {
++                string head = "eelboards " + stop + ": "; bool hot; School.EelStop = stop; yield return Put(gate.at, gate.facing); yield return Until(() => School.Here != null && School.Here.Land_ == land, 90f);
++                School.Place p = null; School.Soon(); yield return Until(() => (p = School.Named(School.Eels)) != null && p.want == stop, 40f); if (p == null || p.want != stop) { Say(false, head + "the market does not go there"); continue; }
++                var ways = School.WaysInto(School.Eels); k.rig.Return(ways); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(3f);
++                float over = w.transform.position.y - Waters.Over(w.transform.position, out hot); Say(over > 0.2f && over < 0.8f && Flat_(w.transform.position - p.at).magnitude < 34f, head + "one is set down on the boards: " + over.ToString("0.00") + " m over the water, " + Flat_(w.transform.position - p.at).magnitude.ToString("0") + " m from the middle");
++
++                // Everybody who is out at this hour: where are their feet?
++                yield return Until(() => { foreach (var one in p.people) if (!one.absent && one.now != null && (one.body == null || one.body.go == null)) return false; return true; }, 25f);
++                int seen = 0, out_ = 0, named = 0; var under = new List<string>(); School.One talk = null;
++                foreach (var one in p.people)
++                {
++                    if (one.absent || one.now == null) continue; out_++; if (one.body == null || one.body.go == null) { under.Add((one.id.Length > 0 ? one.id : "one of the crowd") + " not to be seen"); continue; }
++                    seen++; if (one.id.Length > 0) named++; var at = one.body.go.transform.position; float dry = at.y - Waters.Over(at, out hot); if (dry < 0.2f || dry > 0.8f) under.Add((one.id.Length > 0 ? one.id : "one of the crowd") + " " + dry.ToString("0.00")); else if (talk == null && one.id.Length > 0 && one.now.walk == null) talk = one;
++                }
++                Say(seen > 0 && under.Count == 0, head + seen + " of " + out_ + " people stand on boards (" + named + " with a name)" + (under.Count == 0 ? "" : ": NOT " + string.Join(", ", under)));
++                Snap("eel-" + stop + "-lane"); yield return new WaitForSecondsRealtime(0.5f);
++
++                if (talk == null) Say(false, head + "nobody with a name to speak to");
++                else
++                {
++                    TurnsStand(talk, 1.5f, 0f); yield return new WaitForSeconds(1.2f); string near = School.Eels + "."; yield return Until(() => Folk.Here.Says && Folk.Here.Near_.Contains(near), 3f);
++                    if (!Folk.Here.Says || !Folk.Here.Near_.Contains(near)) Say(false, head + "nobody beside " + talk.id + " offers themself; near is \"" + Folk.Here.Near_ + "\"");
++                    else { yield return Press(Key.E, 0.3f); yield return Until(() => Folk.Here.PageOpen || Folk.Here.Spoke.Length > 0, 5f); Say(Folk.Here.PageOpen || Folk.Here.Spoke.Length > 0, head + "beside " + talk.id + " somebody answers the key: " + Folk.Here.Near_); Snap("eel-" + stop + "-speaks"); yield return new WaitForSecondsRealtime(0.5f); k.Hud.CloseAll(); yield return new WaitForSecondsRealtime(0.5f); }
++                }
++
++                // Down the gangway, and up again.
++                Vector3 a, b; if (!School.GangwayNow(out a, out b)) { Say(false, head + "no gangway"); continue; }
++                w.Teleport(a + Vector3.up * 0.1f, Heads_(Flat_(b - a))); k.rig.follow.yaw = Heads_(Flat_(b - a)); yield return new WaitForSeconds(0.5f);
++                for (int turn = 0; turn < 2; turn++)
++                {
++                    var to = turn == 0 ? b + Flat_(b - a).normalized : a; float deep = float.MinValue; w.steerTo = to; w.steerRun = false;
++                    yield return Until(() => { deep = Mathf.Max(deep, Waters.Over(w.transform.position, out hot) - w.transform.position.y); return Flat_(w.transform.position - to).magnitude < 0.6f; }, 25f); w.steerTo = null; float left = Flat_(w.transform.position - to).magnitude;
++                    Say(left < 0.7f && deep < Waters.Wade, head + (turn == 0 ? "down the gangway and off it" : "and up again") + (left < 0.7f ? "" : ": STUCK " + left.ToString("0.0") + " m before the end") + ", never deeper than " + Mathf.Max(0f, deep).ToString("0.00") + " m"); if (turn == 0) { Snap("eel-" + stop + "-gangway"); yield return new WaitForSecondsRealtime(0.5f); }
++                }
++            }
++            School.EelStop = was; School.Soon(); k.Hud.CloseAll();
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs.meta
+new file mode 100644
+index 000000000..9e5a5e3c4
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.EelBoards.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 73ed207bc303f590e3f3c6166e62ab2f
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Decks.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Decks.cs
+new file mode 100644
+index 000000000..0e43c61f9
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Decks.cs
+@@ -0,0 +1,145 @@
++// The boards of the Eel Lantern Market where it lies on open water. At Eelgrass they are built with the land; at its other three stops the land has
++// its boats and lamps and nothing between them, and everybody of it stood on the bed of the lake, two metres under. So the game lays them itself: a
++// lane between the two rows of boats, level with their decks, a passage through the far row to the boards behind it, and a gangway to where one can
++// wade. Whoever and whatever belongs to the market stands on them. They come and go with the market. -noboards: as it was.
++//
++// -eelstop stakes|eelgrass|landing|boot: the market lies there whatever day it is, to look at it. The engine is not told, so what is said of the
++// place where it lies may be another's.
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class School
++    {
++        internal const string Eels = "blackwindMarsh:eelLanternMarket";
++        internal static string EelStop = Route.Arg("-eelstop");
++        static readonly bool noBoards = Route.Flag("-noboards");
++
++        /// <summary>The lake's level, the same at all three stops, and the boards' top over it: a little under the boats' decks (0.5 m), so a bow lies over the edge.</summary>
++        const float Lake = 0.04f, BoardsUp = 0.4f;
++        const float BoardsSeen = 260f, BoardsKept = 45f, Lengthwise = 138f, Comes = 28.8f; // metres; which way the lane runs at home; how far along it one is set down
++
++        // Along the lane from the middle of the market, and to the right of it: from, to, from, to. docs/world-plan/finish/eel-boards.mjs reads these and measures them.
++        static readonly float[][] Strips =
++        {
++            new[] { -22f, 31f, -3.95f, 1.7f }, // the lane
++            new[] { -1.3f, 0.9f, 1.7f, 9.6f }, // the passage, where the traveller stands
++            new[] { -22f, -19.7f, 1.7f, 10f }, // beside the last boat
++            new[] { -4.6f, 7.9f, 9.6f, 12f },  // behind the boats, for two of the lamps
++        };
++        /// <summary>Boats whose oar lies over the edge of the lane, and goes down through it: a plank is short there.</summary>
++        static readonly float[][] Oars = { new[] { -17.9f, 5.5f }, new[] { -14f, 5.5f }, new[] { -7f, 5.6f }, new[] { -2.9f, 5.4f }, new[] { 2.5f, 5.7f }, new[] { 6.4f, 5.5f }, new[] { 10.3f, 6.1f }, new[] { 15f, 5.6f }, new[] { 18.9f, 6.1f }, new[] { 27.6f, 5.1f } };
++        /// <summary>The gangway of a stop: where it leaves the lane (along, right), which way (0 along, 90 right), how far it is level, how long it is, and how high it ends.</summary>
++        static readonly Dictionary<string, float[]> Gangways = new Dictionary<string, float[]>
++        {
++            { "stakes", new[] { 27f, -3.4f, 300f, 13.5f, 17.5f, -0.27f } },
++            { "landing", new[] { 30.5f, -1f, 350f, 4f, 7f, 0.17f } },
++            { "boot", new[] { 30.5f, -1f, 0f, 1.5f, 3.5f, 0.42f } },
++        };
++        const float GangHalf = 1.1f;
++
++        List<Place> boardsOf; Place eels; Transform boards; string boardsAt = "";
++        /// <summary>The stop whose boards are laid, or nothing (the check asks).</summary>
++        internal static string BoardsAt { get { return Here != null ? Here.boardsAt : ""; } }
++
++        static string StopOf(Place p, string said) { return EelStop != null && p.name == Eels ? EelStop : said; }
++
++        /// <summary>Lays them where the market lies and takes them up when it has gone. Whoever still stands on them keeps them under their feet.</summary>
++        void LayBoards(Vector3 you)
++        {
++            if (noBoards) return;
++            if (boardsOf != places) { boardsOf = places; eels = null; foreach (var p in places) if (p.name == Eels) eels = p; }
++            string want = eels != null && Gangways.ContainsKey(eels.stop) && eels.stops.ContainsKey(eels.stop) && Flat(you, eels.at) < BoardsSeen ? eels.stop : "";
++            if (want == boardsAt) return;
++            if (boards != null) { if (eels != null && Flat(you, boards.position) < BoardsKept) return; Destroy(boards.gameObject); boards = null; }
++            boardsAt = want; if (want.Length > 0) boards = Boarding(eels, want);
++        }
++
++        /// <summary>The middle of the market at that stop, on the water, and the way its lane runs there.</summary>
++        static void Berth(Place p, string stop, out Vector3 at, out Quaternion turned)
++        {
++            var s = p.stops[stop]; at = To(p, s, p.pivot); at.y = Lake; turned = Quaternion.Euler(0f, Lengthwise + 180f + s.turn, 0f);
++        }
++
++        Transform Boarding(Place p, string stop)
++        {
++            Vector3 at; Quaternion turned; Berth(p, stop, out at, out turned); var go = new GameObject("Eel market boards"); go.transform.SetPositionAndRotation(at, turned); go.transform.SetParent(transform, true);
++            foreach (var s in Strips) Slab(go, new Vector3((s[2] + s[3]) * 0.5f, BoardsUp - 0.1f, (s[0] + s[1]) * 0.5f), new Vector3(s[3] - s[2], 0.2f, s[1] - s[0]));
++            var g = Gangways[stop]; Vector3 a, b, c; Gang(g, out a, out b, out c); Leaning(go.transform, a, b); Leaning(go.transform, b, c);
++            go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("eel market boards " + stop, h => Planked(h, g)); go.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
++            Physics.SyncTransforms(); return go.transform;
++        }
++        static void Slab(GameObject on, Vector3 mid, Vector3 size) { var b = on.AddComponent<BoxCollider>(); b.center = mid; b.size = size; }
++        /// <summary>Where a gangway begins, where it starts to slope and where it ends: the middle of its top, as the market has it.</summary>
++        static void Gang(float[] g, out Vector3 a, out Vector3 b, out Vector3 c)
++        {
++            var way = Quaternion.Euler(0f, g[2], 0f) * Vector3.forward; a = new Vector3(g[1], BoardsUp, g[0]); b = a + way * g[3]; c = a + way * g[4]; c.y = g[5] - Lake;
++        }
++        /// <summary>Something solid under one stretch of it.</summary>
++        static void Leaning(Transform on, Vector3 a, Vector3 b)
++        {
++            var go = new GameObject("Gangway"); var way = Quaternion.LookRotation(b - a); go.transform.SetParent(on, false); go.transform.localPosition = (a + b) * 0.5f - way * Vector3.up * 0.1f; go.transform.localRotation = way; Slab(go, Vector3.zero, new Vector3(GangHalf * 2f, 0.2f, Vector3.Distance(a, b)));
++        }
++
++        // ------------------------------------------------------------ what they look like
++
++        const float Plank = 0.36f, Gap = 0.018f, Thick = 0.07f;
++        static readonly string[] Woods = { "#6a5140", "#5f4839", "#735a46", "#665040" };
++
++        static void Planked(HandMesh h, float[] g)
++        {
++            Color beam = HandMesh.Ink("#3d2f26"); int n = 0;
++            for (int k = 0; k < Strips.Length; k++)
++            {
++                var s = Strips[k]; float mid = (s[2] + s[3]) * 0.5f;
++                for (float u = s[0] + Plank * 0.5f; u < s[1]; u += Plank, n++)
++                {
++                    float end = s[3]; if (k == 0) foreach (var o in Oars) if (Mathf.Abs(u - (o[0] - 0.48f)) < Plank * 0.5f + 0.04f) end = Mathf.Min(end, o[1] - 5.35f);
++                    float wide = Mathf.Min(Plank, (s[1] - u) * 2f) - Gap; if (wide < 0.05f) continue; var wood = HandMesh.Ink(Woods[(n * 7 + n / 3) % Woods.Length]);
++                    if (k > 0) { Deal(h, s[2], end, u, wide, wood); continue; }
++                    float joint = mid + (n % 2 == 0 ? -0.9f : -0.2f); Deal(h, s[2], joint - Gap * 0.5f, u, wide, wood); Deal(h, joint + Gap * 0.5f, end, u, wide, HandMesh.Ink(Woods[(n * 5 + 1) % Woods.Length]));
++                }
++                bool along = s[1] - s[0] > s[3] - s[2]; float lng = along ? s[1] - s[0] : s[3] - s[2], from = along ? s[0] : s[2];
++                for (int side = 0; side < 2; side++)
++                {
++                    float off = along ? (side == 0 ? s[2] + 0.3f : s[3] - (k == 0 ? 1.7f : 0.3f)) : side == 0 ? s[0] + 0.25f : s[1] - 0.25f; float m = from + lng * 0.5f, y = BoardsUp - Thick - 0.08f;
++                    h.Box(along ? new Vector3(off, y, m) : new Vector3(m, y, off), along ? new Vector3(0.14f, 0.16f, lng) : new Vector3(lng, 0.16f, 0.14f), beam);
++                    for (float d = 0.5f; d < lng; d += 4.2f) Pile(h, along ? off : from + d, along ? from + d : off, BoardsUp - Thick, beam);
++                }
++            }
++            Vector3 a, b, c; Gang(g, out a, out b, out c); Gangboards(h, a, b, ref n); Gangboards(h, b, c, ref n); var flat = Quaternion.Euler(0f, g[2], 0f);
++            for (float d = 2.5f; d <= g[3]; d += 3.5f) for (int side = -1; side <= 1; side += 2) { var q = a + flat * new Vector3(side * (GangHalf - 0.2f), 0f, d); Pile(h, q.x, q.z, BoardsUp - Thick, beam); }
++        }
++        static void Deal(HandMesh h, float from, float to, float u, float wide, Color wood) { if (to - from > 0.1f) h.Box(new Vector3((from + to) * 0.5f, BoardsUp - Thick * 0.5f, u), new Vector3(to - from, Thick, wide), wood); }
++        static void Pile(HandMesh h, float x, float z, float top, Color wood) { h.Rod(new Vector3(x, -2.7f, z), new Vector3(x, top, z), 0.1f, 0.09f, wood, wood, 5); }
++        static void Gangboards(HandMesh h, Vector3 a, Vector3 b, ref int n)
++        {
++            float lng = Vector3.Distance(a, b); var way = Quaternion.LookRotation(b - a); int many = Mathf.Max(1, Mathf.RoundToInt(lng / Plank)); float each = lng / many;
++            for (int i = 0; i < many; i++, n++) h.Box(a + way * new Vector3(0f, -Thick * 0.5f, (i + 0.5f) * each), new Vector3(GangHalf * 2f, Thick, each - Gap), HandMesh.Ink(Woods[(n * 7 + n / 3) % Woods.Length]), way);
++            for (int side = -1; side <= 1; side += 2) h.Box((a + b) * 0.5f + way * new Vector3(side * (GangHalf - 0.2f), -Thick - 0.06f, 0f), new Vector3(0.12f, 0.12f, lng), HandMesh.Ink("#3d2f26"), way);
++        }
++
++        // ------------------------------------------------------------ who stands on them
++
++        /// <summary>How far over the bed what belongs to the market has its floor: the boards' height, wherever they are laid. A height the plan gives itself stays.</summary>
++        static float Boarded(Vector3 want, float ground, float up)
++        {
++            var h = Here; if (h.boards == null || up > 0.3f) return up; var q = h.boards.InverseTransformPoint(want);
++            if (q.z < -22.5f || q.z > 31.5f || q.x < -12.5f || q.x > 12.5f) return up; float lift = Lake + BoardsUp - ground; return lift > 0f ? lift + up : up;
++        }
++
++        /// <summary>Where one is set down on coming to the market while it lies on the water: the end of the lane, looking along it. Null when it has no boards there.</summary>
++        static Rig.Footing? OnBoards(Place p)
++        {
++            if (noBoards || p.name != Eels || !Gangways.ContainsKey(p.stop) || !p.stops.ContainsKey(p.stop)) return null; Vector3 at; Quaternion turned; Berth(p, p.stop, out at, out turned);
++            return new Rig.Footing { at = at + turned * new Vector3(0f, 0f, Comes) + Vector3.up * (BoardsUp + 0.3f), facing = turned.eulerAngles.y + 180f };
++        }
++
++        /// <summary>The gangway in the world, for the check: from its first board to its last.</summary>
++        internal static bool GangwayNow(out Vector3 from, out Vector3 to)
++        {
++            from = to = Vector3.zero; var h = Here; if (h == null || h.boards == null) return false; Vector3 a, b, c; Gang(Gangways[h.boardsAt], out a, out b, out c); from = h.boards.TransformPoint(a); to = h.boards.TransformPoint(c); return true;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Decks.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Decks.cs.meta
+new file mode 100644
+index 000000000..dfdbe08d1
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Decks.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 10b489d0d411cfb69c80ca70c9087472
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Roams.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Roams.cs
+index f5cf884ca..5d8679b4d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Roams.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Roams.cs
+@@ -29,7 +29,7 @@ namespace AscendantDao.Game
+         /// <summary>The engine's word on every moving place of the land.</summary>
+         void Roams(JsonValue v)
+         {
+-            if (v.Has("roams")) foreach (var j in v["roams"].Items) foreach (var p in places) if (p.Spot && p.name == Hunts.S(j, "place")) { p.want = Hunts.S(j, "stop"); Open(p); }
++            if (v.Has("roams")) foreach (var j in v["roams"].Items) foreach (var p in places) if (p.Spot && p.name == Hunts.S(j, "place")) { p.want = StopOf(p, Hunts.S(j, "stop")); Open(p); }
+         }
+ 
+         /// <summary>It should be somewhere else than it is. True until nobody of it is to be seen any more, and then it is there.</summary>
+@@ -76,7 +76,7 @@ namespace AscendantDao.Game
+         internal static List<Rig.Footing> WaysInto(string place)
+         {
+             if (Here == null) return null; Place p = null; foreach (var q in Here.places) if (q.Spot && q.name == place) p = q; if (p == null) return null; Open(p); if (p.want != p.stop) Going(p);
+-            var all = new List<Rig.Footing>(); Stop s; bool moved = p.stops.TryGetValue(p.stop, out s);
++            var all = new List<Rig.Footing>(); Stop s; bool moved = p.stops.TryGetValue(p.stop, out s); var boarded = OnBoards(p); if (boarded.HasValue) all.Add(boarded.Value);
+             foreach (var w in p.ways) if (!moved) all.Add(new Rig.Footing { at = w.at + Vector3.up * 0.05f, facing = w.facing }); else Guess(all, To(p, s, w.at), w.facing + s.turn);
+             if (all.Count > 0) { if (!moved) Guess(all, p.at, 0f); return Ours(all); } float far = Mathf.Clamp(p.reach * 0.7f, 6f, 40f);
+             if (!moved) Aboard(all, p);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
+index 2d6b7616a..d4c836d36 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
+@@ -186,7 +186,7 @@ namespace AscendantDao.Game
+             if (rig == null) { rig = keeper.rig; walker = rig.walker; } Listen();
+             var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? StillHere() ?? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
+             if (id != land) { Rest(); skyNow = null; SkyClouds.Lift(); Dry(); land = id; if (id.Length > 0) places = Of(here); }
+-            Carts();
++            Carts(); LayBoards(walker.transform.position);
+             if (places.Count == 0 || Folk.Here == null) return;
+             Ask(); var you = walker.transform.position; float h = keeper.clock.hour;
+             for (int i = 0; i < places.Count; i++)
+@@ -331,7 +331,7 @@ namespace AscendantDao.Game
+             float top = (h.rig.streamer != null ? h.rig.streamer.CoarseHeight(want.x, want.z) : h.walker.transform.position.y) + Mathf.Max(25f, up + 8f), ground = float.NaN, best = float.NaN;
+             int n = Physics.RaycastNonAlloc(new Vector3(want.x, top, want.z), Vector3.down, hits, 25f + Mathf.Max(25f, up + 8f), Solid, QueryTriggerInteraction.Ignore);
+             for (int i = 0; i < n; i++) if (hits[i].collider is TerrainCollider) ground = hits[i].point.y;
+-            if (float.IsNaN(ground)) return false;
++            if (float.IsNaN(ground)) return false; up = Boarded(want, ground, up);
+             for (int i = 0; i < n; i++) if (hits[i].normal.y > 0.7f && Mathf.Abs(hits[i].point.y - ground - up) < off && (float.IsNaN(best) || Mathf.Abs(hits[i].point.y - ground - up) < Mathf.Abs(best - ground - up))) best = hits[i].point.y;
+             if (float.IsNaN(best)) return false; // the terrace has not come with its tile yet
+             at.y = best; return true;
