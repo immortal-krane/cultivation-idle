@@ -174,6 +174,6 @@ About 70 houses round the Lamp Names walked in and out; three stop whoever walks
 
 - **The Mourners' Inn (-3209/2154):** the short flight at -0.3/-5.1 in the room is not got up, a stove stands at it.
 - **The needle house (-3130/2843):** the flight at -2.8/-3.2 stops at 0.8 of 2.0 m, against a board.
-- **`resCommonI` (-2676/1991):** half a metre short on the way in, at a post (1.8/3.5). Its three neighbours of the same kind are walked without a stop.
+- **`resCommonI` (-2676/1991):** half a metre short on the way in, at the seat behind the table (1.8/3.5, `resCommonIRoom3`), not at a post. The room is at fault: from the stool to the front wall it is 0.63 m, and the body is 0.70 m wide. Its three neighbours were walked to the stove and never to such a seat. The table can be used all the same. For structures, when that room is built next: table and stools 0.15 m further in (patches/after-e6-off-the-stair.md).
 
 Not mended; the first two are room plans, so no land has to be built for them.
