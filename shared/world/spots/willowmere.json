@@ -788,11 +788,6 @@
         "what": "landingStage",
         "at": [-52.98, 4.07],
         "turn": 170.4
-       },
-       {
-        "what": "crossingLanternOut",
-        "at": [6.25, 2.57],
-        "turn": 180.0
        }
       ]
      },
@@ -1083,8 +1078,7 @@
      },
      "lantern": {
       "at": [-2659.65, 191.73],
-      "reach": 2.2,
-      "on": "crossingLanternOut#1"
+      "reach": 2.2
      },
      "stove": {
       "at": [-2674.14, 198.32],
@@ -1180,7 +1174,13 @@
      {
       "id": "bothLanterns",
       "model": "crossingLanternLit",
-      "at": [-2660.5, 190.98],
+      "at": [-2658.63, 192.62],
+      "facing": 49
+     },
+     {
+      "id": "not:bothLanterns",
+      "model": "crossingLanternOut",
+      "at": [-2658.63, 192.62],
       "facing": 49
      }
     ],
@@ -5320,7 +5320,7 @@
     "changed": [
      {
       "id": "newCanes",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3096.09, -2373.48],
       "facing": 118
      },
@@ -5358,7 +5358,7 @@
     "motions": [
      {
       "piece": "cane1",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3097.32, -2419.79],
       "facing": 20,
       "how": "sway",
@@ -5368,7 +5368,7 @@
      },
      {
       "piece": "cane2",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3121.93, -2433.05],
       "facing": 75,
       "how": "sway",
@@ -5378,7 +5378,7 @@
      },
      {
       "piece": "cane3",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3142.62, -2388.2],
       "facing": 140,
       "how": "sway",
@@ -5388,7 +5388,7 @@
      },
      {
       "piece": "cane4",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3108.69, -2357.15],
       "facing": 205,
       "how": "sway",
@@ -5398,7 +5398,7 @@
      },
      {
       "piece": "cane5",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3056.38, -2411.8],
       "facing": 260,
       "how": "sway",
@@ -5408,7 +5408,7 @@
      },
      {
       "piece": "cane6",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3063.51, -2418.66],
       "facing": 310,
       "how": "sway",
@@ -5418,7 +5418,7 @@
      },
      {
       "piece": "cane7",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3127.66, -2436.49],
       "facing": 35,
       "how": "sway",
@@ -5428,7 +5428,7 @@
      },
      {
       "piece": "cane8",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3136.49, -2373.34],
       "facing": 160,
       "how": "sway",
@@ -5438,35 +5438,35 @@
      },
      {
       "piece": "still1",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3132.39, -2433.94],
       "facing": 10,
       "how": "show"
      },
      {
       "piece": "still2",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3117.98, -2362.3],
       "facing": 55,
       "how": "show"
      },
      {
       "piece": "still3",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3062.3, -2382.02],
       "facing": 100,
       "how": "show"
      },
      {
       "piece": "still4",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3082.02, -2437.7],
       "facing": 190,
       "how": "show"
      },
      {
       "piece": "still5",
-      "model": "node_cut_purple_bamboo",
+      "model": "trees/bamboo",
       "at": [-3137.7, -2417.98],
       "facing": 285,
       "how": "show"
@@ -6346,7 +6346,7 @@
       "n": [5, 5],
       "how": "about",
       "hours": [6, 19],
-      "at": [-340, -1761],
+      "at": [-352, -1743],
       "apart": 3.6,
       "facing": 140,
       "does": "grazes"

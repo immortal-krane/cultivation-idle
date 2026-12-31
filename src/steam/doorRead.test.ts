@@ -1,3 +1,4 @@
+import { PHYSIQUES, TYRANTS_FRAME_ID } from '../data/roots';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as steam from './engine';
@@ -309,7 +310,11 @@ describe('the books of the Steam world', () => {
     expect(all(read('page:cauldron:gentle'))).toContain('It ruins nothing.');
     expect(all(read('page:sealed:aims'))).not.toContain(FOCUS.soul.name);
     // Salvage the Prototype: a Fierce fire ruins less, whatever heat the furnace is set to now.
-    open((s) => { grown(8)(s); s.legacy.perks.salvagePrototype = 1; s.crafting.fireMode = 'steady'; });
+    // The body is given: one is born with it by chance, and a Tyrant’s Frame keeps the Soul Road shut.
+    const later = (body: string) => open((s) => { grown(8)(s); s.player.physique = body; s.legacy.perks.salvagePrototype = 1; s.crafting.fireMode = 'steady'; });
+    later(TYRANTS_FRAME_ID);
+    expect(all(read('page:sealed:aims'))).not.toContain(FOCUS.soul.name);
+    later(PHYSIQUES.find((p) => p.id !== TYRANTS_FRAME_ID)!.id);
     expect(all(read('page:cauldron:fierce'))).toMatch(/[1-9]\d*% of batches are ruined/);
     expect(all(read('page:cauldron:fierce'))).not.toContain('15%');
     expect(all(read('page:sealed:aims'))).toContain(FOCUS.soul.name);

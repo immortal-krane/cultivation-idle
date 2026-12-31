@@ -354,15 +354,39 @@ namespace AscendantDao.EditorTools
                 foreach (var j in ComesAndGoes(run))
                 {
                     if (j["inside"] != null) continue; /* Below */ if (j["moves"] != null) continue; /* DriftTile */ string id = run["spot"].AsString() + " " + j["id"].AsString(), kind = j["kind"] != null ? j["kind"].AsString() : ""; if (j["at"] == null) { unplaced.Add(id); continue; } var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue;
-                    var v = AnyPiece(j); bool made = v == null && j["model"] == null && System.Array.IndexOf(Changed.Kinds, kind) >= 0; if (v == null && !made) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
+                    var v = AnyPiece(j); string plant = v == null && j["model"] != null && j["model"].AsString().StartsWith("trees/") ? j["model"].AsString() : null; bool made = v == null && j["model"] == null && System.Array.IndexOf(Changed.Kinds, kind) >= 0; if (v == null && !made && (plant == null || PlantOf(plant) == null)) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
                     float y = Hat(c.x, c.y) + Num(j, "up", 0f); if (j["on"] != null && j["on"].AsString() == "water") { float level = waterAt[Cell(c.x, c.y)]; y = (float.IsNaN(level) ? SeaLevel : level) + Num(j, "up", 0f); }
                     var stands = new Vector3(c.x, y, c.y); Vector3 opening; if (made && kind.StartsWith("smoke") && SmokeFrom(j, c, out opening)) stands = opening; // LandSmoke.cs
                     var root = new GameObject("Changed " + id); root.transform.position = stands;
                     if (made) { root.transform.rotation = Quaternion.Euler(0, Num(j, "facing", 0f) + 180f, 0); var by = root.AddComponent<Changed>(); by.place = run["spot"].AsString(); by.id = j["id"].AsString(); by.kind = kind; by.up = Num(j, "up", 0f); continue; }
+                    if (plant != null) { Sprout(root, plant, Num(j, "high", 5f), Num(j, "facing", 0f) + 180f, run["spot"].AsString(), j["id"].AsString()); continue; }
                     var go = Come(root, v, Num(j, "facing", 0f) + 180f, run["spot"].AsString(), j["id"].AsString()); // it comes and goes
                     if (v.name == "ferryBell" || v.name == "saucepan" || v.name == "ladderBellSwing") Bell(go.AddComponent<Moving>()); // hung up, it swings
                 }
             }
+        }
+
+        /// <summary>A plant that is there or not by what the player did, or that moves by the plan ("model": "trees/bamboo", "high" metres). It stands as the land's own do (GardenTile), but no wind bends it: among canes that all stir, the still one has to be still.</summary>
+        static void Sprout(GameObject root, string model, float high, float yaw, string place, string id)
+        {
+            var m = PlantOf(model); var go = new GameObject(model.Substring(model.LastIndexOf('/') + 1)); go.transform.SetParent(root.transform, false); float s = high / Mathf.Max(0.01f, m.box.size.y);
+            go.transform.localRotation = Quaternion.Euler(0, yaw, 0); go.transform.localScale = Vector3.one * s;
+            for (int i = 0; i < m.meshes.Count; i++)
+            {
+                var c = new GameObject("mesh", typeof(MeshFilter), typeof(MeshRenderer)); c.transform.SetParent(go.transform, false); var src = m.places[i];
+                c.transform.localPosition = src.position - Vector3.up * m.box.min.y; c.transform.localRotation = src.rotation; c.transform.localScale = src.lossyScale; c.GetComponent<MeshFilter>().sharedMesh = m.meshes[i];
+                var mats = new Material[m.mats[i].Length]; for (int k = 0; k < mats.Length; k++) mats[k] = Windless(m.mats[i][k]); c.GetComponent<MeshRenderer>().sharedMaterials = mats;
+            }
+            var col = go.AddComponent<CapsuleCollider>(); col.radius = 0.15f / s; col.height = Mathf.Min(high, 3f) / s; col.center = new Vector3(0, col.height * 0.5f, 0);
+            var it = root.AddComponent<Changed>(); it.place = place; it.id = id;
+        }
+
+        /// <summary>The same material, with no bend of the trunk and no flutter of the leaves in it (Stir.hlsl).</summary>
+        static Material Windless(Material src)
+        {
+            if (src == null || src.shader.name != "AscendantDao/Snowy") return src; string path = PlantMats + src.name + " windless.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(src); AssetDatabase.CreateAsset(m, path); } else { m.shader = src.shader; m.CopyPropertiesFromMaterial(src); }
+            m.SetTextureOffset("_DetailAlbedoMap", new Vector2(0f, src.GetTextureOffset("_DetailAlbedoMap").y)); m.SetFloat("_ClearCoatSmoothness", 0f); EditorUtility.SetDirty(m); return m;
         }
     }
 }
