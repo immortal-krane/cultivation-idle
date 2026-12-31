@@ -34,7 +34,7 @@ All 486 ways were walked on paper through the lands as they are built on this PC
 | File | What |
 | --- | --- |
 | `shared/world/spots/*.json` (16) | the mended ways, for the lands' next builds. Only those lines change |
-| `Resources/WaysMended.txt` | the 59 with a name again, and the nine nameless of places that move, for the game to use at once |
+| `Resources/WaysMended.txt` | the 60 with a name again, and ten nameless of places that move (8 rows: two pairs share a way), for the game to use at once |
 | `School.Ways.cs` (new), one line in `School.cs` (`Read`) | lays them over a plan that still has the old way (as many points and as long). A land built anew has the right way already, and is left alone |
 | `School.cs` (`Along`), `UnderFoot` and `Tread` in `School.Ways.cs` | up on low floors, smoothly. One more ray a picture for each walker who is drawn and has only ground under them |
 | `src/steam/mapShipped.ts` | five places' marks on the map, made by `node scripts/ship-map.mjs`; the engine has to be built for it |
