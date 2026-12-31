@@ -24,6 +24,11 @@ def away(acc, days): # the tool's "next" takes the first day on which most tasks
     if gone >= days: return print('away: %.0f days, enough' % gone, flush=True)
     s['lastUpdate'] = int(time.time() * 1000) - (days * 1440 + 60) * 1000; s['edited'] = True; s.pop('csum', None); row['data'] = json.dumps(s, ensure_ascii=False) if isinstance(row['data'], str) else s
     json.dump(row, open(f, 'w', encoding='utf8'), ensure_ascii=False); print('away: %d days instead of %.0f' % (days, gone), flush=True)
+def leave(acc): # Willowmere: "Draw the line" at the sluice shuts two tasks of the Roofs Below for good (roofsBelow.rhythm, .wall). The first choice stands, so the other one is put into the save
+    f, what = acc + '/slot0.json', 'willowmere:sluiceUnderTheDyke.mend'; row = json.load(open(f, encoding='utf8')); s = json.loads(row['data']) if isinstance(row['data'], str) else row['data']; was = s['known']['chose'].get(what)
+    if was != 'mend': return print('leave: the choice was %s, nothing changed' % was, flush=True)
+    s['known']['chose'][what] = 'leave'; s['edited'] = True; s.pop('csum', None); row['data'] = json.dumps(s, ensure_ascii=False) if isinstance(row['data'], str) else s
+    json.dump(row, open(f, 'w', encoding='utf8'), ensure_ascii=False); print('leave: the sluice is left as it is, instead of mended', flush=True)
 def tool(acc, how): # the expansion's tool, from the packed branch; its engine is the pack's own, laid in by setup.sh
     a = ['node', here + '/lore/docs/world-plan/finish/test-account.mjs', acc, how.split()[0], land, *how.split()[1:]] + (['--engine', unity + '/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js'] if how.split()[0] == 'next' else [])
     p = subprocess.run(a, capture_output=True, text=True, encoding='utf8', errors='replace', timeout=1800)
@@ -37,7 +42,7 @@ def newest(but=()): return max((d for d in os.listdir(base + '/accounts') if d.s
 def sit(name, come_from, how=(), extra=()):
     out = '%s/tasks-%s-%s' % (base, land, name); shutil.rmtree(out, ignore_errors=True); os.makedirs(out); acc = out + '/account'; before = {}
     if come_from:
-        shutil.copytree(come_from, acc); own = finished(acc); said = [away(acc, h) if isinstance(h, int) else tool(acc, h) for h in how]; before = steps(acc)
+        shutil.copytree(come_from, acc); own = finished(acc); said = [away(acc, h) if isinstance(h, int) else leave(acc) if h == 'leave' else tool(acc, h) for h in how]; before = steps(acc)
         if finished(acc) != own: sys.exit('NO RESULT the tool changed the tasks of the land itself')
     else: os.makedirs(acc)
     p = subprocess.Popen([exe, '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', '-testcultivator', '-account', acc, '-out', out, '-logFile', out + '/log.txt',
@@ -71,8 +76,8 @@ elif which == 'festivals':
     for d in days: sit('festival-' + d, kept(come), (), ('-wallday', d)); come = 'festival-' + d
 elif which in ('uses', 'orders'): # orders: the same once more, for a land whose makers had their hands full in uses
     for n in (which, which + '-again'): # what was ordered, sown or sat down to at the first is fetched at the second
-        come = which if n.endswith('-again') else newest(('-uses', '-orders'))
-        print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n.endswith('-again') else ('stock --fetch all', 'next'), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
+        come = which if n.endswith('-again') else 'uses-again' if which == 'orders' else newest(('-uses', '-orders'))
+        print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n.endswith('-again') else (('leave',) if n == 'orders' and land == 'willowmere' else ()) + ('stock --fetch all', 'next'), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
         if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
         print('places-uses.txt: %d lines' % len(open(f, encoding='utf8', errors='replace').read().split('\n')))
 else: sys.exit('which sitting? 1, 2, 3, 4, 5, festivals, uses, orders or asks')
