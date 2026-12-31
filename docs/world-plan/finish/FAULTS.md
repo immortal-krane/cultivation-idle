@@ -337,7 +337,7 @@ Nothing of it is written yet.
 
 - **Two Lantern Crossing (E004.2):** once lit, the burning lantern stands beside the dark one (`crossingLanternOut`), which stays. Written: `after-e7-willow-to-see`.
 - **Whistling Canes (E009.r1, E009.2b):** `cane1` to `cane8`, `still1` to `still5` and `newCanes` use `node_cut_purple_bamboo`, which is a purple stump and no cane. Written: `after-e7-willow-to-see`.
-- **Reed Landing (E018.3):** `seventhLamp` (-2691.61/-1418.62) throws light on the ground, and no lamp is seen: perhaps the same as "Lights that burn without their lamp" above. Open: the post is built and the deed is done in that account, yet it was hidden. Once `after-e7-lights-with-their-lamps` is in, the light goes too. Ask the running game what `School.Shows` says of it.
+- ~~Reed Landing (E018.3): the lamp at the seventh window is not seen~~ **No fault of the lamp (31 December, asked of World-e7’s own engine).** The deed has three parts, and the account of the two pictures has done one: `seventhLamp` is rightly “gone”. With all three done the engine says “there”. What was wrong was the light without its lamp, and that is mended for World-e8. Still to see: one picture on an account that has finished the deed.
 - **Hoofmarsh Stud (E011.1a):** the herd grazes against the house, one buffalo on its doorstep; a little further out would be better. Written: `after-e7-willow-to-see`.
 - **Lamp Road (E111.1a):** the twenty people with lanterns (4 to 6 h) are not there at half past four.
 - **Seclusion Terrace, Azure (E041.play):** a bare slope with firs; no terrace, bench or mat is seen.
