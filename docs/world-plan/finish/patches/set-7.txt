@@ -8,3 +8,6 @@ after-e6-two-caves
 after-e6-hidden-rewards
 after-e6-dry-room
 after-e6-crabs-together
+after-e6-snow-falls
+after-e6-vent-cloud
+after-e6-tomb-pool

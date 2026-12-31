@@ -13,6 +13,10 @@ World-e7 is made only if real faults or missing pieces need it. The list (`set-7
 | `after-e6-dry-room` (the expansion) | one can walk to the lamp in the Roofs Below without being put outside | played in the test copy; again after the pack: `-savecheck under -only willowmere:roofsBelow` |
 | `after-e6-crabs-together` (the expansion) | the four crabs under the dyke stand by the fourth step | the same with `willowmere:sluiceUnderTheDyke`; no line "has no spot called" in the log |
 | `after-e6-two-caves` (the expansion) | nothing: the check goes into the cells and the round room too | done in the test copy, all PASS |
+| `after-e6-hidden-rewards` (ex-lands-1) | what a deed puts down can be seen: ropes, the town in the water, baskets | its own .md; the views of those rows |
+| `after-e6-snow-falls` (prep-code) | snow and ash can be seen to fall | brings a new shader (`Resources/Flakes.shader`): no shader error after the import and in the pack; the Warm Snow Hermitage, with and without `-oldmotes` |
+| `after-e6-vent-cloud` (prep-code) | the vents smoke | the Ember Vents, with and without `-papervents` |
+| `after-e6-tomb-pool` (prep-code; after hidden-rewards) | the pool at the Salamander's Ember Tomb is no flat disc | that tomb, with and without `-flatpool` |
 
 If both are proven, `TurnsByItself = true` in `School.cs` turns walking by turns on. The order of play is in `WALKERS-PLAY-ORDER.md`: runs 1 to 5 with `-turns` in World-e6, 6 to 10 in World-e7.
 
