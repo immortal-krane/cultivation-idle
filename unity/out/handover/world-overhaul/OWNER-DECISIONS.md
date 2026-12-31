@@ -114,3 +114,5 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
   - Millrace Cake: "Flat, sweet and heavy, as they bake it beside the wheel. You have to chew, and by then you feel better."
   - The bench line: "A Millrace cake"
   - The round room's label: "Look at the stones"
+
+- **31 December 2026, in the night: the two skeletons at a chessboard go into the game** ("also yes to the 2 skeletons playing chess"). Row L3369, the kit's `bonesAtChess`, held until now. Asked with the words "it fits a quiet, lonely spot"; the land and the spot were left to us. It goes into the plan of the next land that is built after World-e7.
