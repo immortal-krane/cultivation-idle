@@ -15,6 +15,7 @@ All 486 ways were walked on paper through the lands as they are built on this PC
 - The number was told as 201 before. It is 202 with a name, and **284 more without**, which nobody had counted. Those are laid by the land's build and drawn by the crowd (`Crowd.cs`), so the walking switch does not touch them, but they go through the same things.
 - The faults are there today, with the switch off as well.
 - **Second making, 30 December, evening.** The first one let feet sink into steps and boards lower than 0.45 m, as ex-lands-1 found (`after-e5-miao-way.md`). Now people with a name step up on them, and the check looks for it. Miao is left out: `after-e5-miao-way` in set 6 has done it. No other way begins in a stair of an Open hall and goes through it: eight with a name still begin on a low step, 0.13 to 0.30 m, and one on a board, and stand on it now.
+- **Third, 31 December, on World-e6's lands as built:** one more was wrong there, a townsman without a name (11) in the Moth Market, through the awning of the tea stall at 6248.1/-5958.8. Led round it: 17.5 m to 17.7 m. They walk so once the Venom Jungle is built with this. The tables below are of 30 December and do not have them.
 - A person walked at the height of the ground, or of a floor less than 0.45 m above it (`School.Level`). That is why Miao went through the stair and not over it. Whoever has a name now steps up on a floor, a step or a board of 0.04 to 0.44 m. What is higher they go round, and also benches, fires and troughs.
 
 ## What the patch does
@@ -24,7 +25,7 @@ All 486 ways were walked on paper through the lands as they are built on this PC
 | `shared/world/spots/*.json` (16) | the mended ways, for the lands' next builds. Only those lines change |
 | `Resources/WaysMended.txt` | the 57 with a name again, for the game to use at once |
 | `School.Ways.cs` (new), one line in `School.cs` (`Read`) | lays them over a plan that still has the old way (as many points and as long). A land built anew has the right way already, and is left alone |
-| `School.cs` (`Along`), `Under` and `Tread` in `School.Ways.cs` | up on low floors, smoothly. One more ray a picture for each walker who is drawn and has only ground under them |
+| `School.cs` (`Along`), `UnderFoot` and `Tread` in `School.Ways.cs` | up on low floors, smoothly. One more ray a picture for each walker who is drawn and has only ground under them |
 | `src/steam/mapShipped.ts` | five places' marks on the map, made by `node scripts/ship-map.mjs`; the engine has to be built for it |
 | `src/steam/checks/ways.test.ts` | the list and the plans say the same; no mended way is taken for an old one |
 
@@ -46,9 +47,10 @@ Then `node scripts/ship-map.mjs`, or a case of `mapMarks.test.ts` fails (found b
 
 ## Proven, and not
 
+- **Measured on World-e6's lands (31 December):** 191 ways with a name, 0 wrong; 270 without, 0 wrong; 16 in low steps. The same 46 cases pass again, and `ship-map.mjs` changes nothing.
 - **Measured:** both runs of the check above, on set 6 with `after-e6-feet-in-step` and this. On the old plans it finds what the film showed: Miao in the hall's stair, Pan at the fence at 9068/644.
 - **Run, in a copy with set 6:** `ways`, `mapMarks`, `laid`, `standing` and `lampNamesWay`: all 46 cases pass. The patch goes on after all of set 6 with `after-e6-feet-in-step`.
-- **Not compiled, not played, not seen.** prep-code compiled the first making; `Under` and `Tread` are new since.
+- **Compiled by prep-code** (efbe3a81, 0 errors; `Under` became `UnderFoot`). Only two points of one way have changed since, no C#. **Not played, not seen.**
 - **Not in the reckoning:** other people, carts and stalls that are put out while the game runs, and things that come and go.
 - Water counts from half a metre deep, a slope from 45.5 degrees (the game finds no floor on steeper ground). Up to that, some still go uphill steeply.
 - A mended way is often longer, so its person walks more often between two stops. The hours are the same, and so are the ends, but for the shorter ones (an end that lay in something moved by 3 m at most). A way of two points only used to end at its far end; a mended one comes back.

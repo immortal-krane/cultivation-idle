@@ -1,5 +1,5 @@
 diff --git a/shared/world/spots/azureFoothills.json b/shared/world/spots/azureFoothills.json
-index 2e784a0..aebecb5 100644
+index 2e784a03..aebecb55 100644
 --- a/shared/world/spots/azureFoothills.json
 +++ b/shared/world/spots/azureFoothills.json
 @@ -6427,7 +6427,13 @@
@@ -18,7 +18,7 @@ index 2e784a0..aebecb5 100644
        "does": "walks"
       },
 diff --git a/shared/world/spots/blackwindMarsh.json b/shared/world/spots/blackwindMarsh.json
-index f8e5601..6fb8e19 100644
+index f8e5601e..6fb8e19f 100644
 --- a/shared/world/spots/blackwindMarsh.json
 +++ b/shared/world/spots/blackwindMarsh.json
 @@ -2497,12 +2497,12 @@
@@ -224,7 +224,7 @@ index f8e5601..6fb8e19 100644
         {
          "hours": [23, 9],
 diff --git a/shared/world/spots/cloudpiercer.json b/shared/world/spots/cloudpiercer.json
-index 69da9c2..7190c71 100644
+index 69da9c24..7190c71a 100644
 --- a/shared/world/spots/cloudpiercer.json
 +++ b/shared/world/spots/cloudpiercer.json
 @@ -887,19 +887,21 @@
@@ -419,7 +419,7 @@ index 69da9c2..7190c71 100644
        "does": "walks"
       },
 diff --git a/shared/world/spots/emberWastes.json b/shared/world/spots/emberWastes.json
-index f12d6dd..d7d0713 100644
+index f12d6dda..d7d0713d 100644
 --- a/shared/world/spots/emberWastes.json
 +++ b/shared/world/spots/emberWastes.json
 @@ -1379,10 +1379,12 @@
@@ -545,7 +545,7 @@ index f12d6dd..d7d0713 100644
        "does": "walks"
       },
 diff --git a/shared/world/spots/fallenBattlefield.json b/shared/world/spots/fallenBattlefield.json
-index f64a330..1e0316e 100644
+index f64a3301..1e0316ef 100644
 --- a/shared/world/spots/fallenBattlefield.json
 +++ b/shared/world/spots/fallenBattlefield.json
 @@ -629,17 +629,20 @@
@@ -829,7 +829,7 @@ index f64a330..1e0316e 100644
        ],
        "does": "walks"
 diff --git a/shared/world/spots/frostpeak.json b/shared/world/spots/frostpeak.json
-index 54ee9d1..f4d6c9b 100644
+index 54ee9d18..f4d6c9be 100644
 --- a/shared/world/spots/frostpeak.json
 +++ b/shared/world/spots/frostpeak.json
 @@ -2156,17 +2156,19 @@
@@ -1058,7 +1058,7 @@ index 54ee9d1..f4d6c9b 100644
          "does": "walks"
         },
 diff --git a/shared/world/spots/ghostlightFens.json b/shared/world/spots/ghostlightFens.json
-index 18c7fc5..2fea782 100644
+index 18c7fc57..2fea782a 100644
 --- a/shared/world/spots/ghostlightFens.json
 +++ b/shared/world/spots/ghostlightFens.json
 @@ -914,11 +914,23 @@
@@ -1260,7 +1260,7 @@ index 18c7fc5..2fea782 100644
        "does": "walks"
       },
 diff --git a/shared/world/spots/kunlun.json b/shared/world/spots/kunlun.json
-index 4c674e3..2267faa 100644
+index 4c674e34..2267faa4 100644
 --- a/shared/world/spots/kunlun.json
 +++ b/shared/world/spots/kunlun.json
 @@ -2347,9 +2347,9 @@
@@ -1344,7 +1344,7 @@ index 4c674e3..2267faa 100644
         [5861.55, 905.27]
        ],
 diff --git a/shared/world/spots/leviathanCoast.json b/shared/world/spots/leviathanCoast.json
-index 4f63d1e..7486e93 100644
+index 4f63d1e6..7486e932 100644
 --- a/shared/world/spots/leviathanCoast.json
 +++ b/shared/world/spots/leviathanCoast.json
 @@ -676,7 +676,11 @@
@@ -1488,7 +1488,7 @@ index 4f63d1e..7486e93 100644
          "does": "walks"
         }
 diff --git a/shared/world/spots/mirageSands.json b/shared/world/spots/mirageSands.json
-index f06df4e..81ddc7a 100644
+index f06df4e4..81ddc7a0 100644
 --- a/shared/world/spots/mirageSands.json
 +++ b/shared/world/spots/mirageSands.json
 @@ -2049,7 +2049,9 @@
@@ -1614,7 +1614,7 @@ index f06df4e..81ddc7a 100644
       {
        "look": "townsman",
 diff --git a/shared/world/spots/redDust.json b/shared/world/spots/redDust.json
-index 91df099..e418641 100644
+index 91df0995..e4186413 100644
 --- a/shared/world/spots/redDust.json
 +++ b/shared/world/spots/redDust.json
 @@ -1641,15 +1641,17 @@
@@ -2299,7 +2299,7 @@ index 91df099..e418641 100644
        "does": "walks"
       },
 diff --git a/shared/world/spots/soulValley.json b/shared/world/spots/soulValley.json
-index be95ebb..a386080 100644
+index be95ebbe..a386080b 100644
 --- a/shared/world/spots/soulValley.json
 +++ b/shared/world/spots/soulValley.json
 @@ -2359,7 +2359,13 @@
@@ -2437,7 +2437,7 @@ index be95ebb..a386080 100644
         {
          "hours": [21, 17],
 diff --git a/shared/world/spots/southernWilds.json b/shared/world/spots/southernWilds.json
-index 5f4d2c5..e3d8b53 100644
+index 5f4d2c58..e3d8b53a 100644
 --- a/shared/world/spots/southernWilds.json
 +++ b/shared/world/spots/southernWilds.json
 @@ -3224,7 +3224,7 @@
@@ -2564,7 +2564,7 @@ index 5f4d2c5..e3d8b53 100644
        ],
        "does": "walks"
 diff --git a/shared/world/spots/thousandIsles.json b/shared/world/spots/thousandIsles.json
-index 6765db3..411ace9 100644
+index 6765db31..411ace92 100644
 --- a/shared/world/spots/thousandIsles.json
 +++ b/shared/world/spots/thousandIsles.json
 @@ -1103,9 +1103,11 @@
@@ -2912,7 +2912,7 @@ index 6765db3..411ace9 100644
        "does": "walks"
       },
 diff --git a/shared/world/spots/venomJungle.json b/shared/world/spots/venomJungle.json
-index 2fab4c2..2ba6021 100644
+index 2fab4c21..61447211 100644
 --- a/shared/world/spots/venomJungle.json
 +++ b/shared/world/spots/venomJungle.json
 @@ -3029,9 +3029,11 @@
@@ -3216,7 +3216,23 @@ index 2fab4c2..2ba6021 100644
         [6256.09, -5957.38],
         [6256.59, -5957.88],
         [6259.09, -5960.88],
-@@ -12102,7 +12104,19 @@
+@@ -11423,6 +11425,7 @@
+        [6245.59, -5961.88],
+        [6247.59, -5960.38],
+        [6248.09, -5959.88],
++       [6248.5, -5958.0],
+        [6248.09, -5956.88],
+        [6248.59, -5954.88],
+        [6249.09, -5954.38],
+@@ -11430,6 +11433,7 @@
+        [6249.09, -5954.38],
+        [6248.59, -5954.88],
+        [6248.09, -5956.88],
++       [6248.5, -5958.0],
+        [6248.09, -5959.88],
+        [6247.59, -5960.38]
+       ],
+@@ -12102,7 +12106,19 @@
          "hours": [6, 20],
          "walk": [
           [4588.13, -4895.92],
@@ -3237,7 +3253,7 @@ index 2fab4c2..2ba6021 100644
          ],
          "does": "walks"
         },
-@@ -12808,61 +12822,9 @@
+@@ -12808,61 +12824,9 @@
        "day": [
         {
          "hours": [6.0, 21.5],
@@ -3302,7 +3318,7 @@ index 2fab4c2..2ba6021 100644
         },
         {
          "hours": [21.5, 6.0],
-@@ -13856,25 +13818,9 @@
+@@ -13856,25 +13820,9 @@
        "day": [
         {
          "hours": [6, 19],
@@ -3331,7 +3347,7 @@ index 2fab4c2..2ba6021 100644
         }
        ]
       },
-@@ -13887,8 +13833,11 @@
+@@ -13887,8 +13835,11 @@
          "hours": [6.0, 21.5],
          "walk": [
           [4413.2, -5296.2],
@@ -3344,7 +3360,7 @@ index 2fab4c2..2ba6021 100644
           [4401.2, -5251.7],
           [4398.7, -5249.2],
           [4397.2, -5247.7],
-@@ -13912,8 +13861,11 @@
+@@ -13912,8 +13863,11 @@
           [4397.2, -5247.7],
           [4398.7, -5249.2],
           [4401.2, -5251.7],
@@ -3358,7 +3374,7 @@ index 2fab4c2..2ba6021 100644
          "does": "walks"
         }
 diff --git a/shared/world/spots/willowmere.json b/shared/world/spots/willowmere.json
-index 0bb3bd1..201abd6 100644
+index 0bb3bd12..201abd61 100644
 --- a/shared/world/spots/willowmere.json
 +++ b/shared/world/spots/willowmere.json
 @@ -1941,8 +1941,16 @@
@@ -3775,7 +3791,7 @@ index 0bb3bd1..201abd6 100644
        "does": "walks"
 diff --git a/src/steam/checks/ways.test.ts b/src/steam/checks/ways.test.ts
 new file mode 100644
-index 0000000..30657db
+index 00000000..30657db5
 --- /dev/null
 +++ b/src/steam/checks/ways.test.ts
 @@ -0,0 +1,32 @@
@@ -3812,7 +3828,7 @@ index 0000000..30657db
 +  });
 +});
 diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
-index 6af6dc6..20e190a 100644
+index 6af6dc6a..20e190a8 100644
 --- a/src/steam/mapShipped.ts
 +++ b/src/steam/mapShipped.ts
 @@ -39,7 +39,7 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
@@ -3862,7 +3878,7 @@ index 6af6dc6..20e190a 100644
    "willowmere:ninePaddleLanding": {"at":[-3620,-2220],"up":7,"reach":84,"kind":"boat","zoom":1,"plain":true,"out":{"heronwatch":[-3474,-143]},"who":{"ning":[-3582,-2180],"tong":[-3604,-2175],"yue":[-3647,-2174],"qian":[-3639,-2165],"scarf":[-3647,-2173],"waiting":[-3637,-2166],"bun":[-3648,-2174],"upriver":[-3642,-2173],"scales":[-3644,-2173],"raceBoard":[-3642,-2167],"office":[-3636,-2173],"warehouse":[-3635,-2173]}},
 diff --git a/unity/AscendantDaoSteam/Assets/Resources/WaysMended.txt b/unity/AscendantDaoSteam/Assets/Resources/WaysMended.txt
 new file mode 100644
-index 0000000..e1f12b5
+index 00000000..e1f12b56
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Resources/WaysMended.txt
 @@ -0,0 +1,57 @@
@@ -3925,7 +3941,7 @@ index 0000000..e1f12b5
 +willowmere:ninePaddleLanding|scarf|1|12|42.9|-3665.5,-2203 -3668,-2205 -3669,-2205 -3668.5,-2207.5 -3668,-2208 -3667,-2211 -3671.5,-2223.5 -3667,-2211 -3668,-2208 -3668.5,-2207.5 -3669,-2205 -3668,-2205
 diff --git a/unity/AscendantDaoSteam/Assets/Resources/WaysMended.txt.meta b/unity/AscendantDaoSteam/Assets/Resources/WaysMended.txt.meta
 new file mode 100644
-index 0000000..404824a
+index 00000000..404824a4
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Resources/WaysMended.txt.meta
 @@ -0,0 +1,7 @@
@@ -3938,7 +3954,7 @@ index 0000000..404824a
 +  assetBundleVariant: 
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Ways.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Ways.cs
 new file mode 100644
-index 0000000..eab0b5d
+index 00000000..9d7cb2be
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Ways.cs
 @@ -0,0 +1,56 @@
@@ -4000,14 +4016,14 @@ index 0000000..eab0b5d
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Ways.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Ways.cs.meta
 new file mode 100644
-index 0000000..bf9fbd9
+index 00000000..bf9fbd9e
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Ways.cs.meta
 @@ -0,0 +1,2 @@
 +fileFormatVersion: 2
 +guid: 3fd8a2c6e7514b0c9b47d1a90e6c5f18
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
-index b00b580..416339d 100644
+index b00b580c..2d6b7616 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
 @@ -124,7 +124,7 @@ namespace AscendantDao.Game
