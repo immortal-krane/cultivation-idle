@@ -4,11 +4,11 @@ Made by `node docs/world-plan/finish/to-friday.mjs --write`; do not edit. Sorted
 
 | Closed by | Rows |
 | --- | --- |
-| One run that closes many | 1559 |
+| One run that closes many | 1548 |
 | One picture | 267 |
 | A build first | 46 |
 | The owner | 42 |
-| **Open together** | **1914** |
+| **Open together** | **1903** |
 
 ## Runs, the most rows for a minute first
 
@@ -16,7 +16,7 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 
 | Run | Rows | Minutes | Rows a minute | PC | Pack | Minutes are |
 | --- | --- | --- | --- | --- | --- | --- |
-| sitting-willowmere | 62 | 6 | 10.3 | second | World-e5 or e6 | measured |
+| sitting-willowmere | 57 | 6 | 9.5 | second | World-e5 or e6 | measured |
 | uses-venomJungle | 26 | 3 | 8.7 | this | World-e5 or e6 | measured |
 | sitting-soulValley | 45 | 6 | 7.5 | this | World-e6 | measured |
 | uses-soulValley | 20 | 3 | 6.7 | this | World-e6 | measured |
@@ -26,11 +26,11 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | pictures-venomJungle | 19 | 4 | 4.8 | this | World-e5 or e6 | measured: 6.6 s a picture |
 | pictures-any | 19 | 4 | 4.8 | either | World-e5 or e6 | measured: 6.6 s a picture |
 | pictures-willowmere | 23 | 5 | 4.6 | second | World-e5 or e6 | measured: 6.6 s a picture |
-| asks-frostpeak | 27 | 6 | 4.5 | second | World-e5 or e6 | measured |
 | sitting-emberWastes | 27 | 6 | 4.5 | this | World-e5 or e6 | measured |
 | pictures-soulValley | 35 | 8 | 4.4 | this | World-e6 | measured: 6.6 s a picture |
 | sitting-azureFoothills | 26 | 6 | 4.3 | this | World-e5 or e6 | measured |
 | pictures-kunlun | 21 | 5 | 4.2 | this | World-e5 or e6 | measured: 6.6 s a picture |
+| asks-frostpeak | 25 | 6 | 4.2 | second | World-e5 or e6 | measured |
 | uses-azureFoothills | 12 | 3 | 4.0 | this | World-e5 or e6 | measured |
 | pictures-frostpeak | 12 | 3 | 4.0 | second | World-e5 or e6 | measured: 6.6 s a picture |
 | pictures-blackwindMarsh | 12 | 3 | 4.0 | second | World-e6 | measured: 6.6 s a picture |
@@ -48,13 +48,13 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | pictures-cloudpiercer | 8 | 3 | 2.7 | second | World-e5 or e6 | measured: 6.6 s a picture |
 | sitting-leviathanCoast | 15 | 6 | 2.5 | this | World-e5 or e6 | measured |
 | map | 25 | 10 | 2.5 | either | World-e5 or e6 | guess |
-| sitting-frostpeak | 14 | 6 | 2.3 | second | World-e5 or e6 | measured |
 | asks-mirageSands | 14 | 6 | 2.3 | second | World-e5 or e6 | measured |
 | pictures-azureFoothills | 7 | 3 | 2.3 | this | World-e5 or e6 | measured: 6.6 s a picture |
 | asks-cloudpiercer | 13 | 6 | 2.2 | second | World-e5 or e6 | measured |
 | sitting-thousandIsles | 13 | 6 | 2.2 | second | World-e5 or e6 | measured |
-| festivals-willowmere | 12 | 6 | 2.0 | second | World-e5 or e6 | measured |
+| sitting-frostpeak | 12 | 6 | 2.0 | second | World-e5 or e6 | measured |
 | pictures-fallenBattlefield | 6 | 3 | 2.0 | this | World-e5 or e6 | measured: 6.6 s a picture |
+| festivals-willowmere | 11 | 6 | 1.8 | second | World-e5 or e6 | measured |
 | sitting-blackwindMarsh | 10 | 6 | 1.7 | second | World-e6 | measured |
 | sitting-kunlun | 10 | 6 | 1.7 | this | World-e5 or e6 | measured |
 | uses-leviathanCoast | 5 | 3 | 1.7 | this | World-e5 or e6 | measured |
@@ -72,15 +72,14 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | uses-cloudpiercer | 3 | 3 | 1.0 | second | World-e5 or e6 | measured |
 | uses-blackwindMarsh | 3 | 3 | 1.0 | second | World-e6 | measured |
 | festivals-blackwindMarsh | 6 | 6 | 1.0 | second | World-e6 | measured |
-| uses-ghostlightFens | 3 | 3 | 1.0 | second | World-e5 or e6 | measured |
 | uses-southernWilds | 3 | 3 | 1.0 | second | World-e6 | measured |
 | places-leviathanCoast | 2 | 2 | 1.0 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | lasting | 19 | 20 | 0.9 | either | World-e5 or e6 | guess |
+| sitting-ghostlightFens | 5 | 6 | 0.8 | second | World-e5 or e6 | measured |
 | festivals-fallenBattlefield | 5 | 6 | 0.8 | this | World-e5 or e6 | measured |
 | places-emberWastes | 7 | 10 | 0.7 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-azureFoothills | 8 | 12 | 0.7 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | uses-frostpeak | 2 | 3 | 0.7 | second | World-e5 or e6 | measured |
-| sitting-ghostlightFens | 4 | 6 | 0.7 | second | World-e5 or e6 | measured |
 | festivals-ghostlightFens | 4 | 6 | 0.7 | second | World-e5 or e6 | measured |
 | festivals-kunlun | 4 | 6 | 0.7 | this | World-e5 or e6 | measured |
 | sitting-southernWilds | 4 | 6 | 0.7 | second | World-e6 | measured |
@@ -115,6 +114,7 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | ways-venomJungle | 11 | 33 | 0.3 | this | World-e5 or e6 | guess: 3 a row |
 | ways-blackwindMarsh | 3 | 9 | 0.3 | second | World-e6 | guess: 3 a row |
 | ways-ghostlightFens | 2 | 6 | 0.3 | second | World-e5 or e6 | guess: 3 a row |
+| uses-ghostlightFens | 1 | 3 | 0.3 | second | World-e5 or e6 | measured |
 | uses-kunlun | 1 | 3 | 0.3 | this | World-e5 or e6 | measured |
 | uses-fallenBattlefield | 1 | 3 | 0.3 | this | World-e5 or e6 | measured |
 | ways-emberWastes | 4 | 12 | 0.3 | this | World-e5 or e6 | guess: 3 a row |
@@ -552,7 +552,7 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 
 ## The rows of each run
 
-- **sitting-willowmere**: E001.2b, E001.2c, E001.3, E001.4d, E001.5, E002.4, E003.2b, E003.2d, E003.3, E005.1, E005.2a, E005.2d, E005.2e, E006.1b, E007.1, E007.2d, E007.2e, E008.2a, E008.2c, E008.2e, E008.4, E009.2a, E011.2b, E011.2c, E011.2d, E013.2, E013.3, E013.4, E014.1c, E015.1a, E015.2a, E015.2c, E015.3, E016.2c, E016.3b, E016.3c, E017.1, E017.2b, E017.3b, E018.3, E019.1a, E019.1c, E019.1e, E020.1a, E020.1b, E020.1c, E020.1d, E020.2, E021.2a, E021.o1, E022.1a, E022.1b, E022.1d, E023.1a, E025.1, E025.3, E026.1a, E026.1b, E026.1c, S1558, S1565, W06
+- **sitting-willowmere**: E001.2b, E001.2c, E001.3, E001.4d, E001.5, E002.4, E003.2b, E003.2d, E005.1, E005.2a, E005.2d, E005.2e, E006.1b, E007.1, E007.2d, E007.2e, E008.2a, E008.2c, E008.2e, E008.4, E009.2a, E011.2b, E011.2d, E013.2, E013.4, E014.1c, E015.1a, E015.2a, E015.2c, E015.3, E016.2c, E016.3b, E016.3c, E017.1, E017.2b, E017.3b, E018.3, E019.1a, E019.1c, E019.1e, E020.1a, E020.1b, E020.1c, E020.2, E021.2a, E021.o1, E022.1a, E022.1b, E022.1d, E025.1, E025.3, E026.1a, E026.1b, E026.1c, S1558, S1565, W06
 - **uses-venomJungle**: E197.1a, E197.1b, E197.2, E197.o1, E199.o1, E200.1c, E200.o1, E203.o1, E206.o1, E209.2b, E210.2c, E215.1a, E216.1a, E217.1a, E217.1b, E217.2, E222.1e, E222.o1, E226.1a, E227.o1, E233.2a, E235.1a, E235.1b, E235.1c, E235.1d, E235.1e
 - **sitting-soulValley**: E084.1a, E084.1c, E085.2b, E085.2c, E087.2b, E087.2c, E088.1b, E088.1c, E088.1d, E089.1, E089.2a, E089.2c, E090.2b, E091.1c, E093.1a, E094.2a, E094.2b, E094.2c, E095.1c, E097.1b, E098.2b, E099.3a, E099.3b, E101.1a, E101.1b, E102.3b, E103.1a, E105.1a, E106.1c, E106.1d, E109.1, E110.1, E110.2b, E110.2c, E110.2e, E110.r1, E113.2, E114.1c, E115.1a, E118.1a, E118.1b, E118.1c, E122.1d, E129.1, S1567
 - **uses-soulValley**: E085.1, E087.1, E090.1, E091.1a, E091.1b, E094.2d, E095.1b, E097.1c, E099.3c, E103.1c, E104.1a, E104.2, E108.1c, E116.2b, E117.2, E119.2c, E120.1c, E121.1a, E121.1c, E124.1b
@@ -562,11 +562,11 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **pictures-venomJungle**: E198.1, E198.r1, E199.1a, E201.2a, E204.1a, E207.1d, E211.1a, E214.1a, E214.1b, E218.1, E219.1, E219.r1, E222.1a, E223.1a, E227.1, E229.1c, E232.1, E233.1, E234.1c
 - **pictures-any**: S1368, S1369, S1370, S1371, S1374, S1403, S1404, S1408, S1416, S1422, S1424, S1425, S1426, S1429, S1430, S1431, W12, W20, W21
 - **pictures-willowmere**: E001.4a, E001.4b, E004.2, E006.2, E007.2a, E007.2b, E008.1, E009.2b, E011.1a, E011.1b, E011.1d, E011.o1, E013.1, E014.2, E015.1d, E015.2b, E017.2a, E017.2c, E017.3a, E018.1, E023.1c, E024.1, E024.2c
-- **asks-frostpeak**: E131.2b, E133.1d, E136.1c, E136.1d, E142.2b, E147.2b, E149.2c, E150.2b, E151.3, E152.1e, E154.1c, E154.1e, E155.1b, E157.1a, E157.1d, E160.1c, E162.2c, E163.1b, E163.1d, E163.1e, E165.1a, E165.1b, E165.1c, E166.1, E167.1b, E167.1c, E167.2
 - **sitting-emberWastes**: E364.1e, E364.r1, E366.1d, E367.r1, E368.1c, E369.2c, E370.r1, E371.1a, E373.1a, E373.1c, E373.1e, E373.play, E376.1a, E377.1f, E377.o1, E382.1b, E382.1c, E382.1e, E382.r1, E387.1d, E387.r1, E388.1, E389.2d, E390.1, E390.2a, E390.2d, E390.play
 - **pictures-soulValley**: E084.1b, E084.r2, E085.r1, E086.r1, E087.r1, E088.r1, E089.2b, E089.r1, E089.r2, E090.r1, E091.r2, E092.r2, E093.r1, E095.r1, E099.r2, E100.2b, E100.r2, E101.r1, E102.r1, E104.r1, E105.r2, E108.r1, E111.r2, E113.r1, E115.r1, E117.r2, E119.r1, E121.r1, E122.r1, E124.r1, E125.r1, E126.1, E126.r1, E127.r1, E128.1
 - **sitting-azureFoothills**: E027.2b, E030.2b, E031.2a, E031.2e, E031.play, E032.2, E034.1, E034.2a, E036.1, E036.2c, E036.2e, E037.2, E038.1d, E039.1a, E039.1c, E039.1d, E040.1, E040.3, E044.1d, E048.1a, E049.1a, E049.1c, E049.2, E052.1, E052.2, S1566
 - **pictures-kunlun**: E294.1a, E295.1a, E302.1b, E304.1, E306.1, E307.1a, E308.1a, E308.1e, E308.r1, E309.1, E309.2c, E310.1b, E310.1c, E310.r1, E311.1, E295.play, E299.play, E302.play, E309.play, E310.play, E311.play
+- **asks-frostpeak**: E131.2b, E133.1d, E136.1c, E136.1d, E142.2b, E147.2b, E149.2c, E150.2b, E151.3, E152.1e, E154.1e, E155.1b, E157.1a, E157.1d, E160.1c, E162.2c, E163.1b, E163.1d, E163.1e, E165.1a, E165.1b, E165.1c, E167.1b, E167.1c, E167.2
 - **uses-azureFoothills**: E028.3, E029.2e, E030.2e, E031.2d, E033.1c, E033.2, E035.1f, E037.1d, E043.2, E044.1c, E047.1d, E048.1b
 - **pictures-frostpeak**: E135.2, E139.1c, E139.2b, E140.2c, E143.1a, E147.2a, E147.2c, E147.r1, E151.2a, E152.1b, E162.1a, E165.1d
 - **pictures-blackwindMarsh**: E237.1c, E237.r1, E239.1, E240.1, E251.1b, E251.1c, E251.r1, E255.1, E257.1a, E257.1e, E260.1a, E261.1c
@@ -584,13 +584,13 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **pictures-cloudpiercer**: E173.r1, E174.1b, E175.1, E176.1a, E177.2, E177.r1, E192.1d, E193.1
 - **sitting-leviathanCoast**: E393.1e, E393.play, E394.play, E396.play, E399.1b, E399.1c, E400.1c, E404.1e, E405.1a, E408.1c, E408.1d, E410.play, E411.2b, E411.play, E412.1b
 - **map**: S1337, S1340, S1341, S1342, S1343, S1344, S1345, S1346, S1347, S1348, S1349, S1350, S1351, S1352, S1353, S1354, S1355, S1356, S1359, S1360, S1361, S1363, S1409, S1571, W18
-- **sitting-frostpeak**: E132.2, E141.1a, E143.3, E143.o1, E144.2b, E146.2a, E146.2c, E149.1, E155.r1, E156.1e, E157.1c, E160.1b, E162.2e, E164.1c
 - **asks-mirageSands**: E414.2b, E415.2c, E420.2, E421.2c, E423.1b, E423.1f, E425.2a, E425.2b, E431.1, E433.1a, E433.1b, E433.1c, E433.2, E434.1f
 - **pictures-azureFoothills**: E028.2, E031.3, E036.r1, E046.3, E046.o1, E049.1b, E050.1b
 - **asks-cloudpiercer**: E170.1d, E171.1d, E177.1c, E181.1b, E184.1a, E188.1c, E190.1c, E192.1a, E192.1b, E192.1c, E193.2a, E193.2b, E193.2d
 - **sitting-thousandIsles**: E436.1c, E438.1a, E438.1b, E438.1c, E438.1f, E441.2c, E443.o1, E445.1, E445.2c, E445.2d, E445.r2, E448.1d, E455.1a
-- **festivals-willowmere**: E006.1c, E008.2f, E023.1b, E023.1d, E023.1e, E023.r1, E024.2a, E024.2b, E024.2d, E024.2e, E024.r1, E025.2
+- **sitting-frostpeak**: E132.2, E143.3, E143.o1, E144.2b, E146.2a, E146.2c, E149.1, E155.r1, E156.1e, E160.1b, E162.2e, E164.1c
 - **pictures-fallenBattlefield**: E316.r1, E317.1, E323.2a, E324.r1, E326.2, E329.1
+- **festivals-willowmere**: E008.2f, E023.1b, E023.1d, E023.1e, E023.r1, E024.2a, E024.2b, E024.2d, E024.2e, E024.r1, E025.2
 - **sitting-blackwindMarsh**: E237.1b, E238.1b, E243.1, E244.1, E246.1, E248.1, E249.2, E253.1, E255.2, E262.1
 - **sitting-kunlun**: E294.1e, E294.play, E295.2, E296.1, E297.1, E298.play, E302.1d, E303.1c, E308.play, E310.1a
 - **uses-leviathanCoast**: E393.o1, E396.o1, E404.o1, E410.1b, E413.2
@@ -608,15 +608,14 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **uses-cloudpiercer**: E169.1e, E178.o1, E185.2a
 - **uses-blackwindMarsh**: E243.2, E265.1, E271.1
 - **festivals-blackwindMarsh**: E268.1, E268.2, E269.1, E269.2, E270.1, E270.2
-- **uses-ghostlightFens**: E285.1, E285.2, E293.1
 - **uses-southernWilds**: E343.o1, E354.2, E361.1
 - **places-leviathanCoast**: E395.play, E402.play
 - **lasting**: E011.3, E012.2, E012.4, E022.2, E056.2, E065.2, E088.r2, E090.r2, E272.r1, E301.1d, E301.r1, E311.r1, E430.1d, E430.r1, E452.r1, S1197, S1227, S1229, W19
+- **sitting-ghostlightFens**: E275.1b, E275.1c, E285.2, E286.2, E290.1
 - **festivals-fallenBattlefield**: E334.1, E335.1, E335.2, E336.1, E336.2
 - **places-emberWastes**: E363.play, E364.play, E368.play, E371.play, E372.play, E377.play, E379.play
 - **places-azureFoothills**: E036.play, E037.play, E038.play, E039.play, E041.play, E042.play, E049.play, E052.play
 - **uses-frostpeak**: E130.2c, E168.1c
-- **sitting-ghostlightFens**: E275.1b, E275.1c, E286.2, E290.1
 - **festivals-ghostlightFens**: E291.1, E291.2, E292.1, S1399
 - **festivals-kunlun**: E312.1, E313.1, E314.1, E314.2
 - **sitting-southernWilds**: E338.1, E346.2, E351.1, E355.1
@@ -651,6 +650,7 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **ways-venomJungle**: E196.1a, E202.1a, E209.1, E210.1, E212.2b, E213.1, E216.1b, E221.1, S1387, S1388, S1389
 - **ways-blackwindMarsh**: E244.r1, E260.1b, S1401
 - **ways-ghostlightFens**: E280.1b, E287.r1
+- **uses-ghostlightFens**: E293.1
 - **uses-kunlun**: E315.1
 - **uses-fallenBattlefield**: E337.1
 - **ways-emberWastes**: E367.1, E372.2b, S1390, W13
