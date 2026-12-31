@@ -208,6 +208,6 @@ For the next build of the lands (layout). The first three are measured in the bu
 
 For the client:
 
-- **Snow and ash at the Warm Snow Hermitage (E368.1a, E368.r1):** they do fly, in every season, but nobody can tell. A mote of kind `blow` is a body about 3 cm wide, so at ten metres the drawn outline covers it: white snow and grey ash are both black specks. They also blow level and never fall. Mend: no outline on motes, three times the size (`tall` in the layout, 0.05 now), and a slow fall for these two rows. The down at the Roc's Sill (E147.2a) is made the same way and will look the same.
+- **Snow and ash at the Warm Snow Hermitage (E368.1a, E368.r1):** they do fly, in every season, but nobody can tell. A mote of kind `blow` is a body about 3 cm wide, and white snow and grey ash both show as black specks (most likely the drawn outline covers so small a thing; not tried). They also blow level and never fall. Mend: no outline on motes, three times the size (`tall` in the layout, 0.05 now), and a slow fall for these two rows. The down at the Roc's Sill (E147.2a) is made the same way and will look the same.
 - **The cloud of the Ember Vents (E363.1a):** a stack of white, hard-edged lumps like crumpled paper, and at its end one thin white thread up into the sky. Softer lumps, and let it fade instead of growing thin (`School.Shown.Things.cs`, `Vent`).
 - **The water at the Salamander's Ember Tomb:** two flat rings of blue-green with a hard edge on the cracked ground, like a painted plate. It wants a rim of stones or wet earth.

@@ -45,8 +45,8 @@ E310.1b E310.1c E310.r1 E310.play | kunlun | townUnderfall-spray | 5650.5/1700.1
 E311.1 | kunlun | townSeafoot-road | 9035.4/619.5 | s=5 h=0.7 d=9 hour=11 | the mended road: cut blocks where the trench was
 E311.play | kunlun | townSeafoot-brake | 9039.7/623 | s=1.5 h=0.5 d=6 hour=11 | the worn brake log, where one presses
 E362.r1 | emberWastes | pillTerraces-below | 6725/-1612 | s=44 y=25.5 t=5 d=46 from=135 hour=10 | the Pill Terraces from below: five steps of one sect?
-E363.1a | emberWastes | emberVents-east | 5084/-182.6 | s=11 h=2 d=17 hour=11 burst=8 every=1.5 | two of the six cones smoking one after the other
-E363.1a | emberWastes | emberVents-south | 5074/-212 | s=10 h=2 d=17 hour=11 burst=8 every=1.5 | two more cones: do they smoke at another time?
+E363.1a | emberWastes | emberVents-east | 5084/-182.6 | s=11 h=2 d=17 hour=11 burst=24 every=2.2 | two of the six cones smoking one after the other
+E363.1a | emberWastes | emberVents-south | 5074/-212 | s=10 h=2 d=17 hour=11 burst=24 every=2.2 | two more cones: do they smoke at another time?
 E364.1c | emberWastes | salamandersEmberTomb-king | 5681.5/-1268.3 | s=1.5 h=0.3 d=6 hour=11 | the salamander lying by the step
 E365.1a | emberWastes | grottoDoor-light | 6637/-1167.6 | s=6 h=1.2 d=10 from=80 hours=12,17.5,23 | the light at the grotto's door by day, evening and night: does it change?
 E368.1a E368.r1 | emberWastes | warmSnowHermitage-white | 6889.8/6 | s=7 h=2 d=12 hour=11 burst=2 every=1 | white snow falling on this side

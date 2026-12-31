@@ -4,11 +4,11 @@
 emberWastes-pillTerraces-below-a eye 6748.7 -1640.2 2.5 320 3 0 hour=10 floor=24.6
 emberWastes-pillTerraces-below-b eye 6756.9 -1593.6 2.5 240 5 0 hour=10 floor=26.3
 # E363.1a two of the six cones smoking one after the other
-emberWastes-emberVents-east-a eye 5075.5 -197.3 2.5 30 17 0 hour=11 burst=8 every=1.5 floor=97.8
-emberWastes-emberVents-east-b eye 5095.8 -189.4 2.5 300 36 0 hour=11 burst=8 every=1.5 floor=102.5
+emberWastes-emberVents-east-a eye 5075.5 -197.3 2.5 30 17 0 hour=11 burst=24 every=2.2 floor=97.8
+emberWastes-emberVents-east-b eye 5095.8 -189.4 2.5 300 36 0 hour=11 burst=24 every=2.2 floor=102.5
 # E363.1a two more cones: do they smoke at another time?
-emberWastes-emberVents-south-a eye 5068.2 -228.0 2.5 20 12 0 hour=11 burst=8 every=1.5 floor=94.2
-emberWastes-emberVents-south-b eye 5065.3 -201.6 2.5 140 14 0 hour=11 burst=8 every=1.5 floor=94.1
+emberWastes-emberVents-south-a eye 5068.2 -228.0 2.5 20 12 0 hour=11 burst=24 every=2.2 floor=94.2
+emberWastes-emberVents-south-b eye 5065.3 -201.6 2.5 140 14 0 hour=11 burst=24 every=2.2 floor=94.1
 # E364.1c the salamander lying by the step
 emberWastes-salamandersEmberTomb-king-a eye 5681.5 -1262.3 2.5 180 20 0 hour=11 floor=72.9
 emberWastes-salamandersEmberTomb-king-b eye 5686.7 -1265.3 2.5 240 20 0 hour=11 floor=72.9
