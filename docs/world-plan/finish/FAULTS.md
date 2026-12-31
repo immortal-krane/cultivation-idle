@@ -182,3 +182,7 @@ Not mended; the first two are room plans, so no land has to be built for them.
 
 - **`swordGrave`:** the mound under the swords is one smooth brown sheet without grain, and ends in a hard line on the grey grass. It wants the texture of trodden earth and an edge that runs out into the ground, with a few stones or tufts along it. A model, so no land has to be built for it. Not mended.
 - Not a fault: at the Soul Kilns the cultivator stands on top of the rocks, because the picture tool sets them down there. Nobody comes there on foot by that.
+
+## World-e6's lands, 30 Dec
+
+- **A townswoman of the Venom Jungle has no way home** (6833/-6832): no door with room within 1,100 m; she leaves out of sight in the evening. Everyone else in the four lands built that evening has one.
