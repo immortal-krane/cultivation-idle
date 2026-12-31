@@ -1,0 +1,54 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SideCaves.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SideCaves.cs
+index e7f4e363..7969b316 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SideCaves.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SideCaves.cs
+@@ -1,5 +1,5 @@
+ // Goes on foot into the caves that -savecheck under leaves out, because they are no place with a name of their own (-only sidecaves -shots): the cave behind the great
+-// fall, the cellar under the silent mill, the cold furnace. Each: walked at from before its mouth, taken in, its floor, its echo, its frame times, the camera, and out.
++// fall, the cellar under the silent mill, the cold furnace, the cells under the discipline house, the round room under the Circle (after its find has been met). Each: walked at from before its mouth, taken in, its floor, its echo, its frame times, the camera, and out.
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+@@ -12,16 +12,31 @@ namespace AscendantDao.Game
+     {
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void SideCavesPart() { More["sidecaves"] = t => t.SideCavesRun(); }
+ 
+-        sealed class SideCave { public string land, room, name; public Vector2 at, from; } // east and north as the map says them; the world lies turned about
++        sealed class SideCave { public string land, room, name, find; public Vector2 at, from; } // east and north as the map says them; the world lies turned about
+         static readonly SideCave[] sideCaves =
+         {
+             new SideCave { land = "azureFoothills", room = "cavernFall", name = "the cave behind the fall", at = new Vector2(709f, 664f), from = new Vector2(698f, 652f) },
+             new SideCave { land = "willowmere", room = "cavernMillCellar", name = "the cellar of the silent mill", at = new Vector2(-1616f, -993f), from = new Vector2(-1611f, -996f) },
+-            new SideCave { land = "emberWastes", room = "cavernColdFurnace", name = "the cold furnace", at = new Vector2(6185f, -779f), from = new Vector2(6185f, -785f) }
++            new SideCave { land = "emberWastes", room = "cavernColdFurnace", name = "the cold furnace", at = new Vector2(6185f, -779f), from = new Vector2(6185f, -785f) },
++            new SideCave { land = "redDust", room = "cavernCells", name = "the cells under the discipline house", at = new Vector2(2537f, -1071f), from = new Vector2(2541f, -1077f) },
++            new SideCave { land = "soulValley", room = "cavernCircle", name = "the round room under the Circle", find = "soulStones", at = new Vector2(-2791f, 2166f), from = new Vector2(-2793f, 2156f) }
+         };
+ 
+         static Underground SideCaveMouth(SideCave c) { return Underground.All.FirstOrDefault(u => u != null && u.room.EndsWith(c.room, StringComparison.Ordinal) && new Vector2(u.transform.position.x + c.at.x, u.transform.position.z + c.at.y).magnitude < 15f); }
+ 
++        /// <summary>What opens only after a find: before it nothing may stand there, then the find is met as a player meets it, at its own spot and with the use key (as CavernTour.Root does it).</summary>
++        IEnumerator SideCaveFind(SideCave c, string head)
++        {
++            bool back = false, met = false; string why = ""; Action ask = () => { back = false; k.Engine.Beside("secret", c.find, v => { back = true; met = v != null && Hunts.B(v, "done"); why = v != null && v["under"] != null ? v["under"].AsString() : ""; }); };
++            ask(); yield return Until(() => back, 10f); if (!back) { Say(false, head + ": the engine says nothing of its find"); yield break; }
++            if (met) { said.Add("LOOK " + head + ": its find was met on an earlier day"); yield break; }
++            yield return new WaitForSeconds(2f); Say(SideCaveMouth(c) == null, head + ": before its find " + (SideCaveMouth(c) == null ? "no way in is there" : "a way in stands open")); yield return Shot("sidecaves-" + c.room + "-before");
++            var here = Land.Of(c.land); var s = here != null && here.sites != null ? here.sites.Find(c.find) : null; if (s == null) { Say(false, head + ": its find has no place"); yield break; }
++            yield return Put(s.stand, s.yaw);
++            for (int i = 0; i < 4 && !met; i++) { yield return Until(() => Folk.Here.Says && Folk.Here.Near_ == "secret|" + c.find, 4f); if (Folk.Here.Near_ == "secret|" + c.find && !Stories.Before()) Folk.Press(); yield return new WaitForSeconds(1.5f); ask(); yield return Until(() => back, 5f); }
++            Say(met, head + ": its find " + (met ? "is met" : "cannot be met (asked: " + Folk.Here.Near_ + "; the engine: " + why + ")")); k.Hud.CloseAll();
++        }
++
+         IEnumerator SideCavesRun()
+         {
+             float wasHour = k.clock.hour; bool wasRunning = k.clock.running; k.clock.running = false; k.clock.hour = 10f; int went = 0;
+@@ -29,7 +44,7 @@ namespace AscendantDao.Game
+             {
+                 string head = "sidecaves: " + c.name; k.Hud.CloseAll(); var gate = k.Spot(c.land, SaveKeeper.Arrival); if (gate == null) { said.Add("LOOK " + head + ": this build has no such land"); continue; }
+                 yield return Put(gate.at, gate.facing); var near = new Vector3(-c.from.x, 0f, -c.from.y); if (w.world != null) near.y = w.world.CoarseHeight(near.x, near.z); // as the road check stands at a point without a height
+-                yield return Put(near, 0f); yield return Until(() => SideCaveMouth(c) != null, 60f);
++                yield return Put(near, 0f); if (c.find != null) { yield return SideCaveFind(c, head); yield return Put(near, 0f); } yield return Until(() => SideCaveMouth(c) != null, 60f);
+                 var u = SideCaveMouth(c); if (u == null) { Say(false, head + ": no way in stands at " + c.at.x + " E, " + c.at.y + " N"); continue; }
+                 float yaw = u.transform.eulerAngles.y + 180f; w.Teleport(u.transform.TransformPoint(new Vector3(0f, 0.3f, Mathf.Max(2.5f, u.entry.max.z + 1.5f))), yaw); k.rig.follow.yaw = yaw; yield return Until(() => u == null || u.Loaded, 20f);
+                 if (u == null || !u.Loaded) { Say(false, head + ": its inside does not come"); continue; }
