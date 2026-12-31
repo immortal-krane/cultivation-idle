@@ -293,3 +293,14 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 - **Court of Names, Soul Valley (E113.r1):** the tray of finds is still a bare stair.
 - **Lamp Road, Soul Valley (E111.r2):** the wandering light passes close before a house door, and may seem to belong to the house.
 - **Eighteen places have no picture that shows them by day and by night** (named in the `next` of their `.play` rows). Mostly the eye of the picture stands behind trees or a slope; at the Fordkeeper’s Rest it stands under the ground. It is the aim of the check, not proven to be the land. **Three may be the land itself:** no cart is seen at the Letter Cart, no dogs at the Dogs of the Left Wing, no orchard at the Arrow Orchard.
+
+## Ember, Kunlun and the Venom Jungle in World-e7 (31 December)
+
+Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Seafoot's road, no rams in the long house, lamps on the boards at High Loosetop, posts at the Beast Track; the woman of the Venom Jungle has a way home (build report, 0 without).
+
+- **Two walks in Ember snag twice each** and still arrive: Warm Snow Hermitage at 6992.3/-11.0 and 6907.6/-1.0, Twin Basin Baths at 5445.6/297.1 and 5420.7/286.3. Cause not known.
+- **The Struck Table, Kunlun:** four folded robes are to be seen, fourteen were laid down.
+- **Hornfold, Kunlun:** the gatepost has no horns, and the wall of the fourth step is a broken stump free in the lane.
+- **The Beast Track, Venom Jungle:** still no rings.
+- **The Strangler Court, Venom Jungle:** the halls still look alike; only the kitchens have a thing of their own.
+- **Views that point at old places:** `pen` and `road` in `views-aim-kunlun.txt`, `newRope` in `views-aim-venomJungle.txt`; and the place views of the Ember Vents (into the hillside) and the Pill Terrace (behind a roof).
