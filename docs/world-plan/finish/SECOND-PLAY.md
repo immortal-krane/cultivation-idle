@@ -493,3 +493,23 @@ Nothing lost on opening again, no exception in the picture runs. Stuck: `azureSh
 - S1428, S1433, S1435, S1555: `kit-links` waits for the lands to be built with the new `hollowTree` and `generalsSeat` (Southern Wilds, Venom Jungle, Battlefield), as SET-6 has it. The Root Sage's Tree of the Southern Wilds is among them.
 - S1556: `check_kit` called eleven models wrong; since 194cbfc9 it is seven, each with single faces wound the wrong way (FAULTS.md), and no unknown material. It stays open for `kit-links` after the lands of World-e6, and for a look at the five that stand in the game.
 - S1310, S1335 (count again), W11 (an older save opened in the pack), W14 (the comparison after each land's last build).
+
+## World-e7, the first look (31 December, 04:47 to 05:11)
+
+Pack `F:/AscendantDao-expansion/Builds/World-e7`, results `unity/out/e7`. 13 runs, 0 exceptions. Looked at by the expansion's session; the rows are judged later by ex-lands-3.
+
+| What | Run | Result |
+| --- | --- | --- |
+| Six people walking by turns | `cost-walkers` | 0.009 ms a frame (eight pairs; limit 0.1). Waste of memory was not measured |
+| Steam of the vents | `cost-vents`, `-off` | 3.3 against 3.2 ms, one run each: no difference to be told |
+| Eel Lantern Market, all three stops | `eel` | PASS, 22 of 22 people on the boards on a night when the seven come |
+| Roofs Below, Ninth Serpent, cave spring | `under` | all three in and out: PASS (the first two failed in World-e6) |
+| Five small caves | `caves` | PASS |
+| Snow at the Warm Snow Hermitage | `snow`, `snow-old`, `snow-night` | flakes to be seen by day and by night; hardly any with `-oldmotes` |
+| Vents, the king's pool | `ember` | a rising white cloud, seen in some of the pictures; no stone hangs over the ground |
+| Pan (Seafoot), Miao (Lamp Names) | `turns-10` | 28 PASS, their ways are clear |
+| Feet in step | `feet` | 23 PASS, 1 FAIL: the foot that is down slides 0.41 m a second, limit 0.4. Open |
+| Carter Long, Sister Qiong | `turns-20` | Long's way of 363 m is clear; neither walked at 20.5 h, so not proven. To play at another hour, on a day when Qiong is there |
+| Porter Kuan | - | not played yet |
+
+Seen in passing: inside the Ninth Serpent's tomb one arrives among the coils of the pythons, and the cultivator stands partly in one.
