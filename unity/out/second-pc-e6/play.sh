@@ -200,8 +200,17 @@ if is mouse; then # these move the real mouse: only while nobody uses the PC
 fi
 is long && { tour last-uses lastlands -only uses -journey -shots; } # up to two hours
 is long && run long $Q run $H/journey/long-check.py -minutes 120
-if is pictures; then # views aimed anew on 31 December; a land whose new views are not here yet is left for later (mend.sh brings them)
+if is pictures; then # views aimed anew on 31 December; a land whose views are not here is left for later (mend.sh brings them)
   for l in $LANDS old-faults; do f="$V/e6-proof-$l.txt"; [ $l = old-faults ] && f="$V/e6-old-faults.txt"; [ -s "$f" ] || { echo "== pictures-$l: its new views are not here yet, see mend.sh"; continue; }
     if [ $l = old-faults ]; then tour pictures-$l views -views "$f"; elif [ "$PART" = list ] || [ -n "$(newest $l)" ]; then one pictures-$l "$(newest $l)" views -views "$f"; fi; done
+  # what is there on one day only, or in one season
+  for d in willowmere-raceDay=every:7:6 southernWilds-harbourDay=every:7:4 willowmere-ricePackets=; do f="$V/e6-day-${d%%=*}.txt"; l=${d%%-*}; [ -s "$f" ] || continue
+    if [ -n "${d#*=}" ]; then ONDAY=${d#*=} one pictures-${d%%=*} "$(newest $l)" views -views "$f"; else one pictures-${d%%=*} "$(newest $l)" views -views "$f" -wallday 2027-06-09; fi; done
+  if [ -s "$V/e6-proof-frostpeak.txt" ]; then for s in summer winter; do ONDAY=season:$s one pictures-frostpeak-$s "$(newest frostpeak)" views -views "$V/e6-proof-frostpeak.txt" -only frostpeak-lowthaw-pond; done; fi
+  [ -s "$V/e6-proof-mirageSands.txt" ] && ONDAY=every:6:1 one pictures-mirageSands-sheet "$(newest mirageSands)" views -views "$V/e6-proof-mirageSands.txt" -only townNinewells-sheet
+  # inside, where no view can stand
+  one under-willowmere "$(newest willowmere)" under -only willowmere:tipsyHeron,willowmere:roofsBelow,willowmere:sluiceUnderTheDyke -shots
+  one under-ghostlightFens "$(newest ghostlightFens)" under -only ghostlightFens:candleCellar -shots
+  one under-southernWilds "$(newest southernWilds)" under -only southernWilds:drumHoles,southernWilds:galleryOfHands,southernWilds:barrowOfTheWoodsBride -shots
 fi
 echo "== PART $PART DONE $(date '+%a %T')"

@@ -1,0 +1,4 @@
+# Only on the day itself: harbourDay, every 7th game day, on day 4
+# E360.r1 changed:harbourFlagA, changed:harbourFlagB, changed:harbourCrates, person:waver
+E360.r1-quay-11-a eye 10561.3 -4816.5 2.4 180 0 0 hour=11 floor=6.20
+E360.r1-quay-11-b eye 10556.6 -4819.3 2.4 120 -1.8 0 hour=11 floor=6.03
