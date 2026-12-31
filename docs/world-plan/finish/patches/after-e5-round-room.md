@@ -15,3 +15,5 @@ By prep-code, after `after-e5-cells`. Compiled on 29 December with World-e5 and 
 - **Place** (structures, from the recipe): 2791.4 W, 2165.8 N, facing 190. That is 19.5 m from the Circle's middle, in the grass past the edge of its stone floor (15.2 m), clear of its four stairs and about 6.5 m from the thirteenth stone's model. **Not checked: how level the grass is there.**
 
 **Look at:** that one can sit in the gap and is not in the way of who comes in; both lines; whether the kerb sits right in the slope; the spot before the find (nothing may show); find the stone and step back; go in, come out, save below and load; a second account that had found it before; whether the mown spot of the layout gives the turf away.
+
+**Built once on 30 December, 19:36, and refused:** `NO ROOM FOR circleStair`. The builder counts the Circle as a square of 32 m, not as round, so the grass at its corner is not free to it. The stair has `"up": 0` now, which sets it down exactly there; the ground is level there, because the square is levelled. The Soul Valley is built again for it the same night.
