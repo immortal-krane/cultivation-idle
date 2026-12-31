@@ -1,0 +1,28 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
+index d6f92f01..c368ec97 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
+@@ -24,7 +24,7 @@ namespace AscendantDao.Game
+         {
+             Mended.Settle(this);
+             if (kind == "light") { Make("changed light", Errand.Lantern, true); var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = new Vector3(0f, 0.3f, 0.1f); l.type = LightType.Point; l.range = 9f; l.color = new Color(1f, 0.76f, 0.45f); l.shadows = LightShadows.None; }
+-            else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { Make("changed water", Pool, false).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = Make("changed fall", Fall, false); fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
++            else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { (up > 0.3f || flatPool ? Make("changed water", Pool, false) : Make("changed water in stones", Rimmed, false)).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = Make("changed fall", Fall, false); fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
+             if (id != null && (id.IndexOf('+') >= 0 || id.StartsWith("not:", System.StringComparison.Ordinal))) ids = id.Split('+'); if (dark) Make("changed dark", h => h.Turned(new Vector3(0f, 0.06f, 0f), HandMesh.Ink("#0e0c0b"), 14, new Vector2(0f, 0f), new Vector2(1.15f, 0f)), false);
+             if (Resting.Is(kind)) beasts = Resting.On(gameObject, kind);
+             skins = GetComponentsInChildren<Renderer>(true); solids = GetComponentsInChildren<Collider>(true); lamps = GetComponentsInChildren<Light>(true); Show(false);
+@@ -38,6 +38,14 @@ namespace AscendantDao.Game
+ 
+         /// <summary>A little water on the ground, lighter to its middle; and, a metre high, what falls into it.</summary>
+         static void Pool(HandMesh h) { h.Turned(new Vector3(0f, 0.05f, 0f), HandMesh.Ink("#4f7d84"), 16, new Vector2(1.5f, 0f), new Vector2(0.8f, 0.01f)).Turned(new Vector3(0f, 0.05f, 0f), HandMesh.Ink("#7fa8a8"), 16, new Vector2(0.8f, 0.01f), new Vector2(0f, 0.015f)); }
++        /// <summary>The same water where it stands on bare ground: wet earth round it, stones on its edge, and its light part comes on by steps. `-flatpool`: as it was.</summary>
++        static void Rimmed(HandMesh h)
++        {
++            var mid = new Vector3(0f, 0.05f, 0f); h.Turned(new Vector3(0f, 0.015f, 0f), HandMesh.Ink("#4a3b30"), 16, new Vector2(1.95f, 0f), new Vector2(1.6f, 0.02f)).Turned(new Vector3(0f, 0.015f, 0f), HandMesh.Ink("#362b24"), 16, new Vector2(1.6f, 0.02f), new Vector2(1.4f, 0.03f));
++            string[] deep = { "#3f676e", "#4a757c", "#56838a", "#638f94" }; float[] far = { 1.5f, 1.15f, 0.8f, 0.45f, 0f }; for (int i = 0; i < deep.Length; i++) h.Turned(mid, HandMesh.Ink(deep[i]), 16, new Vector2(far[i], i * 0.002f), new Vector2(far[i + 1], (i + 1) * 0.002f));
++            string[] stone = { "#5b5550", "#4a4541", "#6a635b" }; for (int i = 0; i < 17; i++) { float a = (i + 0.3f * (i * 5 % 3 - 1)) * Mathf.PI * 2f / 17f, r = 1.5f + 0.07f * (i * 7 % 3 - 1), wide = 0.42f + 0.07f * (i * 5 % 4); h.Lump(new Vector3(Mathf.Cos(a) * r, 0.05f, Mathf.Sin(a) * r), new Vector3(wide, 0.2f + 0.05f * (i * 3 % 4), wide * 0.85f), HandMesh.Ink(stone[i * 2 % 3]), 40 + i); }
++        }
++        static readonly bool flatPool = Route.Flag("-flatpool");
+         static void Fall(HandMesh h) { h.Rod(new Vector3(0f, 0.05f, 0f), new Vector3(0f, 1f, 0f), 0.09f, 0.05f, HandMesh.Ink("#a9c8c8")); }
+         /// <summary>Earth that a rake has been drawn over: low ridges, side by side.</summary>
+         static void Raked(HandMesh h) { for (int i = 0; i < 9; i++) h.Box(new Vector3((i - 4) * 0.24f, 0.01f, 0f), new Vector3(0.17f, 0.08f, 1.7f), HandMesh.Ink(i % 2 == 0 ? "#6b5238" : "#745b40"), Quaternion.identity, 0.45f, 0.95f); }
