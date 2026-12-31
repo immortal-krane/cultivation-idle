@@ -1,0 +1,128 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
+index 93b89b9d..0055fcfd 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PlacesTour.cs
+@@ -1,7 +1,7 @@
+ // The new places in the packaged game, one after another: each work's button is pressed once, and what came of it is written down.
+ //
+ //   AscendantDao.exe -places -account <dir> -out <dir> [-only azureFoothills:crookedPine,azureFoothills:quietCourt] [-land azureFoothills,willowmere] [-pages] [-shots]
+-//                      [-play] [-hour 21] [-rounds 6] [-use]
++//                      [-play] [-hour 21] [-rounds 6] [-use] [-answers docs/world-plan/finish/guess-answers.json]
+ // -use: at the end of each land every work is used as well, not only opened (PlacesTour.Uses.cs).
+ // -rounds: with -play, and after the first look round. It goes round the land again and again through the hours, for what opens only when something else is done, until a whole
+ // round has brought nothing new, or that many rounds are over.
+@@ -9,6 +9,9 @@
+ // -play takes up every task that is offered as well, and plays it to its end by the engine's own answers: a mark has to be in the land, a page has to
+ // answer. It does not walk to the marks. What wants goods, a certain day or a right guess is a LOOK. -hour is the hour of the day it all happens at (10).
+ //
++// -answers: with -play, a guess is made as a player makes it, by the clue its page shows today: the file says which choice each clue means. Without it, or where
++// no clue is found, it is a try. With -play a kept thing is shown or used wherever it is asked for, for some doors and tasks open only by that.
++//
+ // It runs on a save of its own, never on a player's: without -account it does nothing. It starts itself (Boots), so that nothing else has to know of it;
+ // with a line in SaveCheck.cs like the others' it runs as "-savecheck places" as well.
+ //
+@@ -30,7 +33,7 @@ namespace AscendantDao.Game
+ {
+     public sealed partial class PlacesTour : MonoBehaviour
+     {
+-        SaveKeeper k; Walker w; string dir; bool shots, pages, play, quiet; float hour = 10f; int rounds; readonly HashSet<string> over = new HashSet<string>(), pressed = new HashSet<string>(); readonly Dictionary<string, string> why = new Dictionary<string, string>(); readonly Dictionary<string, int> stuckAt = new Dictionary<string, int>(); int ended; readonly List<string> said = new List<string>(); string file_;
++        SaveKeeper k; Walker w; string dir; bool shots, pages, play, quiet; float hour = 10f; int rounds; readonly HashSet<string> over = new HashSet<string>(), pressed = new HashSet<string>(); readonly Dictionary<string, string> why = new Dictionary<string, string>(); readonly Dictionary<string, int> stuckAt = new Dictionary<string, int>(); int ended, kept; JsonValue answers; readonly List<string> said = new List<string>(); string file_;
+ 
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+         static void Boots()
+@@ -57,6 +60,7 @@ namespace AscendantDao.Game
+             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; yield return Until(() => k.Living && !k.rig.Holding, 180f);
+             if (!k.Living) { Say(false, "the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); Done(); yield break; }
+             yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = hour;
++            string sure = Route.Arg("-answers"); if (sure != null) { try { answers = JsonValue.Parse(File.ReadAllText(sure)); } catch (Exception e) { Say(false, "the answers cannot be read, " + sure + ": " + e.Message); } }
+             var only = Route.Arg("-only"); var asked = only != null ? only.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList() : null; var lands = asked != null ? asked.Select(s => s.Split(':')[0]).Distinct().ToList() : (Route.Arg("-land") ?? TileStreamer.HereId).Split(',').ToList();
+             foreach (string id in lands)
+             {
+@@ -91,16 +95,16 @@ namespace AscendantDao.Game
+             yield return Home(land, gate); float was = hour, begun = Time.realtimeSinceStartup; quiet = true; int turn = 0;
+             for (; turn < rounds; turn++)
+             {
+-                int before = ended;
++                int before = ended + kept;
+                 foreach (float h in turn % 2 == 0 ? Hours.Concat(Between) : Hours)
+                 {
+                     hour = k.clock.hour = h; yield return null; JsonValue now = null; bool got = false; k.Engine.Spots(land, hour, v => { now = v; got = true; }); yield return Until(() => got, 15f); if (now == null) continue;
+                     foreach (var p in now["places"].Items)
+                     {
+                         string id = Hunts.S(p, "id"); if (!places.Contains(id)) continue; var all = new List<string>(); foreach (var q in p["people"].Items) all.Add(Hunts.S(q, "id")); foreach (var q in p["things"].Items) all.Add(q.AsString());
+-                        for (int again = 0, had = -1; again < 6 && had != ended; again++) // one thing done may open the next at once
++                        for (int again = 0, had = -1; again < 6 && had != ended + kept; again++) // one thing done may open the next at once
+                         {
+-                            had = ended;
++                            had = ended + kept;
+                             foreach (string who in all.Where(q => !string.IsNullOrEmpty(q)))
+                             {
+                                 if (TileStreamer.HereId != land) yield return Home(land, gate); JsonValue page = null; got = false; k.Engine.Speak("spot", id + "." + who + "@" + School.Hour, v => { page = v != null && v["page"] != null && v["page"].IsObject ? v["page"] : null; got = true; }); yield return Until(() => got, 15f);
+@@ -109,7 +113,7 @@ namespace AscendantDao.Game
+                         }
+                     }
+                 }
+-                if (ended == before) break;
++                if (ended + kept == before) break;
+             }
+             quiet = false; hour = k.clock.hour = was; foreach (var w_ in why) if (w_.Key.StartsWith(land + ":", StringComparison.Ordinal)) Look("never to its end [" + w_.Key + "]: " + w_.Value); why.Clear();
+             Look(land + ": " + ended + " tasks played to their end so far, after " + Mathf.Min(turn + 1, rounds) + " rounds and " + ((Time.realtimeSinceStartup - begun) / 60f).ToString("0") + " minutes");
+@@ -139,7 +143,7 @@ namespace AscendantDao.Game
+             int letters = 0; foreach (var l in page["text"].Items) letters += (l.AsString() ?? "").Length; if (page["buttons"].Items.Count > 9 || letters > 3600) Look(who + ": a full page, " + page["buttons"].Items.Count + " rows and " + letters + " letters: is it still easy to read?");
+             foreach (var b in page["buttons"].Items)
+             {
+-                string id = Hunts.S(b, "id"), label = Hunts.S(b, "label"); bool more = id.StartsWith("rows:", StringComparison.Ordinal) && id != "rows:0"; /* that one leads back */ if (play && id.StartsWith("task:", StringComparison.Ordinal) && id.IndexOf('>') < 0) { if (rounds <= 0 || !over.Contains(id.Substring(5))) yield return Play(who, id, label); continue; } if (!id.StartsWith("work:", StringComparison.Ordinal) && !more) continue;
++                string id = Hunts.S(b, "id"), label = Hunts.S(b, "label"); bool more = id.StartsWith("rows:", StringComparison.Ordinal) && id != "rows:0"; /* that one leads back */ if (play && id.StartsWith("task:", StringComparison.Ordinal) && id.IndexOf('>') < 0) { if (rounds <= 0 || !over.Contains(id.Substring(5))) yield return Play(who, id, label); continue; } if (play && id.StartsWith("keep:", StringComparison.Ordinal)) { if (Hunts.B(b, "can")) yield return Keep(who, id, label, Hunts.S(b, "under")); continue; } if (!id.StartsWith("work:", StringComparison.Ordinal) && !more) continue;
+                 if (quiet && !more && pressed.Contains(who + id)) continue; if (quiet && !Hunts.B(b, "can")) continue; if (!more) pressed.Add(who + id);
+                 if (!Hunts.B(b, "can")) { pressed.Remove(who + id); string under = Hunts.S(b, "under"); if (under.Length > 0) Look(who + " > " + label + ": not now: " + Short(under)); else Say(false, who + " > " + label + ": refused without a word"); continue; }
+                 JsonValue came = null; bool got = false; var stood = w.transform.position; k.Engine.Reply("spot", who + "@" + School.Hour, id, v => { came = v; got = true; }); yield return Until(() => got, 15f); if (came == null) { Say(false, who + " > " + label + ": nothing came of it"); continue; }
+@@ -161,6 +165,21 @@ namespace AscendantDao.Game
+         IEnumerator Ask(string who, string button, Action<JsonValue> then) { JsonValue v = null; bool got = false; k.Engine.Reply("spot", who + "@" + School.Hour, button, q => { v = q; got = true; }); yield return Until(() => got, 15f); then(v); }
+         static List<JsonValue> Rows(JsonValue page) { return page == null || !page.IsObject ? new List<JsonValue>() : page["buttons"].Items.ToList(); }
+ 
++        /// <summary>What they kept, shown to whoever asks for it or used where it opens something (-play). It counts as something new, for a task may open by it.</summary>
++        IEnumerator Keep(string who, string id, string label, string thing)
++        {
++            JsonValue came = null; yield return Ask(who, id, v => came = v); var page = came == null ? null : came["page"]; string name = who + " > " + label + ": " + thing + " [" + id.Substring(5) + "]"; if (page == null || !page.IsObject) { Say(false, name + ": nothing came of it"); yield break; }
++            if (Rows(page).Any(q => Hunts.S(q, "id") == id)) { Say(false, name + ": it was shown, and is asked for again"); yield break; }
++            kept++; string says = ""; foreach (var n in page["text"].Items) says += n.AsString() + " "; Say(true, name + ": " + Short(says));
++        }
++
++        /// <summary>The choice that the clue on this page means, or null: no answers were given, or none of them stands here.</summary>
++        string Clue(string task, JsonValue page)
++        {
++            var of = answers == null ? null : answers[task]; if (of == null || !of.IsObject || page == null || !page.IsObject) return null;
++            foreach (var n in page["text"].Items) { string c = n.AsString(); if (c != null && of.Has(c)) return Hunts.S(of, c); } return null;
++        }
++
+         /// <summary>A task taken up and played to its end by the engine's own answers (-play).</summary>
+         IEnumerator Play(string who, string id, string label)
+         {
+@@ -169,7 +188,7 @@ namespace AscendantDao.Game
+             if (pages) foreach (var n in page["text"].Items) said.Add("       " + Short(n.AsString()));
+             if (!Rows(page).Any(q => Hunts.S(q, "id") == id + ">begin")) { var no = new List<string>(); foreach (var n in page["notes"].Items) no.Add(n.AsString()); why[task] = "not now: " + Short(string.Join(" ", no)); Look(name + ": not now: " + Short(string.Join(" ", no))); yield break; }
+             bool errands = Errand.Here != null && Errand.Here.enabled; if (errands) Errand.Here.enabled = false; // it would tell of the same marks
+-            yield return Ask(who, id + ">begin", v => came = v); int marks = 0, presses = 0; string stuck = null; var tried = new HashSet<string>(); string before = null; float hourWas = k.clock.hour; var right = new List<string>(); var wrong = new HashSet<string>(); int at = 0; string asks = null; // the turns that were right so far, and those that were not, each with its place
++            yield return Ask(who, id + ">begin", v => came = v); int marks = 0, presses = 0; string stuck = null; var tried = new HashSet<string>(); string before = null; float hourWas = k.clock.hour; var right = new List<string>(); var wrong = new HashSet<string>(); int at = 0, clues = 0; string asks = null; // the turns that were right so far, and those that were not, each with its place
+             while (stuck == null)
+             {
+                 JsonValue hand = null; bool got = false; k.Engine.InHand(v => { hand = v; got = true; }); yield return Until(() => got, 15f); if (!got) { stuck = "FAIL the engine does not say what is in hand"; break; }
+@@ -196,7 +215,8 @@ namespace AscendantDao.Game
+                 string set = string.Join(",", rows.Select(q => Hunts.S(q, "id"))); if (set != asks) { asks = set; right.Clear(); wrong.Clear(); at = 0; } bool turns = rounds > 0 && set.Contains(">turn:"); JsonValue row = null;
+                 // The right turns in the right order: a wrong one starts it over, so what was right is pressed again and the next one tried behind it.
+                 if (turns) row = at < right.Count ? rows.FirstOrDefault(q => Hunts.S(q, "id") == right[at]) : rows.FirstOrDefault(q => Hunts.B(q, "can") && !wrong.Contains(at + Hunts.S(q, "id")));
+-                else { var open = rows.Where(q => Hunts.B(q, "can") && !tried.Contains(Hunts.S(q, "id"))).ToList(); if (open.Count > 0) row = rounds > 0 && Hunts.S(open[0], "id").Contains(">guess:") ? open[UnityEngine.Random.Range(0, open.Count)] : open[0]; } if (row == null) { stuck = "LOOK it waits: " + Short(string.Join(", ", rows.Select(q => Hunts.S(q, "label") + " (" + Hunts.S(q, "under") + ")"))); break; }
++                else { var open = rows.Where(q => Hunts.B(q, "can") && !tried.Contains(Hunts.S(q, "id"))).ToList(); bool guess = open.Count > 0 && Hunts.S(open[0], "id").Contains(">guess:"); string sure = guess ? Clue(task, page) : null; if (sure != null) row = open.FirstOrDefault(q => Hunts.S(q, "id").EndsWith(">guess:" + sure, StringComparison.Ordinal));
++                    if (row != null) clues++; else if (sure != null) Say(false, name + ": its clue means " + sure + ", and that is refused or not among the choices"); if (row == null && open.Count > 0) row = guess && rounds > 0 ? open[UnityEngine.Random.Range(0, open.Count)] : open[0]; } if (row == null) { stuck = "LOOK it waits: " + Short(string.Join(", ", rows.Select(q => Hunts.S(q, "label") + " (" + Hunts.S(q, "under") + ")"))); break; }
+                 tried.Add(Hunts.S(row, "id")); yield return Ask(who, Hunts.S(row, "id"), v => came = v); presses++; if (came == null) { stuck = "FAIL no answer to " + Hunts.S(row, "label"); break; }
+                 string told_ = Short(Hunts.S(came, "toast")); var after = came["page"]; if (told_.Length == 0 && after != null && after.IsObject && Rows(after).Count <= 1) foreach (var n in after["text"].Items) told_ = Short(n.AsString()); if (told_.Length > 0) words = told_;
+                 if (turns) { string b_ = Hunts.S(row, "id"); if (Hunts.S(came, "toast").Length == 0) { if (at >= right.Count) right.Add(b_); at++; } else { wrong.Add(at + b_); at = 0; tried.Clear(); } }
+@@ -207,7 +227,7 @@ namespace AscendantDao.Game
+             // What can be done again tomorrow says no "Done."; half done it says "Begun."
+             bool done = false, begun = false; yield return Ask(who, "home", v => came = v); foreach (var q in Rows(came == null ? null : came["page"])) if (Hunts.S(q, "id") == id) { done = Hunts.S(q, "under") == "Done."; begun = Hunts.S(q, "under") == "Begun."; }
+             if (!done) { yield return Ask(who, id, v => came = v); page = came == null ? null : came["page"]; if (page != null && page.IsObject) foreach (var n in page["notes"].Items) { string n_ = n.AsString() ?? ""; if (n_.IndexOf("done this before", StringComparison.Ordinal) >= 0 || !begun && n_.IndexOf("enough for today", StringComparison.Ordinal) >= 0) done = true; } }
+-            string end = name + ": " + marks + " marks and " + presses + " presses: " + words; if (done) { ended++; over.Add(task); why.Remove(task); } else { why[task] = "let go undone: " + words; int times; stuckAt.TryGetValue(task, out times); stuckAt[task] = ++times; if (times >= 3) over.Add(task); } if (done) Say(true, end.Insert(name.Length + 2, "played to its end, ")); else Look(end.Insert(name.Length + 2, "out of hand again, and it does not say that it is done, "));
++            string end = name + ": " + marks + " marks and " + presses + " presses" + (clues > 0 ? ", " + clues + " by the clue" : "") + ": " + words; if (done) { ended++; over.Add(task); why.Remove(task); } else { why[task] = "let go undone: " + words; int times; stuckAt.TryGetValue(task, out times); stuckAt[task] = ++times; if (times >= 3) over.Add(task); } if (done) Say(true, end.Insert(name.Length + 2, "played to its end, ")); else Look(end.Insert(name.Length + 2, "out of hand again, and it does not say that it is done, "));
+         }
+ 
+         void Done()
