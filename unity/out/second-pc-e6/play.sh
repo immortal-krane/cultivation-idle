@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks of the pack World-e6 (steam-lore) on the second PC. Usage: bash play.sh [friday|places|houses|stories|stops|checks|patches|tasks|uses|more|lands|walks|spare|mouse|long|list]
+# Checks of the pack World-e6 (steam-lore) on the second PC. Usage: bash play.sh [friday|places|houses|stories|stops|checks|patches|tasks|uses|more|lands|walks|spare|mouse|long|pictures|list]
 # Finished runs are skipped when it is started again; a run that was cut off is played again whole.
 # To stop: make a file STOP beside this script (it ends after the run), or end python and AscendantDao.exe that this script started.
 HERE=$(cd "$(dirname "$0")" && pwd); export PACK=$(cygpath -m "$HERE/World-e6") FRONT=0
@@ -50,9 +50,6 @@ southernWilds uses
 blackwindMarsh festivals
 southernWilds festivals
 ORDER
-  for l in $LANDS; do # the pictures that the rows of a land wait for, from two sides, with the cultivator that played there
-    [ "$PART" = list ] || [ -n "$(newest $l)" ] && one pictures-$l "$(newest $l)" views -views "$V/e6-proof-$l.txt"; done
-  tour pictures-old-faults views -views "$V/e6-old-faults.txt" # is each old fault gone?
   while read -r -u 3 l s; do [ "$PART" = list ] || ls $X/accounts/$l-*/slot0.json >/dev/null 2>&1 && sitting $l $s; done 3<<'ORDER'
 willowmere 5
 willowmere uses
@@ -203,4 +200,9 @@ if is mouse; then # these move the real mouse: only while nobody uses the PC
 fi
 is long && { tour last-uses lastlands -only uses -journey -shots; } # up to two hours
 is long && run long $Q run $H/journey/long-check.py -minutes 120
+if is pictures; then # behind everything else: the views are aimed anew on 31 December, for the first lists mostly missed
+  for l in $LANDS; do # the pictures that the rows of a land wait for, from two sides, with the cultivator that played there
+    [ "$PART" = list ] || [ -n "$(newest $l)" ] && one pictures-$l "$(newest $l)" views -views "$V/e6-proof-$l.txt"; done
+  tour pictures-old-faults views -views "$V/e6-old-faults.txt" # is each old fault gone?
+fi
 echo "== PART $PART DONE $(date '+%a %T')"
