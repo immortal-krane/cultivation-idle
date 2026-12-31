@@ -194,26 +194,51 @@ def lava_crack(m, rnd):
         m.add([o - e, o + e, o + d * 0.42 + UP * -0.05], [(0, 1, 2)], H.coals(), smooth=False, hint=(0, 0, 1))
 
 
+def _dome(t):
+    """How high a tipped load lies at `t` of the way from its middle to its foot: round above, running out below."""
+    return max(0.0, 1 - t * t) ** 1.05 * (1 - 0.1 * t)
+
+
+def _load(m, rnd, at, half, mat, n=17, rings=7):
+    """One tipped load: a rounded heap, coarse all over, wider at its foot than a ball would be."""
+    ribs = [rnd.uniform(0.9, 1.1) for _ in range(n)]
+    v = [(at[0], at[1], at[2] + half[2] * rnd.uniform(0.94, 1.0))]
+    for j in range(1, rings + 1):
+        t = j / rings
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5 * (j % 2)) / n
+            q = t ** 0.9 * (ribs[k] * 0.6 + 0.4 * ribs[k - 1]) * rnd.uniform(0.93, 1.07)
+            z = half[2] * _dome(t) * rnd.uniform(0.93 - 0.08 * t, 1.03 + 0.07 * t) - (0.14 if j == rings else 0)
+            v.append((at[0] + half[0] * q * math.cos(a), at[1] + half[1] * q * math.sin(a), at[2] + z))
+    f = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)]
+    for j in range(rings - 1):
+        for k in range(n):
+            a, b, c, e = 1 + j * n + k, 1 + j * n + (k + 1) % n, 1 + (j + 1) * n + (k + 1) % n, 1 + (j + 1) * n + k
+            f += [(a, b, c), (a, c, e)]
+    m.add(v, f, mat, smooth=False, hint=lambda c: Vector((c.x - at[0], c.y - at[1], half[0] * 0.9)))
+
+
 def slag_heap(m, rnd):
-    """What a smelter throws out: tipped load on load, black and glassy, the last one run down the side in tongues."""
+    """What a smelter throws out: three loads tipped over one another, coarse and black-brown, clinker run down to the foot, and here and there a
+    broken edge that is still glass."""
     slag, glass, dust = paint('Slag', '#3b3432'), H.glass('#26262b'), paint('SlagDust', '#574b46')
-    lump(m, rnd, (0, 0.1, -0.1), (1.5, 1.3, 1.15), dust, n=11, rings=4)
-    lump(m, rnd, (0.35, 0.2, 0.55), (0.95, 0.85, 1.05), slag, n=9, rings=4)
-    for a, turn_, w0 in ((-118, 14, 0.3), (-62, -18, 0.36), (12, 10, 0.26), (150, -12, 0.3)):  # tongues that ran down and froze, broad and flat
-        rows = []
-        for t in range(6):
-            f = t / 5
-            b = math.radians(a + turn_ * f * f)
-            d, e = Vector((math.cos(b), math.sin(b) * 0.88, 0)), Vector((-math.sin(b), math.cos(b), 0))
-            q, w = 0.08 + 1.5 * f, w0 * (0.5 + 0.8 * f + (0.18 if t % 2 else 0))
-            o = Vector((0.33 * (1 - f), 0.2 * (1 - f), 1.62 * (1 - f ** 1.9) + 0.04))  # close on the heap's own side
-            rows.append([tuple(o + d * q + e * w * c - UP * h) for c, h in ((-1.15, 0.42), (-0.6, 0.02), (0.1, -0.05), (0.65, 0.02), (1.15, 0.42))])
-        rows.append([(x * 1.06, y * 1.06, -0.1) for x, y, _ in rows[-1]])
-        m.add([p for z in rows for p in z], [(5 * u + k, 5 * u + k + 1, 5 * u + k + 6, 5 * u + k + 5) for u in range(6) for k in range(4)], glass, smooth=False, hint=lambda c: Vector((c.x, c.y, 1.2)))
-    for k in range(18):
-        a, q = 2.4 * k, 1.5 * math.sqrt((k + 3) / 21)
-        s = rnd.uniform(0.12, 0.27)
-        lump(m, rnd, (q * math.cos(a), q * 0.88 * math.sin(a), 0.95 * max(0, 1 - (q / 1.55) ** 1.5)), (s, s * 0.85, s * 0.75), glass if k % 3 == 0 else slag, n=5, rings=2)
+    loads = (((-0.05, 0.12, 0), (1.55, 1.36, 0.82), dust), ((0.42, 0.2, 0.32), (1.16, 1.03, 0.95), slag), ((-0.72, -0.48, 0.0), (0.95, 0.86, 0.84), slag))
+    for at, half, mat in loads:
+        _load(m, rnd, at, half, mat)
+
+    def top(x, y):  # about how high the loads lie here
+        far = [math.hypot((x - at[0]) / half[0], (y - at[1]) / half[1]) for at, half, _ in loads]
+        return max([0] + [at[2] + half[2] * _dome(q) for q, (at, half, _) in zip(far, loads) if q < 1])
+    for k in range(34):  # lumps on the loads, and more of them about the foot
+        a = 2.39996 * k
+        q = rnd.uniform(0.35, 1.05) if k % 3 == 0 else rnd.uniform(1.1, 1.62)
+        x, y, s = q * math.cos(a), 0.05 + q * 0.88 * math.sin(a), rnd.uniform(0.09, 0.2) if k % 3 else rnd.uniform(0.14, 0.27)
+        lump(m, rnd, (x, y, top(x, y) - s * 0.15), (s, s * rnd.uniform(0.7, 0.95), s * rnd.uniform(0.6, 0.85)), (slag, dust, slag, slag)[k % 4], n=5, rings=2)
+    for k in range(7):  # shards of glass, small, edge up
+        a = 0.6 + 0.93 * k
+        q = rnd.uniform(0.75, 1.35)
+        x, y, s = q * math.cos(a), 0.05 + q * 0.88 * math.sin(a), rnd.uniform(0.07, 0.12)
+        lump(m, rnd, (x, y, top(x, y) + s * 0.25), (s * 1.3, s * 0.4, s), glass, n=4, rings=2)
 
 
 ORES = {'Rust': ('#6f4f3c', '#a4562c', '#7a5b45'), 'Red': ('#7d5247', '#b03a2c', '#8f5b4b')}  # rock, seam, dust

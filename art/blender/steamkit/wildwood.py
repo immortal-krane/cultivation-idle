@@ -670,6 +670,25 @@ def mothers_nest(spec, lod=0):
     return L._out(m, cols, 14)
 
 
+def _way_down(m, bark, dark, lod):
+    """The way into the hollow tree's hall: a dark gap in the back wall that roots have grown round, leaning together over it."""
+    gap = [(-1.35, 0.0), (-1.45, 1.1), (-1.2, 2.2), (-0.65, 3.05), (0.1, 3.4), (0.75, 3.0), (1.2, 2.1), (1.4, 1.0), (1.3, 0.0)]
+    m.add([(x, 6.86, z) for x, z in gap], [tuple(range(len(gap)))], dark, smooth=False, hint=(0, -1, 0))
+    wide = [(x * 1.75, z * 1.28) for x, z in gap]  # old wood between the gap and the wall behind it
+    m.add([(x, 6.9, z) for x, z in gap] + [(x, 7.2, z) for x, z in wide], [(i, i + 1, len(gap) + i + 1, len(gap) + i) for i in range(len(gap) - 1)], _bark('#4a3f31'), smooth=False, hint=(0, -1, 0))
+    roots = [[(-2.3, 5.9, -0.3, 0.5), (-1.72, 6.6, 0.7, 0.4), (-1.6, 6.72, 1.8, 0.36), (-1.05, 6.7, 2.95, 0.33), (0.0, 6.62, 3.6, 0.3), (1.1, 6.7, 3.75, 0.22), (2.1, 7.1, 3.5, 0.1)],
+             [(2.1, 5.75, -0.3, 0.46), (1.7, 6.6, 0.8, 0.38), (1.55, 6.74, 1.9, 0.33), (1.0, 6.78, 2.9, 0.3), (0.3, 6.74, 3.45, 0.26), (-0.7, 6.8, 4.1, 0.2), (-1.6, 7.0, 4.6, 0.08)]]
+    if lod < 2:
+        roots += [[(-3.2, 6.2, -0.3, 0.34), (-2.35, 6.95, 0.9, 0.3), (-2.3, 6.95, 2.4, 0.26), (-1.5, 6.9, 3.7, 0.22), (-0.6, 6.85, 4.4, 0.12)],
+                  [(3.0, 6.1, -0.3, 0.3), (2.3, 6.95, 1.0, 0.28), (2.15, 6.95, 2.3, 0.24), (1.6, 6.9, 3.3, 0.2), (0.7, 6.85, 4.2, 0.1)],
+                  [(0.1, 6.7, 3.6, 0.2), (0.05, 6.0, 4.6, 0.15), (0.0, 5.2, 4.95, 0.08)]]  # the last one holds the lamp
+    if lod == 0:
+        roots += [[(-1.5, 6.5, 2.5, 0.1), (-0.85, 6.6, 1.9, 0.07), (-0.75, 6.65, 1.1, 0.02)], [(0.7, 6.6, 3.2, 0.09), (0.5, 6.62, 2.3, 0.06), (0.62, 6.66, 1.7, 0.02)]]  # ends that hang into the gap
+        m.strut((0, 5.2, 4.95), (0, 5.2, 4.5), 0.03, 0.03, dark)
+    for path in roots:
+        bark.tube(m, [((x, y, z), r) for x, y, z, r in path], lod=lod, n=((8, 6, 4) if path[0][3] > 0.25 else (5, 4, 3))[lod], cap_end=True)
+
+
 def hollow_tree(spec, lod=0):
     """The hollow tree: a bole as wide as a courtyard, long dead at the top and open at the foot, with a light a long way in.
     `quiet`: the Root Sage's own. Nobody made anything in it: no black doorway, no lamp, no stings over the way in."""
@@ -698,13 +717,20 @@ def hollow_tree(spec, lod=0):
     m.add(inner, f, _bark('#4a3f31'), smooth=False, hint=lambda c: Vector((-c.x, -c.y, 0.2)))
     top = rows * n
     m.add(v[top:] + inner[top:], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], _bark('#8d7c5e'), smooth=False, hint=(0, 0, 1))
-    m.lathe([(7.4, 0.06), (0, 0.1)], P.flat('#4d4434', name='woodFloor'), n=n, smooth=False, hint=(0, 0, 1))
-    if not spec.get('quiet'):
-        m.box((-1.3, 6.2, 0), (1.3, 6.9, 3.4), dark)
+    if spec.get('quiet'):
+        m.lathe([(7.4, 0.06), (0, 0.1)], P.flat('#4d4434', name='woodFloor'), n=n, smooth=False, hint=(0, 0, 1))
+
     def wall(x, y, z):  # the middle of the bole's thickness, on the bearing of x, y
         a = math.atan2(y, x)
         t = max(0.0, (z + 1.2) / (17.5 + 3.2 * math.sin(4 * a + 1) + 2.0 * math.sin(7 * a)))
         return 0.9 * R * (1.28 - 0.5 * t ** 0.5) * (1 + 0.07 * math.sin(6 * a + 0.8) * (1.4 - t) + 0.04 * math.sin(13 * a))
+
+    if not spec.get('quiet'):  # the bole is no circle: its floor runs out into the wood all round, and no grass shows between
+        rim = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+        rings = [(q * 0.97 * wall(c, s, 0) * c, q * 0.97 * wall(c, s, 0) * s, 0.1 - 0.04 * q) for q in (0.35, 0.7, 1.0) for c, s in rim]
+        m.add([(0, 0, 0.1)] + rings, [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + j * n + i, 1 + (j + 1) * n + i, 1 + (j + 1) * n + (i + 1) % n, 1 + j * n + (i + 1) % n) for j in range(2) for i in range(n)],
+              P.flat('#4d4434', name='woodFloor'), smooth=False, hint=(0, 0, 1))
+        _way_down(m, bark, dark, lod)
 
     def end_in_the_wall(first, a):
         """A root begins well inside the bole and would stand in the hollow: what is inside slides out along the root, into the wall."""

@@ -480,7 +480,7 @@
   {
    "name": "terraceFoot",
    "kit": "land",
-   "w": 8.0,
+   "w": 8,
    "d": 3.9,
    "storeys": 1,
    "wealth": 0,
@@ -498,7 +498,7 @@
      1,
      1
     ],
-    "roofTop": 3.0
+    "roofTop": 3
    },
    "materials": {
     "mm_stoneFoundation_8d949b": 17
@@ -694,8 +694,8 @@
   {
    "name": "ruinStairSunk",
    "kit": "prop",
-   "w": 4.0,
-   "d": 5.0,
+   "w": 4,
+   "d": 5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -710,7 +710,7 @@
   {
    "name": "stockPen",
    "kit": "prop",
-   "w": 7.0,
+   "w": 7,
    "d": 8.6,
    "storeys": 1,
    "wealth": 0,
@@ -740,7 +740,7 @@
   {
    "name": "lavaCrack",
    "kit": "prop",
-   "w": 6.0,
+   "w": 6,
    "d": 1.7,
    "storeys": 1,
    "wealth": 0,
@@ -761,13 +761,13 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 852
+    "LOD0": 1687
    },
    "sockets": null,
    "materials": {
-    "own_glass_26262b": 168
+    "own_glass_26262b": 70
    },
-   "bytes": 62172
+   "bytes": 141596
   },
   {
    "name": "oreHeapRust",
@@ -831,7 +831,7 @@
    "name": "lotsBoard",
    "kit": "prop",
    "w": 2.9,
-   "d": 1.0,
+   "d": 1,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -846,7 +846,7 @@
   {
    "name": "loadingRamp",
    "kit": "prop",
-   "w": 4.0,
+   "w": 4,
    "d": 2.4,
    "storeys": 1,
    "wealth": 0,
@@ -912,7 +912,7 @@
   {
    "name": "lightIsland",
    "kit": "prop",
-   "w": 13.0,
+   "w": 13,
    "d": 10.6,
    "storeys": 1,
    "wealth": 0,

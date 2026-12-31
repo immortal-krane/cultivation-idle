@@ -6,6 +6,7 @@ All ((spec, lod) to (model, sockets with 'cols')), front to -Y, heights from the
 the shape he is walked on, from his fingers up his arm to his chest.
 """
 import math
+import random
 
 from mathutils import Matrix, Vector, noise
 
@@ -18,6 +19,7 @@ import gathering as G
 import market
 import sectspans
 import redland as R
+from wayside import lump
 from soul import _begin as _start
 
 GOD, GOD_DARK, GILT = '#8f8a80', '#6e6a64', '#b48a3c'  # his stone, what is under it, the gold let into his armour
@@ -598,12 +600,50 @@ def _earth():
     return P.flat('#6b4a38', name='fallenEarth')
 
 
+def _trodden(m, high, r, lod, name):
+    """The skin of a heap of earth, over the plain shape one stands on: lumpy, in patches of three tones, its foot running out in tongues and
+    crumbs instead of ending on a line. It keeps within a hand's breadth of `high`."""
+    odd = random.Random(name)
+    turn = [odd.uniform(0, 6.28) for _ in range(8)]
+    reach = lambda a: r * (0.865 + 0.035 * math.sin(3 * a + turn[0]) + 0.03 * math.sin(7 * a + turn[1]) + 0.022 * math.sin(13 * a + turn[2]) + 0.016 * math.sin(23 * a + turn[3]))
+    n, rings = ((72, 15), (36, 8), (18, 4))[lod]
+    v = [(0, 0, high(0, 0) + 0.02)]
+    for j in range(1, rings + 1):
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5 * (j % 2)) / n
+            q = reach(a) * (j / rings) ** 0.9 * (1 + (odd.uniform(-0.35, 0.35) / rings if j < rings else 0))
+            x, y = q * math.cos(a), q * math.sin(a)
+            v.append((x, y, high(x, y) + 0.05 + (odd.uniform(-0.035, 0.05) if lod == 0 else 0) if j < rings else -0.12))
+    f = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
+    for j in range(rings - 1):
+        for i in range(n):
+            a, b, c, d = 1 + j * n + i, 1 + j * n + (i + 1) % n, 1 + (j + 1) * n + (i + 1) % n, 1 + (j + 1) * n + i
+            f += [(a, d, c), (a, c, b)] if j % 2 else [(a, d, b), (b, d, c)]
+    tones = (_earth(), G.dot('#7a4b35'), G.dot('#4a2f26'))
+    lots = ([], [], [])
+    for t in f:
+        x, y = (sum(v[i][k] for i in t) / 3 for k in (0, 1))
+        p = math.sin(0.9 * x + turn[4]) * math.sin(0.8 * y + turn[5]) + 0.6 * math.sin(2.1 * x - 1.3 * y + turn[6]) + odd.uniform(-0.55, 0.55)
+        lots[2 if p < -1.15 else 1 if p > 0.55 else 0].append(t)
+    for mat, lot in zip(tones, lots):
+        if lot:
+            m.add(v, lot, mat, smooth=False, hint=(0, 0, 1))
+    for k in range((150, 40, 0)[lod]):  # clods on it, most of them at its foot and just beyond
+        a = odd.uniform(0, 2 * math.pi)
+        q = reach(a) * (odd.uniform(0.3, 0.95) if k % 4 == 0 else min(1.12, odd.uniform(0.93, 1.03) + abs(odd.gauss(0, 0.04))))
+        x, y, s = q * math.cos(a), q * math.sin(a), odd.uniform(0.05, 0.13) * (1.5 if k % 9 == 0 else 1)
+        if math.hypot(x, y) > r + 0.4:
+            continue
+        lump(m, odd, (x, y, max(0.0, high(x, y) + 0.04 if q < reach(a) else 0.0) - s * 0.1), (s, s * odd.uniform(0.7, 1), s * odd.uniform(0.5, 0.8)), tones[(0, 2, 1, 0, 0)[k % 5]], n=5, rings=2)
+
+
 def sword_grave(spec, lod=0):
     """The Sword Grave: a hill of red earth with the swords of two armies stood in it, and one in the middle that no one now
     could lift."""
     m, rnd = _begin(spec, lod)
     cols, r = [], spec['w'] / 2 - 0.6
-    high, solid = _mound(m, r, 2.9, _earth(), lod, 1.2)
+    high, solid = _mound(kit.Model('unseen'), r, 2.9, _earth(), lod, 1.2)  # what one stands on, as it was; what one sees lies over it
+    _trodden(m, high, r, lod, 'swordGrave')
     old, bright = P.flat('#767a7e', name='fallenSteel'), P.flat('#9fa6ab', name='fallenBright')
     M = Matrix.Translation((0, 0, 2.6)) @ Matrix.Rotation(0.07, 4, 'Y')  # the great one
     blade = [(-0.62, 0, -1), (0, -0.2, -1), (0.62, 0, -1), (0, 0.2, -1), (-0.74, 0, 8.6), (0, -0.24, 8.6), (0.74, 0, 8.6), (0, 0.24, 8.6)]
@@ -969,20 +1009,98 @@ def siege_bow(spec, lod=0):
     return L._out(m, [((-1.4, -2.9, 0), (1.4, 3.0, 1.9)), ((-0.4, -4.2, 1.6), (0.4, 3.2, 3.2)), ((1.6, -2.7, 0), (3.2, -1.1, 0.3))], 3.6)
 
 
+def _lying(x, y, bearing, up=0.02):
+    """A place on level ground for a thing that lies: its length (Z) runs at `bearing`, its flat side (Y) looks up."""
+    d = Vector((math.cos(bearing), math.sin(bearing), 0))
+    n = Vector((0, 0, 1))
+    return Matrix.Translation((x, y, up)) @ Matrix((n.cross(d), n, d)).transposed().to_4x4()
+
+
+def _blade(m, M, z0, z1, w, steel, point=False):
+    """A length of a snapped blade from z0 to z1: broken across aslant at its upper end, or the point's half, broken at its lower one."""
+    v = []
+    for z, end in ((z0, 0), (z1, 1)):
+        for x, y, tooth in ((-w, 0, 0.6), (0, -w * 0.34, -0.7), (w, 0, -1.9), (0, w * 0.34, 0.2)):
+            k = 0.04 if point and end else 1
+            v.append((x * k, y * k, z + (0 if point == bool(end) else tooth * w * (-1 if point else 1))))
+    o, up = M @ Vector((0, 0, (z0 + z1) / 2)), M.to_3x3() @ Vector((0, 0, 1))
+    m.add(v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], steel, smooth=False, M=M, hint=lambda c: (c - o) - up * (c - o).dot(up))
+    m.add(v[:4] if point else v[4:], [(0, 1, 2, 3)], steel, smooth=False, M=M, hint=-up if point else up)
+
+
+def _splinters(m, M, z, way, lod):
+    """The torn end of a shaft: slivers of unlike length."""
+    for k in range(4 if lod == 0 else 2):
+        a = 1.7 * k
+        m.lathe([(0.013, z - way * 0.03), (0, z + way * (0.2 - 0.04 * k))], P.timber(OLD)['Z'], n=3, smooth=False, M=M @ Matrix.Translation((0.016 * math.cos(a), 0.016 * math.sin(a), 0)),
+                hint=lambda c, o=M: Vector((c - o.translation).cross((o.to_3x3() @ Vector((0, 0, 1)))).cross((o.to_3x3() @ Vector((0, 0, 1)))) * -1))
+
+
+def _spear_broken(m, odd, at, long, lean, yaw, lod, tuft, hangs):
+    """A spear whose shaft snapped half way: the stump stands in the line, the rest hangs from the break or lies before it."""
+    wood, n = P.timber(OLD)['Z'], 5 if lod == 0 else 3
+    M, b = Matrix.Translation(at) @ kit.rot_z(yaw) @ Matrix.Rotation(lean, 4, 'X'), long * odd.uniform(0.4, 0.58)
+    m.lathe([(0.032, -0.4), (0.029, b)], wood, n=n, smooth=False, M=M)
+    _splinters(m, M, b, 1, lod)
+    top, rest = M @ Vector((0, 0, b)), long - b
+    if hangs:  # still held by a few threads of the wood, its head on the ground
+        a = math.radians(yaw - 90 + odd.uniform(25, 50))
+        flat = math.sqrt(max(0.01, rest ** 2 - (top.z - 0.04) ** 2))
+        d = (Vector((top.x + flat * math.cos(a), top.y + flat * math.sin(a), 0.04)) - top).normalized()
+        side = d.cross(Vector((0, 0, 1))).normalized()
+        A = Matrix.Translation(top) @ Matrix((side, d.cross(side), d)).transposed().to_4x4()
+    else:
+        a = odd.uniform(-0.5, 0.5) + (0 if odd.random() < 0.5 else math.pi)
+        A = _lying(at[0] - 0.5 * rest * math.cos(a), -0.95 + odd.uniform(-0.2, 0.15) - 0.5 * rest * math.sin(a), a, 0.035)
+        _splinters(m, A, 0, -1, lod)
+    m.lathe([(0.028, 0), (0.026, rest - 0.3)], wood, n=n, smooth=False, M=A)
+    m.lathe([(0.02, rest - 0.34), (0.06, rest - 0.2), (0, rest + 0.16)], _iron(), n=4, smooth=False, M=A)
+    if tuft:
+        m.lathe([(0.03, rest - 0.34), (0.1, rest - 0.5), (0.02, rest - 0.62)], G.dot(RED), n=5, smooth=False, M=A)
+
+
+def _shield_split(m, at, r, yaw, lean, lod):
+    """A shield cloven from its rim to its foot: two halves that gape above."""
+    S, n = Matrix.Translation(at) @ kit.rot_z(yaw) @ Matrix.Rotation(lean, 4, 'X'), 7 if lod == 0 else 4
+    ring = ((1.02, 0.0), (0.96, 0.07), (0.5, 0.16), (0.22, 0.2), (0.03, 0.27))
+    for s in (-1, 1):
+        M = S @ Matrix.Translation((s * 0.03, -r, 0)) @ kit.rot_z(-s * 9) @ Matrix.Translation((0, r, 0))
+        v = [(s * r * q * math.sin(math.pi * k / n) + s * (0.035 * ((k + j) % 2) if k in (0, n) else 0), r * q * math.cos(math.pi * k / n), z) for j, (q, z) in enumerate(ring) for k in range(n + 1)]
+        f = [(j * (n + 1) + k, j * (n + 1) + k + 1, (j + 1) * (n + 1) + k + 1, (j + 1) * (n + 1) + k) for j in range(4) for k in range(n)]
+        up = M.to_3x3() @ Vector((0, 0, 1))
+        m.add(v, f, G.dot(RUST), smooth=False, M=M, hint=up)
+        m.add([(x, y, z - 0.03) for x, y, z in v], f, G.dot(RUST), smooth=False, M=M, hint=-up)
+        rim = [M @ Vector((s * r * 1.01 * math.sin(math.pi * k / n), r * 1.01 * math.cos(math.pi * k / n), 0.02)) for k in range(n + 1)]
+        m.tube([(tuple(p), 0.03) for p in rim], _iron(), n=4, smooth=False, cap_start=True, cap_end=True)
+
+
 def spear_line(spec, lod=0):
-    """Where a line stood: spears set in the ground at a slant, shields between them, a few still upright."""
+    """Where a line stood: spears set in the ground at a slant, shields between them. About one spear in three is broken, two shields are cloven,
+    and two blades snapped off in the earth before them."""
     m, rnd = _begin(spec, lod)
     cols, hw = [], spec['w'] / 2 - 0.4
-    n = 15 if lod < 2 else 8
+    n, odd = 15 if lod < 2 else 8, random.Random('snapped')  # a run of its own, so every whole spear stands as it stood
     for k in range(n):
         x = -hw + 2 * hw * k / (n - 1)
         if k % 6 == 4:
             continue
-        _spear(m, (x, rnd.uniform(-0.3, 0.5), 0), rnd.uniform(2.3, 3.0), 0.62 + rnd.uniform(-0.12, 0.16), rnd.uniform(-14, 14), lod, tuft=k % 2 == 0)
+        at, long, lean, yaw = (x, rnd.uniform(-0.3, 0.5), 0), rnd.uniform(2.3, 3.0), 0.62 + rnd.uniform(-0.12, 0.16), rnd.uniform(-14, 14)
+        if lod < 2 and k in (1, 6, 9, 13):
+            _spear_broken(m, odd, at, long, lean, yaw, lod, k % 2 == 0, k == 9)
+            continue
+        _spear(m, at, long, lean, yaw, lod, tuft=k % 2 == 0)
     if lod < 2:
         for k in range(6):
             x = -hw + 0.8 + (2 * hw - 1.6) * k / 5
-            _shield(m, (x, 0.5 + rnd.uniform(-0.2, 0.2), 0.55 if k % 3 else 0.12), 0.62, rnd.uniform(-20, 20), (1.25 if k % 3 else 0.1), lod)
+            at, yaw, lean = (x, 0.5 + rnd.uniform(-0.2, 0.2), 0.55 if k % 3 else 0.12), rnd.uniform(-20, 20), 1.25 if k % 3 else 0.1
+            (_shield_split if k in (1, 3) else _shield)(m, at, 0.62, yaw, lean, lod)
+            if k in (2, 4, 5):  # the back of one that leans: one walks round the line
+                A = Matrix.Translation(at) @ kit.rot_z(yaw) @ Matrix.Rotation(lean, 4, 'X')
+                m.lathe([(0.6, 0.01), (0, 0.01)], P.timber(OLD)['Z'], n=14 if lod == 0 else 7, smooth=False, M=A, hint=A.to_3x3() @ Vector((0, 0, -1)))
+        steel = P.flat('#767a7e', name='fallenSteel')
+        for x, y, tall, lean, yaw in ((-2.9, -0.85, 0.42, 0.2, 40), (2.2, -1.05, 0.3, -0.25, 130)):  # snapped blades, and the point of one
+            _blade(m, Matrix.Translation((x, y, 0)) @ kit.rot_z(yaw) @ Matrix.Rotation(lean, 4, 'X'), -0.3, tall, 0.036, steel)
+        _blade(m, _lying(2.75, -1.2, 0.5), -0.2, 0.34, 0.036, steel, point=True)
     _torn(m, (-hw * 0.4, 0.75, 3.2), 1.5, 2.2, RED, lod, 0.3, strips=3)
     for x in (-hw * 0.4 - 0.05, -hw * 0.4 + 1.55):
         m.strut((x, 0.75, -0.3), (x, 0.75, 3.35), 0.07, 0.07, P.timber(OLD)['Z'])

@@ -665,7 +665,7 @@
   {
    "name": "lanternFallen",
    "kit": "prop",
-   "w": 1.0,
+   "w": 1,
    "d": 0.9,
    "storeys": 1,
    "wealth": 0,
@@ -681,8 +681,8 @@
   {
    "name": "ashRing",
    "kit": "prop",
-   "w": 2.0,
-   "d": 2.0,
+   "w": 2,
+   "d": 2,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -695,8 +695,8 @@
   {
    "name": "tentBurnt",
    "kit": "prop",
-   "w": 5.0,
-   "d": 5.0,
+   "w": 5,
+   "d": 5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -710,7 +710,7 @@
    "name": "stakesRow",
    "kit": "prop",
    "w": 5.2,
-   "d": 2.0,
+   "d": 2,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -726,25 +726,25 @@
   {
    "name": "tentSick",
    "kit": "prop",
-   "w": 7.0,
+   "w": 7,
    "d": 5.4,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1052
+    "LOD0": 3572
    },
    "sockets": null,
    "materials": {
-    "mm_darkTimber": 16,
-    "mm_darkTimber_96673a": 170
+    "mm_darkTimber": 544,
+    "mm_darkTimber_96673a": 246
    },
-   "bytes": 76056
+   "bytes": 255712
   },
   {
    "name": "cavernFall",
    "kit": "cavern",
-   "w": 10.0,
-   "d": 10.0,
+   "w": 10,
+   "d": 10,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -763,9 +763,9 @@
      {
       "x0": -3.3,
       "y0": 15.5,
-      "z0": 1.0,
+      "z0": 1,
       "x1": -2.12,
-      "y1": 18.0,
+      "y1": 18,
       "z1": 1.85
      }
     ],
@@ -773,19 +773,19 @@
      {
       "act": "arrive",
       "look": "",
-      "x": 0.0,
+      "x": 0,
       "y": 4.2,
-      "z": 0.0,
-      "face": 180.0,
+      "z": 0,
+      "face": 180,
       "way": []
      },
      {
       "act": "leave",
       "look": "",
-      "x": 0.0,
+      "x": 0,
       "y": 1.7,
-      "z": 0.0,
-      "face": 0.0,
+      "z": 0,
+      "face": 0,
       "way": []
      },
      {
@@ -794,7 +794,7 @@
       "x": -1.45,
       "y": 16.75,
       "z": 1.29,
-      "face": -90.0,
+      "face": -90,
       "way": []
      }
     ],
@@ -841,8 +841,8 @@
   {
    "name": "cavernMillCellar",
    "kit": "cavern",
-   "w": 10.0,
-   "d": 10.0,
+   "w": 10,
+   "d": 10,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -879,19 +879,19 @@
      {
       "act": "arrive",
       "look": "",
-      "x": 0.0,
+      "x": 0,
       "y": 1.75,
-      "z": 0.0,
-      "face": 180.0,
+      "z": 0,
+      "face": 180,
       "way": []
      },
      {
       "act": "leave",
       "look": "",
-      "x": 0.0,
+      "x": 0,
       "y": 0.85,
-      "z": 0.0,
-      "face": 0.0,
+      "z": 0,
+      "face": 0,
       "way": []
      }
     ],
@@ -911,7 +911,7 @@
       "day": false
      },
      {
-      "x": -1.0,
+      "x": -1,
       "y": 7.2,
       "z": -0.3,
       "reach": 6.5,

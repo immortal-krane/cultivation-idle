@@ -22,6 +22,8 @@ namespace AscendantDao.Game
 
         RoomPlan plan; Doorway door; readonly List<GameObject> meals = new List<GameObject>(), quilts = new List<GameObject>(); readonly List<List<int>> beds = new List<List<int>>(); float next; // beds: whose places each quilt covers
 
+        static readonly float Relief = Route.Flag("-chiprims") ? 0.3f : 0f; // -chiprims: as it was
+
         public static void Dress(RoomPlan plan, string land, bool home, Doorway door)
         {
             string hex; Color tint = Color.white; if (walls.TryGetValue(land, out hex)) ColorUtility.TryParseHtmlString(hex, out tint);
@@ -32,7 +34,7 @@ namespace AscendantDao.Game
                 for (int i = 0; i < own.Length; i++)
                 {
                     if (own[i] == null || !own[i].name.StartsWith("plaster")) continue; r.GetPropertyBlock(block, i);
-                    block.SetFloat("_BumpScale", 0.3f); // in here only: the rims of its chips stand so steep that by night they caught nothing but the blue of the sky
+                    block.SetFloat("_BumpScale", Relief); // in here only, and none at all: the rims of its chips stand so steep that where a lamp shines along the wall they caught nothing but the blue of the night. Chips and cracks are painted in the colour as well
                     if (own[i].name == "plaster" || own[i].name == Clay) block.SetColor("_BaseColor", own[i].GetColor("_BaseColor") * (own[i].name == Clay ? clay : tint)); // any other shade is one land's own already
                     r.SetPropertyBlock(block, i);
                 }

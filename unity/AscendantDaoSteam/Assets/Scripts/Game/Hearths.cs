@@ -54,7 +54,7 @@ namespace AscendantDao.Game
         void Awake()
         {
             var shader = Resources.Load<Shader>("Smoke"); if (shader == null) { Debug.LogWarning("[Hearths] no Smoke shader"); enabled = false; return; }
-            paint = new Material(shader) { name = "Smoke" }; paint.SetFloat("_SmokeAlike", Route.Flag("-oldsmoke") ? 1f : 0f); mesh = Build(); SceneManager.sceneLoaded += Came;
+            paint = new Material(shader) { name = "Smoke" }; paint.SetFloat("_SmokeAlike", Route.Flag("-oldsmoke") ? 1f : 0f); mesh = Build(Most); SceneManager.sceneLoaded += Came;
             for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (s.isLoaded) Came(s, LoadSceneMode.Additive); }
         }
 
@@ -168,9 +168,19 @@ namespace AscendantDao.Game
             off[k] = far; best[k] = s;
         }
 
-        static Mesh Build()
+        // One column of its own that somebody else works, puff by puff as they are here: a vent's cloud (School.Shown.Things.cs).
+        static Mesh one; static Material alone; static MaterialPropertyBlock how; static readonly Vector4[] oneAt = new Vector4[1], oneBurn = new Vector4[1]; static readonly int WindId = Shader.PropertyToID("_Breeze");
+        /// <summary>Draws it for this frame. `much` 0 to 1, `wide` a puff's half width as it begins, `high` how far it climbs, `own` a number of its own, `now` its clock, `wind` how much of the wind it feels. False where there is no smoke to be drawn.</summary>
+        internal static bool Column(Vector3 at, float much, float wide, float high, float own, float now, float wind)
         {
-            int n = Most * Puffs; var rnd = new System.Random(7); var v = new Vector3[n * 4]; var uv = new Vector2[n * 4]; var which = new Vector2[n * 4]; var tri = new int[n * 6];
+            if (alone == null) { var s = Resources.Load<Shader>("Smoke"); if (s == null || !s.isSupported) return false; alone = new Material(s) { name = "One smoke" }; how = new MaterialPropertyBlock(); } if (one == null) one = Build(1);
+            if (much < 0.01f) return true; oneAt[0] = new Vector4(at.x, at.y, at.z, own); oneBurn[0] = new Vector4(much, wide, 0f, high); var blows = Shader.GetGlobalVector(WindId); blows.z *= wind;
+            how.SetVectorArray(MouthId, oneAt); how.SetVectorArray(BurnId, oneBurn); how.SetFloat(NowId, now); how.SetVector(WindId, blows); Graphics.DrawMesh(one, Matrix4x4.identity, alone, 0, null, 0, how, false, false); return true;
+        }
+
+        static Mesh Build(int most)
+        {
+            int n = most * Puffs; var rnd = new System.Random(7); var v = new Vector3[n * 4]; var uv = new Vector2[n * 4]; var which = new Vector2[n * 4]; var tri = new int[n * 6];
             for (int i = 0; i < n; i++)
             {
                 var s = new Vector3((float)rnd.NextDouble(), (float)rnd.NextDouble(), (float)rnd.NextDouble());

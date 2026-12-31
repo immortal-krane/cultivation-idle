@@ -48,6 +48,8 @@ namespace AscendantDao.Game
         RoomPlan plan;
         Household people;
         RoomPlan.Place arrive, leave;
+        bool beside; // something stands beside the door, past the line at which one leaves: then only the door itself lets one out
+        const float DoorHalf = 1.2f;
         float next, sight;
         bool moving, fitted;
         static Rig rig;
@@ -124,7 +126,8 @@ namespace AscendantDao.Game
             {
                 // Carried off by something else (a check, a later way to travel): no longer down here.
                 if (you.y > plan.transform.position.y + 40f) { Now = null; Light(false); return; }
-                if (InFrame(plan.transform, you).z > leave.at.z) StartCoroutine(Go(false));
+                var here = InFrame(plan.transform, you);
+                if (here.z > leave.at.z && (!beside || Mathf.Abs(here.x - leave.at.x) < DoorHalf)) StartCoroutine(Go(false));
                 return;
             }
             float far = Vector3.Distance(you, transform.position); if (!fitted && far < 14f) fitted = MouthGround.Fit(this);
@@ -147,6 +150,7 @@ namespace AscendantDao.Game
             var go = Instantiate(prefab, transform, false); go.name = "Cavern"; go.transform.localPosition = below;
             plan = go.GetComponent<RoomPlan>(); plan.Solidify(); CaveLamps.Dress(plan, prefab.name); ores = ""; if (Mine) Ores(prefab.name); CaveWater.Dress(plan); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
+            beside = false; foreach (var p in plan.places) if (p.at.z > leave.at.z + 0.05f && Mathf.Abs(p.at.x - leave.at.x) >= DoorHalf) beside = true;
             bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
             if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
             Took = (Time.realtimeSinceStartup - began) * 1000f;

@@ -124,7 +124,7 @@ namespace AscendantDao.Game
                 var one = new One { id = Hunts.S(j, "id"), look = Hunts.S(j, "look"), lore = Hunts.S(j, "lore") }; if (j.Has("offers")) foreach (var o in j["offers"].Items) one.offers.Add(o.AsString()); one.absent = p.Spot && one.lore.Length == 0;
                 if (j.Has("day")) foreach (var d in j["day"].Items) one.day.Add(TurnOf(d)); else if (j.Has("at") || j.Has("room") || j.Has("walk") || j.Has("inside")) one.day.Add(TurnOf(j)); // all day long the same
                 foreach (var t in one.day) t.inside = Whole(p, t.inside); if (one.id.Length == 0) { one.absent = false; one.spot = Hunts.S(j, "spot"); }
-                p.people.Add(one);
+                Mend(p, one); p.people.Add(one);
             }
             if (v.Has("things")) foreach (string k in v["things"].Keys)
             {
@@ -186,7 +186,7 @@ namespace AscendantDao.Game
             if (rig == null) { rig = keeper.rig; walker = rig.walker; } Listen();
             var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? StillHere() ?? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
             if (id != land) { Rest(); skyNow = null; SkyClouds.Lift(); Dry(); land = id; if (id.Length > 0) places = Of(here); }
-            Carts();
+            Carts(); LayBoards(walker.transform.position);
             if (places.Count == 0 || Folk.Here == null) return;
             Ask(); var you = walker.transform.position; float h = keeper.clock.hour;
             for (int i = 0; i < places.Count; i++)
@@ -282,14 +282,14 @@ namespace AscendantDao.Game
         void Along(One p, float h, Vector3 you)
         {
             var t = p.now; float all = Mathf.Repeat(t.until - t.from, 24f), done = Mathf.Repeat(h - t.from, 24f) / all * t.length, pace = t.length / (all * Mathf.Max(0.01f, keeper.clock.HourSeconds));
-            bool waits = p.body.go != null && Flat(p.body.at, you) < 2.4f && walker.Speed < 1f; if (waits) p.slip += Time.deltaTime * pace * keeper.clock.Rate;
-            bool goes = true, turns = Turns && !p.guest; float s = Mathf.Clamp(done - p.slip, 0f, t.length); if (turns) s = Watch.ByTurns(s, t.length, pace, out goes); int i = 1; while (i < t.walk.Length - 1 && s > Vector3.Distance(t.walk[i - 1], t.walk[i])) { s -= Vector3.Distance(t.walk[i - 1], t.walk[i]); i++; }
+            bool waits = p.body.go != null && Flat(p.body.at, you) < 2.4f && walker.Speed < 1f; if (waits && keeper.clock.running) p.slip += Time.deltaTime * pace * keeper.clock.Rate;
+            bool goes = true, turns = Turns && !p.guest; float s = Mathf.Clamp(done - p.slip, 0f, t.length); if (turns) s = Watch.ByTurns(s, t.length, pace, out goes, Watch.Goes(p.look)); int i = 1; while (i < t.walk.Length - 1 && s > Vector3.Distance(t.walk[i - 1], t.walk[i])) { s -= Vector3.Distance(t.walk[i - 1], t.walk[i]); i++; }
             var a = t.walk[i - 1]; var b = t.walk[i]; var at = Vector3.MoveTowards(a, b, s); Vector3 on;
             if (p.body.go == null) { p.body.at = at; return; } // the ground is looked for when they are drawn
-            at.y = p.body.go.transform.position.y; if (Level(at, 0f, out on)) at.y = on.y; p.body.at = at; p.body.go.transform.position = at;
+            at.y = p.body.go.transform.position.y; if (UnderFoot(at, out on)) at.y = Tread(at.y, on.y); p.body.at = at; p.body.go.transform.position = at;
             p.body.rest = waits || !goes ? null : "Walk"; var d = waits ? you - at : b - a; p.body.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             if (!waits && !goes && t.does != Watching) { uint own = p.id.Length > 0 ? (uint)(p.id[0] * 31 + p.id.Length) : 7u; p.body.yaw += Watch.About((int)(Time.time / Looks + own % 7u), own); } // who keeps a watch goes on looking along their round
-            if (!waits && goes && p.body.figure != null && !p.body.figure.Busy) p.body.figure.Loop("Walk", 0.35f, Mathf.Clamp((turns && pace < Watch.Least ? Watch.Strides : pace) / 1.25f, 0.6f, 1.6f));
+            if (!waits && goes && p.body.figure != null && !p.body.figure.Busy) p.body.figure.Loop("Walk", 0.35f, turns && pace < Watch.Least ? Watch.Goes(p.look) / Watch.Feet(p.look) : Mathf.Clamp(pace / 1.25f, 0.6f, 1.6f));
         }
 
         // ------------------------------------------------------------ the floor
@@ -331,7 +331,7 @@ namespace AscendantDao.Game
             float top = (h.rig.streamer != null ? h.rig.streamer.CoarseHeight(want.x, want.z) : h.walker.transform.position.y) + Mathf.Max(25f, up + 8f), ground = float.NaN, best = float.NaN;
             int n = Physics.RaycastNonAlloc(new Vector3(want.x, top, want.z), Vector3.down, hits, 25f + Mathf.Max(25f, up + 8f), Solid, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (hits[i].collider is TerrainCollider) ground = hits[i].point.y;
-            if (float.IsNaN(ground)) return false;
+            if (float.IsNaN(ground)) return false; up = Boarded(want, ground, up);
             for (int i = 0; i < n; i++) if (hits[i].normal.y > 0.7f && Mathf.Abs(hits[i].point.y - ground - up) < off && (float.IsNaN(best) || Mathf.Abs(hits[i].point.y - ground - up) < Mathf.Abs(best - ground - up))) best = hits[i].point.y;
             if (float.IsNaN(best)) return false; // the terrace has not come with its tile yet
             at.y = best; return true;

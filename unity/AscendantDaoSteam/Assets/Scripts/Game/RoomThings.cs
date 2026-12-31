@@ -66,7 +66,8 @@ namespace AscendantDao.Game
         internal static List<HouseKinds.Found> Things(Component house, RoomPlan plan, string word, Bounds within)
         {
             List<HouseKinds.Found> all; if (known.TryGetValue(house, out all)) return all; if (known.Count > 200) known.Clear();
-            Vector3 lo = within.min, hi = within.max; return known[house] = HouseKinds.Find(word, Boxes(plan), Marks(plan), Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf);
+            Vector3 lo = within.min, hi = within.max; var lost = new List<string>(); all = known[house] = HouseKinds.Find(word, Boxes(plan), Marks(plan), Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf, null, Stairs(house, plan), lost);
+            if (lost.Count > 0) Debug.LogWarning("[rooms] " + plan.name + " as " + word + ": the stair leaves no place for " + string.Join(", ", lost)); return all;
         }
         /// <summary>The places of a room as Core knows them, each with its own number.</summary>
         internal static HouseKinds.Mark[] Marks(RoomPlan plan)
@@ -84,6 +85,18 @@ namespace AscendantDao.Game
         {
             if (plan.solid == null) return new HouseKinds.Box[0]; var from = plan.solid.GetComponents<BoxCollider>(); var o = new HouseKinds.Box[from.Length]; Vector3 by = plan.solid.transform.localScale, off = plan.solid.transform.localPosition;
             for (int i = 0; i < o.Length; i++) { var c = Vector3.Scale(from[i].center, by) + off; var s = from[i].size * 0.5f; o[i] = new HouseKinds.Box { x0 = c.x - s.x, y0 = c.y - s.y, z0 = c.z - s.z, x1 = c.x + s.x, y1 = c.y + s.y, z1 = c.z + s.z }; }
+            return o;
+        }
+        /// <summary>The stairs of the building this room is in, in the room's own frame: they are slopes of the house and not among the room's boxes, and a stove was put on one.</summary>
+        static List<HouseKinds.Box> Stairs(Component house, RoomPlan plan)
+        {
+            var d = house as Doorway; if (d == null || d.transform.parent == null) return null; var o = new List<HouseKinds.Box>(); var to = plan.transform.worldToLocalMatrix;
+            foreach (var c in d.transform.parent.GetComponentsInChildren<MeshCollider>())
+            {
+                if (!c.name.Contains("_RAMP") || c.sharedMesh == null || !d.Under(c.bounds.center)) continue; var b = c.sharedMesh.bounds; var m = to * c.transform.localToWorldMatrix; Vector3 lo = Vector3.one * float.MaxValue, hi = -lo;
+                for (int i = 0; i < 8; i++) { var p = m.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f))); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+                o.Add(new HouseKinds.Box { x0 = lo.x, y0 = lo.y, z0 = lo.z, x1 = hi.x, y1 = hi.y, z1 = hi.z });
+            }
             return o;
         }
         internal static float Floor(RoomPlan plan) { float y = float.MaxValue; foreach (var q in plan.places) if (q.act != "use") y = Mathf.Min(y, q.act == "sleep" ? q.at.y - 0.5f : q.at.y); return y == float.MaxValue ? 0f : y; }

@@ -47,6 +47,24 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ a way that is longer in hours than in metres
 
+        /// <summary>
+        /// The pace at which the foot that is down stays where it is while the walking motion plays at its own speed, metres a second, by who it is. Measured on the
+        /// models' feet, toe and heel on the ground, at the size they are shown. It was taken for 1.25 for everybody, which only the young ones come to.
+        /// </summary>
+        public static float Feet(string look)
+        {
+            switch (look)
+            {
+                case "youthMale": case "youthFemale": return 1.25f;
+                case "townswoman": return 1f;
+                case "childBoy": case "childGirl": return 0.85f;
+                case "oldMan": case "oldWoman": case "merchant": return 0.81f;
+                default: return 0.9f;
+            }
+        }
+        /// <summary>How fast they go about: a fifth quicker than the motion was made, which is some 108 steps a minute, and nobody faster than 1.25.</summary>
+        public static float Goes(string look) { return Math.Min(1.25f, Feet(look) * 1.2f); }
+
         /// <summary>How fast they go when they go, and how slow a way may be before it is gone by turns, metres a second (the walking motion never plays slower than that).</summary>
         public const float Strides = 1.1f, Least = 0.75f;
 
@@ -54,11 +72,11 @@ namespace AscendantDao.Game
         /// Somebody whose way of `length` takes hours at `pace` metres a second: they stand, go some metres at their own pace, and stand again. `due`: how far
         /// along the hour has them; the answer is never more than half a stretch from it, and the two ends are kept to the metre. `goes`: walking just now.
         /// </summary>
-        public static float ByTurns(float due, float length, float pace, out bool goes)
+        public static float ByTurns(float due, float length, float pace, out bool goes, float strides = Strides)
         {
             goes = true; if (length <= 0f || pace <= 0f || pace >= Least) return due;
             float part = Math.Max(3f, 8f / (1f / pace - 1f / Strides)); int n = Math.Max(1, (int)Math.Round(length / part)); part = length / n; // three metres, or more where they would stand for less than eight seconds
-            float along = Math.Max(0f, Math.Min(n, due / part)); int i = Math.Min(n - 1, (int)along); float gone = (along - i - 0.5f) * Strides / pace + 0.5f; // the walk lies in the middle of its share of the hours
+            float along = Math.Max(0f, Math.Min(n, due / part)); int i = Math.Min(n - 1, (int)along); float gone = (along - i - 0.5f) * strides / pace + 0.5f; // the walk lies in the middle of its share of the hours
             if (gone <= 0f || gone >= 1f) { goes = false; return (gone <= 0f ? i : i + 1) * part; } return (i + gone) * part;
         }
 

@@ -67,7 +67,7 @@ namespace AscendantDao.Game
             { "home", Rows("door | door", "table | #table* #desk sit*", "stove | #stove stand", "altar | #altar", "loom | #loom + | weaveFrame | weaver", "garden | out", "bed | sleep* #bed*", "chest | #chest*") },
             { "farm", Rows("door | door", "gate | out", "well | out", "trough | out", "scarecrow | out", "plot | out", "field | out", "table | #table* #desk sit*", "chest | #chest*") },
             { "barn", Rows("sacks | #stores* stand + sit | goodsBaskets", "wheel | + stand | stoneQuern | barn mill granary", "ladder | + stand | atticLadder", "tools | #rack + sit | toolWall stickRack") },
-            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin", "posts | posts | | mine") },
+            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin") },
 
             { "academy", Rows("floor | floor", "line | floor stand sit", "shelf | #books #chest + | noviceShelf", "notice | #notices + stand | noticeBoard") },
             { "chamber", Rows("mat | meditate* + floor | seatCushion", "lever | + stand | qiLever lampStele", "desk | keep #desk sit #table + | robeMenderBench") },
@@ -163,23 +163,32 @@ namespace AscendantDao.Game
         };
         static Row Tell(string thing, string models) { return new Row { thing = thing, at = new[] { "+" }, models = models.Split(' '), only = new string[0] }; }
 
-        public static List<Found> Find(string word, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<string> wants = null)
+        /// <summary>The ground a stair needs: itself, what is under it, and a step's room at either end of a flight that begins or ends on this floor. `under`: a flight one can walk beneath leaves the ground to what is low. Null where it is not of this floor.</summary>
+        public static Box? Stair(Box slope, float floor, bool under = false)
         {
-            var list = Find(word, null, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants); Row first; if (string.IsNullOrEmpty(word) || !telling.TryGetValue(word, out first) || list.Exists(f => f.model != null)) return list;
-            var told = Find(word, first, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants); return told.Exists(f => f.model != null) ? told : list;
+            if (slope.y0 > floor + 2.8f || slope.y1 < floor - 0.3f) return null; float room = slope.y0 < floor + 0.35f || Math.Abs(slope.y1 - floor) < 0.35f ? 0.7f : 0f; bool along = slope.x1 - slope.x0 > slope.z1 - slope.z0; slope.y0 = under && slope.y0 > floor + 1.7f ? slope.y0 - 0.3f : floor; slope.y1 = Math.Max(slope.y1, floor + 1f);
+            if (along) { slope.x0 -= room; slope.x1 += room; } else { slope.z0 -= room; slope.z1 += room; } return slope;
+        }
+
+        /// <summary>`stairs`: the slopes of the house's stairs, which are not among the room's boxes. Nothing is put on one; under a high one only what finds no other place. No thing is lost to a stair: `kept` is what the room has where nothing is known of stairs, and each of those finds a place; `lost` gets what does not.</summary>
+        public static List<Found> Find(string word, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<string> wants = null, List<Box> stairs = null, List<string> lost = null)
+        {
+            HashSet<string> kept = null; if (stairs != null && stairs.Exists(s => Stair(s, floor) != null)) { kept = new HashSet<string>(); foreach (var f in Find(word, boxes, marks, floor, x0, z0, x1, z1, sizeOf)) kept.Add(f.thing); }
+            var list = Find(word, null, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants, stairs, kept, lost); Row first; if (string.IsNullOrEmpty(word) || !telling.TryGetValue(word, out first) || list.Exists(f => f.model != null)) return list;
+            var told = Find(word, first, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants, stairs, kept, lost); return told.Exists(f => f.model != null) ? told : list;
         }
 
         /// <summary>
         /// Every thing of a house in its place, in the room's own frame. `sizeOf`: how large a model is, or null where there is none of that name.
         /// `x0..z1`: the room within its walls. `wants` gets the names of the models that are not there.
         /// </summary>
-        static List<Found> Find(string word, Row first, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<string> wants)
+        static List<Found> Find(string word, Row first, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<string> wants, List<Box> stairs, HashSet<string> kept, List<string> lost)
         {
-            var list = new List<Found>(); var used = new HashSet<int>(); int put = 0; var piece = new string[boxes.Length]; for (int i = 0; i < boxes.Length; i++) piece[i] = Piece(boxes[i], floor); var solid = new List<Box>(boxes); var named = new List<Mark>(); foreach (var m in marks) if (m.act == "use") named.Add(m); // what the room's model names itself is somebody else's (School.cs) and comes first
+            var list = new List<Found>(); var used = new HashSet<int>(); int put = 0; var piece = new string[boxes.Length]; for (int i = 0; i < boxes.Length; i++) piece[i] = Piece(boxes[i], floor); var solid = new List<Box>(boxes); var flights = new List<Box>(); if (stairs != null) foreach (var s in stairs) { var b = Stair(s, floor); if (b != null) { flights.Add(s); solid.Add(b.Value); } } var named = new List<Mark>(); foreach (var m in marks) if (m.act == "use") named.Add(m); // what the room's model names itself is somebody else's (School.cs) and comes first
             var all = RowsOf(KindOf(word)); if (first != null) { var o = new List<Row> { first }; foreach (var r in all) if (r.thing != first.thing) o.Add(r); foreach (var r in all) if (r.thing == first.thing) o.Add(r); all = o.ToArray(); } bool told = false;
             foreach (var row in all)
             {
-                if (!For(row, word) || told && row != first && row.thing == first.thing) continue; bool got = false;
+                if (!For(row, word) || told && row != first && row.thing == first.thing || kept != null && !kept.Contains(row.thing)) continue; bool got = false;
                 foreach (var where in row.at)
                 {
                     if (got) break; bool many = where.EndsWith("*", StringComparison.Ordinal); string at = many ? where.Substring(0, where.Length - 1) : where;
@@ -198,7 +207,7 @@ namespace AscendantDao.Game
                         string model = null; Size size = new Size { w = 1.6f, d = 1.6f, h = 1f };
                         if (at == "+")
                         {
-                            foreach (var m in row.models) { var s = sizeOf(m); if (s == null) { if (wants != null && !wants.Contains(m)) wants.Add(m); continue; } Found spot; if (put >= Most) break; if (!Free(solid, marks, floor, x0, z0, x1, z1, s.Value, true, out spot)) continue; model = m; size = s.Value; spot.thing = row.thing; spot.model = m; Put(list, solid, spot, size, floor); put++; got = true; break; }
+                            foreach (var m in row.models) { var s = sizeOf(m); if (s == null) { if (wants != null && !wants.Contains(m)) wants.Add(m); continue; } Found spot; if (put >= Most) break; if (!Free(solid, marks, floor, x0, z0, x1, z1, s.Value, true, out spot) && (flights.Count == 0 || !Free(Beneath(solid, boxes.Length, flights, floor), marks, floor, x0, z0, x1, z1, s.Value, true, out spot))) continue; model = m; size = s.Value; spot.thing = row.thing; spot.model = m; Put(list, solid, spot, size, floor); put++; got = true; break; }
                             continue;
                         }
                         Found f; if (!Free(solid, marks, floor, x0, z0, x1, z1, size, false, out f)) continue; f.thing = row.thing; f.reach = 1.3f; f.hx = f.hz = 0.2f; list.Add(f); solid.Add(new Box { x0 = f.x - 0.4f, x1 = f.x + 0.4f, z0 = f.z - 0.4f, z1 = f.z + 0.4f, y0 = floor, y1 = floor + 1f }); got = true; continue;
@@ -210,10 +219,20 @@ namespace AscendantDao.Game
                         list.Add(new Found { thing = row.thing, x = marks[i].x, y = marks[i].y, z = marks[i].z, reach = act == "keep" ? 2.4f : 1.7f }); // a counter's mark is behind it, and one stands before it
                     }
                 }
+                if (!got && kept != null && put < Most) foreach (var m in row.models) { var s = sizeOf(m); Found spot; if (s == null || !Apart(Beneath(solid, boxes.Length, flights, floor), marks, floor, x0, z0, x1, z1, s.Value, out spot)) continue; spot.thing = row.thing; spot.model = m; Put(list, solid, spot, s.Value, floor); put++; got = true; break; } // no wall long enough beside the stair: standing free
                 if (row == first && list.Exists(f => f.model != null && f.thing == first.thing)) told = true;
+            }
+            // What a stair has taken the place of and nothing can stand for, once all the others have theirs: told at a place the room has for people, or on a clear bit of floor.
+            if (kept != null) foreach (var row in all)
+            {
+                if (!kept.Contains(row.thing) || !For(row, word) || list.Exists(f => f.thing == row.thing)) continue;
+                int mark = -1; float far = -1f; for (int i = 0; i < marks.Length; i++) { var m = marks[i]; if (m.act == "use" || used.Contains(-1 - i) || Theirs(named, m.x, m.z, 0f, 0f)) continue; float d = m.act == "sleep" ? 1f : 99f; foreach (var f in list) if (Math.Abs(f.y - m.y) < 1.5f) d = Math.Min(d, (f.x - m.x) * (f.x - m.x) + (f.z - m.z) * (f.z - m.z)); if (d > far) { far = d; mark = i; } }
+                if (mark >= 0) { used.Add(-1 - mark); list.Add(new Found { thing = row.thing, x = marks[mark].x, y = marks[mark].y, z = marks[mark].z, reach = 1.7f }); }
+                else { Found f; if (!Free(Beneath(solid, boxes.Length, flights, floor), marks, floor, x0, z0, x1, z1, new Size { w = 0.5f, d = 0.5f, h = 1f }, false, out f)) { if (lost != null) lost.Add(row.thing); continue; } f.thing = row.thing; f.reach = 1.3f; f.hx = f.hz = 0.2f; list.Add(f); solid.Add(new Box { x0 = f.x - 0.4f, x1 = f.x + 0.4f, z0 = f.z - 0.4f, z1 = f.z + 0.4f, y0 = floor, y1 = floor + 1f }); }
             }
             return list;
         }
+        static List<Box> Beneath(List<Box> solid, int from, List<Box> flights, float floor) { var o = new List<Box>(solid); for (int i = 0; i < flights.Count; i++) o[from + i] = Stair(flights[i], floor, true).Value; return o; }
         static bool Theirs(List<Mark> named, float x, float z, float hx, float hz) { foreach (var m in named) { float dx = Math.Max(0f, Math.Abs(m.x - x) - hx), dz = Math.Max(0f, Math.Abs(m.z - z) - hz); if (dx * dx + dz * dz < 1f) return true; } return false; }
         static bool Near(List<Found> list, Mark m, float within) { foreach (var f in list) { float dx = Math.Max(0f, Math.Abs(f.x - m.x) - f.hx), dz = Math.Max(0f, Math.Abs(f.z - m.z) - f.hz); if (Math.Abs(f.y - m.y) < 1.5f && dx * dx + dz * dz < within * within) return true; } return false; }
         static void Put(List<Found> list, List<Box> solid, Found f, Size s, float floor)
@@ -249,6 +268,22 @@ namespace AscendantDao.Game
                 }
             }
             return best > float.MinValue;
+        }
+        /// <summary>For what finds no wall long enough in a house with a stair: standing free, turned any way, as near to a corner as it goes; clear of the same ways and places as at a wall, and with room before it.</summary>
+        static bool Apart(List<Box> boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Size s, out Found at)
+        {
+            at = new Found(); float best = float.MaxValue; for (int turn = 0; turn < 4; turn++)
+            {
+                float hx = (turn % 2 == 0 ? s.w : s.d) * 0.5f, hz = (turn % 2 == 0 ? s.d : s.w) * 0.5f, fx = turn == 1 ? 1f : turn == 3 ? -1f : 0f, fz = turn == 0 ? 1f : turn == 2 ? -1f : 0f;
+                for (float x = x0 + hx + Gap; x + hx <= x1; x += Grid) for (float z = z0 + hz + Gap; z + hz <= z1; z += Grid)
+                {
+                    // How far its back is from the wall counts most, then how far its side is.
+                    float left = x - hx - x0, right = x1 - x - hx, back = z - hz - z0, front = z1 - z - hz, behind = turn == 0 ? back : turn == 1 ? left : turn == 2 ? front : right, side = turn % 2 == 0 ? Math.Min(left, right) : Math.Min(back, front), score = behind * 2f + side; if (score >= best) continue;
+                    float sx = x + fx * (hx + Stand * 0.5f + 0.02f), sz = z + fz * (hz + Stand * 0.5f + 0.02f); if (sx - 0.28f < x0 || sx + 0.28f > x1 || sz - 0.28f < z0 || sz + 0.28f > z1 || !Clear(boxes, floor, x - hx, z - hz, x + hx, z + hz, s.h) || !Clear(boxes, floor, sx - 0.28f, sz - 0.28f, sx + 0.28f, sz + 0.28f, 1.6f) || Crosses(marks, floor, x - hx, z - hz, x + hx, z + hz)) continue;
+                    best = score; at.x = x; at.y = floor; at.z = z; at.yaw = turn * 90f;
+                }
+            }
+            return best < float.MaxValue;
         }
         /// <summary>The faces something may have its back to, looking that way: the room's own sides, and the walls inside it.</summary>
         static List<float> Backs(List<Box> boxes, float floor, float x0, float z0, float x1, float z1, int turn)

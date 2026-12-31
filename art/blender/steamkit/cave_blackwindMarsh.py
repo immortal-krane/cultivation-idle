@@ -304,7 +304,7 @@ def ninth(c):
     # middle; and where one stands to greet the smallest, the middle one and the largest
     for k, (x, yy, z, f) in enumerate(((0.72, 1.7, 0, 180), (-0.72, 3.9, 0, 180), (2.0, foot + 0.9, Z, -90), (-2.0, foot + 3.7, Z, 90), (2.0, foot + 3.7, Z, -90), (-0.9, a + 1.0, Z, 180), (0.9, a + 9.6, Z, 180))):
         mark(c, f'python{k + 1}', x, yy, z, f)
-    mark(c, 'smallest', 0.0, 1.0, 0, 145)
+    mark(c, 'smallest', 0.0, 2.2, 0, 55)  # in the room: before y 1.7 one is put outside
     mark(c, 'middlePy', -0.9, foot + 3.0, Z, 120)
     mark(c, 'largest', 0.3, a + 8.6, Z, -150)
     for x, yy in ((-6.7, y + 0.6), (6.7, y + 0.6), (-6.7, y + 13.8), (6.7, y + 13.8)):

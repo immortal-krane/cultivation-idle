@@ -29,7 +29,7 @@ namespace AscendantDao.Game
         /// <summary>The engine's word on every moving place of the land.</summary>
         void Roams(JsonValue v)
         {
-            if (v.Has("roams")) foreach (var j in v["roams"].Items) foreach (var p in places) if (p.Spot && p.name == Hunts.S(j, "place")) { p.want = Hunts.S(j, "stop"); Open(p); }
+            if (v.Has("roams")) foreach (var j in v["roams"].Items) foreach (var p in places) if (p.Spot && p.name == Hunts.S(j, "place")) { p.want = StopOf(p, Hunts.S(j, "stop")); Open(p); }
         }
 
         /// <summary>It should be somewhere else than it is. True until nobody of it is to be seen any more, and then it is there.</summary>
@@ -76,7 +76,7 @@ namespace AscendantDao.Game
         internal static List<Rig.Footing> WaysInto(string place)
         {
             if (Here == null) return null; Place p = null; foreach (var q in Here.places) if (q.Spot && q.name == place) p = q; if (p == null) return null; Open(p); if (p.want != p.stop) Going(p);
-            var all = new List<Rig.Footing>(); Stop s; bool moved = p.stops.TryGetValue(p.stop, out s);
+            var all = new List<Rig.Footing>(); Stop s; bool moved = p.stops.TryGetValue(p.stop, out s); var boarded = OnBoards(p); if (boarded.HasValue) all.Add(boarded.Value);
             foreach (var w in p.ways) if (!moved) all.Add(new Rig.Footing { at = w.at + Vector3.up * 0.05f, facing = w.facing }); else Guess(all, To(p, s, w.at), w.facing + s.turn);
             if (all.Count > 0) { if (!moved) Guess(all, p.at, 0f); return Ours(all); } float far = Mathf.Clamp(p.reach * 0.7f, 6f, 40f);
             if (!moved) Aboard(all, p);

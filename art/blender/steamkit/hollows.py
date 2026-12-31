@@ -649,37 +649,135 @@ def stakes_row(m, rnd):
 
 
 def tent_sick(m, rnd):
-    """A long tent with its front rolled up: pallets in a row, pails, a pot on a stand. Nobody lies there now."""
+    """A long tent the sick lay in, left to the weather: its right end has come down over a snapped pole, its back is torn and patched, damp has
+    climbed its walls. Pallets in a row, two of them turned over, pails, a pot on a stand. The boxes one bumps into are those of the whole tent."""
     w, d = P.timber(P.WOOD), P.timber(P.WOOD_DARK)
     canvas, edge, straw, cloth = paint('Canvas', '#c0b08c', True), paint('CanvasEdge', '#9c8b68'), kit.painted('straw', C.STRAW, scale=9, depth=0.2, grain='Z'), paint('Blanket', '#8a8271')
-    X, Y, low, top = 3.25, 2.1, 1.75, 2.85
-    for x in (-X, 0, X):
+    damp, pale, raw, cord = paint('PanClay', '#a08a6c'), paint('Rag', '#b0a894'), paint('Raw', '#b8976a'), paint('Rope', '#b39a6c')
+    X, Y, low, top, B = 3.25, 2.1, 1.75, 2.85, 1.35  # B: where the ridge broke
+    fall = lambda x: max(0.0, (x - B) / (X - B))
+    ridge = lambda x: top - 1.8 * fall(x) - 0.06 * math.sin(math.pi * min(1, max(0, (x + X) / (X + B)))) ** 2
+    eave = lambda x, s: low - (0.7 if s > 0 else 1.1) * fall(x) ** 1.25
+
+    def roof(s, x, v, up=0.0):
+        """On the slope to the side `s`, `v` from its eave to the ridge."""
+        sag = (0.13 + 0.16 * min(1, 2 * fall(x))) * math.sin(math.pi * v) * (0.55 + 0.45 * abs(math.cos(math.pi * (x + X) / 3.25)))
+        lap = 0.05 * math.sin(4.3 * x + s) * (1 - v)
+        return Vector((x, s * (Y + 0.12 + lap) * (1 - v), eave(x, s) - 0.04 + (ridge(x) - eave(x, s) + 0.06) * v - sag + up))
+
+    for x in (-X, 0):
         P.pole(m, (x, 0, -0.2), (x, 0, top - 0.02), 0.06, w['Z'], n=6)
         for y in (-Y, Y):
             P.pole(m, (x, y, -0.2), (x, y, low), 0.05, w['Z'], n=6)
-    P.pole(m, (-X - 0.1, 0, top - 0.05), (X + 0.1, 0, top - 0.05), 0.05, w['X'], n=6)
-    sag = lambda u, v: 0.09 * math.sin(math.pi * v) * (0.6 + 0.4 * abs(math.cos(2 * math.pi * u)))
+    P.pole(m, (X, Y, -0.2), (X + 0.12, Y - 0.05, eave(X, 1) - 0.02), 0.05, w['Z'], n=6)
+    P.pole(m, (X, -Y, -0.2), (X + 0.3, -Y - 0.12, 0.6), 0.05, w['Z'], n=6)
+    P.pole(m, (X, 0, -0.2), (X + 0.02, 0, 0.62), 0.06, w['Z'], n=6)  # the pole that snapped: its foot, its splinters, its head on the ground
+    for k in range(3):
+        m.tube([((X + 0.03 * math.cos(2.1 * k), 0.03 * math.sin(2.1 * k), 0.58), 0.022), ((X + 0.05 * math.cos(2.1 * k), 0.05 * math.sin(2.1 * k), 0.8 - 0.05 * k), 0.003)], raw, n=3)
+    P.pole(m, (2.78, -1.5, 0.05), (1.62, -1.86, 0.07), 0.055, w['X'], n=6)
+    P.pole(m, (-X - 0.1, 0, top - 0.05), (B + 0.08, 0, top - 0.08), 0.05, w['X'], n=6)
+    P.pole(m, (B - 0.1, 0.04, top - 0.16), (X + 0.08, 0.02, ridge(X) - 0.05), 0.05, w['X'], n=6)
+    xs = [-X - 0.1, -2.6, -1.95, -1.3, -0.65, 0, 0.65, B, 1.85, 2.35, 2.85, X + 0.1]
     for s in (-1, 1):
-        drape(m, 8, 3, lambda u, v, s=s: (-X - 0.1 + (2 * X + 0.2) * u, s * (Y + 0.12) * (1 - v), low - 0.04 + (top - low + 0.06) * v - sag(u, v)), canvas, (0, s * 0.5, 1))
-    drape(m, 8, 2, lambda u, v: (-X + 2 * X * u, Y + 0.12 + 0.05 * math.sin(9 * u) * (1 - v), (low - 0.03) * v + 0.02), canvas, (0, 1, 0))  # the back
-    for s in (-1, 1):  # its ends
-        for q in (1, -1):
-            pts = [(s * X, -Y + 0.05, 0.02), (s * X, Y, 0.02), (s * X, Y, low), (s * X, 0, top - 0.06), (s * X, -Y + 0.05, low)]
-            m.add([(x + 0.005 * q * s, y, z) for x, y, z in pts], [(0, 1, 2, 3, 4)], canvas, smooth=False, hint=(q * s, 0, 0))
-    m.tube([((-X, -Y - 0.02, low - 0.08), 0.08), ((0, -Y - 0.02, low - 0.12), 0.09), ((X, -Y - 0.02, low - 0.08), 0.08)], edge, n=7, cap_start=True, cap_end=True)  # the front, rolled up
-    for x in (-2.4, -0.8, 0.8, 2.4):
-        m.box((x - 0.03, -Y - 0.13, low - 0.24), (x + 0.03, -Y + 0.09, low + 0.02), paint('Rope', '#b39a6c'))
-    for x in (-X, X):
-        rope(m, [(x, Y + 0.05, low), (x, Y + 0.38, 0.0)], 0.012, 4)
-        rope(m, [(x, -Y - 0.05, low), (x, -Y - 0.38, 0.0)], 0.012, 4)
+        drape(m, 11, 4, lambda u, v, s=s: roof(s, xs[round(u * 11)], v), canvas, (0, s * 0.5, 1))
+
+    def cloth_at(s, x, v, up):
+        """As roof(), but on the flat squares the cloth is really made of, so that a stain lies on it and does not float."""
+        i = max(k for k in range(11) if xs[k] <= max(x, xs[0]))
+        j = min(3, int(v * 4))
+        f, g = (x - xs[i]) / (xs[i + 1] - xs[i]), v * 4 - j
+        return roof(s, xs[i], j / 4).lerp(roof(s, xs[i + 1], j / 4), f).lerp(roof(s, xs[i], (j + 1) / 4).lerp(roof(s, xs[i + 1], (j + 1) / 4), f), g) + UP * up
+
+    def blot(s, x, v, rx, rv, mat_, n=16, up=0.018):
+        """A stain on the roof, seen from above: ragged, in rings close enough to follow the cloth."""
+        odd = [rnd.uniform(0.62, 1.12) for _ in range(n)]
+        odd = [(odd[k - 1] + 2 * odd[k]) / 3 for k in range(n)]
+        ring = [cloth_at(s, min(X, x + rx * q * math.cos(2 * math.pi * k / n) * odd[k]), min(0.99, max(0.01, v + rv * q * math.sin(2 * math.pi * k / n) * odd[k])), up) for q in (0.35, 0.7, 1) for k in range(n)]
+        f = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)] + [(1 + j * n + k, 1 + (j + 1) * n + k, 1 + (j + 1) * n + (k + 1) % n, 1 + j * n + (k + 1) % n) for j in range(2) for k in range(n)]
+        m.add([cloth_at(s, x, v, up)] + ring, f, mat_, smooth=False, hint=(0, s * 0.5, 1))
+
+    def patch(s, x, v, a, b, mat_):
+        """A square of other cloth, with its stitches."""
+        c = [cloth_at(s, x + p * a, v + q * b, 0.03) for p, q in ((-1, -1), (1, -0.9), (0.92, 1), (-1.05, 0.95))]
+        m.add(c, [(0, 1, 2, 3)], mat_, smooth=False, hint=(0, s * 0.5, 1))
+        for k in range(4):
+            p, q = c[k], c[(k + 1) % 4]
+            for f in (0.2, 0.5, 0.8):
+                o = p.lerp(q, f)
+                m.box((-0.035, -0.008, -0.006), (0.035, 0.008, 0.012), d['X'], M=T(*o) @ turn(90 if k % 2 == 0 else 0))
+    for s, x, v, rx, rv in ((-1, -2.2, 0.16, 0.75, 0.15), (-1, 0.75, 0.3, 0.5, 0.24), (-1, 2.2, 0.45, 0.42, 0.3), (1, -0.7, 0.3, 0.7, 0.22), (1, 1.9, 0.4, 0.5, 0.28)):
+        blot(s, x, v, rx, rv, damp)
+        blot(s, x + 0.08, v - 0.02, rx * 0.5, rv * 0.5, edge, 12, 0.026)
+    patch(-1, -0.75, 0.42, 0.34, 0.16, cloth)
+    patch(-1, 1.62, 0.2, 0.26, 0.12, pale)
+    patch(1, -2.3, 0.5, 0.36, 0.16, pale)
+    patch(1, 0.7, 0.55, 0.3, 0.13, cloth)
+
+    # the back: torn open between the second pallet and the third, sewn up elsewhere
+    bx = [-X, -2.6, -1.95, -1.3, -0.62, -0.42, -0.1, 0.08, 0.7, B, 1.95, 2.6, X]
+    out = lambda x, v: Y + 0.12 + 0.06 * math.sin(3.1 * x) * (1 - v) + 0.12 * fall(x) * math.sin(math.pi * v)
+    for s in (1, -1):
+        v = [Vector((x, out(x, j / 3) + 0.006 * s, (eave(x, 1) - 0.03) * j / 3 + 0.02)) for j in range(4) for x in bx]
+        f = [(j * 13 + i, j * 13 + i + 1, (j + 1) * 13 + i + 1, (j + 1) * 13 + i) for j in range(3) for i in range(12) if not (i in (4, 5, 6) and j > 0)]
+        m.add(v, f, canvas, smooth=True, hint=(0, s, 0))
+    for pts in ([(-0.62, 0.6), (-0.62, 1.7), (-0.5, 1.7), (-0.56, 1.05)], [(0.08, 0.6), (0.08, 1.7), (-0.16, 1.7), (0.0, 1.2), (-0.06, 0.9)], [(-0.62, 0.59), (-0.36, 0.82), (-0.3, 0.6)], [(-0.3, 0.59), (-0.12, 0.74), (0.08, 0.59)]):
+        sheet(m, [(x, Y + 0.12, z) for x, z in pts], canvas, (0, 1, 0))
+    drape(m, 2, 4, lambda u, v: (-0.5 + 0.42 * u + 0.06 * v, Y + 0.17 + 0.2 * v + 0.05 * math.sin(4 * v + 2 * u), 0.62 - 0.55 * v), canvas, (0, 1, 0.3))  # what tore, hanging out over the edge
+    for x, z, a, b, mat_ in ((-2.35, 1.05, 0.32, 0.27, cloth), (0.78, 0.8, 0.27, 0.36, pale), (1.0, 1.12, 0.2, 0.2, cloth)):
+        for s in (1, -1):
+            c = [Vector((x + p * a, out(x, 0.5) + 0.07 * s, z + q * b)) for p, q in ((-1, -0.9), (1, -1), (0.94, 1), (-1.05, 0.9))]
+            m.add(c, [(0, 1, 2, 3)], mat_, smooth=False, hint=(0, s, 0))
+        for k in range(4):
+            for f in (0.2, 0.5, 0.8):
+                o = c[k].lerp(c[(k + 1) % 4], f)
+                m.box((-0.03, 0.13, -0.008), (0.03, 0.155, 0.008), d['X'], M=T(*o) @ turn(90 if k % 2 == 0 else 0, 'Y'))
+
+    def rising(p, q, look, high):
+        """Damp that has climbed a wall from the ground."""
+        n, p, q, k = Vector(look), Vector(p), Vector(q), 7
+        for s in (1, -1):
+            foot = [p.lerp(q, i / k) + n * 0.035 * s for i in range(k + 1)]
+            m.add(foot + [c + UP * high * h for c, h in zip(foot, tall)], [(i, i + 1, k + 2 + i, k + 1 + i) for i in range(k)], damp, smooth=False, hint=tuple(n * s))
+    pts = [(-X, -Y + 0.05, 0.02), (-X, Y, 0.02), (-X, Y, low), (-X, 0, top - 0.06), (-X, -Y + 0.05, low)]  # the end that stands
+    for q in (1, -1):
+        m.add([(x - 0.005 * q, y, z) for x, y, z in pts], [(0, 1, 2, 3, 4)], canvas, smooth=False, hint=(-q, 0, 0))
+    tall = [rnd.uniform(0.5, 1.15) for _ in range(8)]
+    rising((-X, -Y + 0.05, 0.02), (-X, Y, 0.02), (-1, 0, 0), 0.62)
+    tall = [rnd.uniform(0.5, 1.15) for _ in range(8)]
+    rising((-X, Y + 0.17, 0.02), (-0.9, Y + 0.17, 0.02), (0, 1, 0), 0.42)
+
+    def end(u, v):  # the end that came down: the cloth lies in folds from the roof's edge to the ground
+        y = Y - 2 * Y * u
+        k = 1 - abs(y) / Y
+        z = eave(X, 1 if y > 0 else -1) * (1 - k) + ridge(X) * k - 0.05
+        return (X + 0.1 + 0.09 * v * (1 + 0.6 * math.sin(7 * u + 1)) + 0.05 * math.sin(17 * u) * v, y * (1 + 0.06 * v), z * (1 - v) + 0.02 + 0.05 * v * abs(math.sin(9 * u)))
+    drape(m, 10, 3, end, canvas, (1, 0, 0.2))
+    drape(m, 5, 2, lambda u, v: (X - 0.5 + 0.95 * u, -Y - 0.08 - 0.5 * v - 0.08 * math.sin(6 * u), 0.52 * (1 - v) * (1 - 0.3 * u) + 0.03 + 0.05 * math.sin(8 * u) ** 2 * v), canvas, (0, -1, 0.5))  # its corner, slid down in front
+    m.tube([((-X, -Y - 0.02, low - 0.08), 0.08), ((0, -Y - 0.02, low - 0.12), 0.09), ((B, -Y - 0.03, low - 0.16), 0.08), ((2.35, -Y - 0.06, eave(2.35, -1) - 0.13), 0.1), ((X, -Y - 0.1, eave(X, -1) - 0.08), 0.09)], edge, n=7, cap_start=True, cap_end=True)  # the front, rolled up
+    for x in (-2.4, -0.8, 0.8):
+        m.box((x - 0.03, -Y - 0.13, low - 0.24), (x + 0.03, -Y + 0.09, low + 0.02), cord)
+    for y in (Y, -Y):
+        s = 1 if y > 0 else -1
+        rope(m, [(-X, y + s * 0.05, low), (-X, y + s * 0.38, 0.0)], 0.012, 4)
+    rope(m, [(X + 0.12, Y + 0.0, eave(X, 1)), (X + 0.1, Y + 0.4, 0.02)], 0.012, 4)
+    rope(m, [(X + 0.28, -Y - 0.15, 0.56), (X + 0.3, -Y - 0.3, 0.03), (X + 0.05, -Y - 0.44, 0.012), (X - 0.3, -Y - 0.36, 0.012)], 0.012, 4)  # this one came loose
     for k, x in enumerate((-2.5, -1.15, 0.6, 1.95)):  # four pallets
-        m.box((x - 0.42, 0.05, 0), (x + 0.42, 1.85, 0.16), straw, skip=('bottom',))
-        if k != 2:
+        if k < 2:
+            m.box((x - 0.42, 0.05, 0), (x + 0.42, 1.85, 0.16), straw, skip=('bottom',))
             m.box((x - 0.44, 0.0, 0.16), (x + 0.44, 1.15 - 0.2 * (k % 2), 0.205), cloth, skip=('bottom',), M=turn(0))
-        m.tube([((x - 0.24, 1.66, 0.22), 0.07), ((x + 0.24, 1.66, 0.22), 0.07)], canvas, n=6, cap_start=True, cap_end=True)
-    for x, y in ((-1.8, -0.3), (1.28, -0.2)):  # pails, rags over the rim
-        m.lathe([(0, 0), (0.13, 0), (0.17, 0.28), (0.15, 0.28), (0.13, 0.2), (0, 0.2)], w['Z'], n=9, M=T(x, y, 0), smooth=False)
-    sheet(m, [(1.36, -0.42, 0.29), (1.5, -0.2, 0.29), (1.5, -0.24, 0.08), (1.41, -0.42, 0.06)], paint('Rag', '#b0a894'), (1, -0.5, 0.2))
+            m.tube([((x - 0.24, 1.66, 0.22), 0.07), ((x + 0.24, 1.66, 0.22), 0.07)], canvas, n=6, cap_start=True, cap_end=True)
+            continue
+        A = T(x, 0.95, 0) @ turn((5, -7)[k - 2])  # turned over: its slats up, its straw run out from under it
+        for y in (-0.8, -0.4, 0, 0.4, 0.8):
+            m.box((-0.4, y - 0.07, 0.13), (0.4, y + 0.07, 0.16), w['X'], M=A)
+        for q in (-0.33, 0.33):
+            m.box((q - 0.035, -0.88, 0.16), (q + 0.035, 0.88, 0.205), d['Y'], M=A)
+        m.box((-0.38, -0.86, 0), (0.38, 0.86, 0.125), straw, skip=('bottom',), M=A)
+        drape(m, 3, 3, lambda u, v, x=x, k=k: (x - 0.42 + 0.62 * u + 0.1 * v, -0.12 - 0.42 * v + 0.05 * math.sin(6 * u + k), 0.04 + 0.09 * math.sin(math.pi * u) * math.sin(math.pi * (0.2 + 0.7 * v)) + 0.02 * math.sin(9 * u + 5 * v)), cloth, (0, 0, 1))
+        m.tube([((x + 0.3, -0.42, 0.075), 0.07), ((x + 0.62, -0.2, 0.075), 0.07)], canvas, n=6, cap_start=True, cap_end=True)
+    m.lathe([(0, 0), (0.13, 0), (0.17, 0.28), (0.15, 0.28), (0.13, 0.2), (0, 0.2)], w['Z'], n=9, M=T(-1.8, -0.3, 0), smooth=False)  # pails: one stands, one rolled over
+    m.lathe([(0, 0), (0.13, 0), (0.17, 0.28), (0.15, 0.28), (0.13, 0.04), (0, 0.04)], w['Z'], n=9, M=T(1.22, -0.62, 0.15) @ turn(35) @ turn(97, 'Y'), smooth=False)
+    sheet(m, [(1.5, -0.62, 0.012), (1.78, -0.5, 0.02), (1.7, -0.3, 0.012), (1.45, -0.42, 0.03)], pale, (0, 0, 1))
     m.box((-0.45, -1.35, 0.5), (0.45, -0.85, 0.56), d['X'])  # the table with its bowls
     for x in (-0.38, 0.38):
         m.box((x - 0.04, -1.3, 0), (x + 0.04, -0.9, 0.5), d['Z'], skip=('bottom',))

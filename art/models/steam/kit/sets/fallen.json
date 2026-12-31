@@ -456,9 +456,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 8320,
-    "LOD1": 4624,
-    "LOD2": 295
+    "LOD0": 14074,
+    "LOD1": 6078,
+    "LOD2": 340
    },
    "sockets": {
     "doors": [],
@@ -472,7 +472,7 @@
     "roofTop": 15
    },
    "materials": {},
-   "bytes": 975208
+   "bytes": 1558220
   },
   {
    "name": "lastBanner",
@@ -854,8 +854,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1606,
-    "LOD1": 960,
+    "LOD0": 2126,
+    "LOD1": 1295,
     "LOD2": 90
    },
    "sockets": {
@@ -871,9 +871,9 @@
    },
    "materials": {
     "mm_canopyFabric_96291f": 42,
-    "mm_darkTimber_5f4835": 77
+    "mm_darkTimber_5f4835": 223
    },
-   "bytes": 199272
+   "bytes": 261428
   },
   {
    "name": "bridge_fallenBattlefield_redDust",

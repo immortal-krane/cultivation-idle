@@ -100605,9 +100605,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 8320,
-    "LOD1": 4624,
-    "LOD2": 295
+    "LOD0": 14074,
+    "LOD1": 6078,
+    "LOD2": 340
    },
    "sockets": {
     "doors": [],
@@ -100621,7 +100621,7 @@
     "roofTop": 15
    },
    "materials": {},
-   "bytes": 975208,
+   "bytes": 1558220,
    "sheet": "steamKit_fallen"
   },
   {
@@ -101016,8 +101016,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1606,
-    "LOD1": 960,
+    "LOD0": 2126,
+    "LOD1": 1295,
     "LOD2": 90
    },
    "sockets": {
@@ -101033,9 +101033,9 @@
    },
    "materials": {
     "mm_canopyFabric_96291f": 42,
-    "mm_darkTimber_5f4835": 77
+    "mm_darkTimber_5f4835": 223
    },
-   "bytes": 199272,
+   "bytes": 261428,
    "sheet": "steamKit_fallen"
   },
   {
@@ -105625,9 +105625,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 12756,
-    "LOD1": 2822,
-    "LOD2": 898
+    "LOD0": 13328,
+    "LOD1": 3187,
+    "LOD2": 1057
    },
    "sockets": {
     "doors": [],
@@ -105643,7 +105643,7 @@
    "materials": {
     "glow_b9d66a": 40
    },
-   "bytes": 1059968,
+   "bytes": 1119192,
    "sheet": "steamKit_wildwood"
   },
   {
@@ -237725,9 +237725,9 @@
       "act": "stand",
       "look": "",
       "x": 0,
-      "y": 1,
+      "y": 2.2,
       "z": 0,
-      "face": 145,
+      "face": 55,
       "way": [],
       "id": "smallest",
       "kind": "mark"
@@ -265706,14 +265706,14 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1052
+    "LOD0": 3572
    },
    "sockets": null,
    "materials": {
-    "mm_darkTimber": 16,
-    "mm_darkTimber_96673a": 170
+    "mm_darkTimber": 544,
+    "mm_darkTimber_96673a": 246
    },
-   "bytes": 76056,
+   "bytes": 255712,
    "sheet": "steamKit_hollows"
   },
   {
@@ -266203,13 +266203,13 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 852
+    "LOD0": 1687
    },
    "sockets": null,
    "materials": {
-    "own_glass_26262b": 168
+    "own_glass_26262b": 70
    },
-   "bytes": 62172,
+   "bytes": 141596,
    "sheet": "steamKit_yonder"
   },
   {

@@ -20,13 +20,14 @@ namespace AscendantDao.Game
             { "ghostlightFens:grandfatherPeatsFarm", new[] {
                 Cut("cut1", 1, "peatCut", "did:cut1"), Cut("cut2", 2, "peatCut", "did:cut2"), Cut("cut3", 3, "peatCut", "did:cut3"),
                 Turves("stack1", "did:stack1"), Turves("stack2", "did:stack2"), Turves("stack3", "did:stack3") } },
+            { "ghostlightFens:townLampwick", new[] { new Show { name = "thirty-first pole", e = -2128.06f, n = -5110.39f, face = 122f, seen = 90f, any = If("twoCans"), mesh = TwoCans, glow = Warm * 1.5f } } },
             { "ghostlightFens:unlitQuarter", new[] { new Show { by = "hook", name = "wall by ear", seen = 120f, moves = ByEar, gone = Quiet } } },
 
             // ---- Blackwind Marsh
             { "blackwindMarsh:whereTheWindIsBlack", new[] {
                 Kite(0, "#a83a2c"), Kite(1, "#3b5f8c"), Kite(2, "#a88d5a"),
                 new Show { by = "top", name = "gust", from = 17f, until = 20f, seen = 70f, moves = Gust, gone = GustGone } } },
-            { "blackwindMarsh:otherLampwick", new[] { new Show { name = "town in the water", e = -2539f, n = -4515.5f, face = 90f, on = On.Water, up = 0.03f, from = 20f, until = 4f, seen = 70f, mesh = OtherTown, glow = Warm * 1.5f, moves = OnlyFromTheShore } } },
+            { "blackwindMarsh:otherLampwick", new[] { new Show { name = "town in the water", e = -2599.6f, n = -4487.9f, face = 306f /* the way the bench looks, over open water */, on = On.Water, up = 0.03f, from = 20f, until = 4f, seen = 70f, mesh = OtherTown, glow = Warm * 1.5f, moves = OnlyFromTheShore } } },
 
             // ---- Kunlun
             { "kunlun:brineSpring", new[] { Welling(0, "plank"), Welling(1, "lift"), Welling(2, "set") } },
@@ -67,6 +68,10 @@ namespace AscendantDao.Game
             { "southernWilds:drumHoles", new[] { new Show { by = "hands", name = "beat", under = true, moves = Beat } } },
 
             // ---- Willowmere and Red Dust
+            { "willowmere:twoLanternCrossing", new[] { new Show { name = "spliced rope", e = -2671.64f, n = 210.85f, face = 45f, seen = 70f, any = If("newRope"), mesh = Spliced } } },
+            { "redDust:twinRopes", new[] {
+                new Show { by = "rock", name = "rock in midstream", face = 45f, on = On.Water, seen = 160f, mesh = Midstream },
+                new Show { by = "rock", name = "leather on the rock", face = 45f, on = On.Water, seen = 80f, any = If("ropeLeather"), mesh = Leather } } },
             { "willowmere:shrineOfTheWhisker", new[] { new Show { name = "whisker gleam", e = -4087.39f, n = -3.74f, face = 51.3f, up = 1.3f, seen = 40f, any = If("did:still"), moves = Gleam } } },
             { "redDust:compassThatWillNotSettle", new[] { new Show { by = "inlay", name = "needle peg", mesh = h => h.Rod(Vector3.zero, new Vector3(0f, 0.34f, 0f), 0.05f, 0.03f, HandMesh.Ink("#7c6a3a"), HandMesh.Ink("#a08a4c")), moves = Needle } } },
             { "redDust:mapMendersRoof", new[] { new Show { name = "roof of the lands", e = 440f, n = -1814.2f, laid = LandsOnRoof, seen = 130f } } },
@@ -142,15 +147,17 @@ namespace AscendantDao.Game
 
         // The tiles of the map mender's roof have the colours of the lands, sixteen of them, four by four, north to the north.
         static readonly string[] LandInks = { "#dfe6ea", "#a9b8c4", "#7f9a8a", "#8fae6b", "#b9a06a", "#a9603c", "#c98f4e", "#d9bd7a", "#5f7f5a", "#4f6b57", "#6b6f86", "#8a5a4a", "#3f6f5f", "#5b8f9a", "#3f6a8a", "#87674b" };
+        static bool Even(Vector3 at, float x, float z, float y) { RaycastHit on; return Physics.Raycast(at + new Vector3(x, 22f, z), Vector3.down, out on, 21f, Solid, QueryTriggerInteraction.Ignore) && Mathf.Abs(on.point.y - y) < 0.05f; }
         static Mesh LandsOnRoof(Vector3 at, float yaw)
         {
-            const float Tile = 0.62f, Half = 7.5f; int laid = 0; var mesh = HandMesh.Asset("roof of the lands", h =>
+            const float Tile = 0.62f, Half = 7.5f, Rim = 0.52f, Tamped = 0.33f; /* a dust house is solid up to its walls; the earth of its roof lies 0.3 m over that */ int laid = 0; var mesh = HandMesh.Asset("roof of the lands", h =>
             {
                 for (float x = -Half; x <= Half; x += Tile) for (float z = -Half; z <= Half; z += Tile)
                 {
-                    RaycastHit on; if (!Physics.Raycast(at + new Vector3(x, 22f, z), Vector3.down, out on, 21f, Solid, QueryTriggerInteraction.Ignore) || on.collider is TerrainCollider || on.point.y < at.y + 2.4f || on.normal.y < 0.35f || on.normal.y > 0.985f) continue;
-                    int col = Mathf.Clamp((int)((Half - x) / (2f * Half) * 4f), 0, 3), row = Mathf.Clamp((int)((z + Half) / (2f * Half) * 4f), 0, 3); // east is Unity's -x, north its -z
-                    var ink = HandMesh.Ink(LandInks[row * 4 + col]) * (0.9f + 0.2f * Mathf.Repeat(laid * 0.618034f, 1f)); ink.a = 0f; var mid = on.point - at + on.normal * 0.05f; Vector3 across = Vector3.Cross(on.normal, Vector3.forward).normalized * Tile * 0.46f, down = Vector3.Cross(on.normal, across).normalized * Tile * 0.46f;
+                    RaycastHit on; if (!Physics.Raycast(at + new Vector3(x, 22f, z), Vector3.down, out on, 21f, Solid, QueryTriggerInteraction.Ignore) || on.collider is TerrainCollider || on.point.y < at.y + 2.4f || on.normal.y < 0.35f) continue;
+                    bool flat = on.normal.y > 0.985f; if (flat && !(Even(at, x - Rim, z, on.point.y) && Even(at, x + Rim, z, on.point.y) && Even(at, x, z - Rim, on.point.y) && Even(at, x, z + Rim, on.point.y))) continue; // inside the low wall only
+                    float wide = flat ? 3.9f : Half, deep = flat ? 2.4f : Half; int col = Mathf.Clamp((int)((wide - x) / (2f * wide) * 4f), 0, 3), row = Mathf.Clamp((int)((z + deep) / (2f * deep) * 4f), 0, 3); // east is Unity's -x, north its -z
+                    var ink = HandMesh.Ink(LandInks[row * 4 + col]) * (0.9f + 0.2f * Mathf.Repeat(laid * 0.618034f, 1f)); ink.a = 0f; var mid = on.point - at + on.normal * (flat ? Tamped : 0.05f); Vector3 across = Vector3.Cross(on.normal, Vector3.forward).normalized * Tile * 0.46f, down = Vector3.Cross(on.normal, across).normalized * Tile * 0.46f;
                     h.Quad(mid - across - down, mid + across - down, mid + across + down, mid - across + down, ink); laid++;
                 }
             });
@@ -181,6 +188,32 @@ namespace AscendantDao.Game
         // ------------------------------------------------------------ pieces that only stand there
 
         static void HookPost(HandMesh h) { Color wood = HandMesh.Ink("#4b3a2c"), iron = HandMesh.Ink("#2c2c2e"); h.Rod(new Vector3(0f, -0.4f, 0f), new Vector3(0f, 2.15f, 0f), 0.07f, 0.055f, wood, wood).Rod(new Vector3(0f, 2.02f, 0f), new Vector3(-0.42f, 2.06f, 0f), 0.018f, 0.014f, iron, iron).Rod(new Vector3(-0.42f, 2.06f, 0f), new Vector3(-0.42f, 1.96f, 0f), 0.012f, 0.012f, iron, iron); }
+
+        /// <summary>The ferry's new rope between two posts: one piece is lighter than the rest, with a splice in it as long as an arm.</summary>
+        static void Spliced(HandMesh h)
+        {
+            Color wood = HandMesh.Ink("#5a4433"), old = HandMesh.Ink("#7a6447"), fresh = HandMesh.Ink("#cdb27a"), knot = HandMesh.Ink("#b3945a"); const int Parts = 12;
+            for (int s = -1; s <= 1; s += 2) h.Rod(new Vector3(s * 2f, -0.4f, 0f), new Vector3(s * 2f, 1.12f, 0f), 0.09f, 0.075f, wood).Rod(new Vector3(s * 2f, 0.86f, 0f), new Vector3(s * 2f, 1.02f, 0f), 0.14f, 0.14f, old);
+            System.Func<int, Vector3> on = i => { float x = i / (float)Parts * 2f - 1f; return new Vector3(x * 2f, 0.94f - 0.2f * (1f - x * x), 0f); };
+            for (int i = 0; i < Parts; i++) h.Rod(on(i), on(i + 1), 0.045f, 0.045f, i > 2 && i < 9 ? fresh : old);
+            for (int i = 0; i < 6; i++) { var a = Vector3.Lerp(on(5), on(7), i / 6f); h.Lump(a, new Vector3(0.15f, 0.125f, 0.125f), i % 2 == 0 ? knot : fresh, i + 3); }
+        }
+
+        /// <summary>The rock that both ropes of the ferries rub on, with the groove they have cut. It looks out of the water by half a metre.</summary>
+        static void Midstream(HandMesh h) { Color a = HandMesh.Ink("#8d7c68"), b = HandMesh.Ink("#75654f"); h.Lump(new Vector3(0f, -0.55f, 0f), new Vector3(2.6f, 2.1f, 2.1f), a, 11).Lump(new Vector3(-1.2f, -0.6f, 0.4f), new Vector3(1.4f, 1.5f, 1.3f), b, 4).Box(new Vector3(0f, 0.42f, 0f), new Vector3(1.5f, 0.3f, 0.95f), a, Quaternion.identity, 0.86f, 0.8f).Box(new Vector3(0f, 0.575f, 0f), new Vector3(1.28f, 0.012f, 0.14f), HandMesh.Ink("#4c4034")); }
+        /// <summary>A strip of leather over the groove, held down with nails: half of the heads are blue, and half of them brown.</summary>
+        static void Leather(HandMesh h)
+        {
+            h.Box(new Vector3(0f, 0.595f, 0f), new Vector3(1.24f, 0.035f, 0.46f), HandMesh.Ink("#7b4526"));
+            for (int i = 0; i < 6; i++) for (int s = -1; s <= 1; s += 2) h.Lump(new Vector3(-0.5f + 0.2f * i, 0.62f, s * 0.18f), new Vector3(0.075f, 0.05f, 0.075f), HandMesh.Ink(s < 0 ? "#3f6fa8" : "#3d2616"), i + 7);
+        }
+
+        /// <summary>The pole that nobody had counted, with a can on each side.</summary>
+        static void TwoCans(HandMesh h)
+        {
+            Color wood = HandMesh.Ink("#4b3a2c"), iron = HandMesh.Ink("#2c2c2e"), lit = HandMesh.Ink("#f0bd6a", 1f); h.Rod(new Vector3(0f, -0.4f, 0f), new Vector3(0f, 2.7f, 0f), 0.08f, 0.06f, wood).Rod(new Vector3(-0.5f, 2.45f, 0f), new Vector3(0.5f, 2.45f, 0f), 0.025f, 0.025f, iron);
+            for (int s = -1; s <= 1; s += 2) h.Rod(new Vector3(s * 0.45f, 2.45f, 0f), new Vector3(s * 0.45f, 2.24f, 0f), 0.01f, 0.01f, iron).Rod(new Vector3(s * 0.45f, 2.2f, 0f), new Vector3(s * 0.45f, 2.25f, 0f), 0.13f, 0.05f, iron).Rod(new Vector3(s * 0.45f, 1.96f, 0f), new Vector3(s * 0.45f, 2.2f, 0f), 0.1f, 0.1f, lit, lit, 9).Rod(new Vector3(s * 0.45f, 1.92f, 0f), new Vector3(s * 0.45f, 1.96f, 0f), 0.12f, 0.12f, iron);
+        }
 
         static void Burnt(HandMesh h)
         {
@@ -354,18 +387,26 @@ namespace AscendantDao.Game
         }
 
         const float VentEvery = 90f, VentLasts = 4.5f;
+        static readonly bool paperVents = Route.Flag("-papervents"); // as it was: hard white lumps, drawn thin at the end
+        /// <summary>The sparks in it: what is left of the shape when the cloud is smoke.</summary>
+        static void VentSparks(HandMesh h) { Color fire = HandMesh.Ink("#ff8a3a", 1f); for (int i = 0; i < 26; i++) { float k = Mathf.Repeat(i * 0.618034f, 1f), a = i * 1.7f, r = 0.3f + 0.9f * k; h.Lump(new Vector3(Mathf.Cos(a) * r, 0.1f + 0.85f * k, Mathf.Sin(a) * r), new Vector3(0.09f, 0.012f, 0.09f), fire, i); } }
         static Show Vent(int nth, float e, float n)
         {
-            return new Show { name = "vent", e = e, n = n, up = 1.1f, seen = 150f, glow = new Color(1f, 0.42f, 0.14f) * 1.6f, mesh = h =>
+            return new Show { name = paperVents ? "vent" : "vent sparks", e = e, n = n, up = 1.1f, seen = 150f, glow = new Color(1f, 0.42f, 0.14f) * 1.6f, mesh = !paperVents ? VentSparks : (Action<HandMesh>)(h =>
             {
                 Color white = HandMesh.Ink("#ece6de"), grey = HandMesh.Ink("#cfc6bc"), fire = HandMesh.Ink("#ff8a3a", 1f); // a metre high, and drawn out as it goes up
                 for (int i = 0; i < 16; i++) { float k = i / 15f, a = i * 2.39996f, r = 0.16f + 0.5f * k * k; h.Lump(new Vector3(Mathf.Cos(a) * r * 0.6f, k, Mathf.Sin(a) * r * 0.6f), new Vector3(0.5f + 1.1f * k, 0.16f, 0.5f + 1.1f * k), i % 2 == 0 ? white : grey, i); }
                 for (int i = 0; i < 26; i++) { float k = Mathf.Repeat(i * 0.618034f, 1f), a = i * 1.7f, r = 0.3f + 0.9f * k; h.Lump(new Vector3(Mathf.Cos(a) * r, 0.1f + 0.85f * k, Mathf.Sin(a) * r), new Vector3(0.09f, 0.012f, 0.09f), fire, i); }
-            }, moves = (s, p, o, you, hour, dt) =>
+            }), moves = (s, p, o, you, hour, dt) =>
             {
                 float t = Mathf.Repeat(Time.time - nth * VentEvery / 6f, VentEvery); bool on = t < VentLasts, soon = t > VentEvery - 2f; int step = on ? 2 : soon ? 1 : 0; float near = 1f - Mathf.Clamp01(Flat(o.at, you) / 70f);
                 if (step != o.step) { o.step = step; if (near > 0f && step == 1) HandSound.Play(HandSound.Of.Hiss, 0.5f * near, 0.7f); else if (near > 0f && step == 2) HandSound.Play(HandSound.Of.Blow, 0.9f * near, 0.5f); } if (o.skin.enabled != on) o.skin.enabled = on; if (!on) return;
-                float k = t / VentLasts, up = 1f - (1f - k) * (1f - k), thin = 1f - Mathf.InverseLerp(0.55f, 1f, k); o.go.localScale = new Vector3((0.7f + 1.1f * k) * Mathf.Max(0.02f, thin), 1f + 11f * up, (0.7f + 1.1f * k) * Mathf.Max(0.02f, thin)); o.go.rotation = Quaternion.Euler(0f, 40f * t, 0f); Shines(o.skin, new Color(1f, 0.42f, 0.14f) * (1.8f * (1f - k)));
+                float k = t / VentLasts, up = 1f - (1f - k) * (1f - k), thin = 1f - Mathf.InverseLerp(0.55f, 1f, k);
+                if (!paperVents)
+                {
+                    // The same height and the same time; it comes thick, spreads, and fades where it stands. The sparks are gone before it is.
+                    Hearths.Column(o.at, Mathf.Clamp01(t / 0.35f) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 1f, k))), 0.34f, 1f + 14f * up, nth * 0.17f, t * 3f, 0.3f); thin = 1f; if (k > 0.6f) o.skin.enabled = false;
+                } o.go.localScale = new Vector3((0.7f + 1.1f * k) * Mathf.Max(0.02f, thin), 1f + 11f * up, (0.7f + 1.1f * k) * Mathf.Max(0.02f, thin)); o.go.rotation = Quaternion.Euler(0f, 40f * t, 0f); Shines(o.skin, new Color(1f, 0.42f, 0.14f) * (1.8f * (1f - k)));
             } };
         }
 

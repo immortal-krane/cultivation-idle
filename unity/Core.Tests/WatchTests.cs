@@ -42,6 +42,12 @@ static class WatchTests
             Is(who + "they are where the hour has them, to three metres", off <= 3.2f, true); Is(who + "they go and stand by turns", walks >= 1 && stand > 5f, true);
             Is(who + "at the first hour they are at its beginning", Watch.ByTurns(0f, length, pace, out goes), 0); Is(who + "and at the last at its end", Math.Abs(Watch.ByTurns(length, length, pace, out goes) - length) < 1e-3f && !goes, true);
         }
+        // As fast as their own feet: the foot that is down goes back under them as fast as they go on.
+        foreach (string look in new[] { "townsman", "townswoman", "youthFemale", "childBoy", "oldMan" })
+        {
+            float strides = Watch.Goes(look), was = 0f, slow = 9f, fast = 0f; bool goes, before = false; for (int i = 0; i <= 930 * 30; i++) { float at = Watch.ByTurns(Math.Min(5.59f, i / 30f * 5.59f / 930f), 5.59f, 5.59f / 930f, out goes, strides), v = (at - was) * 30f; if (goes && before) { slow = Math.Min(slow, v); fast = Math.Max(fast, v); } was = at; before = goes; }
+            Is("the " + look + " goes at a pace of their own", slow > strides * 0.9f && fast < strides * 1.1f && strides > Watch.Least + 0.1f, true); float rate = strides / Watch.Feet(look); Is("and the " + look + "'s feet neither drag nor patter", rate >= 1f && rate <= 1.21f, true);
+        }
         bool on; Is("whoever goes at a walk all the while is left alone", Watch.ByTurns(12.3f, 100f, 1.6f, out on) == 12.3f && on, true);
         bool ahead = true, wide = true; for (int s = 0; s < 40; s++) { float a = Math.Abs(Watch.About(s, 5u)); if (s % 2 == 0) ahead &= a == 0f; else wide &= a >= 30f && a <= 70f; } Is("who stands about looks ahead every other time, and else to a side", ahead && wide, true);
     }

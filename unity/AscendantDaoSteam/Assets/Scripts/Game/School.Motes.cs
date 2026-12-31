@@ -15,7 +15,7 @@ namespace AscendantDao.Game
         /// <summary>One row. `ups`: how high over the ground, one or more; `line`: what it runs along, or its points; `rain`: only while it rains; `on`: how far it has come up, 0 to 1.</summary>
         internal sealed class Moting
         {
-            public Motes.How how; public When when; public int n; public float wide, pace, apart, tall, calm, next, on; public double gone; public bool rain, house, set; public float[] ups, along; public Vector3 at, was; public Vector3[] line, seats, points, faces; public Color[] colours; public Color low, tip;
+            public Motes.How how; public When when; public int n; public float wide, pace, apart, tall, calm, next, on; public double gone; public float fall; public bool rain, house, set, soft; public float[] ups, along; public Vector3 at, was; public Vector3[] line, seats, points, faces; public Color[] colours; public Color low, tip;
             public GameObject go; public Mesh mesh; public Light glow; public Doorway door;
         }
 
@@ -34,11 +34,30 @@ namespace AscendantDao.Game
                 if (j.Has("line")) m.line = j["line"].Items.ConvertAll(EN).ToArray(); if (j.Has("at")) m.at = EN(j["at"]); else if (m.line != null && m.line.Length > 0) m.at = m.line[0]; else { Debug.LogWarning("[School] " + p.name + ": motes that are nowhere"); continue; }
                 if (runs && (m.line == null || m.line.Length < 2)) continue; if (tips && m.line == null) m.line = new[] { m.at };
                 string low = Hunts.S(j, "low"), tip = Hunts.S(j, "tip"); m.low = HandMesh.Ink(low.Length > 0 ? low : settles ? "#e9e2cf" : blows ? "#efebe2" : runs ? "#7fd8b0" : tips ? "#6fa8ff" : "#f0a040"); m.tip = HandMesh.Ink(tip.Length > 0 ? tip : settles ? "#fffaf0" : blows ? "#ffffff" : runs ? "#d8fff0" : tips ? "#d6e8ff" : "#ffe6a0");
+                m.fall = !blows || oldMotes ? 0f : F(j, "fall", low.Length > 0 ? 0.55f : 0f); // snow and ash have a colour of their own there, and sink; down has none, and flies
                 p.motes.Add(m);
             }
         }
 
-        static void Clear(Moting m) { if (m.go != null) Destroy(m.go); if (m.mesh != null) Destroy(m.mesh); m.go = null; m.mesh = null; m.glow = null; m.on = m.calm = 0f; m.set = false; m.door = null; }
+        /// <summary>As it was: black specks that blow level.</summary>
+        static readonly bool oldMotes = Route.Flag("-oldmotes"); static Material flakes; const float FlakeWide = 0.9f; // of `tall`, from its middle: 9 cm across
+
+        /// <summary>What is on the wind is drawn as soft flakes (Resources/Flakes.shader), four corners each. False where that shader does not run: then it is as it was.</summary>
+        static bool Flaked(Moting m)
+        {
+            if (oldMotes) return false; if (flakes == null) { var s = Resources.Load<Shader>("Flakes"); if (s == null || !s.isSupported) return false; flakes = new Material(s) { name = "Flakes" }; }
+            int all = m.seats.Length; m.points = new Vector3[all * 4]; m.faces = new Vector3[all * 4]; m.colours = new Color[all * 4]; var uv = new Vector2[all * 4]; var tri = new int[all * 6];
+            var c = Color.Lerp(m.low, m.tip, 0.5f); c.a = Mathf.Lerp(0.6f, 0.3f, c.grayscale); // how light it is at the least: grey needs more of it, to be seen by night
+            for (int i = 0; i < all; i++)
+            {
+                int k = i * 4, t = i * 6; for (int q = 0; q < 4; q++) { uv[k + q] = new Vector2(q & 1, q >> 1); m.colours[k + q] = c; } tri[t] = k; tri[t + 1] = k + 2; tri[t + 2] = k + 1; tri[t + 3] = k + 1; tri[t + 4] = k + 2; tri[t + 5] = k + 3;
+            }
+            m.mesh = new Mesh { name = "flakes" }; m.mesh.MarkDynamic(); m.mesh.vertices = m.points; m.mesh.uv = uv; m.mesh.triangles = tri; m.go = new GameObject("Motes"); m.go.transform.position = m.at; m.go.AddComponent<MeshFilter>().sharedMesh = m.mesh;
+            var skin = m.go.AddComponent<MeshRenderer>(); skin.sharedMaterial = flakes; skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; skin.receiveShadows = false; return m.soft = true;
+        }
+        static void Flake(Moting m, int i, Mote o) { int k = i * 4; var at = new Vector3(o.x, o.y, o.z); var size = new Vector3(m.tall * FlakeWide * (0.7f + 0.6f * Motes.Own(i, 5)) * o.size * m.on, 0f, 0f); for (int q = 0; q < 4; q++) { m.points[k + q] = at; m.faces[k + q] = size; } }
+
+        static void Clear(Moting m) { if (m.go != null) Destroy(m.go); if (m.mesh != null) Destroy(m.mesh); m.go = null; m.mesh = null; m.glow = null; m.on = m.calm = 0f; m.set = m.soft = false; m.door = null; }
 
         void Flit(Place p, Vector3 you, float h, bool far)
         {
@@ -75,7 +94,7 @@ namespace AscendantDao.Game
                 float length = 0f; for (int i = 1; i < m.line.Length; i++) length += Vector3.Distance(m.line[i - 1], m.line[i]); m.seats = new Vector3[m.n]; m.along = new float[m.n]; Vector3 ahead;
                 for (int i = 0; i < m.n; i++) { m.along[i] = (i + 0.5f) / m.n * length; var q = OnWay(m.line, m.along[i], out ahead); q += new Vector3(ahead.z, 0f, -ahead.x).normalized * ((Motes.Own(i, 6) * 2f - 1f) * m.wide); m.seats[i] = Level(q, 0f, out on) ? on : new Vector3(0f, float.NaN, 0f); }
             }
-            else m.seats = new Vector3[m.n];
+            else m.seats = new Vector3[m.n]; if (m.how == Motes.How.Blow && Flaked(m)) { m.was = walker.transform.position; return true; }
             int all = m.seats.Length; m.points = new Vector3[all * MoteCorners]; m.faces = new Vector3[m.points.Length]; m.colours = new Color[m.points.Length]; var tri = new int[all * MoteSides.Length]; for (int i = 0; i < all; i++) for (int k = 0; k < MoteSides.Length; k++) tri[i * MoteSides.Length + k] = i * MoteCorners + MoteSides[k];
             m.mesh = new Mesh { name = "motes" }; m.mesh.MarkDynamic(); m.mesh.vertices = m.points; m.mesh.triangles = tri; m.go = new GameObject("Motes"); m.go.transform.position = m.at; m.go.AddComponent<MeshFilter>().sharedMesh = m.mesh; var skin = m.go.AddComponent<MeshRenderer>(); skin.sharedMaterial = HandMesh.Paint; skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var b = new MaterialPropertyBlock(); b.SetColor(HandMesh.Glow, m.how == Motes.How.Blow ? Color.black : m.how == Motes.How.Settle ? new Color(0.5f, 0.48f, 0.4f) : m.how == Motes.How.Lean ? new Color(1f, 0.62f, 0.28f) * 3f : m.how == Motes.How.Tips ? new Color(0.35f, 0.6f, 1f) * 5f : new Color(0.3f, 0.95f, 0.65f) * 3f); skin.SetPropertyBlock(b);
@@ -86,18 +105,18 @@ namespace AscendantDao.Game
         void Drawn(Moting m, Vector3 you, float dt)
         {
             double t = Time.timeAsDouble; float pace = dt > 0f ? Flat(you, m.was) / dt : 0f; m.was = you; int all = m.seats.Length; float most = 0f; var to = you - m.at; var shine = Vector3.zero;
-            if (m.how == Motes.How.Settle) m.calm = Motes.Calm(m.calm, pace, Flat(m.at, you) < m.wide + 1.5f && !walker.Flying, all, dt); m.gone += dt * (0.5f + 5f * (Weather.Here != null ? Weather.Here.Wind : 0.1f)); float toward = 53f * Mathf.Deg2Rad; // Breeze.cs has the same way
+            if (m.how == Motes.How.Settle) m.calm = Motes.Calm(m.calm, pace, Flat(m.at, you) < m.wide + 1.5f && !walker.Flying, all, dt); m.gone += dt * (m.fall > 0f ? 0.25f : 1f) * (0.5f + 5f * (Weather.Here != null ? Weather.Here.Wind : 0.1f)); float toward = 53f * Mathf.Deg2Rad; // Breeze.cs has the same way
             for (int i = 0; i < all; i++)
             {
                 Mote o; bool none = float.IsNaN(m.seats[i].y); var s = none ? Vector3.zero : m.seats[i] - m.at; switch (m.how)
                 {
                     case Motes.How.Settle: o = Motes.Settle(i, t, m.wide, m.ups[0], Motes.Down(i, m.calm), to.x, to.y, to.z, 1.7f); break;
-                    case Motes.How.Blow: o = Motes.Blow(i, t, m.gone, m.wide, m.ups[0], Mathf.Sin(toward), Mathf.Cos(toward)); break;
+                    case Motes.How.Blow: o = m.fall > 0f ? Motes.Fall(i, t, m.gone, m.wide, m.ups[0], m.fall, Mathf.Sin(toward), Mathf.Cos(toward)) : Motes.Blow(i, t, m.gone, m.wide, m.ups[0], Mathf.Sin(toward), Mathf.Cos(toward)); break;
                     case Motes.How.Tips: o = Motes.Tip(i, t, s.x, s.y, s.z, m.tall); break;
                     case Motes.How.Lean: o = Motes.Lean(i, t, s.x, s.y, s.z, m.tall, Mathf.Abs(s.y - to.y - 1.4f) < 2.4f, to.x, to.z); break; // to whoever is on their own floor
                     default: o = none ? default(Mote) : new Mote { x = s.x, y = s.y, z = s.z, tx = s.x, ty = s.y + m.tall * (0.6f + 0.6f * Motes.Own(i, 7)), tz = s.z, size = 1f, light = Motes.Lit(t, m.along[i], m.pace, m.apart, m.apart * 0.25f) }; break; // a cap stands there dark as well
                 }
-                Shape(m, i, o, m.how == Motes.How.Run ? 0.5f : m.how == Motes.How.Settle ? 0.6f : 0.28f); if (m.glow == null || o.light <= 0f) continue;
+                if (m.soft) { Flake(m, i, o); continue; } Shape(m, i, o, m.how == Motes.How.Run ? 0.5f : m.how == Motes.How.Settle ? 0.6f : 0.28f); if (m.glow == null || o.light <= 0f) continue;
                 var here = new Vector3(o.x, o.ty + 0.25f, o.z); float near = o.light / (1f + 0.05f * (here - to).sqrMagnitude); if (near > most) { most = near; shine = here; }
             }
             if (m.glow != null) { m.glow.intensity = Mathf.MoveTowards(m.glow.intensity, most > 0f ? 2.5f * m.on : 0f, 6f * dt); if (most > 0f) m.glow.transform.localPosition = m.glow.intensity < 0.2f ? shine : Vector3.MoveTowards(m.glow.transform.localPosition, shine, 12f * dt); }

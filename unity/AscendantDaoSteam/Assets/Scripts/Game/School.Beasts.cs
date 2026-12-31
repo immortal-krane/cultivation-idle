@@ -18,7 +18,7 @@ namespace AscendantDao.Game
     {
         /// <summary>One of them. `nth`: which of several; `least` and `most`: how many there are on a day.</summary>
         internal sealed class Wild
-        {
+        { public Vector3 aside; public float turned; /* where it is among the others, and how far it is turned */
             public string id = "", body = ""; public bool eyes; public float tall, longs; public int nth, least = 1, most = 1; public uint seed; public readonly List<Turn> day = new List<Turn>(); public Turn now;
             public GameObject go; public Beast beast; public ResourceRequest coming; public CapsuleCollider solid; public Renderer[] skins; public bool none, rose, hidden;
             public Vector3 at, stood; public float yaw, bears, y, low, height, speed, tried, outBy = 1f; public int step = -1, door;
@@ -44,7 +44,7 @@ namespace AscendantDao.Game
                         if (j.Has("day")) foreach (var d in j["day"].Items) w.day.Add(TurnOf(d)); else w.day.Add(TurnOf(j)); foreach (var t in w.day) t.inside = Whole(p, t.inside);
                         if (most > 1) foreach (var t in w.day)
                             {
-                                float right, ahead, turn; Watch.Place(how, i, most, apart, seed, out right, out ahead, out turn); var off = Quaternion.Euler(0, t.yaw, 0) * new Vector3(right, 0, ahead); t.at += off; t.yaw += turn;
+                                float right, ahead, turn; Watch.Place(how, i, most, apart, seed, out right, out ahead, out turn); var off = Quaternion.Euler(0, t.yaw, 0) * new Vector3(right, 0, ahead); t.at += off; t.yaw += turn; w.aside = new Vector3(right, 0, ahead); w.turned = turn;
                                 if (t.walk != null) for (int k = 0; k < t.walk.Length; k++) t.walk[k] += off;
                             }
                         p.wilds.Add(w);
@@ -146,7 +146,11 @@ namespace AscendantDao.Game
             {
                 if (w.coming == null) w.coming = Resources.LoadAsync<GameObject>("Monsters/" + w.body); if (!w.coming.isDone || Time.unscaledTime < w.tried) return; w.tried = Time.unscaledTime + 2f;
                 var made = w.coming.asset as GameObject; if (made == null || made.GetComponent<Beast>() == null) { w.none = true; Debug.LogWarning("[School] " + w.id + ": this pack has no body called " + w.body); return; }
-                Vector3 at; float yaw; string act; if (!Spot(w.most > 1 ? w.id + (w.nth + 1) : w.id, out at, out yaw, out act)) return; w.at = w.stood = at; w.y = at.y; w.yaw = w.bears = yaw;
+                // Several have a spot each (python1, python2), or one between them (crabs): then they are about it, as they would be under the sky.
+                Vector3 at; float yaw; string act, own = w.most > 1 ? w.id + (w.nth + 1) : w.id; var plan = Underground.Now.Plan; bool about = plan != null && own != w.id && plan.Named(own) < 0 && plan.Named(w.id) >= 0;
+                if (!Spot(about ? w.id : own, out at, out yaw, out act)) return;
+                if (about) { var off = Quaternion.Euler(0, yaw, 0) * w.aside; RaycastHit h; if (!Physics.Raycast(at + Vector3.up * 0.6f, off.normalized, off.magnitude + 0.3f, Solid, QueryTriggerInteraction.Ignore) && Physics.Raycast(at + off + Vector3.up * 0.9f, Vector3.down, out h, 1.6f, Solid, QueryTriggerInteraction.Ignore)) at = h.point; yaw += w.turned; }
+                w.at = w.stood = at; w.y = at.y; w.yaw = w.bears = yaw;
                 w.go = Instantiate(made, at, Quaternion.Euler(0, yaw, 0)); w.go.name = w.body; w.beast = w.go.GetComponent<Beast>(); foreach (var c in w.go.GetComponentsInChildren<Collider>()) c.enabled = false; w.skins = w.go.GetComponentsInChildren<Renderer>();
                 float scale = Mathf.Clamp(w.tall > 0f ? w.tall / Mathf.Max(0.05f, w.beast.tall) : w.longs > 0f ? w.longs / Mathf.Max(0.05f, w.beast.deep) : 1f, 0.05f, 4f); w.go.transform.localScale *= scale; w.height = w.beast.tall * scale; w.low = Lies(t) ? Sunk(w) : 0f; return;
             }

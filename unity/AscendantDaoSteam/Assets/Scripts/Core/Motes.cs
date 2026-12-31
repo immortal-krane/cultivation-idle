@@ -81,6 +81,15 @@ namespace AscendantDao.Game
             var m = new Mote { x = wx * along - wz * side, y = Math.Max(0.05f, fy), z = wz * along + wx * side, light = 0f, size = ends }; double roll = gone * 0.8 + own * 6.0; m.tx = m.x + 0.05f * Cos(roll); m.ty = m.y + 0.05f * Sin(roll); m.tz = m.z + 0.02f; return m;
         }
 
+        /// <summary>Snow or ash that sinks at `pace` metres a second from over their heads, and goes along with the wind the while. It ends a metre under the spot's own ground, for the ground slopes.</summary>
+        public static Mote Fall(int i, double t, double gone, float wide, float up, float pace, float wx, float wz)
+        {
+            float own = Own(i, 0), high = up * 1.3f, all = high + 1f; double run = gone * (0.8f + 0.4f * Own(i, 1)) / (2.0 * wide) + own, sunk = t * pace * (0.75f + 0.5f * Own(i, 4)) / all + Own(i, 3);
+            float k = (float)(run - Math.Floor(run)), down = (float)(sunk - Math.Floor(sunk)), along = (k * 2f - 1f) * wide, side = (Own(i, 2) * 2f - 1f) * wide * 0.7f + 0.3f * Sin(t * 0.8 + own * 9f);
+            var m = new Mote { x = wx * along - wz * side, y = high - all * down, z = wz * along + wx * side, light = 0f, size = Math.Min(1f, Math.Min(Math.Min(k, 1f - k) * 8f, Math.Min(down, 1f - down) * 10f)) };
+            double roll = t * 0.9 + own * 6.0; m.tx = m.x + 0.05f * Cos(roll); m.ty = m.y + 0.05f * Sin(roll); m.tz = m.z + 0.02f; return m;
+        }
+
         // ------------------------------------------------------------ what stands on a tip
 
         /// <summary>Blue fire on a point: it goes out for a moment and is there again.</summary>

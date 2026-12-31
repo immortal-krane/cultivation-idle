@@ -1128,7 +1128,7 @@ export const MORE: More[] = [
       },
     ],
     changed: [
-      { id: 'lampsOnBridges', when: [{ event: 'bridgeNight' }], model: 'boardwalkLamp', by: 'deckEdge' }, { id: 'garlands', when: [{ event: 'bridgeNight' }], model: 'hangLanternRed', by: 'basket' },
+      { id: 'lampsOnBridges', when: [{ event: 'bridgeNight' }], model: 'oilLampLit', by: 'deckEdge' }, { id: 'garlands', when: [{ event: 'bridgeNight' }], model: 'postLanternRed', by: 'basket' },
       { id: 'secondBasket', when: [{ chose: `${LOOSE}.council`, as: 'basket' }], model: 'basketLiftBasket', by: 'basket' }, { id: 'rainButt', when: [{ chose: `${LOOSE}.council`, as: 'water' }], model: 'goodsBarrels', by: 'deckEdge' }, { id: 'schoolRail', when: [{ chose: `${LOOSE}.council`, as: 'rail' }], model: 'guideRopePost', by: 'deckEdge' },
     ],
     makers: [{

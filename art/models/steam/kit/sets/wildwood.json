@@ -575,8 +575,8 @@
   {
    "name": "motherTree",
    "kit": "land",
-   "w": 74.0,
-   "d": 46.0,
+   "w": 74,
+   "d": 46,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -607,8 +607,8 @@
   {
    "name": "perchA",
    "kit": "land",
-   "w": 14.0,
-   "d": 24.0,
+   "w": 14,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -639,8 +639,8 @@
   {
    "name": "perchB",
    "kit": "land",
-   "w": 14.0,
-   "d": 22.0,
+   "w": 14,
+   "d": 22,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -671,8 +671,8 @@
   {
    "name": "coiledIdol",
    "kit": "land",
-   "w": 13.0,
-   "d": 13.0,
+   "w": 13,
+   "d": 13,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -697,8 +697,8 @@
   {
    "name": "vineGate",
    "kit": "land",
-   "w": 16.0,
-   "d": 6.0,
+   "w": 16,
+   "d": 6,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -725,8 +725,8 @@
   {
    "name": "bambooGate",
    "kit": "land",
-   "w": 11.0,
-   "d": 4.0,
+   "w": 11,
+   "d": 4,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -751,8 +751,8 @@
   {
    "name": "beastPen",
    "kit": "land",
-   "w": 34.0,
-   "d": 26.0,
+   "w": 34,
+   "d": 26,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -781,8 +781,8 @@
   {
    "name": "venomPoolA",
    "kit": "land",
-   "w": 20.0,
-   "d": 16.0,
+   "w": 20,
+   "d": 16,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -807,8 +807,8 @@
   {
    "name": "venomPoolB",
    "kit": "land",
-   "w": 12.0,
-   "d": 10.0,
+   "w": 12,
+   "d": 10,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -833,8 +833,8 @@
   {
    "name": "hangingGarden",
    "kit": "land",
-   "w": 32.0,
-   "d": 24.0,
+   "w": 32,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -864,8 +864,8 @@
   {
    "name": "mothersNest",
    "kit": "land",
-   "w": 22.0,
-   "d": 20.0,
+   "w": 22,
+   "d": 20,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -890,14 +890,14 @@
   {
    "name": "hollowTree",
    "kit": "land",
-   "w": 34.0,
-   "d": 34.0,
+   "w": 34,
+   "d": 34,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 12756,
-    "LOD1": 2822,
-    "LOD2": 898
+    "LOD0": 13328,
+    "LOD1": 3187,
+    "LOD2": 1057
    },
    "sockets": {
     "doors": [],
@@ -913,13 +913,13 @@
    "materials": {
     "glow_b9d66a": 40
    },
-   "bytes": 1059968
+   "bytes": 1119192
   },
   {
    "name": "sageTree",
    "kit": "land",
-   "w": 34.0,
-   "d": 34.0,
+   "w": 34,
+   "d": 34,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -970,8 +970,8 @@
   {
    "name": "elderOfTrees",
    "kit": "land",
-   "w": 80.0,
-   "d": 44.0,
+   "w": 80,
+   "d": 44,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -996,8 +996,8 @@
   {
    "name": "watchersTree",
    "kit": "land",
-   "w": 28.0,
-   "d": 34.0,
+   "w": 28,
+   "d": 34,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1027,8 +1027,8 @@
   {
    "name": "lastRedCord",
    "kit": "land",
-   "w": 30.0,
-   "d": 4.0,
+   "w": 30,
+   "d": 4,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1057,8 +1057,8 @@
   {
    "name": "beastIdol",
    "kit": "land",
-   "w": 12.0,
-   "d": 11.0,
+   "w": 12,
+   "d": 11,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1085,8 +1085,8 @@
   {
    "name": "stockadeWall",
    "kit": "land",
-   "w": 12.0,
-   "d": 3.0,
+   "w": 12,
+   "d": 3,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1111,8 +1111,8 @@
   {
    "name": "stockadeGate",
    "kit": "land",
-   "w": 16.0,
-   "d": 5.0,
+   "w": 16,
+   "d": 5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1143,8 +1143,8 @@
   {
    "name": "stockadeTower",
    "kit": "land",
-   "w": 6.0,
-   "d": 6.0,
+   "w": 6,
+   "d": 6,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1174,8 +1174,8 @@
   {
    "name": "stoneRing",
    "kit": "land",
-   "w": 24.0,
-   "d": 24.0,
+   "w": 24,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1202,8 +1202,8 @@
   {
    "name": "eldestStump",
    "kit": "land",
-   "w": 36.0,
-   "d": 36.0,
+   "w": 36,
+   "d": 36,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1392,7 +1392,7 @@
     ],
     "roofTop": 1.789,
     "form": "bridge",
-    "eave": 0.0
+    "eave": 0
    },
    "materials": {
     "glow_c2442f": 160,
@@ -1407,8 +1407,8 @@
   {
    "name": "motherTreeOpen",
    "kit": "land",
-   "w": 74.0,
-   "d": 46.0,
+   "w": 74,
+   "d": 46,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1419,7 +1419,7 @@
    "sockets": {
     "doors": [
      {
-      "x": 0.0,
+      "x": 0,
       "y": -10.84,
       "z": 8.4,
       "w": 1.47,
@@ -1503,7 +1503,7 @@
       ],
       "doors": [
        {
-        "x": 0.0,
+        "x": 0,
         "y": -10.84,
         "z": 8.4,
         "w": 1.47,
@@ -1663,7 +1663,7 @@
       180
      ],
      [
-      0.0,
+      0,
       -5.55,
       9.84,
       1.325,
@@ -1704,7 +1704,7 @@
      ],
      [
       4.55,
-      -10.0,
+      -10,
       9.84,
       1.296,
       1.5,
@@ -1712,7 +1712,7 @@
      ],
      [
       -4.55,
-      -10.0,
+      -10,
       9.84,
       1.296,
       1.5,
@@ -1783,7 +1783,7 @@
       180
      ],
      [
-      0.0,
+      0,
       -10.05,
       13.11,
       1.008,
@@ -1791,7 +1791,7 @@
       0
      ],
      [
-      0.0,
+      0,
       -6.35,
       13.11,
       1.008,
@@ -2004,8 +2004,8 @@
   {
    "name": "perchAOpen",
    "kit": "land",
-   "w": 14.0,
-   "d": 24.0,
+   "w": 14,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -2079,7 +2079,7 @@
       180
      ],
      [
-      0.0,
+      0,
       -0.75,
       5.8,
       1.248,
@@ -2140,8 +2140,8 @@
   {
    "name": "perchBOpen",
    "kit": "land",
-   "w": 14.0,
-   "d": 22.0,
+   "w": 14,
+   "d": 22,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -2201,7 +2201,7 @@
      [
       -1.733,
       -4.45,
-      5.0,
+      5,
       1.248,
       1.25,
       0
@@ -2209,15 +2209,15 @@
      [
       -1.733,
       -0.75,
-      5.0,
+      5,
       1.248,
       1.25,
       180
      ],
      [
-      0.0,
+      0,
       -0.75,
-      5.0,
+      5,
       1.248,
       1.25,
       180
@@ -2225,7 +2225,7 @@
      [
       1.733,
       -4.45,
-      5.0,
+      5,
       1.248,
       1.25,
       0
@@ -2233,7 +2233,7 @@
      [
       1.733,
       -0.75,
-      5.0,
+      5,
       1.248,
       1.25,
       180
@@ -2241,7 +2241,7 @@
      [
       -2.55,
       -2.6,
-      5.0,
+      5,
       2.736,
       1.25,
       -90
@@ -2249,7 +2249,7 @@
      [
       2.55,
       -3.6,
-      5.0,
+      5,
       0.7,
       1.25,
       90
@@ -2257,7 +2257,7 @@
      [
       2.55,
       -1.6,
-      5.0,
+      5,
       0.7,
       1.25,
       90

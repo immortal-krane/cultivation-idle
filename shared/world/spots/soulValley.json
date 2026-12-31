@@ -421,6 +421,97 @@
       "on": "level",
       "exact": true,
       "facing": 213.3
+     },
+     {
+      "id": "hallOfSmallNames3",
+      "name": "the boards of small names",
+      "of": "hallOfSmallNames",
+      "model": "nameBoards",
+      "size": [1.5, 0.35, 2.3],
+      "near": [-371.42, 1694.37],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 213.3
+     },
+     {
+      "id": "hallOfSmallNames4",
+      "name": "the boards of small names",
+      "of": "hallOfSmallNames",
+      "model": "nameBoards",
+      "size": [1.5, 0.35, 2.3],
+      "near": [-372.9, 1695.3],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 213.3
+     },
+     {
+      "id": "hallOfSmallNames5",
+      "name": "the boards of small names",
+      "of": "hallOfSmallNames",
+      "model": "nameBoards",
+      "size": [1.5, 0.35, 2.3],
+      "near": [-370, 1693.4],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 213.3
+     },
+     {
+      "id": "hallOfSmallNames6",
+      "name": "the boards of small names",
+      "of": "hallOfSmallNames",
+      "model": "nameBoards",
+      "size": [1.5, 0.35, 2.3],
+      "near": [-378.88, 1699.27],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 213.3
+     },
+     {
+      "id": "hallOfSmallNames7",
+      "name": "the boards of small names",
+      "of": "hallOfSmallNames",
+      "model": "nameBoards",
+      "size": [1.5, 0.35, 2.3],
+      "near": [-380.33, 1700.22],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 213.3
+     },
+     {
+      "id": "hallOfSmallNames8",
+      "name": "the boards of small names",
+      "of": "hallOfSmallNames",
+      "model": "nameBoards",
+      "size": [1.5, 0.35, 2.3],
+      "near": [-381.78, 1701.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 213.3
+     },
+     {
+      "id": "hallOfSmallNames9",
+      "name": "the bench the wrong way round",
+      "of": "hallOfSmallNames",
+      "model": "benchCut",
+      "size": [1.6, 0.34, 0.5],
+      "near": [-371.51, 1687.94],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 213
      }
     ]
    },
@@ -2359,7 +2450,13 @@
         "hours": [5.5, 21.5],
         "walk": [
          [-2237.5, 1498.25],
-         [-2230.0, 1515.75]
+         [-2236.0, 1499.5],
+         [-2234.0, 1503.5],
+         [-2231.0, 1514.0],
+         [-2230.0, 1515.75],
+         [-2231.0, 1514.0],
+         [-2234.0, 1503.5],
+         [-2236.0, 1499.5]
         ],
         "does": "walks"
        },
@@ -4662,9 +4759,9 @@
       "on": "scoreWall#1"
      },
      "coldKiln": {
-      "at": [-2744.85, 3049.99],
+      "at": [-2732.2, 3049.4],
       "reach": 2.2,
-      "facing": 58
+      "facing": 18
      },
      "first": {
       "at": [-2748.3, 3066.64],
@@ -4726,7 +4823,7 @@
      {
       "id": "basketsInARow",
       "model": "goodsBaskets",
-      "at": [-2756.35, 3057.53],
+      "at": [-2741, 3057],
       "facing": 58
      },
      {
@@ -4738,7 +4835,7 @@
      {
       "id": "kilnLamp",
       "model": "oilLampLit",
-      "at": [-2745.46, 3050.18],
+      "at": [-2733.3, 3046.4],
       "facing": 107
      },
      {
@@ -5886,7 +5983,7 @@
       "hours": [5.5, 17.5],
       "walk": [
        [-1491.0, 1574.25],
-       [-1504.5, 1571.75]
+       [-1503.5, 1570.5]
       ],
       "does": "walks"
      }
@@ -6480,7 +6577,7 @@
      {
       "id": "bucketLight",
       "model": "lampHandLit",
-      "at": [-4189.48, 3062.27],
+      "at": [-4207, 3040.4],
       "facing": 128
      }
     ]
@@ -6793,6 +6890,32 @@
       "exact": true,
       "facing": 214.1,
       "room": "house10"
+     },
+     {
+      "id": "palewater13",
+      "name": "the learners' vat",
+      "of": "palewater",
+      "model": "pulpVat",
+      "size": [1.5, 0.7, 1.6],
+      "near": [-4180.3, 323.7],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 330
+     },
+     {
+      "id": "palewater14",
+      "name": "the board by the press house",
+      "of": "palewater",
+      "model": "wtNoticeBoard",
+      "size": [0.9, 0.4, 1.9],
+      "near": [-4180.9, 325],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 200
      }
     ],
     "roads": [
@@ -7548,6 +7671,104 @@
     ]
    },
    "run": {
+    "motions": [
+     {
+      "piece": "matLamp1",
+      "model": "lampHandLit",
+      "at": [-676.94, 2015.5],
+      "facing": 238,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp2",
+      "model": "lampHandLit",
+      "at": [-678.91, 2018.64],
+      "facing": 238,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp3",
+      "model": "lampHandLit",
+      "at": [-680.96, 2023.13],
+      "facing": 238,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp4",
+      "model": "lampHandLit",
+      "at": [-682.84, 2024.91],
+      "facing": 238,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp5",
+      "model": "lampHandLit",
+      "at": [-684.81, 2028.04],
+      "facing": 238,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp6",
+      "model": "lampHandLit",
+      "at": [-681.28, 2029.4],
+      "facing": 238,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp7",
+      "model": "lampHandLit",
+      "at": [-679.99, 2012.17],
+      "facing": 58,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp8",
+      "model": "lampHandLit",
+      "at": [-683.23, 2017.34],
+      "facing": 58,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp9",
+      "model": "lampHandLit",
+      "at": [-684.01, 2019.81],
+      "facing": 58,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp10",
+      "model": "lampHandLit",
+      "at": [-685.98, 2022.94],
+      "facing": 58,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp11",
+      "model": "lampHandLit",
+      "at": [-690.18, 2022.89],
+      "facing": 58,
+      "how": "show",
+      "hours": [18, 23]
+     },
+     {
+      "piece": "matLamp12",
+      "model": "lampHandLit",
+      "at": [-688.78, 2015.89],
+      "facing": 58,
+      "how": "show",
+      "hours": [18, 23]
+     }
+    ],
     "spot": "soulValley:borrowersMarket",
     "land": "soulValley",
     "rooms": {},
@@ -8303,9 +8524,11 @@
       "hours": [6.0, 19.1],
       "walk": [
        [-1707.0, 319.5],
+       [-1719.0, 314.0],
        [-1722.0, 313.5],
        [-1737.5, 308.0],
-       [-1722.0, 313.5]
+       [-1722.0, 313.5],
+       [-1719.0, 314.0]
       ],
       "does": "walks"
      },
@@ -8336,9 +8559,11 @@
       "walk": [
        [-1716.5, 325.5],
        [-1716.5, 318.5],
+       [-1718.5, 314.0],
        [-1721.5, 313.5],
        [-1737.5, 308.0],
        [-1721.5, 313.5],
+       [-1718.5, 314.0],
        [-1716.5, 318.5]
       ],
       "does": "walks"
@@ -10577,6 +10802,19 @@
       "on": "level",
       "exact": true,
       "facing": 271.5
+     },
+     {
+      "id": "starWorks7",
+      "name": "the drawing bench",
+      "of": "starWorks",
+      "model": "drawingBoard",
+      "size": [1.3, 0.6, 1.5],
+      "near": [-1862, 3166.2],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270
      }
     ]
    },
@@ -10596,7 +10834,7 @@
        {
         "hours": [8, 16.6],
         "at": [-1862.97, 3165.91],
-        "facing": 359,
+        "facing": 90,
         "does": "stands"
        },
        {
@@ -10889,21 +11127,25 @@
         "hours": [8, 21],
         "walk": [
          [-1893.5, 2896.97],
+         [-1894.0, 2900.0],
          [-1893.0, 2902.47],
          [-1891.0, 2904.47],
          [-1890.5, 2904.97],
          [-1881.5, 2904.97],
          [-1878.5, 2903.47],
+         [-1876.5, 2902.0],
          [-1876.0, 2900.97],
          [-1874.0, 2895.47],
          [-1857.5, 2878.97],
          [-1874.0, 2895.47],
          [-1876.0, 2900.97],
+         [-1876.5, 2902.0],
          [-1878.5, 2903.47],
          [-1881.5, 2904.97],
          [-1890.5, 2904.97],
          [-1891.0, 2904.47],
-         [-1893.0, 2902.47]
+         [-1893.0, 2902.47],
+         [-1894.0, 2900.0]
         ],
         "does": "walks"
        },
@@ -11853,6 +12095,22 @@
     ]
    },
    "run": {
+    "motions": [
+     {
+      "piece": "oddLight",
+      "kind": "light",
+      "at": [-3179, 2160.05],
+      "up": 1.6,
+      "how": "wander",
+      "by": 2.2,
+      "every": 40
+     },
+     {
+      "piece": "oddLight",
+      "how": "show",
+      "hours": [20, 5]
+     }
+    ],
     "spot": "soulValley:lampRoad",
     "land": "soulValley",
     "rooms": {
@@ -11924,27 +12182,9 @@
       "day": [
        {
         "hours": [20, 7],
-        "walk": [
-         [-3179.0, 2159.05],
-         [-3180.5, 2164.05],
-         [-3182.0, 2169.05],
-         [-3190.5, 2207.05],
-         [-3200.0, 2216.55],
-         [-3200.5, 2217.05],
-         [-3201.5, 2220.55],
-         [-3201.5, 2232.55],
-         [-3203.5, 2234.55],
-         [-3203.5, 2245.05],
-         [-3203.5, 2234.55],
-         [-3201.5, 2232.55],
-         [-3201.5, 2220.55],
-         [-3200.5, 2217.05],
-         [-3200.0, 2216.55],
-         [-3190.5, 2207.05],
-         [-3182.0, 2169.05],
-         [-3180.5, 2164.05]
-        ],
-        "does": "walks"
+        "at": [-3179.0, 2159.05],
+        "facing": 343,
+        "does": "stands"
        },
        {
         "hours": [7, 20],
@@ -13318,6 +13558,19 @@
         "turn": 0.0
        }
       ]
+     },
+     {
+      "id": "lampNames9",
+      "name": "a shelf of lamps",
+      "of": "lampNames",
+      "model": "benchCut",
+      "size": [1.6, 0.34, 0.5],
+      "near": [-3543.59, 2556.67],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 223
      }
     ],
     "roads": [
@@ -13538,6 +13791,40 @@
     ]
    },
    "run": {
+    "motions": [
+     {
+      "piece": "shelfLamp1",
+      "model": "oilLampLit",
+      "at": [-3544.03, 2557.08],
+      "up": 0.5,
+      "facing": 223,
+      "how": "show"
+     },
+     {
+      "piece": "shelfLamp2",
+      "model": "oilLampOut",
+      "at": [-3543.74, 2556.81],
+      "up": 0.5,
+      "facing": 223,
+      "how": "show"
+     },
+     {
+      "piece": "shelfLamp3",
+      "model": "oilLampLit",
+      "at": [-3543.44, 2556.53],
+      "up": 0.5,
+      "facing": 223,
+      "how": "show"
+     },
+     {
+      "piece": "shelfLamp4",
+      "model": "oilLampOut",
+      "at": [-3543.15, 2556.26],
+      "up": 0.5,
+      "facing": 223,
+      "how": "show"
+     }
+    ],
     "spot": "soulValley:lampNames",
     "land": "soulValley",
     "rooms": {
@@ -14750,6 +15037,32 @@
       "on": "level",
       "exact": true,
       "facing": 140.0
+     },
+     {
+      "id": "lampCraft15",
+      "name": "the walker's legs on their trestle",
+      "of": "lampCraft",
+      "model": "walkerLegs",
+      "size": [1.4, 0.8, 1.1],
+      "near": [-3321.62, 2521.1],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180
+     },
+     {
+      "id": "lampCraft16",
+      "name": "the end of the lamp bench",
+      "of": "lampCraft",
+      "model": "fineBench",
+      "size": [1.4, 0.65, 1.2],
+      "near": [-3328.43, 2511.85],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180
      }
     ]
    },
@@ -15578,6 +15891,19 @@
       "exact": true,
       "facing": 354.3,
       "room": "main"
+     },
+     {
+      "id": "lampMirror8",
+      "name": "the bench outside the mirror hall",
+      "of": "lampMirror",
+      "model": "stoneBench",
+      "size": [1.7, 0.45, 0.5],
+      "near": [-3553, 2714.5],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 200
      }
     ],
     "roads": [
@@ -15644,9 +15970,9 @@
       "reach": 2.2
      },
      "waitBench": {
-      "at": [-3549.29, 2725.71],
+      "at": [-3553, 2714.5],
       "reach": 2.2,
-      "facing": 225
+      "facing": 200
      }
     },
     "marks": {},
@@ -16485,23 +16811,9 @@
       "day": [
        {
         "hours": [17, 21],
-        "walk": [
-         [-3425.0, 2763.53],
-         [-3422.0, 2752.53],
-         [-3419.5, 2748.03],
-         [-3417.0, 2734.03],
-         [-3413.5, 2730.53],
-         [-3411.0, 2728.03],
-         [-3410.5, 2727.53],
-         [-3402.5, 2724.03],
-         [-3410.5, 2727.53],
-         [-3411.0, 2728.03],
-         [-3413.5, 2730.53],
-         [-3417.0, 2734.03],
-         [-3419.5, 2748.03],
-         [-3422.0, 2752.53]
-        ],
-        "does": "walks"
+        "at": [-3422.11, 2752.92],
+        "facing": 165,
+        "does": "stands"
        },
        {
         "hours": [21, 17],
@@ -17870,6 +18182,15 @@
    "wrong": [],
    "entries": {},
    "run": {
+    "motions": [
+     {
+      "piece": "plumJars",
+      "model": "plumJarRow",
+      "at": [-2389.07, 812.89],
+      "facing": 180,
+      "how": "show"
+     }
+    ],
     "spot": "soulValley:townPlumbank",
     "land": "soulValley",
     "rooms": {},

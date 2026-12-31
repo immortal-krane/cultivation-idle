@@ -27,6 +27,12 @@ static class MotesTests
 
         bool stays = true; int with = 0; for (int i = 0; i < 60; i++) for (int k = 0; k < 40; k++) { var m = Motes.Blow(i, k * 0.7, k * 2.1, 8f, 2f, 1f, 0f); if (Math.Abs(m.x) > 8.1f || Math.Abs(m.z) > 6.5f || m.y < 0.05f) stays = false; }
         for (int i = 0; i < 60; i++) if (Motes.Blow(i, 5.05, 5.1, 8f, 2f, 1f, 0f).x > Motes.Blow(i, 5.0, 5.0, 8f, 2f, 1f, 0f).x) with++; check("motes: down goes with the wind and stays about the place", stays + " " + (with > 55), "True True");
+        bool sinks = true, about = true, smooth = true; for (int i = 0; i < 90; i++) for (int k = 0; k < 400; k++)
+        {
+            Mote a = Motes.Fall(i, k * 0.05, k * 0.03, 7f, 3.4f, 0.55f, 0.8f, 0.6f), b = Motes.Fall(i, k * 0.05 + 0.05, k * 0.03 + 0.03, 7f, 3.4f, 0.55f, 0.8f, 0.6f); bool again = b.y > a.y;
+            if (!again && a.y - b.y < 0.01f) sinks = false; if (again && Math.Max(a.size, b.size) > 0.2f) smooth = false; if (Math.Sqrt(a.x * a.x + a.z * a.z) > 9f || a.y > 4.43f || a.y < -1.01f) about = false;
+        }
+        check("motes: snow sinks all the while, about its place, and is not seen to begin again", sinks + " " + about + " " + smooth, "True True True");
         float least = 9f, most = 0f; for (int i = 0; i < 900; i++) { float g = Motes.Tip(2, i * 0.05, 0f, 0f, 0f, 0.3f).light; least = Math.Min(least, g); most = Math.Max(most, g); } check("motes: fire on a tip goes out and comes back", N(least) + " " + (most > 0.9f && most <= 1f), "0 True");
     }
 }
