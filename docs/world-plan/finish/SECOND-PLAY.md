@@ -517,3 +517,9 @@ Seen in passing: inside the Ninth Serpent's tomb one arrives among the coils of 
 ### The walks of the Soul Valley in World-e7 (06:10 to 06:59, `unity/out/e7/places-soulValley`, judged in `places-soulValley-judge`)
 
 To be judged by ex-lands-3 with the 13:00 batch. Three walks say stuck: `lampOuter`, `lampNames`, `lampHead`. In each the road was walked to its last point; the last step of the plan is a straight cut of 20 to 27 m from the road's end to the middle of the place, and a hall stands in between (15 to 19 m were left). So most likely the plan of the check, not the road; not walked round by hand. Open in the rest: the hidden places found from their clues (for a person), `families`, `cups`, `inward`, `nails`, `release` not done by the run.
+
+### What a deed puts down, and Frostpeak's stories (World-e7, 07:00 to 07:13)
+
+- **Hidden rewards**, on test cultivators who did the deed or stand on the day (`unity/out/e7/done-*`, 36 pictures, all looked at): seen are the sled with its tracks at the pond, the inn and in the wood; the pole with two cans (Lampwick); the lamp on the wood pile (Coast, frame day); water in the channel, the leather on the rock and the courier's bag (Red Dust); the baskets (Soul Kiln); the red ribbon on the walking grove at all four stops; the mended rope (Willowmere); the town in the water (Marsh). At the sled's fourth stop, the steps, the sled is seen but no tracks. To be judged: whether the baskets stand "in a row" (they are stacked).
+- **Not to be had this way:** the net floats of E275.r1 (Fens). That deed is not kept in the save, so the net must be set in the same run as the picture.
+- **Frostpeak's stories** with the mended check (`World-e7-check`, the same game): 42 PASS, 2 FAIL of 48 (13 FAIL before). The two are `gone_frostpeak/towns` and `/lair`: this cultivator has not found the lair (40 more kills), so not played, no fault shown.
