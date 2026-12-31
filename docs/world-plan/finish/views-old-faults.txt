@@ -50,3 +50,17 @@ E062-pipes-still eye 4425 -1925 2 135 0 0 hour=11 wind=0
 E062-pipes-wind eye 4425 -1925 2 135 0 0 hour=11 wind=1 burst=6 every=0.5
 E068-circle eye 2060 -410 12 345 12 0 hour=11
 E068-circle-b eye 2110 -330 10 270 14 0 hour=11
+# The Soul Valley again (ex-lands-1, 30 Dec): what e5/lamp-soul did not show. Night for E084.1b, E092.r1, E102.r1; from the air where the first picture looked into a roof. Worked out, not tried
+soul-vixen-night stand -1424 274 0 0 10 7 hour=22
+soul-vixen-night-b stand -1424 274 0 180 10 7 hour=22
+soul-market-night stand -680 2020 0 0 10 7 hour=22
+soul-market-night-b stand -680 2020 0 180 10 7 hour=22
+soul-mothfall-night stand -3184 1334 0 180 8 7 hour=22
+soul-mothfall-air eye -3184 1360 14 180 28 0 hour=22
+soul-homestead-air eye -3450 535 16 0 30 0 hour=11
+soul-dou-air eye -1712 303 16 0 30 0 hour=11
+soul-palewater-air eye -4180 305 16 0 30 0 hour=11
+soul-lampRoad-air eye -3200 2174 16 0 30 0 hour=11
+soul-terraces-air eye -2710 2290 18 0 30 0 hour=11
+soul-orchid-air eye -2958 983 16 0 30 0 hour=11
+soul-wickhouse-air eye -2229 1464 16 0 30 0 hour=11

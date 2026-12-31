@@ -177,3 +177,8 @@ About 70 houses round the Lamp Names walked in and out; three stop whoever walks
 - **`resCommonI` (-2676/1991):** half a metre short on the way in, at the seat behind the table (1.8/3.5, `resCommonIRoom3`), not at a post. The room is at fault: from the stool to the front wall it is 0.63 m, and the body is 0.70 m wide. Its three neighbours were walked to the stove and never to such a seat. The table can be used all the same. For structures, when that room is built next: table and stools 0.15 m further in (patches/after-e6-off-the-stair.md).
 
 Not mended; the first two are room plans, so no land has to be built for them.
+
+### The Tomb of Eleven Swords, Soul Valley (e5/lamp-soul/tombOfElevenSwords.png, seen by ex-lands-1, 30 December)
+
+- **`swordGrave`:** the mound under the swords is one smooth brown sheet without grain, and ends in a hard line on the grey grass. It wants the texture of trodden earth and an edge that runs out into the ground, with a few stones or tufts along it. A model, so no land has to be built for it. Not mended.
+- Not a fault: at the Soul Kilns the cultivator stands on top of the rocks, because the picture tool sets them down there. Nobody comes there on foot by that.

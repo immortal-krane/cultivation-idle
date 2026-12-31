@@ -5,10 +5,10 @@ Made by `node docs/world-plan/finish/to-friday.mjs --write`; do not edit. Sorted
 | Closed by | Rows |
 | --- | --- |
 | One run that closes many | 1582 |
-| One picture | 269 |
+| One picture | 268 |
 | A build first | 46 |
 | The owner | 42 |
-| **Open together** | **1939** |
+| **Open together** | **1938** |
 
 ## Runs, the most rows for a minute first
 
@@ -27,7 +27,7 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | pictures-willowmere | 23 | 5 | 4.6 | second | World-e5 or e6 | measured: 6.6 s a picture |
 | asks-frostpeak | 27 | 6 | 4.5 | second | World-e5 or e6 | measured |
 | sitting-emberWastes | 27 | 6 | 4.5 | this | World-e5 or e6 | measured |
-| pictures-soulValley | 36 | 8 | 4.5 | this | World-e6 | measured: 6.6 s a picture |
+| pictures-soulValley | 35 | 8 | 4.4 | this | World-e6 | measured: 6.6 s a picture |
 | sitting-azureFoothills | 26 | 6 | 4.3 | this | World-e5 or e6 | measured |
 | pictures-kunlun | 21 | 5 | 4.2 | this | World-e5 or e6 | measured: 6.6 s a picture |
 | uses-azureFoothills | 12 | 3 | 4.0 | this | World-e5 or e6 | measured |
@@ -207,7 +207,6 @@ How each is played:
 - E084.1b (misleading lights): lanternVixenWood.false1 at -1449/295, view soulValley-lanternVixenWood-false1-11
 - E084.r2 (Unity: the cub (Kept.cs): is it a fox, and small enough?): the place lanternVixenWood at -1424/272, by day at 11: the thing itself is not named, so read the row before going there
 - E085.r1 (Unity: the wall of boards: does it look like two hundred?): hallOfSmallNames.shelves at -371/1694, view soulValley-hallOfSmallNames-shelves-11
-- E086.1 (Physically suspend the arrows in the landscape.): fieldOfStoppedArrows.arrows at -4116/757, view soulValley-fieldOfStoppedArrows-arrows-11
 - E086.r1 (Unity: the arrows from below and among them: do they hang, and can one sit under): fieldOfStoppedArrows.arrows at -4116/757, view soulValley-fieldOfStoppedArrows-arrows-11
 - E087.r1 (Unity: the two goats and the terrace: are they on the ground, and can the hollow): homesteadThatStayed.goats at -3450/573, view soulValley-homesteadThatStayed-goats-11
 - E088.r1 (Unity: the pit under its boards, then turfed (pitTurfed): does one see that it i): spadeCamp.pit at -3429/947, view soulValley-spadeCamp-pit-11
@@ -565,7 +564,7 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **pictures-willowmere**: E001.4a, E001.4b, E004.2, E006.2, E007.2a, E007.2b, E008.1, E009.2b, E011.1a, E011.1b, E011.1d, E011.o1, E013.1, E014.2, E015.1d, E015.2b, E017.2a, E017.2c, E017.3a, E018.1, E023.1c, E024.1, E024.2c
 - **asks-frostpeak**: E131.2b, E133.1d, E136.1c, E136.1d, E142.2b, E147.2b, E149.2c, E150.2b, E151.3, E152.1e, E154.1c, E154.1e, E155.1b, E157.1a, E157.1d, E160.1c, E162.2c, E163.1b, E163.1d, E163.1e, E165.1a, E165.1b, E165.1c, E166.1, E167.1b, E167.1c, E167.2
 - **sitting-emberWastes**: E364.1e, E364.r1, E366.1d, E367.r1, E368.1c, E369.2c, E370.r1, E371.1a, E373.1a, E373.1c, E373.1e, E373.play, E376.1a, E377.1f, E377.o1, E382.1b, E382.1c, E382.1e, E382.r1, E387.1d, E387.r1, E388.1, E389.2d, E390.1, E390.2a, E390.2d, E390.play
-- **pictures-soulValley**: E084.1b, E084.r2, E085.r1, E086.1, E086.r1, E087.r1, E088.r1, E089.2b, E089.r1, E089.r2, E090.r1, E091.r2, E092.r2, E093.r1, E095.r1, E099.r2, E100.2b, E100.r2, E101.r1, E102.r1, E104.r1, E105.r2, E108.r1, E111.r2, E113.r1, E115.r1, E117.r2, E119.r1, E121.r1, E122.r1, E124.r1, E125.r1, E126.1, E126.r1, E127.r1, E128.1
+- **pictures-soulValley**: E084.1b, E084.r2, E085.r1, E086.r1, E087.r1, E088.r1, E089.2b, E089.r1, E089.r2, E090.r1, E091.r2, E092.r2, E093.r1, E095.r1, E099.r2, E100.2b, E100.r2, E101.r1, E102.r1, E104.r1, E105.r2, E108.r1, E111.r2, E113.r1, E115.r1, E117.r2, E119.r1, E121.r1, E122.r1, E124.r1, E125.r1, E126.1, E126.r1, E127.r1, E128.1
 - **sitting-azureFoothills**: E027.2b, E030.2b, E031.2a, E031.2e, E031.play, E032.2, E034.1, E034.2a, E036.1, E036.2c, E036.2e, E037.2, E038.1d, E039.1a, E039.1c, E039.1d, E040.1, E040.3, E044.1d, E048.1a, E049.1a, E049.1c, E049.2, E052.1, E052.2, S1566
 - **pictures-kunlun**: E294.1a, E295.1a, E302.1b, E304.1, E306.1, E307.1a, E308.1a, E308.1e, E308.r1, E309.1, E309.2c, E310.1b, E310.1c, E310.r1, E311.1, E295.play, E299.play, E302.play, E309.play, E310.play, E311.play
 - **uses-azureFoothills**: E028.3, E029.2e, E030.2e, E031.2d, E033.1c, E033.2, E035.1f, E037.1d, E043.2, E044.1c, E047.1d, E048.1b
