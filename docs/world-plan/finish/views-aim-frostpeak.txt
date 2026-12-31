@@ -1,0 +1,51 @@
+# Made by aim.mjs from aims-sea-sand-snow.txt; change the table, not this. Every eye was tried against the built land of World-e6: nothing solid stands between.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played frostpeak> -out <dir>
+# E135.2 the pond at Lowthaw: open water in summer, ice with a hole cut in winter. One save in summer and one in winter
+frostpeak-lowthaw-pond-a eye 3939.3 684.4 2.5 180 13 0 hour=11 floor=9.7
+frostpeak-lowthaw-pond-b eye 3932.6 669.9 2.5 50 13 0 hour=11 floor=9.7
+# E139.1c steam over the three hot springs
+frostpeak-monkeysBath-steam-a eye 3157.8 1857.0 2.5 270 1 0 hour=7 burst=2 every=1 floor=206.7
+frostpeak-monkeysBath-steam-b eye 3149.4 1869.0 2.5 200 0 0 hour=7 burst=2 every=1 floor=206.6
+# E139.2b apes lying in the pool by day, a grey one looking on
+frostpeak-monkeysBath-bathers-a eye 3146.2 1863.3 2.5 180 17 0 hour=9 burst=2 every=1 floor=207.8
+frostpeak-monkeysBath-bathers-b eye 3140.2 1854.7 2.5 70 24 0 hour=9 burst=2 every=1 floor=208.7
+# E139.2b apes asleep in a heap at night
+frostpeak-monkeysBath-asleep-a eye 3153.3 1864.4 2.5 240 12 0 hour=23 floor=207.4
+frostpeak-monkeysBath-asleep-b eye 3149.1 1852.9 2.5 340 15 0 hour=23 floor=207.8
+# E140.2c the old yeti standing under the trees (18 to 19:30)
+frostpeak-eldersLarder-elder-a eye 4278.1 2066.2 2.5 70 -32 0 hour=18.5 floor=331.6
+# E143.1a the darkest of the four red stains (5 to 9)
+frostpeak-redSnow-deepest-a eye 607.1 2273.0 2.5 70 19 0 hour=7 floor=80.2
+frostpeak-redSnow-deepest-b eye 609.4 2279.0 2.5 130 25 0 hour=7 floor=80.4
+# E143.1a the rose-red stain, paler than the darkest
+frostpeak-redSnow-rose-a eye 636.7 2354.2 2.5 200 18 0 hour=7 floor=82.2
+frostpeak-redSnow-rose-b eye 641.2 2348.8 2.5 260 15 0 hour=7 floor=81.8
+# E143.1a the palest stain
+frostpeak-redSnow-pink-a eye 592.4 2327.2 2.5 220 19 0 hour=7 floor=81.7
+frostpeak-redSnow-pink-b eye 594.8 2320.6 2.5 280 14 0 hour=7 floor=81.2
+# E147.2a E147.r1 tufts of down blowing over the sill: from which side does the wind come?
+frostpeak-rocsSill-down-a eye 5500.6 2318.1 2.5 180 4 0 hour=11 burst=5 every=0.5 floor=563.1
+frostpeak-rocsSill-down-b eye 5511.4 2309.0 2.5 260 5 0 hour=11 burst=5 every=0.5 floor=563.2
+# E147.2c the great eagle asleep at its nest (17 to 7)
+frostpeak-rocsSill-asleep-a eye 5490.3 2305.5 2.5 120 1 0 hour=18.5 floor=563.8
+frostpeak-rocsSill-asleep-b eye 5516.2 2301.9 2.5 250 -1 0 hour=18.5 floor=563.4
+# E147.2c the great eagle circling over the sill (7 to 17)
+frostpeak-rocsSill-circling-a eye 5432.2 2291.0 2.5 90 -47 0 hour=11 burst=6 every=1.5 floor=527.6
+# E151.2a two frozen guards standing in a row on the landing
+frostpeak-doorOfTheFrozenSky-guards-a eye 2171.3 3377.9 2.5 220 13 0 hour=11 floor=713.4
+frostpeak-doorOfTheFrozenSky-guards-b eye 2171.7 3368.6 2.5 300 22 0 hour=11 floor=714.0
+# E152.1b the sled with two deer before it (it stands here, or at one of the stops below, by the day)
+frostpeak-sledOfLittleBells-deer-a eye 183.8 2329.5 2.5 180 -2 0 hour=11 floor=101.4
+frostpeak-sledOfLittleBells-deer-b eye 190.7 2315.5 2.5 300 9 0 hour=11 floor=103.1
+# E152.1b the sled with two deer before it, at the inn
+frostpeak-sledOfLittleBells-deer-inn-a eye 420.1 1805.8 2.5 60 4 0 hour=11 floor=72.9
+# E152.1b the sled with two deer before it, at the pond
+frostpeak-sledOfLittleBells-deer-pond-a eye 3949.4 604.7 2.5 190 7 0 hour=11 floor=8.2
+# E162.1a the forge yard at dusk and at night: is it lit, and by what?
+frostpeak-townColdforge-lamp-18_5-a eye 2789.8 2584.4 2.5 180 6 0 hour=18.5 floor=156.9
+frostpeak-townColdforge-lamp-18_5-b eye 2782.9 2569.6 2.5 50 6 0 hour=18.5 floor=156.9
+frostpeak-townColdforge-lamp-21-a eye 2789.8 2584.4 2.5 180 6 0 hour=21 floor=156.9
+frostpeak-townColdforge-lamp-21-b eye 2782.9 2569.6 2.5 50 6 0 hour=21 floor=156.9
+# E162.1a the light inside a house of Coldforge
+frostpeak-townColdforge-inside-a eye 2794.5 2574.0 2.3 90 21 0 hour=19 floor=157.4
+frostpeak-townColdforge-inside-b eye 2796.3 2577.0 2.3 150 21 0 hour=19 floor=157.4

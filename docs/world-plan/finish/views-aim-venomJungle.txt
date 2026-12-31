@@ -1,0 +1,93 @@
+# Made by aim.mjs from aims-sea-sand-snow.txt; change the table, not this. Every eye was tried against the built land of World-e6: nothing solid stands between.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played venomJungle> -out <dir>
+# E199.1a goats and three kids at grass (before the stall is built)
+venomJungle-thornfold-goats-a eye 7148.0 -4151.2 2.5 210 9 0 hour=12 floor=8.7
+venomJungle-thornfold-goats-b eye 7154.5 -4162.5 2.5 270 8 0 hour=12 floor=8.5
+# E199.1a five goats at grass (after the stall is built)
+venomJungle-thornfold-browns-a eye 7125.8 -4107.1 2.5 60 14 0 hour=12 floor=8.5
+venomJungle-thornfold-browns-b eye 7134.9 -4111.4 2.5 350 12 0 hour=12 floor=8.3
+# E199.1a seven goats asleep in the fold
+venomJungle-thornfold-fold-a eye 7154.5 -4119.9 2.5 180 19 0 hour=22 floor=9.8
+venomJungle-thornfold-fold-b eye 7161.4 -4125.9 2.5 240 16 0 hour=22 floor=8.7
+# E201.2a the small toad by its jar
+venomJungle-ninthJarHouse-toad-a eye 5657.5 -6138.9 2.5 130 29 0 hour=11 floor=75.7
+# E201.2a the centipede asleep
+venomJungle-ninthJarHouse-centipede-a eye 5648.7 -6135.7 2.5 140 4 0 hour=11 floor=71.3
+venomJungle-ninthJarHouse-centipede-b eye 5649.1 -6143.8 2.5 60 8 0 hour=11 floor=71.6
+# E204.1a the hall of the throne: does it show what it was for?
+venomJungle-stranglerCourt-throne-a eye 2226.8 -4612.8 2.5 320 6 0 hour=11 floor=63.2
+venomJungle-stranglerCourt-throne-b eye 2215.9 -4614.7 2.5 20 8 0 hour=11 floor=63.6
+# E204.1a the hall where they waited
+venomJungle-stranglerCourt-queue-a eye 2243.3 -4631.1 2.5 320 5 0 hour=11 floor=63.2
+# E204.1a the hall of records
+venomJungle-stranglerCourt-records-a eye 2252.9 -4583.9 2.5 200 14 0 hour=11 floor=65.0
+venomJungle-stranglerCourt-records-b eye 2259.9 -4592.3 2.5 260 5 0 hour=11 floor=63.2
+# E204.1a the treasury
+venomJungle-stranglerCourt-treasury-a eye 2239.0 -4652.0 2.5 70 12 0 hour=11 floor=64.6
+venomJungle-stranglerCourt-treasury-b eye 2240.9 -4641.1 2.5 130 5 0 hour=11 floor=63.2
+# E204.1a the hall of music
+venomJungle-stranglerCourt-music-a eye 2206.4 -4619.1 2.5 180 -2 0 hour=11 floor=64.5
+venomJungle-stranglerCourt-music-b eye 2195.4 -4630.1 2.5 90 0 0 hour=11 floor=64.9
+# E204.1a the clerk's desk
+venomJungle-stranglerCourt-clerk-a eye 2210.8 -4577.8 2.5 240 7 0 hour=11 floor=61.1
+# E204.1a the uncle's door
+venomJungle-stranglerCourt-uncle-a eye 2260.1 -4564.1 2.5 270 3 0 hour=11 floor=63.8
+venomJungle-stranglerCourt-uncle-b eye 2248.0 -4574.4 2.5 340 10 0 hour=11 floor=65.0
+# E204.1a the small hearth
+venomJungle-stranglerCourt-hearth-a eye 2280.1 -4590.4 2.5 240 5 0 hour=11 floor=61.0
+venomJungle-stranglerCourt-hearth-b eye 2279.0 -4603.0 2.5 310 10 0 hour=11 floor=61.9
+# E207.1d five moths flying between the webs and the lean-to (18 to 22)
+venomJungle-loomTrees-moths-a eye 6664.6 -4521.8 2.5 260 -1 0 hour=19.5 burst=5 every=1 floor=31.7
+venomJungle-loomTrees-moths-b eye 6652.6 -4531.9 2.5 20 -1 0 hour=19.5 burst=5 every=1 floor=31.7
+# E214.1a E214.1b four small toads by the far pond
+venomJungle-saltFrogFarm-far-a eye 5900.1 -6688.2 2.5 320 25 0 hour=11 burst=2 every=1 floor=3.2
+venomJungle-saltFrogFarm-far-b eye 5901.8 -6683.5 2.5 260 27 0 hour=11 burst=2 every=1 floor=3.4
+# E214.1a E214.1b five small toads by the near pond
+venomJungle-saltFrogFarm-water-a eye 5875.4 -6703.2 2.5 0 27 0 hour=11 burst=2 every=1 floor=3.2
+venomJungle-saltFrogFarm-water-b eye 5879.7 -6700.7 2.5 300 25 0 hour=11 burst=2 every=1 floor=3.0
+# E214.1b two toads that have got into the yard (19 to 6)
+venomJungle-saltFrogFarm-yard-a eye 5877.6 -6699.8 2.5 240 24 0 hour=22 floor=3.0
+venomJungle-saltFrogFarm-yard-b eye 5876.5 -6706.1 2.5 320 26 0 hour=22 floor=3.3
+# E218.1 the cart at Saltvine (two days at each stop)
+venomJungle-medicineCart-saltvine-a eye 4546.3 -6623.6 2.5 230 19 0 hour=11 floor=9.8
+venomJungle-medicineCart-saltvine-b eye 4541.6 -6636.6 2.5 350 12 0 hour=11 floor=8.9
+# E218.1 the cart by the temple
+venomJungle-medicineCart-temple-a eye 2447.3 -6604.2 2.5 180 14 0 hour=11 floor=2.0
+venomJungle-medicineCart-temple-b eye 2454.2 -6608.2 2.5 240 16 0 hour=11 floor=2.3
+# E218.1 the cart at Ropewater
+venomJungle-medicineCart-ropewater-a eye 3018.4 -5121.7 2.5 290 10 0 hour=11 floor=3.3
+venomJungle-medicineCart-ropewater-b eye 3009.4 -5112.7 2.5 160 11 0 hour=11 floor=3.4
+# E218.1 the cart on the road between
+venomJungle-medicineCart-road-a eye 3619.6 -6588.3 2.5 180 22 0 hour=11 floor=21.2
+venomJungle-medicineCart-road-b eye 3611.6 -6596.3 2.5 90 12 0 hour=11 floor=19.6
+# E219.1 E219.r1 a fallen trunk with glowing caps in the rain
+venomJungle-glowingRain-log-a eye 7458.4 -4749.9 2.5 180 -20 0 hour=22 weather=rain burst=2 every=1 floor=79.4
+venomJungle-glowingRain-log-b eye 7452.2 -4757.1 2.5 120 -28 0 hour=22 weather=rain burst=2 every=1 floor=79.5
+# E219.1 E219.r1 the split trunk with glowing caps, and the light running along the ridge
+venomJungle-glowingRain-splitTrunk-a eye 7528.5 -4753.3 2.5 310 22 0 hour=22 weather=rain burst=6 every=1 floor=87.1
+# E219.1 the first caps, and the light that sets out from them
+venomJungle-glowingRain-firstCap-a eye 7502.3 -4767.0 2.5 270 25 0 hour=22 weather=rain burst=6 every=1 floor=76.8
+venomJungle-glowingRain-firstCap-b eye 7497.7 -4773.6 2.5 340 21 0 hour=22 weather=rain burst=6 every=1 floor=76.2
+# E223.1a the round of seven rings: can one tell where to go?
+venomJungle-beastTrack-rings-a eye 4378.4 -5287.4 2.5 110 -6 0 hour=11 floor=65.0
+# E227.1 the great perch from below: does it look mighty?
+venomJungle-beastPerch-valley-a eye 4367.6 -4788.7 2.5 250 -6 0 hour=11 floor=73.7
+venomJungle-beastPerch-valley-b eye 4347.9 -4764.5 2.5 190 -5 0 hour=11 floor=73.4
+# E227.1 the great perch from the side of the beam
+venomJungle-beastPerch-beam-a eye 4371.6 -4796.0 2.5 270 -7 0 hour=11 floor=74.0
+venomJungle-beastPerch-beam-b eye 4340.8 -4821.4 2.5 20 -5 0 hour=11 floor=74.0
+# E229.1c the green serpent lying by the ferns (6 to 10)
+venomJungle-townFernwater-serpent-a eye 4987.2 -5006.8 2.5 240 24 0 hour=8 floor=19.3
+venomJungle-townFernwater-serpent-b eye 4982.0 -5014.2 2.5 10 23 0 hour=8 floor=19.3
+# E233.1 undefined
+venomJungle-highLoosetop-noon stand 3860.0 -6251.2 0 225 8 5 hour=12 floor=73.4
+# E233.1 undefined
+venomJungle-highLoosetop-dusk-a stand 3860.0 -6251.2 0 225 8 5 hour=19 floor=73.4
+# E233.1 undefined
+venomJungle-highLoosetop-dusk-b stand 3856.0 -6255.0 0 45 8 5 hour=19 floor=73.9
+# E234.1c the new rope (only after its task). It is put down inside a shop, far from the ferry: see that it is so
+venomJungle-ropewater-newRope-a eye 3104.0 -5035.3 2.5 210 15 0 hour=11 floor=1.3
+venomJungle-ropewater-newRope-b eye 3107.0 -5040.5 2.5 270 18 0 hour=11 floor=1.6
+# E234.1c the end of the old rope laid aside
+venomJungle-ropewater-oldEnd-a eye 3034.5 -5042.5 2.5 180 18 0 hour=11 floor=0.4
+venomJungle-ropewater-oldEnd-b eye 3027.0 -5044.1 2.5 120 15 0 hour=11 floor=0.7

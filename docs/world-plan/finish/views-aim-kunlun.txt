@@ -1,0 +1,83 @@
+# Made by aim.mjs from aims-sea-sand-snow.txt; change the table, not this. Every eye was tried against the built land of World-e6: nothing solid stands between.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played kunlun> -out <dir>
+# E294.1a five horned sheep (6 to 20). They are put down inside the long house, so the eye stands in it: do they stand well there, or in its walls?
+kunlun-douIronWoolClan-pen-a eye 5817.0 1285.4 2.3 180 22 0 hour=12 floor=203.2
+kunlun-douIronWoolClan-pen-b eye 5820.5 1283.4 2.3 240 22 0 hour=12 floor=203.2
+# E294.1a the ram by the table (18 to 8, only after its task)
+kunlun-douIronWoolClan-table-a eye 5814.8 1260.4 2.5 260 14 0 hour=19 floor=204.9
+kunlun-douIronWoolClan-table-b eye 5805.5 1251.1 2.5 10 20 0 hour=19 floor=205.9
+# E295.1a the forge with its bench: can one see what it is for?
+kunlun-unswornHouse-forge-a eye 9066.3 1231.8 2.5 250 5 0 hour=11 floor=197.1
+kunlun-unswornHouse-forge-b eye 9064.4 1220.9 2.5 310 5 0 hour=11 floor=197.1
+# E295.play does something stand where one presses for the Book of the Errand?
+kunlun-unswornHouse-errand-a eye 9070.3 1237.4 2.5 180 17 0 hour=11 floor=197.1
+kunlun-unswornHouse-errand-b eye 9075.9 1233.5 2.5 250 17 0 hour=11 floor=197.1
+# E295.play does something stand where one presses for the planting list?
+kunlun-unswornHouse-list-a eye 9079.7 1222.0 2.5 180 17 0 hour=11 floor=197.1
+kunlun-unswornHouse-list-b eye 9085.3 1218.1 2.5 250 17 0 hour=11 floor=197.1
+# E295.play does something stand where one presses for the fortieth jar?
+kunlun-unswornHouse-jar-a eye 9062.4 1226.8 2.5 180 17 0 hour=11 floor=197.1
+kunlun-unswornHouse-jar-b eye 9067.6 1223.8 2.5 240 17 0 hour=11 floor=197.1
+# E295.play does something stand where one presses for the swept hall?
+kunlun-unswornHouse-hall-a eye 9081.4 1234.4 2.5 210 17 0 hour=11 floor=197.1
+kunlun-unswornHouse-hall-b eye 9084.4 1229.2 2.5 270 17 0 hour=11 floor=197.1
+# E299.play the two sentinels with their bows, one at each end
+kunlun-backPracticeCourt-sentinels-a eye 8626.9 1232.4 2.5 170 9 0 hour=11 floor=197.1
+kunlun-backPracticeCourt-sentinels-b eye 8640.9 1228.4 2.5 240 6 0 hour=11 floor=196.7
+# E302.play does something stand where one presses for the folded robes?
+kunlun-struckTable-robes-a eye 4937.4 1198.5 2.5 180 18 0 hour=11 floor=191.3
+kunlun-struckTable-robes-b eye 4942.6 1195.5 2.5 240 18 0 hour=11 floor=191.3
+# E304.1 the board of the winch at the top of its way
+kunlun-nightWinch-lift-a eye 6601.0 1496.8 2.5 250 4 0 hour=11 floor=205.6
+kunlun-nightWinch-lift-b eye 6599.3 1487.0 2.5 310 5 0 hour=11 floor=205.7
+# E304.1 the crane of the winch at work by night
+kunlun-nightWinch-crane-a eye 6632.5 1502.8 2.5 240 -4 0 hour=22 floor=205.8
+kunlun-nightWinch-crane-b eye 6625.9 1478.2 2.5 330 -5 0 hour=22 floor=205.7
+# E306.1 the ram with the bag, on the road (it stands at one of five spots, by the day)
+kunlun-ram-road-a eye 6286.7 578.9 2.5 310 14 0 hour=12 floor=202.0
+kunlun-ram-road-b eye 6279.5 577.7 2.5 10 18 0 hour=12 floor=202.1
+# E306.1 the ram at the hut
+kunlun-ram-hut-a eye 7318.6 170.0 2.5 180 11 0 hour=12 floor=22.5
+kunlun-ram-hut-b eye 7325.5 166.0 2.5 240 9 0 hour=12 floor=22.2
+# E306.1 the ram at the halt
+kunlun-ram-halt-a eye 9043.5 596.0 2.5 240 10 0 hour=12 floor=29.5
+kunlun-ram-halt-b eye 9041.7 585.9 2.5 320 15 0 hour=12 floor=30.2
+# E306.1 the ram at the pit
+kunlun-ram-pit-a eye 5742.6 618.0 2.5 180 8 0 hour=12 floor=202.4
+kunlun-ram-pit-b eye 5749.5 614.0 2.5 240 9 0 hour=12 floor=202.6
+# E306.1 the ram at the mound
+kunlun-ram-mound-a eye 6084.6 1010.0 2.5 180 10 0 hour=12 floor=200.9
+kunlun-ram-mound-b eye 6091.5 1006.0 2.5 240 10 0 hour=12 floor=201.0
+# E307.1a the small salt pool at one of three spots. A second time with a save of another day: it has moved
+kunlun-brineSpring-spots-a eye 9453.8 916.0 2.5 150 16 0 hour=11 floor=9.4
+kunlun-brineSpring-spots-b eye 9454.4 898.1 2.5 20 12 0 hour=11 floor=9.2
+# E308.1a E308.r1 five masons at work on the blocks
+kunlun-townRamstone-masons-1-a eye 7031.1 953.9 2.5 130 13 0 hour=10 burst=2 every=1 floor=168.5
+kunlun-townRamstone-masons-1-b eye 7037.4 939.6 2.5 10 12 0 hour=10 burst=2 every=1 floor=167.9
+# E308.1a E308.r1 four masons at work on the blocks
+kunlun-townRamstone-masons-2-a eye 7060.2 872.9 2.5 190 10 0 hour=10 burst=2 every=1 floor=168.0
+kunlun-townRamstone-masons-2-b eye 7049.8 858.1 2.5 60 9 0 hour=10 burst=2 every=1 floor=168.0
+# E308.1a E308.r1 five masons at work on the blocks
+kunlun-townRamstone-masons-3-a eye 7047.4 835.6 2.5 30 6 0 hour=10 burst=2 every=1 floor=167.7
+kunlun-townRamstone-masons-3-b eye 7042.4 844.3 2.5 90 5 0 hour=10 burst=2 every=1 floor=167.4
+# E309.1 the middle of Hornfold with its watch tower, to lay beside the middle of Ramstone
+kunlun-townHornfold-square-a eye 5868.0 802.0 2.5 180 1 0 hour=11 floor=158.6
+kunlun-townHornfold-square-b eye 5886.0 765.6 2.5 300 -1 0 hour=11 floor=157.8
+# E309.1 the middle of Ramstone, to lay beside the middle of Hornfold
+kunlun-townRamstone-square-a eye 7110.0 916.0 2.5 180 -0 0 hour=11 floor=167.9
+kunlun-townRamstone-square-b eye 7084.4 894.5 2.5 100 -0 0 hour=11 floor=168.0
+# E309.2c the terrace wall with its fourth step
+kunlun-townHornfold-terrace-a eye 5883.8 778.1 2.5 340 13 0 hour=11 floor=157.8
+kunlun-townHornfold-terrace-b eye 5874.4 784.7 2.5 90 15 0 hour=11 floor=158.1
+# E309.play a gatepost with horns on it, where one presses
+kunlun-townHornfold-horns-a eye 5884.6 786.4 2.5 220 13 0 hour=11 floor=157.8
+kunlun-townHornfold-horns-b eye 5884.6 777.2 2.5 320 13 0 hour=11 floor=157.8
+# E310.1b E310.1c E310.r1 E310.play the bench in the spray, water being carried, and hands making signs
+kunlun-townUnderfall-spray-a eye 5650.5 1708.1 2.5 180 12 0 hour=11 burst=6 every=0.5 floor=17.1
+kunlun-townUnderfall-spray-b eye 5643.6 1696.1 2.5 60 10 0 hour=11 burst=6 every=0.5 floor=16.7
+# E311.1 the mended road: cut blocks where the trench was
+kunlun-townSeafoot-road-a eye 9028.5 613.7 2.5 50 14 0 hour=11 floor=30.3
+kunlun-townSeafoot-road-b eye 9028.6 622.0 2.5 110 15 0 hour=11 floor=30.1
+# E311.play the worn brake log, where one presses
+kunlun-townSeafoot-brake-a eye 9039.7 629.0 2.5 180 18 0 hour=11 floor=29.5
+kunlun-townSeafoot-brake-b eye 9044.9 620.0 2.5 300 17 0 hour=11 floor=29.3

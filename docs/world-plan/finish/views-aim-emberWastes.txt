@@ -1,0 +1,42 @@
+# Made by aim.mjs from aims-sea-sand-snow.txt; change the table, not this. Every eye was tried against the built land of World-e6: nothing solid stands between.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played emberWastes> -out <dir>
+# E362.r1 the Pill Terraces from below: five steps of one sect?
+emberWastes-pillTerraces-below-a eye 6748.7 -1640.2 2.5 320 3 0 hour=10 floor=24.6
+emberWastes-pillTerraces-below-b eye 6756.9 -1593.6 2.5 240 5 0 hour=10 floor=26.3
+# E363.1a two of the six cones smoking one after the other
+emberWastes-emberVents-east-a eye 5075.5 -197.3 2.5 30 17 0 hour=11 burst=8 every=1.5 floor=97.8
+emberWastes-emberVents-east-b eye 5095.8 -189.4 2.5 300 36 0 hour=11 burst=8 every=1.5 floor=102.5
+# E363.1a two more cones: do they smoke at another time?
+emberWastes-emberVents-south-a eye 5068.2 -228.0 2.5 20 12 0 hour=11 burst=8 every=1.5 floor=94.2
+emberWastes-emberVents-south-b eye 5065.3 -201.6 2.5 140 14 0 hour=11 burst=8 every=1.5 floor=94.1
+# E364.1c the salamander lying by the step
+emberWastes-salamandersEmberTomb-king-a eye 5681.5 -1262.3 2.5 180 20 0 hour=11 floor=72.9
+emberWastes-salamandersEmberTomb-king-b eye 5686.7 -1265.3 2.5 240 20 0 hour=11 floor=72.9
+# E365.1a the light at the grotto's door by day, evening and night: does it change?
+emberWastes-grottoDoor-light-12-a eye 6646.8 -1169.3 2.5 280 2 0 hour=12 floor=191.0
+emberWastes-grottoDoor-light-12-b eye 6643.4 -1159.9 2.5 220 2 0 hour=12 floor=191.0
+emberWastes-grottoDoor-light-17_5-a eye 6646.8 -1169.3 2.5 280 2 0 hour=17.5 floor=191.0
+emberWastes-grottoDoor-light-17_5-b eye 6643.4 -1159.9 2.5 220 2 0 hour=17.5 floor=191.0
+emberWastes-grottoDoor-light-23-a eye 6646.8 -1169.3 2.5 280 2 0 hour=23 floor=191.0
+emberWastes-grottoDoor-light-23-b eye 6643.4 -1159.9 2.5 220 2 0 hour=23 floor=191.0
+# E368.1a E368.r1 white snow falling on this side
+emberWastes-warmSnowHermitage-white-a eye 6891.9 -5.8 2.5 350 2 0 hour=11 burst=2 every=1 floor=167.7
+emberWastes-warmSnowHermitage-white-b eye 6901.1 1.9 2.5 290 -29 0 hour=11 burst=2 every=1 floor=160.6
+# E368.1a E368.r1 grey ash falling on this side
+emberWastes-warmSnowHermitage-grey-a eye 6902.2 2.8 2.5 160 -27 0 hour=11 burst=2 every=1 floor=160.0
+emberWastes-warmSnowHermitage-grey-b eye 6894.5 -6.4 2.5 100 4 0 hour=11 burst=2 every=1 floor=166.9
+# E368.r1 snow and ash falling side by side in one picture
+emberWastes-warmSnowHermitage-both-a eye 6901.6 19.2 2.5 190 -6 0 hour=11 burst=2 every=1 floor=161.3
+emberWastes-warmSnowHermitage-both-b eye 6924.0 -1.3 2.5 270 -24 0 hour=11 burst=2 every=1 floor=151.7
+# E374.r1 boats coming in past the light, over the channel (19 to 5, only after the true light is lit)
+emberWastes-falseLightShore-boats-a eye 7625.0 -1445.0 2.5 90 2 0 hour=21 burst=6 every=4 floor=0.0
+emberWastes-falseLightShore-boats-b eye 7645.0 -1479.6 2.5 30 2 0 hour=21 burst=6 every=4 floor=0.0
+# E386.r1 two small scorpions by the lamp
+emberWastes-townEmberhook-lamp-a eye 6102.4 -1697.6 2.5 30 28 0 hour=22 floor=29.3
+emberWastes-townEmberhook-lamp-b eye 6102.4 -1689.8 2.5 150 28 0 hour=22 floor=29.3
+# E386.r1 three small scorpions by the baskets
+emberWastes-townEmberhook-baskets-a eye 6079.5 -1714.8 2.5 60 25 0 hour=22 floor=28.5
+emberWastes-townEmberhook-baskets-b eye 6083.4 -1717.0 2.5 0 28 0 hour=22 floor=28.7
+# E389.r1 cranes going up by the dozen (6 to 6:25, only after the morning at the hide)
+emberWastes-ashCraneRookery-rising-a eye 6921.0 -674.0 2.5 180 -11 0 hour=6.1 burst=10 every=1 floor=179.0
+emberWastes-ashCraneRookery-rising-b eye 6941.8 -686.0 2.5 240 -20 0 hour=6.1 burst=10 every=1 floor=174.9

@@ -1,0 +1,24 @@
+# Made by aim.mjs from aims-sea-sand-snow.txt; change the table, not this. Every eye was tried against the built land of World-e6: nothing solid stands between.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played leviathanCoast> -out <dir>
+# E398.2b the great serpent among its skins: does it lie, or stand reared up?
+leviathanCoast-shedSkins-serpent-a eye 9796.7 1267.9 2.5 220 4 0 hour=11 floor=4.7
+leviathanCoast-shedSkins-serpent-b eye 9799.6 1249.8 2.5 280 4 0 hour=11 floor=4.7
+# E402.1 E402.r1 blue lights on the tip of the pine in the storm (20 to 23)
+leviathanCoast-blueFireOnThePines-tree-a eye 9431.9 -210.0 2.5 140 -17 0 hour=21.5 weather=storm burst=3 every=1 floor=34.2
+leviathanCoast-blueFireOnThePines-tree-b eye 9450.1 -200.5 2.5 200 -14 0 hour=21.5 weather=storm burst=3 every=1 floor=33.5
+# E402.1 E402.r1 blue lights on five tips along the ridge, and lightning over it
+leviathanCoast-blueFireOnThePines-ridge-a eye 9433.0 -291.3 2.5 30 -8 0 hour=21.5 weather=storm burst=8 every=1 floor=34.1
+leviathanCoast-blueFireOnThePines-ridge-b eye 9385.5 -248.0 2.5 90 -1 0 hour=21.5 weather=storm burst=8 every=1 floor=39.6
+# E403.1 the boat as far as it is built
+leviathanCoast-manWhoOwesABoat-boat-a eye 10315.0 1607.7 2.5 180 20 0 hour=11 floor=2.7
+leviathanCoast-manWhoOwesABoat-boat-b eye 10324.4 1594.3 2.5 290 10 0 hour=11 floor=0.7
+# E409.r1 the boat coming in from the sea (15 to 20)
+leviathanCoast-townGullwatch-boat-a eye 9835.0 -215.0 2.5 90 2 0 hour=16 burst=6 every=5 floor=0.0
+leviathanCoast-townGullwatch-boat-b eye 9857.5 -254.0 2.5 30 2 0 hour=16 burst=6 every=5 floor=0.0
+# E410.r1 the frame of the house: one part at 8, more at 11 and at 15 on its day; whole afterwards
+leviathanCoast-driftrow-house-9-a eye 9458.0 1507.0 2.5 180 3 0 hour=9 floor=5.4
+leviathanCoast-driftrow-house-9-b eye 9467.8 1490.4 2.5 290 7 0 hour=9 floor=6.0
+leviathanCoast-driftrow-house-12-a eye 9458.0 1507.0 2.5 180 3 0 hour=12 floor=5.4
+leviathanCoast-driftrow-house-12-b eye 9467.8 1490.4 2.5 290 7 0 hour=12 floor=6.0
+leviathanCoast-driftrow-house-16-a eye 9458.0 1507.0 2.5 180 3 0 hour=16 floor=5.4
+leviathanCoast-driftrow-house-16-b eye 9467.8 1490.4 2.5 290 7 0 hour=16 floor=6.0

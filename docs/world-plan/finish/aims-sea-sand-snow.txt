@@ -1,0 +1,133 @@
+# What the open picture rows of eight lands must show, and where it stands: read by aim.mjs (the form of a line is told there). Places from shared/world/spots, School.Shown.Things.cs and the built lands, 31 December.
+# rows | land | name | E/N | what=value | what must be plain
+E135.2 | frostpeak | lowthaw-pond | 3939.3/675.6 | s=6 h=0.5 d=11 hour=11 | the pond at Lowthaw: open water in summer, ice with a hole cut in winter. One save in summer and one in winter
+E139.1c | frostpeak | monkeysBath-steam | 3145/1857 | s=14 h=1.2 d=16 hour=7 burst=2 every=1 | steam over the three hot springs
+E139.2b | frostpeak | monkeysBath-bathers | 3146.2/1856.9 | s=4 h=0.4 d=8 hour=9 burst=2 every=1 | apes lying in the pool by day, a grey one looking on
+E139.2b | frostpeak | monkeysBath-asleep | 3146.4/1860.4 | s=3 h=0.3 d=8 hour=23 | apes asleep in a heap at night
+E140.2c | frostpeak | eldersLarder-elder | 4288.4/2070 | s=3 h=1.4 d=11 hour=18.5 | the old yeti standing under the trees (18 to 19:30)
+E143.1a | frostpeak | redSnow-deepest | 613.7/2275.4 | s=4 h=0.1 d=7 hour=7 | the darkest of the four red stains (5 to 9)
+E143.1a | frostpeak | redSnow-rose | 634.3/2347.6 | s=4 h=0.1 d=7 hour=7 | the rose-red stain, paler than the darkest
+E143.1a | frostpeak | redSnow-pink | 587.9/2321.8 | s=4 h=0.1 d=7 hour=7 | the palest stain
+E147.2a E147.r1 | frostpeak | rocsSill-down | 5500.6/2307.1 | s=7 h=1.2 d=11 hour=11 burst=5 every=0.5 | tufts of down blowing over the sill: from which side does the wind come?
+E147.2c | frostpeak | rocsSill-asleep | 5504.2/2297.5 | s=6 h=2.5 d=16 hour=18.5 | the great eagle asleep at its nest (17 to 7)
+E147.2c | frostpeak | rocsSill-circling | 5496/2291 | s=40 h=34 t=6 d=44 hour=11 burst=6 every=1.5 | the great eagle circling over the sill (7 to 17)
+E151.2a | frostpeak | doorOfTheFrozenSky-guards | 2166.2/3371.8 | s=4 y=714 deck=712.7 d=8 hour=11 | two frozen guards standing in a row on the landing
+E152.1b | frostpeak | sledOfLittleBells-deer | 183.8/2319.5 | s=6 h=1 d=10 hour=11 | the sled with two deer before it (it stands here, or at one of the stops below, by the day)
+E152.1b | frostpeak | sledOfLittleBells-deer-inn | 428.8/1810.8 | s=6 h=1 d=10 hour=11 | the sled with two deer before it, at the inn
+E152.1b | frostpeak | sledOfLittleBells-deer-pond | 3947.7/594.9 | s=6 h=1 d=10 hour=11 | the sled with two deer before it, at the pond
+E162.1a | frostpeak | townColdforge-lamp | 2789.8/2575.4 | s=5 h=1.5 d=9 hours=18.5,21 | the forge yard at dusk and at night: is it lit, and by what?
+E162.1a | frostpeak | townColdforge-inside | 2798/2574 | s=4 h=1 deck=157.4 in=1 d=3.5 hour=19 | the light inside a house of Coldforge
+E294.1a | kunlun | douIronWoolClan-pen | 5817/1281.4 | s=4 h=0.7 deck=203.2 in=1 d=4 hour=12 | five horned sheep (6 to 20). They are put down inside the long house, so the eye stands in it: do they stand well there, or in its walls?
+E294.1a | kunlun | douIronWoolClan-table | 5806.9/1259 | s=2.5 h=0.7 d=8 hour=19 | the ram by the table (18 to 8, only after its task)
+E295.1a | kunlun | unswornHouse-forge | 9056/1228 | s=6 h=1.6 d=11 hour=11 | the forge with its bench: can one see what it is for?
+E295.play | kunlun | unswornHouse-errand | 9070.3/1231.4 | s=1.5 h=0.7 d=6 hour=11 | does something stand where one presses for the Book of the Errand?
+E295.play | kunlun | unswornHouse-list | 9079.7/1216 | s=1.5 h=0.7 d=6 hour=11 | does something stand where one presses for the planting list?
+E295.play | kunlun | unswornHouse-jar | 9062.4/1220.8 | s=1.5 h=0.7 d=6 hour=11 | does something stand where one presses for the fortieth jar?
+E295.play | kunlun | unswornHouse-hall | 9078.4/1229.2 | s=1.5 h=0.7 d=6 hour=11 | does something stand where one presses for the swept hall?
+E299.play | kunlun | backPracticeCourt-sentinels | 8628.8/1221.4 | s=11 h=1 d=14 hour=11 | the two sentinels with their bows, one at each end
+E302.play | kunlun | struckTable-robes | 4937.4/1192.5 | s=1.5 h=0.6 d=6 hour=11 | does something stand where one presses for the folded robes?
+E304.1 | kunlun | nightWinch-lift | 6591.6/1493.4 | s=4 h=1.2 d=10 hour=11 | the board of the winch at the top of its way
+E304.1 | kunlun | nightWinch-crane | 6616.9/1493.8 | s=9 h=4 d=18 hour=22 | the crane of the winch at work by night
+E306.1 | kunlun | ram-road | 6280.6/584 | s=2.5 h=0.8 d=8 hour=12 | the ram with the bag, on the road (it stands at one of five spots, by the day)
+E306.1 | kunlun | ram-hut | 7318.6/162 | s=2.5 h=0.8 d=8 hour=12 | the ram at the hut
+E306.1 | kunlun | ram-halt | 9036.6/592 | s=2.5 h=0.8 d=8 hour=12 | the ram at the halt
+E306.1 | kunlun | ram-pit | 5742.6/610 | s=2.5 h=0.8 d=8 hour=12 | the ram at the pit
+E306.1 | kunlun | ram-mound | 6084.6/1002 | s=2.5 h=0.8 d=8 hour=12 | the ram at the mound
+E307.1a | kunlun | brineSpring-spots | 9458.2/908.4 | s=8 h=0.2 d=11 hour=11 | the small salt pool at one of three spots. A second time with a save of another day: it has moved
+E308.1a E308.r1 | kunlun | townRamstone-masons-1 | 7038.8/947.5 | s=6 h=1 d=10 hour=10 burst=2 every=1 | five masons at work on the blocks
+E308.1a E308.r1 | kunlun | townRamstone-masons-2 | 7058.5/863.1 | s=6 h=1 d=10 hour=10 burst=2 every=1 | four masons at work on the blocks
+E308.1a E308.r1 | kunlun | townRamstone-masons-3 | 7052.4/844.3 | s=6 h=1 d=10 hour=10 burst=2 every=1 | five masons at work on the blocks
+E309.1 | kunlun | townHornfold-square | 5868/776 | s=18 h=3 d=26 hour=11 | the middle of Hornfold with its watch tower, to lay beside the middle of Ramstone
+E309.1 | kunlun | townRamstone-square | 7110/890 | s=18 h=3 d=26 hour=11 | the middle of Ramstone, to lay beside the middle of Hornfold
+E309.2c | kunlun | townHornfold-terrace | 5881.4/784.7 | s=3 h=0.9 d=7 hour=11 | the terrace wall with its fourth step
+E309.play | kunlun | townHornfold-horns | 5880.7/781.8 | s=1.5 h=1 d=6 hour=11 | a gatepost with horns on it, where one presses
+E310.1b E310.1c E310.r1 E310.play | kunlun | townUnderfall-spray | 5650.5/1700.1 | s=4 h=1 d=8 hour=11 burst=6 every=0.5 | the bench in the spray, water being carried, and hands making signs
+E311.1 | kunlun | townSeafoot-road | 9035.4/619.5 | s=5 h=0.7 d=9 hour=11 | the mended road: cut blocks where the trench was
+E311.play | kunlun | townSeafoot-brake | 9039.7/623 | s=1.5 h=0.5 d=6 hour=11 | the worn brake log, where one presses
+E362.r1 | emberWastes | pillTerraces-below | 6725/-1612 | s=44 y=25.5 t=5 d=46 from=135 hour=10 | the Pill Terraces from below: five steps of one sect?
+E363.1a | emberWastes | emberVents-east | 5084/-182.6 | s=11 h=2 d=17 hour=11 burst=8 every=1.5 | two of the six cones smoking one after the other
+E363.1a | emberWastes | emberVents-south | 5074/-212 | s=10 h=2 d=17 hour=11 burst=8 every=1.5 | two more cones: do they smoke at another time?
+E364.1c | emberWastes | salamandersEmberTomb-king | 5681.5/-1268.3 | s=1.5 h=0.3 d=6 hour=11 | the salamander lying by the step
+E365.1a | emberWastes | grottoDoor-light | 6637/-1167.6 | s=6 h=1.2 d=10 from=80 hours=12,17.5,23 | the light at the grotto's door by day, evening and night: does it change?
+E368.1a E368.r1 | emberWastes | warmSnowHermitage-white | 6889.8/6 | s=7 h=2 d=12 hour=11 burst=2 every=1 | white snow falling on this side
+E368.1a E368.r1 | emberWastes | warmSnowHermitage-grey | 6906.3/-8.5 | s=7 h=2 d=12 hour=11 burst=2 every=1 | grey ash falling on this side
+E368.r1 | emberWastes | warmSnowHermitage-both | 6898/-1.3 | s=22 h=2.5 d=26 hour=11 burst=2 every=1 | snow and ash falling side by side in one picture
+E374.r1 | emberWastes | falseLightShore-boats | 7665/-1445 | s=14 h=1 d=40 from=270 sea=1 hour=21 burst=6 every=4 | boats coming in past the light, over the channel (19 to 5, only after the true light is lit)
+E386.r1 | emberWastes | townEmberhook-lamp | 6104.6/-1693.7 | s=1.5 h=0.1 d=4.5 hour=22 | two small scorpions by the lamp
+E386.r1 | emberWastes | townEmberhook-baskets | 6083.4/-1712.5 | s=1.5 h=0.1 d=4.5 hour=22 | three small scorpions by the baskets
+E389.r1 | emberWastes | ashCraneRookery-rising | 6921/-698 | s=16 h=9 t=5 d=24 hour=6.1 burst=10 every=1 | cranes going up by the dozen (6 to 6:25, only after the morning at the hide)
+E398.2b | leviathanCoast | shedSkins-serpent | 9783.8/1252.6 | s=15 h=1.5 t=3 d=20 hour=11 | the great serpent among its skins: does it lie, or stand reared up?
+E402.1 E402.r1 | leviathanCoast | blueFireOnThePines-tree | 9442.2/-222.3 | s=6 h=8 t=3 d=16 hour=21.5 weather=storm burst=3 every=1 | blue lights on the tip of the pine in the storm (20 to 23)
+E402.1 E402.r1 | leviathanCoast | blueFireOnThePines-ridge | 9458/-248 | s=40 h=8 t=4 d=50 hour=21.5 weather=storm burst=8 every=1 | blue lights on five tips along the ridge, and lightning over it
+E403.1 | leviathanCoast | manWhoOwesABoat-boat | 10315/1597.7 | s=6 h=0.7 d=10 hour=11 sea=1 | the boat as far as it is built
+E409.r1 | leviathanCoast | townGullwatch-boat | 9880/-215 | s=20 h=1 t=3 d=45 from=270 sea=1 hour=16 burst=6 every=5 | the boat coming in from the sea (15 to 20)
+E410.r1 | leviathanCoast | driftrow-house | 9458/1494 | s=7 h=1.7 d=13 hours=9,12,16 | the frame of the house: one part at 8, more at 11 and at 15 on its day; whole afterwards
+E416.1a | mirageSands | nineChainKiln-chains | 4513/-3164 | s=30 h=8 t=10 d=38 hour=11 | the kiln with nine chains to their posts
+E416.1a | mirageSands | nineChainKiln-link | 4538.6/-3193.6 | s=2 h=0.7 d=6 hour=11 | the new link of the chain (only after its task)
+E417.1a | mirageSands | redAwningPeople-camp | 4905/-3516 | s=30 h=2 t=5 d=34 hour=11 | the camp: the pavilion, the red tents, the well
+E418.r1 | mirageSands | houseOfUnpouredGlass-garden | 6873/-3072.6 | s=11 h=0.6 t=1.2 y=44.8 d=13 hour=11 | the garden of shards: does it look like glass, can one see through?
+E418.r1 | mirageSands | houseOfUnpouredGlass-pot | 6849.3/-3080.8 | s=1.5 h=0.6 d=6 hour=11 | the unpoured pot: does it look like glass?
+E419.2c | mirageSands | sandReadersTower-lens | 6532.9/-2436.3 | s=1.5 y=23.7 deck=22.9 d=6 hours=11,22 | the lens standing in its glass on the deck
+E422.1a E422.r1 | mirageSands | courtOfSmallFoxes-lying | 5485.9/-2898.1 | s=3 h=0.2 d=7 hour=18.5 burst=4 every=1 | six small foxes lying about: small animals, not hunters?
+E422.1a E422.r1 | mirageSands | courtOfSmallFoxes-saddle | 5490.4/-2888.1 | s=3 h=0.2 d=7 hour=18.5 burst=4 every=1 | three foxes looking, two going round
+E424.1a | mirageSands | diggersCamp-pit1 | 7527.4/-2720.6 | s=4 h=0.2 d=8 hour=11 | the first pit: is there a hole with a digger's edge?
+E424.1a | mirageSands | diggersCamp-pit2 | 7520.4/-2702.6 | s=4 h=0.2 d=8 hour=11 | the second pit
+E429.2 | mirageSands | townSaltferry-door1 | 7988/-2826.5 | s=3 h=0.6 d=7 hour=11 | a door of the street: does the sill meet the ground?
+E429.2 | mirageSands | townSaltferry-street | 7985/-2817 | s=14 h=1 t=3 d=20 hour=11 | the street between its houses: level with their floors?
+E429.2 | mirageSands | townSaltferry-door3 | 7995.2/-2849.8 | s=12 h=0.8 t=1.6 d=15 hour=11 | a third house where it meets the street
+E432.1a E432.r1 | mirageSands | townNinewells-sheet | 6555.8/-3864.6 | s=2.5 h=1.3 d=6 from=33 hour=20 burst=5 every=0.7 | two shadows moving on the lit sheet (18 to 23, every sixth day of the town: a save of such a day)
+E173.r1 | cloudpiercer | secondCup-ninthFire | 6303/2872.5 | s=1.5 h=0.6 d=5 hours=11,20 | the ninth fire burning before the house
+E174.1b | cloudpiercer | dewGarden-nets | 8036/2762 | s=2.5 h=1.2 d=5 hour=5.5 | nets at dawn: are there drops on them?
+E174.1b | cloudpiercer | dewGarden-nets-far | 8035/2758 | s=2.5 h=1.2 d=5 hour=5.5 | another net at dawn
+E175.1 | cloudpiercer | oldCloudsaddle-in-1 | 7653.7/2024.6 | s=4 h=0.8 deck=110.6 in=1 d=3.5 hour=11 | inside the first empty house: does it look left behind?
+E175.1 | cloudpiercer | oldCloudsaddle-in-2 | 7640/2027.5 | s=4 h=0.8 deck=110.6 in=1 d=3.5 hour=11 | inside the second
+E175.1 | cloudpiercer | oldCloudsaddle-in-3 | 7648.9/2012.8 | s=4 h=0.8 deck=110.6 in=1 d=3.5 hour=11 | inside the third
+E175.1 | cloudpiercer | oldCloudsaddle-in-5 | 7633.9/2019.2 | s=4 h=0.8 deck=110.6 in=1 d=3.5 hour=11 | inside the fifth
+E175.1 | cloudpiercer | oldCloudsaddle-in-8 | 7640.2/2004.3 | s=4 h=0.8 deck=110.6 in=1 d=3.5 hour=11 | inside the eighth
+E176.1a | cloudpiercer | needleRoost-grass | 7244.9/2167 | s=5 h=0.6 d=10 hour=10 burst=2 every=1 | four cranes feeding on the grass
+E176.1a | cloudpiercer | needleRoost-flying | 7249/2178 | s=30 h=12 t=6 d=34 hour=10 burst=6 every=2 | two cranes flying round the needles
+E177.2 | cloudpiercer | apesWinery-vats | 8445.8/2361.9 | s=5 h=0.7 d=9 hour=12 burst=4 every=1.5 | apes looking into the vats, one going to and fro
+E177.2 | cloudpiercer | apesWinery-asleep | 8435.1/2348.3 | s=4 h=0.4 d=8 hour=22 | three apes asleep
+E177.r1 | cloudpiercer | apesWinery-first | 8442.2/2356 | s=3 h=1 d=7 hour=11 | the first vat, with the log over it
+E177.r1 | cloudpiercer | apesWinery-ninth | 8448/2351 | s=3 h=0.7 d=7 hour=11 | the ninth vat and the ledge behind it
+E199.1a | venomJungle | thornfold-goats | 7141.5/-4162.5 | s=8 h=0.6 d=13 hour=12 | goats and three kids at grass (before the stall is built)
+E199.1a | venomJungle | thornfold-browns | 7133.4/-4102.7 | s=6 h=0.6 d=11 hour=12 | five goats at grass (after the stall is built)
+E199.1a | venomJungle | thornfold-fold | 7154.5/-4129.9 | s=5 h=0.5 d=10 hour=22 | seven goats asleep in the fold
+E201.2a | venomJungle | ninthJarHouse-toad | 5660.6/-6141.5 | s=1 h=0.15 d=4 hour=11 | the small toad by its jar
+E201.2a | venomJungle | ninthJarHouse-centipede | 5653.4/-6141.3 | s=1.5 h=0.2 d=5 hour=11 | the centipede asleep
+E204.1a | venomJungle | stranglerCourt-throne | 2219.7/-4604.4 | s=6 h=1.5 d=11 hour=11 | the hall of the throne: does it show what it was for?
+E204.1a | venomJungle | stranglerCourt-queue | 2236.2/-4622.7 | s=6 h=1.5 d=11 hour=11 | the hall where they waited
+E204.1a | venomJungle | stranglerCourt-records | 2249.1/-4594.2 | s=6 h=1.5 d=11 hour=11 | the hall of records
+E204.1a | venomJungle | stranglerCourt-treasury | 2249.3/-4648.2 | s=6 h=1.5 d=11 hour=11 | the treasury
+E204.1a | venomJungle | stranglerCourt-music | 2206.4/-4630.1 | s=6 h=1.5 d=11 hour=11 | the hall of music
+E204.1a | venomJungle | stranglerCourt-clerk | 2201.3/-4583.3 | s=6 h=1.5 d=11 hour=11 | the clerk's desk
+E204.1a | venomJungle | stranglerCourt-uncle | 2244.2/-4564.1 | s=6 h=1.5 d=11 hour=11 | the uncle's door
+E204.1a | venomJungle | stranglerCourt-hearth | 2270.6/-4595.9 | s=6 h=1.5 d=11 hour=11 | the small hearth
+E207.1d | venomJungle | loomTrees-moths | 6655.7/-4523.4 | s=6 h=2.6 t=1.5 d=9 hour=19.5 burst=5 every=1 | five moths flying between the webs and the lean-to (18 to 22)
+E214.1a E214.1b | venomJungle | saltFrogFarm-far | 5896.9/-6684.4 | s=2 h=0.1 d=5 hour=11 burst=2 every=1 | four small toads by the far pond
+E214.1a E214.1b | venomJungle | saltFrogFarm-water | 5875.4/-6698.2 | s=2 h=0.1 d=5 from=180 hour=11 burst=2 every=1 | five small toads by the near pond
+E214.1b | venomJungle | saltFrogFarm-yard | 5873.3/-6702.3 | s=2 h=0.1 d=5 hour=22 | two toads that have got into the yard (19 to 6)
+E218.1 | venomJungle | medicineCart-saltvine | 4540.2/-6628.7 | s=3 h=0.9 d=8 hour=11 | the cart at Saltvine (two days at each stop)
+E218.1 | venomJungle | medicineCart-temple | 2447.3/-6612.2 | s=3 h=0.9 d=8 hour=11 | the cart by the temple
+E218.1 | venomJungle | medicineCart-ropewater | 3011.8/-5119.3 | s=3 h=0.9 d=7 hour=11 | the cart at Ropewater
+E218.1 | venomJungle | medicineCart-road | 3619.6/-6596.3 | s=3 h=0.9 d=8 hour=11 | the cart on the road between
+E219.1 E219.r1 | venomJungle | glowingRain-log | 7458.4/-4760.7 | s=6 h=0.6 d=9 hour=22 weather=rain burst=2 every=1 | a fallen trunk with glowing caps in the rain
+E219.1 E219.r1 | venomJungle | glowingRain-splitTrunk | 7521.6/-4747.5 | s=5 h=0.7 d=9 hour=22 weather=rain burst=6 every=1 | the split trunk with glowing caps, and the light running along the ridge
+E219.1 | venomJungle | glowingRain-firstCap | 7495.3/-4767 | s=3 h=0.4 d=7 hour=22 weather=rain burst=6 every=1 | the first caps, and the light that sets out from them
+E223.1a | venomJungle | beastTrack-rings | 4392.5/-5292.5 | s=12 h=1.5 d=15 hour=11 | the round of seven rings: can one tell where to go?
+E227.1 | venomJungle | beastPerch-valley | 4342/-4798 | s=22 y=79 t=8 d=34 hour=11 | the great perch from below: does it look mighty?
+E227.1 | venomJungle | beastPerch-beam | 4350/-4796 | s=16 y=79 t=7 d=27 from=80 hour=11 | the great perch from the side of the beam
+E229.1c | venomJungle | townFernwater-serpent | 4982.9/-5009.3 | s=1.5 h=0.2 d=5 hour=8 | the green serpent lying by the ferns (6 to 10)
+E233.1 | venomJungle | highLoosetop-noon | ! stand 3860.0 -6251.2 0 225 8 5 hour=12 floor=73.4 | the bridges among the crowns, bare by day (a cultivator on the bridge: an eye among leaves would be stepped back)
+E233.1 | venomJungle | highLoosetop-dusk-a | ! stand 3860.0 -6251.2 0 225 8 5 hour=19 floor=73.4 | the same at dusk with lamps and garlands (only after its task, or on that night)
+E233.1 | venomJungle | highLoosetop-dusk-b | ! stand 3856.0 -6255.0 0 45 8 5 hour=19 floor=73.9 | the same from the other end
+E234.1c | venomJungle | ropewater-newRope | 3101/-5040.5 | s=2.5 h=0.9 deck=1.3 d=6 hour=11 | the new rope (only after its task). It is put down inside a shop, far from the ferry: see that it is so
+E234.1c | venomJungle | ropewater-oldEnd | 3034.5/-5048.5 | s=1.5 h=0.5 d=6 hour=11 | the end of the old rope laid aside
+E436.1a | thousandIsles | keelrest-slips | 7929/-1119 | s=26 h=1.5 t=5 d=36 sea=1 hour=11 | three slips side by side running down into the water
+E436.1a E452.1 | thousandIsles | keelrest-ship | 7953/-1104 | s=20 h=2 t=6 d=30 sea=1 hour=11 burst=10 every=3 | the new ship going down the slip (on the launch day, or once it is launched)
+E440.1d E440.r1 | thousandIsles | lampNobodyLit-beam | 10470/-1078 | s=6 h=3 t=3 d=40 sea=1 hour=22 burst=8 every=3 | the beam going round, from the sea (only after the lamp is lit)
+E443.1 S1397 | thousandIsles | tenThousandWings-islet | 8606/-1132 | s=30 h=2 t=5 d=55 sea=1 hour=11 | the islet standing in open water, from a boat
+E443.2a E443.r1 | thousandIsles | tenThousandWings-rising | ! run 8599 -1138 0 50 0 9 hour=11 burst=10 every=0.4 | hundreds of birds going up together before one who runs
+E443.2a E443.r1 | thousandIsles | tenThousandWings-rising-b | ! run 8610 -1127 0 230 -6 9 hour=11 burst=10 every=0.4 | the same from the other side
+E447.1 | thousandIsles | lateBoat-ferry | 9705.4/-2598.5 | s=8 h=0.9 t=2 d=14 sea=1 hour=18.5 weather=rain | the late ferry on the water in rain at dusk, and is somebody in it?
+E447.1 | thousandIsles | lateBoat-noon | 9705.4/-2598.5 | s=8 h=0.9 t=2 d=14 sea=1 hour=12 one=1 | the same water at noon in clear weather: is the ferry gone?
