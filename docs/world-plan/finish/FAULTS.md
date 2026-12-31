@@ -221,6 +221,26 @@ What could be moved without a build is in `patches/after-e6-hidden-rewards.md`. 
 - **The temple of undelivered letters, Red Dust:** a second courier bag at 486.5/-1367.9, part of the place itself, hangs under the ground (its model hangs from its top). It wants `up` 1.4 at a wall, or the bench.
 - **Four spots with nothing at them:** `hallOfSmallNames` shelves and boards (E085.r1), `lampNames` shelf and tray (E113.r1), `lampCraft` walkerBench (E115.r1), `lampMirror` waitBench (E117.r2), all in Soul Valley. If the picture shows nothing there either, each wants a piece of the kit.
 
+### The same, Azure, Red Dust and Soul Valley (`unity/out/e6/aim-azureFoothills`, `aim-redDust`, `aim-soulValley`)
+
+All seen in the pictures. For the next build of the lands (layout, or a piece of the kit):
+
+- **Nothing stands at the spot, Soul Valley:** the four of the point above are bare in the pictures too (E085.r1, E113.r1, E115.r1, E117.r2). The same goes for the vat, the screen and the drying walls (E101.r1), the benches people work at (E108.r1), the saucer and the slate, with no lamp to read by (E099.r2), a sign on each of the four gates (E104.r1), and a mark for the hollow at the homestead (-3456/564.6; E087.r1).
+- **Lights in the wrong place:** Withered Bone's light hangs free in the air some metres from the great rib (Azure, E031.3); the lamp of the cold kiln lights an open slope (-2745.5/3050.2; E095.r1); the lamp "on the road below" hangs in the roots of a tree at the lip itself (-4189.5/3062.3; E100.r2).
+- **The night market, Soul Valley (E102.r1):** one cooking fire and dark mats. A small lamp on every mat.
+- **The odd lamp, Soul Valley (E111.r2):** an unlit lamp post and nobody on the road. One light that glides between two others.
+- **The green line, Azure (E028.2):** it runs over trodden ground beside a house and through a post, with no pool near.
+- **Closed and not to be seen, Soul Valley:** where the pit was turfed there is plain grass (-3424/947.3; E088.r1); the steps to the larder are a patch of dug earth (-3594.2/2038.2; E121.r1).
+- **Plumbank (E124.r1):** the spot of the trees and jars lies in the market, with no plum tree near. The painter's lanterns at Lantern Rest (-2605.3/1968.3; E122.r1): none at the spot.
+- **The Circle, Red Dust (E068.1c):** no board of records at its spot, a hitching rail instead.
+
+For the client:
+
+- **The pipes' ribbon, Red Dust (E062.r1):** the whole pole tips by about 14 degrees and the ribbon stays stiff, in still air as well. The ribbon alone should lift and sink.
+- **The door of the Ghost King (E093.r1; done all the same):** the edge of the open leaf is a bare tan strip. It wants the stone of the door.
+- **Ding, the dog with the bell, Soul Valley (E125.r1):** no bell on him.
+- **The map mender's roof, Red Dust (E066.2):** no map on it. Mended in `patches/after-e6-roof-map` for World-e7.
+
 ### The same, Kunlun, the Coast and the Venom Jungle (`unity/out/e6/aim-kunlun`, `aim-leviathanCoast`, `aim-venomJungle`)
 
 For the next build of the lands (layout), all seen in the pictures unless it says otherwise:

@@ -18,6 +18,7 @@ World-e7 is made only if real faults or missing pieces need it. The list (`set-7
 | `after-e6-vent-cloud` (prep-code) | the vents smoke | the Ember Vents, with and without `-papervents` |
 | `after-e6-tomb-pool` (prep-code; after hidden-rewards) | the pool at the Salamander's Ember Tomb is no flat disc | that tomb, with and without `-flatpool` |
 | `after-e6-kunlun-to-press` (ex-lands-2) | five places in Kunlun have something to press; the rams stand in a yard | **KUNLUN has to be built**, and the engine again (`mapShipped.ts`); if it is not built, leave the patch out |
+| `after-e6-roof-map` (ex-lands-1; after vent-cloud) | the map mender's roof in Red Dust carries its map | the two views `E066.2-map-11` of `views-aim-redDust.txt` |
 Off the list again (coordinator, 31 December): `after-e6-ember-on-the-wall`, until the Ember Wastes are built for more than one row.
 
 If both are proven, `TurnsByItself = true` in `School.cs` turns walking by turns on. The order of play is in `WALKERS-PLAY-ORDER.md`: runs 1 to 5 with `-turns` in World-e6, 6 to 10 in World-e7.

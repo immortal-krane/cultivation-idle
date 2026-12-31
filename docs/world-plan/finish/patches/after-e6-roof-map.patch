@@ -1,0 +1,26 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
+index f327e7d..dbe3ae9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
+@@ -147,15 +147,17 @@ namespace AscendantDao.Game
+ 
+         // The tiles of the map mender's roof have the colours of the lands, sixteen of them, four by four, north to the north.
+         static readonly string[] LandInks = { "#dfe6ea", "#a9b8c4", "#7f9a8a", "#8fae6b", "#b9a06a", "#a9603c", "#c98f4e", "#d9bd7a", "#5f7f5a", "#4f6b57", "#6b6f86", "#8a5a4a", "#3f6f5f", "#5b8f9a", "#3f6a8a", "#87674b" };
++        static bool Even(Vector3 at, float x, float z, float y) { RaycastHit on; return Physics.Raycast(at + new Vector3(x, 22f, z), Vector3.down, out on, 21f, Solid, QueryTriggerInteraction.Ignore) && Mathf.Abs(on.point.y - y) < 0.05f; }
+         static Mesh LandsOnRoof(Vector3 at, float yaw)
+         {
+-            const float Tile = 0.62f, Half = 7.5f; int laid = 0; var mesh = HandMesh.Asset("roof of the lands", h =>
++            const float Tile = 0.62f, Half = 7.5f, Rim = 0.52f, Tamped = 0.33f; /* a dust house is solid up to its walls; the earth of its roof lies 0.3 m over that */ int laid = 0; var mesh = HandMesh.Asset("roof of the lands", h =>
+             {
+                 for (float x = -Half; x <= Half; x += Tile) for (float z = -Half; z <= Half; z += Tile)
+                 {
+-                    RaycastHit on; if (!Physics.Raycast(at + new Vector3(x, 22f, z), Vector3.down, out on, 21f, Solid, QueryTriggerInteraction.Ignore) || on.collider is TerrainCollider || on.point.y < at.y + 2.4f || on.normal.y < 0.35f || on.normal.y > 0.985f) continue;
+-                    int col = Mathf.Clamp((int)((Half - x) / (2f * Half) * 4f), 0, 3), row = Mathf.Clamp((int)((z + Half) / (2f * Half) * 4f), 0, 3); // east is Unity's -x, north its -z
+-                    var ink = HandMesh.Ink(LandInks[row * 4 + col]) * (0.9f + 0.2f * Mathf.Repeat(laid * 0.618034f, 1f)); ink.a = 0f; var mid = on.point - at + on.normal * 0.05f; Vector3 across = Vector3.Cross(on.normal, Vector3.forward).normalized * Tile * 0.46f, down = Vector3.Cross(on.normal, across).normalized * Tile * 0.46f;
++                    RaycastHit on; if (!Physics.Raycast(at + new Vector3(x, 22f, z), Vector3.down, out on, 21f, Solid, QueryTriggerInteraction.Ignore) || on.collider is TerrainCollider || on.point.y < at.y + 2.4f || on.normal.y < 0.35f) continue;
++                    bool flat = on.normal.y > 0.985f; if (flat && !(Even(at, x - Rim, z, on.point.y) && Even(at, x + Rim, z, on.point.y) && Even(at, x, z - Rim, on.point.y) && Even(at, x, z + Rim, on.point.y))) continue; // inside the low wall only
++                    float wide = flat ? 3.9f : Half, deep = flat ? 2.4f : Half; int col = Mathf.Clamp((int)((wide - x) / (2f * wide) * 4f), 0, 3), row = Mathf.Clamp((int)((z + deep) / (2f * deep) * 4f), 0, 3); // east is Unity's -x, north its -z
++                    var ink = HandMesh.Ink(LandInks[row * 4 + col]) * (0.9f + 0.2f * Mathf.Repeat(laid * 0.618034f, 1f)); ink.a = 0f; var mid = on.point - at + on.normal * (flat ? Tamped : 0.05f); Vector3 across = Vector3.Cross(on.normal, Vector3.forward).normalized * Tile * 0.46f, down = Vector3.Cross(on.normal, across).normalized * Tile * 0.46f;
+                     h.Quad(mid - across - down, mid + across - down, mid + across + down, mid - across + down, ink); laid++;
+                 }
+             });
