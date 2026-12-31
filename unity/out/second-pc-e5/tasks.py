@@ -69,10 +69,10 @@ elif which == 'festivals':
     shutil.rmtree(t)
     if not days: print('PASS no task of this land waits for a festival')
     for d in days: sit('festival-' + d, kept(come), (), ('-wallday', d)); come = 'festival-' + d
-elif which == 'uses':
-    for n in ('uses', 'uses-again'): # what was ordered, sown or sat down to at the first is fetched at the second
-        come = 'uses' if n == 'uses-again' else newest(('-uses',))
-        print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n == 'uses-again' else ('stock --fetch all', 'next'), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
+elif which in ('uses', 'orders'): # orders: the same once more, for a land whose makers had their hands full in uses
+    for n in (which, which + '-again'): # what was ordered, sown or sat down to at the first is fetched at the second
+        come = which if n.endswith('-again') else newest(('-uses', '-orders'))
+        print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n.endswith('-again') else ('stock --fetch all', 'next'), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
         if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
         print('places-uses.txt: %d lines' % len(open(f, encoding='utf8', errors='replace').read().split('\n')))
-else: sys.exit('which sitting? 1, 2, 3, 4, 5, festivals, uses or asks')
+else: sys.exit('which sitting? 1, 2, 3, 4, 5, festivals, uses, orders or asks')

@@ -56,6 +56,8 @@ mirageSands uses
 ghostlightFens festivals
 ORDER
   tour second-again views -views "$V/e3-second-again.txt" # other angles on 20 rows whose picture missed the thing, about 7 minutes
+  for l in $LANDS; do # where makers had their hands full in uses ("You have 4 things being made already") nobody took an order: once more, with free hands
+    [ "$PART" = list ] || { [ -e $X/tasks-$l-uses.done ] && grep -q '4 things being made' $X/tasks-$l-uses/places-uses.txt && ! grep -q 'unfinished taken off' $X/tasks-$l-uses.log; } 2>/dev/null && sitting $l orders; done
 fi
 if is stops; then # the owner's walk with their points, ledger/STOPS-9-16.md: lands-13-16 judges the pictures
   for f in $H/world-overhaul/prep/views/e4-stops-*.txt; do [ -e "$f" ] && tour stops-$(basename $f .txt) views -views "$(cygpath -m "$PWD")/$f"; done

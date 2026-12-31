@@ -21,7 +21,7 @@ if os.path.exists(x + '/tasks.md'): shutil.copyfile(x + '/tasks.md', '%s/%s-task
 runs = ref + '/Second-PC-runs'; n = 0
 for d in sorted(d for d in glob.glob(x + '/tasks-*') if os.path.isdir(d)):
     for f, end in (('places-tour.txt', '-tour.txt'), ('places-uses.txt', '-uses.txt.gz')):
-        if f == 'places-uses.txt' and not d.endswith(('uses', 'again', 'asks')): continue
+        if f == 'places-uses.txt' and not d.endswith(('uses', 'orders', 'again', 'asks')): continue
         if not os.path.exists(d + '/' + f): print('MISSING %s in %s' % (f, d)); continue
         os.makedirs(runs, exist_ok=True); b = open(d + '/' + f, 'rb').read(); b = gzip.compress(b, mtime=0) if end.endswith('gz') else b; to = '%s/%s-%s%s' % (runs, pack, os.path.basename(d), end); n += 1
         if not os.path.exists(to) or open(to, 'rb').read() != b: open(to, 'wb').write(b)
