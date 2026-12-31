@@ -292,7 +292,11 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 - **Plumbank, Soul Valley (E124.r1):** the shelf of jars turns its bare back to those who come from the other side; the plum trees are still missing.
 - **Court of Names, Soul Valley (E113.r1):** the tray of finds is still a bare stair.
 - **Lamp Road, Soul Valley (E111.r2):** the wandering light passes close before a house door, and may seem to belong to the house.
-- **Eighteen places have no picture that shows them by day and by night** (named in the `next` of their `.play` rows). Mostly the eye of the picture stands behind trees or a slope; at the Fordkeeper’s Rest it stands under the ground. It is the aim of the check, not proven to be the land. They are aimed anew in `views-e7-places-<land>.txt`. The Letter Cart is no fault: it moves on every two days between four stops, and the picture looked at one of them. The dogs lie at the other end of their place. The Arrow Orchard is one cairn among old trees, which the picture missed.
+- **Eighteen places have no picture that shows them by day and by night** (named in the `next` of their `.play` rows). Mostly the eye of the picture stands behind trees or a slope; at the Fordkeeper’s Rest it stands under the ground. It is the aim of the check, not proven to be the land. They are aimed anew in `views-e7-places-<land>.txt`. The Letter Cart is no fault: it moves on every two days between four stops, and the picture looked at one of them. The dogs lie at the other end of their place. Judged in the afternoon: sixteen of the eighteen are proven; the Lip wants one picture by day.
+- **Arrow Orchard, Red Dust (E061.play, E061.1b):** a cairn, an old man and open meadow; no old tree stands at the spots `oldest` (1455/-2391) and `last`, and no orchard is seen.
+- **Dry Aqueduct, Red Dust (E064.1):** the `cityFountain` is a flat round basin with one white jet on the open field beside the channel; it looks like a stand-in.
+- **Needle Ladder, Soul Valley:** seen from the south-west, the rungs hang in the open air some way off the rock, with nothing that holds them.
+- **Soul Kilns (E095.r1):** the chimney at -2760/3061 still smokes although the fires are out (`kilnsOut`).
 
 ## Ember, Kunlun and the Venom Jungle in World-e7 (31 December)
 
