@@ -1,0 +1,106 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/HouseWear.cs b/unity/AscendantDaoSteam/Assets/Editor/HouseWear.cs
+index 7f377a3..8813830 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/HouseWear.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/HouseWear.cs
+@@ -1,6 +1,7 @@
+ // So that a street is not one house over and over: what stands beside a plot already, how each house has weathered, and what a raised house stands
+ // on by its land's ground. The choosing itself is in Assets/Scripts/Core/HouseLook.cs. No model is made here; no shared dice are thrown.
+ using System.Collections.Generic;
++using System.IO;
+ using AscendantDao.Game;
+ using UnityEditor;
+ using UnityEngine;
+@@ -95,6 +96,41 @@ namespace AscendantDao.EditorTools
+             Tally("houses: weathered");
+         }
+ 
++        /// <summary>Villages that people have left. No lamp hangs lit there and no window is bright by night, but at the house of whoever stayed: the room called main.</summary>
++        static readonly HashSet<string> Left = new HashSet<string> { "cloudpiercer:oldCloudsaddle" };
++        static bool LeftHouse(KitPick p)
++        {
++            foreach (var run in SpotRuns())
++            {
++                if (run["spot"] == null || run["rooms"] == null || !Left.Contains(run["spot"].AsString())) continue;
++                foreach (string id in run["rooms"].Keys) { if (id == "main") continue; var r = run["rooms"][id]; if ((U(EN(r.IsArray ? r : r["at"])) - p.f.c).sqrMagnitude < 4f) return true; }
++            }
++            return false;
++        }
++
++        /// <summary>Copies of what would light up at dusk, which DayLight does not know. Called left_ and not glow_, so that LanternTile counts no lantern there.</summary>
++        static void PutOut(GameObject go, KitPick p)
++        {
++            if (!LeftHouse(p)) return;
++            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
++            {
++                var own = r.sharedMaterials; bool any = false;
++                for (int i = 0; i < own.Length; i++)
++                {
++                    var m = own[i]; if (m == null || !m.name.StartsWith("glow_") && (!m.HasProperty("_EmissionMap") || m.GetTexture("_EmissionMap") == null)) continue;
++                    string file = AssetDatabase.GetAssetPath(m); if (string.IsNullOrEmpty(file)) continue; string path = Path.GetDirectoryName(file).Replace('\\', '/') + "/left_" + Path.GetFileName(file); Material w;
++                    if (!wornOf.TryGetValue(path, out w) || w == null)
++                    {
++                        w = AssetDatabase.LoadAssetAtPath<Material>(path); if (w == null) { w = new Material(m); AssetDatabase.CreateAsset(w, path); } else { w.shader = m.shader; w.CopyPropertiesFromMaterial(m); w.shaderKeywords = m.shaderKeywords; }
++                        w.SetColor("_EmissionColor", new Color(0.01f, 0.01f, 0.01f)); EditorUtility.SetDirty(w); wornOf[path] = w;
++                    }
++                    own[i] = w; any = true;
++                }
++                if (any) r.sharedMaterials = own;
++            }
++            Tally("houses: left, and dark by night");
++        }
++
+         /// <summary>The worn copy of a material, kept beside it; null for one that does not weather. It stands in mmMats with the rest, so its windows light and its tiles shine in the rain.</summary>
+         static Material Worn(Material m, int wear)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
+index 22c14ed..a3c5041 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
+@@ -156,10 +156,10 @@ namespace AscendantDao.EditorTools
+             else if (eat) go.transform.localScale = Vector3.one * (p.sx * 9.1f / 14f); // eatery.py K
+             else if (!tea) go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
+             go.GetComponent<LODGroup>().RecalculateBounds();
+-            CameraShape(go.transform, v); Weathered(go, p); // HouseWear.cs
++            CameraShape(go.transform, v); Weathered(go, p); PutOut(go, p); // HouseWear.cs
+ 
+             var d = v.sockets.doors[0]; float half = -d.y; // the front wall, in front of the middle
+-            var door = go.AddComponent<Doorway>();
++            var door = go.AddComponent<Doorway>(); door.left = LeftHouse(p);
+             door.seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
+             int room = RoomOf(of, p.f, door.seed); door.room = "Rooms/" + of + "Room" + room; door.use = roomsOf[of][room];
+             door.kind = tea || eat ? Doorway.Kind.Teahouse /* a keeper, and a guest to every seat */ : inn ? Doorway.Kind.Inn : shop ? Doorway.Kind.Shop : Doorway.Kind.Home;
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+index 9a3206b..c90411d 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -821,7 +821,7 @@ namespace AscendantDao.EditorTools
+                 go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
+                 var g = go.GetComponent<LODGroup>();
+                 if (g != null) g.RecalculateBounds();
+-                CameraShape(go.transform, p.v); Weathered(go, p); // HouseWear.cs
++                CameraShape(go.transform, p.v); Weathered(go, p); PutOut(go, p); // HouseWear.cs
+                 Cavern(go.transform, p);
+                 if (p.v.name == "turtleIsle") Breathes(go); else if (p.v.name == "grandfatherReef") Freed(go);
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
+index e576929..e7b9078 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
+@@ -21,6 +21,8 @@ namespace AscendantDao.Game
+         public string title;
+         /// <summary>The room's prefab, under a Resources folder.</summary>
+         public string room;
++        /// <summary>Nobody lives here any more: after dusk no lamp is lit inside.</summary>
++        public bool left;
+         public enum Kind { Home, Shop, Teahouse, Inn }
+         public Kind kind;
+         /// <summary>"guard", "hall" or "office" where the building is not a home, and a sect hall's purpose ("refectory", "dorm"...): who is in it.</summary>
+@@ -268,7 +270,7 @@ namespace AscendantDao.Game
+             {
+                 // Seen from in there, or from before the front: from behind or beside, the walls hide it.
+                 var eye = Camera.main; bool before = eye == null || transform.InverseTransformPoint(eye.transform.position).z > door.z - 0.6f;
+-                plan.Show(Occupied || Ajar > 0f && before, Occupied || away < 14f);
++                plan.Show(Occupied || Ajar > 0f && before, (Occupied || away < 14f) && !(left && DayClock.Now != null && DayClock.Evening(DayClock.Now.hour) > 0.3f));
+             }
+             if (family != null && (kind == Kind.Shop || away < 12f || family.Count > 0)) family.Tick(Occupied, plan.Shown); // nobody is called up behind a door you pass by
+         }

@@ -281,7 +281,7 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 
 ## Told by the second PC of World-e5, not seen on this PC (31 December)
 
-- **Four walks stop short** (`places`): Lowcloud Landing at 10998.5/2601.8, 36 m before its end; the Court of the Kang Family at 2030.5/1269.7, 5.6 m; the Kite Jump at 2237.9/2337.8, 2.9 m; the foot of the Thunder Monastery at 3761.7/2342.0, 5.8 m. The way in World-e6 is the same, point for point, and neither land was built again, so they stand as faults (compared by lands-13-16). They lie 2.6 to 11.5 m off the planned way. Open: the ground there or the plan has to change.
+- **Four walks stop short** (`places`): Lowcloud Landing at 10998.5/2601.8, 36 m before its end; the Court of the Kang Family at 2030.5/1269.7, 5.6 m; the Kite Jump at 2237.9/2337.8, 2.9 m; the foot of the Thunder Monastery at 3761.7/2342.0, 5.8 m. The way in World-e6 is the same, point for point, and neither land was built again, so they stand as faults (compared by lands-13-16). They lie 2.6 to 11.5 m off the planned way. **Why (31 December):** all four lanes. Two end too early, on open ground: Kang and Lowcloud, mended in `patches/after-e7-frostpeak-quiet`, not built. The Kite Jump’s turns back on itself across a bank of 65 to 76 degrees; the Foot’s ends under a bank 3 m high. These two are open.
 - **Roc's Sill:** set down there and opened again, one stands 38 m away and 29 m higher (5458.7/2310.5 at 535 m, then 5496.1/2306.3 at 564 m).
 - **Green Edge, Sands:** the winged tiger lies on a thatched roof. **The Diggers' Camp, Sands:** a man stands inside a dead tree. **Glasswind, Sands:** in one picture the cultivator is not drawn.
 - **The Stair That Goes Down, Cloudpiercer:** loose stones lie on the grass before it.
@@ -329,9 +329,9 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 Nothing of it is written yet.
 
 1. **Red Dust:** nothing strewn on the way down into the Dry Aqueduct, (the other hatches are free); Arrow Orchard's old trees; the `cityFountain`.
-2. **Lights that burn without their lamp** (`DayLight.cs`): High Loosetop's bridges, the Ashen Wanderers' stops at the ridge and the ford.
+2. **Lights that burn without their lamp** (`DayLight.cs`): High Loosetop's bridges, the Ashen Wanderers' stops at the ridge and the ford. Written: `after-e7-lights-with-their-lamps`.
 3. **Ember:** the Ashen Wanderers' camp by the river out of Cooling Ford's vegetable beds.
-4. **From the second round of pictures:** Old Cloudsaddle dark by night but for one house; the bathing apes into a pool; the deer before the sled; the birds of Ten Thousand Wings.
+4. **From the second round of pictures:** Old Cloudsaddle dark by night but for one house; the bathing apes into a pool (both written: `after-e7-left-houses-dark`, `after-e7-frostpeak-quiet`); the deer before the sled (the kit has none); the birds of Ten Thousand Wings.
 
 ### Seen in World-e7: Willowmere, Soul Valley, Azure, Battlefield (31 December, evening, ex-lands-1)
 
