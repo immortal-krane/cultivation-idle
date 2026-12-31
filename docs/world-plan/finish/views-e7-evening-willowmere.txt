@@ -1,0 +1,37 @@
+# World-e7, willowmere: 23 views, 27 pictures, the surest first. From aims-e7-evening.txt with aim.mjs (--only "|"), tried against the built land.
+# AscendantDao.exe -savecheck views -views <this file> -account <a copy of unity/out/e7/acc-done-willowmere> -out unity/out/e7/evening-willowmere
+# E004.2 both lanterns of the crossing burn
+E004.2-lanterns-a eye -2657.8 198.5 2.5 200 8 0 hour=20 floor=6.8
+E004.2-lanterns-b eye -2654.2 192.1 2.5 260 11 0 hour=20 floor=6.9
+# E014.2 water runs from the cleared outlet
+E014.2-runnel-a eye -3128.0 -1880.4 2.5 180 21 0 hour=11 floor=6.8
+E014.2-runnel-b eye -3133.6 -1888.5 2.5 70 21 0 hour=11 floor=6.8
+# E011.1a five buffalo grazing, none in a fence
+E011.1a-pasture-a eye -340.0 -1745.0 2.5 180 5 0 hour=12 floor=6.6
+E011.1a-pasture-b eye -355.8 -1758.2 2.5 100 6 0 hour=12 floor=6.8
+# E011.1a two buffalo in the wallow
+E011.1a-wallow-a eye -359.0 -1756.0 2.5 180 9 0 hour=12 floor=6.8
+E011.1a-wallow-b eye -348.6 -1762.0 2.5 240 8 0 hour=12 floor=6.8
+# E011.1b the calf by its straw bed, smaller than the others
+E011.1b-calf-a eye -332.6 -1791.5 2.5 180 15 0 hour=11 floor=6.9
+E011.1b-calf-b eye -326.5 -1795.0 2.5 240 15 0 hour=11 floor=7.0
+# E011.1d E011.o1 three geese by the hay
+E011.1d-geese-a eye -327.4 -1793.1 2.5 180 17 0 hour=11 floor=7.0
+E011.1d-geese-b eye -321.3 -1796.6 2.5 240 18 0 hour=11 floor=7.0
+# E009.2b the lantern on the road that was given back
+E009.2b-whitePath-a eye -3082.3 -2398.5 2.5 210 7 0 hour=20 floor=8.7
+E009.2b-whitePath-b eye -3078.3 -2405.4 2.5 270 7 0 hour=20 floor=8.7
+# E009.r1 one cane sways, the other stands still: can they be told apart?
+E009.r1-canes-a eye -3118.0 -2435.2 2.5 270 0 0 hour=11 burst=5 every=1.4 wind=0.5 floor=9.0
+# E018.1 E018.3 the lamp at the seventh window
+E018.1-netHouse-a eye -2685.5 -1413.5 2.5 230 9 0 hour=20 floor=2.1
+E018.1-netHouse-b eye -2688.9 -1426.1 2.5 340 10 0 hour=20 floor=2.3
+# E018.1 the shore with nets and racks
+E018.1-racks-a eye -2662.2 -1409.7 2.5 260 8 0 hour=11 floor=2.2
+E018.1-racks-b eye -2671.3 -1422.6 2.5 350 8 0 hour=11 floor=2.2
+# E008.1 the quay with office, scales and goods
+E008.1-quay-a eye -3628.6 -2185.5 2.5 320 11 0 hour=11 floor=5.1
+E008.1-quay-b eye -3660.6 -2179.5 2.5 70 3 0 hour=11 floor=2.9
+# E008.1 the rope walk and the great scales
+E008.1-ropeWalk-a eye -3690.0 -2237.0 2.5 0 6 0 hour=11 floor=5.9
+E008.1-ropeWalk-b eye -3677.7 -2206.7 2.5 230 3 0 hour=11 floor=4.7

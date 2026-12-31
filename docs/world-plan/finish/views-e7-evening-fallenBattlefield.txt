@@ -1,0 +1,15 @@
+# World-e7, fallenBattlefield: 8 views, 23 pictures, the surest first. From aims-e7-evening.txt with aim.mjs (--only "|"), tried against the built land.
+# AscendantDao.exe -savecheck views -views <this file> -account <a copy of unity/out/e7/acc-field> -out unity/out/e7/evening-fallenBattlefield
+# E328.1 the ploughed bed
+E328.1-bedsPloughed-a eye 1142.0 -5058.7 2.5 70 21 0 hour=11 floor=8.0
+E328.1-bedsPloughed-b eye 1143.6 -5049.8 2.5 130 13 0 hour=11 floor=6.7
+# E328.1 the beds with something coming up
+E328.1-bedsUp-a eye 1140.1 -5059.3 2.5 230 18 0 hour=11 floor=8.0
+E328.1-bedsUp-b eye 1125.5 -5060.6 2.5 120 17 0 hour=11 floor=7.9
+# E328.1 the tenth bed
+E328.1-tenthBed-a eye 1115.2 -5030.4 2.5 190 12 0 hour=11 floor=6.7
+E328.1-tenthBed-b eye 1121.4 -5035.5 2.5 250 14 0 hour=11 floor=7.0
+# E329.1 the dog on its round, some ten seconds, the gorge behind
+E329.1-walkingDog-a eye 3491.2 -2738.9 2.5 260 4 0 hour=11 burst=5 every=2.5 floor=0.9
+# E316.r1 Bearer Shen on the round with the graves
+E316.r1-shen-a eye 2929.3 -3148.1 2.5 260 -0 0 hour=19 burst=12 every=18 floor=46.0

@@ -1,0 +1,8 @@
+# World-e7, azureFoothills: 4 views, 4 pictures, the surest first. From aims-e7-evening.txt with aim.mjs (--only "|"), tried against the built land.
+# AscendantDao.exe -savecheck views -views <this file> -account <a copy of unity/out/e6/aim-acc-azureFoothills> -out unity/out/e7/evening-azureFoothills
+# E041.play the terrace of the Seclusion
+E041.play-terrace-11-a eye 1274.0 1172.0 2.5 270 -5 0 hour=11 floor=66.0
+E041.play-terrace-22-a eye 1274.0 1172.0 2.5 270 -5 0 hour=22 floor=66.0
+# E041.play the same, from the eye written down in World-e5
+E041.play-seclusion-11 stand 1264 1180 0 249 8 7 hour=11
+E041.play-seclusion-22 stand 1264 1180 0 249 8 7 hour=22

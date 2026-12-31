@@ -1,0 +1,27 @@
+# World-e7, soulValley: 13 views, 23 pictures, the surest first. From aims-e7-evening.txt with aim.mjs (--only "|"), tried against the built land.
+# AscendantDao.exe -savecheck views -views <this file> -account <a copy of unity/out/e7/acc-places-soulValley> -out unity/out/e7/evening-soulValley
+# E100.play the lip and the lane below it, by day
+E100.play-lipByDay eye -4192.6 3057.6 2.5 220 12 0 hour=11 floor=31.8
+# E111.1a twenty people with lanterns coming up the road
+E111.1a-procession-a eye -3187.0 2226.7 2.5 190 3 0 hour=4.5 burst=4 every=6 floor=59.4
+# E111.r2 the odd lamp, some twenty seconds: does somebody seem to carry it?
+E111.r2-oddLamp-a eye -3192.0 2160.1 2.5 90 11 0 hour=22 burst=8 every=2.5 floor=61.2
+# E087.r2 old Qu at work among the beans
+E087.r2-quInBeans-a eye -3448.9 589.7 2.5 180 11 0 hour=7 floor=6.2
+# E087.r2 old Qu at work by the shed
+E087.r2-quAtShed-a eye -3442.7 570.5 2.5 180 11 0 hour=10 floor=6.2
+# E087.r2 both at the table, neither standing in it
+E087.r2-bothAtTable-a eye -3440.5 561.0 2.5 250 11 0 hour=12.5 floor=6.2
+# E087.r2 old Qu on his bench
+E087.r2-quOnBench-a eye -3442.0 571.8 2.5 250 13 0 hour=15 floor=6.2
+# E087.r2 Shulan among the beans
+E087.r2-shulanInBeans-a eye -3444.4 585.7 2.5 240 11 0 hour=15 floor=6.2
+# E090.r2 burnt beams beside the shed
+E090.r2-burntBeams-a eye -2222.8 1508.8 2.5 180 12 0 hour=11 floor=57.5
+E090.r2-burntBeams-b eye -2230.5 1492.3 2.5 50 16 0 hour=11 floor=58.3
+# E107.r1 three hedges from above
+E107.r1-hedges-05 eye -2303 2904 26 0 42 0 hour=5 floor=58.8
+# E107.r1 the same six hours later: have they moved?
+E107.r1-hedges-11 eye -2303 2904 26 0 42 0 hour=11 floor=58.8
+# E107.r1 the same again
+E107.r1-hedges-17 eye -2303 2904 26 0 42 0 hour=17 floor=58.8
