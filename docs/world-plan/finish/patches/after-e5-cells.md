@@ -10,3 +10,5 @@
 - **Proven:** the patch fits the tip, the plan reads as JSON. **Not proven:** not compiled, not laid out, not seen.
 
 **Built once on 30 December, 19:21, and refused:** the Red Dust's report said `NO ROOM FOR cellStair`, because the stair stands with its back in the wall and the builder keeps things off walls. It has `"up": 0` now, as the mouth behind the fall in the Azure Foothills has, which sets it down exactly there. The Red Dust is built again for it the same night.
+
+**Played in World-e6's code, 31 December, 00:29 (`unity/out/e6/new-rooms`):** one goes in at the door in the wall, down the stair, stands before the cells ("The cell with the open door") and comes out 0.1 m from where one should stand.
