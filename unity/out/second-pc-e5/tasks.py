@@ -5,6 +5,7 @@
    festivals: one more sitting for each festival of the real calendar on which the land has a task, in the order of the dates.
    uses: everything the pages of the land offer is pressed through once (-use), twice over with at least 21 days of the game between, from the last sitting there is. Both accounts are kept (accounts/<land>-uses and -uses-again).
    5: the next sitting on the newest account there is, readied again. asks: the asking tour (-use -asks -pagepics) on the newest account, stocked first: every craft at 30, 60 of each good.
+   Before asks and the first uses, what is still being made is taken off the list (--fetch all): with four things in the making nobody takes an order. Not before uses-again, which is to show orders being fetched.
    Each sitting plays a copy of what the one before it left, so nothing is spoilt when one is cut off.
    What is done is read from the save afterwards, not from the tour's word. Results: unity/out/second-pc/<pack>/tasks-<land>-<sitting>/, and all lands in tasks.md beside it."""
 import json, os, shutil, subprocess, sys, time
@@ -24,7 +25,7 @@ def away(acc, days): # the tool's "next" takes the first day on which most tasks
     s['lastUpdate'] = int(time.time() * 1000) - (days * 1440 + 60) * 1000; s['edited'] = True; s.pop('csum', None); row['data'] = json.dumps(s, ensure_ascii=False) if isinstance(row['data'], str) else s
     json.dump(row, open(f, 'w', encoding='utf8'), ensure_ascii=False); print('away: %d days instead of %.0f' % (days, gone), flush=True)
 def tool(acc, how): # the expansion's tool, from the packed branch; its engine is the pack's own, laid in by setup.sh
-    a = ['node', here + '/lore/docs/world-plan/finish/test-account.mjs', acc, how, land] + (['--engine', unity + '/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js'] if how == 'next' else [])
+    a = ['node', here + '/lore/docs/world-plan/finish/test-account.mjs', acc, how.split()[0], land, *how.split()[1:]] + (['--engine', unity + '/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js'] if how.split()[0] == 'next' else [])
     p = subprocess.run(a, capture_output=True, text=True, encoding='utf8', errors='replace', timeout=1800)
     if p.returncode: sys.exit('NO RESULT the test account could not be readied (%s): %s' % (how, (p.stderr or p.stdout)[-600:]))
     print('%s: %s' % (how, p.stdout.strip()), flush=True); return p.stdout.strip()
@@ -60,7 +61,7 @@ elif which == '2':
 elif which == '3': sit('3', before_(2), ('ready', 'next'))
 elif which == '4': sit('4', before_(3), ('next',))
 elif which in ('5', 'asks'):
-    come = newest(); print('goes on from sitting', come); sit(which, before_(come), ('ready', 'next') if which == '5' else ('stock', 'next'), () if which == '5' else ('-use', '-asks', '-pagepics'))
+    come = newest(); print('goes on from sitting', come); sit(which, before_(come), ('ready', 'next') if which == '5' else ('stock --fetch all', 'next'), () if which == '5' else ('-use', '-asks', '-pagepics'))
 elif which == 'festivals':
     come = 5 if os.path.exists(kept(5) + '/slot0.json') else 4; t = base + '/dates-' + land; shutil.rmtree(t, ignore_errors=True); shutil.copytree(before_(come), t); days = []
     for l in tool(t, 'festivals').split('\n'):
@@ -71,7 +72,7 @@ elif which == 'festivals':
 elif which == 'uses':
     for n in ('uses', 'uses-again'): # what was ordered, sown or sat down to at the first is fetched at the second
         come = 'uses' if n == 'uses-again' else newest(('-uses',))
-        print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n == 'uses-again' else ('next',), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
+        print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n == 'uses-again' else ('stock --fetch all', 'next'), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
         if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
         print('places-uses.txt: %d lines' % len(open(f, encoding='utf8', errors='replace').read().split('\n')))
 else: sys.exit('which sitting? 1, 2, 3, 4, 5, festivals, uses or asks')
