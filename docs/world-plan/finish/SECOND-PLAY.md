@@ -523,3 +523,19 @@ To be judged by ex-lands-3 with the 13:00 batch. Three walks say stuck: `lampOut
 - **Hidden rewards**, on test cultivators who did the deed or stand on the day (`unity/out/e7/done-*`, 36 pictures, all looked at): seen are the sled with its tracks at the pond, the inn and in the wood; the pole with two cans (Lampwick); the lamp on the wood pile (Coast, frame day); water in the channel, the leather on the rock and the courier's bag (Red Dust); the baskets (Soul Kiln); the red ribbon on the walking grove at all four stops; the mended rope (Willowmere); the town in the water (Marsh). At the sled's fourth stop, the steps, the sled is seen but no tracks. To be judged: whether the baskets stand "in a row" (they are stacked).
 - **Not to be had this way:** the net floats of E275.r1 (Fens). That deed is not kept in the save, so the net must be set in the same run as the picture.
 - **Frostpeak's stories** with the mended check (`World-e7-check`, the same game): 42 PASS, 2 FAIL of 48 (13 FAIL before). The two are `gone_frostpeak/towns` and `/lair`: this cultivator has not found the lair (40 more kills), so not played, no fault shown.
+
+### The places of Red Dust, the Battlefield and the Ember Wastes (World-e7, 07:13 to 09:22)
+
+By script, on readied cultivators (`unity/out/e7/places-<land>`, with `-judge` beside each). A place counts as walked when the walk came to it; tasks are answered through the engine. The pictures are not looked at yet.
+
+| Land | "yes" lines | "no" lines | Walks |
+| --- | --- | --- | --- |
+| Red Dust | 27 | 10 | none stuck |
+| Fallen Battlefield | 18 | 6 | none stuck |
+| Ember Wastes | 26 | 6 | two stuck on the way |
+
+- **The two in Ember got there, but were stuck twice each** (the check counts that as FAIL): Warm Snow Hermitage at 6992.3/-11.0 and 6907.6/-1.0, Twin Basin Baths at 5445.6/297.1 and 5420.7/286.3. These are the ways laid by hand, so it is not the reckoned line. What stops them is not known; the one picture of each walk does not show it. Open, close pictures to be taken.
+- **Tasks not done by the run:** Red Dust: `cups`, `address`, `purse`, `fifth`, `eaten`, `square`, `rings`, `seized`. Battlefield: `known`, `prop`, `dark`, `cut`, `tonight`. Ember: `ember`, `firstPick`, `shares`. Whether each wants a day, a deed or a hand is not looked up yet.
+- **For a person:** the hidden places found from a clue, three in Red Dust besides the Toll Saint's tomb, two in the Battlefield besides Sappers' Town.
+- **Not gone into:** the parts under the ground of the Dry Aqueduct, the Toll Saint's tomb and Sappers' Town.
+- **Ember, not played:** coming to the Salamander's tomb by the way without a road; two places where the people were there already, so nobody was seen coming back.
