@@ -292,7 +292,7 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 - **Plumbank, Soul Valley (E124.r1):** the shelf of jars turns its bare back to those who come from the other side; the plum trees are still missing.
 - **Court of Names, Soul Valley (E113.r1):** the tray of finds is still a bare stair.
 - **Lamp Road, Soul Valley (E111.r2):** the wandering light passes close before a house door, and may seem to belong to the house.
-- **Eighteen places have no picture that shows them by day and by night** (named in the `next` of their `.play` rows). Mostly the eye of the picture stands behind trees or a slope; at the Fordkeeper’s Rest it stands under the ground. It is the aim of the check, not proven to be the land. **Three may be the land itself:** no cart is seen at the Letter Cart, no dogs at the Dogs of the Left Wing, no orchard at the Arrow Orchard.
+- **Eighteen places have no picture that shows them by day and by night** (named in the `next` of their `.play` rows). Mostly the eye of the picture stands behind trees or a slope; at the Fordkeeper’s Rest it stands under the ground. It is the aim of the check, not proven to be the land. They are aimed anew in `views-e7-places-<land>.txt`. The Letter Cart is no fault: it moves on every two days between four stops, and the picture looked at one of them. The dogs lie at the other end of their place. The Arrow Orchard is one cairn among old trees, which the picture missed.
 
 ## Ember, Kunlun and the Venom Jungle in World-e7 (31 December)
 

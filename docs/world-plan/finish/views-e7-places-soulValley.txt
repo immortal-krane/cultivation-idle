@@ -1,0 +1,60 @@
+# World-e7, soulValley: 44 views, those that alone close a row first. From aims-e7-places.txt with aim.mjs (--only "|"), tried against the built land.
+# AscendantDao.exe -savecheck views -views <this file> -account <a copy of unity/out/e7/acc-places-soulValley (a copy of acc-soul; at the kilns it chose the lamp, which acc-soul had not)> -out unity/out/e7/again-soulValley
+# E086.play arrows hanging in the air over the field
+E086.play-fieldOfStoppedArrows-11-a eye -4114.0 773.0 2.5 180 -0 0 hour=11 floor=5.7
+E086.play-fieldOfStoppedArrows-11-b eye -4101.9 766.0 2.5 240 -2 0 hour=11 floor=5.2
+E086.play-fieldOfStoppedArrows-22-a eye -4114.0 773.0 2.5 180 -0 0 hour=22 floor=5.7
+E086.play-fieldOfStoppedArrows-22-b eye -4101.9 766.0 2.5 240 -2 0 hour=22 floor=5.2
+# E093.play the sealed stone door, stone officials before it
+E093.play-doorOfTheGhostKing-11-a eye -3444.0 1498.0 2.5 180 9 0 hour=11 floor=62.0
+E093.play-doorOfTheGhostKing-11-b eye -3434.3 1489.6 2.5 240 3 0 hour=11 floor=60.4
+E093.play-doorOfTheGhostKing-22-a eye -3444.0 1498.0 2.5 180 9 0 hour=22 floor=62.0
+E093.play-doorOfTheGhostKing-22-b eye -3434.3 1489.6 2.5 240 3 0 hour=22 floor=60.4
+# E094.play the rows of stones in the field
+E094.play-ninefoldArrayField-11-a eye -4000.2 1349.8 2.5 190 11 0 hour=11 floor=59.1
+E094.play-ninefoldArrayField-11-b eye -3988.0 1339.5 2.5 250 11 0 hour=11 floor=59.1
+E094.play-ninefoldArrayField-22-a eye -4000.2 1349.8 2.5 190 11 0 hour=22 floor=59.1
+E094.play-ninefoldArrayField-22-b eye -3988.0 1339.5 2.5 250 11 0 hour=22 floor=59.1
+# E098.play the rungs up the needle
+E098.play-needleLadder-11-a eye -1481.8 1573.3 2.5 310 1 0 hour=11 floor=95.1
+E098.play-needleLadder-11-b eye -1495.1 1569.7 2.5 20 3 0 hour=11 floor=95.4
+E098.play-needleLadder-22-a eye -1481.8 1573.3 2.5 310 1 0 hour=22 floor=95.1
+E098.play-needleLadder-22-b eye -1495.1 1569.7 2.5 20 3 0 hour=22 floor=95.4
+# E100.play the edge where the ground falls away
+E100.play-lipWhereNamesComeBack-11-a eye -4197.4 3052.0 2.5 40 -11 0 hour=11 floor=29.4
+E100.play-lipWhereNamesComeBack-22-a eye -4197.4 3052.0 2.5 40 -11 0 hour=22 floor=29.4
+# E106.play the hall of the disciples with houses on both sides
+E106.play-starCourt-11-a eye -1975.3 2965.0 2.5 300 -3 0 hour=11 floor=61.3
+E106.play-starCourt-11-b eye -2025.2 2968.2 2.5 60 -7 0 hour=11 floor=59.8
+E106.play-starCourt-22-a eye -1975.3 2965.0 2.5 300 -3 0 hour=22 floor=61.3
+E106.play-starCourt-22-b eye -2025.2 2968.2 2.5 60 -7 0 hour=22 floor=59.8
+# E107.play hedges with gates, a pavilion in the middle
+E107.play-starGarden-11-a eye -2282.0 2936.6 2.5 240 -1 0 hour=11 floor=59.8
+E107.play-starGarden-11-b eye -2295.6 2905.1 2.5 320 -2 0 hour=11 floor=59.3
+E107.play-starGarden-22-a eye -2282.0 2936.6 2.5 240 -1 0 hour=22 floor=59.8
+E107.play-starGarden-22-b eye -2295.6 2905.1 2.5 320 -2 0 hour=22 floor=59.3
+# E115.play the lampwrights' houses and sheds
+E115.play-lampCraft-11-a eye -3322.1 2524.4 2.5 230 1 0 hour=11 floor=59.0
+E115.play-lampCraft-11-b eye -3357.5 2518.1 2.5 110 -0 0 hour=11 floor=58.6
+E115.play-lampCraft-22-a eye -3322.1 2524.4 2.5 230 1 0 hour=22 floor=59.0
+E115.play-lampCraft-22-b eye -3357.5 2518.1 2.5 110 -0 0 hour=22 floor=58.6
+# E116.play orchid shades on the slope, the mill beside them
+E116.play-lampOrchids-11-a eye -3653.3 1797.9 2.5 280 1 0 hour=11 floor=58.4
+E116.play-lampOrchids-11-b eye -3674.1 1783.3 2.5 10 -0 0 hour=11 floor=57.9
+E116.play-lampOrchids-22-a eye -3653.3 1797.9 2.5 280 1 0 hour=22 floor=58.4
+E116.play-lampOrchids-22-b eye -3674.1 1783.3 2.5 10 -0 0 hour=22 floor=57.9
+# E118.play the needle houses round their court
+E118.play-lampNeedles-11-a eye -3180.2 2866.0 2.5 240 1 0 hour=11 floor=60.4
+E118.play-lampNeedles-11-b eye -3180.2 2842.0 2.5 300 1 0 hour=11 floor=60.4
+E118.play-lampNeedles-22-a eye -3180.2 2866.0 2.5 240 1 0 hour=22 floor=60.4
+E118.play-lampNeedles-22-b eye -3180.2 2842.0 2.5 300 1 0 hour=22 floor=60.4
+# E117.r2 the stone bench, turned to the mirror hall
+E117.r2-mirrorBench-a eye -3553.0 2721.5 2.5 180 17 0 hour=11 floor=59.8
+E117.r2-mirrorBench-b eye -3546.9 2718.0 2.5 240 17 0 hour=11 floor=59.8
+# E100.r2 the small lamp on the lane, seen from the lip
+E100.r2-lampBelow-a eye -4192.6 3057.6 2.5 220 15 0 hour=22 floor=31.8
+# E095.r1 the lamp in the mouth of the cold kiln
+E095.r1-kilnLamp-a eye -2733.3 3053.4 2.5 180 17 0 hour=21 floor=60.8
+E095.r1-kilnLamp-b eye -2727.2 3049.9 2.5 240 17 0 hour=21 floor=60.8
+# E095.r1 the chimney to its top: no smoke when the kilns are out
+E095.r1-kilnChimney-a eye -2739.4 3085.4 2.5 220 -16 0 hour=12 burst=2 every=2 floor=59.1

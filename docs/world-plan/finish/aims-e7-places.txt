@@ -1,0 +1,32 @@
+# For World-e7 (31 December): the places whose clean walk lacks only a picture by day and by night, then six rows that lack one view. Read by aim.mjs.
+# rows | land | name | E/N | what=value | what must be plain
+# --- each of these alone closes its row (.play), if the place is plain in one picture by day and one by night
+E086.play | soulValley | fieldOfStoppedArrows | -4114/759 | s=10 h=3 d=14 hours=11,22 | arrows hanging in the air over the field
+E093.play | soulValley | doorOfTheGhostKing | -3444/1484 | s=5 h=2.5 d=14 hours=11,22 | the sealed stone door, stone officials before it
+E094.play | soulValley | ninefoldArrayField | -4003/1334 | s=12 h=0.6 d=16 hours=11,22 | the rows of stones in the field
+E098.play | soulValley | needleLadder | -1491/1581 | s=4 h=4 d=12 hours=11,22 | the rungs up the needle
+E100.play | soulValley | lipWhereNamesComeBack | -4189/3062 | s=5 h=0.6 d=9 hours=11,22 | the edge where the ground falls away
+E106.play | soulValley | starCourt | -2003/2981 | s=20 h=5 d=32 hours=11,22 | the hall of the disciples with houses on both sides
+E107.play | soulValley | starGarden | -2309/2921 | s=8 h=5 d=26 hours=11,22 | hedges with gates, a pavilion in the middle
+E115.play | soulValley | lampCraft | -3338/2511 | s=14 h=3 d=26 hours=11,22 | the lampwrights' houses and sheds
+E116.play | soulValley | lampOrchids | -3671/1801 | s=10 h=3 d=18 hours=11,22 | orchid shades on the slope, the mill beside them
+E118.play | soulValley | lampNeedles | -3201/2854 | s=12 h=4 d=24 hours=11,22 | the needle houses round their court
+E053.play | redDust | bittersweetVale | 1845/665 | s=14 h=3 d=26 hours=11,22 | the houses of the vale round the plum tree
+E054.play | redDust | compassThatWillNotSettle | 516/-1074 | s=12 h=0.8 d=16 hours=11,22 | the terrace with the compass laid into it
+E061.play | redDust | arrowOrchard | 1456/-2388 | s=3 h=1 d=9 hours=11,22 | the cairn with arrows in it, old trees behind
+E068.play | redDust | dustwheelCircle | 2083/-355 | s=14 h=3 d=26 hours=11,22 | stands, barns and awnings by the race line
+E071.play | redDust | fordkeepersRest | 3835/-2223 | s=14 h=3 d=24 hours=11,22 | the houses above the ford
+E322.play | fallenBattlefield | parleyTable | 1194.87/-5494.33 | s=2.5 h=0.6 d=8 hours=11,22 | the stone table and its seats
+E327.play | fallenBattlefield | letterCart-pang | 3404.96/-3997.91 | s=4 h=1 d=10 hours=11,22 | the letter cart. It moves on every two days, so one of these four stops has it
+E327.play | fallenBattlefield | letterCart-well | 3854.09/-4058.96 | s=4 h=1 d=10 hours=11,22 | the same, at Last Well
+E327.play | fallenBattlefield | letterCart-rest | 2467.04/-3886.09 | s=4 h=1 d=10 hours=11,22 | the same, at Banner's Rest
+E327.play | fallenBattlefield | letterCart-order | 2899.91/-3235.1 | s=4 h=1 d=10 hours=11,22 | the same, at the Order of the Level Grave
+E329.play | fallenBattlefield | dogsOfTheLeftWing | 3478.3/-2730.14 | s=5 h=0.5 d=10 hours=11,22 | grey dogs lying about a mat before the wall
+# --- one view each
+E066.2 | redDust | map-11-a | !eye 428.4 -1817.4 9 75 25.6 0 hour=11 floor=11.43 | | the lands on the map mender's roof: can they be told?
+E066.2 | redDust | map-11-b | !eye 431.5 -1805.8 9 135 28.4 0 hour=11 floor=12.18 | | the same from another side
+E117.r2 | soulValley | mirrorBench | -3553/2714.5 | s=1.7 h=0.4 d=7 hour=11 | the stone bench, turned to the mirror hall
+E100.r2 | soulValley | lampBelow | -4207/3040.4 | s=1 h=0.4 d=28 from=40 one=1 hour=22 | the small lamp on the lane, seen from the lip
+E095.r1 | soulValley | kilnLamp | -2733.3/3046.4 | s=1.5 h=0.4 d=7 hour=21 | the lamp in the mouth of the cold kiln
+E064.1 | redDust | cityFountain | 1199.23/-1193.53 | s=3 h=0.7 d=8 hour=12 | water springing where the channel ends
+E095.r1 | soulValley | kilnChimney | -2759.97/3060.9 | s=5 h=11 d=32 one=1 hour=12 burst=2 every=2 | the chimney to its top: no smoke when the kilns are out
