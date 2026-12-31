@@ -1,0 +1,23 @@
+# Made by aim.mjs from aims-sea-sand-snow.txt; change the table, not this. Every eye was tried against the built land of World-e6: nothing solid stands between.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played thousandIsles> -out <dir>
+# E436.1a three slips side by side running down into the water
+thousandIsles-keelrest-slips-a eye 7960.2 -1137.0 2.5 300 2 0 hour=11 floor=0.0
+thousandIsles-keelrest-slips-b eye 7929.0 -1155.0 2.5 0 2 0 hour=11 floor=0.0
+# E436.1a E452.1 the new ship going down the slip (on the launch day, or once it is launched)
+thousandIsles-keelrest-ship-a eye 7963.3 -1075.8 2.5 200 1 0 hour=11 burst=10 every=3 floor=0.0
+thousandIsles-keelrest-ship-b eye 7982.5 -1098.8 2.5 260 1 0 hour=11 burst=10 every=3 floor=0.0
+# E440.1d E440.r1 the beam going round, from the sea (only after the lamp is lit)
+thousandIsles-lampNobodyLit-beam-a eye 10509.4 -1084.9 2.5 280 -2 0 hour=22 burst=8 every=3 floor=0.0
+thousandIsles-lampNobodyLit-beam-b eye 10450.0 -1043.4 2.5 150 -2 0 hour=22 burst=8 every=3 floor=0.0
+# E443.1 S1397 the islet standing in open water, from a boat
+thousandIsles-tenThousandWings-islet-a eye 8615.6 -1077.8 2.5 190 -0 0 hour=11 floor=0.0
+thousandIsles-tenThousandWings-islet-b eye 8657.7 -1113.2 2.5 250 -0 0 hour=11 floor=0.0
+# E443.2a E443.r1 undefined
+thousandIsles-tenThousandWings-rising run 8599 -1138 0 50 0 9 hour=11 burst=10 every=0.4
+# E443.2a E443.r1 undefined
+thousandIsles-tenThousandWings-rising-b run 8610 -1127 0 230 -6 9 hour=11 burst=10 every=0.4
+# E447.1 the late ferry on the water in rain at dusk, and is somebody in it?
+thousandIsles-lateBoat-ferry-a eye 9705.4 -2584.5 2.5 180 7 0 hour=18.5 weather=rain floor=0.0
+thousandIsles-lateBoat-ferry-b eye 9717.5 -2591.5 2.5 240 7 0 hour=18.5 weather=rain floor=0.0
+# E447.1 the same water at noon in clear weather: is the ferry gone?
+thousandIsles-lateBoat-noon-a eye 9705.4 -2584.5 2.5 180 7 0 hour=12 floor=0.0

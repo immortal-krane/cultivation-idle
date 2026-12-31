@@ -200,9 +200,8 @@ if is mouse; then # these move the real mouse: only while nobody uses the PC
 fi
 is long && { tour last-uses lastlands -only uses -journey -shots; } # up to two hours
 is long && run long $Q run $H/journey/long-check.py -minutes 120
-if is pictures; then # behind everything else: the views are aimed anew on 31 December, for the first lists mostly missed
-  for l in $LANDS; do # the pictures that the rows of a land wait for, from two sides, with the cultivator that played there
-    [ "$PART" = list ] || [ -n "$(newest $l)" ] && one pictures-$l "$(newest $l)" views -views "$V/e6-proof-$l.txt"; done
-  tour pictures-old-faults views -views "$V/e6-old-faults.txt" # is each old fault gone?
+if is pictures; then # views aimed anew on 31 December; a land whose new views are not here yet is left for later (mend.sh brings them)
+  for l in $LANDS old-faults; do f="$V/e6-proof-$l.txt"; [ $l = old-faults ] && f="$V/e6-old-faults.txt"; [ -s "$f" ] || { echo "== pictures-$l: its new views are not here yet, see mend.sh"; continue; }
+    if [ $l = old-faults ]; then tour pictures-$l views -views "$f"; elif [ "$PART" = list ] || [ -n "$(newest $l)" ]; then one pictures-$l "$(newest $l)" views -views "$f"; fi; done
 fi
 echo "== PART $PART DONE $(date '+%a %T')"
