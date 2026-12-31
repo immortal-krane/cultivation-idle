@@ -315,7 +315,7 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 
 ## Found in World-e7 by playing (31 December, afternoon)
 
-- **A stone heap lies on the hatch of the Dry Aqueduct** (Red Dust, 1240.6/-1194.6; picture `unity/out/e7/again-under-redDust/under-redDust-dryAqueduct-mouth.png`). A walker coming straight at it slides round the heap, misses the steps and is not taken in. Whether one gets in from the side is not tried. The heap is not in the layout: heaps of the same look lie scattered over that plain, so it is most likely strewn. Then nothing strewn may lie within about 4 m before a way down. Not mended. The 26 ways down of the new places are walked into next (`unity/out/e7/mouths`), to see where else.
+- **A stone heap lies on the hatch of the Dry Aqueduct** (Red Dust, 1240.6/-1194.6; picture `unity/out/e7/again-under-redDust/under-redDust-dryAqueduct-mouth.png`). A walker coming straight at it slides round the heap, misses the steps and is not taken in. Whether one gets in from the side is not tried. The heap is not in the layout: heaps of the same look lie scattered over that plain, so it is most likely strewn. Then nothing strewn may lie within about 4 m before a way down. Not mended. **Walked into afterwards, all 26 ways down of the new places (`unity/out/e7/mouths`, 14:31 to 14:55): 24 let one in and out again; this one is shut a second time in the same way; Yongsha in the Mirage Sands was not tried, because its tower opens only after a deed (`openTower`) that this account has not done.** So the heap is a fault of this one place.
 - **A light burns on where its lamp or fire is not:** ten glows on the bridges of High Loosetop on every evening, though the lamps stand there on one night of the year; a glow on bare ground by night at the two stops of the Ashen Wanderers (ridge and ford) where the camp is not. Seen in `rest-emberWastes` (campRidge-22, campFord-22) and `new-venomJungle` (highLoosetop-dusk-b). `DayLight.cs` picks its lights from the built list (`set.at`), and no check there asks whether the thing is shown.
 - **Cooling Ford, Ember:** the camp of the Ashen Wanderers at its stop by the river (4632/138) stands in the town's fenced vegetable beds.
 
@@ -323,6 +323,6 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 
 Nothing of it is written yet.
 
-1. **Red Dust:** nothing strewn on the way down into the Dry Aqueduct, nor on any other hatch that `unity/out/e7/mouths` shows shut; Arrow Orchard's old trees; the `cityFountain`.
+1. **Red Dust:** nothing strewn on the way down into the Dry Aqueduct, (the other hatches are free); Arrow Orchard's old trees; the `cityFountain`.
 2. **Lights that burn without their lamp** (`DayLight.cs`): High Loosetop's bridges, the Ashen Wanderers' stops at the ridge and the ford.
 3. **Ember:** the Ashen Wanderers' camp by the river out of Cooling Ford's vegetable beds.

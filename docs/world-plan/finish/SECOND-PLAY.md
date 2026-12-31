@@ -539,3 +539,7 @@ By script, on readied cultivators (`unity/out/e7/places-<land>`, with `-judge` b
 - **For a person:** the hidden places found from a clue, three in Red Dust besides the Toll Saint's tomb, two in the Battlefield besides Sappers' Town.
 - **Not gone into:** the parts under the ground of the Dry Aqueduct, the Toll Saint's tomb and Sappers' Town.
 - **Ember, not played:** coming to the Salamander's tomb by the way without a road; two places where the people were there already, so nobody was seen coming back.
+
+### Every way down of the new places (World-e7, 31 December, 14:31 to 14:55)
+
+`-savecheck under` on one test cultivator, `unity/out/e7/mouths` with pictures of the places below. **24 of 26: walked in, round and out again**, among them the Toll Saint's tomb and Sappers' Town, which the walks of the morning had not gone into. Not: the Dry Aqueduct (a stone heap on its hatch, FAULTS.md) and Yongsha (needs the deed that opens its tower; not tried). What is done down there, the tasks, is not part of this run.
