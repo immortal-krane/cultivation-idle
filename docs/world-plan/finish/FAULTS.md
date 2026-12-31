@@ -278,3 +278,10 @@ For the client or a pose:
 ## Falling under the world at Keelrest and the Shrine of the Whisker: not in the game (31 December)
 
 Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-b-day`) show the cultivator below the land. Tried in World-e6 (`unity/out/e6/fall`, 130 pictures, 0 exceptions): they stand at both places, and run off in all four directions for 16 seconds each. They cross the border on firm ground, wade or swim, or stop at a wall; nobody falls. The most likely cause is the picture tool: both places lie by a border, where `views-inside.mjs` does not know the ground (as at Envoy's Tomb). Not tried: coming by boat.
+
+## Told by the second PC of World-e5, not seen on this PC (31 December)
+
+- **Four walks stop short** (`places`): Lowcloud Landing at 10998.5/2601.8, 36 m before its end; the Court of the Kang Family at 2030.5/1269.7, 5.6 m; the Kite Jump at 2237.9/2337.8, 2.9 m; the foot of the Thunder Monastery at 3761.7/2342.0, 5.8 m. The walk plan was cut anew for World-e6: first see whether they stop there too.
+- **Roc's Sill:** set down there and opened again, one stands 38 m away and 29 m higher (5458.7/2310.5 at 535 m, then 5496.1/2306.3 at 564 m).
+- **Green Edge, Sands:** the winged tiger lies on a thatched roof. **The Diggers' Camp, Sands:** a man stands inside a dead tree. **Glasswind, Sands:** in one picture the cultivator is not drawn.
+- **The Stair That Goes Down, Cloudpiercer:** loose stones lie on the grass before it.
