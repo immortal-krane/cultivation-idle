@@ -543,3 +543,32 @@ By script, on readied cultivators (`unity/out/e7/places-<land>`, with `-judge` b
 ### Every way down of the new places (World-e7, 31 December, 14:31 to 14:55)
 
 `-savecheck under` on one test cultivator, `unity/out/e7/mouths` with pictures of the places below. **24 of 26: walked in, round and out again**, among them the Toll Saint's tomb and Sappers' Town, which the walks of the morning had not gone into. Not: the Dry Aqueduct (a stone heap on its hatch, FAULTS.md) and Yongsha (needs the deed that opens its tower; not tried). What is done down there, the tasks, is not part of this run.
+
+## World-e8 (packed 31 December, 17:44): the first look
+
+Seen in the game, on pictures looked at one by one (`unity/out/e8`):
+
+| Mend | What is seen |
+|---|---|
+| Red Dust, the hatch of the Dry Aqueduct | free; walked in, round and out (`hatch`, PASS) |
+| Arrow Orchard | red trees in rows, the oldest behind the cairn |
+| Dry Aqueduct, the mended channel | the water falls beside the wall; it still looks like a plain pale pole |
+| Hoofmarsh Stud | the herd stands on open grass |
+| Reed Landing, the seventh lamp | stands and burns on an account that has finished the deed |
+| Lamps that are not there | no glow on High Loosetop's bridges nor on Ember's empty ridge; with `-lampsalways` both are back; on the night of the lamps the bridges are lit |
+| Old Cloudsaddle | dark by night, one house lit |
+| Two skeletons at chess | sit at their board; a tree hides them from the south and stands close by on the east |
+
+Not settled: the apes in the water, Two Lantern Crossing, which canes rock, and what the lamp mend costs a frame (`frost2`, `cross`, `cost-*`).
+
+### The walk of the Marsh, 32 places (`places-blackwindMarsh-judge`)
+17 wait only for their pictures to be judged, 15 are open. Nothing was lost by any save. Four walks stuck:
+
+| Place | Stuck at | What is known |
+|---|---|---|
+| Basking Banks (E237) | -3254.3/-3403.8, -3258.9/-3406.2, -3358.9/-3443.7 | on the way as it is laid, 0.2 to 1.0 m under the level of the water: perhaps a fault of the land |
+| Blood Pool (E241) | -2896.7/-3602.1 | on the last leg, 24 m straight on from the lane's end |
+| Tomb of the Ninth Serpent (E244) | -880.0/-4152.3 | on the last leg, 32 m straight on |
+| Moon Piles (E258) | -2800.5/-3315.7 | on the last leg, 18 m straight on |
+
+For the last three the check's straight leg is the likely cause. **Not proven:** nobody has walked another way there yet.
