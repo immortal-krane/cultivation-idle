@@ -285,3 +285,11 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 - **Roc's Sill:** set down there and opened again, one stands 38 m away and 29 m higher (5458.7/2310.5 at 535 m, then 5496.1/2306.3 at 564 m).
 - **Green Edge, Sands:** the winged tiger lies on a thatched roof. **The Diggers' Camp, Sands:** a man stands inside a dead tree. **Glasswind, Sands:** in one picture the cultivator is not drawn.
 - **The Stair That Goes Down, Cloudpiercer:** loose stones lie on the grass before it.
+
+### Seen in World-e7: Soul Valley, Red Dust, Battlefield (31 December, ex-lands-1)
+
+- **Array Works, Soul Valley (E108.r1):** Mu Tou stands with his back to the flag rack he works at.
+- **Plumbank, Soul Valley (E124.r1):** the shelf of jars turns its bare back to those who come from the other side; the plum trees are still missing.
+- **Court of Names, Soul Valley (E113.r1):** the tray of finds is still a bare stair.
+- **Lamp Road, Soul Valley (E111.r2):** the wandering light passes close before a house door, and may seem to belong to the house.
+- **Eighteen places have no picture that shows them by day and by night** (named in the `next` of their `.play` rows). Mostly the eye of the picture stands behind trees or a slope; at the Fordkeeper’s Rest it stands under the ground. It is the aim of the check, not proven to be the land. **Three may be the land itself:** no cart is seen at the Letter Cart, no dogs at the Dogs of the Left Wing, no orchard at the Arrow Orchard.
