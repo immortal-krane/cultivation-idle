@@ -6,3 +6,5 @@ after-e6-journey-root
 after-e6-tour-clues
 after-e6-two-caves
 after-e6-hidden-rewards
+after-e6-dry-room
+after-e6-crabs-together

@@ -10,6 +10,9 @@ World-e7 is made only if real faults or missing pieces need it. The list (`set-7
 | `after-e6-flat-chips` (living-world) | no dark blue rims round the chips in a plastered wall by night | `resCommonG` upstairs by night with and without `-chiprims`, and by day: still a wall and not card |
 | `after-e6-journey-root` (prep-code) | nothing: the sect test no longer fails when it draws a Heavenly Root | done: 8 of 8, five times |
 | `after-e6-tour-clues` (prep-code) | nothing: the tour guesses by the clue and uses kept things | Mirage Sands and Thousand Isles with `-play -rounds 6 -answers guess-answers.json` |
+| `after-e6-dry-room` (the expansion) | one can walk to the lamp in the Roofs Below without being put outside | played in the test copy; again after the pack: `-savecheck under -only willowmere:roofsBelow` |
+| `after-e6-crabs-together` (the expansion) | the four crabs under the dyke stand by the fourth step | the same with `willowmere:sluiceUnderTheDyke`; no line "has no spot called" in the log |
+| `after-e6-two-caves` (the expansion) | nothing: the check goes into the cells and the round room too | done in the test copy, all PASS |
 
 If both are proven, `TurnsByItself = true` in `School.cs` turns walking by turns on. The order of play is in `WALKERS-PLAY-ORDER.md`: runs 1 to 5 with `-turns` in World-e6, 6 to 10 in World-e7.
 
