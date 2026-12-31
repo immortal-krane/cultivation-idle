@@ -1,0 +1,156 @@
+# Views for World-e7: what is still open after its first look (31 December, ex-lands-2). In order: what alone closes a row comes first.
+# AscendantDao.exe -savecheck views -views <this file> -only <part> -account <that has played the land> -out <dir>     one start for each part:
+#   -only emberWastes     -only kunlun     -only venomJungle     -only frostpeak     -only cloudpiercer     -only thousandIsles
+#   -only bridgeNight -wallday 2027-08-08     on the account of the Venom Jungle
+# The last three parts are only for the case that the second PC has not answered about its night pictures: any account will do.
+
+# --- a picture alone closes the row
+
+# E363.play the furnace and the vents from the ground, by day and by night
+emberWastes-vents-10-a eye 5092.8 -230.9 2.5 350 3 0 hour=10 floor=97.9
+emberWastes-vents-10-b eye 5112.9 -215.4 2.5 280 25 0 hour=10 floor=108.2
+emberWastes-vents-22-a eye 5092.8 -230.9 2.5 350 3 0 hour=22 floor=97.9
+emberWastes-vents-22-b eye 5112.9 -215.4 2.5 280 25 0 hour=22 floor=108.2
+# E363.play the same from the side that showed the vents well by day
+emberWastes-vents-22-c eye 5075.5 -197.3 2.5 30 17 0 hour=22 burst=4 every=2.2 floor=97.8
+# E371.play the camp of the Ashen Wanderers, if this is where it stands that day
+emberWastes-campRiver-10-a eye 4639.5 158.7 2.5 200 3 0 hour=10 floor=7.9
+emberWastes-campRiver-22-a eye 4639.5 158.7 2.5 200 3 0 hour=22 floor=7.9
+# E371.play the same, its stop on the ridge
+emberWastes-campRidge-10-a eye 4866.0 -208.4 2.5 180 4 0 hour=10 floor=24.8
+emberWastes-campRidge-22-a eye 4866.0 -208.4 2.5 180 4 0 hour=22 floor=24.8
+# E371.play the same, its stop at the ford
+emberWastes-campFord-10-a eye 4833.0 78.0 2.5 180 5 0 hour=10 floor=21.5
+emberWastes-campFord-22-a eye 4833.0 78.0 2.5 180 5 0 hour=22 floor=21.5
+# E294.1a five rams in the yard between the houses, none in a wall
+kunlun-pen-a eye 5821.8 1272.6 2.5 20 12 0 hour=10 floor=204.1
+kunlun-pen-b eye 5838.4 1289.2 2.5 250 21 0 hour=10 floor=206.3
+# E233.1 on the night of the bridges: the canopy with its lamps, no lamp in the air, two people on one bridge
+bridgeNight-highLoosetop-a stand 3856.0 -6255.0 0 45 8 5 hour=20 floor=73.9
+bridgeNight-highLoosetop-b stand 3860.0 -6251.2 0 225 8 5 hour=20 floor=73.4
+bridgeNight-highLoosetop-c stand 3871.0 -6236.5 0 200 4 6 hour=20 floor=74
+
+# --- what stops the walkers in Ember
+
+# E368.play what stops a walker here: steep ground
+emberWastes-stuckHermitage1-a eye 6999.3 -11.0 2.5 270 2 0 hour=10 floor=125.1
+emberWastes-stuckHermitage1-b eye 6995.8 -17.1 2.5 330 15 0 hour=10 floor=126.9
+# E368.play what stops a walker here: the wood pile, steep ground
+emberWastes-stuckHermitage2-a eye 6914.6 -1.0 2.5 270 -10 0 hour=10 floor=155.4
+emberWastes-stuckHermitage2-b eye 6905.2 5.6 2.5 160 14 0 hour=10 floor=158.3
+# E372.play what stops a walker here: steep ground beside the steps
+emberWastes-stuckBaths1-a eye 5449.2 292.8 2.5 320 18 0 hour=10 floor=166.4
+emberWastes-stuckBaths1-b eye 5449.8 304.4 2.5 210 -31 0 hour=10 floor=159.4
+# E372.play what stops a walker here: the rim of the hot spring
+emberWastes-stuckBaths2-a eye 5421.9 293.2 2.5 190 14 0 hour=10 floor=172.2
+emberWastes-stuckBaths2-b eye 5426.2 287.3 2.5 260 25 0 hour=10 floor=173.0
+
+# --- seen, but the row wants more, or its row is closed and this is the better view
+
+# E234.1c the new rope by the ferry's tower (only after its task)
+venomJungle-rope-a eye 3055.0 -4945.8 2.5 180 8 0 hour=11 floor=0.7
+venomJungle-rope-b eye 3064.5 -4951.3 2.5 240 14 0 hour=11 floor=2.0
+# E379.play the Herb Terraces, by day and by night
+emberWastes-pillTerrace-10-a eye 6399.4 -1615.7 2.5 30 2 0 hour=10 floor=27.0
+emberWastes-pillTerrace-10-b eye 6426.3 -1598.5 2.5 260 10 0 hour=10 floor=29.8
+emberWastes-pillTerrace-22-a eye 6399.4 -1615.7 2.5 30 2 0 hour=22 floor=27.0
+emberWastes-pillTerrace-22-b eye 6426.3 -1598.5 2.5 260 10 0 hour=22 floor=29.8
+# E311.1 the slabs of the mended road, flat in the street
+kunlun-road-a eye 9043.9 629.7 2.5 180 14 0 hour=11 floor=29.4
+kunlun-road-b eye 9053.7 618.0 2.5 280 15 0 hour=11 floor=29.6
+
+# --- by night, only if the second PC has not answered
+
+# E131.play by night
+frostpeak-fieldOfUnreturnedSwords-b-night stand 1337.3 1411.3 0 167 12 7 hour=22
+frostpeak-fieldOfUnreturnedSwords-a-night eye 1337.3 1411.3 2.5 167 6 0 hour=22
+# E132.play by night
+frostpeak-listeningBladeRetreat-b-night stand 668.9 1565.8 0 143 12 7 hour=22
+frostpeak-listeningBladeRetreat-a-night eye 668.9 1565.8 2.5 143 6 0 hour=22
+# E135.play E166.play by night
+frostpeak-lowthaw-b-night stand 3941.8 666.6 0 127 12 7 hour=22
+frostpeak-lowthaw-a-night eye 3941.8 666.6 2.5 127 6 0 hour=22
+# E136.play by night
+frostpeak-threeBlanketHouse-b-night stand 470.5 1836.3 0 263 12 7 hour=22
+frostpeak-threeBlanketHouse-a-night eye 470.5 1836.3 2.5 263 6 0 hour=22
+# E138.play by night
+frostpeak-painterOfOneMountain-b-night stand 3426.2 2180.3 0 325 12 7 hour=22
+frostpeak-painterOfOneMountain-a-night eye 3426.2 2180.3 2.5 325 6 0 hour=22
+# E139.play by night
+frostpeak-monkeysBath-b-night stand 3157.4 1851.8 0 267 12 7 hour=22
+frostpeak-monkeysBath-a-night eye 3157.4 1851.8 2.5 267 6 0 hour=22
+# E140.play by night
+frostpeak-eldersLarder-b-night stand 4228 2084.7 0 56 12 7 hour=22
+frostpeak-eldersLarder-a-night eye 4228 2084.7 2.5 56 6 0 hour=22
+# E145.play by night
+frostpeak-fourthWall-b-night stand 3172.2 2427.5 0 81 12 7 hour=22
+frostpeak-fourthWall-a-night eye 3172.2 2427.5 2.5 81 6 0 hour=22
+# E148.play by night
+frostpeak-politeToll-b-night stand 5113.1 2083.5 0 215 12 7 hour=22
+frostpeak-politeToll-a-night eye 5113.1 2083.5 2.5 215 6 0 hour=22
+# E160.play by night
+frostpeak-townFrostmarch-b-night stand 4069.2 2841.7 0 246 12 7 hour=22
+frostpeak-townFrostmarch-a-night eye 4069.2 2841.7 2.5 246 6 0 hour=22
+# E161.play by night
+frostpeak-townPinewatch-b-night stand 1708 2406.5 0 165 12 7 hour=22
+frostpeak-townPinewatch-a-night eye 1708 2406.5 2.5 165 6 0 hour=22
+# E162.play by night
+frostpeak-townColdforge-b-night stand 2780.7 2580.9 0 118 12 7 hour=22
+frostpeak-townColdforge-a-night eye 2780.7 2580.9 2.5 118 6 0 hour=22
+# E163.play E167.play by night
+frostpeak-townWarmwater-b-night stand 5013.3 2811.3 0 132 12 7 hour=22
+frostpeak-townWarmwater-a-night eye 5013.3 2811.3 2.5 132 6 0 hour=22
+# E164.play by night
+frostpeak-townSnowmelt-b-night stand 3692.1 1443.7 0 67 12 7 hour=22
+frostpeak-townSnowmelt-a-night eye 3692.1 1443.7 2.5 67 6 0 hour=22
+# E170.play by night
+cloudpiercer-stillrainMonastery-b-night stand 9671.8 3105.1 0 111 12 7 hour=22
+cloudpiercer-stillrainMonastery-a-night eye 9671.8 3105.1 2.5 111 6 0 hour=22
+# E172.play by night
+cloudpiercer-manOnTheLastStep-b-night stand 8550.9 3250.4 0 308 12 7 hour=22
+cloudpiercer-manOnTheLastStep-a-night eye 8550.9 3250.4 2.5 308 6 0 hour=22
+# E173.play by night
+cloudpiercer-secondCup-b-night stand 6299.1 2852.3 0 346 12 7 hour=22
+cloudpiercer-secondCup-a-night eye 6299.1 2852.3 2.5 346 6 0 hour=22
+# E174.play by night
+cloudpiercer-dewGarden-b-night stand 8039.9 2777.8 0 206 12 7 hour=22
+cloudpiercer-dewGarden-a-night eye 8039.9 2777.8 2.5 206 6 0 hour=22
+# E177.play by night
+cloudpiercer-apesWinery-b-night stand 8437.5 2349.4 0 93 12 7 hour=22
+cloudpiercer-apesWinery-a-night eye 8437.5 2349.4 2.5 93 6 0 hour=22
+# E178.play by night
+cloudpiercer-leopardsThreeDoors-b-night stand 8753.1 1952.4 0 242 12 7 hour=22
+cloudpiercer-leopardsThreeDoors-a-night eye 8753.1 1952.4 2.5 242 6 0 hour=22
+# E179.play by night
+cloudpiercer-nineGaps-b-night stand 6687.8 2265.6 0 206 12 7 hour=22
+cloudpiercer-nineGaps-a-night eye 6687.8 2265.6 2.5 206 6 0 hour=22
+# E182.play by night
+cloudpiercer-fieldOfEmptyRobes-b-night stand 10021.7 2424.6 0 32 12 7 hour=22
+cloudpiercer-fieldOfEmptyRobes-a-night eye 10021.7 2424.6 2.5 32 6 0 hour=22
+# E185.play E194.play by night
+cloudpiercer-undercliff-b-night stand 7752.1 1610.5 0 281 12 7 hour=22
+cloudpiercer-undercliff-a-night eye 7752.1 1610.5 2.5 281 6 0 hour=22
+# E187.play by night
+cloudpiercer-townCloudsaddle-b-night stand 8454 2935.1 0 36 12 7 hour=22
+cloudpiercer-townCloudsaddle-a-night eye 8454 2935.1 2.5 36 6 0 hour=22
+# E189.play by night
+cloudpiercer-townSaddlefields-b-night stand 8525.9 2628.5 0 29 12 7 hour=22
+cloudpiercer-townSaddlefields-a-night eye 8525.9 2628.5 2.5 29 6 0 hour=22
+# E190.play by night
+cloudpiercer-townStarsilver-b-night stand 7728.5 2788.2 0 27 12 7 hour=22
+cloudpiercer-townStarsilver-a-night eye 7728.5 2788.2 2.5 27 6 0 hour=22
+# E191.play by night
+cloudpiercer-townSeaward-b-night stand 9449.7 2124.6 0 85 12 7 hour=22
+cloudpiercer-townSeaward-a-night eye 9449.7 2124.6 2.5 85 6 0 hour=22
+# E448.play E454.play by night
+thousandIsles-townPearlhaven-b-night stand 9205.1 -2004.1 0 9 12 7 hour=22
+thousandIsles-townPearlhaven-a-night eye 9205.1 -2004.1 2.5 9 6 0 hour=22
+# E449.play by night
+thousandIsles-townGoldsteps-b-night stand 9631.8 -2094.3 0 113 12 7 hour=22
+thousandIsles-townGoldsteps-a-night eye 9631.8 -2094.3 2.5 113 6 0 hour=22
+# E450.play by night
+thousandIsles-townNetmend-b-night stand 8821.8 -2021.1 0 54 12 7 hour=22
+thousandIsles-townNetmend-a-night eye 8821.8 -2021.1 2.5 54 6 0 hour=22
+# E451.play by night
+thousandIsles-townLotusRing-b-night stand 9645.4 -3169.1 0 113 12 7 hour=22
+thousandIsles-townLotusRing-a-night eye 9645.4 -3169.1 2.5 113 6 0 hour=22

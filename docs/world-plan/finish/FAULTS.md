@@ -298,7 +298,7 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 
 Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Seafoot's road, no rams in the long house, lamps on the boards at High Loosetop, posts at the Beast Track; the woman of the Venom Jungle has a way home (build report, 0 without).
 
-- **Two walks in Ember snag twice each** and still arrive: Warm Snow Hermitage at 6992.3/-11.0 and 6907.6/-1.0, Twin Basin Baths at 5445.6/297.1 and 5420.7/286.3. Cause not known.
+- **Two walks in Ember snag twice each** and still arrive: Warm Snow Hermitage at 6992.3/-11.0 and 6907.6/-1.0, Twin Basin Baths at 5445.6/297.1 and 5420.7/286.3. By the built land, not yet by a picture: ground of 41 to 68 degrees beside the way at the first three, a wood pile at the second, and at the fourth the way runs through the hot spring. So it looks like the check’s own hand-laid way, not the land. Pictures: `views-e7-rest.txt`.
 - **The Struck Table, Kunlun:** four folded robes are to be seen, fourteen were laid down.
 - **Hornfold, Kunlun:** the gatepost has no horns, and the wall of the fourth step is a broken stump free in the lane.
 - **The Beast Track, Venom Jungle:** still no rings.
