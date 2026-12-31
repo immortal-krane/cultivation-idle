@@ -328,7 +328,7 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 
 Nothing of it is written yet.
 
-1. **Red Dust:** nothing strewn on the way down into the Dry Aqueduct, (the other hatches are free); Arrow Orchard's old trees; the `cityFountain`. Written: `after-e7-dust-ways-free` (the heap was in the land's own plan; the kit has no fountain, so the water falls down the wall).
+1. **Red Dust:** nothing strewn on the way down into the Dry Aqueduct, (the other hatches are free); Arrow Orchard's old trees; the `cityFountain`. Written: `after-e7-dust-ways-free` (the heap was in the land's own plan; the kit has no fountain, so the water falls down the wall). **In World-e8 the way down and the orchard are right; the water is not yet (below).**
 2. **Lights that burn without their lamp** (`DayLight.cs`): High Loosetop's bridges, the Ashen Wanderers' stops at the ridge and the ford. Written: `after-e7-lights-with-their-lamps`.
 3. **Ember:** the Ashen Wanderers' camp by the river out of Cooling Ford's vegetable beds.
 4. **From the second round of pictures:** Old Cloudsaddle dark by night but for one house; the bathing apes into a pool (both written: `after-e7-left-houses-dark`, `after-e7-frostpeak-quiet`); the deer before the sled (the kit has none); the birds of Ten Thousand Wings.
@@ -340,11 +340,16 @@ Nothing of it is written yet.
 
 ### Seen in World-e7: Willowmere, Soul Valley, Azure, Battlefield (31 December, evening, ex-lands-1)
 
-- **Two Lantern Crossing (E004.2):** once lit, the burning lantern stands beside the dark one (`crossingLanternOut`), which stays. Written: `after-e7-willow-to-see`.
-- **Whistling Canes (E009.r1, E009.2b):** `cane1` to `cane8`, `still1` to `still5` and `newCanes` use `node_cut_purple_bamboo`, which is a purple stump and no cane. Written: `after-e7-willow-to-see`.
+- **Two Lantern Crossing (E004.2):** once lit, the burning lantern stands beside the dark one (`crossingLanternOut`), which stays. Written: `after-e7-willow-to-see`. **Right in World-e8.**
+- **Whistling Canes (E009.r1, E009.2b):** `cane1` to `cane8`, `still1` to `still5` and `newCanes` use `node_cut_purple_bamboo`, which is a purple stump and no cane. Written: `after-e7-willow-to-see`. **Right in World-e8.**
 - ~~Reed Landing (E018.3): the lamp at the seventh window is not seen~~ **No fault of the lamp (31 December, asked of World-e7’s own engine).** The deed has three parts, and the account of the two pictures has done one: `seventhLamp` is rightly “gone”. With all three done the engine says “there”. What was wrong was the light without its lamp, and that is mended for World-e8. Still to see: one picture on an account that has finished the deed.
-- **Hoofmarsh Stud (E011.1a):** the herd grazes against the house, one buffalo on its doorstep; a little further out would be better. Written: `after-e7-willow-to-see`.
+- **Hoofmarsh Stud (E011.1a):** the herd grazes against the house, one buffalo on its doorstep; a little further out would be better. Written: `after-e7-willow-to-see`. **Right in World-e8.**
 - **Lamp Road (E111.1a):** the twenty people with lanterns (4 to 6 h) are not there at half past four.
 - **Seclusion Terrace, Azure (E041.play):** a bare slope with firs; no terrace, bench or mat is seen.
 - **The lane to the Basking Banks, Blackwind Marsh:** near -3254/-3404 the lane as built cuts a corner of the layout (which goes round by -3250/-3398) and runs through a gully, half a metre under the water with a bank of some 1.5 m behind it; the walk of World-e8 stuck there twice. The check now goes round it on dry ground; the lane itself is open.
 - **Moon Piles, Blackwind Marsh:** no lane or boardwalk leads on to its decks; on foot one comes there over open ground from the north (-2838/-3254 to -2778/-3254, wading at most). By the ground's heights, not walked yet.
+
+### Seen in World-e8: Willowmere and Red Dust (31 December, evening, ex-lands-1)
+
+- **Dry Aqueduct (E064.1):** the falling water is a stiff pale pole with corners (`Fall` in `Changed.cs`, a plain rod), and the pool under it a flat disc in two blues whose edge the sand cuts off. Pictures `dust/E064.1-cityFountain-a` and `-b`. Between the walls of the channel no water is seen from there. Not mended.
+- **Hoofmarsh Stud, the wallow:** beside the cultivator at -352/-1764 the shallow water ends on the ground in steps like a stair, not in a shore line. Picture `will/herd-12`, below on the left. Whether it was so before World-e8 was not looked at. Not mended.
