@@ -233,6 +233,10 @@ For the next build of the lands (layout), all seen in the pictures unless it say
 - **The Beast Track, Venom Jungle (E223.1a):** no rings and no sign of the way. Seven posts or hoops along the round.
 - **High Loosetop, Venom Jungle (E233.1), read in the layout and not seen:** `lampsOnBridges` (3861/-6246) and `garlands` (3847/-6257, up 2.5) have no height of the deck, while the lamps of the night of the bridges have one (`up` 12.9 and 14.3). They may come down on the ground under the trees: to look at when it is built.
 
+**Written on 31 December for World-e7, if the two lands are built again:** the first four points above, all Kunlun, in `patches/after-e6-kunlun-to-press`; the scorpions of Emberhook in `patches/after-e6-ember-on-the-wall`. The Pill Terraces stay as they are.
+
+**Not in either, for they lie in other lands:** Dewfield (Leviathan Coast), Goldsteps (Thousand Isles), Ropewater and High Loosetop (Venom Jungle). High Loosetop, measured in the built land: the reading holds and there is more to it. All five pieces of `changed` have no height of the deck (it lies 74 m up, the ground there 59 to 61), and `lampsOnBridges` and `garlands` also lie some metres beside every deck and bridge. A height alone would hang them in the air: each wants a new spot as well.
+
 For the client or a pose:
 
 - **The great serpent among its skins, Coast (E398.2b):** it rears with open jaws where it should sleep.

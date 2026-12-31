@@ -1,0 +1,110 @@
+diff --git a/shared/world/spots/emberWastes.json b/shared/world/spots/emberWastes.json
+index 51b6a68..21727f9 100644
+--- a/shared/world/spots/emberWastes.json
++++ b/shared/world/spots/emberWastes.json
+@@ -10950,23 +10950,51 @@
+       "id": "nearTheLamp",
+       "beast": "emberScorpion",
+       "long": 0.35,
+-      "n": [2, 2],
+-      "how": "about",
+-      "apart": 0.9,
+       "hours": [19, 5],
+-      "at": [6104.64, -1693.72],
+-      "does": "lies"
++      "at": [6102.03, -1694.98],
++      "up": 1.6,
++      "facing": 77,
++      "does": "clings"
++     },
++     {
++      "id": "nearTheLamp2",
++      "beast": "emberScorpion",
++      "long": 0.35,
++      "hours": [19, 5],
++      "at": [6101.59, -1693.03],
++      "up": 2.05,
++      "facing": 77,
++      "does": "clings"
+      },
+      {
+       "id": "byTheBaskets",
+       "beast": "emberScorpion",
+       "long": 0.3,
+-      "n": [3, 3],
+-      "how": "about",
+-      "apart": 0.9,
+       "hours": [19, 5],
+-      "at": [6083.36, -1712.47],
+-      "does": "lies"
++      "at": [6081.57, -1708.86],
++      "up": 1.95,
++      "facing": 176,
++      "does": "clings"
++     },
++     {
++      "id": "byTheBaskets2",
++      "beast": "emberScorpion",
++      "long": 0.3,
++      "hours": [19, 5],
++      "at": [6083.41, -1708.73],
++      "up": 1.6,
++      "facing": 176,
++      "does": "clings"
++     },
++     {
++      "id": "byTheBaskets3",
++      "beast": "emberScorpion",
++      "long": 0.3,
++      "hours": [19, 5],
++      "at": [6084.36, -1708.66],
++      "up": 2.1,
++      "facing": 176,
++      "does": "clings"
+      }
+     ]
+    },
+diff --git a/src/steam/checks/emberWalls.test.ts b/src/steam/checks/emberWalls.test.ts
+new file mode 100644
+index 0000000..b1e198c
+--- /dev/null
++++ b/src/steam/checks/emberWalls.test.ts
+@@ -0,0 +1,22 @@
++// The scorpions of Emberhook sit on the walls by night, as everybody there says, and not in the middle of the street.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++interface Beast { id: string; does: string; at: [number, number]; up?: number; facing?: number }
++const { run } = (JSON.parse(readFileSync('shared/world/spots/emberWastes.json', 'utf8')) as { places: Record<string, { run: { beasts: Beast[] } }> }).places.townEmberhook;
++/** The two walls, as they stand in the built land: a corner, the other corner, and the way the wall looks. */
++const WALLS = [{ from: [6102.28, -1695.81], to: [6099.94, -1685.45], looks: 77 }, { from: [6081.37, -1708.91], to: [6086.33, -1708.56], looks: 176 }];
++
++describe('the scorpions of Emberhook', () => {
++  it.each(run.beasts.map((b) => [b.id, b] as const))('%s sits on a wall, over a hand and under an eye', (_id, b) => {
++    expect(b.does).toBe('clings');
++    expect(b.up).toBeGreaterThan(1.4);
++    expect(b.up).toBeLessThan(2.3);
++    const off = WALLS.map(({ from: [e, n], to: [f, m], looks }) => {
++      const l = Math.hypot(f - e, m - n), along = ((b.at[0] - e) * (f - e) + (b.at[1] - n) * (m - n)) / l, off = Math.abs((b.at[0] - e) * (m - n) - (b.at[1] - n) * (f - e)) / l;
++      return along > 0 && along < l && looks === b.facing ? off : Infinity;
++    });
++    expect(Math.min(...off)).toBeLessThan(0.15);
++  });
++  it('there are five of them', () => { expect(run.beasts).toHaveLength(5); });
++});
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
+index 9c1babe..12e1f88 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
+@@ -116,9 +116,10 @@ namespace AscendantDao.Game
+             at = OnWay(t.walk, Mathf.Min(s, t.length), out ahead); if (back) ahead = -ahead; yaw = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
+         }
+ 
+-        /// <summary>The ground under it; for one that flies, so far over the land.</summary>
++        /// <summary>The ground under it; for one that flies, so far over the land, and for one on a wall, so far over the wall's foot.</summary>
+         bool Floor(Turn t, Vector3 at, out float y)
+         {
++            if (t.does == "clings" && t.up > 0f) { Vector3 foot; bool held = About(at, 0f, out foot); y = foot.y + t.up; return held; } // on a wall: so far over the ground at its foot
+             if (t.does == "flies") { y = rig.streamer != null ? rig.streamer.CoarseHeight(at.x, at.z) + t.up : 0f; return rig.streamer != null; }
+             Vector3 on; bool ok = About(at, t.up, out on); y = on.y; return ok;
+         }

@@ -1,0 +1,426 @@
+diff --git a/shared/world/spots/kunlun.json b/shared/world/spots/kunlun.json
+index 2267faa..c93cc50 100644
+--- a/shared/world/spots/kunlun.json
++++ b/shared/world/spots/kunlun.json
+@@ -348,6 +348,19 @@
+       "on": "level",
+       "exact": true,
+       "facing": 304.0
++     },
++     {
++      "id": "douIronWoolClan15",
++      "name": "the rams' trough",
++      "of": "douIronWoolClan",
++      "model": "beastLogTrough",
++      "size": [2.3, 0.8, 0.6],
++      "near": [5829.3, 1284.9],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 180
+      }
+     ]
+    },
+@@ -514,7 +527,7 @@
+     ],
+     "things": {
+      "pen": {
+-      "at": [5812.96, 1284.42],
++      "at": [5829.4, 1283.8],
+       "reach": 2.2
+      },
+      "horns": {
+@@ -528,11 +541,11 @@
+       "facing": 284
+      },
+      "messenger": {
+-      "at": [5812.96, 1285.42],
++      "at": [5824.2, 1281.4],
+       "reach": 2.2
+      },
+      "bales": {
+-      "at": [5811.96, 1284.42],
++      "at": [5831.4, 1284.2],
+       "reach": 2.2
+      }
+     },
+@@ -714,9 +727,9 @@
+       "beast": "stonehornRam",
+       "n": [5, 5],
+       "how": "about",
+-      "apart": 2.4,
++      "apart": 1.9,
+       "hours": [6, 20],
+-      "at": [5816.96, 1281.42],
++      "at": [5826.2, 1284.8],
+       "does": "grazes"
+      },
+      {
+@@ -861,6 +874,71 @@
+       "on": "level",
+       "exact": true,
+       "facing": 170.0
++     },
++     {
++      "id": "unswornHouse7",
++      "name": "the book on its stand",
++      "of": "unswornHouse",
++      "model": "bookOnStand",
++      "size": [0.6, 0.4, 0.9],
++      "near": [9070.32, 1231.39],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 170
++     },
++     {
++      "id": "unswornHouse8",
++      "name": "the planting list",
++      "of": "unswornHouse",
++      "model": "wtNoticeBoard",
++      "size": [0.9, 0.4, 1.9],
++      "near": [9079.74, 1215.99],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 350
++     },
++     {
++      "id": "unswornHouse9",
++      "name": "the fortieth jar",
++      "of": "unswornHouse",
++      "model": "slotJar",
++      "size": [0.5, 0.5, 0.6],
++      "near": [9062.35, 1220.83],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 90
++     },
++     {
++      "id": "unswornHouse10",
++      "name": "the worn boards",
++      "of": "unswornHouse",
++      "model": "footBoards",
++      "size": [1.4, 1.0, 0.1],
++      "near": [9078.37, 1229.15],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 221
++     },
++     {
++      "id": "unswornHouse11",
++      "name": "the chair nobody sits on",
++      "of": "unswornHouse",
++      "model": "chairOnBoards",
++      "size": [2.1, 2.0, 1.1],
++      "near": [9076.99, 1227.56],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 41
+      }
+     ],
+     "roads": [
+@@ -3362,6 +3440,76 @@
+         "what": "seatStone",
+         "at": [15.38, 2.59],
+         "turn": 20.0
++       },
++       {
++        "what": "foldedRobe",
++        "at": [11.86, 8.37],
++        "turn": 287.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [12.21, 7.67],
++        "turn": 305.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [12.57, 6.97],
++        "turn": 304.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [12.92, 6.28],
++        "turn": 303.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [13.27, 5.58],
++        "turn": 302.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [13.62, 4.89],
++        "turn": 301.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [13.97, 4.19],
++        "turn": 300.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [11.15, 8.01],
++        "turn": 298.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [11.5, 7.31],
++        "turn": 297.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [11.85, 6.61],
++        "turn": 296.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [12.2, 5.92],
++        "turn": 295.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [12.55, 5.22],
++        "turn": 294.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [12.91, 4.53],
++        "turn": 293.8
++       },
++       {
++        "what": "foldedRobe",
++        "at": [13.26, 3.83],
++        "turn": 292.8
+        }
+       ]
+      }
+@@ -5447,7 +5595,23 @@
+     "marks with no thing to be at, set by the script: behindLast, bulge, cope, foot, narrow, topField"
+    ],
+    "wrong": [],
+-   "entries": {},
++   "entries": {
++    "places": [
++     {
++      "id": "townHornfold0",
++      "name": "a gatepost",
++      "of": "townHornfold",
++      "model": "gatePostStump",
++      "size": [1.1, 1.1, 2.0],
++      "near": [5879.8, 781.0],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 90
++     }
++    ]
++   },
+    "run": {
+     "spot": "kunlun:townHornfold",
+     "land": "kunlun",
+@@ -5530,8 +5694,8 @@
+     "changed": [
+      {
+       "id": "fourthWall",
+-      "model": "cutStoneShelf",
+-      "at": [5881.44, 784.74],
++      "model": "wallStumpB",
++      "at": [5881.3, 784.74],
+       "facing": 181
+      }
+     ],
+@@ -5581,7 +5745,36 @@
+     "marks with no thing to be at, set by the script: home, soup, tomorrow, you"
+    ],
+    "wrong": [],
+-   "entries": {},
++   "entries": {
++    "places": [
++     {
++      "id": "townUnderfall0",
++      "name": "the bench in the spray",
++      "of": "townUnderfall",
++      "model": "benchCut",
++      "size": [1.6, 0.34, 0.5],
++      "near": [5650.48, 1700.59],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 226
++     },
++     {
++      "id": "townUnderfall1",
++      "name": "the trickle from the falls",
++      "of": "townUnderfall",
++      "model": "springRunnel",
++      "size": [3.2, 1.0, 0.4],
++      "near": [5650.3, 1698.4],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 226
++     }
++    ]
++   },
+    "run": {
+     "spot": "kunlun:townUnderfall",
+     "land": "kunlun",
+@@ -5674,7 +5867,23 @@
+     "marks with no thing to be at, set by the script: barley, bend1, bend2, bend3, bend4, drain1, drain2, drain3, ford, lay1, lay2, lay3"
+    ],
+    "wrong": [],
+-   "entries": {},
++   "entries": {
++    "places": [
++     {
++      "id": "townSeafoot0",
++      "name": "a worn brake log",
++      "of": "townSeafoot",
++      "model": "driftwoodB",
++      "size": [1.7, 0.9, 0.3],
++      "near": [9039.71, 623.02],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 60
++     }
++    ]
++   },
+    "run": {
+     "spot": "kunlun:townSeafoot",
+     "land": "kunlun",
+@@ -5809,9 +6018,31 @@
+     "changed": [
+      {
+       "id": "mendedRoad",
+-      "model": "cutBlocks",
+-      "at": [9035.41, 619.49],
+-      "facing": 51
++      "model": "slabWalk",
++      "at": [9043.9, 616.0],
++      "up": 0.05,
++      "facing": 90
++     },
++     {
++      "id": "mendedRoad",
++      "model": "slabWalk",
++      "at": [9043.9, 618.5],
++      "up": 0.05,
++      "facing": 90
++     },
++     {
++      "id": "mendedRoad",
++      "model": "slabWalk",
++      "at": [9043.9, 621.0],
++      "up": 0.05,
++      "facing": 90
++     },
++     {
++      "id": "mendedRoad",
++      "model": "slabWalk",
++      "at": [9043.9, 623.5],
++      "up": 0.05,
++      "facing": 90
+      },
+      {
+       "id": "wayMark",
+diff --git a/src/steam/checks/kunlunPieces.test.ts b/src/steam/checks/kunlunPieces.test.ts
+new file mode 100644
+index 0000000..98d6993
+--- /dev/null
++++ b/src/steam/checks/kunlunPieces.test.ts
+@@ -0,0 +1,43 @@
++// Where one presses in Kunlun, something stands that one can see: a book, a list, a jar, robes, a gatepost, a bench, a log.
++// Seen in the pictures of 31 December: bare ground at all of them, five rams in the rooms of a house, and a road mended with a stack of blocks.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++type At = [number, number];
++interface Piece { id: string; model: string; near: At; facing: number; about?: { what: string; at: At }[] }
++interface Place { entries: { places?: Piece[] }; run: { things: Record<string, { at: At }>; changed?: { id: string; model: string; at: At }[]; beasts?: { id: string; at: At; apart: number; n: number[] }[] } }
++const { places } = JSON.parse(readFileSync('shared/world/spots/kunlun.json', 'utf8')) as { places: Record<string, Place> };
++const kit = new Set((JSON.parse(readFileSync('art/models/steam/kit/kit.json', 'utf8')) as { variants: { name: string }[] }).variants.map((v) => v.name));
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++/** Where a small piece `about` a place comes to lie: to its right, in front of it. */
++const beside = (p: Piece, [side, out]: At): At => { const a = (p.facing * Math.PI) / 180, e = Math.sin(a), n = Math.cos(a); return [p.near[0] - n * side + e * out, p.near[1] + e * side + n * out]; };
++const pieces = (p: Place) => (p.entries.places ?? []).flatMap((x) => [{ model: x.model, at: x.near }, ...(x.about ?? []).map((a) => ({ model: a.what, at: beside(x, a.at) }))]);
++
++describe('what one presses in Kunlun can be seen', () => {
++  it.each([
++    ['unswornHouse', 'errand', 'bookOnStand'], ['unswornHouse', 'list', 'wtNoticeBoard'], ['unswornHouse', 'jar', 'slotJar'], ['unswornHouse', 'hall', 'footBoards'], ['struckTable', 'robes', 'foldedRobe'],
++    ['townHornfold', 'horns', 'gatePostStump'], ['townUnderfall', 'spray', 'benchCut'], ['townUnderfall', 'spout', 'springRunnel'], ['townSeafoot', 'brake', 'driftwoodB'], ['douIronWoolClan', 'pen', 'beastLogTrough'],
++  ])('%s, %s: a %s within reach', (place, thing, model) => {
++    const p = places[place];
++    expect(kit.has(model)).toBe(true);
++    expect(Math.min(...pieces(p).filter((x) => x.model === model).map((x) => far(x.at, p.run.things[thing].at)))).toBeLessThan(1.3);
++  });
++  it('there are fourteen robes, and none lies under the stone in the row', () => {
++    const p = places.struckTable, robes = pieces(p).filter((x) => x.model === 'foldedRobe'), stone = p.run.changed!.find((c) => c.id === 'gapInTheRow')!;
++    expect(robes).toHaveLength(14);
++    expect(Math.min(...robes.map((r) => far(r.at, stone.at)))).toBeGreaterThan(1.3);
++  });
++  it('the rams stand in the yard by their trough, and in no house', () => {
++    const p = places.douIronWoolClan, pen = p.run.beasts!.find((b) => b.id === 'pen')!, out = pen.apart * 0.62 * Math.sqrt(pen.n[1] - 1 + 0.35); // Watch.Place, "about"
++    for (const h of p.entries.places!.filter((x) => /^hm/.test(x.model))) {
++      const a = (h.facing * Math.PI) / 180, d: At = [pen.at[0] - h.near[0], pen.at[1] - h.near[1]], deep = Math.abs(d[0] * Math.sin(a) + d[1] * Math.cos(a)), wide = Math.abs(d[0] * Math.cos(a) - d[1] * Math.sin(a)), [w, dp] = (h as unknown as { size: number[] }).size;
++      expect(deep > dp / 2 + out || wide > w / 2 + out, `${h.id} ${deep.toFixed(1)} ${wide.toFixed(1)}`).toBe(true);
++    }
++    expect(far(pen.at, p.run.things.pen.at)).toBeLessThan(5);
++  });
++  it('the mended road lies flat, and the wall of the fourth step is a low wall', () => {
++    const road = places.townSeafoot.run.changed!.filter((c) => c.id === 'mendedRoad');
++    expect(road.map((c) => c.model)).toEqual(['slabWalk', 'slabWalk', 'slabWalk', 'slabWalk']);
++    expect(places.townHornfold.run.changed!.find((c) => c.id === 'fourthWall')!.model).toBe('wallStumpB');
++  });
++});
+diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
+index 20e190a..8378af6 100644
+--- a/src/steam/mapShipped.ts
++++ b/src/steam/mapShipped.ts
+@@ -181,7 +181,7 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "kunlun:backPracticeCourt": {"at":[8640,1232],"up":193,"reach":40,"kind":"drill","zoom":2,"who":{"wall":[8628,1220],"sentinels":[8632,1219],"cushion":[8635,1221],"feet":[8632,1220]}},
+   "kunlun:boneShelf": {"at":[5408,1424],"up":192,"reach":75,"kind":"wild","zoom":2,"out":{"hornfold":[5862,787]},"who":{"leng":[5392,1416],"heap":[5396,1419],"edge":[5390,1418]}},
+   "kunlun:brineSpring": {"at":[9456,912],"up":9,"reach":12,"kind":"place","zoom":2,"who":{"xin":[9455,911],"bench":[9455,910],"spring":[9462,910]}},
+-  "kunlun:douIronWoolClan": {"at":[5808,1296],"up":203,"reach":50,"kind":"place","zoom":1,"plain":true,"who":{"jin":[5809,1290],"yin":[5813,1283],"tie":[5820,1289],"mian":[5833,1311],"hong":[5823,1298],"sheng":[5840,1271],"pen":[5813,1284],"horns":[5811,1294],"vat":[5810,1266],"messenger":[5813,1285],"bales":[5812,1284]}},
++  "kunlun:douIronWoolClan": {"at":[5808,1296],"up":203,"reach":50,"kind":"place","zoom":1,"plain":true,"who":{"jin":[5809,1290],"yin":[5813,1283],"tie":[5820,1289],"mian":[5833,1311],"hong":[5823,1298],"sheng":[5840,1271],"pen":[5829,1284],"horns":[5811,1294],"vat":[5810,1266],"messenger":[5824,1281],"bales":[5831,1284]}},
+   "kunlun:nightWinch": {"at":[6624,1472],"up":199,"reach":32,"kind":"wild","zoom":2,"rides":[{"id":"lift","kind":"lift","from":[6575,1510],"to":[6592,1493],"up":[0,0]}],"who":{"nie":[6611,1483],"zhuo":[6627,1481],"hao":[6624,1480],"fang":[6615,1474],"gou":[6628,1481],"crate":[6613,1478],"winch":[6621,1489]}},
+   "kunlun:ramWithTheMedicineBag": {"at":[6288,592],"up":203,"reach":12,"kind":"cart","zoom":2,"never":true,"by":["hour"],"who":{"hand":[6281,587],"foot":[6282,587],"ram":[6281,586]}},
+   "kunlun:ropeBasketLibrary": {"at":[7408,1616],"up":120,"reach":47,"kind":"place","zoom":2,"by":["weather","flight"],"rides":[{"id":"lift","kind":"lift","from":[7392,1600],"to":[7381,1588],"up":[0,0]}],"who":{"kang":[7412,1616],"goat":[7414,1609],"bees":[7413,1620],"roads":[7421,1612],"seat":[7411,1613],"desk":[7411,1614]}},
+diff --git a/src/steam/spots/more/kunlun.ts b/src/steam/spots/more/kunlun.ts
+index 9ff18d5..ba64216 100644
+--- a/src/steam/spots/more/kunlun.ts
++++ b/src/steam/spots/more/kunlun.ts
+@@ -793,7 +793,7 @@ export const MORE: More[] = [
+     },
+     newPeople: [{ id: 'weaver', by: 'horns', name: 'Suo Yue', who: 'She spins and knits, and keeps her door on the latch.', look: 'townswoman', hours: [6, 21], lines: [{ says: 'Feel that. No, you will not feel it, that is what is so good about it. It is on your hand already.' }, { says: 'He blows it every evening, for the dog. It is one note and a half. The neighbours have been very kind about it.', when: [chose(`${SHELF}.whistle`, 'boy')] }, { says: 'I had it here, against my front, the whole of the first night. Then I gave it to the boy. It was always meant to be bitten.', when: [chose(`${SHELF}.whistle`, 'mother')] }], works: [{ is: 'order', maker: `${HORN}.basket`, label: 'Have something made of soft wool' }] }],
+     newThings: [{ id: 'terrace', by: 'horns', name: 'A step of the hill', use: 'Look at the wall', offers: [`${HORN}.wall`], works: [{ is: 'grow', as: 'terrace', crops: ['spiritGrass', 'frostOrchid', 'jadeGinseng'], label: 'See to your own step', when: [did(`${HORN}.wall`)] }], text: [{ says: ['The hill has been made into stairs, and every stair is a field, as wide as a bed. On the fourth the wall has bulged, and the earth is looking out. Nobody has got round to it. It was Old Suo’s.'] }, { says: ['The wall on the fourth step stands straight. Between two stones somebody has left a gap, just as wide as a ram’s nose. They only want to look.'], when: [did(`${HORN}.wall`)] }] }],
+-    changed: [{ id: 'fourthWall', when: [did(`${HORN}.wall`)], model: 'cutStoneShelf', by: 'terrace' }],
++    changed: [{ id: 'fourthWall', when: [did(`${HORN}.wall`)], model: 'wallStumpB', by: 'terrace' }],
+     makers: [{ id: `${HORN}.basket`, place: HORN, who: 'weaver', name: 'Suo Yue’s basket', says: '“From their undersides, in the spring, by hand,” says Suo Yue. “They like it. They lean on you. The Dou shear with helmets on. I do not say anything against it.” She holds something up against you, and it is exactly your size.', makes: [{ what: 'furn_cushion', n: 1, uses: [['rabbit_fur', 6], ['spirit_grass', 4]], hours: 16 }, { what: 'furn_caneMat', n: 2, uses: [['thin_cane', 4], ['rabbit_fur', 1]], hours: 10 }, { what: 'cloud_silk_sheet', n: 2, uses: [['rabbit_fur', 2], ['spirit_thread', 1]], hours: 12 }], done: 'It is so soft that you do not notice when she puts it in your arms. You go on holding them out. “You have got it,” says Suo Yue.' }],
+     tasks: [
+       {
+@@ -839,7 +839,7 @@ export const MORE: More[] = [
+     id: SEA,
+     people: { pan: { offers: [`${SEA}.road`], works: [{ is: 'ride', line: `${SEA}.carts`, label: 'Ask who is going up' }, { is: 'gift', likes: ['beast_feed', 'wine_plum_season', 'smoked_perch'], says: 'He breaks it in two. The larger half goes to the left, without his looking. “She would only have asked what it was,” says Carter Pan Long.' }], lines: [{ says: 'You can see the SEA from it now. Eleven years I have been coming down here, and I had thought that it was a sort of a corridor. Barley stood there with her mouth open. She had hay in it.', when: [did(`${SEA}.road`)] }] } },
+     newPeople: [{ id: 'salt', by: 'brake', name: 'Mistress Yan of the salt loft', who: 'What comes down is stone. What goes up is hers.', look: 'stallholder', hours: [6, 20], serves: ['trade'], goods: ['copper_ore', 'iron_ore', 'spirit_rice'], lines: [{ says: 'Salt is for the upper villages, and vinegar is for whoever asks. I have a standing order for vinegar. Forty jars. It is three hundred years old. Nobody has ever cancelled it.' }, { says: 'They have written to me! From the house with the beans. “Please regard the order as filled.” I have framed it. My great-great-grandmother would have cried. She was a very orderly woman.', when: [did(`${HOUSE}.hall`)] }], asks: [{ id: 'six', when: [did(`${HOUSE}.papers`)], ask: 'Ask her about the six with the jars', says: '“They sat out there on the wall,” says Mistress Yan, “for nine days, and waited for a cart. It is in our book. We had carts.” She turns a jar until its label is in front. “They had all been hired the evening before,” she says, “for a wedding. It does not say whose. I have looked for that wedding for years. It may only have been a wedding.”' }] }],
+-    changed: [{ id: 'mendedRoad', when: [did(`${SEA}.road`)], model: 'cutBlocks', by: 'brake' }, { id: 'wayMark', when: [did(`${SEA}.road`)], model: 'wayMark', by: 'brake' }],
++    changed: [{ id: 'mendedRoad', when: [did(`${SEA}.road`)], model: 'slabWalk', by: 'brake' }, { id: 'wayMark', when: [did(`${SEA}.road`)], model: 'wayMark', by: 'brake' }],
+     rides: [{ id: `${SEA}.carts`, place: SEA, name: 'The salt carts, going up', by: 'cart', fare: 1, hours: [5, 17], says: '“Up is only work,” says Carter Pan Long. “You sit on the salt, and at the steep bit you get off and tell Barley how well she is doing. If you do not mean it, she stops.”', stops: [{ place: STONE, name: 'Ramstone Camp' }, { place: HORN, name: 'Hornfold' }, { place: SHRINE, name: 'The shrine at the top of the road' }, { place: BRINE, name: 'The red meadow' }], talk: ['You tell her how well she is doing. She turns one ear round. “You see?” says Carter Pan Long. “You meant it.”', 'A cart comes down with stone, and both of you stop, and the two mules talk for a while. It is not for you to hurry that.', 'He tells the tale going up. It has got the same people in it, but they are all twenty years younger, and in the end somebody leaves.', 'At the third bend somebody has left a stick for whoever is next. Pan Long takes off his hat to it. He does not know why either.'] }],
+     tasks: [{
+       id: `${SEA}.road`, title: 'Up out of the ditch', land: L, sub: 'Carter Pan Long', gives: { body: true }, when: { hours: [6, 18], done: [`${SEA}.tale`] },
