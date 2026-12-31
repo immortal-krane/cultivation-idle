@@ -15,6 +15,10 @@
 //   node docs/world-plan/finish/test-account.mjs <account folder> next <land> [days, 30] [--engine <engine.js>]
 //        "they were away since": looks up to 30 days of the game ahead, takes the day on which most of what is left is offered, and puts the save's last
 //        moment back by that much. The game itself lets the time go by when it opens the save (at most 60 days). Says 0 when nothing is left to wait for.
+//        stock and next also take --fetch: what will be finished in the making when the game opens the save goes into the ring, and its place is free. The game lets
+//        four things be made at a time, so without it a second run is told "You have 4 things being made already" and orders nothing. What is not finished stays,
+//        and so does what was pledged. An order takes real hours (1 to 16), so right after another run nothing is finished: --fetch all takes what is unfinished
+//        off the list as well, and gives nothing for it. It is no proof of fetching: a row that asks for that wants a run in which the tour fetches it.
 //   node docs/world-plan/finish/test-account.mjs <account folder> festivals <land>
 //        changes nothing: the dates to give the tour as -wallday (patches/tour-on-a-festival), and what is only there then
 // It touches nobody's cultivator but one called "(test)", keeps the save as it was beside it (slot0.before.json), and marks the save as edited, as it is:
@@ -71,6 +75,18 @@ export function stock(s) {
   for (const id of STOCK) s.bank[id] = Math.max(s.bank[id] ?? 0, 60)
   s.edited = true
   return `${raised} crafts raised to level 30; 60 each of ${STOCK.length} goods`
+}
+
+/** What is finished by the time the game opens the save, put into the ring and off the list. One that came out fine brings one more, never a better grade. */
+export function fetchMade(s, all = false) {
+  const w = s.kept.world, then = s.time.worldSec + Math.max(0, Date.now() - s.lastUpdate) / 1000
+  const ready = w.orders.filter((o) => o.maker !== 'house.pledges' && o.since + o.hours * 3600 <= then)
+  for (const o of ready) s.bank[o.what] = (s.bank[o.what] ?? 0) + o.n + (o.fine ? 1 : 0)
+  w.orders = w.orders.filter((o) => !ready.includes(o))
+  const off = all ? w.orders.filter((o) => o.maker !== 'house.pledges') : []
+  w.orders = w.orders.filter((o) => !off.includes(o))
+  if (ready.length || off.length) s.edited = true
+  return `fetched ${ready.length}: ${ready.map((o) => `${o.what} (${o.maker})`).join(', ') || 'nothing was finished'}; ${off.length} unfinished taken off; ${w.orders.length} still on the list`
 }
 
 /** What -only newwords wants of an account. The tasks are no proof of anything, so they are handed back by name (plain.json, `given`). */
@@ -181,6 +197,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const b = next(s, land, /^\d+$/.test(n ?? '') ? +n : 30, i > 0 ? process.argv[i + 1] : 'F:/AscendantDao-expansion/Builds/World-e2/AscendantDao_Data/StreamingAssets/engine/engine.js')
     console.log(b.days, b.days ? `days away; ${b.open.length} tasks can be taken up then` : 'nothing left that another day would open')
   } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, words, deeds, next or festivals?')
+  if (process.argv.includes('--fetch')) { if (how === 'stock' || how === 'next') console.log(fetchMade(s, process.argv[process.argv.indexOf('--fetch') + 1] === 'all')); else throw new Error('--fetch goes with stock or next. Nothing was changed.') }
   delete s.csum // it was right for the save as it was; the mark "edited" says the rest
   fs.writeFileSync(file, JSON.stringify(row))
 }
