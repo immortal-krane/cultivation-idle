@@ -1,7 +1,7 @@
 """Writes what a pack's runs on this PC found into the notes, and sends the notes. It only reads the runs' folder.
    python report.py <e4 or e5> [send | send-if-old]     send: now. send-if-old: only when the last sending is more than 30 minutes ago.
    Notes: Reference/Second-PC-<pack>-results.md (always written whole, from the logs) and Reference/<PACK>-tasks.md. Nobody else writes into these two.
-   What the places tours answered goes along whole, for the runs that press through the pages (uses, uses-again, asks): Reference/Second-PC-runs/<pack>-<run>-tour.txt, and places-uses.txt packed beside it (.txt.gz)."""
+   What the places tours answered goes along whole, for every sitting (places-uses.txt only for uses, uses-again and asks): Reference/Second-PC-runs/<pack>-<run>-tour.txt, and places-uses.txt packed beside it (.txt.gz)."""
 import glob, gzip, os, re, shutil, subprocess, sys, time
 sys.stdout.reconfigure(encoding='utf8', errors='replace')
 pack, how = sys.argv[1], (sys.argv[2:] or [''])[0]
@@ -19,8 +19,9 @@ ref = repo + '/Reference'; os.makedirs(ref, exist_ok=True); out = '%s/Second-PC-
 open(out, 'w', encoding='utf8', newline='\n').write('# World-%s on the second PC: what each run said\n\nWritten by `report.py` from the logs, %s. Not judged by anybody. An `old-` run must have a FAIL. Do not edit: it is written anew each time.\n\n| When | Run | State | Pass | Fail | Look | Exceptions |\n| --- | --- | --- | ---: | ---: | ---: | ---: |\n%s\n\n## The lines that are not a pass\n\n%s\n' % (pack, time.strftime('%d %b %H:%M'), '\n'.join(rows) or '| | none yet | | | | | |', '\n\n'.join(found) or 'None.'))
 if os.path.exists(x + '/tasks.md'): shutil.copyfile(x + '/tasks.md', '%s/%s-tasks.md' % (ref, pack.upper()))
 runs = ref + '/Second-PC-runs'; n = 0
-for d in sorted(glob.glob(x + '/tasks-*-uses') + glob.glob(x + '/tasks-*-uses-again') + glob.glob(x + '/tasks-*-asks')):
+for d in sorted(d for d in glob.glob(x + '/tasks-*') if os.path.isdir(d)):
     for f, end in (('places-tour.txt', '-tour.txt'), ('places-uses.txt', '-uses.txt.gz')):
+        if f == 'places-uses.txt' and not d.endswith(('uses', 'again', 'asks')): continue
         if not os.path.exists(d + '/' + f): print('MISSING %s in %s' % (f, d)); continue
         os.makedirs(runs, exist_ok=True); b = open(d + '/' + f, 'rb').read(); b = gzip.compress(b, mtime=0) if end.endswith('gz') else b; to = '%s/%s-%s%s' % (runs, pack, os.path.basename(d), end); n += 1
         if not os.path.exists(to) or open(to, 'rb').read() != b: open(to, 'wb').write(b)
