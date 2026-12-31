@@ -257,6 +257,8 @@ For the next build of the lands (layout), all seen in the pictures unless it say
 
 **Not in either, for they lie in other lands:** Dewfield (Leviathan Coast), Goldsteps (Thousand Isles), Ropewater and High Loosetop (Venom Jungle). High Loosetop, measured in the built land: the reading holds and there is more to it. All five pieces of `changed` have no height of the deck (it lies 74 m up, the ground there 59 to 61), and `lampsOnBridges` and `garlands` also lie some metres beside every deck and bridge. A height alone would hang them in the air: each wants a new spot as well.
 
+**Written later that day, for the Venom Jungle, if it is built again:** `patches/after-e6-jungle-lamps-and-halls` mends High Loosetop, Ropewater's rope, the way home of the townswoman at 6833/-6832, the way round the Beast Track (posts, not the rings: the kit has no hoop) and the spots of the Strangler Court (its halls still look alike, but for a cold hearth at the kitchens). The Ember patch waits for the next build of the Ember Wastes.
+
 For the client or a pose:
 
 - **The great serpent among its skins, Coast (E398.2b):** it rears with open jaws where it should sleep.

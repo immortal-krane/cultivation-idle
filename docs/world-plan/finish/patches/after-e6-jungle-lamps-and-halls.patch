@@ -1,0 +1,348 @@
+diff --git a/shared/world/spots/venomJungle.json b/shared/world/spots/venomJungle.json
+index 54308cc..54fca4b 100644
+--- a/shared/world/spots/venomJungle.json
++++ b/shared/world/spots/venomJungle.json
+@@ -4242,8 +4242,8 @@
+      {
+       "id": "ropeTurned",
+       "model": "ferryRopeNew",
+-      "at": [3100.15, -5042.03],
+-      "facing": 292
++      "at": [3055, -4956.8],
++      "facing": 345
+      },
+      {
+       "id": "oldRopeEnd",
+@@ -4428,6 +4428,19 @@
+         "turn": 0.0
+        }
+       ]
++     },
++     {
++      "id": "oldHundredPoisonsHut1",
++      "name": "a cottage",
++      "of": "oldHundredPoisonsHut",
++      "model": "hmJungleCottage",
++      "size": [9.4, 5.8, 7.0],
++      "near": [6743, -6829],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 90
+      }
+     ],
+     "walks": [
+@@ -4797,6 +4810,19 @@
+       "on": "level",
+       "exact": true,
+       "facing": 51.3
++     },
++     {
++      "id": "stranglerCourt10",
++      "name": "the smallest hearth",
++      "of": "stranglerCourt",
++      "model": "ashRing",
++      "size": [2, 2, 0.2],
++      "near": [2273.7, -4595.8],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 315
+      }
+     ],
+     "roads": [
+@@ -4891,27 +4917,27 @@
+       "reach": 2.2
+      },
+      "washHouse": {
+-      "at": [2232.61, -4618.73],
++      "at": [2231.2, -4639.1],
+       "reach": 2.2
+      },
+      "gateTower": {
+-      "at": [2236.21, -4623.67],
++      "at": [2217.2, -4647.9],
+       "reach": 2.2
+      },
+      "outerCourt": {
+-      "at": [2235.21, -4622.67],
++      "at": [2255, -4590],
+       "reach": 2.2
+      },
+      "kitchens": {
+-      "at": [2232.61, -4617.73],
++      "at": [2272.8, -4594.9],
+       "reach": 2.2
+      },
+      "musicHall": {
+-      "at": [2220.35, -4605.06],
++      "at": [2215.2, -4615.7],
+       "reach": 2.2
+      },
+      "uncleHall": {
+-      "at": [2236.21, -4624.67],
++      "at": [2240.3, -4586.2],
+       "reach": 2.2
+      }
+     },
+@@ -9733,34 +9759,108 @@
+     "changed": [
+      {
+       "id": "lampsOnBridges",
+-      "model": "boardwalkLamp",
+-      "at": [3861.33, -6245.86],
+-      "facing": 45
++      "model": "oilLampLit",
++      "at": [3864.64, -6248.07],
++      "facing": 0,
++      "up": 12.38
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3861.81, -6249.48],
++      "facing": 0,
++      "up": 12.04
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3859.69, -6253.02],
++      "facing": 0,
++      "up": 12.34
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3856.86, -6254.43],
++      "facing": 0,
++      "up": 13.02
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3861.22, -6238.9],
++      "facing": 0,
++      "up": 13.33
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3859.06, -6237.28],
++      "facing": 0,
++      "up": 13.63
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3856.39, -6237.6],
++      "facing": 0,
++      "up": 13.77
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3867.8, -6230.99],
++      "facing": 0,
++      "up": 13.81
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3867.73, -6226.87],
++      "facing": 0,
++      "up": 13.26
++     },
++     {
++      "id": "lampsOnBridges",
++      "model": "oilLampLit",
++      "at": [3865.73, -6223.26],
++      "facing": 0,
++      "up": 13.33
+      },
+      {
+       "id": "garlands",
+-      "model": "hangLanternRed",
+-      "at": [3846.89, -6256.63],
+-      "facing": 135,
+-      "up": 2.5
++      "model": "postLanternRed",
++      "at": [3864.8, -6238],
++      "facing": 296,
++      "up": 14.02
++     },
++     {
++      "id": "garlands",
++      "model": "postLanternRed",
++      "at": [3867.6, -6235.3],
++      "facing": 330,
++      "up": 14.3
+      },
+      {
+       "id": "secondBasket",
+       "model": "basketLiftBasket",
+-      "at": [3845.69, -6255.43],
+-      "facing": 135
++      "at": [3855.4, -6260.5],
++      "facing": 135,
++      "up": 12.74
+      },
+      {
+       "id": "rainButt",
+       "model": "goodsBarrels",
+-      "at": [3860.35, -6242.76],
+-      "facing": 90
++      "at": [3873.5, -6235.6],
++      "facing": 205,
++      "up": 14.17
+      },
+      {
+       "id": "schoolRail",
+       "model": "guideRopePost",
+-      "at": [3859.21, -6244.92],
+-      "facing": 67
++      "at": [3870.6, -6234.9],
++      "facing": 165,
++      "up": 14.27
+      }
+     ],
+     "rides": [
+@@ -13804,6 +13904,50 @@
+       "exact": true,
+       "facing": 46
+      }
++    ],
++    "posts": [
++     {
++      "model": "raceTurnPost",
++      "at": [4423.5, -5266.3],
++      "facing": 180,
++      "prop": true
++     },
++     {
++      "model": "raceTurnPost",
++      "at": [4399.7, -5269.1],
++      "facing": 180,
++      "prop": true
++     },
++     {
++      "model": "raceTurnPost",
++      "at": [4412, -5272.8],
++      "facing": 180,
++      "prop": true
++     },
++     {
++      "model": "raceTurnPost",
++      "at": [4421.3, -5290.1],
++      "facing": 180,
++      "prop": true
++     },
++     {
++      "model": "raceTurnPost",
++      "at": [4396.8, -5317.5],
++      "facing": 180,
++      "prop": true
++     },
++     {
++      "model": "raceTurnPost",
++      "at": [4388.2, -5301.7],
++      "facing": 180,
++      "prop": true
++     },
++     {
++      "model": "raceTurnPost",
++      "at": [4369.7, -5297],
++      "facing": 180,
++      "prop": true
++     }
+     ]
+    },
+    "run": {
+diff --git a/src/steam/checks/junglePieces.test.ts b/src/steam/checks/junglePieces.test.ts
+new file mode 100644
+index 0000000..49df9b0
+--- /dev/null
++++ b/src/steam/checks/junglePieces.test.ts
+@@ -0,0 +1,54 @@
++// The Venom Jungle: lamps on the bridges and not beside them, a rope at the ferry, a home for the woman at the herb trays, posts round the track,
++// and each hall of the Strangler Court with its own thing. Read in the plan and measured in the built land, 31 December.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++import { SHIPPED_FACTS } from '../mapShipped';
++
++type At = [number, number];
++interface Laid { id: string; model: string; at: At; facing: number; up?: number }
++interface Piece { id: string; model: string; near: At; facing: number }
++interface Place { entries: { places?: Piece[]; posts?: { model: string; at: At; prop?: boolean }[] }; run: { things: Record<string, { at: At }>; marks?: Record<string, { at: At }>; changed?: Laid[] } }
++const { places } = JSON.parse(readFileSync('shared/world/spots/venomJungle.json', 'utf8')) as { places: Record<string, Place> };
++const kit = new Set((JSON.parse(readFileSync('art/models/steam/kit/kit.json', 'utf8')) as { variants: { name: string }[] }).variants.map((v) => v.name));
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++/** How far along a piece, from its middle to its own left, and how far aside of that line. */
++const along = (p: Piece, at: At): At => { const a = (p.facing * Math.PI) / 180, e = at[0] - p.near[0], n = at[1] - p.near[1]; return [-e * Math.cos(a) + n * Math.sin(a), Math.abs(e * Math.sin(a) + n * Math.cos(a))]; };
++
++describe('the mends of the Venom Jungle', () => {
++  const top = places.highLoosetop, bridges = top.entries.places!.filter((p) => /^loosetopBridge/.test(p.model)), decks = top.entries.places!.filter((p) => /Deck$/.test(p.model));
++  it('every piece that comes to High Loosetop lies as high as its decks', () => {
++    for (const c of top.run.changed!) { expect(kit.has(c.model), c.model).toBe(true); expect(c.up ?? 0, c.id).toBeGreaterThan(11.9); expect(c.up, c.id).toBeLessThan(14.5); }
++  });
++  it('the lamps stand on the boards of three bridges, along the edge', () => {
++    const lamps = top.run.changed!.filter((c) => c.id === 'lampsOnBridges'), on = lamps.map((c) => bridges.find((b) => { const [x, y] = along(b, c.at); return x > 0 && x < Number(b.model.slice(-2)) && y > 0.35 && y < 0.62; })?.id);
++    expect(on).not.toContain(undefined);
++    expect(new Set(on).size).toBe(3);
++  });
++  it('the other pieces stand on a deck, clear of the bridges', () => {
++    for (const c of top.run.changed!.filter((x) => x.id !== 'lampsOnBridges')) {
++      expect(decks.some((d) => far(d.near, c.at) < (d.model === 'loosetopDeck' ? 4.3 : 7.2)), c.id).toBe(true);
++      for (const b of bridges) { const [x, y] = along(b, c.at); expect(x < -0.5 || x > Number(b.model.slice(-2)) || y > 0.8, `${c.id} on ${b.id}`).toBe(true); }
++    }
++  });
++  it('the new rope runs to the tower the ferry hangs from', () => {
++    const p = places.ropewater, rope = p.run.changed!.find((c) => c.id === 'ropeTurned')!, a = ((rope.facing - 90) * Math.PI) / 180, tower = p.entries.places!.find((x) => x.id === 'ropewater25')!;
++    expect(tower.model).toBe('ropeFerryTower');
++    expect(far([rope.at[0] + 2 * Math.sin(a), rope.at[1] + 2 * Math.cos(a)], tower.near)).toBeLessThan(4);
++  });
++  it('a cottage stands within a walk of the herb trays, and not at the hermit’s door', () => {
++    const home = places.oldHundredPoisonsHut.entries.places!.find((p) => p.model === 'hmJungleCottage')!, m = far(home.near, [6833, -6832]);
++    expect(m).toBeGreaterThan(80);
++    expect(m).toBeLessThan(120);
++  });
++  it('a post stands by each turn of the track, and none in the way', () => {
++    const p = places.beastTrack, posts = p.entries.posts!.filter((x) => x.model === 'raceTurnPost'), m = p.run.marks!;
++    for (const k of ['gate', 'bend', 'ditch', 'straight', 'bend2', 'ditch2', 'post']) { const d = Math.min(...posts.map((x) => far(x.at, m[k].at))); expect(d, k).toBeLessThan(4.1); expect(d, k).toBeGreaterThan(1.4); }
++    expect(posts.every((x) => x.prop)).toBe(true);
++  });
++  it('the things of the Strangler Court lie each at its own hall, and the map says so too', () => {
++    const p = places.stranglerCourt, t = Object.entries(p.run.things), hall = (id: string) => p.entries.places!.find((x) => x.id === id)!.near, who = (SHIPPED_FACTS as unknown as Record<string, { who?: Record<string, At> }>)['venomJungle:stranglerCourt'].who!;
++    for (const [a, x] of t) for (const [b, y] of t) if (a < b) expect(far(x.at, y.at), `${a} and ${b}`).toBeGreaterThan(7);
++    for (const [thing, id] of [['washHouse', 'stranglerCourt2'], ['gateTower', 'stranglerCourt7'], ['kitchens', 'stranglerCourt5'], ['musicHall', 'stranglerCourt4'], ['uncleHall', 'stranglerCourt3']]) expect(far(p.run.things[thing].at, hall(id)), thing).toBeLessThan(11);
++    for (const [k, x] of t) expect(far(who[k], x.at), k).toBeLessThan(1);
++  });
++});
+diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
+index 8378af6..9d93626 100644
+--- a/src/steam/mapShipped.ts
++++ b/src/steam/mapShipped.ts
+@@ -362,7 +362,7 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "venomJungle:rustwater": {"at":[1552,-5008],"up":6,"reach":150,"kind":"place","zoom":2,"by":["hour"],"who":{"poles":[1550,-5012],"standard":[1551,-5003],"dryStone":[1556,-5011],"board":[1556,-5010]}},
+   "venomJungle:saltFrogFarm": {"at":[5872,-6690],"up":8,"reach":38,"kind":"place","zoom":2,"who":{"xian":[5861,-6702],"elder":[5865,-6700],"younger":[5871,-6686],"ponds":[5875,-6700],"doorpost":[5871,-6707],"washTub":[5876,-6700]}},
+   "venomJungle:stillWood": {"at":[2250,-5900],"up":58,"reach":200,"kind":"place","zoom":2,"by":["thing"],"who":{"post":[2218,-5919],"camp":[2226,-5909],"tree":[2218,-5913],"seven":[2218,-5918],"grain":[2218,-5912]}},
+-  "venomJungle:stranglerCourt": {"at":[2224,-4624],"up":67,"reach":80,"kind":"place","zoom":2,"by":["puzzle"],"who":{"queueHall":[2236,-4623],"throne":[2220,-4604],"records":[2249,-4594],"washHouse":[2233,-4619],"gateTower":[2236,-4624],"outerCourt":[2235,-4623],"kitchens":[2233,-4618],"musicHall":[2220,-4605],"uncleHall":[2236,-4625]}},
++  "venomJungle:stranglerCourt": {"at":[2224,-4624],"up":67,"reach":80,"kind":"place","zoom":2,"by":["puzzle"],"who":{"queueHall":[2236,-4623],"throne":[2220,-4604],"records":[2249,-4594],"washHouse":[2231,-4639],"gateTower":[2217,-4648],"outerCourt":[2255,-4590],"kitchens":[2273,-4595],"musicHall":[2215,-4616],"uncleHall":[2240,-4586]}},
+   "venomJungle:templeOfTheKindSerpent": {"at":[2406,-6605],"up":30,"reach":40,"kind":"shrine","zoom":1,"plain":true,"who":{"abbot":[2390,-6602],"guo":[2409,-6576],"pilgrim":[2402,-6618],"stair":[2408,-6619],"bell":[2409,-6577],"headland":[2409,-6609],"warmWall":[2408,-6618],"topStone":[2409,-6608]}},
+   "venomJungle:thornfold": {"at":[7120,-4144],"up":8,"reach":56,"kind":"village","zoom":1,"plain":true,"who":{"miao":[7130,-4135],"ke":[7134,-4140],"bai":[7137,-4135],"well":[7153,-4122],"washingLine":[7129,-4132],"kids":[7154,-4123],"rail":[7129,-4131]}},
+   "venomJungle:tombWithItsDoorOutside": {"at":[3570,-4570],"up":59,"reach":36,"kind":"under","zoom":2,"under":true,"by":["puzzle"],"who":{"paintedDoor":[3571,-4586]}},
+diff --git a/src/steam/spots/more/venomJungle.ts b/src/steam/spots/more/venomJungle.ts
+index 6408f36..97acda3 100644
+--- a/src/steam/spots/more/venomJungle.ts
++++ b/src/steam/spots/more/venomJungle.ts
+@@ -1128,7 +1128,7 @@ export const MORE: More[] = [
+       },
+     ],
+     changed: [
+-      { id: 'lampsOnBridges', when: [{ event: 'bridgeNight' }], model: 'boardwalkLamp', by: 'deckEdge' }, { id: 'garlands', when: [{ event: 'bridgeNight' }], model: 'hangLanternRed', by: 'basket' },
++      { id: 'lampsOnBridges', when: [{ event: 'bridgeNight' }], model: 'oilLampLit', by: 'deckEdge' }, { id: 'garlands', when: [{ event: 'bridgeNight' }], model: 'postLanternRed', by: 'basket' },
+       { id: 'secondBasket', when: [{ chose: `${LOOSE}.council`, as: 'basket' }], model: 'basketLiftBasket', by: 'basket' }, { id: 'rainButt', when: [{ chose: `${LOOSE}.council`, as: 'water' }], model: 'goodsBarrels', by: 'deckEdge' }, { id: 'schoolRail', when: [{ chose: `${LOOSE}.council`, as: 'rail' }], model: 'guideRopePost', by: 'deckEdge' },
+     ],
+     makers: [{
