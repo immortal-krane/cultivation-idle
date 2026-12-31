@@ -333,6 +333,11 @@ Nothing of it is written yet.
 3. **Ember:** the Ashen Wanderers' camp by the river out of Cooling Ford's vegetable beds.
 4. **From the second round of pictures:** Old Cloudsaddle dark by night but for one house; the bathing apes into a pool (both written: `after-e7-left-houses-dark`, `after-e7-frostpeak-quiet`); the deer before the sled (the kit has none); the birds of Ten Thousand Wings.
 
+### For the build after World-e8
+
+1. **Monkeys' Bath, the bathing apes (E139.2b):** in World-e8 they are in the first pool, but lie so deep in it that only the tips of their heads are seen; in World-e7 they lay on the snow. The cause: one that "lies" is let down by a third of its height, and the pool is only a hand deep over its floor. Written in the plan: they stand in the water and look about (`looks`), so about half of each should be over it. Frostpeak has to be built again for it; not seen in the game yet.
+2. **Ember:** the camp by the river out of Cooling Ford's vegetable beds (from the list above).
+
 ### Seen in World-e7: Willowmere, Soul Valley, Azure, Battlefield (31 December, evening, ex-lands-1)
 
 - **Two Lantern Crossing (E004.2):** once lit, the burning lantern stands beside the dark one (`crossingLanternOut`), which stays. Written: `after-e7-willow-to-see`.
