@@ -220,3 +220,20 @@ What could be moved without a build is in `patches/after-e6-hidden-rewards.md`. 
 - **The pond of Lantern Rest, Soul Valley (E126.r1):** the fences of the yards run through the pond and its lamps at -2624/1986. Keep the fences out, or move the pond.
 - **The temple of undelivered letters, Red Dust:** a second courier bag at 486.5/-1367.9, part of the place itself, hangs under the ground (its model hangs from its top). It wants `up` 1.4 at a wall, or the bench.
 - **Four spots with nothing at them:** `hallOfSmallNames` shelves and boards (E085.r1), `lampNames` shelf and tray (E113.r1), `lampCraft` walkerBench (E115.r1), `lampMirror` waitBench (E117.r2), all in Soul Valley. If the picture shows nothing there either, each wants a piece of the kit.
+
+### The same, Kunlun, the Coast and the Venom Jungle (`unity/out/e6/aim-kunlun`, `aim-leviathanCoast`, `aim-venomJungle`)
+
+For the next build of the lands (layout), all seen in the pictures unless it says otherwise:
+
+- **The Iron Wool Clan, Kunlun (E294.1a):** the five sheep of `pen` (5817/1281) stand in the rooms of the long house. Put them in a yard with a fence.
+- **Nothing stands where one presses, Kunlun:** the Unsworn House (`errand` 9070/1231, `list` 9080/1216, `jar` 9062/1221, `hall` 9078/1229; E295.play), the Struck Table (`robes` 4937/1192; E302.play), Hornfold (`horns` 5881/782; E309.play), Underfall (`spray` 5650/1701, neither bench nor water; E310.play), Seafoot (`brake` 9040/623; E311.play: only the way stone, `wayMark`, stands beside it). A small piece at each, or press what does stand there.
+- **Seafoot's mended road, Kunlun (E311.1):** `mendedRoad` is the model `cutBlocks`, a stack higher than a person beside a house (9035/619). It wants laid stones, flat in the road.
+- **Hornfold's fourth step, Kunlun (E309.2c):** `fourthWall` is the model `cutStoneShelf`, a rack of stones free in the lane (5881/785). It wants a low wall against the slope.
+- **The Strangler Court, Venom Jungle (E204.1a):** the ruined halls all look alike. By the layout `queueHall`, `gateTower`, `outerCourt`, `kitchens`, `washHouse` and `uncleHall` lie within 7 m of 2236/-4623, and `throne` and `musicHall` within 1 m of each other. One hall each, and one telling piece in it: a throne's step, jars, a hearth, a drum.
+- **The Beast Track, Venom Jungle (E223.1a):** no rings and no sign of the way. Seven posts or hoops along the round.
+- **High Loosetop, Venom Jungle (E233.1), read in the layout and not seen:** `lampsOnBridges` (3861/-6246) and `garlands` (3847/-6257, up 2.5) have no height of the deck, while the lamps of the night of the bridges have one (`up` 12.9 and 14.3). They may come down on the ground under the trees: to look at when it is built.
+
+For the client or a pose:
+
+- **The great serpent among its skins, Coast (E398.2b):** it rears with open jaws where it should sleep.
+- **The moths of the Loom Trees, Venom Jungle:** nearly black at dusk; a little light of their own would help.
