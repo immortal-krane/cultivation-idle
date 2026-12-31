@@ -74,7 +74,9 @@ ORDER
     [ "$PART" = list ] && continue; for o in $X out/second-pc/e5; do [ -e $o/tasks-$l-uses.done ] || continue
       grep -q '4 things being made' $o/tasks-$l-uses/places-uses.txt && ! grep -q 'unfinished taken off' $o/tasks-$l-uses.log && [ -e $X/accounts/$l-uses-again/slot0.json ] && sitting $l orders; break; done; done
   one under-new-places "$(newest mirageSands)" under -only mirageSands:yongsha,mirageSands:waterUnderTheSand -shots # down into them, on foot, and out again
-  run map $Q run $H/map/map-check.py -pad -shots
+  run map $Q run $H/map/map-check.py -shots
+  # With a pretended gamepad the game never ended on this PC, four times in World-e4 and e5: played by itself, and what its log says is shown.
+  run map-pad $Q run $H/map/map-check.py -pad -shots; [ "$PART" = list ] || [ -e $X/map-pad.done ] || { echo "map-pad: the end of the game's own log, copy it into the notes"; grep -n -A6 "Exception" out/mapcheck/map.log | head -30; tail -5 out/mapcheck/map.log; }
 fi
 if is stops; then # the owner's walk with their points, ledger/STOPS-9-16.md: lands-13-16 judges the pictures
   for f in $H/world-overhaul/prep/views/e4-stops-*.txt; do [ -e "$f" ] && tour stops-$(basename $f .txt) views -views "$(cygpath -m "$PWD")/$f"; done
