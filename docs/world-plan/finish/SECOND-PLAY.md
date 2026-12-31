@@ -575,3 +575,5 @@ Seen in the game, on pictures looked at one by one (`unity/out/e8`):
 | Moon Piles (E258) | -2800.5/-3315.7 | on the last leg, 18 m straight on |
 
 For the last three the check's straight leg is the likely cause. **Not proven:** nobody has walked another way there yet.
+
+**The four again on new ways (`marsh-four`, 18:47):** Basking Banks, Blood Pool and the Tomb of the Ninth Serpent are walked to without once being stuck; for these it was the way of the check. Moon Piles: they come into the place, but stop at -2782.2/-3256.7, 5 m before the end of the way, at the foot of the houses on piles. Open there: whether one gets up on to the decks on foot at all.
