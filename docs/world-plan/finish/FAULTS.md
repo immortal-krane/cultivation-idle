@@ -302,7 +302,7 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 
 Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Seafoot's road, no rams in the long house, lamps on the boards at High Loosetop on the night of the bridges, posts at the Beast Track; the woman of the Venom Jungle has a way home (build report, 0 without).
 
-- **Two walks in Ember snag twice each** and still arrive: Warm Snow Hermitage at 6992.3/-11.0 and 6907.6/-1.0, Twin Basin Baths at 5445.6/297.1 and 5420.7/286.3. By the built land and by close pictures (`unity/out/e7/rest-emberWastes`): ground of 41 to 68 degrees beside the way at the first three, a wood pile at the second, and at the fourth the way runs through the hot spring. So it looks like the check’s own hand-laid way, not the land. Mend: lay the two ways of `play-places.json` round them.
+- **Two walks in Ember snag twice each** and still arrive: Warm Snow Hermitage at 6992.3/-11.0 and 6907.6/-1.0, Twin Basin Baths at 5445.6/297.1 and 5420.7/286.3. By the built land and by close pictures (`unity/out/e7/rest-emberWastes`): ground of 41 to 68 degrees beside the way at the first three, a wood pile at the second, and at the fourth the way runs through the hot spring. **A second way for each, reckoned over the built land, snagged more often (`unity/out/e7/ember-ways`): the Hermitage four times, 6993.1/-15.2, 6983.7/-11.4, 6888.7/2.8 and 6884.8/4.0; the Baths five times, 5448.5/311.1, 5397.0/309.2, 5394.5/303.1, 5400.7/297.9 and 5402.6/295.7.** At all nine the ground is 42 to 71 degrees steep within a metre and a half. So it is not proven that the fault is the way of the check and not the land. The first ways are back in `play-places.json`. The question left: does a player find a clean way on foot up the place’s own lane?
 - **The Struck Table, Kunlun:** four folded robes are to be seen, fourteen were laid down.
 - **Hornfold, Kunlun:** the gatepost has no horns, and the wall of the fourth step is a broken stump free in the lane.
 - **The Beast Track, Venom Jungle:** still no rings.
@@ -319,6 +319,11 @@ Seen mended: the pieces to press at the Unsworn House, Underfall and Seafoot, Se
 - **A light burns on where its lamp or fire is not:** ten glows on the bridges of High Loosetop on every evening, though the lamps stand there on one night of the year; a glow on bare ground by night at the two stops of the Ashen Wanderers (ridge and ford) where the camp is not. Seen in `rest-emberWastes` (campRidge-22, campFord-22) and `new-venomJungle` (highLoosetop-dusk-b). `DayLight.cs` picks its lights from the built list (`set.at`), and no check there asks whether the thing is shown.
 - **Cooling Ford, Ember:** the camp of the Ashen Wanderers at its stop by the river (4632/138) stands in the town's fenced vegetable beds.
 
+- **Old Cloudsaddle is lit by night like a living village** (`r2-cloudpiercer`, oldCloudsaddle-22-b): lamps and windows at every house in the picture, though the people have left and only Elder Xun still sleeps there.
+- **The Monkeys’ Bath:** the bathing apes lie on the snow between the pools, not in one (`r2-frostpeak`, bathers-a). The ring is laid at 3146/1857; the nearest pool is at 3138/1858.
+- **The Sled of the Little Bells has no deer** (`r2-frostpeak`, deer-a). The list said that a script draws two; no script of the game names a deer.
+- **Ten Thousand Wings:** one ran past the ledge, well within the 24 m of the rule, and no bird sat there or rose (`r2-thousandIsles`, rising-00 to 03). Why is not known.
+
 ### One build after the reset (the coordinator's list, 31 December)
 
 Nothing of it is written yet.
@@ -326,3 +331,4 @@ Nothing of it is written yet.
 1. **Red Dust:** nothing strewn on the way down into the Dry Aqueduct, (the other hatches are free); Arrow Orchard's old trees; the `cityFountain`.
 2. **Lights that burn without their lamp** (`DayLight.cs`): High Loosetop's bridges, the Ashen Wanderers' stops at the ridge and the ford.
 3. **Ember:** the Ashen Wanderers' camp by the river out of Cooling Ford's vegetable beds.
+4. **From the second round of pictures:** Old Cloudsaddle dark by night but for one house; the bathing apes into a pool; the deer before the sled; the birds of Ten Thousand Wings.
