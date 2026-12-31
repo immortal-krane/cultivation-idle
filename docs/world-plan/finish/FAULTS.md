@@ -246,3 +246,7 @@ For the client or a pose:
 
 - **The Eel Lantern Market is empty at a stop without boards.** Seen at `stakes`, 20.5 h (`unity/out/e6/eel-stops`): lit boats, no boards, nobody to be seen. Its boards are built at `eelgrass` only; by measurement its people stand on the bed at `stakes`, `landing` and `boot`, 1.7 to 2.4 m under water. Asked of living-world for World-e7, without a land built if that goes.
 - **The Tents of the Long Grass stand in the wood.** By measurement, not seen: 13, 23, 22 and 22 of the camp's 35 pieces have a trunk through them at its four stops. Wants other sites or trees taken out, so a build of the Wilds. Open.
+
+## In a cave, found on 31 December (World-e6 and its test copy)
+
+- **The python on the stair of the Tomb of the Ninth Serpent is as wide as the stair.** The cultivator goes through its body on the way in and on the way out (`unity/out/e6/new-dry-room/under-blackwindMarsh-tombOfTheNinthSerpent-0-arrive.png`, and the picture numbered 15). A smaller one, or one that lies at the foot of the stair and to one side. A row in the layout (`beasts`). Open; its row is E244.r1.
