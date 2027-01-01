@@ -22,8 +22,12 @@
 | `e10-ember-glass-crust` | Ember Wastes | `glassCrustA`, `glassCrustB` | the land |
 | `e10-coast-tower-fires` | Leviathan Coast | nothing | the land |
 | `e10-isles-fort-and-temple` | Thousand Isles | nothing | the land |
+| `e10-frostpeak-bell-rests-warm-room` | Frostpeak | nothing | the land |
+| `e10-jungle-camp-steps` | Venom Jungle | nothing | the land |
+| `e10-ember-two-quarters` | Ember Wastes | nothing | the land |
+| `e10-isles-pirates-rock` | Thousand Isles | `pirateRock` mended | the land, plans |
 
-In this order; all ten go on one after another, after the 20 of `set-10.txt` (tried 1 January, 03:45). The third, fourth and fifth share a test and go on together. The last five are told in `e10-five-lands-second-set.md`; their C# is not compiled.
+In this order; all fourteen go on one after another, after those of `set-10.txt` (tried 1 January on `10b1d1a07`). The third, fourth and fifth share a test and go on together. The five after them are told in `e10-five-lands-second-set.md`, and two of those bring C# that is not compiled. The last four: `e10-frostpeak-and-three-more.md`.
 
 ## Patches on the list (03:31)
 

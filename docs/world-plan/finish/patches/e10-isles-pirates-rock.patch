@@ -1,0 +1,80 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+index 5711107..ab98930 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+@@ -3,6 +3,9 @@
+   "land": "thousandIsles",
+   "spots": ["all"], "newFloors": "after",
+   "stands": [
++    { "set": "the village in the rock", "why": "L2499: what the pirates built on the ledges of their hollow rock", "things": [
++      {"what":"pirateVillage","at":[8410,-2826],"face":0,"on":"pirateRock"}
++    ] },
+     { "set": "The Unlit Steps", "why": "smugglers with no light: lamps put out, casks under cloth, a rope into the water", "things": [
+       {"what":"goodsBarrels","at":[8279.4,-957.7],"face":178}, {"what":"goodsBarrels","at":[8253.6,-948.7],"face":257}, {"what":"goodsCrates","at":[8279.1,-951.1],"face":358}, {"what":"goodsCrates","at":[8265.3,-948.3],"face":77},
+       {"what":"lampHandUnlit","at":[8287.8,-954.8],"face":94}, {"what":"lampHandUnlit","at":[8286.4,-956],"face":122}, {"what":"netRack","at":[8250.9,-943.3],"face":121}, {"what":"ropeIntoWater","at":[8233.9,-948.2],"face":45},
+@@ -162,6 +165,10 @@
+     {"at": [9700, -3288], "radius": 11, "level": 0.4, "ease": 26, "why": "and on"},
+     {"at": [9680, -3238], "radius": 14, "level": 0.6, "ease": 20, "why": "joins the bar to the ring island, so one can walk out to the seat across from the island"},
+     {"at": [9309, -1682], "radius": 9, "level": 24, "ease": 10, "after": true, "why": "the shelf the cliff pagoda stands on"},
++    {"at": [8417,-2764], "radius": 4, "level": 0.1, "ease": 7, "after": true, "why": "a bar of sand just under the water, from the cove to the pirates' ledge"},
++    {"at": [8416.5,-2775], "radius": 4, "level": -0.15, "ease": 7, "after": true, "why": "a bar of sand just under the water, from the cove to the pirates' ledge"},
++    {"at": [8416,-2786], "radius": 4, "level": -0.15, "ease": 7, "after": true, "why": "a bar of sand just under the water, from the cove to the pirates' ledge"},
++    {"at": [8415,-2795], "radius": 4, "level": -0.15, "ease": 7, "after": true, "why": "a bar of sand just under the water, from the cove to the pirates' ledge"},
+     {"at": [9330, -2188], "radius": 17, "level": 14, "ease": 9, "after": true, "why": "the headland the sea fort stands on, its foot in the channel to Pearlhaven's harbour"},
+     {"at": [9329, -1655.5], "radius": 4.5, "level": 32, "ease": 5, "after": true, "why": "where the second stair ends, level with the deck of the hanging temple"}
+   ],
+@@ -221,6 +228,7 @@
+     ]
+   },
+   "posts": [
++    {"id": "pirateVillage", "name": "the village in the rock", "model": "pirateRock", "at": [8410, -2826], "facing": 0, "pool": 36},
+     {"id": "pearlQuay", "name": "Pearl Quay", "model": "pearlQuay", "at": [9205, -2136], "facing": 0, "keeps": "pearlQuay", "pool": 15},
+     {"id": "westPier", "name": "the Leviathan boat's pier", "model": "pier", "at": [9150.4, -2156.5], "facing": 317, "pool": 10},
+     {"id": "eastPier", "name": "the desert boat's pier", "model": "pier", "at": [9259.6, -2156.5], "facing": 43, "pool": 10},
+diff --git a/shared/world/spots/thousandIsles.json b/shared/world/spots/thousandIsles.json
+index 724ce61..8ee8f69 100644
+--- a/shared/world/spots/thousandIsles.json
++++ b/shared/world/spots/thousandIsles.json
+@@ -2743,7 +2743,21 @@
+        [10219.8, -2478.1]
+       ],
+       "deck": 1.0,
+-      "of": "lashedMarket"
++      "of": "lashedMarket",
++      "swap": [
++       {
++        "at": [10180.4, -2531.8],
++        "as": "boardwalkOpen"
++       },
++       {
++        "at": [10192.2, -2515.7],
++        "as": "boardwalkOpen"
++       },
++       {
++        "at": [10206.4, -2496.4],
++        "as": "boardwalkOpen"
++       }
++      ]
+      },
+      {
+       "id": "lashedMarketWalk2",
+diff --git a/src/steam/checks/isleSteps.test.ts b/src/steam/checks/isleSteps.test.ts
+index 94f2d3d..b8652e7 100644
+--- a/src/steam/checks/isleSteps.test.ts
++++ b/src/steam/checks/isleSteps.test.ts
+@@ -28,3 +28,15 @@ describe('the isles’ new stairs', () => {
+     expect(climb(up)).toBeLessThan(0.65)
+   })
+ })
++
++describe('the pirates’ rock', () => {
++  it('has its village on it, and a bar of sand from the cove to its ledge', () => {
++    const more = plan as unknown as { posts: { id?: string; model: string; at: number[] }[]; stands: { things: { what: string; at: number[]; on?: string }[] }[] }
++    const rock = more.posts.find((p) => p.model === 'pirateRock')!, village = more.stands.flatMap((s) => s.things).find((t) => t.what === 'pirateVillage')!
++    expect(village.at).toEqual(rock.at)
++    const bar = plan.mounds.filter((m) => m.at[0] > 8405 && m.at[0] < 8425 && m.at[1] < -2755 && m.at[1] > -2800).sort((a, b) => b.at[1] - a.at[1])
++    expect(bar.length).toBeGreaterThan(2)
++    for (let i = 1; i < bar.length; i++) expect(far(bar[i].at, bar[i - 1].at)).toBeLessThan(bar[i].radius + bar[i - 1].radius + bar[i].ease)
++    expect(far(bar[bar.length - 1].at, [8414, -2796])).toBeLessThan(4)
++  })
++})
