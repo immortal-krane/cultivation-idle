@@ -1,0 +1,19 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+index e03b4ba..39d3520 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+@@ -41,10 +41,14 @@ namespace AscendantDao.Game
+             yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; k.rig.follow.yaw = yaw; yield return new WaitForSeconds(0.8f);
+         }
+ 
++        /// <summary>A spot from the book has no height (0): it is looked for round the ground there. The rig only tries 12.6 m up and down, and high land lies far above that;
++        /// it then set the walker back where they had last stood, and whatever was asked for was put away again.</summary>
+         IEnumerator Near(Vector3 at, float yaw)
+         {
++            if (Mathf.Abs(at.y) < 0.01f && k.rig.streamer != null) at.y = k.rig.streamer.CoarseHeight(at.x, at.z);
+             k.rig.ReturnNear(at, yaw); yield return null;
+             yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(0.8f);
++            if (k.rig.Astray) said.Add("LOOK (could not set up) nowhere to stand near " + (-at.x).ToString("0") + " E, " + (-at.z).ToString("0") + " N, " + at.y.ToString("0") + " m up: " + k.rig.Landed);
+         }
+ 
+         /// <summary>Why nobody was beside the walker at the press: how far the person is, whether drawn, what they are doing, and whether the walker is abroad.</summary>

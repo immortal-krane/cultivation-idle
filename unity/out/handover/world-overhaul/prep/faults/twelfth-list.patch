@@ -1,0 +1,352 @@
+diff --git a/art/blender/steamkit/fallen.py b/art/blender/steamkit/fallen.py
+index f6e9ccf..b1a8bce 100644
+--- a/art/blender/steamkit/fallen.py
++++ b/art/blender/steamkit/fallen.py
+@@ -6,6 +6,7 @@ All ((spec, lod) to (model, sockets with 'cols')), front to -Y, heights from the
+ the shape he is walked on, from his fingers up his arm to his chest.
+ """
+ import math
++import random
+ 
+ from mathutils import Matrix, Vector, noise
+ 
+@@ -969,20 +970,98 @@ def siege_bow(spec, lod=0):
+     return L._out(m, [((-1.4, -2.9, 0), (1.4, 3.0, 1.9)), ((-0.4, -4.2, 1.6), (0.4, 3.2, 3.2)), ((1.6, -2.7, 0), (3.2, -1.1, 0.3))], 3.6)
+ 
+ 
++def _lying(x, y, bearing, up=0.02):
++    """A place on level ground for a thing that lies: its length (Z) runs at `bearing`, its flat side (Y) looks up."""
++    d = Vector((math.cos(bearing), math.sin(bearing), 0))
++    n = Vector((0, 0, 1))
++    return Matrix.Translation((x, y, up)) @ Matrix((n.cross(d), n, d)).transposed().to_4x4()
++
++
++def _blade(m, M, z0, z1, w, steel, point=False):
++    """A length of a snapped blade from z0 to z1: broken across aslant at its upper end, or the point's half, broken at its lower one."""
++    v = []
++    for z, end in ((z0, 0), (z1, 1)):
++        for x, y, tooth in ((-w, 0, 0.6), (0, -w * 0.34, -0.7), (w, 0, -1.9), (0, w * 0.34, 0.2)):
++            k = 0.04 if point and end else 1
++            v.append((x * k, y * k, z + (0 if point == bool(end) else tooth * w * (-1 if point else 1))))
++    o, up = M @ Vector((0, 0, (z0 + z1) / 2)), M.to_3x3() @ Vector((0, 0, 1))
++    m.add(v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], steel, smooth=False, M=M, hint=lambda c: (c - o) - up * (c - o).dot(up))
++    m.add(v[:4] if point else v[4:], [(0, 1, 2, 3)], steel, smooth=False, M=M, hint=-up if point else up)
++
++
++def _splinters(m, M, z, way, lod):
++    """The torn end of a shaft: slivers of unlike length."""
++    for k in range(4 if lod == 0 else 2):
++        a = 1.7 * k
++        m.lathe([(0.013, z - way * 0.03), (0, z + way * (0.2 - 0.04 * k))], P.timber(OLD)['Z'], n=3, smooth=False, M=M @ Matrix.Translation((0.016 * math.cos(a), 0.016 * math.sin(a), 0)),
++                hint=lambda c, o=M: Vector((c - o.translation).cross((o.to_3x3() @ Vector((0, 0, 1)))).cross((o.to_3x3() @ Vector((0, 0, 1)))) * -1))
++
++
++def _spear_broken(m, odd, at, long, lean, yaw, lod, tuft, hangs):
++    """A spear whose shaft snapped half way: the stump stands in the line, the rest hangs from the break or lies before it."""
++    wood, n = P.timber(OLD)['Z'], 5 if lod == 0 else 3
++    M, b = Matrix.Translation(at) @ kit.rot_z(yaw) @ Matrix.Rotation(lean, 4, 'X'), long * odd.uniform(0.4, 0.58)
++    m.lathe([(0.032, -0.4), (0.029, b)], wood, n=n, smooth=False, M=M)
++    _splinters(m, M, b, 1, lod)
++    top, rest = M @ Vector((0, 0, b)), long - b
++    if hangs:  # still held by a few threads of the wood, its head on the ground
++        a = math.radians(yaw - 90 + odd.uniform(25, 50))
++        flat = math.sqrt(max(0.01, rest ** 2 - (top.z - 0.04) ** 2))
++        d = (Vector((top.x + flat * math.cos(a), top.y + flat * math.sin(a), 0.04)) - top).normalized()
++        side = d.cross(Vector((0, 0, 1))).normalized()
++        A = Matrix.Translation(top) @ Matrix((side, d.cross(side), d)).transposed().to_4x4()
++    else:
++        a = odd.uniform(-0.5, 0.5) + (0 if odd.random() < 0.5 else math.pi)
++        A = _lying(at[0] - 0.5 * rest * math.cos(a), -0.95 + odd.uniform(-0.2, 0.15) - 0.5 * rest * math.sin(a), a, 0.035)
++        _splinters(m, A, 0, -1, lod)
++    m.lathe([(0.028, 0), (0.026, rest - 0.3)], wood, n=n, smooth=False, M=A)
++    m.lathe([(0.02, rest - 0.34), (0.06, rest - 0.2), (0, rest + 0.16)], _iron(), n=4, smooth=False, M=A)
++    if tuft:
++        m.lathe([(0.03, rest - 0.34), (0.1, rest - 0.5), (0.02, rest - 0.62)], G.dot(RED), n=5, smooth=False, M=A)
++
++
++def _shield_split(m, at, r, yaw, lean, lod):
++    """A shield cloven from its rim to its foot: two halves that gape above."""
++    S, n = Matrix.Translation(at) @ kit.rot_z(yaw) @ Matrix.Rotation(lean, 4, 'X'), 7 if lod == 0 else 4
++    ring = ((1.02, 0.0), (0.96, 0.07), (0.5, 0.16), (0.22, 0.2), (0.03, 0.27))
++    for s in (-1, 1):
++        M = S @ Matrix.Translation((s * 0.03, -r, 0)) @ kit.rot_z(-s * 9) @ Matrix.Translation((0, r, 0))
++        v = [(s * r * q * math.sin(math.pi * k / n) + s * (0.035 * ((k + j) % 2) if k in (0, n) else 0), r * q * math.cos(math.pi * k / n), z) for j, (q, z) in enumerate(ring) for k in range(n + 1)]
++        f = [(j * (n + 1) + k, j * (n + 1) + k + 1, (j + 1) * (n + 1) + k + 1, (j + 1) * (n + 1) + k) for j in range(4) for k in range(n)]
++        up = M.to_3x3() @ Vector((0, 0, 1))
++        m.add(v, f, G.dot(RUST), smooth=False, M=M, hint=up)
++        m.add([(x, y, z - 0.03) for x, y, z in v], f, G.dot(RUST), smooth=False, M=M, hint=-up)
++        rim = [M @ Vector((s * r * 1.01 * math.sin(math.pi * k / n), r * 1.01 * math.cos(math.pi * k / n), 0.02)) for k in range(n + 1)]
++        m.tube([(tuple(p), 0.03) for p in rim], _iron(), n=4, smooth=False, cap_start=True, cap_end=True)
++
++
+ def spear_line(spec, lod=0):
+-    """Where a line stood: spears set in the ground at a slant, shields between them, a few still upright."""
++    """Where a line stood: spears set in the ground at a slant, shields between them. About one spear in three is broken, two shields are cloven,
++    and two blades snapped off in the earth before them."""
+     m, rnd = _begin(spec, lod)
+     cols, hw = [], spec['w'] / 2 - 0.4
+-    n = 15 if lod < 2 else 8
++    n, odd = 15 if lod < 2 else 8, random.Random('snapped')  # a run of its own, so every whole spear stands as it stood
+     for k in range(n):
+         x = -hw + 2 * hw * k / (n - 1)
+         if k % 6 == 4:
+             continue
+-        _spear(m, (x, rnd.uniform(-0.3, 0.5), 0), rnd.uniform(2.3, 3.0), 0.62 + rnd.uniform(-0.12, 0.16), rnd.uniform(-14, 14), lod, tuft=k % 2 == 0)
++        at, long, lean, yaw = (x, rnd.uniform(-0.3, 0.5), 0), rnd.uniform(2.3, 3.0), 0.62 + rnd.uniform(-0.12, 0.16), rnd.uniform(-14, 14)
++        if lod < 2 and k in (1, 6, 9, 13):
++            _spear_broken(m, odd, at, long, lean, yaw, lod, k % 2 == 0, k == 9)
++            continue
++        _spear(m, at, long, lean, yaw, lod, tuft=k % 2 == 0)
+     if lod < 2:
+         for k in range(6):
+             x = -hw + 0.8 + (2 * hw - 1.6) * k / 5
+-            _shield(m, (x, 0.5 + rnd.uniform(-0.2, 0.2), 0.55 if k % 3 else 0.12), 0.62, rnd.uniform(-20, 20), (1.25 if k % 3 else 0.1), lod)
++            at, yaw, lean = (x, 0.5 + rnd.uniform(-0.2, 0.2), 0.55 if k % 3 else 0.12), rnd.uniform(-20, 20), 1.25 if k % 3 else 0.1
++            (_shield_split if k in (1, 3) else _shield)(m, at, 0.62, yaw, lean, lod)
++            if k in (2, 4, 5):  # the back of one that leans: one walks round the line
++                A = Matrix.Translation(at) @ kit.rot_z(yaw) @ Matrix.Rotation(lean, 4, 'X')
++                m.lathe([(0.6, 0.01), (0, 0.01)], P.timber(OLD)['Z'], n=14 if lod == 0 else 7, smooth=False, M=A, hint=A.to_3x3() @ Vector((0, 0, -1)))
++        steel = P.flat('#767a7e', name='fallenSteel')
++        for x, y, tall, lean, yaw in ((-2.9, -0.85, 0.42, 0.2, 40), (2.2, -1.05, 0.3, -0.25, 130)):  # snapped blades, and the point of one
++            _blade(m, Matrix.Translation((x, y, 0)) @ kit.rot_z(yaw) @ Matrix.Rotation(lean, 4, 'X'), -0.3, tall, 0.036, steel)
++        _blade(m, _lying(2.75, -1.2, 0.5), -0.2, 0.34, 0.036, steel, point=True)
+     _torn(m, (-hw * 0.4, 0.75, 3.2), 1.5, 2.2, RED, lod, 0.3, strips=3)
+     for x in (-hw * 0.4 - 0.05, -hw * 0.4 + 1.55):
+         m.strut((x, 0.75, -0.3), (x, 0.75, 3.35), 0.07, 0.07, P.timber(OLD)['Z'])
+diff --git a/art/blender/steamkit/hollows.py b/art/blender/steamkit/hollows.py
+index 59a09ca..bec3d60 100644
+--- a/art/blender/steamkit/hollows.py
++++ b/art/blender/steamkit/hollows.py
+@@ -649,37 +649,135 @@ def stakes_row(m, rnd):
+ 
+ 
+ def tent_sick(m, rnd):
+-    """A long tent with its front rolled up: pallets in a row, pails, a pot on a stand. Nobody lies there now."""
++    """A long tent the sick lay in, left to the weather: its right end has come down over a snapped pole, its back is torn and patched, damp has
++    climbed its walls. Pallets in a row, two of them turned over, pails, a pot on a stand. The boxes one bumps into are those of the whole tent."""
+     w, d = P.timber(P.WOOD), P.timber(P.WOOD_DARK)
+     canvas, edge, straw, cloth = paint('Canvas', '#c0b08c', True), paint('CanvasEdge', '#9c8b68'), kit.painted('straw', C.STRAW, scale=9, depth=0.2, grain='Z'), paint('Blanket', '#8a8271')
+-    X, Y, low, top = 3.25, 2.1, 1.75, 2.85
+-    for x in (-X, 0, X):
++    damp, pale, raw, cord = paint('PanClay', '#a08a6c'), paint('Rag', '#b0a894'), paint('Raw', '#b8976a'), paint('Rope', '#b39a6c')
++    X, Y, low, top, B = 3.25, 2.1, 1.75, 2.85, 1.35  # B: where the ridge broke
++    fall = lambda x: max(0.0, (x - B) / (X - B))
++    ridge = lambda x: top - 1.8 * fall(x) - 0.06 * math.sin(math.pi * min(1, max(0, (x + X) / (X + B)))) ** 2
++    eave = lambda x, s: low - (0.7 if s > 0 else 1.1) * fall(x) ** 1.25
++
++    def roof(s, x, v, up=0.0):
++        """On the slope to the side `s`, `v` from its eave to the ridge."""
++        sag = (0.13 + 0.16 * min(1, 2 * fall(x))) * math.sin(math.pi * v) * (0.55 + 0.45 * abs(math.cos(math.pi * (x + X) / 3.25)))
++        lap = 0.05 * math.sin(4.3 * x + s) * (1 - v)
++        return Vector((x, s * (Y + 0.12 + lap) * (1 - v), eave(x, s) - 0.04 + (ridge(x) - eave(x, s) + 0.06) * v - sag + up))
++
++    for x in (-X, 0):
+         P.pole(m, (x, 0, -0.2), (x, 0, top - 0.02), 0.06, w['Z'], n=6)
+         for y in (-Y, Y):
+             P.pole(m, (x, y, -0.2), (x, y, low), 0.05, w['Z'], n=6)
+-    P.pole(m, (-X - 0.1, 0, top - 0.05), (X + 0.1, 0, top - 0.05), 0.05, w['X'], n=6)
+-    sag = lambda u, v: 0.09 * math.sin(math.pi * v) * (0.6 + 0.4 * abs(math.cos(2 * math.pi * u)))
++    P.pole(m, (X, Y, -0.2), (X + 0.12, Y - 0.05, eave(X, 1) - 0.02), 0.05, w['Z'], n=6)
++    P.pole(m, (X, -Y, -0.2), (X + 0.3, -Y - 0.12, 0.6), 0.05, w['Z'], n=6)
++    P.pole(m, (X, 0, -0.2), (X + 0.02, 0, 0.62), 0.06, w['Z'], n=6)  # the pole that snapped: its foot, its splinters, its head on the ground
++    for k in range(3):
++        m.tube([((X + 0.03 * math.cos(2.1 * k), 0.03 * math.sin(2.1 * k), 0.58), 0.022), ((X + 0.05 * math.cos(2.1 * k), 0.05 * math.sin(2.1 * k), 0.8 - 0.05 * k), 0.003)], raw, n=3)
++    P.pole(m, (2.78, -1.5, 0.05), (1.62, -1.86, 0.07), 0.055, w['X'], n=6)
++    P.pole(m, (-X - 0.1, 0, top - 0.05), (B + 0.08, 0, top - 0.08), 0.05, w['X'], n=6)
++    P.pole(m, (B - 0.1, 0.04, top - 0.16), (X + 0.08, 0.02, ridge(X) - 0.05), 0.05, w['X'], n=6)
++    xs = [-X - 0.1, -2.6, -1.95, -1.3, -0.65, 0, 0.65, B, 1.85, 2.35, 2.85, X + 0.1]
+     for s in (-1, 1):
+-        drape(m, 8, 3, lambda u, v, s=s: (-X - 0.1 + (2 * X + 0.2) * u, s * (Y + 0.12) * (1 - v), low - 0.04 + (top - low + 0.06) * v - sag(u, v)), canvas, (0, s * 0.5, 1))
+-    drape(m, 8, 2, lambda u, v: (-X + 2 * X * u, Y + 0.12 + 0.05 * math.sin(9 * u) * (1 - v), (low - 0.03) * v + 0.02), canvas, (0, 1, 0))  # the back
+-    for s in (-1, 1):  # its ends
+-        for q in (1, -1):
+-            pts = [(s * X, -Y + 0.05, 0.02), (s * X, Y, 0.02), (s * X, Y, low), (s * X, 0, top - 0.06), (s * X, -Y + 0.05, low)]
+-            m.add([(x + 0.005 * q * s, y, z) for x, y, z in pts], [(0, 1, 2, 3, 4)], canvas, smooth=False, hint=(q * s, 0, 0))
+-    m.tube([((-X, -Y - 0.02, low - 0.08), 0.08), ((0, -Y - 0.02, low - 0.12), 0.09), ((X, -Y - 0.02, low - 0.08), 0.08)], edge, n=7, cap_start=True, cap_end=True)  # the front, rolled up
+-    for x in (-2.4, -0.8, 0.8, 2.4):
+-        m.box((x - 0.03, -Y - 0.13, low - 0.24), (x + 0.03, -Y + 0.09, low + 0.02), paint('Rope', '#b39a6c'))
+-    for x in (-X, X):
+-        rope(m, [(x, Y + 0.05, low), (x, Y + 0.38, 0.0)], 0.012, 4)
+-        rope(m, [(x, -Y - 0.05, low), (x, -Y - 0.38, 0.0)], 0.012, 4)
++        drape(m, 11, 4, lambda u, v, s=s: roof(s, xs[round(u * 11)], v), canvas, (0, s * 0.5, 1))
++
++    def cloth_at(s, x, v, up):
++        """As roof(), but on the flat squares the cloth is really made of, so that a stain lies on it and does not float."""
++        i = max(k for k in range(11) if xs[k] <= max(x, xs[0]))
++        j = min(3, int(v * 4))
++        f, g = (x - xs[i]) / (xs[i + 1] - xs[i]), v * 4 - j
++        return roof(s, xs[i], j / 4).lerp(roof(s, xs[i + 1], j / 4), f).lerp(roof(s, xs[i], (j + 1) / 4).lerp(roof(s, xs[i + 1], (j + 1) / 4), f), g) + UP * up
++
++    def blot(s, x, v, rx, rv, mat_, n=16, up=0.018):
++        """A stain on the roof, seen from above: ragged, in rings close enough to follow the cloth."""
++        odd = [rnd.uniform(0.62, 1.12) for _ in range(n)]
++        odd = [(odd[k - 1] + 2 * odd[k]) / 3 for k in range(n)]
++        ring = [cloth_at(s, min(X, x + rx * q * math.cos(2 * math.pi * k / n) * odd[k]), min(0.99, max(0.01, v + rv * q * math.sin(2 * math.pi * k / n) * odd[k])), up) for q in (0.35, 0.7, 1) for k in range(n)]
++        f = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)] + [(1 + j * n + k, 1 + (j + 1) * n + k, 1 + (j + 1) * n + (k + 1) % n, 1 + j * n + (k + 1) % n) for j in range(2) for k in range(n)]
++        m.add([cloth_at(s, x, v, up)] + ring, f, mat_, smooth=False, hint=(0, s * 0.5, 1))
++
++    def patch(s, x, v, a, b, mat_):
++        """A square of other cloth, with its stitches."""
++        c = [cloth_at(s, x + p * a, v + q * b, 0.03) for p, q in ((-1, -1), (1, -0.9), (0.92, 1), (-1.05, 0.95))]
++        m.add(c, [(0, 1, 2, 3)], mat_, smooth=False, hint=(0, s * 0.5, 1))
++        for k in range(4):
++            p, q = c[k], c[(k + 1) % 4]
++            for f in (0.2, 0.5, 0.8):
++                o = p.lerp(q, f)
++                m.box((-0.035, -0.008, -0.006), (0.035, 0.008, 0.012), d['X'], M=T(*o) @ turn(90 if k % 2 == 0 else 0))
++    for s, x, v, rx, rv in ((-1, -2.2, 0.16, 0.75, 0.15), (-1, 0.75, 0.3, 0.5, 0.24), (-1, 2.2, 0.45, 0.42, 0.3), (1, -0.7, 0.3, 0.7, 0.22), (1, 1.9, 0.4, 0.5, 0.28)):
++        blot(s, x, v, rx, rv, damp)
++        blot(s, x + 0.08, v - 0.02, rx * 0.5, rv * 0.5, edge, 12, 0.026)
++    patch(-1, -0.75, 0.42, 0.34, 0.16, cloth)
++    patch(-1, 1.62, 0.2, 0.26, 0.12, pale)
++    patch(1, -2.3, 0.5, 0.36, 0.16, pale)
++    patch(1, 0.7, 0.55, 0.3, 0.13, cloth)
++
++    # the back: torn open between the second pallet and the third, sewn up elsewhere
++    bx = [-X, -2.6, -1.95, -1.3, -0.62, -0.42, -0.1, 0.08, 0.7, B, 1.95, 2.6, X]
++    out = lambda x, v: Y + 0.12 + 0.06 * math.sin(3.1 * x) * (1 - v) + 0.12 * fall(x) * math.sin(math.pi * v)
++    for s in (1, -1):
++        v = [Vector((x, out(x, j / 3) + 0.006 * s, (eave(x, 1) - 0.03) * j / 3 + 0.02)) for j in range(4) for x in bx]
++        f = [(j * 13 + i, j * 13 + i + 1, (j + 1) * 13 + i + 1, (j + 1) * 13 + i) for j in range(3) for i in range(12) if not (i in (4, 5, 6) and j > 0)]
++        m.add(v, f, canvas, smooth=True, hint=(0, s, 0))
++    for pts in ([(-0.62, 0.6), (-0.62, 1.7), (-0.5, 1.7), (-0.56, 1.05)], [(0.08, 0.6), (0.08, 1.7), (-0.16, 1.7), (0.0, 1.2), (-0.06, 0.9)], [(-0.62, 0.59), (-0.36, 0.82), (-0.3, 0.6)], [(-0.3, 0.59), (-0.12, 0.74), (0.08, 0.59)]):
++        sheet(m, [(x, Y + 0.12, z) for x, z in pts], canvas, (0, 1, 0))
++    drape(m, 2, 4, lambda u, v: (-0.5 + 0.42 * u + 0.06 * v, Y + 0.17 + 0.2 * v + 0.05 * math.sin(4 * v + 2 * u), 0.62 - 0.55 * v), canvas, (0, 1, 0.3))  # what tore, hanging out over the edge
++    for x, z, a, b, mat_ in ((-2.35, 1.05, 0.32, 0.27, cloth), (0.78, 0.8, 0.27, 0.36, pale), (1.0, 1.12, 0.2, 0.2, cloth)):
++        for s in (1, -1):
++            c = [Vector((x + p * a, out(x, 0.5) + 0.07 * s, z + q * b)) for p, q in ((-1, -0.9), (1, -1), (0.94, 1), (-1.05, 0.9))]
++            m.add(c, [(0, 1, 2, 3)], mat_, smooth=False, hint=(0, s, 0))
++        for k in range(4):
++            for f in (0.2, 0.5, 0.8):
++                o = c[k].lerp(c[(k + 1) % 4], f)
++                m.box((-0.03, 0.13, -0.008), (0.03, 0.155, 0.008), d['X'], M=T(*o) @ turn(90 if k % 2 == 0 else 0, 'Y'))
++
++    def rising(p, q, look, high):
++        """Damp that has climbed a wall from the ground."""
++        n, p, q, k = Vector(look), Vector(p), Vector(q), 7
++        for s in (1, -1):
++            foot = [p.lerp(q, i / k) + n * 0.035 * s for i in range(k + 1)]
++            m.add(foot + [c + UP * high * h for c, h in zip(foot, tall)], [(i, i + 1, k + 2 + i, k + 1 + i) for i in range(k)], damp, smooth=False, hint=tuple(n * s))
++    pts = [(-X, -Y + 0.05, 0.02), (-X, Y, 0.02), (-X, Y, low), (-X, 0, top - 0.06), (-X, -Y + 0.05, low)]  # the end that stands
++    for q in (1, -1):
++        m.add([(x - 0.005 * q, y, z) for x, y, z in pts], [(0, 1, 2, 3, 4)], canvas, smooth=False, hint=(-q, 0, 0))
++    tall = [rnd.uniform(0.5, 1.15) for _ in range(8)]
++    rising((-X, -Y + 0.05, 0.02), (-X, Y, 0.02), (-1, 0, 0), 0.62)
++    tall = [rnd.uniform(0.5, 1.15) for _ in range(8)]
++    rising((-X, Y + 0.17, 0.02), (-0.9, Y + 0.17, 0.02), (0, 1, 0), 0.42)
++
++    def end(u, v):  # the end that came down: the cloth lies in folds from the roof's edge to the ground
++        y = Y - 2 * Y * u
++        k = 1 - abs(y) / Y
++        z = eave(X, 1 if y > 0 else -1) * (1 - k) + ridge(X) * k - 0.05
++        return (X + 0.1 + 0.09 * v * (1 + 0.6 * math.sin(7 * u + 1)) + 0.05 * math.sin(17 * u) * v, y * (1 + 0.06 * v), z * (1 - v) + 0.02 + 0.05 * v * abs(math.sin(9 * u)))
++    drape(m, 10, 3, end, canvas, (1, 0, 0.2))
++    drape(m, 5, 2, lambda u, v: (X - 0.5 + 0.95 * u, -Y - 0.08 - 0.5 * v - 0.08 * math.sin(6 * u), 0.52 * (1 - v) * (1 - 0.3 * u) + 0.03 + 0.05 * math.sin(8 * u) ** 2 * v), canvas, (0, -1, 0.5))  # its corner, slid down in front
++    m.tube([((-X, -Y - 0.02, low - 0.08), 0.08), ((0, -Y - 0.02, low - 0.12), 0.09), ((B, -Y - 0.03, low - 0.16), 0.08), ((2.35, -Y - 0.06, eave(2.35, -1) - 0.13), 0.1), ((X, -Y - 0.1, eave(X, -1) - 0.08), 0.09)], edge, n=7, cap_start=True, cap_end=True)  # the front, rolled up
++    for x in (-2.4, -0.8, 0.8):
++        m.box((x - 0.03, -Y - 0.13, low - 0.24), (x + 0.03, -Y + 0.09, low + 0.02), cord)
++    for y in (Y, -Y):
++        s = 1 if y > 0 else -1
++        rope(m, [(-X, y + s * 0.05, low), (-X, y + s * 0.38, 0.0)], 0.012, 4)
++    rope(m, [(X + 0.12, Y + 0.0, eave(X, 1)), (X + 0.1, Y + 0.4, 0.02)], 0.012, 4)
++    rope(m, [(X + 0.28, -Y - 0.15, 0.56), (X + 0.3, -Y - 0.3, 0.03), (X + 0.05, -Y - 0.44, 0.012), (X - 0.3, -Y - 0.36, 0.012)], 0.012, 4)  # this one came loose
+     for k, x in enumerate((-2.5, -1.15, 0.6, 1.95)):  # four pallets
+-        m.box((x - 0.42, 0.05, 0), (x + 0.42, 1.85, 0.16), straw, skip=('bottom',))
+-        if k != 2:
++        if k < 2:
++            m.box((x - 0.42, 0.05, 0), (x + 0.42, 1.85, 0.16), straw, skip=('bottom',))
+             m.box((x - 0.44, 0.0, 0.16), (x + 0.44, 1.15 - 0.2 * (k % 2), 0.205), cloth, skip=('bottom',), M=turn(0))
+-        m.tube([((x - 0.24, 1.66, 0.22), 0.07), ((x + 0.24, 1.66, 0.22), 0.07)], canvas, n=6, cap_start=True, cap_end=True)
+-    for x, y in ((-1.8, -0.3), (1.28, -0.2)):  # pails, rags over the rim
+-        m.lathe([(0, 0), (0.13, 0), (0.17, 0.28), (0.15, 0.28), (0.13, 0.2), (0, 0.2)], w['Z'], n=9, M=T(x, y, 0), smooth=False)
+-    sheet(m, [(1.36, -0.42, 0.29), (1.5, -0.2, 0.29), (1.5, -0.24, 0.08), (1.41, -0.42, 0.06)], paint('Rag', '#b0a894'), (1, -0.5, 0.2))
++            m.tube([((x - 0.24, 1.66, 0.22), 0.07), ((x + 0.24, 1.66, 0.22), 0.07)], canvas, n=6, cap_start=True, cap_end=True)
++            continue
++        A = T(x, 0.95, 0) @ turn((5, -7)[k - 2])  # turned over: its slats up, its straw run out from under it
++        for y in (-0.8, -0.4, 0, 0.4, 0.8):
++            m.box((-0.4, y - 0.07, 0.13), (0.4, y + 0.07, 0.16), w['X'], M=A)
++        for q in (-0.33, 0.33):
++            m.box((q - 0.035, -0.88, 0.16), (q + 0.035, 0.88, 0.205), d['Y'], M=A)
++        m.box((-0.38, -0.86, 0), (0.38, 0.86, 0.125), straw, skip=('bottom',), M=A)
++        drape(m, 3, 3, lambda u, v, x=x, k=k: (x - 0.42 + 0.62 * u + 0.1 * v, -0.12 - 0.42 * v + 0.05 * math.sin(6 * u + k), 0.04 + 0.09 * math.sin(math.pi * u) * math.sin(math.pi * (0.2 + 0.7 * v)) + 0.02 * math.sin(9 * u + 5 * v)), cloth, (0, 0, 1))
++        m.tube([((x + 0.3, -0.42, 0.075), 0.07), ((x + 0.62, -0.2, 0.075), 0.07)], canvas, n=6, cap_start=True, cap_end=True)
++    m.lathe([(0, 0), (0.13, 0), (0.17, 0.28), (0.15, 0.28), (0.13, 0.2), (0, 0.2)], w['Z'], n=9, M=T(-1.8, -0.3, 0), smooth=False)  # pails: one stands, one rolled over
++    m.lathe([(0, 0), (0.13, 0), (0.17, 0.28), (0.15, 0.28), (0.13, 0.04), (0, 0.04)], w['Z'], n=9, M=T(1.22, -0.62, 0.15) @ turn(35) @ turn(97, 'Y'), smooth=False)
++    sheet(m, [(1.5, -0.62, 0.012), (1.78, -0.5, 0.02), (1.7, -0.3, 0.012), (1.45, -0.42, 0.03)], pale, (0, 0, 1))
+     m.box((-0.45, -1.35, 0.5), (0.45, -0.85, 0.56), d['X'])  # the table with its bowls
+     for x in (-0.38, 0.38):
+         m.box((x - 0.04, -1.3, 0), (x + 0.04, -0.9, 0.5), d['Z'], skip=('bottom',))
+diff --git a/art/blender/steamkit/yonder.py b/art/blender/steamkit/yonder.py
+index 3ff1393..1aa3bf1 100644
+--- a/art/blender/steamkit/yonder.py
++++ b/art/blender/steamkit/yonder.py
+@@ -194,26 +194,51 @@ def lava_crack(m, rnd):
+         m.add([o - e, o + e, o + d * 0.42 + UP * -0.05], [(0, 1, 2)], H.coals(), smooth=False, hint=(0, 0, 1))
+ 
+ 
++def _dome(t):
++    """How high a tipped load lies at `t` of the way from its middle to its foot: round above, running out below."""
++    return max(0.0, 1 - t * t) ** 1.05 * (1 - 0.1 * t)
++
++
++def _load(m, rnd, at, half, mat, n=17, rings=7):
++    """One tipped load: a rounded heap, coarse all over, wider at its foot than a ball would be."""
++    ribs = [rnd.uniform(0.9, 1.1) for _ in range(n)]
++    v = [(at[0], at[1], at[2] + half[2] * rnd.uniform(0.94, 1.0))]
++    for j in range(1, rings + 1):
++        t = j / rings
++        for k in range(n):
++            a = 2 * math.pi * (k + 0.5 * (j % 2)) / n
++            q = t ** 0.9 * (ribs[k] * 0.6 + 0.4 * ribs[k - 1]) * rnd.uniform(0.93, 1.07)
++            z = half[2] * _dome(t) * rnd.uniform(0.93 - 0.08 * t, 1.03 + 0.07 * t) - (0.14 if j == rings else 0)
++            v.append((at[0] + half[0] * q * math.cos(a), at[1] + half[1] * q * math.sin(a), at[2] + z))
++    f = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)]
++    for j in range(rings - 1):
++        for k in range(n):
++            a, b, c, e = 1 + j * n + k, 1 + j * n + (k + 1) % n, 1 + (j + 1) * n + (k + 1) % n, 1 + (j + 1) * n + k
++            f += [(a, b, c), (a, c, e)]
++    m.add(v, f, mat, smooth=False, hint=lambda c: Vector((c.x - at[0], c.y - at[1], half[0] * 0.9)))
++
++
+ def slag_heap(m, rnd):
+-    """What a smelter throws out: tipped load on load, black and glassy, the last one run down the side in tongues."""
++    """What a smelter throws out: three loads tipped over one another, coarse and black-brown, clinker run down to the foot, and here and there a
++    broken edge that is still glass."""
+     slag, glass, dust = paint('Slag', '#3b3432'), H.glass('#26262b'), paint('SlagDust', '#574b46')
+-    lump(m, rnd, (0, 0.1, -0.1), (1.5, 1.3, 1.15), dust, n=11, rings=4)
+-    lump(m, rnd, (0.35, 0.2, 0.55), (0.95, 0.85, 1.05), slag, n=9, rings=4)
+-    for a, turn_, w0 in ((-118, 14, 0.3), (-62, -18, 0.36), (12, 10, 0.26), (150, -12, 0.3)):  # tongues that ran down and froze, broad and flat
+-        rows = []
+-        for t in range(6):
+-            f = t / 5
+-            b = math.radians(a + turn_ * f * f)
+-            d, e = Vector((math.cos(b), math.sin(b) * 0.88, 0)), Vector((-math.sin(b), math.cos(b), 0))
+-            q, w = 0.08 + 1.5 * f, w0 * (0.5 + 0.8 * f + (0.18 if t % 2 else 0))
+-            o = Vector((0.33 * (1 - f), 0.2 * (1 - f), 1.62 * (1 - f ** 1.9) + 0.04))  # close on the heap's own side
+-            rows.append([tuple(o + d * q + e * w * c - UP * h) for c, h in ((-1.15, 0.42), (-0.6, 0.02), (0.1, -0.05), (0.65, 0.02), (1.15, 0.42))])
+-        rows.append([(x * 1.06, y * 1.06, -0.1) for x, y, _ in rows[-1]])
+-        m.add([p for z in rows for p in z], [(5 * u + k, 5 * u + k + 1, 5 * u + k + 6, 5 * u + k + 5) for u in range(6) for k in range(4)], glass, smooth=False, hint=lambda c: Vector((c.x, c.y, 1.2)))
+-    for k in range(18):
+-        a, q = 2.4 * k, 1.5 * math.sqrt((k + 3) / 21)
+-        s = rnd.uniform(0.12, 0.27)
+-        lump(m, rnd, (q * math.cos(a), q * 0.88 * math.sin(a), 0.95 * max(0, 1 - (q / 1.55) ** 1.5)), (s, s * 0.85, s * 0.75), glass if k % 3 == 0 else slag, n=5, rings=2)
++    loads = (((-0.05, 0.12, 0), (1.55, 1.36, 0.82), dust), ((0.42, 0.2, 0.32), (1.16, 1.03, 0.95), slag), ((-0.72, -0.48, 0.0), (0.95, 0.86, 0.84), slag))
++    for at, half, mat in loads:
++        _load(m, rnd, at, half, mat)
++
++    def top(x, y):  # about how high the loads lie here
++        far = [math.hypot((x - at[0]) / half[0], (y - at[1]) / half[1]) for at, half, _ in loads]
++        return max([0] + [at[2] + half[2] * _dome(q) for q, (at, half, _) in zip(far, loads) if q < 1])
++    for k in range(34):  # lumps on the loads, and more of them about the foot
++        a = 2.39996 * k
++        q = rnd.uniform(0.35, 1.05) if k % 3 == 0 else rnd.uniform(1.1, 1.62)
++        x, y, s = q * math.cos(a), 0.05 + q * 0.88 * math.sin(a), rnd.uniform(0.09, 0.2) if k % 3 else rnd.uniform(0.14, 0.27)
++        lump(m, rnd, (x, y, top(x, y) - s * 0.15), (s, s * rnd.uniform(0.7, 0.95), s * rnd.uniform(0.6, 0.85)), (slag, dust, slag, slag)[k % 4], n=5, rings=2)
++    for k in range(7):  # shards of glass, small, edge up
++        a = 0.6 + 0.93 * k
++        q = rnd.uniform(0.75, 1.35)
++        x, y, s = q * math.cos(a), 0.05 + q * 0.88 * math.sin(a), rnd.uniform(0.07, 0.12)
++        lump(m, rnd, (x, y, top(x, y) + s * 0.25), (s * 1.3, s * 0.4, s), glass, n=4, rings=2)
+ 
+ 
+ ORES = {'Rust': ('#6f4f3c', '#a4562c', '#7a5b45'), 'Red': ('#7d5247', '#b03a2c', '#8f5b4b')}  # rock, seam, dust

@@ -1,0 +1,50 @@
+// Makes e3-second-again.txt: other angles on the things whose first picture missed them (Reference/Second-PC-checks.md, "World-e4: 91 rows by picture").
+// Two or more sides of each, since a tree or a wall stood in the way of the first. Run: node e3-second-again.mjs
+import { writeFileSync } from 'node:fs'; import { fileURLToPath } from 'node:url'; import { dirname, join } from 'node:path';
+const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../../../../..').replace(/\\/g, '/');
+const { height } = await import('file:///' + root + '/.claude/worktrees/world-save/docs/world-plan/improve/tools/ground.mjs');
+const g = (l, e, n) => { for (const w of ['ours', 'main']) { try { const y = height(w, l, e, n); if (Number.isFinite(y)) return y; } catch {} } return NaN; };
+const out = []; let bad = 0;
+/** land, name, thing [e, n], from compass, metres off, eye over its ground, looked at so high over the thing's foot; y = foot, w = water */
+const S = (l, name, [e, n], from, far, up, aim, { y, w } = {}) => {
+  const a = from * Math.PI / 180, x = e + far * Math.sin(a), z = n + far * Math.cos(a);
+  const fl = Math.max(g(l, x, z), w ?? -99), foot = y ?? Math.max(g(l, e, n), w ?? -99); if (!Number.isFinite(fl + foot)) bad++;
+  const pitch = Math.atan2(fl + up - foot - aim, far) * 180 / Math.PI;
+  out.push(`${l}-e3b-${name} eye ${x.toFixed(1)} ${z.toFixed(1)} ${up} ${(from + 180) % 360} ${Math.round(pitch)} 0 hour=11 floor=${fl.toFixed(1)}`);
+};
+const R = t => out.push('# ' + t), H = t => out.push('# == ' + t);
+H('cloudpiercer');
+R('L2756: an abandoned monastery below the clouds: broken wall, gate stumps, dead tree, fallen bell (the hall itself is whole and gilded: a mend)');
+S('cloudpiercer', 'dead-monastery-far', [7385, 3122], 190, 48, 6, 4); S('cloudpiercer', 'dead-monastery-side', [7380, 3118], 250, 32, 5, 3); S('cloudpiercer', 'dead-monastery-air', [7385, 3122], 215, 60, 32, 3);
+R('L2715: a pagoda on a pillar of rock nobody could walk to, the pillar seen from below or beside');
+S('cloudpiercer', 'pillar-far-a', [7591, 2134], 46, 170, 8, -20); S('cloudpiercer', 'pillar-far-b', [7591, 2134], 226, 170, 8, -20); S('cloudpiercer', 'pillar-far-c', [9630, 2547], 291, 170, 8, -20);
+R('L2714: broken rock at the feet of the needles, not a wall straight out of the meadow');
+S('cloudpiercer', 'needle-feet-a', [7591, 2134], 226, 90, 3, -60); S('cloudpiercer', 'needle-feet-b', [7594, 3152], 180, 75, 3, -60); S('cloudpiercer', 'needle-feet-c', [9630, 2547], 90, 75, 3, -60);
+R('L2744.1: a landing of the Long Stair with a bench to sit on');
+S('cloudpiercer', 'stair-bench-a', [8478.4, 3036], 90, 5, 2, 0.4); S('cloudpiercer', 'stair-bench-b', [8479.4, 3121], 90, 5, 2, 0.4); S('cloudpiercer', 'stair-bench-c', [8491, 3210.4], 180, 6, 2, 0.4);
+H('willowmere'); R('L1623: a fishing skiff on the water');
+S('willowmere', 'boat-a', [-1508.6, -857], 90, 10, 2.4, 0.4, { y: 3.4, w: 3.4 }); S('willowmere', 'boat-b', [-1576, -882], 60, 10, 2.4, 0.4, { w: 3.4 }); S('willowmere', 'boat-c', [-2817.5, -1428], 30, 10, 2.4, 0.4); S('willowmere', 'boat-d', [-2473.9, -1062.8], 330, 10, 2.4, 0.4);
+H('ghostlightFens'); R('L2540 L2552: long stretches of pale reeds, growth by day');
+S('ghostlightFens', 'reeds-a', [-1435, -4763], 180, 26, 3, 1, { w: 0.1 }); S('ghostlightFens', 'reeds-b', [-2100, -6136], 0, 30, 4, 1, { w: 0.1 }); S('ghostlightFens', 'reeds-air', [-1410, -4775], 200, 70, 22, 0, { w: 0.1 });
+R('L2598.1 L2562: the bride\'s shrine, cloth and lights; a small white shrine (the first picture showed a dark red chair before a hall)');
+S('ghostlightFens', 'bride-front', [-905, -6459], 0, 20, 3, 2); S('ghostlightFens', 'bride-side', [-905, -6459], 60, 16, 3, 2);
+H('blackwindMarsh'); R('L1702: an eel trap');
+S('blackwindMarsh', 'eel-trap-a', [-1490.5, -3862], 90, 3, 1.6, 0.2); S('blackwindMarsh', 'eel-trap-b', [-1494.5, -3900], 40, 3, 1.6, 0.2); S('blackwindMarsh', 'eel-trap-c', [-1494.5, -3900], 220, 3, 1.6, 0.2);
+R('L1705: a shrine grown over with moss');
+S('blackwindMarsh', 'moss-shrine-a', [-2290, -3640], 0, 18, 3, 2, { w: 0.1 }); S('blackwindMarsh', 'moss-shrine-b', [-2290, -3640], 130, 14, 3, 2, { w: 0.1 }); S('blackwindMarsh', 'moss-shrine-c', [-2290, -3640], 230, 14, 3, 2, { w: 0.1 });
+H('southernWilds'); R('L2814: a fallen giant over a gorge or stream');
+S('southernWilds', 'giant-a', [9286, -4719], 45, 26, 5, 0, { w: 33 }); S('southernWilds', 'giant-b', [9286, -4719], 225, 26, 5, 0, { w: 33 }); S('southernWilds', 'giant-c', [8584, -5007], 0, 30, 8, 0); S('southernWilds', 'giant-d', [8584, -5007], 180, 30, 8, 0);
+R('L2812: a hollow trunk');
+S('southernWilds', 'hollow-a', [9496.6, -4646.8], 62, 28, 3, 4); S('southernWilds', 'hollow-b', [9496.6, -4646.8], 20, 24, 3, 4); S('southernWilds', 'hollow-c', [9496.6, -4646.8], 110, 24, 3, 4);
+R('L2818: a waterfall');
+S('southernWilds', 'fall-a', [9493, -4771], 230, 34, 6, 4); S('southernWilds', 'fall-b', [9493, -4771], 310, 34, 6, 4); S('southernWilds', 'fall-c', [8938, -4405], 180, 24, 4, 3); S('southernWilds', 'fall-d', [8938, -4405], 90, 24, 4, 3);
+R('L2839: the quiet grove: bent old trees in a ring, flowers inside, a seat');
+S('southernWilds', 'grove-a', [9326, -5432], 90, 13, 2.2, 0.6); S('southernWilds', 'grove-b', [9326, -5432], 300, 13, 2.2, 0.6); S('southernWilds', 'grove-air', [9326, -5432], 180, 16, 14, 0);
+R('L1361 L2811: roots standing out of the ground in thick layers');
+S('southernWilds', 'roots-a', [8080, -5000], 0, 7, 1.9, 0.6); S('southernWilds', 'roots-b', [9270.6, -5012.3], 180, 7, 1.9, 0.6); S('southernWilds', 'roots-c', [9053.6, -5709.2], 90, 7, 1.9, 0.6);
+R('L2796 L1282: the ring of stones seen from the ground, no trunk before it');
+S('southernWilds', 'ring-a', [9670, -5938], 270, 34, 2.4, 2); S('southernWilds', 'ring-b', [9670, -5938], 180, 34, 2.4, 2); S('southernWilds', 'idol-foot', [8099, -5564], 271, 24, 2.4, 2);
+H('mirageSands'); R('L2141: water with a belt of green in the sand');
+S('mirageSands', 'oasis-a', [4914, -2131], 180, 90, 18, 0); S('mirageSands', 'oasis-air', [4914, -2131], 180, 140, 60, 0);
+writeFileSync(join(here, 'e3-second-again.txt'), ['# E3-SECOND-AGAIN: made by e3-second-again.mjs, do not edit. -savecheck views -views <this file>. About 8 seconds a view; good on World-e5 and later.', '# Above each view: its rows, and what must be plain to see. "Yes" if one of the angles shows it plainly.', ...out].join('\n') + '\n');
+console.log(out.filter(x => !x.startsWith('#')).length, 'views,', bad, 'without ground');

@@ -35,6 +35,8 @@ if is stops; then # the owner's walk with their points, ledger/STOPS-9-16.md: la
   for f in $H/world-overhaul/prep/views/e4-stops-*.txt; do [ -e "$f" ] && tour stops-$(basename $f .txt) views -views "$(cygpath -m "$PWD")/$f"; done
   for f in $H/world-overhaul/prep/routes/stops-*.txt; do [ -e "$f" ] && for r in $(grep -o '^stop-[a-zA-Z0-9]*' $f); do tour road-$r road -route "$(cygpath -m "$PWD")/$f" -only $r -every 25; done; done
   last isle
+  tour walk-views views -views "$V/walk-e4.txt" # the walk's stops before those, ledger/STOPS-A-8.md: prep-6-8 judges the pictures
+  for r in falls hermit den mill well hundred bell halls oasis; do tour walk-$r road -route "$(cygpath -m "$PWD")/$H/world-overhaul/prep/routes/walk-e4.txt" -only walk-$r -every 25; done
 fi
 if is patches; then # the overhaul's patches and the people's, never run before: out/second-pc/e4-notes/over-README.md and people-and-beasts.md
   for n in settings foeplate bow wood clouds plumes air skywell answer stormshape trailtint footing brush underroof glassmark waters elderroom wetrock fenflies; do last $n; done
@@ -79,7 +81,7 @@ if is more; then # the same cultivators once more, then one sitting for each fes
   for l in $LANDS; do [ "$PART" = list ] || have $l 3 && sitting $l 4; done
   for l in $LANDS; do [ "$PART" = list ] || have $l 4 && sitting $l festivals; done
 fi
-if is uses; then # only once the main PC has written in the notes that -use is good
+if is uses; then # -use is good, says the main PC (29 Dec): two visits to each land, at least 21 days apart, both accounts kept
   for l in $LANDS; do [ "$PART" = list ] || have $l 3 && sitting $l uses; done
 fi
 if is lands; then # what the sixteen newly built lands may have broken

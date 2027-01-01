@@ -91,14 +91,14 @@
    "L4314",
    "L4641"
   ],
-  "state": "adopted: draft only",
+  "state": "adopted",
   "who": "ex-lands-1, ex-lands-2",
-  "pack": "drafts first",
+  "pack": "after World-e5",
   "built": "",
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "Drafts in short batches for the owner to read; nothing in the game before their yes. HELD, not to be drafted: the fallen god's sealed chamber, the failed immortal's diary. No rewards, no main story."
+  "note": "All drafts read and approved by the owner, 29 Dec at night: 80 groups, 287 lines on the reading page, every one yes. No rewards, nothing in the save, no main story. The two held pieces stay held. A piece waits until its prop stands and a run plays it."
  },
  {
   "key": "c68",
@@ -169,12 +169,12 @@
   ],
   "state": "adopted",
   "who": "ex-shared",
-  "pack": "e5 if measured",
+  "pack": "after World-e5",
   "built": "",
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "Measure median kill times with equal builds against the two lands before; correct the outlier step by step; no blanket tripling; check danger, cost, income an hour, the website."
+  "note": "Measured by ex-shared (LAST-LANDS-PROPOSAL.md on steam-lore). Owner, 29 Dec about 23:20: 'Yes, as proposed'. Eight beasts, vitality x1.25 to x2, pay for a kill unchanged; reaches the website only with the owner's own ship."
  },
  {
   "key": "c72",
@@ -222,10 +222,10 @@
   "who": "structures",
   "pack": "next land build",
   "built": "",
-  "evidence": "plan on paper: prep/SIX-YES.md; not built",
+  "evidence": "built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game",
   "heard": "",
   "played": "",
-  "note": "Hollow tree hall, war tunnel practice room, guardhouse cells. The array floor is for later."
+  "note": "Hollow tree hall, war tunnel practice room, guardhouse cells. The array floor is for later. Names approved by the owner 29 Dec."
  },
  {
   "key": "qi-signs",
@@ -257,7 +257,7 @@
   "who": "structures",
   "pack": "after the current pack",
   "built": "",
-  "evidence": "plan on paper: prep/SIX-YES.md; not built",
+  "evidence": "built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game",
   "heard": "",
   "played": "",
   "note": "Built by code; keep harvest identity, reach, scale, collision, silhouette, distance cost. No credits."
@@ -274,10 +274,10 @@
   "who": "structures, prep-code",
   "pack": "next land build",
   "built": "",
-  "evidence": "plan on paper: prep/SIX-YES.md; not built",
+  "evidence": "built in Blender and walked on paper 29 Dec, for the pack after World-e5; not in the game",
   "heard": "",
   "played": "",
-  "note": "Opens after all thirteen stones; counts stones found before; safe way back; no second reward."
+  "note": "Opens after all thirteen stones; counts stones found before; safe way back; no second reward. Name and two lines approved by the owner 29 Dec."
  },
  {
   "key": "c76",
@@ -294,7 +294,7 @@
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "Test flight stays until every early route, other transport, old saves and stuck recovery are walked."
+  "note": "Test flight stays until every early route, other transport, old saves and stuck recovery are walked. The line is approved by the owner, 29 Dec."
  },
  {
   "key": "c77",
@@ -430,12 +430,12 @@
   ],
   "state": "adopted",
   "who": "ex-shared",
-  "pack": "next goods batch",
+  "pack": "after World-e5",
   "built": "",
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "Grain, mill, flour, one local dish; no profitable loop."
+  "note": "Grain, mill, flour, one local dish; no profitable loop. Names Flour and Millrace Cake approved by the owner, 29 Dec."
  },
  {
   "key": "followed",
@@ -1223,7 +1223,7 @@
   ],
   "state": "adopted",
   "who": "prep-code",
-  "pack": "e5",
+  "pack": "with c65",
   "built": "",
   "evidence": "",
   "heard": "",
@@ -1667,14 +1667,14 @@
   "rows": [
    "takeBack"
   ],
-  "state": "revised",
+  "state": "adopted",
   "who": "prep-code",
-  "pack": "e5, once the owner has read the changed lines",
+  "pack": "World-e5 if tested by Wednesday 14:00",
   "built": "",
   "evidence": "",
   "heard": "",
   "played": "",
-  "note": "One rule: stones only before work begins, within the first hour at most; materials in the stated plain grade before it is ready; losses shown first; once ready, collection instead. Test short orders and exact boundaries."
+  "note": "One rule: stones only before work begins, within the first hour at most; materials in the plainest grade before it is ready; losses shown first; once ready, collection instead. Test short orders and exact boundaries. The owner said yes to the three changed lines on 29 Dec, in the evening."
  },
  {
   "key": "c66",

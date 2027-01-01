@@ -1,0 +1,55 @@
+# E273.r1 the lamp on its hook; what becomes of it in the hand is with the run that puts it out
+E273.r1-hook-22-a eye -2761.6 -5961.5 2.4 315 29.8 0 hour=22 floor=1.47
+E273.r1-hook-22-b eye -2760.8 -5958.6 2.4 255 31.6 0 hour=22 floor=1.60
+
+# E273.r1 the market by its lights
+E273.r1-lamps-22-a eye -2770.8 -5969.2 2.4 315 -8.1 0 hour=22 floor=0.70
+E273.r1-lamps-22-b eye -2776.6 -5970.7 2.4 15 -4.3 0 hour=22 floor=1.10
+
+# E274.2 model:longKilnA@60, model:longKilnB@60
+E274.2-kilns-11-a eye 219.3 -5711.1 2.4 315 -4.2 0 hour=11 floor=6.86
+E274.2-kilns-11-b eye 196.7 -5711.1 2.4 45 -5.1 0 hour=11 floor=6.62
+
+# E274.2 person:kong
+E274.2-kong-11-a eye 250.3 -5684.2 2.4 225 20.5 0 hour=11 floor=6.78
+E274.2-kong-11-b eye 244.7 -5684.2 2.4 135 20.8 0 hour=11 floor=6.80
+
+# E274.2 person:jiao
+E274.2-potter-11-a eye 245.9 -5699.6 2.4 135 19.8 0 hour=11 floor=6.87
+E274.2-potter-11-b eye 251.6 -5699.6 2.4 225 21 0 hour=11 floor=6.96
+
+# E275.r1 after net 2 is set and before it is drawn
+E275.r1-net2-11-a eye -1470.2 -5580.3 2.4 105 13.1 0 hour=11 floor=-0.15
+E275.r1-net2-11-b eye -1469 -5589.4 2.4 60 15.7 0 hour=11 floor=0.43
+
+# E275.r1 after net 3 is set and before it is drawn
+E275.r1-net3-11-a eye -1450 -5537.6 2.4 150 11.7 0 hour=11 floor=-0.47
+E275.r1-net3-11-b eye -1456 -5547.9 2.4 90 12.2 0 hour=11 floor=-0.36
+
+# E281.1 beast:flock
+E281.1-flock-7-a eye -892.6 -5520.7 2.4 150 4.2 0 hour=7 floor=0.73 burst=2 every=2
+E281.1-flock-7-b eye -898.2 -5534.2 2.4 75 7.2 0 hour=7 floor=1.37 burst=2 every=2
+
+# E283.r1 also E283.1c: the marks by the hut
+E283.r1-begin-11-a eye -2009.7 -5712.7 2.4 0 2 0 hour=11 floor=-0.36
+E283.r1-begin-11-b eye -2009.7 -5674.7 2.4 180 3.6 0 hour=11 floor=-0.11
+
+# E283.r1 the middle of the line: thicker mist than at its begin
+E283.r1-middle-11-a eye -2008.9 -5676.1 2.4 195 -5 0 hour=11 floor=-0.20
+E283.r1-middle-11-b eye -2018.6 -5678.7 2.4 135 -1.2 0 hour=11 floor=0.48
+
+# E284.r1 after the first cut
+E284.r1-cut1-11-a eye -179.2 -6512.8 2.4 45 25.3 0 hour=11 floor=0.85
+E284.r1-cut1-11-b eye -179.2 -6507.2 2.4 135 25.5 0 hour=11 floor=0.87
+
+# E284.r1 after the cutting: three cuts and the turves beside them
+E284.r1-turves-11-a eye -168.2 -6529.4 2.4 255 20.4 0 hour=11 floor=1.01
+E284.r1-turves-11-b eye -174.3 -6535.6 2.4 15 22.1 0 hour=11 floor=1.18
+
+# E290.r1 at:-739,-5960,2,8
+E290.r1-boats-18-a eye -719 -5960 2.4 270 5.7 0 hour=18 floor=-0.26 burst=2 every=4
+E290.r1-boats-18-b eye -731.2 -5989 2.4 345 3.3 0 hour=18 floor=-0.52 burst=2 every=4
+
+# E290.r1 thing:light, person:kuang
+E290.r1-pier-19-a eye -622.9 -6122.2 2.4 270 11 0 hour=19 floor=6.88
+E290.r1-pier-19-b eye -633 -6114.5 2.4 165 11.5 0 hour=19 floor=6.94

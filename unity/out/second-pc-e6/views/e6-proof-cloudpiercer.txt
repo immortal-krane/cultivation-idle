@@ -1,0 +1,46 @@
+# Made by aim.mjs from aims-sea-sand-snow.txt; change the table, not this. Every eye was tried against the built land of World-e6: nothing solid stands between.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played cloudpiercer> -out <dir>
+# E173.r1 the ninth fire burning before the house
+cloudpiercer-secondCup-ninthFire-11-a eye 6307.9 2873.4 2.5 260 21 0 hour=11 floor=110.6
+cloudpiercer-secondCup-ninthFire-11-b eye 6306.2 2868.7 2.5 320 21 0 hour=11 floor=110.6
+cloudpiercer-secondCup-ninthFire-20-a eye 6307.9 2873.4 2.5 260 21 0 hour=20 floor=110.6
+cloudpiercer-secondCup-ninthFire-20-b eye 6306.2 2868.7 2.5 320 21 0 hour=20 floor=110.6
+# E174.1b nets at dawn: are there drops on them?
+cloudpiercer-dewGarden-nets-a eye 8036.0 2767.0 2.5 180 15 0 hour=5.5 floor=109.8
+cloudpiercer-dewGarden-nets-b eye 8040.7 2760.3 2.5 290 15 0 hour=5.5 floor=109.8
+# E174.1b another net at dawn
+cloudpiercer-dewGarden-nets-far-a eye 8038.2 2761.8 2.5 220 15 0 hour=5.5 floor=109.8
+cloudpiercer-dewGarden-nets-far-b eye 8039.3 2755.5 2.5 300 15 0 hour=5.5 floor=109.8
+# E175.1 inside the first empty house: does it look left behind?
+cloudpiercer-oldCloudsaddle-in-1-a eye 7657.2 2024.6 2.3 270 22 0 hour=11 floor=110.5
+cloudpiercer-oldCloudsaddle-in-1-b eye 7655.4 2021.6 2.3 330 22 0 hour=11 floor=110.5
+# E175.1 inside the second
+cloudpiercer-oldCloudsaddle-in-2-a eye 7643.4 2028.4 2.3 255 22 0 hour=11 floor=110.5
+cloudpiercer-oldCloudsaddle-in-2-b eye 7642.5 2025.0 2.3 315 22 0 hour=11 floor=110.5
+# E175.1 inside the third
+cloudpiercer-oldCloudsaddle-in-3-a eye 7649.8 2016.2 2.3 195 22 0 hour=11 floor=110.5
+cloudpiercer-oldCloudsaddle-in-3-b eye 7652.3 2013.7 2.3 255 22 0 hour=11 floor=110.5
+# E175.1 inside the fifth
+cloudpiercer-oldCloudsaddle-in-5-a eye 7637.3 2018.3 2.3 285 22 0 hour=11 floor=110.5
+cloudpiercer-oldCloudsaddle-in-5-b eye 7634.8 2015.8 2.3 345 22 0 hour=11 floor=110.5
+# E175.1 inside the eighth
+cloudpiercer-oldCloudsaddle-in-8-a eye 7640.2 2007.8 2.3 180 22 0 hour=11 floor=110.5
+cloudpiercer-oldCloudsaddle-in-8-b eye 7642.6 2002.9 2.3 300 27 0 hour=11 floor=110.5
+# E176.1a four cranes feeding on the grass
+cloudpiercer-needleRoost-grass-a eye 7238.5 2174.7 2.5 140 11 0 hour=10 burst=2 every=1 floor=50.3
+cloudpiercer-needleRoost-grass-b eye 7247.6 2174.5 2.5 200 16 0 hour=10 burst=2 every=1 floor=50.6
+# E176.1a two cranes flying round the needles
+cloudpiercer-needleRoost-flying-a eye 7260.6 2209.9 2.5 200 -17 0 hour=10 burst=6 every=2 floor=49.7
+cloudpiercer-needleRoost-flying-b eye 7282.5 2183.9 2.5 260 -16 0 hour=10 burst=6 every=2 floor=50.2
+# E177.2 apes looking into the vats, one going to and fro
+cloudpiercer-apesWinery-vats-a eye 8454.7 2363.5 2.5 260 10 0 hour=12 burst=4 every=1.5 floor=111.8
+cloudpiercer-apesWinery-vats-b eye 8451.6 2355.0 2.5 320 9 0 hour=12 burst=4 every=1.5 floor=111.6
+# E177.2 three apes asleep
+cloudpiercer-apesWinery-asleep-a eye 8441.2 2353.4 2.5 230 14 0 hour=22 floor=112.0
+cloudpiercer-apesWinery-asleep-b eye 8442.6 2345.6 2.5 290 19 0 hour=22 floor=112.7
+# E177.r1 the first vat, with the log over it
+cloudpiercer-apesWinery-first-a eye 8442.2 2363.0 2.5 180 12 0 hour=11 floor=111.9
+cloudpiercer-apesWinery-first-b eye 8448.3 2359.5 2.5 240 11 0 hour=11 floor=111.7
+# E177.r1 the ninth vat and the ledge behind it
+cloudpiercer-apesWinery-ninth-a eye 8448.0 2358.0 2.5 180 13 0 hour=11 floor=111.7
+cloudpiercer-apesWinery-ninth-b eye 8454.1 2354.5 2.5 240 13 0 hour=11 floor=111.7

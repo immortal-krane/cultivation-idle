@@ -1,0 +1,61 @@
+diff --git a/art/blender/steamkit/fallen.py b/art/blender/steamkit/fallen.py
+index f6e9ccf..7e4cdcf 100644
+--- a/art/blender/steamkit/fallen.py
++++ b/art/blender/steamkit/fallen.py
+@@ -999,6 +999,7 @@ def generals_seat(spec, lod=0):
+         m.lathe([(h + 0.15, z0), (h, z1), (0, z1)], worn, n=8, smooth=False, M=Matrix.Translation((0, 1.2, 0)) @ kit.rot_z(22.5))
+         w = h * 0.9
+         cols.append(((-w, 1.2 - w, z0), (w, 1.2 + w, z1)))
++        cols.append(((-w - 0.35, 0.85 - w, z0), (w + 0.35, 1.55 + w, z1 - 0.2)))  # half a step before each: one walks up 0.3 m and no more, and there is no leaping
+     m.box((-1.1, 0.4, 0.8), (1.1, 1.9, 1.55), worn)
+     m.taper((0, 2.0), 0.8, 3.6, (2.5, 0.5), (2.0, 0.4), worn)
+     for s in (-1, 1):
+diff --git a/art/blender/steamkit/wildwood.py b/art/blender/steamkit/wildwood.py
+index e6d475d..cd99e39 100644
+--- a/art/blender/steamkit/wildwood.py
++++ b/art/blender/steamkit/wildwood.py
+@@ -125,6 +125,18 @@ def _roots(m, cols, rnd, at, r, count, far, high, bark, lod, skip=()):
+                 cols.append(((x - w, y - w, -1), (x + w, y + w, z + w * 0.7)))
+ 
+ 
++def _clear(cols, keep):
++    """Of some boxes round the middle, what leaves it free for `keep` metres: each drawn in about its own centre, and left out where nothing is left of it."""
++    out = []
++    for lo, hi in cols:
++        x, y, w = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (hi[0] - lo[0]) / 2
++        while w > 0.6 and math.hypot(max(abs(x) - w, 0), max(abs(y) - w, 0)) < keep:
++            w -= 0.1
++        if w > 0.6:
++            out.append(((x - w, y - w, lo[2]), (x + w, y + w, hi[2])))
++    return out
++
++
+ def _bole(m, cols, spine, radii, bark, lod):
+     """A trunk through the points of `spine`, as thick at each as `radii` says."""
+     bark.tube(m, [(tuple(p), r) for p, r in zip(spine, radii)], lod=lod, n=(16, 10, 7)[lod], cap_end=True, side_ref=(0, 1, 0))
+@@ -683,7 +695,16 @@ def hollow_tree(spec, lod=0):
+     m.add(v[top:] + inner[top:], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], _bark('#8d7c5e'), smooth=False, hint=(0, 0, 1))
+     m.lathe([(7.4, 0.06), (0, 0.1)], P.flat('#4d4434', name='woodFloor'), n=n, smooth=False, hint=(0, 0, 1))
+     m.box((-1.3, 6.2, 0), (1.3, 6.9, 3.4), dark)
+-    _roots(m, cols, rnd, (0, 0), 9.0, 12, 17.0, 5.0, bark, lod, skip=((-math.pi / 2, 0.36),))
++    was, roots = len(m.bm.verts), []
++    _roots(m, roots, rnd, (0, 0), 9.0, 12, 17.0, 5.0, bark, lod, skip=((-math.pi / 2, 0.36),))
++    cols += _clear(roots, 6.4)  # they begin well inside the bole: as they were, their boxes filled the hollow and nobody could go in
++    m.bm.verts.ensure_lookup_table()
++    for p in m.bm.verts[was:]:  # and what of them showed inside goes back into the thickness of the wall
++        a, far = math.atan2(p.co.y, p.co.x), math.hypot(p.co.x, p.co.y)
++        t = max(0.0, (p.co.z + 1.2) / (17.5 + 3.2 * math.sin(4 * a + 1) + 2.0 * math.sin(7 * a)))
++        wall = 0.9 * R * (1.28 - 0.5 * t ** 0.5) * (1 + 0.07 * math.sin(6 * a + 0.8) * (1.4 - t) + 0.04 * math.sin(13 * a))
++        if 0.01 < far < wall:
++            p.co.x, p.co.y = p.co.x * wall / far, p.co.y * wall / far
+     for k in range(5 if lod < 2 else 3):  # the dead head
+         a = 2 * math.pi * k / 5 + 0.6
+         p = Vector((6.6 * math.cos(a), 6.6 * math.sin(a), 15))
+@@ -703,6 +724,7 @@ def hollow_tree(spec, lod=0):
+             continue
+         x, y = 8.4 * math.cos(a), 8.4 * math.sin(a)
+         cols.append(((x - 1.7, y - 1.7, -1), (x + 1.7, y + 1.7, 12)))
++    cols += [((s * 3.6 - 1.0, -10.2, -1), (s * 3.6 + 1.0, -5.9, 6)) for s in (-1, 1)]  # the two sides of the door
+     return L._out(m, cols, 20)
+ 
+ 

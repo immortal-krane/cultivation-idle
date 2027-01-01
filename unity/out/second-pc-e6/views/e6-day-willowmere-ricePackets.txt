@@ -1,0 +1,12 @@
+# Only on the day itself: ricePackets, -wallday 2027-06-09
+# E024.1 changed:riceTable, changed:riceBaskets, changed:feastBanners
+E024.1-feast-12-a eye -3473.6 -141.2 2.4 150 1 0 hour=12 floor=0.47
+E024.1-feast-12-b eye -3473.6 -150.3 2.4 30 4.5 0 hour=12 floor=0.79
+
+# E024.1 changed:feastLamps
+E024.1-lamps-20-a eye -3431.5 -144.4 2.4 255 16.4 0 hour=20 floor=1.24
+E024.1-lamps-20-b eye -3438.2 -142.6 2.4 135 15.6 0 hour=20 floor=1.18
+
+# E024.2c changed:feastSkiff, changed:feastBoats
+E024.2c-boats-12-a eye -3482.8 -137.5 2.4 210 10.5 0 hour=12 floor=0.14
+E024.2c-boats-12-b eye -3492.3 -137.5 2.4 150 8.5 0 hour=12 floor=-0.20

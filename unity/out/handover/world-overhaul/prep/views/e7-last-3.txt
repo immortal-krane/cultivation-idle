@@ -1,0 +1,4 @@
+# For World-e7 (31 December), two views for L2754: the mouth of wellGrotto looks west (built yaw 90). Its first view stood on the closed side.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has walked every land> -out unity/out/e7/last-3
+cloudpiercer-L2754-mouth-11-a eye 8898.9 3177.3 2 75 -3 0 hour=11 floor=57.72
+cloudpiercer-L2754-mouth-11-b eye 8903.5 3178.6 2 78 0 0 hour=11 floor=57.72

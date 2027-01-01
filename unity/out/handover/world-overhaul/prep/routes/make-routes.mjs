@@ -1,4 +1,4 @@
-// Walking routes for `-savecheck road -route <file> -only <name>`, laid along the roads the builder wrote down (unity/out/<land>-roads.txt).
+// Walking routes for `-savecheck road -route <file> -only <name>`, laid along the roads the builder wrote down (unity/out/<land>-roads.txt; the Foothills write plain roads.txt).
 //   node make-routes.mjs <folder with the roads files> [<second folder, for a land the first has not>] > routes.txt
 // It joins the roads where they meet and takes the shortest way; what it cannot join it says on stderr.
 import fs from 'node:fs';
@@ -6,7 +6,7 @@ const [, , ...dirs] = process.argv, LANDS = 'azureFoothills willowmere soulValle
 const pts = [], adj = [], roads = {}, cell = new Map(), key = (x, y) => Math.floor(x / 10) + ',' + Math.floor(y / 10);
 const link = (a, b, extra = 0) => { const d = Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1]) + extra; adj[a].push([b, d]); adj[b].push([a, d]); };
 for (const land of LANDS) {
-  const f = dirs.map(d => d + '/' + land + '-roads.txt').find(x => fs.existsSync(x)); if (!f) { console.error('no roads of', land); continue; }
+  const f = dirs.flatMap(d => land === 'azureFoothills' ? [d + '/roads.txt', d + '/' + land + '-roads.txt'] : [d + '/' + land + '-roads.txt']).find(x => fs.existsSync(x)); if (!f) { console.error('no roads of', land); continue; }
   for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
     const [name, p] = line.split('|'); if (!p) continue; const ids = [];
     for (const q of p.split(';')) { const [e, n] = q.split(',').map(Number); const i = pts.push([e, n, land + ':' + name]) - 1; adj.push([]); if (ids.length) link(ids[ids.length - 1], i); ids.push(i); const k = key(e, n); (cell.get(k) ?? cell.set(k, []).get(k)).push(i); }

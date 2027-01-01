@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+index 51a8dfe..c2b17fc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -280,7 +280,7 @@ namespace AscendantDao.Game
+                 if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
+                 string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s, gone from the picture " + (k.rig.follow.Vanished - blinks) + " times" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + (hid > 0f ? "; the view was then down by " + N(bent) + " degrees" : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
+                 yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in");
+-                if (fault == null && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pages") >= 0) yield return Pages(d, at);
++                if ((fault == null || fault.StartsWith("the camera is too near", System.StringComparison.Ordinal) || fault.StartsWith("an open door leaf", System.StringComparison.Ordinal)) && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pages") >= 0) yield return Pages(d, at); // what the view did on the way in says nothing of the things
+                 Household.Waited = 0f;
+                 if (shots) { k.clock.hour = 20f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in-dusk"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }
+                 Collider ramp = null; foreach (var c in d.GetComponentsInChildren<MeshCollider>()) if (c.name.Contains("_RAMP") && d.Inside(c.bounds.center) && (ramp == null || c.bounds.min.y < ramp.bounds.min.y)) ramp = c; // the first stair up

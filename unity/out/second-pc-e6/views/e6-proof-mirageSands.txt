@@ -1,0 +1,46 @@
+# Made by aim.mjs from aims-sea-sand-snow.txt; change the table, not this. Every eye was tried against the built land of World-e6: nothing solid stands between.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played mirageSands> -out <dir>
+# E416.1a the kiln with nine chains to their posts
+mirageSands-nineChainKiln-chains-a eye 4519.6 -3126.6 2.5 190 -8 0 hour=11 floor=24.0
+mirageSands-nineChainKiln-chains-b eye 4548.7 -3151.0 2.5 250 -8 0 hour=11 floor=24.5
+# E416.1a the new link of the chain (only after its task)
+mirageSands-nineChainKiln-link-a eye 4544.6 -3193.6 2.5 270 17 0 hour=11 floor=26.1
+mirageSands-nineChainKiln-link-b eye 4541.6 -3198.8 2.5 330 8 0 hour=11 floor=25.1
+# E417.1a the camp: the pavilion, the red tents, the well
+mirageSands-redAwningPeople-camp-a eye 4916.6 -3547.9 2.5 340 -2 0 hour=11 floor=8.6
+mirageSands-redAwningPeople-camp-b eye 4884.2 -3533.5 2.5 50 -3 0 hour=11 floor=8.6
+# E418.r1 the garden of shards: does it look like glass, can one see through?
+mirageSands-houseOfUnpouredGlass-garden-a eye 6877.4 -3060.4 2.5 200 10 0 hour=11 floor=44.5
+mirageSands-houseOfUnpouredGlass-garden-b eye 6885.8 -3070.3 2.5 260 10 0 hour=11 floor=44.5
+# E418.r1 the unpoured pot: does it look like glass?
+mirageSands-houseOfUnpouredGlass-pot-a eye 6849.3 -3074.8 2.5 180 18 0 hour=11 floor=38.9
+mirageSands-houseOfUnpouredGlass-pot-b eye 6854.5 -3077.8 2.5 240 18 0 hour=11 floor=38.9
+# E419.2c the lens standing in its glass on the deck
+mirageSands-sandReadersTower-lens-11-a eye 6532.9 -2430.3 2.5 180 16 0 hour=11 floor=22.9
+mirageSands-sandReadersTower-lens-11-b eye 6538.1 -2433.3 2.5 240 16 0 hour=11 floor=22.9
+mirageSands-sandReadersTower-lens-22-a eye 6532.9 -2430.3 2.5 180 16 0 hour=22 floor=22.9
+mirageSands-sandReadersTower-lens-22-b eye 6538.1 -2433.3 2.5 240 16 0 hour=22 floor=22.9
+# E422.1a E422.r1 six small foxes lying about: small animals, not hunters?
+mirageSands-courtOfSmallFoxes-lying-a eye 5490.4 -2903.5 2.5 320 18 0 hour=18.5 burst=4 every=1 floor=32.8
+mirageSands-courtOfSmallFoxes-lying-b eye 5483.5 -2904.7 2.5 20 18 0 hour=18.5 burst=4 every=1 floor=32.8
+# E422.1a E422.r1 three foxes looking, two going round
+mirageSands-courtOfSmallFoxes-saddle-a eye 5484.3 -2891.6 2.5 60 18 0 hour=18.5 burst=4 every=1 floor=35.2
+mirageSands-courtOfSmallFoxes-saddle-b eye 5484.3 -2884.6 2.5 120 18 0 hour=18.5 burst=4 every=1 floor=35.2
+# E424.1a the first pit: is there a hole with a digger's edge?
+mirageSands-diggersCamp-pit1-a eye 7527.4 -2712.6 2.5 180 19 0 hour=11 floor=23.2
+mirageSands-diggersCamp-pit1-b eye 7534.9 -2717.9 2.5 250 8 0 hour=11 floor=21.6
+# E424.1a the second pit
+mirageSands-diggersCamp-pit2-a eye 7527.9 -2705.3 2.5 290 11 0 hour=11 floor=23.9
+mirageSands-diggersCamp-pit2-b eye 7525.3 -2698.5 2.5 230 17 0 hour=11 floor=24.4
+# E429.2 a door of the street: does the sill meet the ground?
+mirageSands-townSaltferry-door1-a eye 7988.0 -2819.5 2.5 180 15 0 hour=11 floor=14.0
+mirageSands-townSaltferry-door1-b eye 7994.6 -2828.9 2.5 290 14 0 hour=11 floor=13.9
+# E429.2 the street between its houses: level with their floors?
+mirageSands-townSaltferry-street-a eye 7985.0 -2797.0 2.5 180 4 0 hour=11 floor=14.0
+mirageSands-townSaltferry-street-b eye 7967.7 -2827.0 2.5 60 5 0 hour=11 floor=14.1
+# E429.2 a third house where it meets the street
+mirageSands-townSaltferry-door3-a eye 7997.8 -2835.0 2.5 190 6 0 hour=11 floor=13.9
+mirageSands-townSaltferry-door3-b eye 8010.2 -2849.8 2.5 270 5 0 hour=11 floor=13.7
+# E432.1a E432.r1 two shadows moving on the lit sheet (18 to 23, every sixth day of the town: a save of such a day)
+mirageSands-townNinewells-sheet-a eye 6558.8 -3859.4 2.5 210 12 0 hour=20 burst=5 every=0.7 floor=4.4
+mirageSands-townNinewells-sheet-b eye 6551.2 -3860.7 2.5 130 12 0 hour=20 burst=5 every=0.7 floor=4.4

@@ -11,6 +11,7 @@ accounts() { local to=$1 l n; rm -rf "$to"; for l in $LANDS; do n=0; while [ -e 
   mkdir -p "$to/$l-$n"; cp $s/slot0.json "$to/$l-$n/"; node $N/read.mjs $W/src/steam/spots/shipped.ts $l "$to/$l-$n" | head -1 | sed "s/^/sitting $n, /" || return 1; done; }
 sums() { (cd "$A" && find . -type f ! -name data.unity3d ! -path '*DontShip*' -print0 | sort -z | xargs -0 sha256sum | sed 's# [ *]\./#  World-e4/#') > $D/small.sha256; (cd $D && find files -type f -print0 | sort -z | xargs -0 sha256sum | sed 's# \*#  #') >> $D/small.sha256; }
 if [ "$2" = accounts ]; then accounts $D/files/unity/out/second-pc/e4/accounts; sums; echo "the cultivators are renewed"; exit; fi
+[ ! -e "$A/NOT-WHOLE.txt" ] || { echo "NOT WHOLE YET: $A"; exit 1; }
 accounts F:/e4-accounts-tried; rm -rf F:/e4-accounts-tried; mkdir -p "$D" # before anything big is copied
 cd $R; git cat-file -e "$C^{commit}"; [ -f "$A/AscendantDao.exe" ]; [ ! -e "$B" ] || { echo "$B is there already"; exit 1; }
 F=$D/files-e4; [ ! -e "$F" ] || { echo "$F is there already"; exit 1; }
@@ -20,7 +21,7 @@ put() { for f in "$@"; do mkdir -p "$F/$(dirname "$f")"; if git cat-file -e "$C:
 H=unity/out/handover
 put shared/fixtures/late-game-two-lives.json $H/doors/{doors-check.py,newborn.cjs} $H/extras/terror-save.cjs $H/folk/{folk-check.py,newborn.cjs} $H/hunts/{faults-check.py,hunts-check.py,lairs-check.py,stir-check.py,newborn.cjs} \
   $H/journey/long-check.py $H/keep/{keep-check.py,lair-save.cjs} $H/map/map-check.py $H/stories/{slay.cjs,story-check.py} $H/acts/acts-check.py unity/out/overhaul/c1/quiet.py unity/out/overhaul/c2/idle.ps1 unity/out/overhaul/f3/each-groups.txt
-for f in $H/world-overhaul/prep/views/{g-look,e4-again,e3-one-picture-second}.txt $H/world-overhaul/prep/views/e4-stops-*.txt $H/world-overhaul/prep/routes/{routes,stops-*}.txt $H/world-overhaul/ledger/STOPS-*.md; do mkdir -p "$F/$(dirname $f)"; cp $f "$F/$f"; done # these are main's own
+for f in $H/world-overhaul/prep/views/{g-look,e4-again,e3-one-picture-second,walk-e4}.txt $H/world-overhaul/prep/views/e4-stops-*.txt $H/world-overhaul/prep/routes/{routes,walk-e4,stops-*}.txt $H/world-overhaul/ledger/STOPS-*.md; do mkdir -p "$F/$(dirname $f)"; cp $f "$F/$f"; done # these are main's own
 mkdir -p "$F/unity/AscendantDaoSteam/Assets/StreamingAssets/engine" "$F/unity/out/second-pc-e4" "$F/unity/out/second-pc/e4-notes"
 cp "$A/$E" "$F/unity/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js"; cp $N/tasks.py $N/one.py "$F/unity/out/second-pc-e4/"; accounts "$F/unity/out/second-pc/e4/accounts"
 git show "$C:src/steam/spots/shipped.ts" > "$F/shipped.ts"; node $N/tasklist.mjs "$F/shipped.ts" "$F/unity/out/second-pc-e4/tasks.json"; rm "$F/shipped.ts"

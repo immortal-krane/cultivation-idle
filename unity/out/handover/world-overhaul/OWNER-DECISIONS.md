@@ -92,3 +92,27 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 - 2026-12-28, about 18:32, **the 73 houses of the expansion get their new uses**: asked by the coordinating session "Should the 73 houses get their new uses?" (houses that stand today and become baths, academies, stables, offices and so on), the owner answered: "Yes, all 73". It covers the 75 ids proposed that day in `shared/world/house-kinds.json` on `steam-lore` without `willowmere:ferry` (Reed Landing) and `leviathanCoast:boatyard` (never put to the owner). It covers no new words: those wait for the owner to read them.
 
 - **28 December 2026, about 22:30: dragonflies, moths and wild frogs may be made by code** ("yes, make the dragonflies, moths and frogs by code"), as the small birds and butterflies are. Rows L2385 and L2386. It covers these three, no other new creature.
+
+- **29 December 2026, about 23:20: the common beasts of Cloudpiercer and the Southern Wilds get tougher** (card c71). Asked by the coordinating session "Should the last two lands' common beasts get tougher as proposed?", the owner answered: "Yes, as proposed". It covers the eight figures of `docs/world-plan/finish/LAST-LANDS-PROPOSAL.md` on `steam-lore` (vitality x1.25 to x2, pay for a kill unchanged), told to them with its cost: about 40 in 100 less an hour for a strong player there, about half for a newcomer, on the website too. For the pack after World-e5; live only with the owner's own ship.
+
+- **29 December 2026, in the evening: words approved** ("yes to the two lines, the order lines and the room words"), each as shown by the coordinating session.
+  - Two lines: "They are for the stair, in midwinter, between the bell and the landing." and "If you learn a new stroke in the morning, then it can do it in the morning."
+  - Taking an order back (c65): "You can take the order back until it is ready. Your materials come back in their plainest grade. Your stones come back only in the first hour, before the work begins." / "You get back 3 Spirit Wood, in the plainest grade. If you gave better ones, the difference is lost." / "The work has begun, so the 60 spirit stones that you paid are lost."
+  - Rooms: "the hall in the hollow tree", "the cells under the discipline house", "the round room under the Circle"; "Thirteen, and every one of them faces in." and "You sit where the circle has left room. Nobody turns away from you."
+
+- **29 December 2026, at night: the whole reading page is approved.** The owner pasted their answers to `TO-READ-NOW.html`: 80 groups, 287 lines, every one yes, nothing left over. Compared with the page by script: word for word. It covers the drafts in `ledger/drafts/` (the small stories, numbers 1 to 84, the five with new lore, 50, 62, 69, 71 and 83, included), the fourth line of taking an order back ("Fetch what is ready"), the line about flying, "Flour" and "Millrace Cake", and the shells on the Drowned Gate. Not covered: the two held pieces, The Sect's Last Day, any reward or save change.
+- **29 December 2026, at night: two recordings may be downloaded** ("yes download the two recordings"): "Market recorded audio" (Aishatu98, CC0) and "Chanting at Lingyin Temple, Hangzhou" (LouiseBrown1981, CC BY-SA 3.0), from Wikimedia Commons. Downloaded; the owner has not heard them, so neither is in the game.
+
+- **29 December 2026, at night: all sounds come after the overhaul and the expansion.** Having heard the two Commons recordings, the owner typed: "i dont like either of them. lets make all the sounds after finishing the overhaul and expansion. ill either find sounds or we will create them together". So no new sound is searched for, downloaded, made or placed until then; both recordings are refused and deleted; sounds already in World-e4 stay; the listening cards wait and do not hold up the finish. This replaces the earlier yes to adding more sounds.
+
+- **29 December 2026, at night: the line for a save between two lives is approved** ("Yes, use it"): "This cultivator is between two lives. Choose the next life on the website, then come back here." For World-e5, with the mend that leaves such a save untouched.
+
+- **30 December 2026, 17:19: six small wordings are approved** ("Yes, all six"), each as shown by the coordinating session, for World-e6:
+  - Story 24, The Man Sent for the Takings: "The road to the city goes straight on here"
+  - Story 27, Both of Them First: "It is six steps from the one to the other"
+  - Flour: "Rice that has been between two stones. It gets into everything, and a beekeeper knows what to do with it."
+  - Millrace Cake: "Flat, sweet and heavy, as they bake it beside the wheel. You have to chew, and by then you feel better."
+  - The bench line: "A Millrace cake"
+  - The round room's label: "Look at the stones"
+
+- **31 December 2026, in the night: the two skeletons at a chessboard go into the game** ("also yes to the 2 skeletons playing chess"). Row L3369, the kit's `bonesAtChess`, held until now. Asked with the words "it fits a quiet, lonely spot"; the land and the spot were left to us. It goes into the plan of the next land that is built after World-e7.

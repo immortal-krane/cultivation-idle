@@ -1,0 +1,26 @@
+diff --git a/art/blender/steamkit/delves.py b/art/blender/steamkit/delves.py
+index d4f9c61..432e682 100644
+--- a/art/blender/steamkit/delves.py
++++ b/art/blender/steamkit/delves.py
+@@ -418,7 +418,7 @@ def rock_mouth(m, rnd, rock, wet, floor, moss=False):
+     for s in (-1, 1):
+         for x, y, z, half in ((1.75, 0.8, 1.0, (0.85, 1.15, 1.75)), (2.65, 1.5, 1.3, (0.8, 1.2, 2.2)), (1.7, 2.6, 1.3, (0.8, 1.2, 1.9))):
+             places._block(m, rnd, (s * x, y, z), half, rock)
+-    for at, half, k in (((-0.75, 0.75, high + 0.75), (1.35, 1.05, 0.75), 7), ((0.95, 0.9, high + 0.8), (1.25, 1.1, 0.8), 7), ((0.1, 2.3, high + 0.95), (2.0, 1.4, 0.95), 7), ((0, 3.75, 1.2), (2.1, 0.75, 2.0), 8),
++    for at, half, k in (((-0.75, 0.75, high + 0.75), (1.35, 1.05, 0.75), 7), ((0.95, 0.9, high + 0.8), (1.25, 1.1, 0.8), 7), ((0.1, 2.3, high + 0.95), (2.0, 1.4, 0.95), 7), ((0, 4.3, 1.2), (2.1, 0.75, 2.0), 8),
+                         ((-1.5, 3.5, 1.1), (1.0, 0.8, 1.9), 7), ((1.5, 3.5, 1.1), (1.0, 0.8, 1.9), 7)):
+         places._block(m, rnd, at, half, rock, k)
+     for x, y, s in ((-1.25, -0.75, 0.32), (1.35, -0.85, 0.4), (-1.75, -1.0, 0.25), (0.98, -1.2, 0.18)):
+diff --git a/art/blender/steamkit/hollows.py b/art/blender/steamkit/hollows.py
+index 59a09ca..ffd51cf 100644
+--- a/art/blender/steamkit/hollows.py
++++ b/art/blender/steamkit/hollows.py
+@@ -73,7 +73,7 @@ def fall_mouth(m, rnd):
+     places._block(m, rnd, (-0.75, 0.75, H + 0.75), (1.35, 1.05, 0.75), rock, 7)
+     places._block(m, rnd, (0.95, 0.9, H + 0.8), (1.25, 1.1, 0.8), rock, 7)
+     places._block(m, rnd, (0.1, 2.3, H + 0.95), (2.0, 1.4, 0.95), rock, 7)
+-    places._block(m, rnd, (0, 3.75, 1.2), (2.1, 0.75, 2.0), rock, 8)
++    places._block(m, rnd, (0, 4.3, 1.2), (2.1, 0.75, 2.0), rock, 8)  # behind the dark back wall at 3.3: at 3.75 pale rock stood before it and the mouth looked walled up
+     for x, y, s in ((-1.25, -0.75, 0.32), (1.35, -0.85, 0.4), (-1.75, -1.0, 0.25), (0.98, -1.2, 0.18)):
+         lump(m, rnd, (x, y, 0), (s, s * 0.85, s * 0.75), wet)
+     for x, y, z, r in ((-1.05, -0.2, 1.55, 0.2), (1.1, -0.25, 1.1, 0.24), (0.35, -0.25, H + 0.35, 0.22), (-1.4, -0.4, 0.35, 0.26)):

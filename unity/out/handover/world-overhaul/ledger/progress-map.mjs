@@ -66,7 +66,8 @@ const maskUri = await uri(sharp(mask, { raw: { width: W, height: H, channels: 3 
 const mid = Object.fromEntries(LANDS.map(([id], k) => { let sx = 0, sy = 0, n = 0; for (let i = 0; i < W * H; i += 7) if (own[i] === k + 1) { sx += i % W; sy += i / W | 0; n++; } return [id, [sx / n, sy / n]]; }));
 Object.assign(mid, { thousandIsles: [1780, 740], leviathanCoast: [1760, 470], frostpeak: [900, 150], soulValley: [245, 215] });
 
-const data = { made: new Date().toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short' }), lands: LANDS.map(([id, name]) => ({ id, name, x: mid[id][0], y: mid[id][1] })), over, exp, spots };
+const data = { made: new Date().toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short' }), lands: LANDS.map(([id, name]) => ({ id, name, x: mid[id][0], y: mid[id][1] })), over, exp, spots,
+  before: { day: '28 December', over: 698, exp: 0 } }; // what the first map counted
 const html = fs.readFileSync(new URL('./progress-map.html', import.meta.url), 'utf8').replace('/*DATA*/', () => 'const D=' + JSON.stringify(data).replace(/</g, '\\u003c') + ';').replace('MAP_URI', () => map).replace('MASK_URI', () => maskUri);
 fs.writeFileSync('World-Progress-Map.html', html);
 const count = r => r.reduce((c, x) => (c[x.s] = (c[x.s] || 0) + 1, c), {});

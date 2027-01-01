@@ -1,0 +1,57 @@
+# For World-e7 (31 December), the surest first. Aimed on the built lands from e7-last.json with docs/world-plan/finish/aim-views.mjs (steam-lore); every eye stands free.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has walked every land> -out unity/out/e7/last-1
+# L2754 a mouth under the Well Into the Sky, light on the pool inside
+cloudpiercer-L2754-grotto-11-a eye 8913.7 3195.6 2.4 195 -3.6 0 hour=11 floor=57.62
+# F099.2 racks where ingredients dry, and the stores beside them
+emberWastes-F099.2-racks-11-a eye 6397.9 -1579.7 2.4 0 11 0 hour=11 floor=26.99
+emberWastes-F099.2-racks-11-b eye 6389.9 -1571.7 2.4 90 11 0 hour=11 floor=26.99
+# L1888 a whole alchemists' compound: furnace tower, courts, terraces
+emberWastes-L1888-valley-11-a eye 6327 -1595.1 14 15 4.2 0 hour=11 floor=26.99
+emberWastes-L1888-valley-11-b eye 6302.2 -1570.3 14 75 6.8 0 hour=11 floor=28.55
+# L2645 a line of spears, some broken, pieces on the ground
+fallenBattlefield-L2645-spears-11-a eye 3250.3 -3887.8 2.4 330 7.8 0 hour=11 floor=50.01
+fallenBattlefield-L2645-spears-11-b eye 3253.3 -3882.6 2.4 270 8.1 0 hour=11 floor=50.04
+# L1974 posts with a rope from post to post on the outer side of the way
+frostpeak-L1974-rope-11-a eye 2855.4 2630.1 3.6 150 13.7 0 hour=11 floor=164.31
+frostpeak-L1974-rope-11-b eye 2869.9 2617.1 2.4 270 32.2 0 hour=11 floor=166.26
+# L1214.2 the path ends between two lanterns and leads up to the bell
+frostpeak-L1214.2-bellway-11-a eye 4160.7 2998.6 2.4 195 2 0 hour=11 floor=186.02
+frostpeak-L1214.2-bellway-11-b eye 4189 2970.3 2.4 255 1.8 0 hour=11 floor=185.89
+# L5488 an even slope, no pit
+frostpeak-L5488-pit-11-a eye 3903 2935 8 0 -0.3 0 hour=11 floor=215.54
+frostpeak-L5488-pit-11-b eye 3885.6 2948.3 3 75 17.3 0 hour=11 floor=226.25
+# F113.1_L1962 snow lying in drifts against walls and rocks
+frostpeak-F113.1_L1962-drift-11-a eye 2797.2 2628.7 2.4 225 18.1 0 hour=11 floor=157.65
+frostpeak-F113.1_L1962-drift-11-b eye 2790.5 2630.5 2.4 165 21.1 0 hour=11 floor=158.07
+# L2202 goods and people at work on the quay
+leviathanCoast-L2202-quay-11-a eye 9937.6 270.2 3 135 9 0 hour=11 floor=3.14
+leviathanCoast-L2202-quay-11-b eye 9981.5 253.3 6 255 11.8 0 hour=11 floor=-0.36
+# L2202 the quay by night with its lights
+leviathanCoast-L2202-quaynight-22-a eye 9937.6 270.2 3 135 9 0 hour=22 floor=3.14
+leviathanCoast-L2202-quaynight-22-b eye 9981.5 253.3 6 255 11.8 0 hour=22 floor=-0.36
+# F154.2_L2213 a platform in the water where wreckage is brought up
+leviathanCoast-F154.2_L2213-raft-11-a eye 10694 546 2.4 180 2.2 0 hour=11 floor=-0.44
+leviathanCoast-F154.2_L2213-raft-11-b eye 10670.9 542.2 2.4 105 0.6 0 hour=11 floor=-0.56
+# F154.6_L2224 tidal pools in the rock
+leviathanCoast-F154.6_L2224-tidepool-11-a eye 10787.8 691.2 2.4 255 16.6 0 hour=11 floor=-0.20
+leviathanCoast-F154.6_L2224-tidepool-11-b eye 10784.3 694.8 2.4 195 20.8 0 hour=11 floor=0.22
+# F153.3_L2210 houses built between and against the ribs
+leviathanCoast-F153.3_L2210-ribs-11-a eye 10727.2 873.2 8 165 -2.8 0 hour=11 floor=2.19
+leviathanCoast-F153.3_L2210-ribs-11-b eye 10750.4 867 8 225 -2.8 0 hour=11 floor=2.19
+# F140.2_L2127 white salt pans with heaps of salt
+mirageSands-F140.2_L2127-saltpan-11-a eye 8041 -2810 2.4 225 9.5 0 hour=11 floor=13.25
+mirageSands-F140.2_L2127-saltpan-11-b eye 8038.9 -2825.7 5 330 25.3 0 hour=11 floor=13.72
+# L2134 a district half under the sand: gate and roofs stand out of it
+mirageSands-L2134-buriedgate-11-a eye 5498.2 -3649.8 2.4 165 1.2 0 hour=11 floor=41.20
+mirageSands-L2134-buriedgate-11-b eye 5479 -3674.9 5 90 3.7 0 hour=11 floor=39.71
+# L1786 a guild of merchants: great scales, board and banners before its own house
+redDust-L1786-guild-11-a eye 2431.5 -1280.8 2.4 330 5.9 0 hour=11 floor=33.95
+redDust-L1786-guild-11-b eye 2436 -1273 2.4 270 3.5 0 hour=11 floor=33.57
+# F166.3_L2303 paper offerings on the ground
+soulValley-F166.3_L2303-paper-11-a eye -2781.8 2167.7 1.5 150 30.8 0 hour=11 floor=65.00
+soulValley-F166.3_L2303-paper-11-b eye -2784.1 2165.6 1.5 90 23 0 hour=11 floor=65.00
+# F166.3_L2303 paper on sticks, set out for the dead
+soulValley-F166.3_L2303-paperstick-11-a eye -3345 2533.3 1.6 0 8.2 0 hour=11 floor=59.76
+# F166.5_L2306 small closed cells to meditate in
+soulValley-F166.5_L2306-cells-11-a eye -3539.7 2733.6 2.4 330 5.5 0 hour=11 floor=60.80
+soulValley-F166.5_L2306-cells-11-b eye -3557.8 2736 2.4 45 1.6 0 hour=11 floor=59.80

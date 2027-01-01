@@ -31,29 +31,32 @@ input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--
 <script>/*DATA*/
 const S={ok:['✓','Done and proven'],built:['●','Built, not yet seen in the game'],unproven:['?','Probably there, not proven'],part:['◐','Partly there'],none:['✕','Missing'],wait:['‖','On hold']};
 const M={exp:{name:'World expansion',order:['ok','built','unproven','part','none','wait'],there:['ok','built'],
- lead:"Every colour is counted from the expansion's checklist. Nothing in the expansion has been proven in the game yet, so the best a place can be is built.",key:'Lands: blue from 75% built, yellow from 50%, red below. Each dot is one new place, coloured by its least finished part.'},
+ lead:"Every colour is counted from the expansion's checklist. A line is only proven when it was seen or tested. Built means it is in the game's code or lands, but nobody has proven it yet.",key:'Lands: green from 50% proven, else blue from 75% built, yellow from 50% built, red below. Each dot is one new place, coloured by its least finished part.'},
  over:{name:'Overhaul',order:['ok','unproven','part','none','wait'],there:['ok'],
  lead:"Every colour is counted from the overhaul's checklist. A line is only done when it was seen or tested in the game.",key:'Lands: green from 60% done, yellow from 25%, red below.'}};
 let mode='over',only=null,land=null,spot=null,find='';const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
 const count=r=>{const c={};r.forEach(x=>c[x.s]=(c[x.s]||0)+1);return c};
 const share=(r)=>r.length?Math.round(100*r.filter(x=>M[mode].there.includes(x.s)).length/r.length):0;
+const proven=r=>r.length?Math.round(100*r.filter(x=>x.s==='ok').length/r.length):0;
+const says=r=>mode==='over'?share(r)+'% done':proven(r)+'% proven, '+share(r)+'% built';
 const worst=r=>['none','part','unproven','wait','built','ok'].find(s=>r.some(x=>x.s===s));
 const stack=r=>{const c=count(r);return '<div class="stack" role="img" aria-label="'+M[mode].order.filter(s=>c[s]).map(s=>S[s][1]+': '+c[s]).join(', ')+'">'+M[mode].order.filter(s=>c[s]).map(s=>`<i style="--c:var(--${s});flex:${c[s]}"></i>`).join('')+'</div>'};
 let mask;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=1000;c.height=667;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);mask=g.getImageData(0,0,1000,667).data;draw()};im.src='MASK_URI';
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function tint(){if(!mask)return;const g=$('tint').getContext('2d'),o=g.createImageData(1000,667);
- const col=D.lands.map(l=>{const r=D[mode].filter(x=>x.l===l.id);if(only)return[...hex(css(only)),Math.min(190,20+400*r.filter(x=>x.s===only).length/Math.max(1,r.length))];const p=share(r);return[...hex(css(mode==='over'?(p>=60?'ok':p>=25?'part':'none'):(p>=75?'built':p>=50?'part':'none'))),105]});
+ const col=D.lands.map(l=>{const r=D[mode].filter(x=>x.l===l.id);if(only)return[...hex(css(only)),Math.min(190,20+400*r.filter(x=>x.s===only).length/Math.max(1,r.length))];const p=share(r);return[...hex(css(mode==='over'?(p>=60?'ok':p>=25?'part':'none'):(proven(r)>=50?'ok':p>=75?'built':p>=50?'part':'none'))),105]});
  for(let i=0;i<667000;i++){const k=Math.round(mask[i*4]/14)-1;if(k<0)continue;const c=col[k],sel=land===D.lands[k].id;const e=(i%1000<999&&mask[i*4+4]!==mask[i*4])||(i<666000&&mask[i*4+4000]!==mask[i*4]);o.data.set(e?[13,15,17,255]:[c[0],c[1],c[2],sel?Math.min(255,c[3]+70):c[3]],i*4)}g.putImageData(o,0,0)}
 function draw(){const m=M[mode],rows=D[mode],c=count(rows);$('lead').textContent=m.lead+' '+m.key+' Counted '+D.made.replace(/\.$/,'')+'.';
  $('mode').innerHTML=['over','exp'].map(k=>`<button data-mode="${k}" aria-pressed="${k===mode}">${M[k].name}</button>`).join('');
  $('chips').innerHTML=m.order.map(s=>`<button class="chip" style="--c:var(--${s})" data-only="${s}" aria-pressed="${only===s}"><b aria-hidden="true">${S[s][0]}</b>${S[s][1]}: ${(c[s]||0).toLocaleString('en')}</button>`).join('');
- $('names').innerHTML=D.lands.map(l=>{const r=rows.filter(x=>x.l===l.id),n=only?r.filter(x=>x.s===only).length+' '+S[only][1].toLowerCase():share(r)+'% '+(mode==='over'?'done':'built');return `<text x="${l.x}" y="${l.y}" font-size="30" font-weight="600">${l.name}</text><text x="${l.x}" y="${l.y+30}" font-size="24">${n}</text>`}).join('');
+ $('names').innerHTML=D.lands.map(l=>{const r=rows.filter(x=>x.l===l.id),n=only?r.filter(x=>x.s===only).length+' '+S[only][1].toLowerCase():says(r);return `<text x="${l.x}" y="${l.y}" font-size="30" font-weight="600">${l.name}</text><text x="${l.x}" y="${l.y+30}" font-size="24">${n}</text>`}).join('');
  $('dots').innerHTML=mode==='over'?'':D.spots.map(p=>{const r=rows.filter(x=>x.e===p.id);const w=only&&r.some(x=>x.s===only)?only:worst(r);if(!w||(only&&w!==only))return'';return `<circle class="dot${spot===p.id?' on':''}" data-spot="${p.id}" cx="${p.x}" cy="${p.y}" r="8" fill="var(--${w})"><title>${esc(p.name)}: ${S[w][1]}</title></circle>`}).join('');
  tint();side();
  $('table').innerHTML='<thead><tr><th>Land</th>'+m.order.map(s=>`<th>${S[s][1]}</th>`).join('')+'</tr></thead>'+[...D.lands,{id:'all',name:'The whole world'}].map(l=>{const c=count(rows.filter(x=>x.l===l.id));return `<tr><td><button data-land="${l.id}">${l.name}</button></td>`+m.order.map(s=>`<td>${c[s]||0}</td>`).join('')+'</tr>'}).join('')}
 function side(){const base=D[mode].filter(x=>spot?x.e===spot:land?x.l===land:true),name=spot?D.spots.find(p=>p.id===spot).name:land==='all'?'The whole world':land?D.lands.find(l=>l.id===land).name:M[mode].name;
- let h=`<h2>${esc(name)}</h2>`+stack(base)+`<p>${base.length.toLocaleString('en')} lines. ${share(base)}% ${mode==='over'?'done and proven':'built'}.</p>`;
+ let h=`<h2>${esc(name)}</h2>`+stack(base)+`<p>${base.length.toLocaleString('en')} lines. ${mode==='over'?share(base)+'% done and proven':proven(base)+'% proven, '+share(base)+'% built (the proven ones included)'}.</p>`;
+ if(!land&&!spot){const n=base.filter(x=>x.s==='ok').length,b=D.before[mode];h+=`<p>${n.toLocaleString('en')} proven, ${(n-b).toLocaleString('en')} more than on ${D.before.day}.</p>`}
  if(!land&&!spot){h+=`<p style="margin-top:10px">Click a land${mode==='exp'?' or a dot':''} to see what is there and what is missing. The buttons above the map show one kind only.</p><p style="margin-top:10px"><button data-land="all">Things for the whole world</button></p>`;if(!only){$('side').innerHTML=h;return}}
  else h+=`<p style="margin-top:8px"><button data-land="">Back to all lands</button></p>`;
  h+=`<input id="find" type="search" placeholder="Search these lines" aria-label="Search these lines" value="${esc(find)}"><div id="list"></div>`;$('side').innerHTML=h;list(base)}
