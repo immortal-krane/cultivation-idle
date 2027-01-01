@@ -3,7 +3,7 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**190 things.** 121 are still to be written, 69 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
+**191 things.** 122 are still to be written, 69 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
@@ -23,8 +23,8 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | Battlefield of Fallen Gods | 9 | 4 | 4 | 0 |
 | Cloudpiercer | 9 | 4 | 3 | 0 |
 | Southern Wilds | 10 | 7 | 3 | 1 |
-| Every land, and code of no land | 30 | 9 | 9 | 6 |
-| **all** | **190** | 69 | 57 | 22 |
+| Every land, and code of no land | 31 | 9 | 9 | 6 |
+| **all** | **191** | 69 | 57 | 22 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
@@ -34,7 +34,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | ex-lands-3 | 30 | MA1 MA2 MA3 MA4 MA5 MA6 MA7 FE1 FE2 FE3 FE4 FE5 BA1 BA2 BA3 BA10 CL2 CL3 CL4 CL5 CL6 CL8 CL11 WD1 WD2 WD3 WD4 WD5 WD6 WD10 |
 | ex-lands-1 | 25 | WI1 WI2 WI4 WI5 AZ1 AZ2 AZ3 AZ4 AZ5 AZ6 AZ7 AZ8 RD1 RD2 RD3 RD4 RD5 SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV11 |
 | living-world | 16 | AZ10 RD6 SV9 SV10 FR12 VJ13 EM8 IS7 MA12 FE6 FE7 BA8 BA9 G18 G19 G26 |
-| ex-lands-1, -2 | 1 | G9 |
+| ex-lands-1, -2 | 2 | G9 G40 |
 | ex-lands-1, -2, -3 | 1 | G11 |
 | ex-lands-1, -3 | 1 | G12 |
 
@@ -316,6 +316,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | G36 | An elder or a stone that answers one's root | L3403 | prep-code | - | new words, the owner first |
 | G38 | A second and third cut of rock for the mines | L2976 L3903 | structures | change: the mines' rock | to write |
 | G39 | Gates of yards one can open; a needle that turns in the hand | E470.1c E054.r1 | prep-code | - | the gates: to write; the needle: written, not compiled (after-e9-small-sights) |
+| G40 | Landing stages whose boards lie level with the water are lifted 0.45 m (Red Dust, Venom Jungle, Coast, Isles) | FAULTS | ex-lands-1, -2 | made: landingStage | to write; the way is in e10-stages-above-water.md, where six of other lands are written |
 
 ## Nothing to build: these belong to the big test
 
