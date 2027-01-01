@@ -251,6 +251,13 @@ namespace AscendantDao.Game
                 plan = s.stand + on * b.ahead + new Vector3(on.z, 0f, -on.x) * b.side; plan.y = 0f; yaw = Mathf.Atan2(on.x, on.z) * Mathf.Rad2Deg;
             }
             float far = Flat(plan, you);
+            if (b.who == null && fits && !OldTales)
+            {
+                // The same person at the same place, at something else from this hour on: they go over to it where they are. Else whoever stays to watch them has somebody before them who is
+                // leaving and cannot be spoken to, for as long as they look (nobody goes, and nobody comes, before one's eyes).
+                var o = bodies.Find(q => q != b && q.id == b.id && q.look == b.look && q.bound == b.bound && q.who != null && q.who.go != null && !Fits(q, hour) && Flat(q.who.at, plan) < 0.5f);
+                if (o != null) { b.who = o.who; o.who = null; b.who.leaving = false; b.who.yaw = yaw; b.who.rest = b.rest.Length > 0 ? b.rest : null; b.who.still = b.still || b.drills; b.next = Time.time + 1f; return; }
+            }
             if (b.who != null) { b.who.leaving = !fits || far > Leaves; if (b.who.leaving && b.who.go == null) b.who = null; return; }
             if (!fits || far > Leaves || Time.unscaledTime < b.again || bodies.Exists(o => o != b && o.id == b.id && o.who != null)) return; // the same person is still elsewhere
             b.again = Time.unscaledTime + 0.7f; Vector3 at; if (!Ground(plan, b.floor, float.NaN, out at)) return;

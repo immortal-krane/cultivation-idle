@@ -41,6 +41,8 @@ namespace AscendantDao.Game
             public int hold;
             /// <summary>`dry`: only with their feet out of the water. `alone`: the beast at their side goes off behind them while they sit there.</summary>
             public bool dry, alone;
+            /// <summary>Asked anywhere on the way from where one stands to the place: what it is about lies between the two (the Shrine in the Reeds has 17 m of water before it).</summary>
+            public bool way;
             /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
             public string who = "", line = "", note = "";
             /// <summary>A thing in a cavern (Stories.Below.cs): where, in the cavern's own frame.</summary>
@@ -173,7 +175,7 @@ namespace AscendantDao.Game
                 if (b.dry && Waters.Over(you, out _) - you.y > 0.1f) continue;
                 if (b.seat.Length > 0 && (!string.Equals(seatAt, b.seat, StringComparison.OrdinalIgnoreCase) && seatId != b.seat || Time.unscaledTime - seatSince < (Loud ? 1f : b.sat))) continue;
                 bool anywhere = b.seat.Length > 0 || b.spoke.Length > 0 && b.site.Length == 0 && b.cast.Length == 0 && !b.point && b.prop.Length == 0 && b.body.Length == 0 && b.room.Length == 0; // a seat is found by Acts, a talk by Folk: wherever they are
-                Vector3 at = you; if (!anywhere && (!Where(b, sites, out at) || Flat(at, you) > b.within || Set(b) && Mathf.Abs(at.y - you.y) > 2.6f)) { stood.Remove(b.key); continue; }
+                Vector3 at = you; if (!anywhere && (!Where(b, sites, you, out at) || Flat(at, you) > b.within || Set(b) && Mathf.Abs(at.y - you.y) > 2.6f)) { stood.Remove(b.key); continue; }
                 if (b.stay > 0f) { float since; if (!stood.TryGetValue(b.key, out since)) { stood[b.key] = Time.unscaledTime; continue; } if (Time.unscaledTime - since < (Loud ? 1f : b.stay)) continue; }
                 if (b.body.Length > 0 && (telling != null && telling.beat.story == b.story || due.Exists(d => d.Value.story == b.story))) continue; // they are still speaking
                 if (b.spoke.Length > 0)
@@ -189,6 +191,7 @@ namespace AscendantDao.Game
             }
             if (tells != null && !told) { told = true; Later(tells, folk.PageOpen ? 1f : Reading(folk.Spoke)); }
             var seen = Below(rig, you); if (ask == null || ask.room.Length == 0) ask = seen ?? ask; // underground, what is before them there
+            if (ask != null && !OldTales && (Acts.Working || ask.again && acts != null && acts.Says)) ask = null; // the key is the seat's or the work's there: nothing is asked that it would not answer
             if (ask != asking) { if (asking != null && ask == null) keeper.Hud.Say(null, null, false); asking = ask; }
         }
 
@@ -203,7 +206,7 @@ namespace AscendantDao.Game
             return sky == "wet" ? falling : sky == "dry" ? !falling : !falling && w.Wind < 0.2f;
         }
 
-        bool Where(Beat b, Sites sites, out Vector3 at)
+        bool Where(Beat b, Sites sites, Vector3 you, out Vector3 at)
         {
             at = Vector3.zero;
             if (b.prop.Length > 0) return Stands(b.prop, out at);
@@ -211,8 +214,15 @@ namespace AscendantDao.Game
             if (b.room.Length > 0) { var u = Underground.Now; if (u == null || !u.Loaded || u.Room != b.room) return false; at = u.Plan.transform.TransformPoint(b.cave); return true; }
             if (b.point) { at = Unity(b.en); return true; }
             if (b.cast.Length > 0) { foreach (var p in Folk.Places(land)) if (p.Key == b.cast) { at = p.Value; return true; } return false; }
-            if (b.site.Length > 0) { var s = sites != null ? sites.Find(b.site) : null; if (s == null) return false; at = b.verb.Length > 0 ? s.at : s.stand; return true; }
+            if (b.site.Length > 0) { var s = sites != null ? sites.Find(b.site) : null; if (s == null) return false; at = b.verb.Length > 0 ? s.at : s.stand; if (b.way && !OldTales) at = Between(s.stand, s.at, you); return true; }
             return b.seat.Length > 0; // a seat is found by Acts, wherever it is
+        }
+
+        /// <summary>The point nearest to them on the way from where one stands to the place itself.</summary>
+        static Vector3 Between(Vector3 stand, Vector3 to, Vector3 you)
+        {
+            var on = to - stand; on.y = 0f; var d = you - stand; d.y = 0f; float far = on.sqrMagnitude;
+            return far < 0.01f ? to : stand + (to - stand) * Mathf.Clamp01(Vector3.Dot(d, on) / far);
         }
 
         void Later(Beat b, float wait) { if (!shown.Contains(b.key) && !Waiting(b)) due.Add(new KeyValuePair<float, Beat>(Time.unscaledTime + wait, b)); }
@@ -271,6 +281,15 @@ namespace AscendantDao.Game
 
         /// <summary>The use key, before Folk is asked (Rig.cs): a story's own read or look, or a press held at a secret. True when a story took it.</summary>
         public static bool Before() { return Here != null && Here.Use(); }
+        /// <summary>
+        /// One rule for the key (Rig.cs): a story's open question first, once; then whichever is nearer, a thing of the room or its place to work (Acts.Find); then the seat.
+        /// The line on the screen is the story's own (LateUpdate above), so the key is too: by the hermit's mat it said "Look at the second bowl", and the key sat them down.
+        /// What is asked every time (again) would keep the seat from them for good, so it is not asked where a seat or a work has the key (Look).
+        /// </summary>
+        public static bool Answers() { return KeyIsIts && Here.Use(); }
+        /// <summary>A question of a story is on the screen and the key is its own, whatever stands beside it.</summary>
+        internal static bool KeyIsIts { get { return !OldTales && Here != null && Here.asking != null && !Here.asking.again && !Acts.Working; } }
+        static bool OldTales { get { return oldTales ?? (oldTales = Route.Flag("-oldtales")).Value; } } static bool? oldTales; // the small stories as they were, to see it and the check without
 
         bool Use()
         {

@@ -16,7 +16,7 @@ namespace AscendantDao.Game
         readonly Hud hud;
         readonly EngineHost engine;
         readonly Action<string> keepBirth;
-        readonly Action born;
+        readonly Action born; internal Func<bool> over = () => false;
         bool awayShown, choiceShown, herbsWereOpen, seen;
         double lastLog = -1;
 
@@ -72,6 +72,10 @@ namespace AscendantDao.Game
             {
                 choiceShown = true;
                 Open("Three cycles turned, and Herb Gathering opens. Keep cultivating, or gather Spirit Grass: either goes on while you walk, and while you are away.");
+            }
+            if (over()) // the life is over: their own pages close, and the page between two lives takes their place (SaveKeeper.cs)
+            {
+                if (menu != null || page != null) { hud.CloseAll(); menu = page = null; } wanted = ""; engine.Wanted = ""; if (stormy != null) { HeavenStorm.End(); stormy = null; } return;
             }
             var came = engine.TakeOutcome();
             if (came != null)

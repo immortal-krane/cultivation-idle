@@ -157,7 +157,7 @@ namespace AscendantDao.Game
             if (Time.time >= lowLook)
             {
                 float since = Mathf.Max(dt, Time.time - lowLook + 0.06f); lowLook = Time.time + 0.06f;
-                var on = (target.position - stoodAt) / since; stoodAt = target.position; float climb = Climb(since); on.y = late || climb > 1.2f * new Vector2(on.x, on.z).magnitude ? 0f : climb; /* up steps to a door they are soon higher, right under its eaves; steeper than any stair is no walk */ on = on.sqrMagnitude > 400f ? Vector3.zero : Vector3.ClampMagnitude(on * 0.4f, 1f);
+                var on = (target.position - stoodAt) / since; stoodAt = target.position; float climb = Climb(since); on.y = late || climb > 1.2f * new Vector2(on.x, on.z).magnitude ? 0f : climb; /* up steps to a door they are soon higher, right under its eaves; steeper than any stair is no walk */ on = on.sqrMagnitude > 400f ? Vector3.zero : Vector3.ClampMagnitude(on * 0.4f, 1f); going = on;
                 float want = 0f;
                 if ((flier == null || !flier.Flying) && Doorway.By(target.position, !late))
                 {
@@ -175,7 +175,7 @@ namespace AscendantDao.Game
             return low;
         }
 
-        float side, sideTo, sideAgain, sideLook; bool askedSide, straight;
+        float side, sideTo, sideAgain, sideLook; bool askedSide, straight, lateTurn; Vector3 going; // where the stoop's last look saw them in 0.4 s
         /// <summary>How far the view looks past the jamb of a door, degrees to either side (for the checks).</summary>
         public float Rounded { get { return side; } }
         /// <summary>The same for the walker, who goes by the way the picture looks: it is taken off again there, so that their way is not bent.</summary>
@@ -188,25 +188,40 @@ namespace AscendantDao.Game
         /// </summary>
         float Round(Vector3 focus, float dist, float tilt)
         {
-            if (!askedSide) { askedSide = true; straight = Route.Flag("-straight"); }
+            if (!askedSide) { askedSide = true; straight = Route.Flag("-straight"); lateTurn = Route.Flag("-lateturn"); }
             float dt = Time.deltaTime; if (straight || dt <= 0f) return side; if (calm) { sideTo = 0f; }
             else if (Time.time >= sideLook)
             {
                 sideLook = Time.time + (indoors && !late && !seldom ? 0f : 0.06f); float want = 0f; // in a room at every picture: in a house built narrow the jamb is on the view before the next look
-                if ((flier == null || !flier.Flying) && Doorway.By(target.position, !late) && Clear(focus, Quaternion.Euler(tilt, yaw, 0f) * Vector3.back, dist, target) < TooNear)
+                if ((flier == null || !flier.Flying) && Doorway.By(target.position, !late))
                 {
-                    float best = 0f, first = Clear(focus, Quaternion.Euler(tilt, yaw, 0f) * Vector3.back, dist, target);
+                    // In a house it looks where they will be in a moment too, as the stoop does, or the turn comes when the view is in their hair already. `-lateturn`: as it was.
+                    var soon = indoors && !late && !lateTurn ? Ahead(focus) : Vector3.zero; float best = 0f, first = Beyond(focus, soon, tilt, yaw, dist); if (first < TooNear)
                     for (int i = 1; i <= 3 && best < TooNear; i++) for (int s = -1; s <= 1; s += 2)
                     {
-                        float free = Clear(focus, Quaternion.Euler(tilt, yaw + s * i * 14f, 0f) * Vector3.back, dist, target) + (s * sideTo > 0f ? 0.15f : 0f); // it does not go from one side to the other for a finger's breadth
+                        float free = Beyond(focus, soon, tilt, yaw + s * i * 14f, dist) + (s * sideTo > 0f ? 0.15f : 0f); // it does not go from one side to the other for a finger's breadth
                         if (free > best + 0.05f) { best = free; want = s * i * 14f; }
                     }
-                    if (best < first + 0.3f) want = 0f; // no better there
+                    if (first >= TooNear || best < first + 0.3f) want = 0f; // room enough, or no better there
                 }
                 if (want != 0f) { sideTo = want; sideAgain = Time.time + 0.35f; } else if (Time.time >= sideAgain) sideTo = 0f;
             }
             side = sideTo != 0f ? Mathf.MoveTowards(side, sideTo, 160f * dt) : Mathf.Lerp(side, 0f, 1f - Mathf.Exp(-3f * dt)); if (Mathf.Abs(side) < 0.02f && sideTo == 0f) side = 0f;
             return side;
+        }
+
+        /// <summary>How far they go in a moment, stopped short of a wall: from beyond it the look back would meet that wall, and the view would turn for everyone who walks up to one.</summary>
+        Vector3 Ahead(Vector3 focus)
+        {
+            float far = going.magnitude; RaycastHit h; if (far < 0.05f) return Vector3.zero;
+            return Physics.Raycast(focus, going / far, out h, far + 0.4f, Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? going / far * Mathf.Max(0f, h.distance - 0.4f) : going;
+        }
+
+        /// <summary>The room for the view the way `turn` looks, here and where they will be in a moment, whichever is less.</summary>
+        float Beyond(Vector3 focus, Vector3 soon, float tilt, float turn, float dist)
+        {
+            var back = Quaternion.Euler(tilt, turn, 0f) * Vector3.back; float free = Clear(focus, back, dist, target);
+            return soon == Vector3.zero || free < TooNear ? free : Mathf.Min(free, Clear(focus + soon, back, dist, target));
         }
 
         float stoodY, climbed;

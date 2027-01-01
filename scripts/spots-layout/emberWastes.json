@@ -15,7 +15,7 @@
   "why": "The camp stands at the three places its RoamDef names, and nothing of it is left where it was laid out.",
   "goes": ["campTentRed", "campTentPlain", "campFire", "maskString"],
   "changed": [{"id": "not:maskGone", "kind": "mask", "at": "masks", "up": 1.7}],
-  "stops": {"river": {"at": [4632, 138], "turn": 120}, "ridge": {"at": [4866, -226], "turn": 60}, "ford": {"at": [4833, 56], "turn": 135}}
+  "stops": {"river": {"at": [4851, 142], "turn": 330}, "ridge": {"at": [4866, -226], "turn": 60}, "ford": {"at": [4833, 56], "turn": 135}}
  },
  "falseLightShore": {"drifts": [{"kind": "boat", "n": 3, "line": [[7676, -1360], [7662, -1445], [7680, -1540]], "pace": 0.9, "hours": [19, 5], "after": "trueLight"}], 
   "changed": [{"id": "not:emptyStore", "model": "goodsCrates", "at": "openStore"}, {"id": "not:emptyStore", "kind": "shirt", "at": "heads", "up": 1.3}],

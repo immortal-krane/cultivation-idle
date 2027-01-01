@@ -61,6 +61,26 @@ describe('the Steam client and the engine', () => {
     expect(view().ring[0].have).toBeGreaterThan(5);
   });
 
+  it('a life that ended of old age is told, and nobody goes on cultivating in it', () => {
+    newCultivator();
+    steam.cultivate();
+    pass(20);
+    const old = JSON.parse(steam.stateJson()) as { player: { bornWorldSec: number } };
+    old.player.bornWorldSec = -1e9; // their age is counted from it
+    steam.open(JSON.stringify(old));
+    settle();
+    pass(3);
+    const told = () => JSON.parse(steam.view()) as View & { ended: boolean; log: { text: string }[] };
+    expect(told()).toMatchObject({ created: true, ended: true, cultivating: false });
+    expect(told().log.some((l) => l.text.includes('passes away'))).toBe(true);
+    steam.cultivate();
+    steam.gather();
+    pass(3);
+    expect(told()).toMatchObject({ ended: true, cultivating: false, gathering: false });
+    // What goes to the website still has the ending in it: that is where the next life is chosen.
+    expect((JSON.parse(steam.row('')) as { legacy: { ending: { cause: string } | null } }).legacy.ending?.cause).toBe('oldAge');
+  });
+
   it('the sky over a land is the website\'s: mist on the foothills until noon, and the same when asked again', () => {
     newCultivator();
     const sky = (region: string, hour: number) => JSON.parse(steam.sky(region, hour)) as { kind: string; season: string; day: number };

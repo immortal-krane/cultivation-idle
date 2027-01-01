@@ -174,7 +174,7 @@ namespace AscendantDao.Game
         {
             Hud = gameObject.AddComponent<Hud>();
             Hud.Build();
-            if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born); acts = gameObject.AddComponent<Acts>(); acts.keeper = this; hunts = gameObject.AddComponent<Hunts>(); hunts.keeper = this; folk = gameObject.AddComponent<Folk>(); folk.keeper = this; gameObject.AddComponent<School>().keeper = this; gameObject.AddComponent<Errand>().keeper = this; gameObject.AddComponent<Rides>().keeper = this; gameObject.AddComponent<Flute>().keeper = this; gameObject.AddComponent<Own>().keeper = this; }
+            if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born) { over = () => Over }; acts = gameObject.AddComponent<Acts>(); acts.keeper = this; hunts = gameObject.AddComponent<Hunts>(); hunts.keeper = this; folk = gameObject.AddComponent<Folk>(); folk.keeper = this; gameObject.AddComponent<School>().keeper = this; gameObject.AddComponent<Errand>().keeper = this; gameObject.AddComponent<Rides>().keeper = this; gameObject.AddComponent<Flute>().keeper = this; gameObject.AddComponent<Own>().keeper = this; }
             gameObject.AddComponent<MapScreen>().keeper = this;
             if (Told != null) Hud.Toast(Told, 12f);
             Card();
@@ -189,8 +189,9 @@ namespace AscendantDao.Game
             menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
             if (Engine != null && !engineStopped)
             {
-                Cultivation.Tick(); if (Engine.State == EngineState.Unborn) Between();
-                if (Living && Session.Engine == null) Session.Engine = steam => Engine.Row(steam);
+                Cultivation.Tick(); if (Engine.State == EngineState.Unborn || Over) Between();
+                if (Running && Session.Engine == null) Session.Engine = steam => Engine.Row(steam);
+                if (Over && !overSeen) { overSeen = true; if (!WasOver) Save(); } // at once: the website is where it goes on
                 if (Engine.State == EngineState.Failed) EngineStopped();
             }
             if (Time.unscaledTime < nextLook) return;
@@ -206,7 +207,7 @@ namespace AscendantDao.Game
                     if (Reaches(p, firm) && found.Add(Known(p))) { anew = true; if (Session.Data != null && !Session.Unborn || Living) Hud.Toast(p.title + " found."); }
                 if (anew || Time.unscaledTime >= nextSave && (Living || (firm - saved).sqrMagnitude > 4f || Session.State == SyncState.Offline)) Save();
             }
-            if (Living && Engine.TakeWantsSave()) Save();
+            if (Running && Engine.TakeWantsSave()) Save();
             var note = Session.TakeNote();
             if (note != null) { Bare.Show(); Hud.Toast(note, 10f); }
             Card();
@@ -219,7 +220,7 @@ namespace AscendantDao.Game
         /// <summary>Their realm now: by the engine while it runs, for they may have broken through since the save was opened. -1 when nobody knows.</summary>
         int Realm()
         {
-            var v = Living ? Engine.View : null; var m = v != null ? v["map"] : null; if (m != null && m.IsObject) return (int)m["realm"].Number;
+            var v = Running ? Engine.View : null; var m = v != null ? v["map"] : null; if (m != null && m.IsObject) return (int)m["realm"].Number;
             return Session != null && Session.Hero != null ? (int)Session.Hero.Realm : -1;
         }
 
@@ -258,7 +259,15 @@ namespace AscendantDao.Game
         public Vector3 Where { get { return firm; } }
 
         /// <summary>The engine is running their life.</summary>
-        public bool Living { get { return Engine != null && Engine.State == EngineState.Ready && !making; } }
+        public bool Living { get { return Running && !Over; } }
+        /// <summary>The engine runs, whether they live or their life is over.</summary>
+        bool Running { get { return Engine != null && Engine.State == EngineState.Ready && !making; } }
+
+        static readonly bool silentEnd = Route.Flag("-silentend"); bool overSeen, overKept;
+        /// <summary>Their years are spent: the life is over, and the next is chosen on the website. They can still walk, and leave. `-silentend`: nothing is made of it, as it was.</summary>
+        public bool Over { get { var e = !silentEnd && Running && Engine.View != null ? Engine.View["ended"] : null; return e != null && e.Kind == JsonKind.Bool && e.Bool; } }
+        /// <summary>It was over already in the save as it was opened: there is nothing to add to it.</summary>
+        bool WasOver { get { var l = Session.Data != null ? Session.Data["legacy"] : null; var e = l != null && l.IsObject ? l["ending"] : null; return e != null && e.IsObject; } }
 
         string firmIn; // the land they last stood firmly in
 
@@ -268,17 +277,23 @@ namespace AscendantDao.Game
         public bool Save()
         {
             if (Session == null || Session.Unborn) return false; // between two lives: the save is the website's to go on with
+            bool over = Over; if (over && Session.State != SyncState.Offline && (overKept || WasOver)) return false; // and so it is once the end of a life is in it: to write on would stand in the way of the choice there
+            bool kept = Written(); if (over && kept) overKept = true; return kept;
+        }
+
+        bool Written()
+        {
             // The time away is still being caught up, or a cultivator still being made: the save is as it was
             // until then, and the engine counts the same time again from it.
-            if (Engine != null && !engineStopped && !Living) return false;
-            if (!standing) return Living && Session.LeaveAt(null);
-            if (Session.Data == null && !Living) return false;
+            if (Engine != null && !engineStopped && !Running) return false;
+            if (!standing) return Running && Session.LeaveAt(null);
+            if (Session.Data == null && !Running) return false;
             var near = Nearest(firm);
             var list = new List<string>(found);
             list.Sort(StringComparer.Ordinal);
             saved = firm; nextSave = Time.unscaledTime + every;
             var stands = firmIn ?? regionId; string counts = null;
-            if (Living && Engine.View != null && Engine.View["map"] != null && Engine.View["map"].IsObject) counts = Engine.View["map"]["here"]?.AsString();
+            if (Running && Engine.View != null && Engine.View["map"] != null && Engine.View["map"].IsObject) counts = Engine.View["map"]["here"]?.AsString();
             else if (Session.Data != null) counts = Handoff.Of(Session.Data).RegionId;
             return Session.LeaveAt(new SteamPlace
             {
@@ -299,7 +314,7 @@ namespace AscendantDao.Game
             if (making) { Hud.SetCard("A new cultivator", regionName, ""); return; }
             if (Cultivation != null && Cultivation.Storming) return; // it would tell the end of the storm before it is over
             var h = Session.Hero;
-            var v = Living ? Engine.View : null;
+            var v = Running ? Engine.View : null;
             var place = standing ? In(firm) : null;
             var where = place != null ? place.title : regionName;
             if (v != null) Hud.SetCard(v["name"].AsString(), v["stage"].AsString() + "\n" + where + "\n" + Cultivation.CardLine(), Line());
@@ -318,7 +333,8 @@ namespace AscendantDao.Game
         {
             bool asks = rig.controls.IdleMenu.WasPressedThisFrame(); if (rig.Holding) return;
             if (Hud.MenuOpen) { if (asks && between != null) Hud.CloseAll(); return; } if (betweenSaid && !asks) return; betweenSaid = true;
-            between = Hud.OpenMenu("Reincarnation", NextLife.Length > 0 ? NextLife : "The soul drifts toward the wheel of reincarnation.", 900);
+            string end = ""; if (Over) foreach (var l in Engine.View["log"].Items) { var t = l["text"].AsString(); if (t.Contains(" passes away at ")) end = Cultivation.Plain(t) + "\n\n"; } // the Chronicle's own line of it
+            between = Hud.OpenMenu("Reincarnation", end + (NextLife.Length > 0 ? NextLife : "The soul drifts toward the wheel of reincarnation."), 900);
             Hud.Button(between, "Save and leave the game", () => { Hud.CloseAll(); Application.Quit(); }); Hud.Button(between, "Close", () => Hud.Close());
         }
 
@@ -336,7 +352,7 @@ namespace AscendantDao.Game
             return "";
         }
 
-        void OnApplicationFocus(bool focused) { if (!focused && !quitting && enabled && (standing || Living)) Save(); }
+        void OnApplicationFocus(bool focused) { if (!focused && !quitting && enabled && (standing || Running)) Save(); }
 
         void OnApplicationQuit()
         {

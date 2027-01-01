@@ -106,10 +106,12 @@ function safe<T>(name: string, otherwise: T | (() => T), run: () => T, reads = f
 }
 /** A press with no words of its own to answer with: when it fails, the Chronicle says so. */
 function press(name: string, run: () => void): void {
+  if (game?.state.legacy.ending && !['dismissAway', 'ungrounded', 'calm'].includes(name)) return; // a life that is over does nothing more: the next is chosen on the website. What only puts something away still does
   safe(name, () => game?.log(LOST, 'warning'), run);
 }
 /** What was tried and what came of it, or empty when it could not be tried or went wrong. */
 function tried(name: string, attempted: () => object | null): string {
+  if (game?.state.legacy.ending) return '';
   return safe(name, () => { game?.log(LOST, 'warning'); return ''; }, () => {
     const told = attempted();
     if (told) wantsSave = true;

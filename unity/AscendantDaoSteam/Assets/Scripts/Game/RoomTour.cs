@@ -104,18 +104,19 @@ namespace AscendantDao.Game
             var stood = w.transform.position; float yaw = k.rig.follow.yaw; var seen = new HashSet<string>(); int n = 0;
             foreach (var t in RoomThings.Things(d, d.Plan, word, d.within))
             {
-                if (!seen.Add(t.thing)) continue; string id = null; Vector3 there; float turn = 0f; bool by = false;
+                if (!seen.Add(t.thing)) continue; string id = null; Vector3 there; float turn = 0f; bool by = false; string work = "";
                 foreach (var side in new[] { new Vector3(0, 0, 1), new Vector3(0, 0, -1), new Vector3(1, 0, 0), new Vector3(-1, 0, 0) })
                 {
                     w.Teleport(d.Plan.transform.TransformPoint(new Vector3(t.x + side.x * (t.hx + 0.5f), t.y + 0.1f, t.z + side.z * (t.hz + 0.5f))), yaw); yield return new WaitForSeconds(0.3f);
-                    if (d.Occupied && RoomThings.Beside(k, w.transform.position, out id, out there, out turn) && id.Contains("/" + t.thing + "@")) { by = true; break; }
+                    if (d.Occupied && RoomThings.Beside(k, w.transform.position, out id, out there, out turn) && id.Contains("/" + t.thing + "@")) { if (Acts.Here != null && Acts.Here.Beside != null) { work = Acts.Here.Beside.id; continue; } by = true; break; } // where the room's own place to work is nearer, the key is that one's: another side is tried
                 }
+                if (!by && work.Length > 0) { Say(false, "(new) " + d.title + ", " + t.thing + ": " + work + " has the key on every side of it"); continue; }
                 if (!by) { said.Add("LOOK " + d.title + ", " + t.thing + ": no side of it to stand at"); continue; }
                 if (RoomThings.Seat(id)) { said.Add("LOOK " + d.title + ", " + t.thing + ": a seat, one sits down there"); continue; }
                 w.Teleport(w.transform.position, turn); yield return new WaitForSeconds(0.4f);
                 // The key is pressed when the line of this very thing is on the screen, as a player would. Whoever of the house stands nearer has the key: that is no fault of the thing.
                 string mine = "/" + t.thing + "@"; end = Time.realtimeSinceStartup + 4f; while (Folk.Here != null && !(Folk.Here.Says && Folk.Here.Near_.Contains(mine)) && Time.realtimeSinceStartup < end) yield return null;
-                if (Folk.Here != null && !(Folk.Here.Says && Folk.Here.Near_.Contains(mine))) { string other = Folk.Here.Near_; if (other.Length > 0 && !other.Contains(mine)) said.Add("LOOK " + d.title + ", " + t.thing + ": the key is another's there: " + other); else Say(false, "(new) " + d.title + ", " + t.thing + ": no line comes up before it"); continue; }
+                if (Folk.Here != null && !(Folk.Here.Says && Folk.Here.Near_.Contains(mine))) { string other = Folk.Here.Near_; if (other.Length > 0 && !other.Contains(mine)) said.Add("LOOK " + d.title + ", " + t.thing + ": the key is another's there: " + other); else Say(false, "(new) " + d.title + ", " + t.thing + ": no line comes up before it" + (Acts.Here != null && Acts.Here.Says ? ", the key is " + (Acts.Here.Beside != null ? Acts.Here.Beside.id : "somebody at work") + "'s" : other.Length > 0 ? ", though it is the nearest" : ", nothing is near")); continue; }
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.E)); yield return new WaitForSeconds(0.08f);
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState()); end = Time.realtimeSinceStartup + 6f;
                 while (!k.Hud.MenuOpen && Time.realtimeSinceStartup < end) yield return null;
@@ -301,6 +302,18 @@ namespace AscendantDao.Game
         }
 
         float Out(Doorway d) { return d.Great ? d.Front.ways[0].step : d.kind == Doorway.Kind.Shop ? 2.2f : d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn ? (d.kind == Doorway.Kind.Inn ? 5.6f : 3.2f) * d.transform.localScale.z : 1.9f; }
+
+        /// <summary>How far before a door a ride straight to it begins: 5.5 m, or nearer where a yard wall stands between, for nobody rides through that. The beast starts there and its rider 1.5 m beside it.</summary>
+        float Ridden(Doorway d)
+        {
+            foreach (float far in new[] { 5.5f, 4.5f, 3.5f })
+            {
+                var from = Street(d, far) + Vector3.up * 1.3f; var beside = from + d.transform.right * 1.5f; var to = d.DoorAt + d.Outward * 1.2f; to.y = from.y;
+                if (!Physics.CheckSphere(from, 0.75f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && !Physics.CheckSphere(beside, 0.75f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && !Barred(from, to) && !Barred(beside, to)) return far;
+            }
+            return 5.5f; // nowhere clear: tried as before, and it says what it meets
+        }
+        static bool Barred(Vector3 a, Vector3 b) { return Physics.SphereCast(a, 0.7f, (b - a).normalized, out _, Vector3.Distance(a, b), FollowCamera.Solid, QueryTriggerInteraction.Ignore); }
 
         /// <summary>A building of the round: its tile goes when one is far off, and its door with it.</summary>
         sealed class Stop { public string title, room; public bool great; public Doorway.Kind kind; public Vector3 at; public float yaw; }
@@ -602,7 +615,7 @@ namespace AscendantDao.Game
             Doorway home = null, tea = null; if (house != null) yield return To(house, o => home = o);
             if (home != null)
             {
-                var m = k.rig.mount; m.transform.position = Street(home, 5.5f); w.Teleport(m.transform.position + home.transform.right * 1.5f, Quaternion.LookRotation(-home.transform.forward).eulerAngles.y);
+                var m = k.rig.mount; float back = Ridden(home); if (back < 5.5f) said.Add("LOOK riding at " + home.title + ": a yard wall or the like stands right before the door; begun " + N(back) + " m from it"); m.transform.position = Street(home, back); w.Teleport(m.transform.position + home.transform.right * 1.5f, Quaternion.LookRotation(-home.transform.forward).eulerAngles.y);
                 yield return new WaitForSeconds(0.5f); bool on = k.rig.ToggleMount(); w.steerTo = home.DoorAt - home.transform.forward * 2f; var rode = w.transform.position;
                 float until = Time.time + 12f; while (Time.time < until && w.riding != null) yield return null; string held = w.riding != null ? Held(home) : ""; w.steerTo = null;
                 if (w.riding != null) yield return Shot("rider-stands");

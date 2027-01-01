@@ -141,11 +141,19 @@ namespace AscendantDao.Game
             {
                 var s = land.sites.sites.FirstOrDefault(q => q.kind == "seat" && string.Equals(q.name, b.seat, StringComparison.OrdinalIgnoreCase)); if (s == null) { said.Add("FAIL " + key + ": no seat " + b.seat); yield break; }
                 var face = Quaternion.Euler(0, s.yaw, 0) * Vector3.forward; yield return Put(s.stand - face * 1.4f, s.yaw); yield return Up(() => s.stand, 0.6f, 4f);
-                yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
+                yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); for (int n = 0; n < 6 && Stories.KeyIsIts; n++) yield return Tap(Key.E, 1f); // what there is to look at is asked first, and answered
+                yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
             }
             else if (b.prop.Length > 0 || b.body.Length > 0 || b.room.Length > 0) { var met = new string[1]; yield return Beside(story, b, land, st, met); how += met[0]; }
             else if (b.spoke.StartsWith("spot|")) { var met = new string[1]; yield return Host(b.spoke, met); how += met[0]; }
-            else if (b.spoke.Length > 0) { var talked = new string[1]; yield return Talk(b.spoke, land, talked, b.point ? new Vector3(-b.en.x, 0f, -b.en.y) : (Vector3?)null); how += talked[0]; }
+            else if (b.spoke.Length > 0) { var talked = new string[1];
+                for (int go = 0; go < 3; go++) // a tale's own line goes before a small story's, and of the small ones there is one at a talk: where another had this talk, they are spoken to again, as a player would
+                {
+                    int had = st.Shown_.Count(); talked[0] = ""; yield return Talk(b.spoke, land, talked, b.point ? new Vector3(-b.en.x, 0f, -b.en.y) : (Vector3?)null);
+                    if (!b.small || b.spoke != "towns") break; yield return Until(() => Showed(st, b), 20f); if (Showed(st, b) || st.Shown_.Count() == had) break;
+                    if (go < 2) { how += "another tale had the talk; "; yield return Until(() => f.Spoke.Length == 0 && !f.PageOpen, 20f); }
+                }
+                how += talked[0]; }
             else if (b.cast.Length > 0) { var p = Folk.Places(story.land).FirstOrDefault(q => q.Key == b.cast); yield return Near(p.Value, 0f); how = "stood by " + b.cast; }
             else if (b.point)
             {
@@ -163,7 +171,7 @@ namespace AscendantDao.Game
                     said.Add((deep <= 0.1f ? "LOOK (could not set up) " : Stories.Speaking ? "FAIL " : "PASS ") + key + ": not asked while standing in " + deep.ToString("0.0") + " m of water");
                     yield return Put(s.stand, s.yaw);
                 }
-                if (b.verb.Length > 0) { if (!b.dry) yield return Up(() => s.at, 1.2f, 9f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
+                if (b.verb.Length > 0) { if (!b.dry && !b.way) yield return Up(() => s.at, 1.2f, 9f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
                     if (!asked && ByAir.Contains(key)) { w.Teleport(s.at + Vector3.up * 12f, s.yaw); w.Fly(); yield return Until(() => Stories.Speaking, 4f); asked = Stories.Speaking; how += ", flown over it"; }
                     yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
             }

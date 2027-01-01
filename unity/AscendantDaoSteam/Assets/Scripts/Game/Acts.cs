@@ -141,7 +141,7 @@ namespace AscendantDao.Game
             {
                 if (!d.Occupied || d.Plan == null) continue;
                 var s = Indoors(d); if (s == null) continue;
-                float r = Reach(s, p); if (r < most) { most = r; best = s; }
+                float r = Reach(s, p); if (r < most && !RoomThings.Nearer(keeper, d, p, Flat(s.stand, p), s.look)) { most = r; best = s; }
             }
             return best;
         }

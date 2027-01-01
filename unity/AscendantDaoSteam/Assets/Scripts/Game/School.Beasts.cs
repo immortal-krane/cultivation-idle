@@ -116,9 +116,10 @@ namespace AscendantDao.Game
             at = OnWay(t.walk, Mathf.Min(s, t.length), out ahead); if (back) ahead = -ahead; yaw = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
         }
 
-        /// <summary>The ground under it; for one that flies, so far over the land.</summary>
+        /// <summary>The ground under it; for one that flies, so far over the land, and for one on a wall, so far over the wall's foot.</summary>
         bool Floor(Turn t, Vector3 at, out float y)
         {
+            if (t.does == "clings" && t.up > 0f) { Vector3 foot; bool held = About(at, 0f, out foot); y = foot.y + t.up; return held; } // on a wall: so far over the ground at its foot
             if (t.does == "flies") { y = rig.streamer != null ? rig.streamer.CoarseHeight(at.x, at.z) + t.up : 0f; return rig.streamer != null; }
             Vector3 on; bool ok = About(at, t.up, out on); y = on.y; return ok;
         }

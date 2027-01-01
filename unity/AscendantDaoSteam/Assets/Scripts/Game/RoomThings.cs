@@ -125,10 +125,26 @@ namespace AscendantDao.Game
         }
         static bool Has(string word, string thing) { foreach (var r in HouseKinds.RowsOf(HouseKinds.KindOf(word))) if (r.thing == thing) return true; return false; }
 
+        /// <summary>Which thing they stand before, or -1, and how far off its edge they are.</summary>
+        static int Nearest(List<HouseKinds.Found> all, Vector3 p, out float off)
+        {
+            int near = -1; float best = 1f; off = 0f;
+            for (int i = 0; i < all.Count; i++) { var f = all[i]; if (Mathf.Abs(f.y - p.y) > 1.5f) continue; float x = Mathf.Max(0f, Mathf.Abs(f.x - p.x) - f.hx), z = Mathf.Max(0f, Mathf.Abs(f.z - p.z) - f.hz), away = Mathf.Sqrt(x * x + z * z); if (away / f.reach < best) { best = away / f.reach; off = away; near = i; } }
+            return near;
+        }
+
+        /// <summary>Whether a thing of this room is nearer to them than the room's own place to work (Acts.Workplace), which took the key from all that stood within
+        /// 2.2 m of it. At an inn the two are one place: there the stove's page goes first, for one cooks from it too, and it has more besides.</summary>
+        internal static bool Nearer(SaveKeeper keeper, Doorway d, Vector3 you, float than, string craft)
+        {
+            var land = Land.Now; if (land == null || land.spots.Length == 0 || d.Plan == null) return false; bool sure; string word = Word(keeper, d, out sure); if (word == null) return false;
+            var all = Things(d, d.Plan, word, d.within); float off; int i = Nearest(all, d.Plan.transform.InverseTransformPoint(you), out off); if (i < 0) return false;
+            return off < than - 0.05f || off <= than + 0.05f && craft == "cuisine" && all[i].thing == "stove";
+        }
+
         static bool In(SaveKeeper keeper, Component house, RoomPlan plan, string word, Bounds within, int seed, Vector3 stands, Vector3 you, ref string id, ref Vector3 at, ref float yaw)
         {
-            var all = Things(house, plan, word, within); int near = -1; float best = 1f; var p = plan.transform.InverseTransformPoint(you);
-            for (int i = 0; i < all.Count; i++) { var f = all[i]; if (Mathf.Abs(f.y - p.y) > 1.5f) continue; float x = Mathf.Max(0f, Mathf.Abs(f.x - p.x) - f.hx), z = Mathf.Max(0f, Mathf.Abs(f.z - p.z) - f.hz), d = Mathf.Sqrt(x * x + z * z) / f.reach; if (d < best) { best = d; near = i; } }
+            var all = Things(house, plan, word, within); float off; int near = Nearest(all, plan.transform.InverseTransformPoint(you), out off);
             if (near < 0) return false; at = plan.transform.TransformPoint(new Vector3(all[near].x, all[near].y, all[near].z)); var to = at - you; yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; id = Id(keeper, stands, word, all[near].thing, seed); return id != null;
         }
 

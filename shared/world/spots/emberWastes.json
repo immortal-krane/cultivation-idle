@@ -3397,6 +3397,148 @@
         "bank": 3.0
        }
       ]
+     },
+     {
+      "id": "warmSnowHermitageSteps2",
+      "name": "the steps to Warm Snow Hermitage",
+      "of": "warmSnowHermitage",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [6894.55, -51.93],
+        "y": 180.5,
+        "facing": 247.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [6897.46, -50.73],
+        "y": 177.5,
+        "facing": 67.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [6900.37, -49.52],
+        "y": 177.5,
+        "facing": 247.5
+       },
+       {
+        "model": "stepsStone20",
+        "at": [6902.07, -47.83],
+        "y": 175.5,
+        "facing": 45
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [6903.77, -46.13],
+        "y": 175.5,
+        "facing": 225
+       },
+       {
+        "model": "stepsStone20",
+        "at": [6905.47, -44.43],
+        "y": 173.5,
+        "facing": 45
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [6907.16, -42.73],
+        "y": 173.5,
+        "facing": 225
+       },
+       {
+        "model": "stepsStone30",
+        "at": [6907.16, -39.58],
+        "y": 170.5,
+        "facing": 0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [6907.16, -36.43],
+        "y": 170.5,
+        "facing": 180
+       },
+       {
+        "model": "stepsStone20",
+        "at": [6908.08, -34.22],
+        "y": 168.5,
+        "facing": 22.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [6909, -32],
+        "y": 168.5,
+        "facing": 202.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [6893.72, -52.28, 180.5],
+        "to": [6895.39, -51.59, 180.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6899.54, -49.87, 177.5],
+        "to": [6895.39, -51.59, 180.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6899.54, -49.87, 177.5],
+        "to": [6901.21, -49.18, 177.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6903.13, -46.77, 175.5],
+        "to": [6901.01, -48.89, 177.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6903.13, -46.77, 175.5],
+        "to": [6904.41, -45.49, 175.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6906.53, -43.37, 173.5],
+        "to": [6904.41, -45.49, 175.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6906.53, -43.37, 173.5],
+        "to": [6907.8, -42.1, 173.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6907.16, -37.33, 170.5],
+        "to": [6907.16, -41.83, 173.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6907.16, -37.33, 170.5],
+        "to": [6907.16, -35.53, 170.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6908.66, -32.83, 168.5],
+        "to": [6907.51, -35.6, 170.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [6908.66, -32.83, 168.5],
+        "to": [6909.34, -31.17, 168.5],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
      }
     ]
    },
@@ -4772,105 +4914,105 @@
       "id": "campTentRed#1",
       "stop": "river",
       "model": "campTentRed",
-      "at": [4614.99, 146.55],
-      "facing": 117
+      "at": [4861.46, 126.09],
+      "facing": 327
      },
      {
       "id": "campTentRed#2",
       "stop": "river",
       "model": "campTentRed",
-      "at": [4622.89, 155.17],
-      "facing": 147
+      "at": [4850.3, 122.58],
+      "facing": 357
      },
      {
       "id": "campTentRed#3",
       "stop": "river",
       "model": "campTentRed",
-      "at": [4634.41, 156.54],
-      "facing": 189
+      "at": [4839.64, 127.15],
+      "facing": 39
      },
      {
       "id": "campTentRed#4",
       "stop": "river",
       "model": "campTentRed",
-      "at": [4644.62, 151.64],
-      "facing": 214
+      "at": [4833.25, 136.5],
+      "facing": 64
      },
      {
       "id": "campTentRed#5",
       "stop": "river",
       "model": "campTentRed",
-      "at": [4651.07, 142.0],
-      "facing": 250
+      "at": [4832.48, 148.07],
+      "facing": 100
      },
      {
       "id": "campTentPlain#1",
       "stop": "river",
       "model": "campTentPlain",
-      "at": [4649.06, 130.86],
-      "facing": 289
+      "at": [4839.8, 156.71],
+      "facing": 139
      },
      {
       "id": "campTentPlain#2",
       "stop": "river",
       "model": "campTentPlain",
-      "at": [4642.48, 122.16],
-      "facing": 319
+      "at": [4849.84, 160.96],
+      "facing": 169
      },
      {
       "id": "campTentPlain#3",
       "stop": "river",
       "model": "campTentPlain",
-      "at": [4631.9, 119.57],
-      "facing": 358
+      "at": [4860.3, 157.91],
+      "facing": 208
      },
      {
       "id": "campTentPlain#4",
       "stop": "river",
       "model": "campTentPlain",
-      "at": [4621.58, 122.61],
-      "facing": 27
+      "at": [4867.72, 150.12],
+      "facing": 237
      },
      {
       "id": "campFire#1",
       "stop": "river",
       "model": "campFire",
-      "at": [4632.0, 138.0],
-      "facing": 255
+      "at": [4851.0, 142.0],
+      "facing": 105
      },
      {
       "id": "maskString#1",
       "stop": "river",
       "model": "maskString",
-      "at": [4620.54, 141.8],
-      "facing": 117
+      "at": [4859.02, 132.98],
+      "facing": 327
      },
      {
       "id": "stop:river+maskBowl",
       "model": "potClay",
-      "at": [4630.72, 139.99],
-      "facing": 188
+      "at": [4851.11, 139.64],
+      "facing": 38
      },
      {
       "id": "stop:river+maskGone",
       "kind": "gone",
-      "at": [4630.99, 137.73],
+      "at": [4852.01, 141.73],
       "up": 1.6,
-      "facing": 255,
+      "facing": 105,
       "of": "campFire"
      },
      {
       "id": "stop:river+paperMask",
       "model": "paperMask",
-      "at": [4631.25, 137.8],
+      "at": [4851.75, 141.8],
       "up": 1.6,
-      "facing": 255,
+      "facing": 105,
       "of": "campFire"
      },
      {
       "id": "stop:river+not:maskGone",
       "kind": "mask",
-      "at": [4621.8, 147.37],
+      "at": [4855.15, 128.79],
       "up": 1.7
      },
      {
@@ -5086,8 +5228,8 @@
     ],
     "stops": {
      "river": {
-      "at": [4632, 138],
-      "turn": 120
+      "at": [4851, 142],
+      "turn": 330
      },
      "ridge": {
       "at": [4866, -226],
@@ -5978,6 +6120,146 @@
         "to": [6038.34, 357.03, 161.5],
         "half": 1.0,
         "bank": 3.0
+       }
+      ]
+     },
+     {
+      "id": "twinBasinBathsSteps12",
+      "name": "the steps to Twin Basin Baths",
+      "of": "twinBasinBaths",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [5437.9, 294.0],
+        "y": 171.5,
+        "facing": 270
+       },
+       {
+        "model": "stepsStone20",
+        "at": [5440.3, 294.0],
+        "y": 169.5,
+        "facing": 90
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5442.7, 294.0],
+        "y": 169.5,
+        "facing": 270
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5445.85, 294.0],
+        "y": 166.5,
+        "facing": 90
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5449, 294],
+        "y": 166.5,
+        "facing": 270
+       }
+      ],
+      "bed": [
+       {
+        "from": [5437.0, 294.0, 171.5],
+        "to": [5438.8, 294.0, 171.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5441.8, 294.0, 169.5],
+        "to": [5438.8, 294.0, 171.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5441.8, 294.0, 169.5],
+        "to": [5443.6, 294.0, 169.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5448.1, 294.0, 166.5],
+        "to": [5443.6, 294.0, 169.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5448.1, 294.0, 166.5],
+        "to": [5449.9, 294.0, 166.5],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     },
+     {
+      "id": "twinBasinBathsSteps13",
+      "name": "the steps between the two basins",
+      "of": "twinBasinBaths",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [5413.9, 290.25],
+        "y": 176,
+        "facing": 270
+       },
+       {
+        "model": "stepsStone10",
+        "at": [5415.55, 290.25],
+        "y": 175,
+        "facing": 90
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5417.2, 290.25],
+        "y": 175,
+        "facing": 270
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5420.35, 290.25],
+        "y": 172,
+        "facing": 90
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5423.5, 290.25],
+        "y": 172,
+        "facing": 270
+       }
+      ],
+      "bed": [
+       {
+        "from": [5413.0, 290.25, 176],
+        "to": [5414.8, 290.25, 176],
+        "half": 1.0,
+        "bank": 1.0
+       },
+       {
+        "from": [5416.3, 290.25, 175],
+        "to": [5414.8, 290.25, 176],
+        "half": 1.0,
+        "bank": 1.0
+       },
+       {
+        "from": [5416.3, 290.25, 175],
+        "to": [5418.1, 290.25, 175],
+        "half": 1.0,
+        "bank": 1.0
+       },
+       {
+        "from": [5422.6, 290.25, 172],
+        "to": [5418.1, 290.25, 175],
+        "half": 1.0,
+        "bank": 1.0
+       },
+       {
+        "from": [5422.6, 290.25, 172],
+        "to": [5424.4, 290.25, 172],
+        "half": 1.0,
+        "bank": 1.0
        }
       ]
      }
@@ -10950,23 +11232,51 @@
       "id": "nearTheLamp",
       "beast": "emberScorpion",
       "long": 0.35,
-      "n": [2, 2],
-      "how": "about",
-      "apart": 0.9,
       "hours": [19, 5],
-      "at": [6104.64, -1693.72],
-      "does": "lies"
+      "at": [6102.03, -1694.98],
+      "up": 1.6,
+      "facing": 77,
+      "does": "clings"
+     },
+     {
+      "id": "nearTheLamp2",
+      "beast": "emberScorpion",
+      "long": 0.35,
+      "hours": [19, 5],
+      "at": [6101.59, -1693.03],
+      "up": 2.05,
+      "facing": 77,
+      "does": "clings"
      },
      {
       "id": "byTheBaskets",
       "beast": "emberScorpion",
       "long": 0.3,
-      "n": [3, 3],
-      "how": "about",
-      "apart": 0.9,
       "hours": [19, 5],
-      "at": [6083.36, -1712.47],
-      "does": "lies"
+      "at": [6081.57, -1708.86],
+      "up": 1.95,
+      "facing": 176,
+      "does": "clings"
+     },
+     {
+      "id": "byTheBaskets2",
+      "beast": "emberScorpion",
+      "long": 0.3,
+      "hours": [19, 5],
+      "at": [6083.41, -1708.73],
+      "up": 1.6,
+      "facing": 176,
+      "does": "clings"
+     },
+     {
+      "id": "byTheBaskets3",
+      "beast": "emberScorpion",
+      "long": 0.3,
+      "hours": [19, 5],
+      "at": [6084.36, -1708.66],
+      "up": 2.1,
+      "facing": 176,
+      "does": "clings"
      }
     ]
    },

@@ -153,7 +153,7 @@ namespace AscendantDao.Game
             stories.Add(new Story { id = "lampByDay", land = "blackwindMarsh", title = "Who Trims the Lamp", beats = new[]
             {
                 new Beat { name = "day", site = "hpReedShrine", within = 9f, from = 8f, until = 17f, needs = "hidden|hpReedShrine", line = "By day the flame is hardly to be seen. The glass is clean, and the wick has been cut straight across." },
-                new Beat { name = "bank", site = "hpReedShrine", within = 9f, from = 3.1f, until = 4.5f, needs = "hidden|hpReedShrine", verb = "look", ask = "Look at the bank", line = "A long furrow in the mud, where a boat was drawn up. It is still filling with water." },
+                new Beat { name = "bank", site = "hpReedShrine", way = true, within = 9f, from = 3.1f, until = 4.5f, needs = "hidden|hpReedShrine", verb = "look", ask = "Look at the bank", line = "A long furrow in the mud, where a boat was drawn up. It is still filling with water." },
                 new Beat { name = "nearly", spoke = "cast|muChengfeng", after = "bank", needs = "cast|muChengfeng", who = "Mu Chengfeng", line = "So you were nearly in time. I was nearly in time once. Then I thought: somebody who comes at three does not want to be thanked." },
             } });
 

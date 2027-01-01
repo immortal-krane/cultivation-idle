@@ -180,6 +180,10 @@
       {"what":"eelTrap","at":[-1490.5,-3862],"face":0},
       {"what":"eelTrap","at":[-1494.5,-3900],"face":40}
     ] },
+    { "set": "eel traps by the water at Eelgrass", "why": "L1702: the two in the lanes lie 30 m from any water", "things": [
+      {"what":"eelTrap","at":[-1452,-3909.5],"face":345},
+      {"what":"eelTrap","at":[-1446.5,-3901.5],"face":330}
+    ] },
     { "set": "the way behind the reeds", "why": "L1726: the sign", "things": [
       {"what":"plaitedReeds","at":[-2358,-3606],"face":0},
       {"what":"plaitedReeds","at":[-2362,-3614],"face":45}

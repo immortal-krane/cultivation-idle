@@ -148,7 +148,11 @@
       {"at": [7825, -4952], "half": [65, 55], "grass": "63723c", "earth": "6d5739", "blades": 0.6, "thin": 0.4, "why": "a clearing round the eldest stump"},
       {"at": [8078, -5562], "half": [45, 38], "grass": "63763f", "earth": "6d5739", "blades": 0.7, "thin": 0.4, "why": "a clearing before the Beast Ancestor's Idol"},
       {"at": [8203, -4634], "half": [48, 42], "grass": "6a783f", "earth": "6f5a3a", "blades": 0.7, "thin": 0.35, "why": "a clearing before the watcher's tree"},
-      {"at": [9112, -5232], "half": [60, 38], "grass": "5f763d", "earth": "70593a", "blades": 0.75, "thin": 0.35, "why": "the trail opens at the last red cord"}
+      {"at": [9112, -5232], "half": [60, 38], "grass": "5f763d", "earth": "70593a", "blades": 0.75, "thin": 0.35, "why": "the trail opens at the last red cord"},
+      {"at": [7417,-6798], "half": [76, 76], "clumps": 2, "why": "the Long Grass camp above the sea: no tree among its tents"},
+      {"at": [8213,-6331], "half": [76, 76], "clumps": 2, "why": "the Long Grass camp by the river: no tree among its tents"},
+      {"at": [8063,-6867], "half": [76, 76], "clumps": 2, "why": "the Long Grass camp under the seven rings: no tree among its tents"},
+      {"at": [7437,-6601], "half": [76, 76], "clumps": 2, "why": "the Long Grass camp on the black earth: no tree among its tents"}
     ]
   },
   "hills": {"jag": 5, "ridge": 6, "from": 40, "full": 160, "scale": 190},

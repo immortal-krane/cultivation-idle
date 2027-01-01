@@ -56,7 +56,7 @@ namespace AscendantDao.Game
             { "smithy", Rows(Counter, "anvil | + stand #stove | anvil | smithy workshop forge", "bench | #desk #table + sit | boatBench", "vat | #vat + stand | dyeVatBlue waterVat | dyer", "gluepot | #stove + stand | goodsStove | lanternMaker") },
             { "inn", Rows(Counter, "table | #table* sit*", "bed | sleep*", "stove | stand #stove + | goodsStove", "guestbook | + stand #display | openBook") },
             { "eatery", Rows(Counter, "table | #table* sit*", "stove | stand #stove + | goodsStove", "guestbook | #notices + stand | openBook noticeBoard") },
-            { "teahouse", Rows(Counter, "tea | #table* sit*", "stage | stand + floor | storyStage teaTable") },
+            { "teahouse", Rows(Counter, "tea | #table* sit*", "stage | + floor | storyStage teaTable") },
             { "auction", Rows("rostrum | stand:auctioneer stand + | rostrum openBook", "catalogue | keep + #desk | openBook", "boxes | #display* #cabinet + stand | goodsRackCool", "seat | sit*") },
             { "office", Rows("board | #notices + keep stand | noticeBoard", "map | #map #desk #table stand sit", "records | #books* #cabinet* #drawers sit + | noviceShelf", "rack | #swords #rack + stand | woodenArmsRack") },
             { "hall", Rows("desk | #desk sit keep #table", "bench | #bench stand #table sit + | goodsMat", "exam | #table #desk sit + stand | teaTable", "shelf " + Books + " | ") },
