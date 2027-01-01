@@ -18,3 +18,7 @@ e10-battlefield
 e10-cloudpiercer
 e10-marsh
 e10-wilds
+after-e9-small-sights
+after-e9-small-ways
+after-e9-try-recipes
+after-e9-diving
