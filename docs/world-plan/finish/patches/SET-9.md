@@ -25,6 +25,7 @@ Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it i
 | `after-e8-basking-lane` | **Marsh** | the lane to the Basking Banks stays out of the water | `ship-spots.mjs`; after: walk `baskingBanks` once **without** its way in `play-places-hand.json` |
 | `after-e8-eel-traps` | **Marsh** | eel traps by the water at Eelgrass | after: not under NO ROOM in the land's report; one picture from the bank |
 | `after-e8-tents-clearings` | **Wilds** | the Tents of the Long Grass stand in clearings | after: the camp by day at each of its four places |
+| `after-e8-ember-ground` | **Ember** | the Ashen Wanderers' camp is out of Cooling Ford's vegetable beds (4851/142), and steps lead up at the Warm Snow Hermitage and the Twin Basin Baths | last of all; after: walk `warmSnowHermitage` and `twinBasinBaths` with no snag, then `views-e9-ember.txt`. The upper steps at the Baths have 3 cm on each side |
 
 **The story patch** is `after-e8-story-steps`, in living-world's version of 01:36 (0126a38a2). It takes the place of `after-e7-silent-tales`: never both. `-oldtales` gives today's game. After: the three runs in its note.
 
@@ -35,6 +36,7 @@ Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it i
 - `ship-map.mjs` on the patched plans: 393 places, and only the line of the Root Sage's Tree is another (9520/-4624 becomes 9586/-4643).
 - After it, with all eight patches on: `src/steam/checks`, `engine.test.ts` and `mapMarks.test.ts`, 556 tests in 24 files, all passed. The files of `src/steam` outside these were not run. That was with the first version of the story patch; the second changes C# only.
 - With the four of ex-lands-3 as well (01:50), all twelve: they go on in this order, `ship-map.mjs` changes the same one line, and the same 556 tests pass. `ship-spots.mjs` was not run.
+- With Ember's as well (02:07), all thirteen: no clash, the same one line of the map, 559 tests in 25 files pass.
 
 ## Order of the build
 
@@ -44,16 +46,15 @@ Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it i
 4. Join and borders (about 14 minutes), pack (about 39), into a folder of its own. Save version stays 172.
 5. Play the rows above, then walk the four lands' ways again, since their ground is new.
 
-## Found for these four lands, and not written yet (the Marsh and the Wilds are: above)
+## Found for these four lands, and not written yet (the Marsh, the Wilds and Ember are: above)
 
 If each is to be built once, these must be written before step 2. Without a patch they stay out.
 
 | Land | What | Row | Whose |
 |---|---|---|---|
-| Ember | the Ashen Wanderers' camp by the river (4632/138) stands in Cooling Ford's vegetable beds | FAULTS.md | ex-lands-2 |
-| Ember | the lanes of the Warm Snow Hermitage and the Twin Basin Baths on steep ground: does one come up on foot without a snag? | E368.play, E372.play | ex-lands-2 |
-| Ember | bushes and a dead tree over the moat's lava | FAULTS.md | ex-lands-2 |
 | Frostpeak | the Kite Jump (2237.9/2337.8) stops 2.9 m short, the foot of the Thunder Monastery (3761.7/2342.0) 5.8 m. Seen in World-e5; Frostpeak was built again since, so first walk them in World-e8 | FAULTS.md | ex-lands-2 |
+
+Ember's moat needs nothing: the build of 29 December took the plants off the lava. Only its picture is missing (`moatEast`, `moatWest`), and World-e8 can show it: at the end of the night's queue.
 
 Code, in no land: the town in the water off the Other Lampwick is six dark boards (E255.1); the water of the Dry Aqueduct is a stiff pale pole (E064.1); the door of `cabinC` is not found by the check (its name only).
 

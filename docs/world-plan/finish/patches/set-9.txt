@@ -10,3 +10,4 @@ after-e8-pythons-aside
 after-e8-basking-lane
 after-e8-eel-traps
 after-e8-tents-clearings
+after-e8-ember-ground
