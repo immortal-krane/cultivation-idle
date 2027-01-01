@@ -3514,6 +3514,8 @@ export interface GameContext {
   blow?(b: Blow): void;
   /** Optional: true while time away is being caught up, so a thing that is only ever done by hand can refuse. */
   catchingUp?(): boolean;
+  /** Optional: when the step being run happens. During catch-up that is a moment of the time away, not now. */
+  stepTime?(): number;
 }
 
 const newDao = (): DaoProgress => ({ level: 0, percent: 0, epiphany: false, confusionSec: 0, banked: 0 });

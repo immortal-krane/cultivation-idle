@@ -2353,7 +2353,7 @@ export function tickCombat(g: GameContext, dt: number): void {
         // The Widow of the Ash Gate holds the line once (systems/favours.ts); then an Escape Talisman.
         if (supremeRebirthSaves(g)) return;
         // A Golden Immortal's body turns one killing blow a day (systems/immortal.ts).
-        if (goldenBodyHolds(g, playerStats(s, g.mods()).maxHp, wallClock())) return;
+        if (goldenBodyHolds(g, playerStats(s, g.mods()).maxHp, g.stepTime?.() ?? wallClock())) return;
         if (turnDefeatAside(g)) return;
         if (doorHeldOpen(g)) return;
         if (tryEscape(g)) markTalismanEscape(s, m);
