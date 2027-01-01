@@ -1,0 +1,94 @@
+diff --git a/shared/world/spots/leviathanCoast.json b/shared/world/spots/leviathanCoast.json
+index e0b3a6d..9998084 100644
+--- a/shared/world/spots/leviathanCoast.json
++++ b/shared/world/spots/leviathanCoast.json
+@@ -2579,6 +2579,7 @@
+       "model": "landingStage",
+       "at": [10739.1, 622.39],
+       "facing": 208.1,
++      "up": 0.45,
+       "prop": true
+      },
+      {
+diff --git a/shared/world/spots/thousandIsles.json b/shared/world/spots/thousandIsles.json
+index 416518f..7728a91 100644
+--- a/shared/world/spots/thousandIsles.json
++++ b/shared/world/spots/thousandIsles.json
+@@ -105,6 +105,7 @@
+       "model": "landingStage",
+       "at": [8274.04, -959.76],
+       "facing": 279.7,
++      "up": 0.45,
+       "prop": true
+      }
+     ],
+@@ -1614,6 +1615,7 @@
+       "model": "landingStage",
+       "at": [8223.04, -1545.36],
+       "facing": 358.5,
++      "up": 0.45,
+       "prop": true
+      }
+     ],
+@@ -3810,6 +3812,7 @@
+       "model": "landingStage",
+       "at": [9710.05, -2853.66],
+       "facing": 119.4,
++      "up": 0.45,
+       "prop": true
+      }
+     ],
+diff --git a/shared/world/spots/venomJungle.json b/shared/world/spots/venomJungle.json
+index 8bdc015..5a59447 100644
+--- a/shared/world/spots/venomJungle.json
++++ b/shared/world/spots/venomJungle.json
+@@ -3750,12 +3750,14 @@
+       "model": "landingStage",
+       "at": [3052.54, -5025.78],
+       "facing": 352.9,
++      "up": 0.45,
+       "prop": true
+      },
+      {
+       "model": "landingStage",
+       "at": [3052.13, -5007.17],
+       "facing": 352.9,
++      "up": 0.45,
+       "prop": true
+      }
+     ],
+@@ -5078,6 +5080,7 @@
+       "model": "landingStage",
+       "at": [3387.58, -5880.09],
+       "facing": 31.6,
++      "up": 0.45,
+       "prop": true
+      }
+     ],
+@@ -8255,6 +8258,7 @@
+       "model": "landingStage",
+       "at": [2402.83, -6625.54],
+       "facing": 290.7,
++      "up": 0.45,
+       "prop": true
+      }
+     ],
+diff --git a/src/steam/checks/stagesClear.test.ts b/src/steam/checks/stagesClear.test.ts
+new file mode 100644
+index 0000000..c7e2475
+--- /dev/null
++++ b/src/steam/checks/stagesClear.test.ts
+@@ -0,0 +1,13 @@
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++
++// A landing stage has its boards at its own zero, and the builder sets that zero at the water: without "up" only its rails are seen.
++const DRY = new Set(['saltFrogFarm']) // this one stands on the bank, not in water
++describe('landing stages', () => {
++  it.each(['venomJungle', 'leviathanCoast', 'thousandIsles'])('stand clear of the water in %s', (land) => {
++    const { places } = JSON.parse(readFileSync(`shared/world/spots/${land}.json`, 'utf8')) as { places: Record<string, { entries?: { posts?: { model: string; up?: number }[] } }> }
++    const stages = Object.entries(places).filter(([id]) => !DRY.has(id)).flatMap(([id, p]) => (p.entries?.posts ?? []).filter((s) => s.model === 'landingStage').map((s) => [id, s.up ?? 0] as const))
++    expect(stages.length).toBeGreaterThan(0)
++    expect(stages.filter(([, up]) => up < 0.3)).toEqual([])
++  })
++})

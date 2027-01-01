@@ -1,0 +1,17 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
+index d883c3c..a7af7a3 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
+@@ -239,9 +239,9 @@
+     "farmsteads": "dust"
+   },
+   "gates": [
+-    {"road": "redDust", "at": [5700, -576], "model": "cinderGate", "why": "the west door of the crater"},
+-    {"road": "kunlun", "at": [6062, -60], "model": "cinderGate"},
+-    {"road": "mirage", "at": [6078, -1040], "model": "cinderGate", "why": "the top of the south pass"},
++    {"road": "redDust", "at": [5700, -576], "model": "cinderGate", "night": true, "why": "the west door of the crater"},
++    {"road": "kunlun", "at": [6062, -60], "model": "cinderGate", "night": true},
++    {"road": "mirage", "at": [6078, -1040], "model": "cinderGate", "night": true, "why": "the top of the south pass"},
+     {"road": "redDust", "at": [4935, -882], "model": "cinderGateOld", "why": "the edge of the ash"},
+     {"road": "kunlun", "at": [6253, 315], "model": "cinderGate", "why": "the last arch before Kunlun"},
+     {"road": "mirage", "at": [6105, -1954], "model": "cinderGate", "why": "the last arch before the sands"},

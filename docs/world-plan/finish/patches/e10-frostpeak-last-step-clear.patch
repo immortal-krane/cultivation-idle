@@ -1,0 +1,89 @@
+diff --git a/scripts/spots-layout/frostpeak.json b/scripts/spots-layout/frostpeak.json
+index 1bc6bd4..c1c0983 100644
+--- a/scripts/spots-layout/frostpeak.json
++++ b/scripts/spots-layout/frostpeak.json
+@@ -29,7 +29,7 @@
+  },
+  "nineHundredthStep": {"courses": {"nineHundredthStepLane": [[-250, 1958], [-240, 1959], [-230, 1957], [-228, 1954.5], [-234, 1953.8], [-239.5, 1952.3]], "nineHundredthStepLane1": [[-169,2259],[-198,2230],[-198,2226],[-214,2210],[-214,2198],[-226,2186],[-226,2146],[-242,2130],[-242,2114],[-254,2102],[-254,2042],[-250,2038],[-254,2038],[-250,2034],[-254,2034],[-250,2030],[-254,2030],[-246,2022],[-250,2022],[-246,2018],[-250,2018],[-246,2014],[-250,2014],[-250,2010],[-246,2006],[-254,2006],[-250,2002],[-254,2002],[-250,1998],[-254,1998],[-250,1994],[-254,1994],[-250,1990],[-254,1986],[-242,1978],[-250,1970],[-246,1966],[-250,1958]]}, 
+   "changed": [{"id": "not:restSeatGone", "model": "seatStone", "at": [-238, 2128], "facing": 0}],
+-  "items":{"placeStair_cliff_1#1":[-49.5,23.4,128],"placeStair_cliff_1#2":[-37.3,19.5,128],"placeStair_cliff_0#1":[-44.7,21.6,128],"placeStair_cliff_0#2":[-55,25,128]},"moved":[[-208.62,1899.67,-208.87,1902.67],[-210.62,1899.5,-213.62,1901],[-209.69,1901.05,-209.69,1902.8],[-222,1929,-225.75,1929.25],[-213.76,1898.45,-215.26,1899.7],[-213.76,1899.45,-214.26,1900.45]],"why":"The nine marks go up the way to it, a hundred steps and about ten metres from one to the next, and the load of each is felt.","marks":{"step100":{"at":[-14,300],"reach":3,"away":"theWay"},"step200":{"at":[-26,246],"reach":3,"away":"theWay"},"step300":{"at":[-54,186],"reach":3,"away":"theWay"},"step400":{"at":[-54,142],"reach":3,"away":"theWay"},"step500":{"at":[-50,110],"reach":3,"away":"theWay"},"step600":{"at":[-54,86],"reach":3,"away":"theWay"},"step700":{"at":[-52,56],"reach":3,"away":"theWay"},"step800":{"at":[-22,29],"reach":2.5,"away":"theWay"},"step900":{"at":[-14.9,5.3],"reach":2.5,"away":"theWay"}},"heavy":{"step100":0.1,"step200":0.2,"step300":0.3,"step400":0.4,"step500":0.5,"step600":0.6,"step700":0.7,"step800":0.8,"step900":0.9}},
++  "moved":[[-208.62,1899.67,-208.87,1902.67],[-210.62,1899.5,-213.62,1901],[-209.69,1901.05,-209.69,1902.8],[-222,1929,-225.75,1929.25],[-213.76,1898.45,-215.26,1899.7],[-213.76,1899.45,-214.26,1900.45]],"why":"The nine marks go up the way to it, a hundred steps and about ten metres from one to the next, and the load of each is felt.","marks":{"step100":{"at":[-14,300],"reach":3,"away":"theWay"},"step200":{"at":[-26,246],"reach":3,"away":"theWay"},"step300":{"at":[-54,186],"reach":3,"away":"theWay"},"step400":{"at":[-54,142],"reach":3,"away":"theWay"},"step500":{"at":[-50,110],"reach":3,"away":"theWay"},"step600":{"at":[-54,86],"reach":3,"away":"theWay"},"step700":{"at":[-52,56],"reach":3,"away":"theWay"},"step800":{"at":[-22,29],"reach":2.5,"away":"theWay"},"step900":{"at":[-14.9,5.3],"reach":2.5,"away":"theWay"}},"heavy":{"step100":0.1,"step200":0.2,"step300":0.3,"step400":0.4,"step500":0.5,"step600":0.6,"step700":0.7,"step800":0.8,"step900":0.9}},
+  "townFrostmarch": {
+   "why": "Cen lives up the street from the hook by the gate, and Nuan looks out between them until midnight",
+   "later": {"cen": [-46, 8, 120]},
+diff --git a/shared/world/places.json b/shared/world/places.json
+index 6d70eb9..9dd8372 100644
+--- a/shared/world/places.json
++++ b/shared/world/places.json
+@@ -352,7 +352,7 @@
+       "height": 159,
+       "reach": 90,
+       "map": {"depth": 3, "known": "found"},
+-      "buildings": {"placeStair_cliff_0": 2, "placeStair_cliff_1": 2, "minerC": 1, "countryShed": 1, "seatStone": 1},
++      "buildings": {"minerC": 1, "countryShed": 1, "seatStone": 1},
+       "needs": [],
+       "people": {"oldMan": 1, "discipleMale": 1, "discipleFemale": 1},
+       "do": [{"service": "talk"}, {"service": "seat"}, {"service": "story"}, {"service": "gather", "of": ["cut_cloud_pine", "mine_spirit_jade"]}, {"service": "new", "kind": "course", "what": "climb under a weight of qi that grows by the hundred steps"}],
+diff --git a/shared/world/spots/frostpeak.json b/shared/world/spots/frostpeak.json
+index 3770b98..76de9c6 100644
+--- a/shared/world/spots/frostpeak.json
++++ b/shared/world/spots/frostpeak.json
+@@ -69,58 +69,6 @@
+         "turn": 0.0
+        }
+       ]
+-     },
+-     {
+-      "id": "nineHundredthStep2",
+-      "name": "the place stair_cliff_1",
+-      "of": "nineHundredthStep",
+-      "model": "placeStair_cliff_1",
+-      "size": [45.8, 3.0, 11.9],
+-      "near": [-249.5, 1923.4],
+-      "to": 0,
+-      "rise": 0,
+-      "on": "level",
+-      "exact": true,
+-      "facing": 128
+-     },
+-     {
+-      "id": "nineHundredthStep3",
+-      "name": "the place stair_cliff_1",
+-      "of": "nineHundredthStep",
+-      "model": "placeStair_cliff_1",
+-      "size": [45.8, 3.0, 11.9],
+-      "near": [-237.3, 1919.5],
+-      "to": 0,
+-      "rise": 0,
+-      "on": "level",
+-      "exact": true,
+-      "facing": 128
+-     },
+-     {
+-      "id": "nineHundredthStep4",
+-      "name": "the place stair_cliff_0",
+-      "of": "nineHundredthStep",
+-      "model": "placeStair_cliff_0",
+-      "size": [37.9, 3.0, 10.2],
+-      "near": [-244.7, 1921.6],
+-      "to": 0,
+-      "rise": 0,
+-      "on": "level",
+-      "exact": true,
+-      "facing": 128
+-     },
+-     {
+-      "id": "nineHundredthStep5",
+-      "name": "the place stair_cliff_0",
+-      "of": "nineHundredthStep",
+-      "model": "placeStair_cliff_0",
+-      "size": [37.9, 3.0, 10.2],
+-      "near": [-255.0, 1925.0],
+-      "to": 0,
+-      "rise": 0,
+-      "on": "level",
+-      "exact": true,
+-      "facing": 128
+      }
+     ],
+     "roads": [
