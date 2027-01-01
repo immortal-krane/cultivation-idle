@@ -55,7 +55,7 @@ index f59db6cf6..111865655 100644
              {
                  if (!inside(w.at)) continue; var go = new GameObject("Way down " + w.place); go.transform.SetPositionAndRotation(w.at, Quaternion.Euler(0, w.yaw, 0)); var u = go.AddComponent<Underground>(); var foot = go.transform.TransformPoint(new Vector3(0, 0, w.step));
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
-index 88375d97c..701890ae8 100644
+index 88375d97c..ab1a86a64 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
 @@ -37,6 +37,8 @@ namespace AscendantDao.Game
@@ -94,7 +94,7 @@ index 88375d97c..701890ae8 100644
 +        bool AtBack(Vector3 here)
 +        {
 +            if (back < 0) return false; var m = plan.places[back]; var way = new Vector3(m.facing.x, 0f, m.facing.z).normalized; var d = here - m.at; float on = Vector3.Dot(d, way);
-+            return on < -1.7f && on > -6f && Mathf.Abs(Vector3.Dot(d, Vector3.Cross(Vector3.up, way))) < 2.6f && Mathf.Abs(d.y - 0.5f) < 2.5f;
++            return on < -2.8f && on > -7f && Mathf.Abs(Vector3.Dot(d, Vector3.Cross(Vector3.up, way))) < 2.6f && Mathf.Abs(d.y - 0.5f) < 2.5f;
 +        }
 +
 +        /// <summary>The other mouth of the same cavern, if its ground is in; else one comes out where one went in.</summary>

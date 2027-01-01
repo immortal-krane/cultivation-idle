@@ -2,7 +2,9 @@
 
 **NOT COMPILED YET (1 January, 03:50): too little memory was free beside a build. Do not take it in before this line is gone.**
 
-In at one mouth and out at the other. Nothing of today changes: it acts only where a land's plan has "backways" and the cavern has a point "mouth2". Neither exists yet.
+In at one mouth and out at the other. Nothing of today changes: it acts only where a land's plan has "backways" and the cavern has a point "mouth2". The structures session makes two such caverns: cavernSmugglers (CO7) and cavern_kilnrow (Red Dust). No plan has "backways" yet.
+
+"mouth2" stands 4.2 m inside the second opening and looks in, with 3.8 m of floor behind it. Coming in one stands there; 2.8 m behind it one is let out.
 
     "backways": [{"cavern": "cavernDen", "at": [east, north], "facing": degrees, "model": "a mouth piece", "title": "what the first mouth is called", "place": "land:place, if it is the inside of one"}]
 
