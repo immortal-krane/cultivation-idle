@@ -347,9 +347,17 @@ Nothing of it is written yet.
 - **Lamp Road (E111.1a):** the twenty people with lanterns (4 to 6 h) are not there at half past four.
 - **Seclusion Terrace, Azure (E041.play):** a bare slope with firs; no terrace, bench or mat is seen.
 - **The lane to the Basking Banks, Blackwind Marsh:** near -3254/-3404 the lane as built cuts a corner of the layout (which goes round by -3250/-3398) and runs through a gully, half a metre under the water with a bank of some 1.5 m behind it; the walk of World-e8 stuck there twice. The check now goes round it on dry ground; the lane itself is open.
-- **Moon Piles, Blackwind Marsh:** no lane or boardwalk leads on to its decks; on foot one comes there over open ground from the north (-2838/-3254 to -2778/-3254, wading at most). By the ground's heights, not walked yet.
+- **Moon Piles, Blackwind Marsh:** no lane or boardwalk leads on to its decks; on foot one comes there over open ground from the north (-2838/-3254 to -2778/-3254, wading at most). Walked in World-e8: one stops at -2782/-3257, at the foot of the deck that begins at -2778/-3255. Open: whether one gets up on foot.
 
 ### Seen in World-e8: Willowmere and Red Dust (31 December, evening, ex-lands-1)
 
 - **Dry Aqueduct (E064.1):** the falling water is a stiff pale pole with corners (`Fall` in `Changed.cs`, a plain rod), and the pool under it a flat disc in two blues whose edge the sand cuts off. Pictures `dust/E064.1-cityFountain-a` and `-b`. Between the walls of the channel no water is seen from there. Not mended.
 - **Hoofmarsh Stud, the wallow:** beside the cultivator at -352/-1764 the shallow water ends on the ground in steps like a stair, not in a shore line. Picture `will/herd-12`, below on the left. Whether it was so before World-e8 was not looked at. Not mended.
+
+## The roads between the lands, walked from end to end on the second PC (World-e5, 31 December)
+
+All 21 are walked from one end to the other, 9 without a snag. The walker came past each of these by itself; what stands there is not known, and no picture was taken.
+
+- **Foothills:** 274/5, -603/517, -668/554, and off a bank at -918/-577 and -981/-601.
+- **Blackwind Marsh:** -1449/-3316, where one comes off a dam, on two roads.
+- **Soul Valley -2551/1947, Frostpeak 2076/2465, 4254/2865 and 4371/2860:** these two lands were built again after World-e5; to be walked again before it counts.
