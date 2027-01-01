@@ -1,0 +1,79 @@
+diff --git a/art/blender/steamkit/highland.py b/art/blender/steamkit/highland.py
+index a4812b1..4b4b1fe 100644
+--- a/art/blender/steamkit/highland.py
++++ b/art/blender/steamkit/highland.py
+@@ -414,6 +414,28 @@ def horn_gate(spec, lod=0):
+     return L._out(m, cols, 6.8)
+ 
+ 
++def horn_post(spec, lod=0):
++    """One small gatepost of Hornfold: a hewn stone as high as a man's chin, leaning a little, with one pair of ram's horns bound on its head."""
++    _, m, rnd = _begin(spec, lod)
++    horn = P.flat('#b7a482', name='highHorn', bands=True)
++    m.box((-0.55, -0.55, -0.6), (0.55, 0.55, 0.22), _dressed(), skip=('bottom',))
++    v = [(dx * k, dy * k2, z + 0.04 * dx * (z > 1)) for z, k, k2 in ((0.22, 0.42, 0.4), (1.3, 0.33, 0.31), (1.6, 0.2, 0.22)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
++    m.add(v, [(4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i) for j in range(2) for i in range(4)] + [(8, 9, 10, 11)], _hewn(), smooth=False, hint=lambda c: Vector((c.x, c.y, 0.1 if c.z < 1.4 else 1)))
++    if lod < 2:
++        m.box((-0.25, -0.37, 1.36), (0.25, -0.14, 1.72), horn)  # the brow they grow from, in front of the stone's head
++        n = 10 if lod == 0 else 6
++        for w in (-1, 1):  # as on the great gate, curling out and down
++            pts = []
++            for k in range(n):
++                t = k / (n - 1)
++                a, r = math.radians(95 - 300 * t), 0.27 * (1 - 0.45 * t)
++                pts.append(Vector((w * (0.22 + r * math.cos(a) + 0.14 * t), -0.27 - 0.2 * t, 1.4 + r * math.sin(a))))
++            for k in range(n - 1):
++                g = 0.17 * (1 - 0.8 * k / n)
++                m.strut(pts[k], pts[k + 1], g, g, horn)
++    return L._out(m, [((-0.55, -0.55, -0.6), (0.55, 0.55, 0.22)), ((-0.42, -0.4, 0.22), (0.42, 0.4, 1.6))], 1.7)
++
++
+ # -- the quarry -----------------------------------------------------------------------------------------------
+ 
+ def quarry_crane(spec, lod=0):
+@@ -539,10 +561,11 @@ BUILDINGS = [
+     ('paleArch', 11.0, 5.0, {'land': 'paleArch'}),
+     ('paleArches', 18.0, 5.0, {'land': 'paleArch', 'two': True}),
+     ('hornGate', 11.0, 3.0, {'land': 'hornGate'}),
++    ('hornPost', 1.2, 1.2, {'land': 'hornPost'}),
+     ('quarryCrane', 8.0, 12.0, {'land': 'quarryCrane'}),
+     ('cutBlocks', 8.5, 5.5, {'land': 'cutBlocks'}),
+     ('masonsShed', 12.0, 8.0, {'land': 'masonsShed'}),
+ ]
+ L.RECIPES.update({'fallenGate': fallen_gate, 'westwindBell': westwind_bell, 'swordCourt': court_of_the_round, 'brokenHall': broken_hall, 'lesserHall': lesser_hall,
+-                  'swordCliff': sword_cliff, 'firstStep': first_step, 'colonnade': colonnade, 'paleArch': pale_arch, 'hornGate': horn_gate,
++                  'swordCliff': sword_cliff, 'firstStep': first_step, 'colonnade': colonnade, 'paleArch': pale_arch, 'hornGate': horn_gate, 'hornPost': horn_post,
+                   'quarryCrane': quarry_crane, 'cutBlocks': cut_blocks, 'masonsShed': masons_shed})
+diff --git a/art/blender/steamkit/twolands.py b/art/blender/steamkit/twolands.py
+index e57341e..a6be633 100644
+--- a/art/blender/steamkit/twolands.py
++++ b/art/blender/steamkit/twolands.py
+@@ -2371,6 +2371,20 @@ def dust_thing(m, spec):
+             a = k * math.pi / 4
+             x, y = 0.53 * math.cos(a), 0.53 * math.sin(a)
+             two(m, [(x - 0.06, y, 4.24), (x + 0.06, y, 4.24), (x + 0.05, y + 0.03, 3.6 - 0.1 * (k % 2)), (x - 0.05, y + 0.03, 3.6 - 0.1 * (k % 2))], [(0, 1, 2, 3)], cloth(('#a8322a', '#d9a53a')[k % 2]))
++    elif what == 'beastHoop':  # on a beast track: a striped ring between two short posts, wide enough for a big beast to go through
++        R, r, mid, n = 1.18, 0.07, 1.55, 24
++        at = lambda k, q, u: ((R + q * math.cos(u)) * math.cos(2 * math.pi * k / n), q * math.sin(u), mid + (R + q * math.cos(u)) * math.sin(2 * math.pi * k / n))
++        for k in range(n):
++            ring = [at(k + e, r, j * math.pi / 3) for e in (0, 1) for j in range(6)]
++            o = Vector(at(k + 0.5, 0, 0))
++            m.add(ring, [(j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j) for j in range(6)], P.flat(('#a8322a', '#d9cfb4')[k // 2 % 2], name=('turnRed', 'boatWhite')[k // 2 % 2]), smooth=False, hint=lambda c, o=o: Vector(c) - o)
++        for s in (-1, 1):
++            m.taper((s * 1.45, 0), -0.4, 0.3, (0.6, 0.6), (0.42, 0.42), P.stone(0.4, 0.2, hexcol='#94684a'), skip=('bottom',))
++            rod(m, T(), (s * 1.45, 0, 0.25), (s * 1.45, 0, 2.0), 0.08, d['Z'], n=8)
++            for z in (1.2, 1.9):  # two pegs hold the ring
++                x = math.sqrt(R * R - (z - mid) ** 2)
++                rod(m, T(), (s * (x - 0.05), 0, z), (s * 1.56, 0, z), 0.045, t['X'], n=6)
++            two(m, [(s * 1.45, -0.09, 1.98), (s * 1.45, 0.09, 1.98), (s * 1.75, 0.05, 1.5), (s * 1.72, -0.05, 1.45)], [(0, 1, 2, 3)], cloth(('#a8322a', '#d9a53a')[s > 0]))
+     elif what == 'aqueductWater':
+         m.box((-6.0, -0.645, -0.05), (6.0, 0.645, 0.0), water(), skip=('bottom', 'left', 'right'))
+ 
+@@ -2895,6 +2909,7 @@ PROPS = [
+     ('organPlug', 1.0, 0.5, {'prop': 'dustThing', 'thing': 'organPlug'}, []),
+     ('aqueductWater', 12.0, 1.3, {'prop': 'dustThing', 'thing': 'aqueductWater'}, []),
+     ('raceRail', 3.0, 0.3, {'prop': 'dustThing', 'thing': 'raceRail'}, [((-1.56, -0.13, 0), (1.5, 0.06, 1.05))]),
++    ('beastHoop', 3.6, 0.8, {'prop': 'dustThing', 'thing': 'beastHoop'}, [((-1.66, -0.21, 0), (-1.28, 0.21, 2.0)), ((1.28, -0.21, 0), (1.66, 0.21, 2.0))]),
+     ('raceTurnPost', 1.2, 1.2, {'prop': 'dustThing', 'thing': 'turnPost'}, [((-0.4, -0.4, 0), (0.4, 0.4, 4.2))]),
+     ('saintsOfClay', 3.7, 1.1, {'prop': 'dustSmall', 'thing': 'saints'}, [((-1.85, -0.5, 0), (1.85, 0.55, 2.3))]),
+     ('tollGateField', 5.5, 0.7, {'prop': 'dustSmall', 'thing': 'tollGate'}, [((-1.95, -0.25, 0), (-1.5, 0.25, 3.0)), ((1.5, -0.45, 0), (2.0, 0.25, 3.0)), ((-1.6, -0.24, 0.9), (1.6, -0.14, 1.2))]),
