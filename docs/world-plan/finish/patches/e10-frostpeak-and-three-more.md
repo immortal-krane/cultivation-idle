@@ -4,7 +4,7 @@ Four patches, from ex-lands-2, 1 January. No C#. Nothing is built or seen.
 
 | Patch | Lines | What one will see | Goes on after |
 |---|---|---|---|
-| `e10-frostpeak-bell-rests-warm-room` | FR3 FR5 FR6 FR9 | Four lengths of stone foot under the bell's terrace, and lanterns up the way to it. Four places to rest beside the Nine Hundred Steps (at the 200th, 300th, 500th and 700th): a bench and a lantern; two stones, a fire and wood; a bench, water and left sticks; a bench, a stone and a lantern. Coldforge's anvil stands in the open yard, with room before it. A cave spring behind the Warmwater spring, with the chamber Azure's has | nothing |
+| `e10-frostpeak-bell-rests-warm-room` | FR3 FR5 FR6 FR9, a part of G8 | Four lengths of stone foot under the bell's terrace, and lanterns up the way to it. Four places to rest beside the Nine Hundred Steps (at the 200th, 300th, 500th and 700th): a bench and a lantern; two stones, a fire and wood; a bench, water and left sticks; a bench, a stone and a lantern. Coldforge's anvil stands in the open yard, with room before it. A cave spring behind the Warmwater spring, with the chamber Azure's has. The jar in the snow lies in snow (by 3260/1520, 98 m up), no longer at 7 m | nothing |
 | `e10-jungle-camp-steps` | VJ6 | Stone steps from the grass by the water up to the beast camp: 10 m up over 23 m | nothing |
 | `e10-ember-two-quarters` | EM4 | In the east of Cinderforge a quarter of furnaces: three rows of pill furnaces, seven chimneys. In the south-west the potters: a kiln, a lime kiln, racks, wheels, pots | `e10-ember-glass-crust` |
 | `e10-isles-pirates-rock` | IS1 IS5 | The hollow rock with its village behind the Pirate Cove, and a bar of sand just under the water to its ledge. At the Lashed Market three lengths of the boardwalk are open at the side, toward the boats | `e10-isles-fort-and-temple` |
@@ -25,6 +25,8 @@ Frostpeak 4136/2895 to the north; 5045/2800 to the east; 2821/2572 to the south-
 - **VJ7:** the last build's report counts nobody without a way home (477 people, 62 m on average, 964 m at most).
 - **IS4, the Oyster Racks:** they belong to the Southern Wilds, and their racks and pens stand in the sea today (8551/-3405 and round it).
 - **IS5's count of 21** is an old one: 33 lengths of boardwalk stand there now.
+
+- **G9, a landmark for every village:** the seven lands of ex-lands-2 have one in the plan at each village (a mast, a watch tower, a crane, a shrine, a smoke house), or something greater beside it.
 
 ## Not written
 

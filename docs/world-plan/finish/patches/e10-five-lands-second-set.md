@@ -7,7 +7,7 @@ Five patches, one a land; each goes on by itself. From ex-lands-2, 1 January. No
 | `e10-sands-buried-quarter` | MI1 MI2 MI3 MI4, half of MI5 | Three roofs, two towers' worth of wall and a tower top stand out of the sand round the Half-Buried Gate. Dunes have a sharp ridge. Two wells stand clear of their fences. Green Edge grows palms and desert poplars, no broad-leaved trees. A porter at the Diggers' Camp walks round the dead tree | `buriedRoofA`, `buriedRoofB`, `buriedTower` |
 | `e10-jungle-temple-court` | VJ1 VJ8 VJ9 | Behind the Vine-Eaten Gate one turns left, along the rock, through a breach into a walled court with a hall. Creeper hangs over the rock behind the gate. Under wide-standing trees the ground is earth, not lawn | `vineHall`, `vineCourtWall`, `vineCourtBreach`, `vineRockA`, `vineRockB` |
 | `e10-ember-glass-crust` | EM3 | Black glass on the ground round the Glass Field and the crater | `glassCrustA`, `glassCrustB` |
-| `e10-coast-tower-fires` | CO1, its fires | Two fire baskets in the gallery of each of the four tide towers | nothing |
+| `e10-coast-tower-fires` | CO1, its fires; a part of G8 | Two fire baskets in the gallery of each of the four tide towers. The hunter who made it back lies on the beach (by 9170/-690), no longer 43 m up | nothing |
 | `e10-isles-fort-and-temple` | IS2 IS3 | The sea fort stands on a headland with its foot in Pearlhaven's channel, with a stair from the beach. A temple hangs on the rock over the cliff pagoda, with a stair of its own | nothing |
 
 ## For whoever builds
@@ -17,6 +17,8 @@ Five patches, one a land; each goes on by itself. From ex-lands-2, 1 January. No
 - **Look in the report** for "set down last of all" and its NO ROOM lines: 9 new pieces in the Sands, 10 in the Jungle, 24 in Ember.
 - **Could move something:** the two new stairs of the Isles are laid before the villages. If more than a handful of homes moved there, say so before the pack.
 - **Measured** on the ground as built today: no piece has anything in its way but wild plants, which give way. The ridges of the dunes come after that measure; the ground is made level under each roof.
+
+- **The two finds of G8** (here and in Frostpeak's patch) leave `kept-today.json`, or the builder would put them back where they were. Whoever has found one keeps it. Whether anything else leads to their old spot was not looked at: read "secret:" in the report and dig both once.
 
 ## Look at
 
