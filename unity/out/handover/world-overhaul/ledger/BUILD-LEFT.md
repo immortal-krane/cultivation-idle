@@ -3,7 +3,7 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**192 things.** 118 are still to be written, 74 are written and wait for a build or a pack. 58 need a new or changed piece of the kit. 20 are large, each a job of its own, to be done last.
+**189 things.** 95 are still to be written, 94 are written and wait for a build or a pack. 58 need a new or changed piece of the kit. 19 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
@@ -11,32 +11,32 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | Azure Foothills | 15 | 3 | 4 | 0 |
 | Red Dust | 10 | 5 | 2 | 0 |
 | Soul Valley | 15 | 3 | 5 | 1 |
-| Frostpeak | 12 | 3 | 2 | 3 |
+| Frostpeak | 11 | 7 | 2 | 3 |
 | Kunlun | 8 | 3 | 5 | 2 |
-| Venom Jungle | 12 | 5 | 5 | 2 |
-| Ember Wastes | 8 | 4 | 2 | 0 |
-| Mirage Sands | 6 | 0 | 1 | 0 |
-| Leviathan Coast | 10 | 3 | 4 | 3 |
-| Thousand Isles | 8 | 0 | 3 | 2 |
+| Venom Jungle | 11 | 7 | 5 | 1 |
+| Ember Wastes | 7 | 6 | 2 | 0 |
+| Mirage Sands | 6 | 5 | 1 | 0 |
+| Leviathan Coast | 10 | 4 | 4 | 3 |
+| Thousand Isles | 8 | 5 | 3 | 2 |
 | Blackwind Marsh | 13 | 9 | 2 | 1 |
 | Ghostlight Fens | 9 | 7 | 1 | 1 |
 | Battlefield of Fallen Gods | 9 | 4 | 4 | 0 |
 | Cloudpiercer | 9 | 4 | 3 | 0 |
 | Southern Wilds | 10 | 7 | 3 | 1 |
-| Every land, and code of no land | 32 | 12 | 10 | 4 |
-| **all** | **192** | 74 | 58 | 20 |
+| Every land, and code of no land | 32 | 13 | 10 | 4 |
+| **all** | **189** | 94 | 58 | 19 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
-| structures | 44 | WI3 AZ9 AZ11 AZ12 AZ13 AZ14 RD9 SV6 SV13 SV14 SV15 FR7 FR8 FR11 KU4 KU5 KU6 KU7 VJ2 VJ10 EM5 CO3 CO7 CO9 CO10 IS1 IS9 IS10 MA8 MA10 BA4 BA5 BA7 CL1 CL10 WD7 WD8 G13 G14 G15 G23 G24 G25 G38 |
-| ex-lands-2 | 39 | FR1 FR2 FR3 FR5 FR6 FR9 FR10 KU1 KU2 KU3 KU8 VJ1 VJ3 VJ4 VJ5 VJ6 VJ7 VJ8 VJ9 EM1 EM2 EM3 EM4 EM6 MI1 MI2 MI3 MI4 MI5 CO1 CO4 CO5 CO6 CO12 IS2 IS3 IS4 IS5 G8 |
+| structures | 43 | WI3 AZ9 AZ11 AZ12 AZ13 AZ14 RD9 SV6 SV13 SV14 SV15 FR7 FR8 FR11 KU4 KU5 KU6 KU7 VJ2 VJ10 EM5 CO3 CO7 CO9 CO10 IS9 IS10 MA8 MA10 BA4 BA5 BA7 CL1 CL10 WD7 WD8 G13 G14 G15 G23 G24 G25 G38 |
+| ex-lands-2 | 35 | FR1 FR3 FR5 FR6 FR9 FR10 KU1 KU2 KU3 KU8 VJ1 VJ3 VJ4 VJ5 VJ6 EM1 EM2 EM3 EM4 MI1 MI2 MI3 MI4 MI5 CO1 CO4 CO5 CO6 CO12 IS1 IS2 IS3 IS4 IS5 G8 |
 | prep-code | 34 | WI6 AZ15 RD7 RD8 RD10 SV12 FR4 VJ11 EM7 MI6 CO2 MA9 MA11 MA13 FE8 FE9 WD9 G1 G2 G3 G4 G10 G16 G17 G20 G21 G22 G30 G31 G32 G35 G36 G39 G5 |
-| ex-lands-3 | 30 | MA1 MA2 MA3 MA4 MA5 MA6 MA7 FE1 FE2 FE3 FE4 FE5 BA1 BA2 BA3 BA10 CL2 CL3 CL4 CL5 CL6 CL8 CL11 WD1 WD2 WD3 WD4 WD5 WD6 WD10 |
-| ex-lands-1 | 25 | WI1 WI2 WI4 WI5 AZ1 AZ2 AZ3 AZ4 AZ5 AZ6 AZ7 AZ8 RD1 RD2 RD3 RD4 RD5 SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV11 |
+| ex-lands-3 | 32 | VJ8 VJ9 MA1 MA2 MA3 MA4 MA5 MA6 MA7 FE1 FE2 FE3 FE4 FE5 BA1 BA2 BA3 BA10 CL2 CL3 CL4 CL5 CL6 CL8 CL11 WD1 WD2 WD3 WD4 WD5 WD6 WD10 |
+| ex-lands-1 | 26 | WI1 WI2 WI4 WI5 AZ1 AZ2 AZ3 AZ4 AZ5 AZ6 AZ7 AZ8 RD1 RD2 RD3 RD4 RD5 SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV11 G9 |
 | living-world | 16 | AZ10 RD6 SV9 SV10 FR12 VJ13 EM8 IS7 MA12 FE6 FE7 BA8 BA9 G18 G19 G26 |
-| ex-lands-1, -2 | 2 | G9 G40 |
 | ex-lands-1, -2, -3 | 1 | G11 |
 | ex-lands-1, -3 | 1 | G12 |
+| ex-lands-1, -2 | 1 | G40 |
 
 **How to read a line.** "Kit": "-" nothing needed, "made" it is in the kit, "missing" or "change" goes to structures first, "perhaps" the writer decides. Names and sizes of the new pieces: PIECES.md in the shared notes, folder kit-for-e10; build no land with one before BUILT stands there. "Rows": L and F the overhaul's, E, S and W the expansion's; FAULTS and MAIN-NEXT are the lists named above, where no row stands. Places are metres east/north of Cloudrest's square.
 **Order.** 1. structures: the small pieces, for the plans wait for them. 2. Each land's owner writes its plan; prep-code the builder's code (the G lines that name it), since every land takes it. 3. Each land is built once. 4. What is large only if its piece is there by then; otherwise it is left out and the coordinator told.
@@ -113,14 +113,13 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
 | FR1 | The bathing apes stand in their pool | E139.2b | ex-lands-2 | - | in the plan (a8e6a40ef), only the build |
-| FR2 | The Kite Jump and the foot of the Thunder Monastery stop 2.9 and 5.8 m short | FAULTS | ex-lands-2 | - | walk them in World-e8 first, then write |
-| FR3 | A stone foot under the bell terrace; a path and lantern from the street to it | L1953 L1214.2 | ex-lands-2 | made: terraceFoot | to write |
+| FR3 | A stone foot under the bell terrace; a path and lantern from the street to it | L1953 L1214.2 | ex-lands-2 | made: terraceFoot | written: e10-frostpeak-bell-rests-warm-room |
 | FR4 | The edge of the lake's ice without saw teeth | L1965 | prep-code | - | written: after-e9-even-shores |
-| FR5 | Places to rest beside the climb of the Nine Hundred Steps, more than one seat | E130.2c | ex-lands-2 | - | to write |
-| FR6 | The smithy has room before its anvil | L1523 | ex-lands-2 | - | to write |
+| FR5 | Places to rest beside the climb of the Nine Hundred Steps, more than one seat | E130.2c | ex-lands-2 | - | written: e10-frostpeak-bell-rests-warm-room |
+| FR6 | The smithy has room before its anvil | L1523 | ex-lands-2 | - | written: e10-frostpeak-bell-rests-warm-room |
 | FR7 | An ice cavern under the frozen lake | L1996.1 | structures | missing: the cavern | large |
 | FR8 | A hall of ice as a second room: the frozen palace | L3786 | structures | missing: the room | large |
-| FR9 | A warm room behind the Warmwater springs | L1996.2 | ex-lands-2 | made: Azure's spring cave can serve | to write |
+| FR9 | A warm room behind the Warmwater springs | L1996.2 | ex-lands-2 | made | written: e10-frostpeak-bell-rests-warm-room |
 | FR10 | An eternal spring valley, shut in by rock (here or in Kunlun) | L3785 | ex-lands-2 | - | large |
 | FR11 | Warmwater's bath gets a pool that reads as a bath | S1260 | structures | the same piece as in Azure | to write |
 | FR12 | No large blue snowflakes inside houses: qi is drawn as flakes on snow ground (QiSigns.cs), indoors it reads as snow | L1980 | living-world | - | written: after-e9-no-flakes-indoors; photograph the two rooms of e8/rooms-frost again at dusk |
@@ -142,15 +141,14 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
-| VJ1 | The temple's courts behind the Vine-Eaten Gate | L2408 | ex-lands-2 | missing: halls and court walls overgrown | large |
+| VJ1 | The temple's courts behind the Vine-Eaten Gate | L2408 | ex-lands-2 | missing: vineHall, vineCourtWall, vineCourtBreach, vineRockA, vineRockB | written: e10-jungle-temple-court; waits for the five vine pieces |
 | VJ2 | The Hanging Garden: a better shape than the grey cut dome, its way in from the front, a way up from High Loosetop | L2356 L2402 | structures | change: hangingGarden | the turn and the way by ex-lands-2 |
 | VJ3 | The Strangler Court: each hall with a shape or a thing of its own | E204.1a | ex-lands-2 | missing: the six court pieces | written: e10-jungle-halls-and-hoops; waits for the court pieces |
 | VJ4 | The Beast Track has its rings | E223.1a | ex-lands-2 | made: beastHoop (SET-10) | written: e10-jungle-halls-and-hoops |
 | VJ5 | The end of the jetty at Fernwater stands at the water | FAULTS | ex-lands-2 | - | written: e10-jungle-fernwater-jetty |
-| VJ6 | A way up to the beast camp on foot | FAULTS | ex-lands-2 | - | walk it from the road first |
-| VJ7 | Beds for the last people without a home near by | L1140 | ex-lands-2 | - | to write |
-| VJ8 | Dark floor and roots under close trees, no lawn | L1334 | ex-lands-2 | - | to write (here and in the Wilds) |
-| VJ9 | Vines on cliff edges and ruins (here and in the Wilds) | L1353 | ex-lands-2 | made: vineHangA, vineHangB hang on trees; missing: one for rock | to write |
+| VJ6 | A way up to the beast camp on foot | FAULTS | ex-lands-2 | - | written: e10-jungle-camp-steps |
+| VJ8 | Dark floor and roots under close trees, no lawn | L1334 | ex-lands-3 | - | the Jungle's part: written (e10-jungle-temple-court); the Wilds: to write, "lawn": 0.1 beside "floor" in southernWilds.json |
+| VJ9 | Vines on cliff edges and ruins (here and in the Wilds) | L1353 | ex-lands-3 | missing: vineRockA, vineRockB | to write for the Wilds; the Jungle's part is written (e10-jungle-temple-court) |
 | VJ10 | The tomb with its door outside: its rooms as a real puzzle | E216.1c E216.o1 | structures | missing: the cavern carved anew | large; drawing in patches/tomb-with-its-door-outside-walked.md |
 | VJ11 | Rings in the puddle show which drop is out of step | E215.r1 E215.2 | prep-code | - | written, compiles: after-e9-small-sights |
 | VJ13 | The moths of the Loom Trees give a little light | L2374 FAULTS | living-world | - | written: after-e9-moths-shine; no haze (L2374): tried before, it could not be seen |
@@ -161,10 +159,9 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | --- | --- | --- | --- | --- | --- |
 | EM1 | The wanderers' camp out of the vegetable beds; steps at the Warm Snow Hermitage and the Twin Basin Baths | E372.2b FAULTS | ex-lands-2 | - | written: after-e8-ember-ground |
 | EM2 | Emberhook's small scorpions sit on the walls | E386.r1 | ex-lands-2 | - | written: after-e6-ember-on-the-wall |
-| EM3 | Black glass crust at the feet of the Glass Field and the glass crater, and ground of their own round them | L1858 L1305 | ex-lands-2 | missing: a glass crust for the ground | to write |
-| EM4 | Quarters one can tell apart from above: furnaces, potters | L1884 | ex-lands-2 | - | to write |
+| EM3 | Black glass crust at the feet of the Glass Field and the glass crater, and ground of their own round them | L1858 L1305 | ex-lands-2 | missing: glassCrustA, glassCrustB | written: e10-ember-glass-crust; waits for the crust |
+| EM4 | Quarters one can tell apart from above: furnaces, potters | L1884 | ex-lands-2 | - | written: e10-ember-two-quarters |
 | EM5 | Scorched walls in the street of the furnaces | L1876 | structures | missing: scorched house fronts | to write |
-| EM6 | The view point of the longest bridge stands at the bridge | L1280 | ex-lands-2 | - | to write |
 | EM7 | Two more marks with a glimpse of their own | L1904 | prep-code | - | written, compiles: after-e9-small-sights |
 | EM8 | Four vents that glow two seconds, then burst, in the great beast's fight | L1919 L4639 | living-world | - | written: after-e9-crater-vents |
 
@@ -172,37 +169,37 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
-| MI1 | Sharp crests on the dunes | L2123 | ex-lands-2 | - | to write |
-| MI2 | A buried district: roofs and walls round the half-buried gate | L2134 | ex-lands-2 | made: sunkWall, sunkWallCorner, sunkWallEnd; missing: the roofs | to write |
-| MI3 | The wells well2 and well6 clear of the fences | MAIN-NEXT | ex-lands-2 | made | well2 to 6607.5/-3754.8, well6 to 6304/-3621 |
-| MI4 | The broad-leaved trees out of the two patches at the edges | L3908 | ex-lands-2 | - | to write; the desert trees are in |
-| MI5 | The winged tiger off the roof at Green Edge, the man out of the dead tree at the Diggers' Camp | FAULTS | ex-lands-2 | - | to write |
+| MI1 | Sharp crests on the dunes | L2123 | ex-lands-2 | - | written: e10-sands-buried-quarter |
+| MI2 | A buried district: roofs and walls round the half-buried gate | L2134 | ex-lands-2 | made: the wall tops; missing: buriedRoofA, buriedRoofB, buriedTower | written: e10-sands-buried-quarter; waits for the roofs |
+| MI3 | The wells well2 and well6 clear of the fences | MAIN-NEXT | ex-lands-2 | made | written: e10-sands-buried-quarter |
+| MI4 | The broad-leaved trees out of the two patches at the edges | L3908 | ex-lands-2 | - | written: e10-sands-buried-quarter |
+| MI5 | The man out of the dead tree at the Diggers' Camp | FAULTS | ex-lands-2 | - | written: e10-sands-buried-quarter; the tiger at Green Edge is in no plan, most likely the test player's own beast |
 | MI6 | The bed in the nine rooms: water that flows along it | E421.1 | prep-code | - | to write; the channel under the sand flows already |
 
 ## Leviathan Coast
 
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
-| CO1 | People at the goods and a fire on the harbour towers | L2202 | ex-lands-2 | made: postCresset | the people: written (after-e9-people-with-arms); the fire: to write, by ex-lands-2 |
+| CO1 | People at the goods and a fire on the harbour towers | L2202 | ex-lands-2 | made: postCresset | written: after-e9-people-with-arms, e10-coast-tower-fires |
 | CO2 | The foam line that ends in a straight cut | L1377 | prep-code | - | written: after-e9-sea-ends-softly |
 | CO3 | Cracks and grey-green stain higher up on the leviathan's bones | L2228 | structures | change: the ribs | to write |
-| CO4 | A third hull of the lost fleet, with one thing to read | L2250 | ex-lands-2 | perhaps: one more wreck | to write; the line is new words |
+| CO4 | One thing to read at the third hull of the lost fleet | L2250 | ex-lands-2 | - | new words, the owner first; the hulls stand |
 | CO5 | Dewfield: a pond at the sluice for the lotus | E406.1 | ex-lands-2 | - | written: e10-coast-pond-and-pier |
 | CO6 | The post at the end of Tidewatch's pier stands at the water | FAULTS | ex-lands-2 | - | written: e10-coast-pond-and-pier |
 | CO7 | The smugglers' cave with a back way out | L2220 | structures | missing: a cave with two mouths | large; the code is written, not compiled (after-e9-second-mouth) |
 | CO9 | The junk inside: compartments and a captain's cabin | E394.1a L3054 | structures | missing: a new inside | large |
 | CO10 | The Street Behind the Gate under water | E400.1a E400.r1 | structures | missing: a sill in the cavern | large; needs swimming in caverns (G21) |
-| CO12 | One thing to remember in Tidewatch, and one great route | L3881 L3883 | ex-lands-2 | perhaps | on paper first |
+| CO12 | One thing to remember in Tidewatch, and one great route | L3881 L3883 | ex-lands-2 | made | proposal on paper (COAST-ON-PAPER.md): three or four red lanterns as waymarks; a name for the route would be new words |
 
 ## Thousand Isles
 
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
-| IS1 | The pirates' village in the hollow rock | L2499 | structures | made: pirateRock, pirateVillage; change: faces of pirateRock wound the wrong way | mend first, then ex-lands-2 places it; words are in prep/d2/pirates-village.words.md |
-| IS2 | A small temple on a cliff with a stair | L2472 | ex-lands-2 | made: cliffTemple | to write |
-| IS3 | The sea fort on the headland over Pearlhaven's channel | L2471 | ex-lands-2 | made: seaFort | move it in the plan |
-| IS4 | Goldsteps' pier at the shore; the Oyster Racks in the water | E449.1 FAULTS | ex-lands-2 | - | the racks: to write; the pier: written (e10-isles-goldsteps-pier) |
-| IS5 | The 21 missing pieces of boardwalk between the 25 boats | E441.1 | ex-lands-2 | made | to write |
+| IS1 | The pirates' village in the hollow rock | L2499 | ex-lands-2 | made: pirateRock, pirateVillage; change: faces of pirateRock wound the wrong way | written: e10-isles-pirates-rock; waits for structures' mend of pirateRock. Nobody lives in it yet: see prep/d2/pirates-village.words.md |
+| IS2 | A small temple on a cliff with a stair | L2472 | ex-lands-2 | made: cliffTemple | written: e10-isles-fort-and-temple |
+| IS3 | The sea fort on the headland over Pearlhaven's channel | L2471 | ex-lands-2 | made: seaFort | written: e10-isles-fort-and-temple |
+| IS4 | Goldsteps' pier at the shore | E449.1 FAULTS | ex-lands-2 | - | written: e10-isles-goldsteps-pier |
+| IS5 | The 21 missing pieces of boardwalk between the 25 boats | E441.1 | ex-lands-2 | made | written: e10-isles-pirates-rock; 33 lengths stand there by now, three are opened at the side |
 | IS7 | The trading junks sail | L2474 | living-world | - | waits for ex-lands-2: which junks leave thousandIsles.json (those with a room stay), and a junk without solid parts under Resources |
 | IS9 | The sea door of the tide-lock tomb moves, and the way changes with the tide | E438.1e E444.1b E444.r1 | structures | missing: the door apart from the tomb | large; code after it |
 | IS10 | The nine flooded rooms | E445.2a E445.r1 | structures | missing: the rooms | large; needs G21 |
@@ -290,8 +287,8 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | G2 | Plants of both lands mix over 200 m at each border | L1310 | prep-code | - | written: after-e9-low-plants; every land |
 | G3 | Banks of still water and rice without saw teeth; level, smooth, no steps | L1332 L4448 | prep-code | - | written: after-e9-even-shores; every land. Look at the rice banks: fields are left out |
 | G4 | A slow cloud at the foot of falls over 8 m | L1384 | prep-code | - | written: after-e9-fall-cloud |
-| G8 | Two finds on ground that fits them: frostUrn in snow, coastBones in sight of the shore (marshBones is written, e10-marsh) | L2907 | ex-lands-2 | - | to write |
-| G9 | A landmark for every village without one | L1300 | ex-lands-1, -2 | made | to write, or to confirm; the five lands of ex-lands-3 have theirs in the plan |
+| G8 | Three finds on ground that fits them: frostUrn in snow, coastBones in sight of the shore, marshBones in reeds | L2907 | ex-lands-2 | - | written, each with its land's e10 patch |
+| G9 | A landmark for every village without one | L1300 | ex-lands-1 | made | to confirm; the other twelve lands have theirs in the plan, not checked by eye |
 | G10 | Shop signs hang under the balcony's edge; no blank boards | S1587 L1440 | prep-code | - | written: after-e9-hung-words; houses without a trade keep a blank board |
 | G11 | Blocked ways in Azure, Mirage, Cloudpiercer and the Isles | L1151.4 L0036 | ex-lands-1, -2, -3 | - | the count of the last build first |
 | G12 | A stronger look for the weak lands: Willowmere, Blackwind, the Fens by day, the Wilds | L3880 | ex-lands-1, -3 | - | proposal on paper for Marsh, Fens and Wilds (FIVE-LANDS-ON-PAPER.md); Willowmere still to come |
@@ -329,6 +326,8 @@ By the plans and the kit they stand already, or the last build should have mende
 - In the code on steam-lore, compared with the patches (1 January, 03:45), only to be seen: L1412 L1522 L1826 L2200 L3376 L2564 (small things by the way), L3597 (the mount grazes; lying down needs the owner's bones), L1406 (a storm from the air), L2124 and L1961 (plumes of sand and snow), L2728 and L2752 (cloud banks, the sky well), E286.1 (the procession). F199.4 L2477 (the birds of the Ten Thousand Wings): by the code they sit and rise, nobody has seen it, the old eye had its back to them. New aims: views-e9-life-aimed-again.txt
 - In the code on steam-lore by prep-code's word and the code read (1 January, 04:00), only to be seen: L1328 (litter under trees), L1340 L5438 (steep banks), L2456 (the wet edge), L1416 (the fire in the mouths), L3645 (the name on the enemy's plate), E423.1c E423.r1 (the channel flows), L1546 L1566 L1567 L1735 (silent steps go on), L4462 L3413 (a life that ends of old age), and without a row: floors of the road shelters, things in the rooms one can use, "Learn" only where somebody teaches. The divers' house door: in, but nobody has shown that it measures better
 - Only to be walked: Cloudpiercer's lanes at Lowcloud Landing and the Sunken Stream (E169.2 E186.1a L2754); the way back on the jungle road in the Battlefield (2939/-4345), its ground is smooth by the plan
+- No build needed, by the last report and the plans (ex-lands-2): L1140 (beds: nobody in the Venom Jungle without a way home), L1280 (the view point of Ember's longest bridge is only an eye), the Oyster Racks (they are the Wilds' and stand in the sea), the tiger at Green Edge (in no plan)
+- Only to be walked: the Kite Jump and the foot of the Thunder Monastery in Frostpeak (new routes in play-places-hand.json)
 - The rows of OPEN-BY-WHAT-CLOSES.md under "one aimed look", "ran and not closed", "a view, a watch or a mend", "Tie", "Parts" and "quiet", but for those named above.
 
 ## Left out: held, put off, or waiting for the owner
