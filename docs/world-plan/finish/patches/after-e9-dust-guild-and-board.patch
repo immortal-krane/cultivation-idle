@@ -1,0 +1,249 @@
+diff --git a/shared/world/spots/redDust.json b/shared/world/spots/redDust.json
+index d2890a4..9d65bca 100644
+--- a/shared/world/spots/redDust.json
++++ b/shared/world/spots/redDust.json
+@@ -1303,8 +1303,9 @@
+       "on": "sunkenFerry#1"
+      },
+      "rack": {
+-      "at": [104.85, -1546.1],
+-      "reach": 2.2
++      "at": [108.9, -1545.9],
++      "reach": 2.2,
++      "facing": 12
+      },
+      "stern": {
+       "at": [123.33, -1532.94],
+@@ -8461,8 +8462,9 @@
+     ],
+     "things": {
+      "line": {
+-      "at": [2082.12, -343.44],
+-      "reach": 2.2
++      "at": [2076.9, -342.3],
++      "reach": 2.2,
++      "facing": 90
+      },
+      "jar": {
+       "at": [2086.3, -319.9],
+@@ -8470,8 +8472,9 @@
+       "on": "slotJar#1"
+      },
+      "wheels": {
+-      "at": [2083.12, -343.44],
+-      "reach": 2.2
++      "at": [2077.0, -347.2],
++      "reach": 2.2,
++      "facing": 90
+      }
+     },
+     "marks": {
+@@ -8857,14 +8860,7 @@
+       "rise": 0,
+       "on": "level",
+       "exact": true,
+-      "facing": 235.2,
+-      "about": [
+-       {
+-        "what": "scarecrowBig",
+-        "at": [-6.19, 0.22],
+-        "turn": 259.8
+-       }
+-      ]
++      "facing": 235.2
+      },
+      {
+       "id": "widowGourdsMelonField2",
+@@ -8989,7 +8985,7 @@
+       "reach": 2.2
+      },
+      "row": {
+-      "at": [2696.33, 637.33],
++      "at": [2699.8, 637.2],
+       "reach": 2.2
+      }
+     },
+@@ -9153,12 +9149,14 @@
+       "facing": 121
+      },
+      "hat": {
+-      "at": [3006.7, -2293.0],
+-      "reach": 2.2
++      "at": [3005.9, -2293.9],
++      "reach": 2.2,
++      "facing": 220
+      },
+      "stone": {
+-      "at": [3003.3, -2297.6],
+-      "reach": 2.2
++      "at": [3003.3, -2298.1],
++      "reach": 2.2,
++      "facing": 180
+      },
+      "rings": {
+       "at": [3004.3, -2298.6],
+@@ -9732,8 +9730,10 @@
+       "on": "ferryBoat#1"
+      },
+      "doorpost": {
+-      "at": [3805.61, -2254.07],
+-      "reach": 2.2
++      "at": [3797.1, -2280.8],
++      "on": "waysideShrine#1",
++      "reach": 2.2,
++      "facing": 110
+      },
+      "gauge": {
+       "at": [3807.82, -2243.21],
+diff --git a/src/steam/checks/namedRedDust.test.ts b/src/steam/checks/namedRedDust.test.ts
+new file mode 100644
+index 0000000..b6b621d
+--- /dev/null
++++ b/src/steam/checks/namedRedDust.test.ts
+@@ -0,0 +1,50 @@
++// Red Dust: the guild's own hall, a board at the Inward Circle, rock where a bridge and a bank hung in the air, and the things the words name.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++type At = [number, number];
++interface Stand { what: string; at: At; up?: number }
++const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
++const { places } = read('shared/world/spots/redDust.json') as { places: Record<string, { run: { things: Record<string, { at: At; on?: string }> } }> };
++const text = readFileSync('unity/AscendantDaoSteam/Assets/World/Regions/redDust.json', 'utf8');
++const stands = (JSON.parse(text) as { stands: { things: Stand[] }[] }).stands.flatMap((s) => s.things);
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++const nearest = (what: string, at: At) => Math.min(...stands.filter((s) => s.what === what).map((s) => far(s.at, at)));
++
++describe('what Red Dust tells of is there', () => {
++  it.each([
++    ['dustwheelCircle', 'line', 'noticeBoard', 2.2],
++    ['dustwheelCircle', 'wheels', 'cartWheelRoll', 2.2],
++    ['hollowReedCamp', 'reeds', 'nature/reedClump', 2.2],
++    ['twinRopes', 'rock', 'nature/rock2', 0.5],
++    ['redOrgan', 'throat', 'boulderSplit', 3.5],
++    ['mapMendersRoof', 'telescope', 'spyglassPost', 2],
++    ['widowGourdsMelonField', 'scarecrow', 'scarecrowBig', 2.5],
++    ['dustDevilsParliament', 'stone', 'answerStone', 2],
++    ['dustDevilsParliament', 'middle', 'dustRings', 0.5],
++  ] as const)('%s, %s: a %s', (place, thing, what, near) => {
++    expect(nearest(what, places[place].run.things[thing].at)).toBeLessThanOrEqual(near);
++  });
++  it('the passes, the hat, the turned row and the doorpost are where one asks', () => {
++    const at = (p: string, t: string) => places[p].run.things[t].at;
++    expect(far(at('hollowReedCamp', 'rack'), [109.3, -1544.2])).toBeLessThan(2); // the rack as built
++    expect(far(at('dustDevilsParliament', 'hat'), [3005, -2295])).toBeLessThan(1.6);
++    expect(far(at('widowGourdsMelonField', 'row'), [2701.2, 636.33])).toBeLessThan(2);
++    expect(places.fordkeepersRest.run.things.doorpost.on).toBe('waysideShrine#1');
++  });
++  it('no courier bag hangs under the ground', () => {
++    const bags = stands.filter((s) => s.what === 'courierBag');
++    expect(bags.length).toBe(3);
++    for (const b of bags) expect(b.up ?? 0).toBeGreaterThan(0.9); // it hangs from its top
++  });
++});
++
++describe('the guild, the bridge and the ring', () => {
++  it('the guild has a hall, and its scales stand beside it', () => {
++    const hall = stands.find((s) => s.what === 'guildHallRed')!, scales = /"greatScales", "at": \[(24\d\d[\d.]*), ?(-1\d+[\d.]*)\]/.exec(text)!;
++    expect(far(hall.at, [Number(scales[1]), Number(scales[2])])).toBeLessThan(20);
++  });
++  it.each([['the bridge’s west end', [3786, -382], 8, 7], ['the bridge’s east end', [3820.5, -363], 7, 4], ['the ring’s bank, north', [2080, -327], 8, 5], ['the ring’s bank, south', [2066, -362], 12, 8]] as const)('%s has rock before it', (_, at, round, many) => {
++    expect(stands.filter((s) => s.what.startsWith('nature/rock') && far(s.at, at as unknown as At) <= round).length).toBeGreaterThanOrEqual(many);
++  });
++});
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+index 090b377..70cf80b 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+@@ -1,9 +1,61 @@
+ {
+-  "loose": {"bushes": 0.9, "stone": "a8694a", "scree": 0.7, "soil": 0.4, "stand": [{"what": "nineWell", "at": [1640,-690], "face": 31}, {"what": "waysideShrine", "at": [2598, 60], "face": 112}, {"what": "kilnChimney", "at": [2352,-1942], "face": 280}, {"what": "watchTower", "at": [1406,-1619], "face": 171}, {"what": "greatScales", "at": [3523,-1004], "face": 50}, {"what": "signalMastFlags", "at": [3285,-1805], "face": 3}, {"what": "lotsBoard", "at": [2421.4,-1277.5], "face": 330}, {"what": "greatScales", "at": [2424,-1270], "face": 330, "within": 25}, {"what": "bannerOchre", "at": [2403,-1273], "face": 330}, {"what": "bannerOchre", "at": [2425,-1277], "face": 330, "within": 14}, {"what": "goodsCrates", "at": [2422,-1281], "face": 330}, {"what": "paleSlabs", "at": [2880.6,-23], "face": 42, "exact":true}, {"what": "paleSlabs", "at": [2875.1,-17.3], "face": 54, "exact":true}, {"what": "paleSlabs", "at": [2871.5,-12.4], "face": 54, "exact":true}, {"what": "paleSlabs", "at": [2867,-7.7], "face": 40, "exact":true}, {"what": "paleSlabs", "at": [2861.6,-3.2], "face": 40, "exact":true}, {"what": "paleSlabs", "at": [2853.6,-4.3], "face": 287, "exact":true}, {"what": "paleSlabs", "at": [2851.5,-11.2], "face": 287, "exact":true}, {"what": "paleSlabs", "at": [2849.4,-18], "face": 287, "exact":true}, {"what": "paleSlabs", "at": [2845,-23.3], "face": 330, "exact":true}, {"what": "paleSlabs", "at": [2838.4,-27.1], "face": 330, "exact":true}, {"what": "paleSlabs", "at": [2831.8,-30.8], "face": 330, "exact":true}, {"what": "paleSlabs", "at": [2825.4,-32.6], "face": 2, "exact":true}, {"what": "paleSlabs", "at": [2819.2,-32.5], "face": 2, "exact":true}, {"what": "paleSlabs", "at": [2813,-32.3], "face": 2, "exact":true}, {"what": "paleSlabs", "at": [2806.8,-32.1], "face": 2, "exact":true}, {"what": "paleSlabs", "at": [2806,-30.4], "face": 145, "exact":true}, {"what": "paleSlabs", "at": [2810.6,-27.2], "face": 145, "exact":true}, {"what": "paleSlabs", "at": [2810.8,-21.4], "face": 63, "exact":true}, {"what": "paleSlabs", "at": [2811.3,-17], "face": 176, "exact":true}, {"what": "paleSlabs", "at": [2816.6,-16.6], "face": 176, "exact":true}, {"what": "paleSlabs", "at": [2818.2,-13.6], "face": 69, "exact":true}, {"what": "paleSlabs", "at": [2816.1,-8], "face": 69, "exact":true}, {"what": "paleSlabs", "at": [2817.7,-5.3], "face": 184, "exact":true}, {"what": "paleSlabs", "at": [2823,-5.7], "face": 184, "exact":true}, {"what": "paleSlabs", "at": [2825.3,-3], "face": 83, "exact":true}, {"what": "paleSlabs", "at": [2824.6, 2.6], "face": 83, "exact":true}, {"what": "paleSlabs", "at": [2829.2, 4.8], "face": 188, "exact":true}, {"what": "paleSlabs", "at": [2837, 8.3], "face": 124, "exact":true}, {"what": "paleSlabs", "at": [2862.3, 4.4], "face": 163, "exact":true}, {"what": "paleSlabs", "at": [2869.2, 6.5], "face": 163, "exact":true}, {"what": "paleSlabs", "at": [2876, 8.6], "face": 163, "exact":true}, {"what": "paleSlabs", "at": [2881.3, 13], "face": 120, "exact":true}, {"what": "paleSlabs", "at": [2885.1, 19.6], "face": 120, "exact":true}, {"what": "paleSlabs", "at": [2888.8, 26.2], "face": 120, "exact":true}, {"what": "paleSlabs", "at": [2890.6, 32.6], "face": 88, "exact":true}, {"what": "paleSlabs", "at": [2890.5, 38.8], "face": 88, "exact":true}, {"what": "paleSlabs", "at": [2890.3, 45], "face": 88, "exact":true}, {"what": "paleSlabs", "at": [2890.1, 51.2], "face": 88, "exact":true}, {"what": "paleSlabs", "at": [2888.4, 52], "face": 305, "exact":true}, {"what": "paleSlabs", "at": [2885.2, 47.4], "face": 305, "exact":true}, {"what": "paleSlabs", "at": [2879.4, 47.2], "face": 27, "exact":true}, {"what": "paleSlabs", "at": [2875, 46.7], "face": 274, "exact":true}, {"what": "paleSlabs", "at": [2874.6, 41.4], "face": 274, "exact":true}, {"what": "paleSlabs", "at": [2871.6, 39.8], "face": 21, "exact":true}, {"what": "paleSlabs", "at": [2866, 41.9], "face": 21, "exact":true}, {"what": "paleSlabs", "at": [2863.3, 40.3], "face": 266, "exact":true}, {"what": "paleSlabs", "at": [2863.7, 35], "face": 266, "exact":true}, {"what": "paleSlabs", "at": [2861, 32.7], "face": 7, "exact":true}, {"what": "paleSlabs", "at": [2855.4, 33.4], "face": 7, "exact":true}, {"what": "paleSlabs", "at": [2853.2, 28.8], "face": 262, "exact":true}, {"what": "paleSlabs", "at": [2849.7, 21], "face": 326, "exact":true}, {"what": "paleSlabs", "at": [2837.1, 18.6], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2832.6, 23.1], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2828, 27.6], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2823.4, 32.1], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2818.9, 36.6], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2839.4, 20.9], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2834.9, 25.4], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2830.4, 30], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2825.9, 34.6], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2821.4, 39.1], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2886,-29.7], "face": 244, "exact":true}]},
++  "loose": {"bushes": 0.9, "stone": "a8694a", "scree": 0.7, "soil": 0.4, "stand": [{"what": "nineWell", "at": [1640,-690], "face": 31}, {"what": "waysideShrine", "at": [2598, 60], "face": 112}, {"what": "kilnChimney", "at": [2352,-1942], "face": 280}, {"what": "watchTower", "at": [1406,-1619], "face": 171}, {"what": "greatScales", "at": [3523,-1004], "face": 50}, {"what": "signalMastFlags", "at": [3285,-1805], "face": 3}, {"what": "lotsBoard", "at": [2421.4,-1277.5], "face": 330}, {"what": "greatScales", "at": [2477.5,-1180], "face": 0}, {"what": "bannerOchre", "at": [2403,-1273], "face": 330}, {"what": "bannerOchre", "at": [2481.5,-1173.5], "face": 0}, {"what": "goodsCrates", "at": [2477,-1185.5], "face": 330}, {"what": "paleSlabs", "at": [2880.6,-23], "face": 42, "exact":true}, {"what": "paleSlabs", "at": [2875.1,-17.3], "face": 54, "exact":true}, {"what": "paleSlabs", "at": [2871.5,-12.4], "face": 54, "exact":true}, {"what": "paleSlabs", "at": [2867,-7.7], "face": 40, "exact":true}, {"what": "paleSlabs", "at": [2861.6,-3.2], "face": 40, "exact":true}, {"what": "paleSlabs", "at": [2853.6,-4.3], "face": 287, "exact":true}, {"what": "paleSlabs", "at": [2851.5,-11.2], "face": 287, "exact":true}, {"what": "paleSlabs", "at": [2849.4,-18], "face": 287, "exact":true}, {"what": "paleSlabs", "at": [2845,-23.3], "face": 330, "exact":true}, {"what": "paleSlabs", "at": [2838.4,-27.1], "face": 330, "exact":true}, {"what": "paleSlabs", "at": [2831.8,-30.8], "face": 330, "exact":true}, {"what": "paleSlabs", "at": [2825.4,-32.6], "face": 2, "exact":true}, {"what": "paleSlabs", "at": [2819.2,-32.5], "face": 2, "exact":true}, {"what": "paleSlabs", "at": [2813,-32.3], "face": 2, "exact":true}, {"what": "paleSlabs", "at": [2806.8,-32.1], "face": 2, "exact":true}, {"what": "paleSlabs", "at": [2806,-30.4], "face": 145, "exact":true}, {"what": "paleSlabs", "at": [2810.6,-27.2], "face": 145, "exact":true}, {"what": "paleSlabs", "at": [2810.8,-21.4], "face": 63, "exact":true}, {"what": "paleSlabs", "at": [2811.3,-17], "face": 176, "exact":true}, {"what": "paleSlabs", "at": [2816.6,-16.6], "face": 176, "exact":true}, {"what": "paleSlabs", "at": [2818.2,-13.6], "face": 69, "exact":true}, {"what": "paleSlabs", "at": [2816.1,-8], "face": 69, "exact":true}, {"what": "paleSlabs", "at": [2817.7,-5.3], "face": 184, "exact":true}, {"what": "paleSlabs", "at": [2823,-5.7], "face": 184, "exact":true}, {"what": "paleSlabs", "at": [2825.3,-3], "face": 83, "exact":true}, {"what": "paleSlabs", "at": [2824.6, 2.6], "face": 83, "exact":true}, {"what": "paleSlabs", "at": [2829.2, 4.8], "face": 188, "exact":true}, {"what": "paleSlabs", "at": [2837, 8.3], "face": 124, "exact":true}, {"what": "paleSlabs", "at": [2862.3, 4.4], "face": 163, "exact":true}, {"what": "paleSlabs", "at": [2869.2, 6.5], "face": 163, "exact":true}, {"what": "paleSlabs", "at": [2876, 8.6], "face": 163, "exact":true}, {"what": "paleSlabs", "at": [2881.3, 13], "face": 120, "exact":true}, {"what": "paleSlabs", "at": [2885.1, 19.6], "face": 120, "exact":true}, {"what": "paleSlabs", "at": [2888.8, 26.2], "face": 120, "exact":true}, {"what": "paleSlabs", "at": [2890.6, 32.6], "face": 88, "exact":true}, {"what": "paleSlabs", "at": [2890.5, 38.8], "face": 88, "exact":true}, {"what": "paleSlabs", "at": [2890.3, 45], "face": 88, "exact":true}, {"what": "paleSlabs", "at": [2890.1, 51.2], "face": 88, "exact":true}, {"what": "paleSlabs", "at": [2888.4, 52], "face": 305, "exact":true}, {"what": "paleSlabs", "at": [2885.2, 47.4], "face": 305, "exact":true}, {"what": "paleSlabs", "at": [2879.4, 47.2], "face": 27, "exact":true}, {"what": "paleSlabs", "at": [2875, 46.7], "face": 274, "exact":true}, {"what": "paleSlabs", "at": [2874.6, 41.4], "face": 274, "exact":true}, {"what": "paleSlabs", "at": [2871.6, 39.8], "face": 21, "exact":true}, {"what": "paleSlabs", "at": [2866, 41.9], "face": 21, "exact":true}, {"what": "paleSlabs", "at": [2863.3, 40.3], "face": 266, "exact":true}, {"what": "paleSlabs", "at": [2863.7, 35], "face": 266, "exact":true}, {"what": "paleSlabs", "at": [2861, 32.7], "face": 7, "exact":true}, {"what": "paleSlabs", "at": [2855.4, 33.4], "face": 7, "exact":true}, {"what": "paleSlabs", "at": [2853.2, 28.8], "face": 262, "exact":true}, {"what": "paleSlabs", "at": [2849.7, 21], "face": 326, "exact":true}, {"what": "paleSlabs", "at": [2837.1, 18.6], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2832.6, 23.1], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2828, 27.6], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2823.4, 32.1], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2818.9, 36.6], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2839.4, 20.9], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2834.9, 25.4], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2830.4, 30], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2825.9, 34.6], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2821.4, 39.1], "face": 45, "exact":true}, {"what": "paleSlabs", "at": [2886,-29.7], "face": 244, "exact":true}]},
+   "land": "redDust",
+   "spots": ["all"], "newFloors": "after", "newSites": "after",
+   "town": {"name": "Red Dust City", "at": [2320, -1152], "reach": 255, "arrive": [2320, -1330], "facing": 0},
+   "stands": [
++    { "set": "the merchants' guild", "why": "L1786: a hall unlike its neighbours, on the yard before the caravanserai; its scales beside it", "things": [
++      {"what":"guildHallRed","at":[2494,-1183],"face":0}
++    ] },
++    { "set": "rock at the ends of the Kunlun bridge", "why": "L5375: the stone ends stood out of the bank with a gap beneath", "things": [
++      {"what":"nature/rock1","at":[3788.9,-384.6],"face":20,"size":3,"up":0},
++      {"what":"nature/rock2","at":[3789.2,-381.6],"face":110,"size":2.8,"up":0},
++      {"what":"nature/rock3","at":[3788.4,-378.4],"face":200,"size":3,"up":0},
++      {"what":"nature/rock2","at":[3786.6,-387],"face":300,"size":2.9,"up":0},
++      {"what":"nature/rock1","at":[3783.4,-387.6],"face":60,"size":2.4,"up":0},
++      {"what":"nature/rock3","at":[3785,-376.4],"face":150,"size":2.6,"up":0},
++      {"what":"nature/rock1","at":[3781.8,-377],"face":250,"size":2,"up":0},
++      {"what":"nature/rock2","at":[3819.6,-365.4],"face":40,"size":1.9,"up":0},
++      {"what":"nature/rock1","at":[3819.8,-362.2],"face":130,"size":2,"up":0},
++      {"what":"nature/rock3","at":[3820,-359],"face":220,"size":1.8,"up":0},
++      {"what":"nature/rock1","at":[3823.8,-367.2],"face":310,"size":1.6,"up":0}
++    ] },
++    { "set": "rock in the bank at the Inward Circle's back", "why": "E068.2: the ring is cut up to 8 m into the hill", "things": [
++      {"what":"nature/rock1","at":[2081.2,-320.8],"face":10,"size":2.9,"up":0},
++      {"what":"nature/rock3","at":[2080.4,-323.6],"face":80,"size":2.6,"up":0},
++      {"what":"nature/rock2","at":[2079.9,-326.6],"face":170,"size":2.8,"up":0},
++      {"what":"nature/rock1","at":[2079.9,-329.8],"face":240,"size":2.6,"up":0},
++      {"what":"nature/rock3","at":[2081.1,-332.9],"face":320,"size":2.7,"up":0},
++      {"what":"nature/rock2","at":[2064.2,-357.4],"face":30,"size":2.8,"up":0},
++      {"what":"nature/rock1","at":[2063.9,-360.8],"face":120,"size":3.4,"up":0},
++      {"what":"nature/rock3","at":[2063.8,-364.4],"face":200,"size":3.3,"up":0},
++      {"what":"nature/rock2","at":[2064,-368],"face":290,"size":3,"up":0},
++      {"what":"nature/rock1","at":[2065.4,-371.4],"face":350,"size":2.7,"up":0},
++      {"what":"nature/rock3","at":[2067.4,-355.2],"face":60,"size":2.7,"up":0},
++      {"what":"nature/rock1","at":[2071,-355.4],"face":140,"size":2.6,"up":0},
++      {"what":"nature/rock2","at":[2074.8,-356.8],"face":230,"size":2.4,"up":0}
++    ] },
++    { "set": "what the words of a place name, and nothing stood there", "why": "bare spots of Red Dust in the built land", "things": [
++      {"what":"noticeBoard","at":[2078.9,-342.3],"face":270},
++      {"what":"cartWheelRoll","at":[2078.6,-346.4],"face":280},
++      {"what":"cartWheelRoll","at":[2078.7,-347.3],"face":262},
++      {"what":"cartWheelRoll","at":[2078.6,-348.2],"face":274},
++      {"what":"hitchRail","at":[490,-1352],"face":180},
++      {"what":"courierBag","at":[489,-1352.12],"face":180,"up":1.02},
++      {"what":"courierBag","at":[490.1,-1352.12],"face":180,"up":1.02},
++      {"what":"courierBag","at":[491.1,-1352.12],"face":180,"up":1.02},
++      {"what":"nature/reedClump","at":[116,-1543.2],"face":40,"size":2},
++      {"what":"nature/reedClump","at":[118.9,-1543.4],"face":120,"size":2.1},
++      {"what":"nature/reedClump","at":[115.6,-1545.2],"face":200,"size":1.8},
++      {"what":"nature/reedClump","at":[119.3,-1545.6],"face":300,"size":1.9},
++      {"what":"nature/reedClump","at":[117.4,-1542.4],"face":10,"size":2.2},
++      {"what":"nature/rock2","at":[3567.2,324.3],"face":30,"size":3,"up":0},
++      {"what":"boulderSplit","at":[4428.9,-1939.4],"face":120},
++      {"what":"spyglassPost","at":[439.6,-1828.8],"face":180},
++      {"what":"scarecrowBig","at":[2698.3,635],"face":157},
++      {"what":"answerStone","at":[3003.3,-2299.6],"face":0},
++      {"what":"dustRings","at":[2997.9,-2297.5],"face":0}
++    ] },
+     { "set": "the way down to the cells", "why": "c74: against the end wall of the discipline house, away from its door", "things": [
+       {"what":"cellStair","at":[2537.36,-1071.27],"face":150,"up":0}
+     ] },
+@@ -32,7 +84,7 @@
+       {"what":"moneyFront","at":[2470.9,-1054.5],"face":150}
+     ] },
+     { "set": "the night bazaar", "why": "L1796; they keep the latest hours", "things": [
+-      {"what":"stallM","at":[2207.4,-1095.1],"face":30,"late":true},
++      {"what":"stallM","at":[2209.4,-1091.1],"face":30,"late":true},
+       {"what":"stallN","at":[2221.3,-1086.9],"face":210,"late":true},
+       {"what":"stallH","at":[2228.2,-1107.1],"face":30,"late":true},
+       {"what":"stallB","at":[2197.1,-1072.8],"face":210,"late":true},
+@@ -142,16 +194,16 @@
+       {"what":"rubbleHeap","at":[3819.6,-361.5],"face":0,"paved":true},
+       {"what":"rubbleHeap","at":[3821.8,-365.8],"face":70,"paved":true},
+       {"what":"rubbleHeap","at":[3786.9,-377.7],"face":140,"paved":true},
+-      {"what":"rubbleHeap","at":[3791.3,-383.4],"face":210,"paved":true}
++      {"what":"rubbleHeap","at":[3784,-390],"face":210,"paved":true}
+     ] },
+     {"set":"Bittersweet Vale","why":"melon growers and a furnace that sweetens nothing: melons on a cart, baskets, beds of vines, jars by the doors","things":[{"what":"goodsCartMelons","at":[1826.2,644.9],"face":53},{"what":"goodsCartMelons","at":[1821.6,614.7],"face":345},{"what":"goodsBaskets","at":[1872.9,651.4],"face":257},{"what":"goodsBaskets","at":[1829.7,611.3],"face":285},{"what":"goodsBaskets","at":[1839.4,603.7],"face":191},{"what":"goodsBaskets","at":[1872.2,689.1],"face":52},{"what":"goodsBaskets","at":[1864.5,678.4],"face":143},{"what":"vegBed","at":[1875.7,653.1],"face":151},{"what":"vegBed","at":[1832.5,652.3],"face":258},{"what":"vegBed","at":[1847.9,680.2],"face":284},{"what":"vegBed","at":[1850.7,628.5],"face":266},{"what":"vegBed","at":[1823.9,631.8],"face":252},{"what":"goodsJars","at":[1856.3,653.4],"face":71},{"what":"goodsJars","at":[1843.5,650.3],"face":84},{"what":"goodsJars","at":[1829.7,649.4],"face":97},{"what":"woodPile","at":[1847.1,648.9],"face":251},{"what":"woodPile","at":[1843.3,648.1],"face":84},{"what":"woodPile","at":[1819.2,648.6],"face":277},{"what":"woodPile","at":[1841.8,611],"face":200},{"what":"stoneBench","at":[1846.3,654.9],"face":341},{"what":"stoneBench","at":[1842.3,654.9],"face":354},{"what":"stoneBench","at":[1829.5,652.6],"face":7},{"what":"stoneBench","at":[1839.5,622.1],"face":290},{"what":"waterVat","at":[1855.9,655.2],"face":71},{"what":"waterVat","at":[1832.8,648.6],"face":264},{"what":"waterVat","at":[1819.1,651.5],"face":277},{"what":"scarecrowBig","at":[1825.6,626.5],"face":148},{"what":"postLanternCream","at":[1852.2,657.9],"face":341},{"what":"postLanternCream","at":[1834.2,654.1],"face":354},{"what":"postLanternCream","at":[1826.6,653.8],"face":7}]},
+     {"set":"The Last Cool Well","why":"the last water before the dust: jars in rows, buckets on a yoke, a trough, a rail, a bench in the shade","things":[{"what":"potClay","at":[5079.9,-1426.4],"face":329},{"what":"potClay","at":[5078.8,-1425.8],"face":149},{"what":"potClay","at":[5074.5,-1438.6],"face":149},{"what":"potClay","at":[5069.4,-1431.5],"face":149},{"what":"yokeAndBuckets","at":[5071.7,-1422.1],"face":286},{"what":"yokeAndBuckets","at":[5064.3,-1433.3],"face":1},{"what":"waterTrough","at":[5077.3,-1429.5],"face":254},{"what":"waterTrough","at":[5086.5,-1404.5],"face":3},{"what":"hitchRail","at":[5080,-1443.1],"face":210},{"what":"hitchRail","at":[5093.1,-1398.2],"face":224},{"what":"stoneBench","at":[5076.8,-1426.5],"face":239},{"what":"stoneBench","at":[5076.5,-1435.7],"face":59},{"what":"goodsCartPots","at":[5095.7,-1407.1],"face":202},{"what":"waterBarrel","at":[5088.1,-1418.3],"face":15},{"what":"waterBarrel","at":[5095.4,-1417.2],"face":359},{"what":"postLanternCream","at":[5073.2,-1423],"face":239}]},
+-    {"set":"Twin Ropes","why":"two villages on one rope: coils and drums of it, ferry goods waiting, a rail and a trough on either bank","things":[{"what":"ropeDrum","at":[3542.7,330.5],"face":295},{"what":"ropeDrum","at":[3538.7,292.7],"face":303},{"what":"ropeDrum","at":[3540.7,312.7],"face":24},{"what":"ropeDrum","at":[3602.7,396],"face":116},{"what":"ropeDrum","at":[3620.1,287],"face":322},{"what":"goodsCrates","at":[3524.7,332.9],"face":264},{"what":"goodsCrates","at":[3515.9,341.2],"face":84},{"what":"goodsCrates","at":[3536,333.8],"face":264},{"what":"goodsCrates","at":[3548.5,352.2],"face":84},{"what":"goodsBarrels","at":[3524.3,334.6],"face":264},{"what":"goodsBarrels","at":[3507.7,342.8],"face":264},{"what":"goodsBarrels","at":[3550.8,336.6],"face":84},{"what":"goodsBarrels","at":[3537.5,348.9],"face":264},{"what":"goodsJars","at":[3534.8,336.4],"face":84},{"what":"goodsJars","at":[3508.2,339],"face":264},{"what":"goodsJars","at":[3536.3,332.4],"face":264},{"what":"goodsJars","at":[3537.1,351.1],"face":264},{"what":"goodsCartSacks","at":[3626.8,358.8],"face":150},{"what":"goodsCartSacks","at":[3589.1,301.9],"face":335},{"what":"hitchRail","at":[3636.2,339.4],"face":223},{"what":"hitchRail","at":[3524.5,317.9],"face":180},{"what":"hitchRail","at":[3618,375.1],"face":216},{"what":"waterTrough","at":[3604,341.2],"face":259},{"what":"waterTrough","at":[3589.2,412.4],"face":165},{"what":"woodPile","at":[3534.9,334.9],"face":84},{"what":"woodPile","at":[3508.7,336.6],"face":264},{"what":"woodPile","at":[3549.6,349],"face":84},{"what":"woodPile","at":[3537.8,347.4],"face":264},{"what":"stoneBench","at":[3533.3,340.3],"face":354},{"what":"stoneBench","at":[3514.8,346.6],"face":354},{"what":"stoneBench","at":[3546.5,339.6],"face":354},{"what":"stoneBench","at":[3544.7,354.3],"face":354},{"what":"stoneBench","at":[3515.2,351.7],"face":354},{"what":"stoneBench","at":[3533,330.6],"face":354},{"what":"postLanternRed","at":[3531,340.3],"face":354},{"what":"postLanternRed","at":[3508.5,346.8],"face":354},{"what":"postLanternRed","at":[3536.5,339.3],"face":354},{"what":"postLanternRed","at":[3538.4,353.5],"face":354},{"what":"postLanternRed","at":[3519.9,352.8],"face":354},{"what":"netRack","at":[3621.8,364.8],"face":197},{"what":"netRack","at":[3611.7,267.9],"face":179},{"what":"vegBed","at":[3581.9,358.7],"face":186},{"what":"vegBed","at":[3513.6,312.1],"face":4},{"what":"vegBed","at":[3612.1,318.4],"face":301}]},
++    {"set":"Twin Ropes","why":"two villages on one rope: coils and drums of it, ferry goods waiting, a rail and a trough on either bank","things":[{"what":"ropeDrum","at":[3542.7,330.5],"face":295},{"what":"ropeDrum","at":[3531.7,290.7],"face":303},{"what":"ropeDrum","at":[3540.7,312.7],"face":24},{"what":"ropeDrum","at":[3602.7,396],"face":116},{"what":"ropeDrum","at":[3620.1,287],"face":322},{"what":"goodsCrates","at":[3524.7,332.9],"face":264},{"what":"goodsCrates","at":[3515.9,341.2],"face":84},{"what":"goodsCrates","at":[3536,333.8],"face":264},{"what":"goodsCrates","at":[3548.5,352.2],"face":84},{"what":"goodsBarrels","at":[3524.3,334.6],"face":264},{"what":"goodsBarrels","at":[3507.7,342.8],"face":264},{"what":"goodsBarrels","at":[3541.8,344],"face":84},{"what":"goodsBarrels","at":[3537.5,348.9],"face":264},{"what":"goodsJars","at":[3534.8,336.4],"face":84},{"what":"goodsJars","at":[3508.2,339],"face":264},{"what":"goodsJars","at":[3536.3,332.4],"face":264},{"what":"goodsJars","at":[3537.1,351.1],"face":264},{"what":"goodsCartSacks","at":[3626.8,358.8],"face":150},{"what":"goodsCartSacks","at":[3589.1,301.9],"face":335},{"what":"hitchRail","at":[3636.2,339.4],"face":223},{"what":"hitchRail","at":[3524.5,317.9],"face":180},{"what":"hitchRail","at":[3618,375.1],"face":216},{"what":"waterTrough","at":[3604,341.2],"face":259},{"what":"waterTrough","at":[3589.2,412.4],"face":165},{"what":"woodPile","at":[3534.9,334.9],"face":84},{"what":"woodPile","at":[3508.7,336.6],"face":264},{"what":"woodPile","at":[3542.6,355.5],"face":84},{"what":"woodPile","at":[3537.8,347.4],"face":264},{"what":"stoneBench","at":[3533.3,340.3],"face":354},{"what":"stoneBench","at":[3514.8,346.6],"face":354},{"what":"stoneBench","at":[3546.5,339.6],"face":354},{"what":"stoneBench","at":[3544.7,354.3],"face":354},{"what":"stoneBench","at":[3515.2,351.7],"face":354},{"what":"stoneBench","at":[3533,330.6],"face":354},{"what":"postLanternRed","at":[3531,340.3],"face":354},{"what":"postLanternRed","at":[3508.5,346.8],"face":354},{"what":"postLanternRed","at":[3536.5,339.3],"face":354},{"what":"postLanternRed","at":[3538.4,353.5],"face":354},{"what":"postLanternRed","at":[3519.9,352.8],"face":354},{"what":"netRack","at":[3621.8,364.8],"face":197},{"what":"netRack","at":[3611.7,267.9],"face":179},{"what":"vegBed","at":[3581.9,358.7],"face":186},{"what":"vegBed","at":[3513.6,312.1],"face":4},{"what":"vegBed","at":[3612.1,318.4],"face":301}]},
+     {"set":"Iron Abacus Hall","why":"they count for others: loads set down to be counted, a table for it, a bench for those who wait, a lamp at each door","things":[{"what":"goodsCrates","at":[2693.8,-579.9],"face":35},{"what":"goodsCrates","at":[2675.1,-611.5],"face":215},{"what":"goodsCrates","at":[2672.2,-610.3],"face":35},{"what":"goodsCrates","at":[2714.9,-586.2],"face":35},{"what":"goodsCrates","at":[2705.7,-597.5],"face":35},{"what":"goodsBarrels","at":[2692.2,-578.7],"face":35},{"what":"goodsBarrels","at":[2683.2,-595.3],"face":35},{"what":"goodsBarrels","at":[2664.9,-622.3],"face":215},{"what":"goodsCartSacks","at":[2741,-617],"face":61},{"what":"goodsCartSacks","at":[2677.1,-640.4],"face":71},{"what":"longTable","at":[2743.4,-636],"face":277},{"what":"stoneBench","at":[2686.9,-579.9],"face":305},{"what":"stoneBench","at":[2668.8,-606.8],"face":305},{"what":"stoneBench","at":[2667.5,-609.6],"face":305},{"what":"stoneBench","at":[2708.6,-586.7],"face":305},{"what":"stoneBench","at":[2697.1,-604.1],"face":305},{"what":"stoneLantern","at":[2688.8,-577.3],"face":305},{"what":"stoneLantern","at":[2676.8,-595.3],"face":305},{"what":"stoneLantern","at":[2661.6,-618],"face":305},{"what":"stoneLantern","at":[2704.7,-592],"face":305},{"what":"stoneLantern","at":[2694.3,-605.6],"face":305},{"what":"hitchRail","at":[2667,-583.5],"face":62},{"what":"hitchRail","at":[2716.4,-598.7],"face":174},{"what":"waterTrough","at":[2736.2,-596.4],"face":325},{"what":"goodsJars","at":[2696.1,-581.5],"face":35},{"what":"goodsJars","at":[2673.6,-610.8],"face":215},{"what":"goodsJars","at":[2662.7,-620.8],"face":215},{"what":"bannerRed","at":[2726.6,-620.9],"face":337},{"what":"bannerRed","at":[2673,-635.4],"face":234}]},
+     {"set":"The Honest Thieves","why":"a camp of thieves with rules: everything in order and none of it theirs, one pot over the fire","things":[{"what":"campFire","at":[4159.3,-1406.2],"face":312},{"what":"campFire","at":[4213.1,-1430.8],"face":322},{"what":"goodsCrates","at":[4163.5,-1406.9],"face":149},{"what":"goodsCrates","at":[4190.5,-1397.6],"face":250},{"what":"goodsCrates","at":[4185.3,-1435.2],"face":9},{"what":"goodsCrates","at":[4198.9,-1382.4],"face":185},{"what":"goodsBarrels","at":[4219.3,-1409.2],"face":262},{"what":"goodsBarrels","at":[4188.4,-1434.1],"face":9},{"what":"goodsBarrels","at":[4192.2,-1391.4],"face":280},{"what":"goodsMat","at":[4184.2,-1421],"face":327},{"what":"goodsMat","at":[4194.8,-1437.4],"face":344},{"what":"woodPile","at":[4209.3,-1425.2],"face":343},{"what":"woodPile","at":[4179.6,-1398.1],"face":249},{"what":"hitchRail","at":[4182.1,-1400.1],"face":331},{"what":"hitchRail","at":[4176.8,-1405.9],"face":171},{"what":"waterBarrel","at":[4163.3,-1399.2],"face":323},{"what":"waterBarrel","at":[4184.2,-1439],"face":88},{"what":"seatStone","at":[4176.8,-1385.7],"face":23},{"what":"seatStone","at":[4171.7,-1430.5],"face":248},{"what":"seatStone","at":[4206.8,-1390.5],"face":245},{"what":"seatStone","at":[4170.9,-1434.1],"face":37},{"what":"woodenArmsRack","at":[4156.9,-1414.6],"face":262},{"what":"lampRoadUnlit","at":[4212,-1425.1],"face":60},{"what":"lampRoadUnlit","at":[4213,-1401.4],"face":98}]},
+     {"set":"Arrow Orchard","why":"the red trees that grew from the arrows, in rows on both sides of the strip where nothing grows, and the oldest behind the cairn","things":[{"what":"trees/redTwisted","at":[1454.5,-2393],"face":0,"height":14},{"what":"trees/redTwisted","at":[1471.9,-2373.5],"face":67,"height":6.5},{"what":"trees/redTwisted","at":[1465.3,-2376.7],"face":134,"height":6},{"what":"trees/redTwisted","at":[1448.1,-2388.1],"face":201,"height":5},{"what":"trees/redTwisted","at":[1442.6,-2392.9],"face":268,"height":6.5},{"what":"trees/redTwisted","at":[1438.6,-2396.6],"face":335,"height":6},{"what":"trees/redTwisted","at":[1460.6,-2372.3],"face":42,"height":5},{"what":"trees/redTwisted","at":[1455.5,-2374.4],"face":109,"height":6.5},{"what":"trees/redTwisted","at":[1443.4,-2383.8],"face":176,"height":6},{"what":"trees/redTwisted","at":[1439.4,-2387.5],"face":243,"height":5.5},{"what":"trees/redTwisted","at":[1432.8,-2390.7],"face":310,"height":5},{"what":"trees/redTwisted","at":[1461.5,-2363.2],"face":17,"height":6.5},{"what":"trees/redTwisted","at":[1456.3,-2365.4],"face":84,"height":6},{"what":"trees/redTwisted","at":[1450.8,-2370.1],"face":151,"height":5.5},{"what":"trees/redTwisted","at":[1440.3,-2378.4],"face":218,"height":5},{"what":"trees/redTwisted","at":[1433.7,-2381.6],"face":285,"height":6.5},{"what":"trees/redTwisted","at":[1428.2,-2386.3],"face":352,"height":6},{"what":"trees/redTwisted","at":[1457.1,-2356.3],"face":59,"height":5.5},{"what":"trees/redTwisted","at":[1451.7,-2361],"face":126,"height":5},{"what":"trees/redTwisted","at":[1429,-2377.2],"face":193,"height":5.5},{"what":"trees/redTwisted","at":[1423.9,-2379.4],"face":260,"height":5},{"what":"trees/redTwisted","at":[1452.5,-2351.9],"face":327,"height":6.5},{"what":"trees/redTwisted","at":[1448.5,-2355.7],"face":34,"height":6},{"what":"trees/redTwisted","at":[1424.7,-2370.3],"face":101,"height":6.5},{"what":"trees/redTwisted","at":[1419.2,-2375],"face":168,"height":6},{"what":"trees/redTwisted","at":[1449.3,-2346.6],"face":235,"height":5.5},{"what":"trees/redTwisted","at":[1442.7,-2349.7],"face":302,"height":5},{"what":"trees/redTwisted","at":[1425.5,-2361.2],"face":9,"height":6},{"what":"trees/redTwisted","at":[1420.1,-2365.9],"face":76,"height":5.5},{"what":"trees/redTwisted","at":[1416,-2369.7],"face":143,"height":5}]},
+     {"set":"The Dry Aqueduct","why":"nothing runs here any more: fallen stone under the arches, dry jars, a cart that did not get farther","things":[{"what":"rubbleHeap","at":[1233.6,-1197.6],"face":109},{"what":"rubbleHeap","at":[1216.4,-1198.6],"face":233},{"what":"rubbleHeap","at":[1220.7,-1184.1],"face":24},{"what":"rubbleHeap","at":[1194.2,-1196.6],"face":269},{"what":"rubbleHeap","at":[1226.5,-1183.2],"face":196},{"what":"rubbleHeap","at":[1198.3,-1182],"face":52},{"what":"rubbleHeap","at":[1247.1,-1176],"face":118},{"what":"pavingBroken","at":[1269.8,-1181.6],"face":121},{"what":"pavingBroken","at":[1215.3,-1182],"face":170},{"what":"pavingBroken","at":[1276.9,-1197.6],"face":147},{"what":"pavingBroken","at":[1261.2,-1181.3],"face":351},{"what":"pavingBroken","at":[1257.1,-1178.7],"face":92},{"what":"oldJars","at":[1204.5,-1197.4],"face":198},{"what":"oldJars","at":[1222.3,-1178.2],"face":10},{"what":"cartBroken","at":[1265.1,-1193.1],"face":341},{"what":"pillarBroken","at":[1204.1,-1180.7],"face":352},{"what":"pillarBroken","at":[1250.7,-1177.4],"face":46},{"what":"trees/deadTree","at":[1231.9,-1179.7],"height":6.6},{"what":"trees/deadTree","at":[1277,-1192.1],"height":7.8},{"what":"trees/deadTree","at":[1243.5,-1195.2],"height":6.6}]},
+-    {"set":"Temple of Undelivered Letters","why":"letters nobody could deliver: courier bags on hooks, paper on sticks, lamps, stones to kneel on","things":[{"what":"courierBag","at":[470.4,-1349.7],"face":10},{"what":"courierBag","at":[495.5,-1354],"face":160},{"what":"courierBag","at":[486.6,-1367.9],"face":258},{"what":"paperOnStick","at":[466.2,-1371.7],"face":358},{"what":"paperOnStick","at":[496.1,-1385.8],"face":198},{"what":"paperOnStick","at":[483,-1390.4],"face":218},{"what":"paperOnStick","at":[512.3,-1350.7],"face":122},{"what":"paperOnStick","at":[495.7,-1359.6],"face":200},{"what":"kneelStone","at":[509.8,-1349.7],"face":306},{"what":"kneelStone","at":[482.5,-1343.9],"face":164},{"what":"kneelStone","at":[486.9,-1339.4],"face":179},{"what":"kneelStone","at":[486.4,-1352.8],"face":155},{"what":"stoneLantern","at":[473.5,-1367],"face":29},{"what":"stoneLantern","at":[490.8,-1369.9],"face":299},{"what":"stoneLantern","at":[477.4,-1355.5],"face":119},{"what":"stoneLantern","at":[500.2,-1353.6],"face":299},{"what":"lampIncenseRack","at":[516,-1356],"face":2},{"what":"stoneBench","at":[483.8,-1372.4],"face":29},{"what":"stoneBench","at":[494.1,-1363.1],"face":299},{"what":"stoneBench","at":[473.5,-1363.6],"face":119},{"what":"goodsCrates","at":[471.1,-1368.2],"face":299},{"what":"goodsCrates","at":[501.5,-1364.7],"face":29},{"what":"hitchRail","at":[472.6,-1336],"face":235}]},
++    {"set":"Temple of Undelivered Letters","why":"letters nobody could deliver: courier bags on hooks, paper on sticks, lamps, stones to kneel on","things":[{"what":"paperOnStick","at":[466.2,-1371.7],"face":358},{"what":"paperOnStick","at":[496.1,-1385.8],"face":198},{"what":"paperOnStick","at":[483,-1390.4],"face":218},{"what":"paperOnStick","at":[512.3,-1350.7],"face":122},{"what":"paperOnStick","at":[495.7,-1359.6],"face":200},{"what":"kneelStone","at":[509.8,-1349.7],"face":306},{"what":"kneelStone","at":[482.5,-1343.9],"face":164},{"what":"kneelStone","at":[486.9,-1339.4],"face":179},{"what":"kneelStone","at":[486.4,-1352.8],"face":155},{"what":"stoneLantern","at":[473.5,-1367],"face":29},{"what":"stoneLantern","at":[490.8,-1369.9],"face":299},{"what":"stoneLantern","at":[477.4,-1355.5],"face":119},{"what":"stoneLantern","at":[500.2,-1353.6],"face":299},{"what":"lampIncenseRack","at":[516,-1356],"face":2},{"what":"stoneBench","at":[483.8,-1372.4],"face":29},{"what":"stoneBench","at":[494.1,-1363.1],"face":299},{"what":"stoneBench","at":[473.5,-1363.6],"face":119},{"what":"goodsCrates","at":[471.1,-1368.2],"face":299},{"what":"goodsCrates","at":[501.5,-1364.7],"face":29},{"what":"hitchRail","at":[472.6,-1336],"face":235}]},
+     {"set":"Fordkeeper's Rest","why":"keepers of a ford: poles in a rack, rope for those the river takes, wood, a warm bench","things":[{"what":"stickRack","at":[3804.6,-2284.2],"face":46},{"what":"ropeDrum","at":[3823.6,-2247],"face":355},{"what":"ropeDrum","at":[3807.2,-2287.3],"face":282},{"what":"woodPile","at":[3813,-2251.7],"face":34},{"what":"woodPile","at":[3808.6,-2261.6],"face":21},{"what":"woodPile","at":[3740.7,-2265.1],"face":10},{"what":"woodPile","at":[3751.9,-2227.6],"face":222},{"what":"stoneBench","at":[3806.7,-2258.6],"face":291},{"what":"stoneBench","at":[3805.9,-2260.8],"face":291},{"what":"stoneBench","at":[3735.9,-2266.9],"face":280},{"what":"hitchRail","at":[3829.5,-2270.3],"face":224},{"what":"hitchRail","at":[3816,-2256.2],"face":41},{"what":"waterTrough","at":[3815.2,-2266.7],"face":224},{"what":"postLanternCream","at":[3802.7,-2271.2],"face":291},{"what":"postLanternCream","at":[3735,-2272],"face":280},{"what":"postLanternCream","at":[3735.8,-2273.5],"face":280},{"what":"vegBed","at":[3827,-2240.1],"face":208},{"what":"vegBed","at":[3825.3,-2276.7],"face":303},{"what":"vegBed","at":[3828.3,-2266.4],"face":196},{"what":"potClay","at":[3808.8,-2259],"face":214},{"what":"potClay","at":[3806.1,-2272.5],"face":201},{"what":"potClay","at":[3740.5,-2276.4],"face":190},{"what":"fishRack","at":[3835.3,-2263.5],"face":52}]},
+     {"set":"Cold Kiln Brotherhood","why":"a brotherhood with a cold kiln: bricks in stacks nobody fetched, pots that were not fired, wood kept dry","things":[{"what":"brickStack","at":[2322.1,-2088.2],"face":242},{"what":"brickStack","at":[2342.7,-2083.4],"face":305},{"what":"brickStack","at":[2333,-2118],"face":326},{"what":"brickStack","at":[2301.6,-2108.8],"face":12},{"what":"brickStack","at":[2345.9,-2092],"face":181},{"what":"woodPile","at":[2316.1,-2115.3],"face":240},{"what":"woodPile","at":[2351.1,-2094.4],"face":60},{"what":"woodPile","at":[2315.5,-2101.3],"face":60},{"what":"unpouredPot","at":[2344.8,-2085.7],"face":246},{"what":"unpouredPot","at":[2304.2,-2106.8],"face":119},{"what":"potClay","at":[2324.2,-2108.7],"face":60},{"what":"potClay","at":[2341.4,-2100.2],"face":240},{"what":"potClay","at":[2310.1,-2104.4],"face":240},{"what":"potClay","at":[2323.9,-2093],"face":60},{"what":"rubbleHeap","at":[2311.3,-2119.2],"face":55},{"what":"rubbleHeap","at":[2356.6,-2096.6],"face":12},{"what":"stoneBench","at":[2315.7,-2109.7],"face":330},{"what":"stoneBench","at":[2342.1,-2095.1],"face":330},{"what":"lampHandUnlit","at":[2322.1,-2106.4],"face":330}]}
+   ],
