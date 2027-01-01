@@ -1,0 +1,87 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
+index 55fb00536..41e28daf7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
+@@ -122,6 +122,15 @@ namespace AscendantDao.Game
+         }
+         string[] bare; int tries;
+ 
++        /// <summary>A kiln yard is one place: when its fires are out, no chimney of it smokes, not only the one the plan names. Hearths lights every kiln by what it is, so it has to ask. `-kilnsmoke`: as it was.</summary>
++        internal static bool Out(Vector3 chimney)
++        {
++            if (kilns) return false; for (int i = 0; i < All.Count; i++) { var c = All[i]; if (c.kind == "smokeOff" && (c.shown || c.tried) && Beings.Flat(c.transform.position, chimney) < Yard) return true; } return false;
++        }
++        const float Yard = 45f; static readonly bool kilns = Route.Flag("-kilnsmoke");
++        /// <summary>For the checks: as if it had been done.</summary>
++        [System.NonSerialized] internal bool tried;
++
+         /// <summary>Every one of the tiles that are in, for what moves some of them (School.Moves.cs).</summary>
+         internal static readonly System.Collections.Generic.List<Changed> All = new System.Collections.Generic.List<Changed>();
+         bool veiled, nightly; float dims = 1f; Light beam;
+@@ -156,7 +165,7 @@ namespace AscendantDao.Game
+         {
+             if (Time.time < next) return; next = Time.time + 0.5f; int now = Now(); if (now > 0 && Roofs && !laid) Lay(); if (now >= 0) Show(now > 0 && !veiled && (!Roofs || laid));
+             if (beasts != null) beasts.wanted = shown;
+-            bool burns = kind == "smoke" || kind == "steam" ? shown : kind == "smokeOff" && !shown; if (smokes != burns && Hearths.Smoke(transform, burns, kind == "steam")) smokes = burns;
++            bool burns = kind == "smoke" || kind == "steam" ? shown : kind == "smokeOff" && !shown && !tried; if (smokes != burns && Hearths.Smoke(transform, burns, kind == "steam")) smokes = burns;
+             if (shown) foreach (var l in lamps) l.intensity = Lit * dims;
+         }
+         void Show(bool on) { if (on == shown) return; shown = on; if (paper == null) Papers(); if (paper.Length > 0) { if (on) Unlit.Remove(this); else if (!Unlit.Contains(this)) Unlit.Add(this); } foreach (var r in skins) if (r != null) r.enabled = on; foreach (var c in solids) if (c != null) c.enabled = on; foreach (var l in lamps) if (l != null) l.enabled = on; if (beam != null) beam.enabled = on; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
+index 7e002d8d9..8e761e4bc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
+@@ -87,6 +87,9 @@ namespace AscendantDao.Game
+             if (on) h.works.Add(new Work { of = at, m = new Mouth { at = at.position, sort = steam ? Sort.Spring : Sort.Stove, own = Own(at.position, 0), high = 11f } }); return true;
+         }
+ 
++        /// <summary>For the checks: how much smoke comes out within so many metres of there now, 0 to 1.</summary>
++        internal float Out(Vector3 at, float round) { float most = 0f; foreach (var s in slots) if (s.of != null && Beings.Flat(s.m.at, at) < round) most = Mathf.Max(most, s.now); return most; }
++
+         static float Own(Vector3 p, int k) { return Mathf.Repeat(p.x * 0.137f + p.z * 0.071f + k * 0.37f, 1f); }
+         static bool Is(string title, string what) { return title.StartsWith(what, StringComparison.Ordinal); }
+ 
+@@ -150,7 +153,7 @@ namespace AscendantDao.Game
+                 Mouth m; if (!homes.TryGetValue(d, out m)) homes[d] = m = Of(d); if (m.sort == Sort.None) continue;
+                 float b = Burns(m, hour, snow, d.from, d.until); if (b > 0f) Put(new Slot { of = d, m = m, want = b }, far);
+             }
+-            foreach (var w in works) { if (w.of == null) continue; float far = (w.m.at - eye).sqrMagnitude; if (far < Far * Far) Put(new Slot { of = w.of, nth = w.nth, m = w.m, want = Burns(w.m, hour, snow, 0f, 0f) }, far); }
++            foreach (var w in works) { if (w.of == null || w.m.sort == Sort.Works && Changed.Out(w.m.at)) continue; float far = (w.m.at - eye).sqrMagnitude; if (far < Far * Far) Put(new Slot { of = w.of, nth = w.nth, m = w.m, want = Burns(w.m, hour, snow, 0f, 0f) }, far); }
+             for (int i = 0; i < Most; i++)
+             {
+                 int k = 0; while (k < many && !(best[k].of == slots[i].of && best[k].nth == slots[i].nth)) k++;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Kilns.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Kilns.cs
+new file mode 100644
+index 000000000..2c4a998fd
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Kilns.cs
+@@ -0,0 +1,21 @@
++// The Soul Kilns (Changed.cs, Hearths.cs; -only kilns): both chimneys smoke while the fires burn, and neither once they are out. With -kilnsmoke it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void KilnsPart() { More["kilns"] = t => t.KilnsRun(); }
++
++        IEnumerator KilnsRun()
++        {
++            if (Hearths.Here == null) { Say(false, "kilns: nothing draws smoke"); yield break; } Weather.Here.Hold("clear"); k.clock.hour = 12f; Vector3 one = new Vector3(2759.97f, 0f, -3060.9f), two = new Vector3(2729.16f, 0f, -3071.71f), stand = new Vector3(2745f, 0f, -3035f); stand.y = w.world.CoarseHeight(stand.x, stand.z) + 2f;
++            yield return Put(stand, Beings.Yaw((one + two) * 0.5f - stand)); Changed fires = null; yield return Until(() => { foreach (var c in Changed.All) if (c.kind == "smokeOff" && Beings.Flat(c.transform.position, one) < 6f) fires = c; return fires != null; }, 30f);
++            if (fires == null) { Say(false, "kilns: nothing there says that the fires are out"); yield break; }
++            if (School.Shows(fires.place, fires.id) == 1) said.Add("LOOK kilns: this save has put the fires out already, so they are not seen burning");
++            else { yield return Until(() => Hearths.Here.Out(one, 4f) > 0.6f && Hearths.Here.Out(two, 4f) > 0.6f, 15f); Say(Hearths.Here.Out(one, 4f) > 0.6f && Hearths.Here.Out(two, 4f) > 0.6f, "kilns: both chimneys smoke while the fires burn"); yield return Shot("kilns-burn"); }
++            fires.tried = true; fires.Veil(false); yield return Until(() => Hearths.Here.Out(one, 4f) + Hearths.Here.Out(two, 4f) <= 0.01f, 15f); float left = Mathf.Max(Hearths.Here.Out(one, 4f), Hearths.Here.Out(two, 4f)); Say(left <= 0.01f, "kilns: no smoke when the fires are out, " + left.ToString("0.00") + " left"); yield return new WaitForSeconds(6f); yield return Shot("kilns-out"); fires.tried = false;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Kilns.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Kilns.cs.meta
+new file mode 100644
+index 000000000..5f46a58ac
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Kilns.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 7b1d0c5e9a3f4c628e51d9a07c34b6f1

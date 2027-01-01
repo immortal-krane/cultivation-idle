@@ -1,0 +1,65 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Basking.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Basking.cs
+new file mode 100644
+index 000000000..250f3e69a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Basking.cs
+@@ -0,0 +1,22 @@
++// The crocodiles of the Basking Banks (School.Beasts.cs; -only basking): by day they lie, feet under and chin on the bank. With -crocsup it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void BaskingPart() { More["basking"] = t => t.BaskingRun(); }
++
++        IEnumerator BaskingRun()
++        {
++            Weather.Here.Hold("clear"); k.clock.hour = 11f; var king = new Vector3(3439.17f, 0f, 3467.96f); var stand = king + new Vector3(-9f, 0f, 24f); stand.y = w.world.CoarseHeight(stand.x, stand.z) + 2f; yield return Put(stand, Beings.Yaw(king - stand));
++            foreach (var id in new[] { "kingByDay", "others" })
++            {
++                float low = 0f; Transform body = null; yield return Until(() => (body = School.Lying("blackwindMarsh:baskingBanks", id, out low)) != null && low > 0.14f, 30f); if (body == null) { Say(false, "basking: " + id + " is not there at eleven"); continue; }
++                float nose = Mathf.DeltaAngle(0f, body.eulerAngles.x); Say(low > 0.14f && nose > 5f, "basking: " + id + " lies: down by " + low.ToString("0.00") + " of its height, its nose by " + nose.ToString("0") + " degrees");
++                var at = body.position + Vector3.up * 1.2f; var side = body.right * 11f + body.forward * 5f; yield return From(at + side + Vector3.up * 1.5f, at, "basking-" + id);
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Basking.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Basking.cs.meta
+new file mode 100644
+index 000000000..b283f45c8
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Basking.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: c2e94b7710d84d3fa6b85e1f3d90a7c4
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
+index 12e1f8885..9ab06f8b4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
+@@ -185,14 +185,22 @@ namespace AscendantDao.Game
+             float head = 0f; if (seer == w && heed > 0f) { var to = you - w.at; head = Mathf.Clamp(Watch.Side(w.bears, to.x, to.z), -75f, 75f) * Watch.Turned(heed); if (heed > 0.35f && !w.rose) { w.rose = true; w.beast.Alert(); SoundBook.At("monster." + w.body + ".warn", w.at + Vector3.up * w.height * 0.7f, SoundBook.Rank.Beast, 0.5f); } } else { w.rose = false; if (t != null && t.does == "looks" && d < 8f && d > 0.5f) { var to = you - w.at; head = Mathf.Clamp(Watch.Side(w.bears, to.x, to.z), -80f, 80f); } }
+             w.yaw = Mathf.MoveTowardsAngle(w.yaw, w.bears + head, (doors ? 260f : 110f) / w.beast.Weight * dt); w.low = Mathf.MoveTowards(w.low, t != null && Lies(t) && w.speed < 0.1f ? Sunk(w) : 0f, 0.6f * w.height * dt);
+             if (d > 60f && w.beast.Seen == false && !doors) { w.go.transform.position = w.at; return; }
+-            w.go.transform.SetPositionAndRotation(w.at + Vector3.down * w.low, t != null && t.does == "clings" ? Quaternion.LookRotation(Vector3.up, Quaternion.Euler(0, w.yaw, 0) * Vector3.forward) : Quaternion.Euler(0, w.yaw, 0));
++            w.go.transform.SetPositionAndRotation(w.at + Vector3.down * w.low, t != null && t.does == "clings" ? Quaternion.LookRotation(Vector3.up, Quaternion.Euler(0, w.yaw, 0) * Vector3.forward) : Quaternion.Euler(Nods(w), w.yaw, 0));
+             w.beast.Travel(w.speed, t != null && t.does == "grazes" && w.speed < 0.1f); if (w.solid != null) w.solid.enabled = w.speed < 0.05f && w.outBy >= 1f;
+             bool hide = w.outBy < 0.04f; if (hide != w.hidden) { w.hidden = hide; foreach (var r in w.skins) if (r != null) r.enabled = !hide; }
+         }
+ 
+         static bool Lies(Turn t) { return t.does == "lies" || t.does == "sleeps"; }
+         /// <summary>None of them can fold its legs: one that lies goes down into the ground by about their length. What crawls or lies flat already stays as it is.</summary>
+-        static float Sunk(Wild w) { return w.beast.plan == Beast.Plan.Legs && w.beast.way != Beast.Way.Swims ? w.height * 0.36f : 0f; }
++        static float Sunk(Wild w) { return w.body == Croc && !crocsUp ? w.height * 0.15f : w.beast.plan == Beast.Plan.Legs && w.beast.way != Beast.Way.Swims ? w.height * 0.36f : 0f; }
++        /// <summary>The crocodile's belly is near the ground as it stands, but it was made with its head up: asleep, its feet go under and its chin comes down to the bank. `-crocsup`: as it was.</summary>
++        const string Croc = "blackwaterCrocKing"; static readonly bool crocsUp = Route.Flag("-crocsup");
++        static float Nods(Wild w) { return w.low > 0f && w.body == Croc && !crocsUp ? 9f * Mathf.Clamp01(w.low / (w.height * 0.15f)) : 0f; }
++        /// <summary>For the checks: the first of those at a place that is out, and how far down it lies, as a share of its height.</summary>
++        internal static Transform Lying(string place, string id, out float low)
++        {
++            low = 0f; if (Here != null) foreach (var p in Here.places) if (p.name == place) foreach (var w in p.wilds) if (w.id == id && w.go != null && w.height > 0f) { low = w.low / w.height; return w.go.transform; } return null;
++        }
+ 
+         // ------------------------------------------------------------ the flock that is driven (Hornfold, "Home before the mist")
+ 

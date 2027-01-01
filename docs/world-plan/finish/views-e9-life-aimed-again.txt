@@ -1,0 +1,8 @@
+# Two things that were written down as missing and are only out of the picture (1 January, living-world).
+# The Lamp Road, E111.1a: in the old picture the walkers are there, behind the post of the lamp gate at the right edge (x 1515, y 485). At five they are past the gate, all twenty in the open.
+E111.1a-lanterns-five eye -3178.0 2186.0 2.5 319 2 0 hour=5 burst=3 every=1
+E111.1a-lanterns-along eye -3192.5 2188.0 2.2 20 1 0 hour=5 burst=1
+# The Ten Thousand Wings, E443.2a F199.4: the old one stood 20 m past the ledge after four seconds of running, with its back to the birds. First they sit; then somebody runs in among them and the eye looks up.
+E443.2a-wings-sit eye 8592.0 -1146.0 4 42 8 0 hour=11
+E443.2a-wings-rise run 8599 -1138 0 50 -38 9 hour=11 burst=10 every=0.4
+E443.2a-wings-rise-b run 8585 -1152 0 44 -14 9 hour=11 burst=12 every=0.4
