@@ -407,6 +407,6 @@ Written as patches, one build for each land: `after-e9-cloudpiercer-once-more` (
 - **Same fault in kind, Frostpeak:** at the Nine Hundredth Step four ready-made stairs stand side by side and climb into the air by the hut (`r2-frostpeak`, 22-b).
 
 **Written for the build after World-e9 (ex-lands-2, 1 January), none built or seen yet:**
-- Kunlun, Hornfold's gatepost and fourth step: `patches/e10-kunlun-hornfold` (waits for `fieldStep`).
+- Kunlun, Hornfold's gatepost and fourth step: `patches/e10-kunlun-hornfold` (waits for `lowWallDry`).
 - Venom Jungle, a thing for each hall of the Strangler Court, and the rings of the Beast Track: `patches/e10-jungle-halls-and-hoops` (waits for six `court...` pieces).
 - Fernwater's jetty, Dewfield's pond, Tidewatch's pier and Goldsteps' pier stand at the water: `patches/e10-three-shores.md`, three patches.

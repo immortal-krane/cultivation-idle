@@ -4,10 +4,10 @@
 
 **The mend**
 - The gatepost is the new piece `hornPost`, at the same place.
-- The broken stump (`wallStumpB`) stands there **before** the wall is mended; after it, the new piece `fieldStep`: a straight wall with a bed of earth behind it.
+- The broken stump (`wallStumpB`) stands there **before** the wall is mended; after it, the new piece `lowWallDry`: a whole low wall, 6.1 m long.
 - Both stand on the open ground north of the lane, 5877.5/787, and no longer in it. The spot where one presses moves along, to 5878.3/784.9.
 
-**Needs first:** `hornPost` (made, `kit-for-e10`) and `fieldStep` (asked of structures on 1 January, **not made yet**) in the kit. `kunlunPieces.test.ts` fails until `hornPost` is there. Then Kunlun built, and new plans and a new engine in the pack.
+**Needs first:** `hornPost` (built) and `lowWallDry` (drawn, **not built yet**: see `PIECES.md` in `kit-for-e10`) in the kit. `kunlunPieces.test.ts` fails until `hornPost` is there. Then Kunlun built, and new plans and a new engine in the pack.
 
 **Files:** `shared/world/spots/kunlun.json`, `src/steam/spots/more/kunlun.ts`, `src/steam/mapShipped.ts`, `src/steam/checks/kunlunPieces.test.ts`. The plan is changed by hand: if `spots-layout.py` writes Kunlun again, put these three in again.
 
