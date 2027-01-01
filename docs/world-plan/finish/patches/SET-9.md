@@ -28,7 +28,8 @@ Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it i
 
 - All eight patches, `after-e8-story-steps` among them, go on one after the other without a clash.
 - Compiled against World-e8's own libraries, outside Unity, as the game's code: without the story patch 0 errors; with it the one above, and 0 once it is renamed. The editor's code was not compiled; no patch changes it.
-- The tests of the plans: see the end of this file.
+- `ship-map.mjs` on the patched plans: 393 places, and only the line of the Root Sage's Tree is another (9520/-4624 becomes 9586/-4643).
+- After it, with all eight patches on: `src/steam/checks`, `engine.test.ts` and `mapMarks.test.ts`, 556 tests in 24 files, all passed. The files of `src/steam` outside these were not run. To be run again once the story patch is in.
 
 ## Order of the build
 

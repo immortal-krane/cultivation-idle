@@ -378,6 +378,6 @@ All 21 are walked from one end to the other, 9 without a snag. The walker came p
 World-e8 opened the page of every thing in 143 of 144 houses, but clicked no button on it. `-press` (with `-savecheck rooms -pages`, RoomTour.cs) clicks each open button in the window,
 carries through what is cheap (a night slept, a purchase, a sale, an order, a thing made at a bench) and writes into `savecheck-rooms-press.txt` what came up and what is different in the save.
 World-e8-check is a copy of World-e8 with this one file of code added, compiled outside Unity on 1 January; nothing a player sees is changed. It has not been started yet: `e8-press.sh` plays it after
-the night's script, one house first. The cultivator is known twelve days in every town, of rank 5 and has the goods (`test-account.mjs ... houses`); one run is a stranger's.
-Not in it: stalls, fields, rings and caves (no door to go through), and a lot bid on (no sale was running). The older checks `newdeeds` and `newwords` asked the engine and drew the answer themselves,
+the night's script, one house first. Only four orders can be open at once, so `e8-press2.sh` goes round again afterwards and clicks only what was left over (`-pressafter`), twice at most. The cultivator is known twelve days in every town, of rank 5 and has the goods (`test-account.mjs ... houses`); one run is a stranger's.
+Not in it: stalls, fields, rings and caves (no door to go through; they follow once the houses answer), and a lot bid on (no sale was running). The older checks `newdeeds` and `newwords` asked the engine and drew the answer themselves,
 so the rows that rest on them alone show no click in the window either.
