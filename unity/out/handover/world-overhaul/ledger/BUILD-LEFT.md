@@ -3,28 +3,28 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**191 things.** 133 are still to be written, 58 are written and wait for a build or a pack. 58 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
+**190 things.** 122 are still to be written, 68 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
 | Willowmere | 6 | 2 | 2 | 0 |
-| Azure Foothills | 15 | 2 | 4 | 0 |
-| Red Dust | 10 | 4 | 2 | 0 |
-| Soul Valley | 15 | 1 | 6 | 1 |
+| Azure Foothills | 15 | 3 | 4 | 0 |
+| Red Dust | 10 | 5 | 2 | 0 |
+| Soul Valley | 15 | 2 | 5 | 1 |
 | Frostpeak | 12 | 2 | 2 | 3 |
 | Kunlun | 8 | 3 | 5 | 2 |
-| Venom Jungle | 13 | 4 | 5 | 2 |
+| Venom Jungle | 12 | 5 | 5 | 2 |
 | Ember Wastes | 8 | 4 | 2 | 0 |
 | Mirage Sands | 6 | 0 | 1 | 0 |
 | Leviathan Coast | 10 | 3 | 4 | 3 |
 | Thousand Isles | 8 | 0 | 3 | 2 |
 | Blackwind Marsh | 13 | 8 | 2 | 1 |
-| Ghostlight Fens | 9 | 6 | 1 | 0 |
-| Battlefield of Fallen Gods | 9 | 2 | 4 | 0 |
+| Ghostlight Fens | 9 | 7 | 1 | 1 |
+| Battlefield of Fallen Gods | 9 | 4 | 4 | 0 |
 | Cloudpiercer | 9 | 4 | 3 | 0 |
 | Southern Wilds | 10 | 7 | 3 | 1 |
-| Every land, and code of no land | 30 | 6 | 9 | 7 |
-| **all** | **191** | 58 | 58 | 22 |
+| Every land, and code of no land | 30 | 9 | 9 | 6 |
+| **all** | **190** | 68 | 57 | 22 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
@@ -33,7 +33,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | prep-code | 33 | WI6 AZ15 RD7 RD8 RD10 SV12 FR4 VJ11 EM7 MI6 CO2 MA9 MA11 MA13 FE8 FE9 WD9 G1 G2 G3 G4 G10 G16 G17 G20 G21 G22 G30 G31 G32 G35 G36 G39 |
 | ex-lands-3 | 30 | MA1 MA2 MA3 MA4 MA5 MA6 MA7 FE1 FE2 FE3 FE4 FE5 BA1 BA2 BA3 BA10 CL2 CL3 CL4 CL5 CL6 CL8 CL11 WD1 WD2 WD3 WD4 WD5 WD6 WD10 |
 | ex-lands-1 | 25 | WI1 WI2 WI4 WI5 AZ1 AZ2 AZ3 AZ4 AZ5 AZ6 AZ7 AZ8 RD1 RD2 RD3 RD4 RD5 SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV11 |
-| living-world | 17 | AZ10 RD6 SV9 SV10 FR12 VJ12 VJ13 EM8 IS7 MA12 FE6 FE7 BA8 BA9 G18 G19 G26 |
+| living-world | 16 | AZ10 RD6 SV9 SV10 FR12 VJ13 EM8 IS7 MA12 FE6 FE7 BA8 BA9 G18 G19 G26 |
 | ex-lands-1, -2 | 1 | G9 |
 | ex-lands-1, -2, -3 | 1 | G11 |
 | ex-lands-1, -3 | 1 | G12 |
@@ -66,7 +66,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | AZ7 | A street with several herb shops side by side | L1506 | ex-lands-1 | - | to write |
 | AZ8 | The ground round Greymane's den, the falls and the streets; the bare bank of lane l1 | L3866 L3858 | ex-lands-1 | - | to write |
 | AZ9 | Two roof colours for each ward of Cloudrest | L1491 | structures | made (prep/kit-d2/roofs) | the patch ward-roofs no longer goes on: cut it again |
-| AZ10 | Four at drill and two sparring in Cloudrest's arena in the morning | L1514 | living-world | - | to write; can be placed without a land build |
+| AZ10 | Four at drill and two sparring in Cloudrest's arena in the morning | L1514 | living-world | - | written: after-e9-people-with-arms |
 | AZ11 | The house at 109/69: its stair can be climbed | L3068 L4444 | structures | change: the room of that house | to write |
 | AZ12 | Cloudrest's bath and bounty office get what makes them a bath and an office | S1260 S1268 | structures | missing: a bath basin for a room, a wall of notices | to write; the kinds of house by prep-code |
 | AZ13 | The hunter's hut inside: pelts, bows, traps | L3046 | structures | missing: pelts, bow rack, traps for a room | to write |
@@ -82,7 +82,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | RD3 | A wall or bank at the back of the Inward Circle, and its board of records at the spot | E068.2 E068.1c | ex-lands-1 | - | to write |
 | RD4 | The second courier bag of the temple of undelivered letters hangs at a wall | FAULTS | ex-lands-1 | - | to write |
 | RD5 | Teal banners on the gates and the tower | L5386 | ex-lands-1 | made (redland-new) | only the build |
-| RD6 | Two guards at the storehouses; twice as many walkers with loads and a caravan at two hours | L1791 L1803 | living-world | - | to write; people need no land build |
+| RD6 | Two guards at the storehouses; twice as many walkers with loads and a caravan at two hours | L1791 L1803 | living-world | - | written: after-e9-people-with-arms |
 | RD7 | The falling water of the Dry Aqueduct, today a stiff pale pole, and its flat pool | E064.1 | prep-code | - | written, not compiled: after-e9-small-sights |
 | RD8 | On the pipes only the ribbon lifts, not the whole pole | E062.r1 | prep-code | perhaps: ribbon and pole apart | written, not compiled: after-e9-small-sights |
 | RD9 | The clay saints move | E067.r1 | structures | missing: the saints apart from the cavern | to write, code after it |
@@ -101,7 +101,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | SV7 | The way up at the ninefold tower's back: a wall there | E110.2a | ex-lands-1 | - | to write |
 | SV8 | Mu Tou faces his flag rack; the wandering light keeps off the house doors | E108.r1 FAULTS | ex-lands-1 | - | to write |
 | SV9 | The twenty with lanterns are on the Lamp Road at half past four; the kilns' chimney stops when the fires are out | E111.1a E095.r1 | living-world | - | written: after-e9-kilns-go-out (the smoke); the walkers are in the land, to be seen |
-| SV10 | Ding the dog wears a bell | E125.r1 | living-world | missing: a small bell for a dog | to write |
+| SV10 | Ding the dog wears a bell | E125.r1 | living-world | - | written: after-e9-dings-bell; no kit piece needed |
 | SV11 | Six cups that one can look at one by one | E099.2 | ex-lands-1 | - | new words, the owner first |
 | SV12 | An echo of the name one typed | E100.r1 | prep-code | - | to write |
 | SV13 | The other kiln floors, to walk down to | E095.1a | structures | missing: a cavern inside | large |
@@ -123,7 +123,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | FR9 | A warm room behind the Warmwater springs | L1996.2 | ex-lands-2 | made: Azure's spring cave can serve | to write |
 | FR10 | An eternal spring valley, shut in by rock (here or in Kunlun) | L3785 | ex-lands-2 | - | large |
 | FR11 | Warmwater's bath gets a pool that reads as a bath | S1260 | structures | the same piece as in Azure | to write |
-| FR12 | Snow no longer falls indoors | L1980 | living-world | - | to write |
+| FR12 | No large blue snowflakes inside houses: qi is drawn as flakes on snow ground (QiSigns.cs), indoors it reads as snow | L1980 | living-world | - | to write; seen in World-e8, unity/out/e8/rooms-frost, room-hmFrostHouseA-1-in-dusk and room-hmFrostCottage-0-in-dusk |
 
 ## Kunlun
 
@@ -153,8 +153,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | VJ9 | Vines on cliff edges and ruins (here and in the Wilds) | L1353 | ex-lands-2 | made: vineHangA, vineHangB hang on trees; missing: one for rock | to write |
 | VJ10 | The tomb with its door outside: its rooms as a real puzzle | E216.1c E216.o1 | structures | missing: the cavern carved anew | large; drawing in patches/tomb-with-its-door-outside-walked.md |
 | VJ11 | Rings in the puddle show which drop is out of step | E215.r1 E215.2 | prep-code | - | written, not compiled: after-e9-small-sights |
-| VJ12 | The herd of the Windmane Flats moves on | F182.5 | living-world | - | to write |
-| VJ13 | Haze between the trees; the moths of the Loom Trees give a little light | L2374 FAULTS | living-world | - | to write; haze only if it costs no frames |
+| VJ13 | The moths of the Loom Trees give a little light | L2374 FAULTS | living-world | - | written: after-e9-moths-shine; no haze (L2374): tried before, it could not be seen |
 
 ## Ember Wastes
 
@@ -184,7 +183,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
-| CO1 | People at the goods and a fire on the harbour towers | L2202 | ex-lands-2 | made: postCresset | to write; the people by living-world |
+| CO1 | People at the goods and a fire on the harbour towers | L2202 | ex-lands-2 | made: postCresset | the people: written (after-e9-people-with-arms); the fire: to write, by ex-lands-2 |
 | CO2 | The foam line that ends in a straight cut | L1377 | prep-code | - | written: after-e9-sea-ends-softly |
 | CO3 | Cracks and grey-green stain higher up on the leviathan's bones | L2228 | structures | change: the ribs | to write |
 | CO4 | A third hull of the lost fleet, with one thing to read | L2250 | ex-lands-2 | perhaps: one more wreck | to write; the line is new words |
@@ -204,7 +203,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | IS3 | The sea fort on the headland over Pearlhaven's channel | L2471 | ex-lands-2 | made: seaFort | move it in the plan |
 | IS4 | Goldsteps' pier at the shore; the Oyster Racks in the water | E449.1 FAULTS | ex-lands-2 | - | the racks: to write; the pier: written (e10-isles-goldsteps-pier) |
 | IS5 | The 21 missing pieces of boardwalk between the 25 boats | E441.1 | ex-lands-2 | made | to write |
-| IS7 | The trading junks sail | L2474 | living-world | - | to write; ex-lands-2 takes them out of the land first |
+| IS7 | The trading junks sail | L2474 | living-world | - | waits for ex-lands-2: which junks leave thousandIsles.json (those with a room stay), and a junk without solid parts under Resources |
 | IS9 | The sea door of the tide-lock tomb moves, and the way changes with the tide | E438.1e E444.1b E444.r1 | structures | missing: the door apart from the tomb | large; code after it |
 | IS10 | The nine flooded rooms | E445.2a E445.r1 | structures | missing: the rooms | large; needs G21 |
 
@@ -235,8 +234,8 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | FE3 | Small white shrines | L2562 | ex-lands-3 | missing: whiteShrine | written: e10-fens; waits for whiteShrine |
 | FE4 | A wax yard that reads as one: racks, vats, no vegetable bed | L2557 | ex-lands-3 | made | written: e10-fens |
 | FE5 | A causeway broken off; a pagoda and half-sunk homes at the Hall of Level Water | F215.6 F215.7 | ex-lands-3 | made: drownedPagoda, drownedHouseA to C | written: e10-fens |
-| FE6 | One of the fen lights leads to a place | F219 | living-world | - | to write (FenLights.cs) |
-| FE7 | The barrow drifts along its way | E278.1 | living-world | - | to write |
+| FE6 | One of the fen lights leads to a place | F219 | living-world | - | written: after-e9-fen-light-leads |
+| FE7 | The barrow drifts along its way | E278.1 | living-world | - | to write, large: it swings 2 m; a trip with somebody aboard cannot be done as LandDrift.cs is built |
 | FE8 | Wax that is seen to set | E289.r1 | prep-code | - | small worth, last |
 | FE9 | The shy lamplighter of the bridge | L2595 | prep-code | - | written: after-e9-first-lands-stories; the room step once for the leaves |
 
@@ -250,8 +249,8 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | BA4 | The straw army's two hosts in two colours | F231.6 | structures | change: straw soldiers in red and in blue | to write |
 | BA5 | The great tent's door cloths as soft folds | L5595 | structures | change: the tent | to write |
 | BA7 | A side room with practice posts in the war tunnels | L3003 | structures | missing: the room | advice was yes (QUESTIONS 13) |
-| BA8 | Ranks of ghosts behind the General | L2679 | living-world | - | to write, with figures the game has |
-| BA9 | The letter cart travels from stop to stop | E327.1 | living-world | - | to write |
+| BA8 | Ranks of ghosts behind the General | L2679 | living-world | - | written: after-e9-generals-ranks; measure its cost |
+| BA9 | The letter cart travels from stop to stop | E327.1 | living-world | - | written: after-e9-letter-cart-goes |
 | BA10 | One thing to remember in Banner's Rest, one great route, small finds without pay | L3881 L3883 L3889 | ex-lands-3 | perhaps | proposal on paper (FIVE-LANDS-ON-PAPER.md); then to write |
 
 ## Cloudpiercer
@@ -301,15 +300,15 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | G15 | Plaster without the same marks along each wall; the last blue flakes | L5604 L5441 | structures | change: plaster, and a check of the patch flat-chips | to write |
 | G16 | Shafts of light in thick woods, morning and evening | L1411 | prep-code | - | only if it costs no frames |
 | G17 | City gates that shut by night, with a way of 2.6 m open | L3258 | prep-code | change: gate leaves | large |
-| G18 | Stopped wagons and a camp of robbers by a road | L3174 L3183 | living-world | - | to write |
-| G19 | Fights, death and beasts under the ground | L3005 L3023.5 L3023.6 | living-world | - | large |
+| G18 | Stopped wagons and a camp of robbers by a road | L3174 L3183 | living-world | - | written: after-e9-people-with-arms |
+| G19 | Fights, death and beasts under the ground | L3005 L3023.5 L3023.6 | living-world | - | written: after-e9-wolves-in-den, one den; try it first, it touches the hunt |
 | G20 | A second mouth for a cave (Wolf's Den or Kilnrow's mine) | L2947 | prep-code | missing: the cavern with two mouths | large |
 | G21 | Swimming in a cavern | E007.r1 E186.r1 E257.1b E272.1b | prep-code | - | large; going under is written, not compiled (after-e9-diving). Each place still needs "swim" and "dive" in its plan, and water over 1.15 m deep: by the lands' owners |
 | G22 | Climbing at rungs and ice | E060.r1 E098.1 E098.2a | prep-code | - | large |
 | G23 | Small pocket realms with a light of their own | L2897 L2945 | structures | missing: a shell | large |
 | G24 | A prison or a deserted one, and a garden under the ground in a herb cave | L3004 L3056 L3794 | structures | missing: two rooms | first say whether the cells under the discipline house count |
 | G25 | The home beyond its hall: garden, study, alchemy room, beasts, trophies, visitors, things from the lands | L3079 L3081 L3084 L3087 L3088 L3089 L3090 L3091 L3092 L3093 L3094 | structures | missing: the rooms | large; nothing that needs a new line in the save |
-| G26 | A secret great beast | L2941 | living-world | - | on paper first; only bodies the game has |
+| G26 | A secret great beast | L2941 | living-world | - | written: after-e9-great-leopard |
 | G30 | Lines that wait for each other; "Opens at" under 3 names on the map | L3621 L3643 | prep-code | - | the map: written, not compiled (after-e9-small-ways); the lines: to write |
 | G31 | The mount in a narrow lane; the camera in the wall on two stairs; the mount over a bridge, held on a steep bank | L3589 L0893 L3534 L3550 | prep-code | - | the lane and the stairs: to write, look first; the other two: written, not compiled (after-e9-small-ways) |
 | G32 | Speed seen on robe and hair, branches brushed; the stronger sword trail | L3575 L3574 L3540 | prep-code | - | speed and branches: to write; the trail's colour: written, not compiled (after-e9-small-sights) |
@@ -332,7 +331,7 @@ By the plans and the kit they stand already, or the last build should have mende
 
 ## Left out: held, put off, or waiting for the owner
 
-- Waits for the owner's yes: L2351 (the frog pools are kept places), L1207 (a footpath of today would move), L2760 L3787 (the floating rock), E348.1c E348.r1 (a painting in layers is the owner's to paint), E465.6 (training by use is a new rule of the whole game), E261.1d (a wound from a duel), E398.2b (the great serpent that should sleep: its body was made rearing with open jaws, so it needs a sleeping body, or leaves the place)
+- Waits for the owner's yes: L2351 (the frog pools are kept places), L1207 (a footpath of today would move), L2760 L3787 (the floating rock), E348.1c E348.r1 (a painting in layers is the owner's to paint), E465.6 (training by use is a new rule of the whole game), E261.1d (a wound from a duel), E398.2b (the great serpent that should sleep: its body was made rearing with open jaws, so it needs a sleeping body, or leaves the place), F182.5 (the herd of the Windmane Flats moves on: the game has no horse body, and the horse is put off)
 - Small stories without words yet: L2247 L2248 L2415 L3350 L3354 L3385 L4061 L2744.4 L4310 F158.2 L2677 F235.3
 - Motion clips, no new ones: E274.r1
 - Small worth, left as it is: E059.2 E127.r2
