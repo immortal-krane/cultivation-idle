@@ -1,0 +1,74 @@
+diff --git a/scripts/spots-layout/blackwindMarsh.json b/scripts/spots-layout/blackwindMarsh.json
+index e5b308e..7ab0130 100644
+--- a/scripts/spots-layout/blackwindMarsh.json
++++ b/scripts/spots-layout/blackwindMarsh.json
+@@ -48,6 +48,6 @@
+   "motes": [{"how": "lean", "at": "soulTower#1", "house": true, "wide": 3.1, "n": 300, "up": [4.8, 8.6, 12.2, 15.8]}]
+  },
+  "tombOfTheNinthSerpent": {
+-  "beasts": [{"id": "python", "beast": "blackwindPython", "n": 7, "inside": "tombOfTheNinthSerpent", "does": "lies"}]
++  "beasts": [{"id": "python1", "beast": "blackwindPython", "long": 0.65, "inside": "tombOfTheNinthSerpent", "does": "lies"}, {"id": "python2", "beast": "blackwindPython", "long": 0.7, "inside": "tombOfTheNinthSerpent", "does": "lies"}, {"id": "python3", "beast": "blackwindPython", "long": 0.9, "inside": "tombOfTheNinthSerpent", "does": "lies"}, {"id": "python4", "beast": "blackwindPython", "long": 1.1, "inside": "tombOfTheNinthSerpent", "does": "lies"}, {"id": "python5", "beast": "blackwindPython", "long": 1.15, "inside": "tombOfTheNinthSerpent", "does": "lies"}, {"id": "python6", "beast": "blackwindPython", "long": 1.15, "inside": "tombOfTheNinthSerpent", "does": "lies"}, {"id": "python7", "beast": "blackwindPython", "long": 1.3, "inside": "tombOfTheNinthSerpent", "does": "lies"}]
+  }
+ }
+diff --git a/shared/world/spots/blackwindMarsh.json b/shared/world/spots/blackwindMarsh.json
+index 6fb8e19..d5ddef9 100644
+--- a/shared/world/spots/blackwindMarsh.json
++++ b/shared/world/spots/blackwindMarsh.json
+@@ -5115,12 +5115,54 @@
+     "crowd": [],
+     "beasts": [
+      {
+-      "id": "python",
++      "id": "python1",
+       "beast": "blackwindPython",
+-      "n": 7,
++      "long": 0.65,
+       "inside": "tombOfTheNinthSerpent",
+       "does": "lies"
+-     }
++    },
++    {
++      "id": "python2",
++      "beast": "blackwindPython",
++      "long": 0.7,
++      "inside": "tombOfTheNinthSerpent",
++      "does": "lies"
++    },
++    {
++      "id": "python3",
++      "beast": "blackwindPython",
++      "long": 0.9,
++      "inside": "tombOfTheNinthSerpent",
++      "does": "lies"
++    },
++    {
++      "id": "python4",
++      "beast": "blackwindPython",
++      "long": 1.1,
++      "inside": "tombOfTheNinthSerpent",
++      "does": "lies"
++    },
++    {
++      "id": "python5",
++      "beast": "blackwindPython",
++      "long": 1.15,
++      "inside": "tombOfTheNinthSerpent",
++      "does": "lies"
++    },
++    {
++      "id": "python6",
++      "beast": "blackwindPython",
++      "long": 1.15,
++      "inside": "tombOfTheNinthSerpent",
++      "does": "lies"
++    },
++    {
++      "id": "python7",
++      "beast": "blackwindPython",
++      "long": 1.3,
++      "inside": "tombOfTheNinthSerpent",
++      "does": "lies"
++    }
+     ]
+    },
+    "reachBy": {

@@ -44,7 +44,7 @@ Not looked at in the expansion's lands yet. Pictures in main's `unity/out/overha
 | Land | What | Picture | State |
 | --- | --- | --- | --- |
 | Ember, the moat | a red bush, a green bush and a dead tree hang over the lava | f3-play/again/ember-moat-north2.png | open, with the next build |
-| Marsh, Eelgrass (L1702) | fish pens, no eel trap by the water | | open, with the next build |
+| Marsh, Eelgrass (L1702) | two eel traps among the houses, none by the water | | written: `after-e8-eel-traps`, for World-e9; not built |
 | Cloudpiercer, near 1240 in the picture's right side | a cliff ends in a straight upright cut | f3-play/g-rest/cloud-clear-240.png, -320, -420 | open, with the next build |
 | Willowmere, Paddyford (L1624) | paddies lie apart, no dykes to walk between them | f3-play/g-rest/willow-paddy-air.png | open |
 | Willowmere, Millrace (L1618) | fish and net racks, no rice rack | | open |
@@ -269,11 +269,11 @@ For the client or a pose:
 ## Two moving places, found on 31 December (World-e6)
 
 - **The Eel Lantern Market is empty at a stop without boards.** Seen at `stakes`, 20.5 h (`unity/out/e6/eel-stops`): lit boats, no boards, nobody to be seen. Its boards are built at `eelgrass` only; by measurement its people stand on the bed at `stakes`, `landing` and `boot`, 1.7 to 2.4 m under water. Asked of living-world for World-e7, without a land built if that goes.
-- **The Tents of the Long Grass stand in the wood.** By measurement, not seen: 13, 23, 22 and 22 of the camp's 35 pieces have a trunk through them at its four stops. Wants other sites or trees taken out, so a build of the Wilds. Open.
+- **The Tents of the Long Grass stand in the wood.** By measurement, not seen: 13, 23, 22 and 22 of the camp's 35 pieces have a trunk through them at its four stops. Written for World-e9: `after-e8-tents-clearings`, a clearing at each of the four; not built.
 
 ## In a cave, found on 31 December (World-e6 and its test copy)
 
-- **The python on the stair of the Tomb of the Ninth Serpent is as wide as the stair.** The cultivator goes through its body on the way in and on the way out (`unity/out/e6/new-dry-room/under-blackwindMarsh-tombOfTheNinthSerpent-0-arrive.png`, and the picture numbered 15). A smaller one, or one that lies at the foot of the stair and to one side. A row in the layout (`beasts`). Open; its row is E244.r1.
+- **The python on the stair of the Tomb of the Ninth Serpent is as wide as the stair.** The cultivator goes through its body on the way in and on the way out (`unity/out/e6/new-dry-room/under-blackwindMarsh-tombOfTheNinthSerpent-0-arrive.png`, and the picture numbered 15). A smaller one, or one that lies at the foot of the stair and to one side. A row in the layout (`beasts`). Written for World-e9: `after-e8-pythons-aside`, each python its own size, the two on the stair 0.8 m across. Not seen; its row is E244.r1.
 
 ## Falling under the world at Keelrest and the Shrine of the Whisker: not in the game (31 December)
 
@@ -346,7 +346,7 @@ Nothing of it is written yet.
 - **Hoofmarsh Stud (E011.1a):** the herd grazes against the house, one buffalo on its doorstep; a little further out would be better. Written: `after-e7-willow-to-see`. **Right in World-e8.**
 - **Lamp Road (E111.1a):** the twenty people with lanterns (4 to 6 h) are not there at half past four.
 - **Seclusion Terrace, Azure (E041.play):** a bare slope with firs; no terrace, bench or mat is seen.
-- **The lane to the Basking Banks, Blackwind Marsh:** near -3254/-3404 the lane as built cuts a corner of the layout (which goes round by -3250/-3398) and runs through a gully, half a metre under the water with a bank of some 1.5 m behind it; the walk of World-e8 stuck there twice. The check now goes round it on dry ground; the lane itself is open.
+- **The lane to the Basking Banks, Blackwind Marsh:** near -3254/-3404 the lane as built cuts a corner of the layout (which goes round by -3250/-3398) and runs through a gully, half a metre under the water with a bank of some 1.5 m behind it; the walk of World-e8 stuck there twice. The check now goes round it on dry ground. The lane itself: `after-e8-basking-lane`, for World-e9; not built.
 - **Moon Piles, Blackwind Marsh:** no lane or boardwalk leads on to its decks; on foot one comes there over open ground from the north (-2838/-3254 to -2778/-3254, wading at most). Walked in World-e8: one stops at -2782/-3257, at the foot of the deck that begins at -2778/-3255. Open: whether one gets up on foot.
 
 ### Seen in World-e8: Willowmere and Red Dust (31 December, evening, ex-lands-1)
@@ -365,7 +365,7 @@ All 21 are walked from one end to the other, 9 without a snag. The walker came p
 ## From the walks of the Marsh and the Wilds on the second PC (World-e6, 31 December)
 
 - **Root Sage's Tree, Southern Wilds:** the walk over open ground stops at 9576.5/-4594.0, 61.3 m high, 5.5 m before its end. The walk was stopped by a tree trunk on the check’s straight line. **But the place itself is at fault:** no way up to the tree on foot was found, and the sage stands 32 to 42 m away at the foot of the hill (lands-13-16, from the built land, not played). Mend: `patches/after-e8-sage-in-his-tree`.
-- **Not a fault of the game:** the tasks pale (Nine-Shade Lotus Water), oldEye (Basking Banks) and wave (Other Lampwick) open only to somebody who told enough right at "Tell one from another", and the tour opens that page without answering. `test-account.mjs ready` gives that eye since 1 January. Dry Boot's bones is a guess with one try a day; it came right in a later sitting, and notebook after it.
+- **Not a fault of the game:** the tasks pale (Nine-Shade Lotus Water), oldEye (Basking Banks) and wave (Other Lampwick) open only to somebody who told enough right at "Tell one from another", and the tour opens that page without answering. `test-account.mjs ready` gives that eye since 1 January. Dry Boot's bones is a guess with one try a day; it came right in a later sitting, and notebook after it. Their ground was measured on 1 January: no thing or mark of these five stands in water, in a tree or on a steep slope. The land needs nothing for them.
 
 ## Houses in World-e8 (31 December, groups `rooms-*`)
 
