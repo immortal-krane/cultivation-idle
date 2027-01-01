@@ -202,7 +202,7 @@ if is mouse; then # these move the real mouse: only while nobody uses the PC
 fi
 is long && { tour last-uses lastlands -only uses -journey -shots; } # up to two hours
 is long && run long $Q run $H/journey/long-check.py -minutes 120
-if is makers; then # 31 December: nine makers whom the orders rounds refused, for four things can be made at a time and the first makers met took all four. Each place alone, two sittings
+if is makers; then # 31 December: what the orders rounds did not get made, for four things can be made at a time and the first makers met took all four, and some goods were missing (GOODS in tasks.py). Each place alone, two sittings
   while read -r -u 3 l p; do sitting $l maker-$p; done 3<<'MAKERS'
 frostpeak townFrostmarch
 frostpeak townColdforge
@@ -213,6 +213,8 @@ mirageSands townPottersShade
 willowmere gooseBlueClayPits
 willowmere thornappleHideout
 willowmere whistlingCanes
+thousandIsles townPearlhaven
+cloudpiercer quSilkCourt
 MAKERS
 fi
 if is pictures; then # views aimed anew on 31 December; a land whose views are not here is left for later (mend.sh brings them)

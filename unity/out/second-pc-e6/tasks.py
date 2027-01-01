@@ -29,6 +29,20 @@ def leave(acc): # Willowmere: "Draw the line" at the sluice shuts two tasks of t
     if was != 'mend': return print('leave: the choice was %s, nothing changed' % was, flush=True)
     s['known']['chose'][what] = 'leave'; s['edited'] = True; s.pop('csum', None); row['data'] = json.dumps(s, ensure_ascii=False) if isinstance(row['data'], str) else s
     json.dump(row, open(f, 'w', encoding='utf8'), ensure_ascii=False); print('leave: the sluice is left as it is, instead of mended', flush=True)
+# What the makers ask for and `stock` does not give (read from the orders rounds of 31 December, "you have 0"), 60 of each. At Qu Suyin's the robe is fifth on the list and four can be made
+# at a time, so there the goods that only the four others need are taken out of the ring, and the robe is the first that can be ordered.
+GOODS = {'townFrostmarch': 'goose_feather', 'townColdforge': 'spirit_jade', 'apesWinery': 'wine_yeast wine_jar jar_seal moonshadow_grass', 'townPinegate': 'cloud_pine', 'townStarsilver': 'starsilver_ore starsilver_thread hardwood_staff',
+    'thornappleHideout': 'medicine_jar', 'townPearlhaven': 'spirit_jade', 'quSilkCourt': 'woven_silk'}
+NONE = {'quSilkCourt': 'xuan_sheet rabbit_fur beeswax twisted_rope'}
+def goods(place):
+    def give(acc):
+        f = acc + '/slot0.json'; row = json.load(open(f, encoding='utf8')); s = json.loads(row['data']) if isinstance(row['data'], str) else row['data']; bank = s['bank']
+        for g in GOODS.get(place, '').split(): bank[g] = max(bank.get(g, 0), 60)
+        gone = [k for k in list(bank) if any(k.startswith(g) for g in NONE.get(place, '').split())] # the better grades too: their names begin with the plain one's
+        for k in gone: del bank[k]
+        s['edited'] = True; s.pop('csum', None); row['data'] = json.dumps(s, ensure_ascii=False) if isinstance(row['data'], str) else s
+        json.dump(row, open(f, 'w', encoding='utf8'), ensure_ascii=False); print('goods: given %s; taken out %s' % (GOODS.get(place, 'nothing'), ' '.join(gone) or 'nothing'), flush=True)
+    return give
 def tool(acc, how): # the expansion's tool, from the packed branch; its engine is the pack's own, laid in by setup.sh
     a = ['node', here + '/lore/docs/world-plan/finish/test-account.mjs', acc, how.split()[0], land, *how.split()[1:]] + (['--engine', unity + '/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js'] if how.split()[0] == 'next' else [])
     p = subprocess.run(a, capture_output=True, text=True, encoding='utf8', errors='replace', timeout=1800)
@@ -42,7 +56,7 @@ def newest(but=()): return max((d for d in os.listdir(base + '/accounts') if d.s
 def sit(name, come_from, how=(), extra=()):
     out = '%s/tasks-%s-%s' % (base, land, name); shutil.rmtree(out, ignore_errors=True); os.makedirs(out); acc = out + '/account'; before = {}
     if come_from:
-        shutil.copytree(come_from, acc); own = finished(acc); said = [away(acc, h) if isinstance(h, int) else leave(acc) if h == 'leave' else tool(acc, h) for h in how]; before = steps(acc)
+        shutil.copytree(come_from, acc); own = finished(acc); said = [h(acc) if callable(h) else away(acc, h) if isinstance(h, int) else leave(acc) if h == 'leave' else tool(acc, h) for h in how]; before = steps(acc)
         if finished(acc) != own: sys.exit('NO RESULT the tool changed the tasks of the land itself')
     else: os.makedirs(acc)
     p = subprocess.Popen([exe, '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', '-testcultivator', '-account', acc, '-out', out, '-logFile', out + '/log.txt',
@@ -83,7 +97,7 @@ elif which in ('uses', 'orders'): # orders: the same once more, for a land whose
 elif which.startswith('maker-'): # one place alone, so that all four orders are free for who works there: ordered, and fetched 21 days later
     place = which[len('maker-'):]; first = newest(('-maker-',)); print('goes on from sitting', first)
     for n in (which + '-orders', which + '-orders-again'):
-        again = n.endswith('-again'); sit(n, before_(which + '-orders' if again else first), ('next', 21) if again else ('stock --fetch all', 'next'), ('-use', '-only', land + ':' + place))
+        again = n.endswith('-again'); sit(n, before_(which + '-orders' if again else first), ('next', 21) if again else ('stock --fetch all', goods(place), 'next'), ('-use', '-only', land + ':' + place))
         f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
         if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
         told = open(f, encoding='utf8', errors='replace').read().split('\n')
