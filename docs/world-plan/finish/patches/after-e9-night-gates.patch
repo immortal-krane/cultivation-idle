@@ -31,7 +31,7 @@ index 4ba7d844b..9d88bc492 100644
              }
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs b/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs
 new file mode 100644
-index 000000000..67d5b22bf
+index 000000000..8144cc041
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs
 @@ -0,0 +1,50 @@
@@ -47,7 +47,7 @@ index 000000000..67d5b22bf
 +{
 +    public static partial class FoothillsBuilder
 +    {
-+        static bool GatesBare { get { return Route.Flag("-gatesbare") || UnityEditor.SessionState.GetBool("-gatesbare", false); } }
++        static bool GatesBare { get { return AscendantDao.Game.Route.Flag("-gatesbare") || UnityEditor.SessionState.GetBool("-gatesbare", false); } }
 +
 +        /// <summary>Which leaves a gate takes, how far out its hinges are, and how far before its middle.</summary>
 +        static bool LeavesOf(string gate, out string a, out string b, out float x, out float y)

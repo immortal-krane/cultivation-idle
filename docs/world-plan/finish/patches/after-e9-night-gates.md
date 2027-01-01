@@ -1,6 +1,6 @@
 # City gates that shut by night (G17, L3258)
 
-**NOT COMPILED YET (1 January, 03:50): too little memory was free beside a build. Do not take it in before this line is gone.**
+Compiled on 1 January with sixteen other patches, player and editor: 0 errors. Not seen in Unity or in the game.
 
 From ten in the evening to five the leaves turn shut and leave 2.6 m between them, so nobody is shut in or out. They wait while the cultivator stands where they turn. Every cityGateGrand and redGate gets them.
 A gate over a road (cinderGate) only where the plan's "gates" says `"night": true`: no plan says so yet.

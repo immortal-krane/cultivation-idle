@@ -1,6 +1,6 @@
 # A cavern with two mouths (G20 L2947, CO7 L2220)
 
-**NOT COMPILED YET (1 January, 03:50): too little memory was free beside a build. Do not take it in before this line is gone.**
+Compiled on 1 January with sixteen other patches, player and editor: 0 errors. Not seen in Unity or in the game.
 
 In at one mouth and out at the other. Nothing of today changes: it acts only where a land's plan has "backways" and the cavern has a point "mouth2". The structures session makes two such caverns: cavernSmugglers (CO7) and cavern_kilnrow (Red Dust). No plan has "backways" yet.
 

@@ -1,6 +1,6 @@
 # The wallow at Hoofmarsh Stud has a shore (WI4)
 
-**NOT COMPILED YET (1 January): too little memory was free beside a build. Do not take it in before this line is gone.**
+Compiled on 1 January with sixteen other patches, player and editor: 0 errors. Not seen in Unity or in the game.
 
 **Why it ended like a stair.** The pool stands at 6.78 m. North-east of it the pasture lies at 6.6 to 6.75 m (read from the land's dry run of 23 December). A film of water ran out over it to the hole's last ring, 14 m, and stopped there in the open, along the squares of the ground. The sheet is drawn on under a bank only where there is a bank.
 
