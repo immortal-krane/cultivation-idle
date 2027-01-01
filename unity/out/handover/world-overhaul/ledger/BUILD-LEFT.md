@@ -3,7 +3,7 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**191 things.** 122 are still to be written, 69 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
+**191 things.** 121 are still to be written, 70 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
@@ -11,7 +11,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | Azure Foothills | 15 | 3 | 4 | 0 |
 | Red Dust | 10 | 5 | 2 | 0 |
 | Soul Valley | 15 | 2 | 5 | 1 |
-| Frostpeak | 12 | 2 | 2 | 3 |
+| Frostpeak | 12 | 3 | 2 | 3 |
 | Kunlun | 8 | 3 | 5 | 2 |
 | Venom Jungle | 12 | 5 | 5 | 2 |
 | Ember Wastes | 8 | 4 | 2 | 0 |
@@ -24,7 +24,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | Cloudpiercer | 9 | 4 | 3 | 0 |
 | Southern Wilds | 10 | 7 | 3 | 1 |
 | Every land, and code of no land | 31 | 9 | 9 | 6 |
-| **all** | **191** | 69 | 57 | 22 |
+| **all** | **191** | 70 | 57 | 22 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
@@ -123,7 +123,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | FR9 | A warm room behind the Warmwater springs | L1996.2 | ex-lands-2 | made: Azure's spring cave can serve | to write |
 | FR10 | An eternal spring valley, shut in by rock (here or in Kunlun) | L3785 | ex-lands-2 | - | large |
 | FR11 | Warmwater's bath gets a pool that reads as a bath | S1260 | structures | the same piece as in Azure | to write |
-| FR12 | No large blue snowflakes inside houses: qi is drawn as flakes on snow ground (QiSigns.cs), indoors it reads as snow | L1980 | living-world | - | to write; seen in World-e8, unity/out/e8/rooms-frost, room-hmFrostHouseA-1-in-dusk and room-hmFrostCottage-0-in-dusk |
+| FR12 | No large blue snowflakes inside houses: qi is drawn as flakes on snow ground (QiSigns.cs), indoors it reads as snow | L1980 | living-world | - | written: after-e9-no-flakes-indoors; photograph the two rooms of e8/rooms-frost again at dusk |
 
 ## Kunlun
 
