@@ -1,5 +1,5 @@
 diff --git a/shared/world/spots/soulValley.json b/shared/world/spots/soulValley.json
-index d01f54a..e1a87ce 100644
+index d01f54a..97f48c0 100644
 --- a/shared/world/spots/soulValley.json
 +++ b/shared/world/spots/soulValley.json
 @@ -1192,8 +1192,9 @@
@@ -63,6 +63,15 @@ index d01f54a..e1a87ce 100644
       }
      },
      "marks": {
+@@ -12099,7 +12103,7 @@
+      {
+       "piece": "oddLight",
+       "kind": "light",
+-      "at": [-3179, 2160.05],
++      "at": [-3187, 2163],
+       "up": 1.6,
+       "how": "wander",
+       "by": 2.2,
 @@ -12271,7 +12275,7 @@
        "reach": 2.2
       },
@@ -72,15 +81,6 @@ index d01f54a..e1a87ce 100644
        "reach": 2.2
       },
       "text_gatebook": {
-@@ -12345,7 +12349,7 @@
-       "reach": 1.8
-      },
-      "lastLamp": {
--      "at": [-3179.0, 2160.05],
-+      "at": [-3187.0, 2163.0],
-       "reach": 3.0
-      }
-     },
 @@ -13919,8 +13923,9 @@
        "facing": 223
       },
@@ -209,10 +209,10 @@ index d01f54a..e1a87ce 100644
       "plumStove": {
 diff --git a/src/steam/checks/namedSoulValley.test.ts b/src/steam/checks/namedSoulValley.test.ts
 new file mode 100644
-index 0000000..c64b744
+index 0000000..a2a744a
 --- /dev/null
 +++ b/src/steam/checks/namedSoulValley.test.ts
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,77 @@
 +// The Soul Valley: a pool, a road and a bank of plum trees of their own, a sign on each of the four gates, and the things the words name.
 +import { readFileSync } from 'node:fs';
 +import { describe, expect, it } from 'vitest';
@@ -280,7 +280,8 @@ index 0000000..c64b744
 +    expect(new Set(signs.map((s) => s.what)).size).toBe(4);
 +    for (const g of gates) expect(signs.filter((s) => far(s.at, g.near) < 4 && Math.abs(s.face! - g.facing) < 1)).toHaveLength(1);
 +  });
-+  it('the odd lamp of the Lamp Road keeps off the doors', () => {
++  it('the odd lamp of the Lamp Road keeps off the doors, and its light with it', () => {
++    expect(far(places.lampRoad.run.motions!.find((m) => m.piece === 'oddLight')!.at!, places.lampRoad.run.things.oddLamp.at)).toBeLessThan(1);
 +    expect(far(places.lampRoad.run.things.oddLamp.at, [-3178.7, 2157.8])).toBeGreaterThan(8); // the cottage as built
 +  });
 +  it('the Master’s Tower has a wall on the rim behind it', () => {
