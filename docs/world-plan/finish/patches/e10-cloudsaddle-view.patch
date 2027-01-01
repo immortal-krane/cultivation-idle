@@ -1,0 +1,34 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
+index 8edb3e3..2aed2c5 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
+@@ -1,5 +1,6 @@
+ {
+   "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.5, "floor": 0.5, "stand": [{"what": "waysideShrine", "at": [6690, 2640], "face": 351}, {"what": "goodsPylon", "at": [8520, 2640], "face": 119}, {"what": "kilnChimney", "at": [7749, 2796], "face": 226}, {"what": "signalMastFlags", "at": [9470, 2130], "face": 238}, {"what": "summitPavilion", "at": [8544, 2930], "face": 187}, {"what": "cliffHamlet", "at": [9031, 2987], "face": 330, "within": 12, "sill": [5.3, 0.7, 15.3]}, {"what": "wellGrotto", "at": [8909.5, 3180], "face": 270, "exact":true, "sill": [13.4, 2.5, 8]},
++    {"what":"cloudPavilion","at":[9010,2812],"face":98,"exact":true},
+     {"what":"boulderSplit","at":[7219,2787],"face":0,"within":9,"rise":4},
+     {"what":"pebblesC","at":[7214,2789],"face":0,"within":9,"rise":3},
+     {"what":"boulderMossB","at":[7030,2749],"face":67,"within":9,"rise":4},
+@@ -45,6 +46,11 @@
+       {"what":"trees/huangshanPine","at":[8482,3126],"face":40,"paved":1,"height":3},
+       {"what":"trees/huangshanPine","at":[8577,3155.4],"face":90,"paved":1,"height":2.6}
+     ] },
++    { "set": "small finds on the Long Stair", "why": "CL11: a pair of boots side by side on the second landing, toes up the stair; a cup left on a stone seat on the last one", "things": [
++      {"what":"bootPair","at":[8488,3119],"face":64,"paved":1,"up":0.01},
++      {"what":"stoneBench","at":[8565,3249],"face":270,"paved":1,"up":-0.03},
++      {"what":"teaCup","at":[8565,3249.5],"face":0,"paved":1,"up":0.35}
++    ] },
+     { "set": "the court of the Hall Above the Cloud", "why": "CL3: a paved way from the head of the Long Stair to the doors, a row of slabs before them, six lanterns", "things": [
+       {"what":"slabWalk","at":[8557.9,3257.6],"face":90,"up":0.04},
+       {"what":"slabWalk","at":[8560,3257.6],"face":90,"up":0.04},
+@@ -279,7 +285,9 @@
+     ] }
+   ],
+   "views": [
+-    {"from":[8560,3256],"to":[8558,3306],"half":9,"why":"the hall from the head of the stair"}
++    {"from":[8560,3256],"to":[8558,3306],"half":9,"why":"the hall from the head of the stair"},
++    {"from":[8600,2860],"to":[9010,2812],"half":12,"why":"CL11: from the east end of Cloudsaddle to the pavilion on the rim"},
++    {"from":[9010,2812],"to":[9100,2800],"half":30,"why":"CL11: over the rim to the sea of cloud"}
+   ],
+   "floor": 0.4,
+   "town": {"name": "Cloudsaddle", "at": [8480, 2915], "reach": 160, "arrive": [8480, 2895], "facing": 0},

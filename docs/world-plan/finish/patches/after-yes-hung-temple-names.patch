@@ -1,0 +1,19 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
+index 2aed2c5..ccdd5ae 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
+@@ -477,10 +477,10 @@
+     {"id": "haltKunlun", "name": "the pilgrims' halt on the Kunlun road", "model": "waysideShrine", "size": [5, 5, 4], "near": [8232, 1606], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [6.2, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/huangshanPine", "at": [-9.4, -6], "height": 6}]},
+     {"id": "haltSea", "name": "the pilgrims' halt above the coast", "model": "waysideShrine", "size": [5, 5, 4], "near": [9740, 1622], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [6.2, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/huangshanPine", "at": [-9.4, -6], "height": 6}]},
+     {"id":"cliffTemple","name":"the temple under the third landing","model":"cliffTemple","size":[17.6,11.4,10],"near":[8502,3099],"to":0,"rise":0,"on":"level","exact":true,"facing":200,"y":153.9},
+-    {"id":"stillrainHungWest","name":"Stillrain Monastery","model":"cliffTemple","size":[17.6,11.4,10],"near":[9462,3048],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":96.1},
+-    {"id":"stillrainHungMiddle","name":"Stillrain Monastery","model":"cliffTemple","size":[17.6,11.4,10],"near":[9494,3050],"to":0,"rise":0,"on":"level","exact":true,"facing":210,"y":98.1},
+-    {"id":"stillrainHungEast","name":"Stillrain Monastery","model":"cliffTemple","size":[17.6,11.4,10],"near":[9540,3060],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":102.5},
+-    {"id":"pinegateHung","name":"Pinegate","model":"cliffTemple","size":[17.6,11.4,10],"near":[6784,2630],"to":0,"rise":0,"on":"level","exact":true,"facing":315,"y":123.8}
++    {"id":"stillrainHungWest","name":"the hung cells of Stillrain","model":"cliffTemple","size":[17.6,11.4,10],"near":[9462,3048],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":96.1},
++    {"id":"stillrainHungMiddle","name":"the hung hall of Stillrain","model":"cliffTemple","size":[17.6,11.4,10],"near":[9494,3050],"to":0,"rise":0,"on":"level","exact":true,"facing":210,"y":98.1},
++    {"id":"stillrainHungEast","name":"the hung scripture hall of Stillrain","model":"cliffTemple","size":[17.6,11.4,10],"near":[9540,3060],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":102.5},
++    {"id":"pinegateHung","name":"the temple over the Frostpeak road","model":"cliffTemple","size":[17.6,11.4,10],"near":[6784,2630],"to":0,"rise":0,"on":"level","exact":true,"facing":315,"y":123.8}
+   ],
+   "hunts": {"cloudLedges": [9120, 2620], "longStair": [8380, 3010]},
+   "banks": [],

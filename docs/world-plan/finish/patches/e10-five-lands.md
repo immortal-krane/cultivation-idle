@@ -43,6 +43,37 @@ Each land is built once. Put these in first, in this order, then the new ones:
 
 On a scratch copy with every patch in: they apply in the order above, and `npx vitest run src/steam/checks --maxWorkers=4` passes, 536 of 536 in 26 files. Every name of a piece is in the kit, but for the thirteen above.
 
+## The last open things (1 January, later)
+
+Patches to put in after `set-10.txt`, in this order:
+
+1. `e10-straw-hosts` (BA4; was written, but is not in `set-10.txt`)
+2. `e10-battlefield-front` (BA3, BA10)
+3. `e10-practice-posts-row` (one line in `HouseKinds.cs`, **not compiled**; also fits after `e10-bath-basin` and `e10-notices-and-hunters`)
+4. `e10-cloudsaddle-view` (CL11)
+5. `e10-wilds-small-finds` (WD10)
+
+Only after the owner's yes: `after-yes-hung-temple-names`, four new names for the hung temples. `e10-cloudpiercer` now gives them names the game already has (Stillrain Monastery three times, Pinegate once).
+
+| Line | What is in |
+|---|---|
+| BA3, BA10 | Shield walls, a burnt strip and open views at the front; small finds: cups, a banner, a nest in a sword's guard on a broken wall |
+| CL11 | `cloudPavilion` on the east rim at 9010/2812, trees cleared from the market's east end to it and over the edge; a pair of boots on the Long Stair's second landing; a cup on a new stone seat on its last landing |
+| WD10 | A red thread tied round a root at 9151/-4559 |
+
+**Checked:** on a copy with all of `set-10.txt`, `e10-straw-hosts`, `e10-bath-basin`, `e10-notices-and-hunters` and these in, every patch applies; `npx vitest run src/steam/checks --maxWorkers=2` passes, 620 of 620 in 34 files; `node unity/tools/house-kinds.mjs` finds all 15,471 places right (one was wrong before).
+
+**Not written:**
+
+- CL6: this land's plan has no falls, so there is nothing to change safely.
+- CL8: 1240 is a place in a picture, not on the map. The big test has to find the cliff.
+- VJ9, the ruins' half: creeper on a broken wall must hang at the wall's height, which the plan cannot give.
+- CL11: the clouds show from the pavilion and the east end, not from the market itself, because houses block every line. The kite: the only one belongs to another story and lies flat. One worn broom: only bundles of three and six exist.
+- WD10: no piece for a child's hand print beside a bear's, a ladder rung in a bee tree, or an antler with bells.
+- BA10: the nest sits in a sword, not a helmet; the banner is two poles back to back, not sewn; no cup lies upside down; no piece for swords grown into a tree or for the mended drum.
+
+**To look at in the big test:** does the cup stand on the seat, do the boots stand on the landing, does the thread go round the root, and does the nest sit in the sword's guard?
+
 ## What to look at after the build
 
 - The report: "NO ROOM", "NOT IN THE KIT", "no open water", "stands in".

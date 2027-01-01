@@ -1,0 +1,9 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
+index c21272a..3f9251c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
+@@ -69,3 +69,3 @@ namespace AscendantDao.Game
+             { "barn", Rows("sacks | #stores* stand + sit | goodsBaskets", "wheel | + stand | stoneQuern | barn mill granary", "ladder | + stand | atticLadder", "tools | #rack + sit | toolWall stickRack") },
+-            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin") },
++            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin", "posts | posts | | mine") },
+ 

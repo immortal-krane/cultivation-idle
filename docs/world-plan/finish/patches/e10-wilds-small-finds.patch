@@ -1,0 +1,14 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
+index 749ab2a..68c047d 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
+@@ -125,6 +125,9 @@
+       {"what":"rootRingB","at":[9250,-5860],"face":0},
+       {"what":"rootRingA","at":[9150,-4559.2],"face":0}
+     ] },
++    { "set": "a red thread round a root", "why": "WD10: tied there by nobody knows whom, far from any cord", "things": [
++      {"what":"redCordTied","at":[9151.2,-4559.17],"face":0,"up":0.15}
++    ] },
+     { "set": "mossy boulders", "why": "more of them, by the roads and before the idol", "things": [
+       {"what":"nature/mossyBoulder","at":[8023.4,-5174.8],"face":90,"size":2},
+       {"what":"nature/fern","at":[8025.4,-5173.8],"face":0,"size":0.9},
