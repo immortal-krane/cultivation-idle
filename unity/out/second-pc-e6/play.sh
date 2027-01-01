@@ -25,7 +25,7 @@ run() { local n=$1; shift
   echo "== $n $(date '+%a %T')"; "$@" > $X/$n.log 2>&1; echo "exit $?"
   if grep -qi fortnite $X/$n.log || grep -q STOPPED $X/$n.log; then echo "CUT OFF: $n does not count, start the script again later"; exit 1; fi
   [ -f $X/$n/places-tour.txt ] && cat $X/$n/places-tour.txt >> $X/$n.log # the places tour writes its answer only there
-  grep "^FAIL\|^SAVE\|^LOOK\|exceptions\|NO RESULT\|MISSING\|wrong of\|Traceback" $X/$n.log | cut -c1-300 | head -${SHOW:-40}; echo "pass $(grep -c '^PASS' $X/$n.log) fail $(grep -c '^FAIL' $X/$n.log)"; bad=$(grep '^exit' $X/$n.log | grep -v '^exit [01]$' | head -1)
+  grep "^FAIL\|^SAVE\|^ORDER\|^orders taken\|^LOOK\|exceptions\|NO RESULT\|MISSING\|wrong of\|Traceback" $X/$n.log | cut -c1-300 | head -${SHOW:-40}; echo "pass $(grep -c '^PASS' $X/$n.log) fail $(grep -c '^FAIL' $X/$n.log)"; bad=$(grep '^exit' $X/$n.log | grep -v '^exit [01]$' | head -1)
   # Many checks close with exit 1 because they have a FAIL: that is a whole answer. quiet.py prints an answer only when the check wrote it to its end;
   # the places tour writes as it goes, so there its last line counts. Anything else is played again at the next start.
   whole=1; grep -q '^PASS\|^FAIL\|^LOOK\|median ' $X/$n.log || whole=0; [ -f $X/$n/places-tour.txt ] && { tail -1 $X/$n/places-tour.txt | grep -q '^ALL PASS\|FAILED,' || whole=0; }
@@ -202,6 +202,19 @@ if is mouse; then # these move the real mouse: only while nobody uses the PC
 fi
 is long && { tour last-uses lastlands -only uses -journey -shots; } # up to two hours
 is long && run long $Q run $H/journey/long-check.py -minutes 120
+if is makers; then # 31 December: nine makers whom the orders rounds refused, for four things can be made at a time and the first makers met took all four. Each place alone, two sittings
+  while read -r -u 3 l p; do sitting $l maker-$p; done 3<<'MAKERS'
+frostpeak townFrostmarch
+frostpeak townColdforge
+cloudpiercer apesWinery
+cloudpiercer townPinegate
+cloudpiercer townStarsilver
+mirageSands townPottersShade
+willowmere gooseBlueClayPits
+willowmere thornappleHideout
+willowmere whistlingCanes
+MAKERS
+fi
 if is pictures; then # views aimed anew on 31 December; a land whose views are not here is left for later (mend.sh brings them)
   for l in $LANDS old-faults; do f="$V/e6-proof-$l.txt"; [ $l = old-faults ] && f="$V/e6-old-faults.txt"; [ -s "$f" ] || { echo "== pictures-$l: its new views are not here yet, see mend.sh"; continue; }
     if [ $l = old-faults ]; then tour pictures-$l views -views "$f"; elif [ "$PART" = list ] || [ -n "$(newest $l)" ]; then one pictures-$l "$(newest $l)" views -views "$f"; fi

@@ -7,6 +7,6 @@ cd /c/Users/keife/Project/cultivation-idle; D=${1:-/c/AscendantDao-second-pc-e6}
 [ -d "$N/lore" ] || { echo "Run setup.sh in $D first"; exit 1; }
 git fetch -q origin main; mkdir -p $V; rm -f $V/e6-*.txt # only this pack's own lists, all of them are on GitHub
 for f in $(git ls-tree --name-only origin/main $N/views/); do git show "origin/main:$f" > "$V/$(basename $f)"; echo "views: $(basename $f) $(grep -vc '^#' "$V/$(basename $f)")"; done
-git show origin/main:$N/one.py > $N/one.py.new; mv $N/one.py.new $N/one.py
+for f in one.py tasks.py; do git show origin/main:$N/$f > $N/$f.new; mv $N/$f.new $N/$f; done
 for f in play.sh START-HERE.md; do git show origin/main:$N/$f > "$D/$f.new"; mv "$D/$f.new" "$D/$f"; done
 echo "MENDED: bash $D/play.sh pictures plays the lands named above"

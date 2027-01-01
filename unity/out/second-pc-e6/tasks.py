@@ -80,4 +80,14 @@ elif which in ('uses', 'orders'): # orders: the same once more, for a land whose
         print('goes on from sitting', come); sit(n, before_(come), ('next', 21) if n.endswith('-again') else (('leave',) if n == 'orders' and land == 'willowmere' else ()) + ('stock --fetch all', 'next'), ('-use',)); f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
         if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
         print('places-uses.txt: %d lines' % len(open(f, encoding='utf8', errors='replace').read().split('\n')))
-else: sys.exit('which sitting? 1, 2, 3, 4, 5, festivals, uses, orders or asks')
+elif which.startswith('maker-'): # one place alone, so that all four orders are free for who works there: ordered, and fetched 21 days later
+    place = which[len('maker-'):]; first = newest(('-maker-',)); print('goes on from sitting', first)
+    for n in (which + '-orders', which + '-orders-again'):
+        again = n.endswith('-again'); sit(n, before_(which + '-orders' if again else first), ('next', 21) if again else ('stock --fetch all', 'next'), ('-use', '-only', land + ':' + place))
+        f = '%s/tasks-%s-%s/places-uses.txt' % (base, land, n)
+        if not os.path.exists(f): sys.exit('NO RESULT the tour wrote no places-uses.txt')
+        told = open(f, encoding='utf8', errors='replace').read().split('\n')
+        for x in told:
+            if '] make:' in x or '] take:' in x or '] take ' in x: print('ORDER ' + x.strip()[:200])
+        print('orders taken: %d, refused for want of a free place: %d' % (sum('It is being made' in x for x in told), sum('4 things being made already' in x for x in told)))
+else: sys.exit('which sitting? 1, 2, 3, 4, 5, festivals, uses, orders, maker-<place> or asks')
