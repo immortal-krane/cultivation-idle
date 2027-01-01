@@ -1,0 +1,193 @@
+diff --git a/shared/world/spots/willowmere.json b/shared/world/spots/willowmere.json
+index 7f7d644..af8250f 100644
+--- a/shared/world/spots/willowmere.json
++++ b/shared/world/spots/willowmere.json
+@@ -5069,11 +5069,12 @@
+      "wall": {
+       "at": [-3135.0, -2435.63],
+       "reach": 2.2,
+-      "on": "fenceBamboo#1"
++      "facing": 220
+      },
+      "stillCane": {
+-      "at": [-3134.29, -2436.34],
+-      "reach": 2.2
++      "at": [-3133.3, -2434.9],
++      "reach": 2.2,
++      "facing": 45
+      }
+     },
+     "marks": {
+@@ -5339,8 +5340,8 @@
+      {
+       "id": "earStool",
+       "model": "seatStone",
+-      "at": [-3068.44, -2377.82],
+-      "facing": 249
++      "at": [-3134.6, -2436.5],
++      "facing": 220
+      },
+      {
+       "id": "villageGate",
+@@ -5605,8 +5606,9 @@
+       "reach": 2.2
+      },
+      "tin": {
+-      "at": [-3053.93, -167.24],
+-      "reach": 2.2
++      "at": [-3055.7, -163.4],
++      "reach": 2.2,
++      "facing": 40
+      },
+      "secondLook": {
+       "at": [-3056.82, -151.91],
+@@ -6101,12 +6103,14 @@
+       "reach": 2.2
+      },
+      "horses": {
+-      "at": [-322.37, -1802.08],
+-      "reach": 2.2
++      "at": [-319.9, -1804.5],
++      "reach": 2.2,
++      "facing": 140
+      },
+      "saddle": {
+-      "at": [-322.37, -1801.08],
+-      "reach": 2.2
++      "at": [-318.2, -1804.2],
++      "reach": 2.2,
++      "facing": 190
+      },
+      "backHome": {
+       "at": [-371.77, -1773.96],
+@@ -6334,6 +6338,12 @@
+       "kind": "calves",
+       "up": 0.0,
+       "at": [-371.77, -1773.96]
++     },
++     {
++      "id": "ownStraw",
++      "model": "strawMat",
++      "at": [-331.6, -1790.6],
++      "facing": 200
+      }
+     ],
+     "out": {
+@@ -6382,6 +6392,14 @@
+       "at": [-332.63, -1797.59],
+       "facing": 200,
+       "does": "stands"
++     },
++     {
++      "id": "ownBuffalo",
++      "beast": "waterBuffalo",
++      "after": "ownStraw",
++      "at": [-331.6, -1790.6],
++      "facing": 212,
++      "does": "stands"
+      }
+     ]
+    },
+@@ -6799,8 +6817,9 @@
+       "reach": 2.2
+      },
+      "kiln": {
+-      "at": [-665.69, -2220.23],
+-      "reach": 2.2
++      "at": [-668.5, -2202.5],
++      "reach": 2.2,
++      "facing": 330
+      },
+      "garden": {
+       "at": [-645.86, -2205.54],
+@@ -8615,9 +8634,9 @@
+       "on": "clayPitWall#1"
+      },
+      "shed": {
+-      "at": [-1174.94, -1266.82],
++      "at": [-1175.7, -1275.6],
+       "reach": 2.2,
+-      "facing": 162
++      "facing": 155
+      },
+      "trough": {
+       "at": [-1174.23, -1266.12],
+diff --git a/src/steam/checks/namedWillowmere.test.ts b/src/steam/checks/namedWillowmere.test.ts
+new file mode 100644
+index 0000000..bdd339f
+--- /dev/null
++++ b/src/steam/checks/namedWillowmere.test.ts
+@@ -0,0 +1,34 @@
++// Willowmere: where the words name a pen, a kiln, a hay loft or a gate, one stands there. In the land as built on 29 December these spots were bare grass.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++type At = [number, number];
++interface Row { id?: string; model?: string; beast?: string; after?: string; at: At }
++interface Place { run: { things: Record<string, { at: At }>; changed: Row[]; motions?: Row[]; beasts?: Row[] } }
++const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
++const { places } = read('shared/world/spots/willowmere.json') as { places: Record<string, Place> };
++const stands = (read('unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json') as { stands: { things: { what: string; at: At }[] }[] }).stands.flatMap((s) => s.things);
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++const spot = (p: string, t: string) => places[p].run.things[t].at;
++
++describe('what Willowmere tells of is there', () => {
++  it.each([
++    ['thornappleHideout', 'pens', 'stockPen', 5], ['thornappleHideout', 'pens', 'beastFence', 3], ['thornappleHideout', 'drain', 'drainMouth', 2.2], ['thornappleHideout', 'kiln', 'limeKilnDoor', 4.5],
++    ['hoofmarshStud', 'hay', 'hayLoft', 2.2], ['whistlingCanes', 'wall', 'villageWall', 2.2], ['camphorThatRemembers', 'tin', 'cakeBox', 1], ['lowWater', 'dyke', 'wallStumpB', 2.2],
++    ['gooseDroverAtNight', 'white', 'gardenGateSmall', 2.2], ['gooseDroverAtNight', 'white', 'featherWhite', 2.2], ['gooseBlueClayPits', 'trough', 'settlingBasins', 2.2],
++  ] as const)('%s, %s: a %s', (place, thing, what, near) => {
++    expect(Math.min(...stands.filter((s) => s.what === what).map((s) => far(s.at, spot(place, thing))))).toBeLessThanOrEqual(near);
++  });
++  it('one asks at the kiln, the rail, the shed and the still cane, not beside them', () => {
++    expect(far(spot('thornappleHideout', 'kiln'), [-670.48, -2199.08])).toBeLessThan(4.5);
++    for (const t of ['horses', 'saddle']) expect(far(spot('hoofmarshStud', t), [-318.6, -1805.9])).toBeLessThan(2.2);
++    expect(far(spot('gooseBlueClayPits', 'shed'), [-1174.66, -1277.86])).toBeLessThan(2.6);
++    expect(far(spot('whistlingCanes', 'stillCane'), places.whistlingCanes.run.motions!.find((m) => (m as { piece?: string }).piece === 'still1')!.at)).toBeLessThan(1.8);
++  });
++  it('the stool stands at the wall one listens at, and your buffalo comes when it is grown', () => {
++    expect(far(places.whistlingCanes.run.changed.find((c) => c.id === 'earStool')!.at, spot('whistlingCanes', 'wall'))).toBeLessThan(2.2);
++    const own = places.hoofmarshStud.run.beasts!.find((b) => b.id === 'ownBuffalo')!;
++    expect(places.hoofmarshStud.run.changed.map((c) => c.id)).toContain(own.after);
++    expect(far(own.at, spot('hoofmarshStud', 'ownBuffalo'))).toBeLessThan(3);
++  });
++});
+diff --git a/src/steam/spots/more/willowmere.ts b/src/steam/spots/more/willowmere.ts
+index 6c3743d..c2d96e3 100644
+--- a/src/steam/spots/more/willowmere.ts
++++ b/src/steam/spots/more/willowmere.ts
+@@ -809,6 +809,7 @@ export const MORE: More[] = [
+     changed: [
+       { id: 'returnedCalves', when: [did(`${THORN}.pens`)], model: 'buffaloCalfGroup', by: 'backHome' },
+       { id: 'calfBed', when: [did(`${STUD}.birth`)], model: 'strawMat', by: 'children' },
++      { id: 'ownStraw', when: [did(`${STUD}.grown`)], model: 'strawMat', by: 'ownBuffalo' },
+       { id: 'sacksDown', when: [bond(`${STUD}.greyOne`, 3)], model: 'strawMat', by: 'greyStall' },
+     ],
+     tasks: [{
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json b/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
+index d68d23e..473a58a 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
+@@ -13,6 +13,22 @@
+   "landing": { "near": [-1846, -1400], "name": "the washing steps by the south bridge" },
+   "town": { "name": "Willowmere", "at": [-1840, -1232], "reach": 230, "arrive": [-1846, -1176], "facing": 180 },
+   "stands": [
++    { "set": "what the words of a place name, and nothing stood there", "why": "World-e10: nineteen spots one presses in Willowmere had nothing within 2.2 m in the built land", "things": [
++      {"what":"stockPen","at":[-657,-2216.5],"face":90},
++      {"what":"beastFence","at":[-650.9,-2215.6],"face":270},
++      {"what":"beastFence","at":[-650.9,-2217.3],"face":270},
++      {"what":"drainMouth","at":[-650.3,-2234.1],"face":300},
++      {"what":"limeKilnDoor","at":[-670.5,-2199.1],"on":"limeKilnOld","off":[-0.66,2.75]},
++      {"what":"hayLoft","at":[-321.3,-1803.3],"face":280},
++      {"what":"villageWall","at":[-3136.2,-2437],"face":40},
++      {"what":"cakeBox","at":[-3055.2,-162.9],"face":220,"up":0},
++      {"what":"wallStumpB","at":[-2568.2,-1927.7],"face":135},
++      {"what":"gardenGateSmall","at":[-2407,-251.5],"face":135},
++      {"what":"openFence","at":[-2410,-254.5],"face":135},
++      {"what":"openFence","at":[-2404,-248.5],"face":135},
++      {"what":"featherWhite","at":[-2407.3,-251.9],"face":135,"up":0.95},
++      {"what":"settlingBasins","at":[-1173.2,-1264.8],"face":225}
++    ] },
+     { "set": "by the long roads", "why": "stretches of 140 m and more with nothing to look at", "things": [
+       {"what":"fishRack","at":[-1772.1,-1603.3],"face":66},
+       {"what":"fishRack","at":[-1773.4,-1600.4],"face":66},

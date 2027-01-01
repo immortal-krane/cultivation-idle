@@ -1,0 +1,395 @@
+diff --git a/shared/world/spots/azureFoothills.json b/shared/world/spots/azureFoothills.json
+index aebecb5..a4d1773 100644
+--- a/shared/world/spots/azureFoothills.json
++++ b/shared/world/spots/azureFoothills.json
+@@ -426,6 +426,9 @@
+    ],
+    "wrong": [],
+    "entries": {
++    "hollows": [
++     {"id":"coldPinePool","at":[-1141.0,-389.6],"rings":[[0,22.7],[1.6,22.8],[2.6,23.5],[3.7,24.65]],"water":24.3,"walls":"rock","why":"the cold pool, with the green line along its bottom"}
++    ],
+     "sites": [
+      {
+       "id": "coldPineHollow",
+@@ -625,9 +628,9 @@
+     ],
+     "things": {
+      "pool": {
+-      "at": [-1141.56, -396.67],
++      "at": [-1140.9, -393.8],
+       "reach": 2.2,
+-      "facing": 244
++      "facing": 357
+      },
+      "line": {
+       "at": [-1129.66, -398.65],
+@@ -646,8 +649,9 @@
+       "reach": 2.2
+      },
+      "face": {
+-      "at": [-1130.96, -403.07],
+-      "reach": 2.2
++      "at": [-1149.7, -403.4],
++      "reach": 2.2,
++      "facing": 278
+      },
+      "cutter": {
+       "at": [-1143.26, -397.92],
+@@ -785,17 +789,19 @@
+      {
+       "id": "greenWakes",
+       "model": "greenVein",
+-      "at": [-1142.41, -393.24],
+-      "facing": 166
++      "at": [-1141.0, -389.4],
++      "facing": 70,
++      "up": 0.08
+      }
+     ],
+     "motions": [
+      {
+       "piece": "greenLine",
+       "model": "greenVein",
+-      "at": [-1136.59, -391.79],
++      "at": [-1141.0, -389.6],
+       "facing": 166,
+-      "how": "show"
++      "how": "show",
++      "up": 0.06
+      }
+     ]
+    },
+@@ -1809,8 +1815,9 @@
+       "reach": 2.2
+      },
+      "spoiled": {
+-      "at": [-272.36, 650.86],
+-      "reach": 2.2
++      "at": [-268.5, 654.5],
++      "reach": 2.2,
++      "facing": 90
+      },
+      "cart": {
+       "at": [-279.59, 651.0],
+@@ -2236,8 +2243,9 @@
+       "on": "blankStele#1"
+      },
+      "greatRib": {
+-      "at": [-790.13, -819.05],
+-      "reach": 2.2
++      "at": [-792.4, -823.4],
++      "reach": 2.2,
++      "facing": 165
+      },
+      "bench": {
+       "at": [-793.18, -810.15],
+@@ -2249,8 +2257,9 @@
+       "reach": 2.2
+      },
+      "hollow": {
+-      "at": [-789.42, -819.76],
+-      "reach": 2.2
++      "at": [-790.6, -823.5],
++      "reach": 2.2,
++      "facing": 195
+      }
+     },
+     "marks": {
+@@ -2377,10 +2386,10 @@
+     "changed": [
+      {
+       "id": "ribsAlight",
+-      "at": [-790.37, -819.64],
++      "at": [-791.5, -825.3],
+       "facing": 22,
+       "kind": "light",
+-      "up": 3.2
++      "up": 2
+      }
+     ]
+    },
+@@ -2601,8 +2610,9 @@
+       "reach": 2.2
+      },
+      "press": {
+-      "at": [955.57, -777.38],
+-      "reach": 2.2
++      "at": [961.0, -788.7],
++      "reach": 2.2,
++      "facing": 110
+      },
+      "dark": {
+       "at": [965.03, -778.89],
+@@ -3568,8 +3578,9 @@
+       "reach": 2.2
+      },
+      "walk": {
+-      "at": [1053.81, 965.35],
+-      "reach": 2.2
++      "at": [1053.4, 969.5],
++      "reach": 2.2,
++      "facing": 90
+      }
+     },
+     "marks": {
+@@ -3937,6 +3948,26 @@
+    ],
+    "wrong": [],
+    "entries": {
++    "mounds": [
++     {"at":[1231.75,1163.59],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1236.04,1161.03],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1240.34,1158.47],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1244.63,1155.91],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1248.93,1153.35],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1253.22,1150.79],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1257.52,1148.23],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1261.81,1145.67],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1266.11,1143.11],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
++     {"at":[1262.3,1155.27],"radius":4.5,"level":75,"ease":3,"why":"where the rope comes up to The Seclusion Terrace"}
++    ],
++    "places": [
++     {"id":"azureSeclusion","name":"The Seclusion Terrace","model":"seclusionHouse","size":[8.8,10.8,5.6],"near":[1230.12,1162.81],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8},
++     {"id":"azureSeclusion2","name":"a house of the terrace","of":"azureSeclusion","model":"seclusionHouse","size":[8.8,10.8,5.6],"near":[1239.14,1157.43],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8},
++     {"id":"azureSeclusion3","name":"a house of the terrace","of":"azureSeclusion","model":"seclusionHouse","size":[8.8,10.8,5.6],"near":[1248.16,1152.06],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8},
++     {"id":"azureSeclusion4","name":"a house of the terrace","of":"azureSeclusion","model":"seclusionHouse","size":[8.8,10.8,5.6],"near":[1257.18,1146.68],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8},
++     {"id":"azureSeclusion5","name":"the fifth house","of":"azureSeclusion","model":"seclusionHouseSealed","size":[8.8,10.8,5.6],"near":[1266.2,1141.31],"to":0,"rise":0,"on":"level","exact":true,"facing":210.8},
++     {"id":"azureSeclusion6","name":"the rope with the basket","of":"azureSeclusion","model":"basketLiftHead","size":[2.5,6,4.4],"near":[1264.4,1158.79],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8}
++    ],
+     "roads": [
+      {
+       "id": "azureSeclusionLane",
+@@ -4013,13 +4044,13 @@
+       "day": [
+        {
+         "hours": [6, 15.4],
+-        "at": [1256.15, 1172.41],
++        "at": [1240.42, 1164.47],
+         "facing": 181,
+         "does": "drills"
+        },
+        {
+         "hours": [15.4, 19],
+-        "at": [1259.31, 1165.55],
++        "at": [1253.64, 1156.36],
+         "facing": 316,
+         "does": "stands"
+        }
+@@ -4028,76 +4059,79 @@
+     ],
+     "things": {
+      "fifth": {
+-      "at": [1245.85, 1168.87],
+-      "reach": 2.2
++      "at": [1267.38, 1143.28],
++      "reach": 2.2,
++      "facing": 211
+      },
+      "bench": {
+-      "at": [1263.97, 1175.68],
++      "at": [1247.43, 1160.99],
+       "reach": 2.2,
+-      "facing": 21
++      "facing": 211
+      },
+      "wayUp": {
+-      "at": [1263.97, 1176.68],
+-      "reach": 2.2
++      "at": [1260.85, 1156.95],
++      "reach": 2.2,
++      "facing": 31
+      },
+      "mat": {
+-      "at": [1245.85, 1169.87],
+-      "reach": 2.2
++      "at": [1256.09, 1145.24],
++      "reach": 2.2,
++      "facing": 211
+      }
+     },
+     "marks": {
+      "house1": {
+-      "at": [1250.67, 1208.7],
++      "at": [1233.65, 1168.74],
+       "reach": 1.8
+      },
+      "house2": {
+-      "at": [1280.48, 1191.06],
++      "at": [1242.67, 1163.36],
+       "reach": 1.8
+      },
+      "house3": {
+-      "at": [1280.47, 1150.71],
++      "at": [1251.69, 1157.98],
+       "reach": 1.8
+      },
+      "house4": {
+-      "at": [1261.82, 1128.72],
++      "at": [1260.71, 1152.61],
+       "reach": 1.8
+      },
+      "house5": {
+-      "at": [1224.41, 1143.89],
++      "at": [1269.73, 1147.23],
+       "reach": 1.8
+      },
+      "sill": {
+-      "at": [1218.83, 1183.88],
++      "at": [1241.4, 1158.3],
+       "reach": 1.8
+      },
+      "dust": {
+-      "at": [1231.59, 1152.06],
++      "at": [1255.07, 1145.49],
+       "reach": 1.8
+      },
+      "tally": {
+-      "at": [1254.16, 1198.39],
++      "at": [1257.69, 1143.82],
+       "reach": 1.8
+      },
+      "ricebowl": {
+-      "at": [1280.5, 1155.68],
++      "at": [1255.58, 1147.52],
+       "reach": 1.8
+      },
+      "tread1": {
+-      "at": [1226.52, 1167.5],
++      "at": [1258.18, 1163.75],
+       "reach": 1.8
+      },
+      "tread2": {
+-      "at": [1270.06, 1195.06],
++      "at": [1259.57, 1171.62],
+       "reach": 1.8
+      },
+      "tread3": {
+-      "at": [1270.06, 1195.06],
++      "at": [1260.96, 1179.5],
+       "reach": 1.8,
+       "leave": 6,
+       "facing": 21
+      },
+      "tread4": {
+-      "at": [1226.52, 1170.5],
++      "at": [1262.7, 1189.35],
+       "reach": 1.8
+      }
+     },
+@@ -4106,14 +4140,15 @@
+      {
+       "id": "terraceSteps",
+       "model": "placeStair_cliff_0",
+-      "at": [1260.0, 1175.0],
+-      "facing": 30
++      "at": [1257.54, 1177.97],
++      "facing": 280,
++      "up": 0.4
+      },
+      {
+       "id": "ownSlate",
+       "model": "landStake",
+-      "at": [1245.21, 1169.88],
+-      "facing": 91
++      "at": [1259.82, 1147.79],
++      "facing": 31
+      }
+     ]
+    },
+@@ -5579,7 +5614,7 @@
+      {
+       "id": "trackStrip",
+       "model": "trackSand",
+-      "at": [-785.57, 634.39],
++      "at": [-789.5, 642.2],
+       "facing": 14
+      }
+     ]
+diff --git a/src/steam/checks/namedAzure.test.ts b/src/steam/checks/namedAzure.test.ts
+new file mode 100644
+index 0000000..d2e8c20
+--- /dev/null
++++ b/src/steam/checks/namedAzure.test.ts
+@@ -0,0 +1,56 @@
++// The Azure Foothills: a terrace with its five houses where a bare slope was, a pool round the green line, and the things the words name.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++type At = [number, number];
++interface Row { id?: string; piece?: string; model?: string; at: At; facing?: number; up?: number }
++interface Place {
++  entries: { mounds?: { at: At; radius: number; level: number }[]; places?: { model: string; near: At; facing: number }[]; hollows?: { at: At; rings: At[]; water: number }[] };
++  run: { things: Record<string, { at: At }>; marks: Record<string, { at: At }>; changed: Row[]; motions?: Row[]; people: { day: { at: At }[] }[] };
++}
++const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
++const { places } = read('shared/world/spots/azureFoothills.json') as { places: Record<string, Place> };
++const stands = (read('unity/AscendantDaoSteam/Assets/World/Regions/azureFoothills.json') as { stands?: { things: { what: string; at: At }[] }[] }).stands?.flatMap((s) => s.things) ?? [];
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++
++describe('The Seclusion Terrace', () => {
++  const { entries, run } = places.azureSeclusion, floor = entries.mounds ?? [], on = (p: At) => floor.some((m) => far(m.at, p) <= m.radius);
++  const houses = (entries.places ?? []).filter((h) => h.model.startsWith('seclusionHouse'));
++  it('is one level floor with four houses and the walled-up fifth on it', () => {
++    expect(new Set(floor.map((m) => m.level)).size).toBe(1);
++    expect(houses.map((h) => h.model).sort()).toEqual([...Array(4).fill('seclusionHouse'), 'seclusionHouseSealed']);
++    for (const h of houses) expect(on(h.near)).toBe(true);
++    for (const a of houses) for (const b of houses) if (a !== b) expect(far(a.near, b.near)).toBeGreaterThan(9.2);
++  });
++  it('has on it whatever one does there and everybody who is there', () => {
++    for (const t of Object.values(run.things)) expect(on(t.at)).toBe(true);
++    for (const p of run.people) for (const d of p.day) expect(on(d.at)).toBe(true);
++    for (const id of ['house1', 'house2', 'house3', 'house4', 'house5', 'dust', 'tally', 'ricebowl', 'sill']) expect(on(run.marks[id].at)).toBe(true);
++  });
++  it('has steps whose upper end is on the floor and whose lower end is off it, with the four treads beside them', () => {
++    const s = run.changed.find((c) => c.id === 'terraceSteps')!, b = ((s.facing! - 90) * Math.PI) / 180; // the model's high end is a quarter turn left of its front
++    const end = (d: number): At => [s.at[0] + d * Math.sin(b), s.at[1] + d * Math.cos(b)];
++    expect(on(end(18.9))).toBe(true);
++    expect(on(end(10))).toBe(false);
++    for (const id of ['tread1', 'tread2', 'tread3', 'tread4']) expect(Math.min(...[-16, -12, -8, -4, 0, 4, 8, 12, 16].map((d) => far(end(d), run.marks[id].at)))).toBeLessThan(4);
++  });
++});
++
++describe('what the Foothills tell of is there', () => {
++  it('the green line lies on the floor of the cold pool', () => {
++    const { entries, run } = places.coldPineHollow, pool = entries.hollows![0];
++    expect(far(run.motions!.find((m) => m.piece === 'greenLine')!.at, pool.at)).toBeLessThan(0.5);
++    expect(pool.rings[0][1]).toBeLessThan(pool.water - 1);
++    expect(far(run.things.pool.at, pool.at)).toBeLessThan(5);
++  });
++  it('the sand with the tracks is out of the millet', () => {
++    expect(places.townHunter.run.changed.find((c) => c.id === 'trackStrip')!.at[1] - 1.5).toBeGreaterThan(638.9); // the field as built ends at 638.9 N
++  });
++  it.each([['coldPineHollow', 'face', 'cragCut', 5], ['witheredBoneGate', 'greatRib', 'bonesSunkA', 2.5], ['azureTrial', 'walk', 'sackPosts', 2.2]] as const)('%s, %s: a %s', (place, thing, what, near) => {
++    expect(Math.min(...stands.filter((s) => s.what === what).map((s) => far(s.at, places[place].run.things[thing].at)))).toBeLessThanOrEqual(near);
++  });
++  it('the light of the gate burns at the ribs', () => {
++    const light = places.witheredBoneGate.run.changed.find((c) => c.id === 'ribsAlight')!;
++    expect(Math.min(...stands.filter((s) => s.what === 'bonesSunkA').map((s) => far(s.at, light.at)))).toBeLessThan(1);
++  });
++});
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/azureFoothills.json b/unity/AscendantDaoSteam/Assets/World/Regions/azureFoothills.json
+index 8adccbd..388f20b 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/azureFoothills.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/azureFoothills.json
+@@ -679,5 +679,19 @@
+         "byRiver": true
+       }
+     ]
+-  }
++  },
++  "stands": [
++    { "set": "what the words of a place name, and nothing stood there", "why": "World-e10: bare spots of the Foothills in the built land", "things": [
++      {"what":"stoneBench","at":[1246.89,1162.82],"face":211},
++      {"what":"basketLiftBasket","at":[1265.37,1160.43],"face":31,"up":0.8},
++      {"what":"cragCut","at":[-1153.8,-403],"face":98},
++      {"what":"oreHeapJade","at":[-1148.4,-408],"face":60},
++      {"what":"boulderMossB","at":[-1128.6,-399.5],"face":300},
++      {"what":"bonesSunkA","at":[-791.5,-825.5],"face":0},
++      {"what":"sackPosts","at":[1055.3,969.8],"face":270}
++    ] },
++    { "set": "a bookseller on the market of Cloudrest", "why": "E042.2c: no house of the city calls itself a bookshop", "things": [
++      {"what":"stallBooks","at":[61.5,-29],"face":270,"paved":1}
++    ] }
++  ]
+ }
