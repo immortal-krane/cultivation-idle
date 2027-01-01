@@ -3,7 +3,7 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**190 things.** 122 are still to be written, 68 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
+**190 things.** 121 are still to be written, 69 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
@@ -18,13 +18,13 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | Mirage Sands | 6 | 0 | 1 | 0 |
 | Leviathan Coast | 10 | 3 | 4 | 3 |
 | Thousand Isles | 8 | 0 | 3 | 2 |
-| Blackwind Marsh | 13 | 8 | 2 | 1 |
+| Blackwind Marsh | 13 | 9 | 2 | 1 |
 | Ghostlight Fens | 9 | 7 | 1 | 1 |
 | Battlefield of Fallen Gods | 9 | 4 | 4 | 0 |
 | Cloudpiercer | 9 | 4 | 3 | 0 |
 | Southern Wilds | 10 | 7 | 3 | 1 |
 | Every land, and code of no land | 30 | 9 | 9 | 6 |
-| **all** | **190** | 68 | 57 | 22 |
+| **all** | **190** | 69 | 57 | 22 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
@@ -215,8 +215,8 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | MA2 | The pythons lie aside in the Ninth Serpent's tomb | E244.r1 | ex-lands-3 | - | written: after-e8-pythons-aside |
 | MA3 | A dry lane to the Basking Banks | FAULTS | ex-lands-3 | - | written: after-e8-basking-lane |
 | MA4 | Eel traps by the water at Eelgrass | FAULTS | ex-lands-3 | - | written: after-e8-eel-traps |
-| MA5 | Water under the piles of the Gate over the Water | FAULTS | ex-lands-3 | - | to write; the ground can only be measured once the Marsh is built here |
-| MA6 | A way up to the decks of the Moon Piles | FAULTS | ex-lands-3 | - | written: e10-marsh; the same place as MA1 (Moon Piles is the Outer Quarter), so look at both together |
+| MA5 | Water under the piles of the Gate over the Water | FAULTS | ex-lands-3 | - | written: e10-stages-above-water (the landing stage only); the islet stays dry, its people walk there: judge it in the big test |
+| MA6 | A way up to the decks of the Moon Piles | FAULTS | ex-lands-3 | - | written: e10-marsh, over the wet 30 m only; goes with MA1, both are needed and no longer meet |
 | MA7 | Dense beds of reeds, and one black pool that mirrors | L1696 L1698 | ex-lands-3 | - | the reeds: written (e10-marsh with e10-reed-beds); the black water: to write, by prep-code |
 | MA8 | More moss on the sunken shrine | L1705 | structures | change: the shrine | to write |
 | MA9 | The town in the water off the Other Lampwick, today six dark boards | E255.1 | prep-code | - | written, not compiled: after-e9-small-sights |
