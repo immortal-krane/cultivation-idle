@@ -6,3 +6,7 @@ after-e8-story-steps
 after-e7-life-ends
 after-e7-turn-in-time
 after-e8-two-walks
+after-e8-pythons-aside
+after-e8-basking-lane
+after-e8-eel-traps
+after-e8-tents-clearings

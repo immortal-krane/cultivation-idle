@@ -20,7 +20,11 @@ Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it i
 | `after-e8-story-steps` | code | five steps of small stories that fell silent go on; the key does what the screen says | the three runs of its note, and once with `-oldtales` |
 | `after-e7-life-ends` | code, engine | a life that ends of old age is told, and the buttons stop | `-only lifeend` with the old-age save, then `nextlife`. The engine anew |
 | `after-e7-turn-in-time` | code | perhaps: the view is no longer in one's hair in tight doors | **only if** the cross tower and the divers' house show fewer seconds than with `-lateturn`; measure with `-lookcost` |
-| `after-e8-two-walks` | check | nothing | last, and only when the Marsh **and** the Wilds are both built |
+| `after-e8-two-walks` | check | nothing | only when the Marsh **and** the Wilds are both built |
+| `after-e8-pythons-aside` | **Marsh** | the pythons in the tomb of the Ninth Serpent lie to the side, and nobody walks through one | `ship-spots.mjs`, no land for it alone; after: the tomb with `under`, two pictures of one python. Four may reach up to a third of a metre into the wall |
+| `after-e8-basking-lane` | **Marsh** | the lane to the Basking Banks stays out of the water | `ship-spots.mjs`; after: walk `baskingBanks` once **without** its way in `play-places-hand.json` |
+| `after-e8-eel-traps` | **Marsh** | eel traps by the water at Eelgrass | after: not under NO ROOM in the land's report; one picture from the bank |
+| `after-e8-tents-clearings` | **Wilds** | the Tents of the Long Grass stand in clearings | after: the camp by day at each of its four places |
 
 **The story patch** is `after-e8-story-steps`, in living-world's version of 01:36 (0126a38a2). It takes the place of `after-e7-silent-tales`: never both. `-oldtales` gives today's game. After: the three runs in its note.
 
@@ -30,6 +34,7 @@ Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it i
 - Compiled against World-e8's own libraries, outside Unity, all eight together (01:40, with the mended story patch): Core and Game, 0 errors. The editor's code was not compiled; no patch changes it.
 - `ship-map.mjs` on the patched plans: 393 places, and only the line of the Root Sage's Tree is another (9520/-4624 becomes 9586/-4643).
 - After it, with all eight patches on: `src/steam/checks`, `engine.test.ts` and `mapMarks.test.ts`, 556 tests in 24 files, all passed. The files of `src/steam` outside these were not run. That was with the first version of the story patch; the second changes C# only.
+- With the four of ex-lands-3 as well (01:50), all twelve: they go on in this order, `ship-map.mjs` changes the same one line, and the same 556 tests pass. `ship-spots.mjs` was not run.
 
 ## Order of the build
 
@@ -39,7 +44,7 @@ Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it i
 4. Join and borders (about 14 minutes), pack (about 39), into a folder of its own. Save version stays 172.
 5. Play the rows above, then walk the four lands' ways again, since their ground is new.
 
-## Found for these four lands, and not written yet
+## Found for these four lands, and not written yet (the Marsh and the Wilds are: above)
 
 If each is to be built once, these must be written before step 2. Without a patch they stay out.
 
@@ -49,10 +54,6 @@ If each is to be built once, these must be written before step 2. Without a patc
 | Ember | the lanes of the Warm Snow Hermitage and the Twin Basin Baths on steep ground: does one come up on foot without a snag? | E368.play, E372.play | ex-lands-2 |
 | Ember | bushes and a dead tree over the moat's lava | FAULTS.md | ex-lands-2 |
 | Frostpeak | the Kite Jump (2237.9/2337.8) stops 2.9 m short, the foot of the Thunder Monastery (3761.7/2342.0) 5.8 m. Seen in World-e5; Frostpeak was built again since, so first walk them in World-e8 | FAULTS.md | ex-lands-2 |
-| Marsh | the python lies on the stair of the Tomb of the Ninth Serpent, and one walks through it: to the foot of the stair, to one side | E244.r1 | ex-lands-3 |
-| Marsh | the lane to the Basking Banks goes through a gully half a metre under water (-3254/-3404) | FAULTS.md | ex-lands-3 |
-| Marsh | no eel trap by the water at Eelgrass | L1702 | ex-lands-3 |
-| Wilds | the Tents of the Long Grass stand in the wood: 13 to 23 of 35 pieces have a trunk through them at each stop | FAULTS.md | ex-lands-3 |
 
 Code, in no land: the town in the water off the Other Lampwick is six dark boards (E255.1); the water of the Dry Aqueduct is a stiff pale pole (E064.1); the door of `cabinC` is not found by the check (its name only).
 
