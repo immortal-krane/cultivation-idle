@@ -366,3 +366,9 @@ All 21 are walked from one end to the other, 9 without a snag. The walker came p
 
 - **Root Sage's Tree, Southern Wilds:** the walk over open ground stops at 9576.5/-4594.0, 61.3 m high, 5.5 m before its end. Not known what stands there; no picture.
 - **Not a fault of the game:** the tasks pale (Nine-Shade Lotus Water), oldEye (Basking Banks) and wave (Other Lampwick) open only to somebody who told enough right at "Tell one from another", and the tour opens that page without answering. `test-account.mjs ready` gives that eye since 1 January. Dry Boot's bones is a guess with one try a day; it came right in a later sitting, and notebook after it.
+
+## Houses in World-e8 (31 December, groups `rooms-*`)
+
+- **Furniture where no line comes up before it, so E was not tried:** inn at Cloudrest, stove; teahouse at Cloudrest, stage; sect refectory 617/747, stove; sect armoury 658/707, board and bench; talisman hall 610/719, stove, rack and shelf; caravanserai 2235/-1005, stove; star hall -2661/2294, bench. Nearly the same list came on the second PC in World-e6, so it is not chance. Why is not known. Two guesses, neither tried: somebody of the house stands nearer and holds the key without a word, or the thing's turn sends the look away from it.
+- **Camera too near:** inside of crossTower 2320/-1152 (0.3 s, nearest 0.3 m) and of diversHouse 8648/-2516 (0.5 s).
+- **Not judged:** riding at resCommonE -109/35 stopped 6.0 m from the door, and cabinC at -821 E was not found by the check.
