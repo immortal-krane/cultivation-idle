@@ -1,0 +1,44 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandDug.cs b/unity/AscendantDaoSteam/Assets/Editor/LandDug.cs
+index 43b22914d..df5acce05 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandDug.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandDug.cs
+@@ -31,20 +31,37 @@ namespace AscendantDao.EditorTools
+         /// <summary>The holes, before anything is laid out. The land's own water has been filled in by now.</summary>
+         static void DigHoles()
+         {
+-            holes.Clear(); dugIn.Clear(); var list = land.plan["hollows"]; if (list == null) return;
++            holes.Clear(); dugIn.Clear(); var list = land.plan["hollows"]; if (list == null) return; bool brims = !AscendantDao.Game.Route.Flag("-nobrims") && !UnityEditor.SessionState.GetBool("-nobrims", false);
+             foreach (var j in list.Items)
+             {
+-                var h = DugHole.Read(j); holes.Add(h); int m2 = 0, wet = 0; float deepest = 0f; bool out_ = false;
++                var h = DugHole.Read(j); holes.Add(h); int m2 = 0, wet = 0, brim = 0; float most = 0f; float deepest = 0f; bool out_ = false;
+                 Corners(h.east - h.Far, h.north - h.Far, h.east + h.Far, h.north + h.Far, (k, e, n) =>
+                 {
+                     float was = field[k], now = h.Dig(e, n, was); if (!Owns(U(new Vector2(e, n)))) { out_ |= now < was - 0.05f; return; }
+                     if (now < was) { field[k] = now; if (was - now > 0.05f) { dugIn.Add(k); m2++; deepest = Mathf.Max(deepest, was - now); } }
++                    if (brims && Brim(h, k, e, n, ref most)) { brim++; return; }
+                     if (h.Wet(e, n, field[k])) { waterAt[k] = h.water; wet++; }
+                 });
++                if (brims) Corners(h.east - h.Far - Lip, h.north - h.Far - Lip, h.east + h.Far + Lip, h.north + h.Far + Lip, (k, e, n) => { if (float.IsPositiveInfinity(h.Floor(e, n)) && Owns(U(new Vector2(e, n))) && Brim(h, k, e, n, ref most)) brim++; });
++                if (brim > 0) report.Add("  " + h.id + ": a low brim of earth on " + brim + " m2, up to " + most.ToString("0.00") + " m high, where the ground round it lies lower than its water");
+                 report.Add("  " + h.id + ": " + m2 + " m2 dug, " + deepest.ToString("0.0") + " m at the deepest" + (wet > 0 ? ", with " + wet + " m2 of water at " + h.water + " m" : "") + (m2 == 0 ? ": THE GROUND LIES LOWER THAN IT ALREADY" : "") + (out_ ? ": it goes over the land's edge, and is NOT DUG there" : ""));
+             }
+         }
+ 
++        const float Lip = 4f; // how far beyond a hole its brim runs out into the ground
++
++        /// <summary>
++        /// Round a pool the ground may lie a little lower than its water. The water then ran out over it as far as the hole's last ring, and ended there in the open along the squares of the ground,
++        /// like a stair. So where the hole's own side has come up out of the water, the ground is brought up to that side, at most a hand over the water, and runs out beyond the last ring.
++        /// Ground that lies much lower is left as it is: that is a valley, or the pool's way out. True where it was raised.
++        /// </summary>
++        static bool Brim(DugHole h, int k, float e, float n, ref float most)
++        {
++            if (float.IsNaN(h.water) || !float.IsNaN(waterAt[k])) return false; float floor = h.Floor(e, n), was = field[k], top = h.water + 0.12f; if (floor <= h.water || was >= top) return false;
++            float far = Mathf.Sqrt((e - h.east) * (e - h.east) + (n - h.north) * (n - h.north)), to = float.IsPositiveInfinity(floor) ? Mathf.Lerp(top, was, Mathf.SmoothStep(0, 1, (far - h.Far) / Lip)) : Mathf.Min(floor, top);
++            if (top - was > 0.6f || to - was < 0.005f) return false; field[k] = to; most = Mathf.Max(most, to - was); return true;
++        }
++
+         /// <summary>What the holes' walls look like: bare rock where they are steep, as any cliff here, or bare earth.</summary>
+         static void HoleWalls()
+         {
