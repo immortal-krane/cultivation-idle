@@ -1,0 +1,564 @@
+diff --git a/shared/world/spots/soulValley.json b/shared/world/spots/soulValley.json
+index d01f54a..e1a87ce 100644
+--- a/shared/world/spots/soulValley.json
++++ b/shared/world/spots/soulValley.json
+@@ -1192,8 +1192,9 @@
+       "reach": 2.2
+      },
+      "stove": {
+-      "at": [-3467.13, 576.11],
+-      "reach": 2.2
++      "at": [-3456.6, 568.5],
++      "reach": 2.2,
++      "facing": 150
+      },
+      "loft": {
+       "at": [-3449.57, 574.08],
+@@ -1712,9 +1713,9 @@
+     "changed": [
+      {
+       "id": "pitTurfed",
+-      "model": "turnedEarth",
+-      "at": [-3424.05, 947.3],
+-      "facing": 265
++      "model": "turfPatch",
++      "at": [-3428.9, 948.3],
++      "facing": 0
+      },
+      {
+       "id": "trench1",
+@@ -2548,8 +2549,9 @@
+       "on": "changed yourLampOnTheRoad"
+      },
+      "loftRail": {
+-      "at": [-2222.5, 1509.25],
+-      "reach": 2.2
++      "at": [-2218.2, 1512.2],
++      "reach": 2.2,
++      "facing": 8
+      },
+      "lampBench": {
+       "at": [-2229.84, 1496.05],
+@@ -2820,8 +2822,9 @@
+       "reach": 2.2
+      },
+      "hut": {
+-      "at": [-1745.2, 699.83],
+-      "reach": 2.2
++      "at": [-1752.3, 708.9],
++      "reach": 2.2,
++      "facing": 0
+      },
+      "basin": {
+       "at": [-1753.62, 696.85],
+@@ -2841,8 +2844,9 @@
+       "reach": 2.2
+      },
+      "soupPot": {
+-      "at": [-1745.2, 700.83],
+-      "reach": 2.2
++      "at": [-1763.7, 710.7],
++      "reach": 2.2,
++      "facing": 50
+      }
+     },
+     "marks": {
+@@ -12271,7 +12275,7 @@
+       "reach": 2.2
+      },
+      "oddLamp": {
+-      "at": [-3179.0, 2160.05],
++      "at": [-3187.0, 2163.0],
+       "reach": 2.2
+      },
+      "text_gatebook": {
+@@ -12345,7 +12349,7 @@
+       "reach": 1.8
+      },
+      "lastLamp": {
+-      "at": [-3179.0, 2160.05],
++      "at": [-3187.0, 2163.0],
+       "reach": 3.0
+      }
+     },
+@@ -13919,8 +13923,9 @@
+       "facing": 223
+      },
+      "tray": {
+-      "at": [-3568.96, 2539.72],
+-      "reach": 2.2
++      "at": [-3562.3, 2536.9],
++      "reach": 2.2,
++      "facing": 0
+      },
+      "lines_great": {
+       "at": [-3570.29, 2538.95],
+@@ -17583,8 +17588,9 @@
+       "reach": 2.2
+      },
+      "larder": {
+-      "at": [-3590.0, 2039.2],
+-      "reach": 2.2
++      "at": [-3592.5, 2038.6],
++      "reach": 2.2,
++      "facing": 0
+      },
+      "swingTree": {
+       "at": [-3598.05, 2059.63],
+@@ -17807,7 +17813,7 @@
+       "reach": 2.2
+      },
+      "bank": {
+-      "at": [-2623.5, 1990.45],
++      "at": [-2676.85, 1943.07],
+       "reach": 2.2
+      }
+     },
+@@ -17849,17 +17855,17 @@
+       "reach": 1.8
+      },
+      "edge": {
+-      "at": [-2622.0, 1989.24],
++      "at": [-2675.35, 1941.86],
+       "reach": 1.8
+      },
+      "set": {
+-      "at": [-2622.0, 1989.24],
++      "at": [-2675.35, 1941.86],
+       "reach": 1.8,
+       "leave": 6,
+       "facing": 210
+      },
+      "letGo": {
+-      "at": [-2622.0, 1989.24],
++      "at": [-2675.35, 1941.86],
+       "reach": 1.8,
+       "leave": 6,
+       "facing": 210
+@@ -17922,15 +17928,15 @@
+      {
+       "piece": "restPond",
+       "model": "pondLarge",
+-      "at": [-2623.65, 1986.38],
++      "at": [-2677, 1939],
+       "facing": 30,
+       "how": "show"
+      },
+      {
+       "piece": "lamp1",
+       "model": "lampFloatLit",
+-      "at": [-2621.93, 1985.96],
+-      "up": 0.11,
++      "at": [-2675.28, 1938.58],
++      "up": 0.07,
+       "how": "wander",
+       "by": 0.35,
+       "every": 64
+@@ -17944,8 +17950,8 @@
+      {
+       "piece": "lamp2",
+       "model": "lampFloatLit",
+-      "at": [-2623.67, 1985.35],
+-      "up": 0.06,
++      "at": [-2677.02, 1937.97],
++      "up": 0.12,
+       "how": "wander",
+       "by": 0.35,
+       "every": 71
+@@ -17959,8 +17965,8 @@
+      {
+       "piece": "lamp3",
+       "model": "lampFloatLit",
+-      "at": [-2623.86, 1987.42],
+-      "up": 0.24,
++      "at": [-2677.21, 1940.04],
++      "up": 0.18,
+       "how": "wander",
+       "by": 0.35,
+       "every": 58
+@@ -17974,8 +17980,8 @@
+      {
+       "piece": "lamp4",
+       "model": "lampFloatLit",
+-      "at": [-2625.36, 1987.02],
+-      "up": 0.22,
++      "at": [-2678.71, 1939.64],
++      "up": 0.18,
+       "how": "wander",
+       "by": 0.35,
+       "every": 77
+@@ -17989,8 +17995,8 @@
+      {
+       "piece": "lamp5",
+       "model": "lampFloatLit",
+-      "at": [-2623.87, 1986.39],
+-      "up": 0.16,
++      "at": [-2677.22, 1939.01],
++      "up": 0.15,
+       "how": "wander",
+       "by": 0.35,
+       "every": 90
+@@ -18217,7 +18223,7 @@
+     ],
+     "things": {
+      "trees": {
+-      "at": [-2389.07, 811.89],
++      "at": [-2392.4, 846.4],
+       "reach": 2.2
+      },
+      "plumStove": {
+diff --git a/src/steam/checks/namedSoulValley.test.ts b/src/steam/checks/namedSoulValley.test.ts
+new file mode 100644
+index 0000000..c64b744
+--- /dev/null
++++ b/src/steam/checks/namedSoulValley.test.ts
+@@ -0,0 +1,76 @@
++// The Soul Valley: a pool, a road and a bank of plum trees of their own, a sign on each of the four gates, and the things the words name.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++type At = [number, number];
++interface Thing { what: string; at: At; face?: number; up?: number }
++interface Place { entries: { places?: { model: string; near: At; facing: number }[] }; run: { things: Record<string, { at: At }>; changed?: { id?: string; model?: string; at: At }[]; motions?: { piece: string; at?: At }[] } }
++const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
++const { places } = read('shared/world/spots/soulValley.json') as { places: Record<string, Place> };
++const region = read('unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json') as { places: { id: string; model: string }[]; stands: { set: string; things: Thing[] }[] };
++const stands = region.stands.flatMap((s) => s.things);
++const set = (name: string) => region.stands.find((s) => s.set === name)?.things ?? [];
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++const nearest = (what: string, at: At) => Math.min(...stands.filter((s) => s.what === what).map((s) => far(s.at, at)));
++
++describe('what the Soul Valley tells of is there', () => {
++  it.each([
++    ['homesteadThatStayed', 'stove', 'goodsStove', 2],
++    ['wickhouse', 'loftRail', 'candleRack', 2.2],
++    ['nettleGlen', 'river', 'trees/roundLeaf', 3],
++    ['nettleGlen', 'basin', 'ringedPool', 2],
++    ['nettleGlen', 'seedlings', 'nature/flowers', 2],
++    ['nettleGlen', 'soupPot', 'hearthBanked', 2],
++    ['lampNames', 'tray', 'findsTray', 2],
++    ['listenerOnTheNorthLip', 'slate', 'saucerSlate', 2],
++    ['lampOuter', 'wellBench', 'stoneBench', 1.5],
++    ['lampInner', 'cell', 'oilLampLit', 2],
++    ['lampOld', 'step', 'stepsStone05', 1.5],
++    ['lampOld', 'pump', 'wallPegs', 1.5],
++    ['lampOld', 'larder', 'larderMouth', 2.2],
++    ['lampOld', 'swingTree', 'trees/roundLeaf', 3],
++    ['spadeCamp', 'pit', 'footBoards', 2.2],
++    ['townPlumbank', 'trees', 'trees/plumBlossom', 4.5],
++  ] as const)('%s, %s: a %s', (place, thing, what, near) => {
++    expect(nearest(what, places[place].run.things[thing].at)).toBeLessThanOrEqual(near);
++  });
++  it('fourteen door stones lie out on the plain', () => {
++    expect(stands.filter((s) => s.what === 'stepsStonePad' && far(s.at, [-3505, 547]) < 16)).toHaveLength(14);
++  });
++  it('the pit is closed with turf where its boards lay', () => {
++    const turf = places.spadeCamp.run.changed!.find((c) => c.id === 'pitTurfed')!;
++    expect(turf.model).toBe('turfPatch');
++    expect(far(turf.at, places.spadeCamp.run.things.pit.at)).toBeLessThan(2.2);
++    expect(readFileSync('src/steam/spots/more/soulValley.ts', 'utf8')).toContain("spadeCamp.wall` }], model: 'turfPatch'");
++  });
++});
++
++describe('the pool, the pond, the road and the gates', () => {
++  it('the Pool Without a Reflection is no stillPool any more', () => {
++    expect(region.places.find((x) => x.id === 'stillPool')!.model).toBe('slabPool');
++  });
++  it('the lantern pond lies behind the houses, with its lamps on it and its bank beside it', () => {
++    const { motions, things } = places.townLanternRest.run, pond = motions!.find((m) => m.piece === 'restPond')!.at!;
++    expect(far(pond, [-2623.65, 1986.38])).toBeGreaterThan(20); // there two houses had their fences through it
++    for (const m of motions!.filter((x) => x.piece.startsWith('lamp') && x.at)) expect(far(m.at!, pond)).toBeLessThan(2.5);
++    expect(far(things.bank.at, pond)).toBeLessThan(5);
++  });
++  it('the funeral road has something at both edges every 26 metres, and nothing on it', () => {
++    const row = set('the funeral road');
++    expect(row.length).toBeGreaterThan(120);
++    for (let i = 0; i < row.length; i += 2) expect(far(row[i].at, row[i + 1].at)).toBeCloseTo(8.4, 1);
++  });
++  it('each of the four gates has a sign of its own, low down at its front', () => {
++    const gates = places.starGate.entries.places!.filter((g) => g.model === 'starGate' || g.model === 'starGateFalse'), signs = set('signs on the four gates');
++    expect(new Set(signs.map((s) => s.what)).size).toBe(4);
++    for (const g of gates) expect(signs.filter((s) => far(s.at, g.near) < 4 && Math.abs(s.face! - g.facing) < 1)).toHaveLength(1);
++  });
++  it('the odd lamp of the Lamp Road keeps off the doors', () => {
++    expect(far(places.lampRoad.run.things.oddLamp.at, [-3178.7, 2157.8])).toBeGreaterThan(8); // the cottage as built
++  });
++  it('the Master’s Tower has a wall on the rim behind it', () => {
++    const wall = stands.filter((s) => s.what === 'lowWallDry');
++    expect(wall.length).toBeGreaterThanOrEqual(7);
++    for (let i = 1; i < wall.length; i++) expect(far(wall[i - 1].at, wall[i].at)).toBeLessThan(6.1);
++  });
++});
+diff --git a/src/steam/spots/more/soulValley.ts b/src/steam/spots/more/soulValley.ts
+index 89ec7da..144eae6 100644
+--- a/src/steam/spots/more/soulValley.ts
++++ b/src/steam/spots/more/soulValley.ts
+@@ -395,7 +395,7 @@ export const MORE: More[] = [
+         { says: ['The crate is empty. On the inside of the lid, where the button had been drawn in full size, it says “On the road. Lamp Road, third post.” Gao Wenli has been to look, twice. It was still there. He was glad, and he was sorry.'], when: [{ chose: `${L}:spadeCamp.home`, as: 'road' }] },
+       ],
+     }],
+-    changed: [...[1, 2, 3].map((tier) => ({ id: `trench${tier}`, when: [{ course: `${L}:spadeCamp.trench`, tier }] })), { id: 'pitTurfed', when: [{ did: `${L}:spadeCamp.wall` }], model: 'turnedEarth', by: 'pit' }],
++    changed: [...[1, 2, 3].map((tier) => ({ id: `trench${tier}`, when: [{ course: `${L}:spadeCamp.trench`, tier }] })), { id: 'pitTurfed', when: [{ did: `${L}:spadeCamp.wall` }], model: 'turfPatch', by: 'pit' }],
+     tasks: [
+       {
+         id: `${L}:spadeCamp.home`, title: 'Three that have an address', land: L, gives: { insight: 'karma', karma: 1 }, when: { realm: 2, done: [`${L}:spadeCamp.tray`] },
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+index c5e3b25..05dec72 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -479,7 +479,7 @@ namespace AscendantDao.EditorTools
+         }
+ 
+         /// <summary>Kept places that are no roof: rocks, coral, trees, pools, stones and walls stand among the footprints with a roof's height like any house, and a shelter was left out beside them.</summary>
+-        static readonly System.Text.RegularExpressions.Regex NoRoof = new System.Text.RegularExpressions.Regex(@"^(kit:)?(needles|ventCone|ashColossus|glassCrater|glassField|widowCrater|redCrag|sandColumns|redArch|queensWatcher|kingsDial|buriedCaravan|halfBuriedGate|rockWindow|seaStack|seaArch|seaGate|drownedGate|leviathanRibs|greatJaw|tailBones|pier$|tidewatchPier|nineWell|skyWell|pineSeat|upstruckStone|brokenLanding|stairStele|allRoads|caravanBanners|debtorsWell|karst|coral|reefLight|pearlFloats|turtleIsle|grandfatherReef|pearlWreck|lighthouseStele|venomPool|paleArch|coiledIdol|vineGate|inwardCircle|stillPool|weepingStele|lastWordStone|starTerrace|pillWay|mangrove|fenLantern|fenArch|fenColumns|fishPens|poolOfLights|fenRing|seawardGate|spearLine|warArch|warWall|siegeBow|fallenGod|godCourt|swordGrave|lastBanner|brokenBanner|generalsMound|stockadeWall|lastRedCord|stoneRing|eldestStump|beastIdol|elderOfTrees|motherTree|hotSpring|frozenBell|blankStele|thunderPine|frozenSage|serpentStele|bloodStage|heavenAltar|alchemyFurnace|beastPen|oathWillow|lanternTree|shipSlip|lanternBridge|sunkenShrine|drownedShrine|pillCourt)");
++        static readonly System.Text.RegularExpressions.Regex NoRoof = new System.Text.RegularExpressions.Regex(@"^(kit:)?(needles|ventCone|ashColossus|glassCrater|glassField|widowCrater|redCrag|sandColumns|redArch|queensWatcher|kingsDial|buriedCaravan|halfBuriedGate|rockWindow|seaStack|seaArch|seaGate|drownedGate|leviathanRibs|greatJaw|tailBones|pier$|tidewatchPier|nineWell|skyWell|pineSeat|upstruckStone|brokenLanding|stairStele|allRoads|caravanBanners|debtorsWell|karst|coral|reefLight|pearlFloats|turtleIsle|grandfatherReef|pearlWreck|lighthouseStele|venomPool|paleArch|coiledIdol|vineGate|inwardCircle|stillPool|slabPool|weepingStele|lastWordStone|starTerrace|pillWay|mangrove|fenLantern|fenArch|fenColumns|fishPens|poolOfLights|fenRing|seawardGate|spearLine|warArch|warWall|siegeBow|fallenGod|godCourt|swordGrave|lastBanner|brokenBanner|generalsMound|stockadeWall|lastRedCord|stoneRing|eldestStump|beastIdol|elderOfTrees|motherTree|hotSpring|frozenBell|blankStele|thunderPine|frozenSage|serpentStele|bloodStage|heavenAltar|alchemyFurnace|beastPen|oathWillow|lanternTree|shipSlip|lanternBridge|sunkenShrine|drownedShrine|pillCourt)");
+ 
+         /// <summary>Out on the roads, a roof to wait under while it pours: wherever the nearest door, pavilion or other shelter is a long run away.</summary>
+         static void Shelters()
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json b/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
+index ba9608c..6bd0575 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
+@@ -3,6 +3,233 @@
+   "land": "soulValley",
+   "spots": ["all"], "newFloors": "after", "newSites": "after",
+   "stands": [
++    { "set": "the funeral road", "why": "L2296: lamps, paper on sticks and stones to kneel on at both edges of the Foothills road, so that one sees where it goes and for whom", "things": [
++      {"what":"stoneLantern","at":[-1287.12,1167.87],"face":305},
++      {"what":"stoneLantern","at":[-1282.28,1174.73],"face":305},
++      {"what":"paperOnStick","at":[-1309.96,1173.84],"face":278},
++      {"what":"paperOnStick","at":[-1308.84,1182.16],"face":278},
++      {"what":"kneelStone","at":[-1332.39,1189.25],"face":317},
++      {"what":"paperOnStick","at":[-1326.21,1194.95],"face":317},
++      {"what":"paperOnStick","at":[-1351.67,1192.46],"face":254},
++      {"what":"kneelStone","at":[-1353.93,1200.54],"face":254},
++      {"what":"stoneLantern","at":[-1376.1,1183.28],"face":303},
++      {"what":"stoneLantern","at":[-1371.5,1190.32],"face":303},
++      {"what":"paperOnStick","at":[-1390.93,1203.72],"face":299},
++      {"what":"paperOnStick","at":[-1386.87,1211.08],"face":299},
++      {"what":"kneelStone","at":[-1413.8,1202.8],"face":270},
++      {"what":"paperOnStick","at":[-1413.8,1211.2],"face":270},
++      {"what":"paperOnStick","at":[-1436.19,1206.16],"face":246},
++      {"what":"kneelStone","at":[-1439.61,1213.84],"face":246},
++      {"what":"stoneLantern","at":[-1456.64,1195.42],"face":214},
++      {"what":"stoneLantern","at":[-1463.56,1200.18],"face":214},
++      {"what":"paperOnStick","at":[-1471.63,1174.45],"face":221},
++      {"what":"paperOnStick","at":[-1477.97,1179.95],"face":221},
++      {"what":"kneelStone","at":[-1489.02,1153.97],"face":237},
++      {"what":"paperOnStick","at":[-1493.58,1161.03],"face":237},
++      {"what":"paperOnStick","at":[-1513.59,1143.58],"face":249},
++      {"what":"kneelStone","at":[-1516.61,1151.42],"face":249},
++      {"what":"stoneLantern","at":[-1540.42,1144.47],"face":294},
++      {"what":"stoneLantern","at":[-1536.98,1152.13],"face":294},
++      {"what":"paperOnStick","at":[-1563.82,1157.88],"face":316},
++      {"what":"paperOnStick","at":[-1557.78,1163.72],"face":316},
++      {"what":"kneelStone","at":[-1579.5,1179.63],"face":329},
++      {"what":"paperOnStick","at":[-1572.3,1183.97],"face":329},
++      {"what":"paperOnStick","at":[-1586.56,1205.32],"face":345},
++      {"what":"kneelStone","at":[-1578.44,1207.48],"face":345},
++      {"what":"stoneLantern","at":[-1598.16,1228.61],"face":352},
++      {"what":"stoneLantern","at":[-1589.84,1229.79],"face":352},
++      {"what":"paperOnStick","at":[-1593.66,1254.76],"face":29},
++      {"what":"paperOnStick","at":[-1586.34,1250.64],"face":29},
++      {"what":"kneelStone","at":[-1590.2,1271.76],"face":359},
++      {"what":"paperOnStick","at":[-1581.8,1271.84],"face":359},
++      {"what":"paperOnStick","at":[-1581.01,1292.42],"face":42},
++      {"what":"kneelStone","at":[-1574.79,1286.78],"face":42},
++      {"what":"stoneLantern","at":[-1567.14,1306.8],"face":46},
++      {"what":"stoneLantern","at":[-1561.26,1300.8],"face":46},
++      {"what":"paperOnStick","at":[-1569.36,1323.97],"face":328},
++      {"what":"paperOnStick","at":[-1562.24,1328.43],"face":328},
++      {"what":"kneelStone","at":[-1574.77,1350.18],"face":346},
++      {"what":"paperOnStick","at":[-1566.63,1352.22],"face":346},
++      {"what":"paperOnStick","at":[-1582.44,1373.41],"face":330},
++      {"what":"kneelStone","at":[-1575.16,1377.59],"face":330},
++      {"what":"stoneLantern","at":[-1599.25,1391.44],"face":321},
++      {"what":"stoneLantern","at":[-1592.75,1396.76],"face":321},
++      {"what":"paperOnStick","at":[-1616.49,1408.64],"face":305},
++      {"what":"paperOnStick","at":[-1611.71,1415.56],"face":305},
++      {"what":"kneelStone","at":[-1626.18,1431.12],"face":355},
++      {"what":"paperOnStick","at":[-1617.82,1431.88],"face":355},
++      {"what":"paperOnStick","at":[-1638.53,1443.57],"face":294},
++      {"what":"kneelStone","at":[-1635.07,1451.23],"face":294},
++      {"what":"stoneLantern","at":[-1662.01,1447.48],"face":281},
++      {"what":"stoneLantern","at":[-1660.39,1455.72],"face":281},
++      {"what":"paperOnStick","at":[-1686.6,1462.1],"face":322},
++      {"what":"paperOnStick","at":[-1680,1467.3],"face":322},
++      {"what":"kneelStone","at":[-1701.08,1480.85],"face":300},
++      {"what":"paperOnStick","at":[-1696.92,1488.15],"face":300},
++      {"what":"paperOnStick","at":[-1724.59,1490.6],"face":295},
++      {"what":"kneelStone","at":[-1721.01,1498.2],"face":295},
++      {"what":"stoneLantern","at":[-1746.67,1492.98],"face":253},
++      {"what":"stoneLantern","at":[-1749.13,1501.02],"face":253},
++      {"what":"paperOnStick","at":[-1771.91,1488.52],"face":265},
++      {"what":"paperOnStick","at":[-1772.69,1496.88],"face":265},
++      {"what":"kneelStone","at":[-1797.4,1492.97],"face":287},
++      {"what":"paperOnStick","at":[-1795,1501.03],"face":287},
++      {"what":"paperOnStick","at":[-1821.5,1503.71],"face":332},
++      {"what":"kneelStone","at":[-1814.1,1507.69],"face":332},
++      {"what":"stoneLantern","at":[-1835.51,1522.36],"face":305},
++      {"what":"stoneLantern","at":[-1830.69,1529.24],"face":305},
++      {"what":"paperOnStick","at":[-1853.94,1542.64],"face":340},
++      {"what":"paperOnStick","at":[-1846.06,1545.56],"face":340},
++      {"what":"kneelStone","at":[-1866.73,1562.09],"face":314},
++      {"what":"paperOnStick","at":[-1860.87,1568.11],"face":314},
++      {"what":"paperOnStick","at":[-1886.26,1577.75],"face":309},
++      {"what":"kneelStone","at":[-1880.94,1584.25],"face":309},
++      {"what":"stoneLantern","at":[-1901,1598.6],"face":308},
++      {"what":"stoneLantern","at":[-1895.8,1605.2],"face":308},
++      {"what":"paperOnStick","at":[-1920.41,1602.15],"face":246},
++      {"what":"paperOnStick","at":[-1923.79,1609.85],"face":246},
++      {"what":"kneelStone","at":[-1945.21,1595.71],"face":248},
++      {"what":"paperOnStick","at":[-1948.39,1603.49],"face":248},
++      {"what":"paperOnStick","at":[-1962.78,1579.5],"face":230},
++      {"what":"kneelStone","at":[-1968.22,1585.9],"face":230},
++      {"what":"stoneLantern","at":[-1989.78,1577.8],"face":271},
++      {"what":"stoneLantern","at":[-1989.62,1586.2],"face":271},
++      {"what":"paperOnStick","at":[-2004.18,1564.35],"face":208},
++      {"what":"paperOnStick","at":[-2011.62,1568.25],"face":208},
++      {"what":"kneelStone","at":[-2026.11,1548.25],"face":243},
++      {"what":"paperOnStick","at":[-2029.89,1555.75],"face":243},
++      {"what":"paperOnStick","at":[-2052.94,1549.78],"face":298},
++      {"what":"kneelStone","at":[-2049.06,1557.22],"face":298},
++      {"what":"stoneLantern","at":[-2076.69,1559.65],"face":297},
++      {"what":"stoneLantern","at":[-2072.91,1567.15],"face":297},
++      {"what":"paperOnStick","at":[-2100.47,1569.49],"face":295},
++      {"what":"paperOnStick","at":[-2096.93,1577.11],"face":295},
++      {"what":"kneelStone","at":[-2121.13,1583.92],"face":296},
++      {"what":"paperOnStick","at":[-2117.47,1591.48],"face":296},
++      {"what":"paperOnStick","at":[-2144.52,1590.86],"face":297},
++      {"what":"kneelStone","at":[-2140.68,1598.34],"face":297},
++      {"what":"stoneLantern","at":[-2167.62,1602.66],"face":297},
++      {"what":"stoneLantern","at":[-2163.78,1610.14],"face":297},
++      {"what":"paperOnStick","at":[-2190.77,1614.59],"face":298},
++      {"what":"paperOnStick","at":[-2186.83,1622.01],"face":298},
++      {"what":"kneelStone","at":[-2210.28,1616.18],"face":249},
++      {"what":"paperOnStick","at":[-2213.32,1624.02],"face":249},
++      {"what":"paperOnStick","at":[-2237.89,1620.25],"face":297},
++      {"what":"kneelStone","at":[-2234.11,1627.75],"face":297},
++      {"what":"stoneLantern","at":[-2261.59,1632.08],"face":303},
++      {"what":"stoneLantern","at":[-2257.01,1639.12],"face":303},
++      {"what":"paperOnStick","at":[-2281.07,1650.79],"face":323},
++      {"what":"paperOnStick","at":[-2274.33,1655.81],"face":323},
++      {"what":"kneelStone","at":[-2293.06,1674.72],"face":333},
++      {"what":"paperOnStick","at":[-2285.54,1678.48],"face":333},
++      {"what":"paperOnStick","at":[-2304.2,1700.2],"face":0},
++      {"what":"kneelStone","at":[-2295.8,1700.2],"face":0},
++      {"what":"stoneLantern","at":[-2308.61,1717.67],"face":300},
++      {"what":"stoneLantern","at":[-2304.39,1724.93],"face":300},
++      {"what":"paperOnStick","at":[-2328.9,1734.86],"face":316},
++      {"what":"paperOnStick","at":[-2322.9,1740.74],"face":316},
++      {"what":"kneelStone","at":[-2350.84,1742.68],"face":298},
++      {"what":"paperOnStick","at":[-2346.96,1750.12],"face":298},
++      {"what":"paperOnStick","at":[-2371.76,1759.82],"face":315},
++      {"what":"kneelStone","at":[-2365.84,1765.78],"face":315},
++      {"what":"stoneLantern","at":[-2392.09,1773.35],"face":297},
++      {"what":"stoneLantern","at":[-2388.31,1780.85],"face":297},
++      {"what":"paperOnStick","at":[-2415.24,1787.3],"face":314},
++      {"what":"paperOnStick","at":[-2409.36,1793.3],"face":314},
++      {"what":"kneelStone","at":[-2431.69,1807.75],"face":317},
++      {"what":"paperOnStick","at":[-2425.51,1813.45],"face":317},
++      {"what":"paperOnStick","at":[-2447.21,1829.09],"face":327},
++      {"what":"kneelStone","at":[-2440.19,1833.71],"face":327},
++      {"what":"stoneLantern","at":[-2466.25,1843.52],"face":304},
++      {"what":"stoneLantern","at":[-2461.55,1850.48],"face":304},
++      {"what":"paperOnStick","at":[-2487.94,1851.85],"face":279},
++      {"what":"paperOnStick","at":[-2486.66,1860.15],"face":279},
++      {"what":"kneelStone","at":[-2512.89,1862.75],"face":297},
++      {"what":"paperOnStick","at":[-2509.11,1870.25],"face":297},
++      {"what":"paperOnStick","at":[-2534.7,1878.76],"face":316},
++      {"what":"kneelStone","at":[-2528.7,1884.64],"face":316},
++      {"what":"stoneLantern","at":[-2549.33,1901.03],"face":327},
++      {"what":"stoneLantern","at":[-2542.27,1905.57],"face":327}
++    ] },
++    { "set": "the plum bank", "why": "E124.r1: the trees the words speak of", "things": [
++      {"what":"trees/plumBlossom","at":[-2395,838],"face":0,"height":5.5},
++      {"what":"trees/plumBlossom","at":[-2390,843],"face":0,"height":5},
++      {"what":"trees/plumBlossom","at":[-2384,848],"face":0,"height":6},
++      {"what":"trees/plumBlossom","at":[-2399,847],"face":0,"height":5.8},
++      {"what":"trees/plumBlossom","at":[-2395,850.4],"face":0,"height":5.2},
++      {"what":"trees/plumBlossom","at":[-2390,853],"face":0,"height":6.2},
++      {"what":"trees/plumBlossom","at":[-2400,852.4],"face":0,"height":5},
++      {"what":"trees/plumBlossom","at":[-2385,857],"face":0,"height":5.6},
++      {"what":"trees/plumBlossom","at":[-2389,832],"face":0,"height":5.2},
++      {"what":"trees/plumBlossom","at":[-2407,849],"face":0,"height":6},
++      {"what":"trees/plumBlossom","at":[-2409,854],"face":0,"height":5.4},
++      {"what":"plumJarRow","at":[-2389.07,813.36],"face":0,"up":0}
++    ] },
++    { "set": "signs on the four gates", "why": "E104.r1: low down, by the left hinge", "things": [
++      {"what":"gateSignRing","at":[-2246.29,3182.12],"face":39},
++      {"what":"gateSignThree","at":[-2229.28,3190.3],"face":219},
++      {"what":"gateSignWave","at":[-2235.66,3173.64],"face":39},
++      {"what":"gateSignHand","at":[-2239.91,3198.78],"face":219}
++    ] },
++    { "set": "a wall on the rim behind the Master's Tower", "why": "E110.2a: the floor ends over a drop of twenty metres", "things": [
++      {"what":"lowWallDry","at":[-2676.68,2400.13],"face":28},
++      {"what":"lowWallDry","at":[-2672.3,2396.71],"face":48},
++      {"what":"lowWallDry","at":[-2669.36,2391.99],"face":68},
++      {"what":"lowWallDry","at":[-2668.2,2386.56],"face":88},
++      {"what":"lowWallDry","at":[-2668.97,2381.06],"face":108},
++      {"what":"lowWallDry","at":[-2671.58,2376.15],"face":128},
++      {"what":"lowWallDry","at":[-2675.24,2372.74],"face":146}
++    ] },
++    { "set": "what the words of a place name, and nothing stood there", "why": "bare spots of the Soul Valley in the built land", "things": [
++      {"what":"stoneTable","at":[-3562.3,2538.3],"face":180},
++      {"what":"findsTray","at":[-3562.3,2538.2],"face":180,"up":0.8},
++      {"what":"chalkSlate","at":[-2892.6,3391.5],"face":0},
++      {"what":"saucerSlate","at":[-2891.9,3391.7],"face":0,"up":0},
++      {"what":"stoneLantern","at":[-2891.2,3391.2],"face":0},
++      {"what":"stepsStonePad","at":[-3512,550],"face":92,"up":0.08},
++      {"what":"stepsStonePad","at":[-3514,544],"face":74,"up":0.08},
++      {"what":"stepsStonePad","at":[-3512,538],"face":56,"up":0.08},
++      {"what":"stepsStonePad","at":[-3508,556],"face":152,"up":0.08},
++      {"what":"stepsStonePad","at":[-3506,550],"face":134,"up":0.08},
++      {"what":"stepsStonePad","at":[-3508,544],"face":116,"up":0.08},
++      {"what":"stepsStonePad","at":[-3506,538],"face":98,"up":0.08},
++      {"what":"stepsStonePad","at":[-3502,556],"face":194,"up":0.08},
++      {"what":"stepsStonePad","at":[-3500,550],"face":176,"up":0.08},
++      {"what":"stepsStonePad","at":[-3502,544],"face":158,"up":0.08},
++      {"what":"stepsStonePad","at":[-3500,538],"face":140,"up":0.08},
++      {"what":"stepsStonePad","at":[-3496,556],"face":236,"up":0.08},
++      {"what":"stepsStonePad","at":[-3494,550],"face":218,"up":0.08},
++      {"what":"stepsStonePad","at":[-3496,544],"face":200,"up":0.08},
++      {"what":"goodsStove","at":[-3455.8,567.3],"face":330},
++      {"what":"footBoards","at":[-3428.9,948.3],"face":0,"up":0.02},
++      {"what":"footBoards","at":[-3428.9,949.3],"face":0,"up":0.02},
++      {"what":"trees/roundLeaf","at":[-1754.9,705.4],"face":0,"height":6},
++      {"what":"ringedPool","at":[-1753.6,695.2],"face":0},
++      {"what":"hearthBanked","at":[-1762.7,711.5],"face":220},
++      {"what":"nature/flowers","at":[-1750.6,705.4],"face":0,"size":0.3},
++      {"what":"nature/flowers","at":[-1748.5,705.5],"face":55,"size":0.3},
++      {"what":"nature/flowers","at":[-1750.7,703.9],"face":110,"size":0.3},
++      {"what":"nature/flowers","at":[-1748.3,704],"face":165,"size":0.3},
++      {"what":"nature/flowers","at":[-1749.5,703.2],"face":220,"size":0.3},
++      {"what":"nature/flowers","at":[-1749.6,706.6],"face":275,"size":0.3},
++      {"what":"stoneBench","at":[-3493.7,2283.8],"face":135},
++      {"what":"seatCushion","at":[-3743.6,2536.9],"face":153},
++      {"what":"oilLampLit","at":[-3743,2537.2],"face":153},
++      {"what":"stepsStone05","at":[-3597.4,2057.9],"face":317},
++      {"what":"trees/roundLeaf","at":[-3600.2,2060.9],"face":0,"height":6.5},
++      {"what":"wallStumpA","at":[-3578.2,2047.8],"face":0},
++      {"what":"wallPegs","at":[-3578.2,2048.33],"face":0,"up":0.95},
++      {"what":"larderMouth","at":[-3592.5,2040.6],"face":180},
++      {"what":"gatePostStump","at":[-3588.6,2037.4],"face":0},
++      {"what":"nature/rock1","at":[-3576,2050.6],"face":0,"size":0.22},
++      {"what":"nature/rock2","at":[-3574.7,2050.6],"face":70,"size":0.22},
++      {"what":"nature/rock3","at":[-3573.4,2050.6],"face":140,"size":0.22},
++      {"what":"nature/rock1","at":[-3572.1,2050.6],"face":210,"size":0.22},
++      {"what":"nature/rock2","at":[-3570.8,2050.6],"face":280,"size":0.22},
++      {"what":"nature/rock1","at":[-3570.8,2049.3],"face":0,"size":0.22},
++      {"what":"nature/rock2","at":[-3570.8,2048],"face":50,"size":0.22},
++      {"what":"nature/rock3","at":[-3570.8,2046.7],"face":100,"size":0.22}
++    ] },
+     { "set": "the way down under the Circle", "why": "c75: in the grass past the edge of the Circle's stone floor, coming up away from the ring", "things": [{"what":"circleStair","at":[-2791.4,2165.8],"face":190,"up":0}] },
+     { "set": "cuts over cuts", "why": "L2320", "things": [{"what":"lastWordCuts","at":[-1106.7,1962.3],"on":"lastWordStone","within":20}] },
+     { "set": "stones at the roadside for what stands off it", "why": "L2286: where each path leaves its way: two broken gate posts and a way mark", "things": [
+@@ -138,7 +365,7 @@
+   "mineName": "the Gorgehead jade workings",
+   "places": [
+     { "id": "inwardCircle", "name": "the Circle That Faces Inward", "keeps": "inwardCircle", "model": "inwardCircle", "size": [32, 32, 8], "near": [-2790, 2190], "to": 6, "rise": 3, "on": "level" , "about": [{"what": "stoneLantern", "at": [-4, 18.5]}, {"what": "stoneLantern", "at": [4, 18.5]}, {"what": "potClay", "at": [-5.4, 19.2]}, {"what": "potClay", "at": [5.4, 19.2]}, {"what": "trees/deadTree", "at": [-19, -8], "height": 8}, {"what": "trees/deadTree", "at": [19.5, -5], "height": 7}, {"what": "pavingBroken", "at": [12.5,14.9], "turn": 40}, {"what": "pavingBroken", "at": [19.1,3.4], "turn": 80}, {"what": "pavingBroken", "at": [16.8,-9.7], "turn": 120}, {"what": "pavingBroken", "at": [6.6,-18.2], "turn": 160}, {"what": "pavingBroken", "at": [-6.6,-18.2], "turn": 200}, {"what": "pavingBroken", "at": [-16.8,-9.7], "turn": 240}, {"what": "pavingBroken", "at": [-19.1,3.4], "turn": 280}, {"what": "pavingBroken", "at": [-12.5,14.9], "turn": 320}, {"what": "wallStumpB", "at": [21.5,-8.7], "turn": 112}, {"what": "wallStumpB", "at": [11.6,-20.1], "turn": 150}, {"what": "wallStumpB", "at": [-14.9,-17.8], "turn": 220}, {"what": "wallStumpB", "at": [-20.1,11.6], "turn": 300}, {"what": "lanternFallen", "at": [10,18.7], "turn": 28}, {"what": "lanternFallen", "at": [-21.4,-3], "turn": 262}, {"what": "lanternFallen", "at": [3,-21.2], "turn": 172}, {"what": "paperOnStick", "at": [5,20], "turn": 14}, {"what": "paperScraps", "at": [-7.1,19.5], "turn": 340}]},
+-    { "id": "stillPool", "way": [[-2666.3,1973.5],[-2669.7,1971.4],[-2673.2,1969.5],[-2677.1,1968.7],[-2680.9,1969.8],[-2684.6,1971.2],[-2688.6,1971.5],[-2692.6,1971.5],[-2696.5,1971.1],[-2700.2,1969.5],[-2703.8,1967.7],[-2707.4,1966],[-2710.9,1964],[-2714.1,1961.7],[-2716.9,1958.8],[-2719.9,1956.1],[-2723.3,1954],[-2726.8,1952.1],[-2730,1949.8],[-2732.8,1946.9],[-2735.7,1944.1],[-2738.5,1941.3],[-2741.7,1938.9],[-2745.2,1937],[-2748.8,1935.2],[-2752.4,1933.4],[-2755.8,1931.5],[-2758.9,1928.9],[-2761.7,1926],[-2764.6,1923.2],[-2767.4,1920.5],[-2770.8,1918.3],[-2774.3,1916.5],[-2777.9,1914.7],[-2781.5,1912.9],[-2785.1,1911.1],[-2788.7,1909.3],[-2792.4,1907.8],[-2796.3,1907.5],[-2800.3,1907.5],[-2804.3,1907.2],[-2808,1905.6],[-2811.3,1903.4],[-2813.8,1900.3],[-2815.6,1896.8],[-2817.4,1893.2],[-2819.3,1889.7],[-2821.5,1886.3],[-2824.1,1883.3],[-2826.1,1879.8],[-2827.9,1876.3],[-2829.7,1872.7],[-2831.7,1869.2],[-2834.6,1866.5],[-2838.1,1864.5],[-2841.4,1862.3],[-2844.4,1859.7],[-2847.9,1857.7],[-2851.4,1855.9],[-2855,1854.1],[-2858.6,1852.3],[-2862.2,1850.5],[-2865.8,1848.8],[-2869.3,1847],[-2872.9,1845.2],[-2876.6,1843.7],[-2880.6,1843.1],[-2884.2,1841.5],[-2887.9,1840],[-2891.9,1839.5],[-2895.9,1839.5],[-2899.8,1839.3],[-2903.6,1837.8],[-2907.2,1836.1],[-2910.7,1834.3],[-2914.3,1832.5],[-2917.9,1830.7],[-2921.5,1828.9],[-2925,1827.1],[-2928.6,1825.3],[-2932.3,1823.8],[-2936.3,1823.5],[-2940.3,1823.5],[-2944.3,1823.2],[-2947.9,1821.7],[-2951.4,1819.7],[-2954.6,1817.2],[-2957.8,1814.9],[-2961.3,1812.9],[-2964.3,1810.4],[-2966.5,1807],[-2968.5,1803.6],[-2971.2,1800.6],[-2974,1797.8],[-2976.8,1795],[-2979.3,1792.6]], "name": "the Pool Without a Reflection", "keeps": "reflectionlessPool", "model": "stillPool", "size": [15, 15, 2.2], "near": [-2950, 1850], "to": 220, "rise": 2.5, "on": "level", "clear": 7, "path": 600, "about": [{ "what": "trees/deadTree", "at": [-10, 4], "height": 7 }, { "what": "trees/plumBlossom", "at": [10.5, -3], "height": 5.5 }, {"what": "trees/huangshanPine", "at": [-9.6,-7], "height": 9}, {"what": "trees/huangshanPine", "at": [9.8,-8.4], "height": 10}, {"what": "trees/deadTree", "at": [-3.6,-11.4], "height": 9}, {"what": "trees/deadTree", "at": [4.2,-11.8], "height": 8}, {"what": "trees/huangshanPine", "at": [-12.4,-1], "height": 8.5}, {"what": "seatStone", "at": [-9.6,5.4], "turn": 120}] },
++    { "id": "stillPool", "way": [[-2666.3,1973.5],[-2669.7,1971.4],[-2673.2,1969.5],[-2677.1,1968.7],[-2680.9,1969.8],[-2684.6,1971.2],[-2688.6,1971.5],[-2692.6,1971.5],[-2696.5,1971.1],[-2700.2,1969.5],[-2703.8,1967.7],[-2707.4,1966],[-2710.9,1964],[-2714.1,1961.7],[-2716.9,1958.8],[-2719.9,1956.1],[-2723.3,1954],[-2726.8,1952.1],[-2730,1949.8],[-2732.8,1946.9],[-2735.7,1944.1],[-2738.5,1941.3],[-2741.7,1938.9],[-2745.2,1937],[-2748.8,1935.2],[-2752.4,1933.4],[-2755.8,1931.5],[-2758.9,1928.9],[-2761.7,1926],[-2764.6,1923.2],[-2767.4,1920.5],[-2770.8,1918.3],[-2774.3,1916.5],[-2777.9,1914.7],[-2781.5,1912.9],[-2785.1,1911.1],[-2788.7,1909.3],[-2792.4,1907.8],[-2796.3,1907.5],[-2800.3,1907.5],[-2804.3,1907.2],[-2808,1905.6],[-2811.3,1903.4],[-2813.8,1900.3],[-2815.6,1896.8],[-2817.4,1893.2],[-2819.3,1889.7],[-2821.5,1886.3],[-2824.1,1883.3],[-2826.1,1879.8],[-2827.9,1876.3],[-2829.7,1872.7],[-2831.7,1869.2],[-2834.6,1866.5],[-2838.1,1864.5],[-2841.4,1862.3],[-2844.4,1859.7],[-2847.9,1857.7],[-2851.4,1855.9],[-2855,1854.1],[-2858.6,1852.3],[-2862.2,1850.5],[-2865.8,1848.8],[-2869.3,1847],[-2872.9,1845.2],[-2876.6,1843.7],[-2880.6,1843.1],[-2884.2,1841.5],[-2887.9,1840],[-2891.9,1839.5],[-2895.9,1839.5],[-2899.8,1839.3],[-2903.6,1837.8],[-2907.2,1836.1],[-2910.7,1834.3],[-2914.3,1832.5],[-2917.9,1830.7],[-2921.5,1828.9],[-2925,1827.1],[-2928.6,1825.3],[-2932.3,1823.8],[-2936.3,1823.5],[-2940.3,1823.5],[-2944.3,1823.2],[-2947.9,1821.7],[-2951.4,1819.7],[-2954.6,1817.2],[-2957.8,1814.9],[-2961.3,1812.9],[-2964.3,1810.4],[-2966.5,1807],[-2968.5,1803.6],[-2971.2,1800.6],[-2974,1797.8],[-2976.8,1795],[-2979.3,1792.6]], "name": "the Pool Without a Reflection", "keeps": "reflectionlessPool", "model": "slabPool", "size": [12.5, 11, 4], "near": [-2950, 1850], "to": 220, "rise": 2.5, "on": "level", "clear": 7, "path": 600, "about": [{ "what": "trees/deadTree", "at": [-10, 4], "height": 7 }, { "what": "trees/plumBlossom", "at": [10.5, -3], "height": 5.5 }, {"what": "trees/huangshanPine", "at": [-9.6,-7], "height": 9}, {"what": "trees/huangshanPine", "at": [9.8,-8.4], "height": 10}, {"what": "trees/deadTree", "at": [-3.6,-11.4], "height": 9}, {"what": "trees/deadTree", "at": [4.2,-11.8], "height": 8}, {"what": "trees/huangshanPine", "at": [-12.4,-1], "height": 8.5}, {"what": "seatStone", "at": [-9.6,5.4], "turn": 120}] },
+     { "id": "weepingStele", "name": "the Weeping Stele", "keeps": "weepingStele", "model": "weepingStele", "size": [6, 6, 6], "near": [-2440, 2330], "to": 280, "rise": 2.5, "on": "hill", "clear": 6, "path": 600, "about": [{ "what": "trees/deadTree", "at": [6, -2], "height": 6 }, {"what": "paperOnStick", "at": [-4.2,1.4]}, {"what": "paperOnStick", "at": [3,4.4], "turn": 35}, {"what": "paperScraps", "at": [3.4,5.8]}, {"what": "potClay", "at": [-3.6,3.6]}, {"what": "stoneLantern", "at": [3.9,3.2]}] },
+     { "id": "lastWord", "name": "the Stone of the Last Word", "keeps": "hpLastWord", "model": "lastWordStone", "size": [5, 4, 3], "near": [-1250, 1900], "to": 280, "rise": 2, "on": "level", "clear": 5 , "about": [{"what": "seatStone", "at": [-4.6, 4.6], "turn": 60}, {"what": "potClay", "at": [3.6, 3.4]}, {"what": "trees/deadTree", "at": [-6.5, -4.5], "height": 6.5}, {"what": "nature/rock1", "at": [5.8, -3.6], "size": 1}, {"what": "gatePostStump", "at": [-2.4,8]}, {"what": "gatePostStump", "at": [2.4,8], "turn": 50}, {"what": "paperScraps", "at": [1.6,4.6]}, {"what": "trees/huangshanPine", "at": [7,2.6], "height": 8}]},
+     { "id": "ruinedYamen", "name": "the ruined yamen", "keeps": "terror_soulValley", "model": "ruinedYamen", "size": [18.4, 14, 8], "near": [-3250, 2080], "to": 280, "rise": 3, "on": "level", "clear": 9, "path": 900, "about": [{ "what": "trees/deadTree", "at": [-12, 5], "height": 8 }, { "what": "trees/deadTree", "at": [13, 2], "height": 6.5 }, {"what": "pavingBroken", "at": [-4.4,14.8], "turn": 90}, {"what": "pavingBroken", "at": [0,19.2], "turn": 270}, {"what": "pavingBroken", "at": [-4.8,10.2]}, {"what": "wallStumpA", "at": [-9.8,13.2], "turn": 90}, {"what": "wallStumpB", "at": [-9.4,18], "turn": 90}, {"what": "rubbleHeap", "at": [-10.6,4]}, {"what": "lanternFallen", "at": [-8.4,15.6]}, {"what": "judgeSeat", "at": [-7,9]}, {"what": "kneelStone", "at": [-7,12.4], "turn": 180}] },
