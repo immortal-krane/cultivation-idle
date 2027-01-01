@@ -31,6 +31,7 @@ Each land is built once. Put these in first, in this order, then the new ones:
 | MA7 | The eight beds in open water five times as thick, without gaps | measured: open water, 2 m deep, with a strip of bank in five of them, where nothing grows |
 | G8 | Reeds round the marsh bones (-23.6/-3897.8) | the find stays where it is |
 | WD3 | The old wood gets broad trees and twisted ones, no palms; two `stiltTree`, ten root mats | they look for free ground themselves |
+| VJ8 | `"lawn": 0.1` beside `"floor"`: earth, not grass, under wide-standing trees too. **Does nothing without the C# in `e10-jungle-temple-court`**; before that patch the word is passed over | read in the code |
 | WD4 | A headland at 10655/-5155, 22 m higher, that falls into the sea | there is a cliff of 15 m there today. The Order of the Long Rope lies 90 m north of it |
 | WD5 | Trodden ways of the herds: Herder's Count to the Tents, the Walking Grove and the river, and under the Watcher's Platform | paint only, no height changes |
 | WD6 | A red grove round an old stilt tree at 9130/-5388, past the Last Red Cord; no path leads there | slope of 6 m in 40 |
