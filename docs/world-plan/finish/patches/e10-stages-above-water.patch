@@ -1,0 +1,62 @@
+diff --git a/shared/world/spots/blackwindMarsh.json b/shared/world/spots/blackwindMarsh.json
+index 78b2b4c..5428b25 100644
+--- a/shared/world/spots/blackwindMarsh.json
++++ b/shared/world/spots/blackwindMarsh.json
+@@ -9234,6 +9234,7 @@
+       "model": "landingStage",
+       "at": [-2484.86, -3100.99],
+       "facing": 146.5,
++      "up": 0.45,
+       "prop": true
+      }
+     ],
+diff --git a/shared/world/spots/cloudpiercer.json b/shared/world/spots/cloudpiercer.json
+index 0854bc5..cc73187 100644
+--- a/shared/world/spots/cloudpiercer.json
++++ b/shared/world/spots/cloudpiercer.json
+@@ -421,12 +421,14 @@
+       "model": "landingStage",
+       "at": [11103.34, 2680.23],
+       "facing": 186.7,
++      "up": 0.45,
+       "prop": true
+      },
+      {
+       "model": "landingStage",
+       "at": [11098.53, 2636.25],
+       "facing": 186.7,
++      "up": 0.45,
+       "prop": true
+      }
+     ],
+diff --git a/shared/world/spots/fallenBattlefield.json b/shared/world/spots/fallenBattlefield.json
+index e629050..1f8b6b9 100644
+--- a/shared/world/spots/fallenBattlefield.json
++++ b/shared/world/spots/fallenBattlefield.json
+@@ -1890,12 +1890,14 @@
+       "model": "landingStage",
+       "at": [3689.22, -2458.01],
+       "facing": 24.7,
++      "up": 0.4,
+       "prop": true
+      },
+      {
+       "model": "landingStage",
+       "at": [3709.88, -2421.6],
+       "facing": 24.7,
++      "up": 0.4,
+       "prop": true
+      }
+     ],
+diff --git a/shared/world/spots/ghostlightFens.json b/shared/world/spots/ghostlightFens.json
+index 1b9744a..837992a 100644
+--- a/shared/world/spots/ghostlightFens.json
++++ b/shared/world/spots/ghostlightFens.json
+@@ -2929,6 +2929,7 @@
+       "model": "landingStage",
+       "at": [-4211.54, -5872.95],
+       "facing": 275.5,
++      "up": 0.45,
+       "prop": true
+      }
+     ],

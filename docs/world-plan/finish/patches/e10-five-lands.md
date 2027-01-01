@@ -27,8 +27,8 @@ Each land is built once. Put these in first, in this order, then the new ones:
 | CL3 | Before the Hall Above the Cloud: swept earth, a paved way from the stair's head, a row of slabs, six lanterns, no tree | level at 260 m. The Man on the Last Step keeps his place. `swordCourt` was not used: it is a ruin |
 | CL4 | Roofs on the second and fourth landings in place of benches; bare rock and no firs from the third landing up | both landings level and free |
 | CL5 | 16 big boulders with loose stones at the feet of steep rock along the three roads | 25 to 57 m from the road, where the ground jumps 16 to 24 m |
-| MA6 | A boardwalk from the north ground to the deck of the Outer Quarter, -2838/-3254 to -2778.6/-3255 | from the walk in World-e8 only: the Marsh's tiles are not on this PC now |
-| MA7 | The eight beds in open water five times as thick, without gaps | not measured, same reason. They grow only where there is water |
+| MA6 | A boardwalk from the north ground to the deck of the Outer Quarter, -2838/-3254 to -2778.6/-3255 | measured on the built Marsh on 1 January, 03:42: wet sedge under it, -1 to 1 m; both ends on firm ground |
+| MA7 | The eight beds in open water five times as thick, without gaps | measured: open water, 2 m deep, with a strip of bank in five of them, where nothing grows |
 | G8 | Reeds round the marsh bones (-23.6/-3897.8) | the find stays where it is |
 | WD3 | The old wood gets broad trees and twisted ones, no palms; two `stiltTree`, ten root mats | they look for free ground themselves |
 | WD4 | A headland at 10655/-5155, 22 m higher, that falls into the sea | there is a cliff of 15 m there today. The Order of the Long Rope lies 90 m north of it |
@@ -51,7 +51,7 @@ On a scratch copy with all eleven patches in: they apply in the order above, and
 ## Left open
 
 - **The reeds' paleness (FE1).** One colour serves all lands. A pale kind would be the 41st in the table of wild plants, and from the 41st on the sheets of far pictures are twice as big in every land.
-- **MA5, water under the Gate over the Water.** The islet is heaped up by the layout of the place. Lowering it changes how eight houses stand, and the Marsh's ground cannot be measured until its tiles are here.
+- **MA5, water under the Gate over the Water.** The islet is heaped up by the layout of the place. Measured now: level at 1 m, water 2 m deep round it. Its people walk and stand on the open ground between the houses, and four of its houses come down to that ground by their own steps, so water there needs new walks, new steps and new places for its people. Not worth it before the big run. The stage at its shore is mended (`e10-stages-above-water`).
 - **MA7's black pool** is prep-code's (the water).
 - **CL6, falls that turn to mist.** The plan of this land has no falls at all (`courses` is empty). Not written.
 - **CL8, the upright cut near 1240.** "1240" is a place in a picture, not on the map. Somebody has to find the cliff in the game first.
