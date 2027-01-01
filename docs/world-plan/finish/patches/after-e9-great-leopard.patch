@@ -1,0 +1,91 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Great.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Great.cs
+new file mode 100644
+index 000000000..9cac68439
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Great.cs
+@@ -0,0 +1,27 @@
++// One secret great beast (L2941; the owner's yes of 25 December: one, from a body the game has, with its kind's usual pay and no more). On some nights, one in four, in the last hours before the sun is up, one of the snow
++// leopards on a hunting ground of the Cloudpiercer Peaks is no common one: nearly twice as large, and its coat holds a little light. Nobody says so anywhere, and no page knows of it.
++//
++// It is a snow leopard to the engine in everything: as strong, as quick to strike, and it leaves what they leave. It takes the place of one and does not come besides. There is never more than one. Whoever sees it and
++// goes may not see it again for days. Nothing is saved. -nogreatbeast leaves it out.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Herd
++    {
++        const string GreatOf = "snowLeopard"; const float Larger = 1.75f, FirstHour = 3f, LastHour = 6.3f; static readonly bool noGreat = Route.Flag("-nogreatbeast");
++        /// <summary>For the check: it comes at any hour of any day; and the one that is there.</summary>
++        internal static bool wishGreat;
++        internal Quarry Great { get { return great != null && great.Alive ? great : null; } }
++        Quarry great;
++
++        static bool ItsNight { get { uint h = (uint)(TownNews.Day * 374761393 + 977); h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 3) == 0; } }
++
++        /// <summary>One has just come, where nobody saw it (Come): whether it is the one.</summary>
++        void Greatest(Quarry q)
++        {
++            if (noGreat || q.breed.id != GreatOf || Great != null || !wishGreat && (Hour < FirstHour || Hour >= LastHour || !ItsNight)) return;
++            var b = q.beast; b.transform.localScale *= Larger; b.tall *= Larger; b.half *= Larger; b.deep *= Larger; b.Shine(new Color(0.34f, 0.42f, 0.5f, 0f)); great = q;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Great.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Great.cs.meta
+new file mode 100644
+index 000000000..2198d13ee
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Great.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 2b7f4c90e6a14d3d8c15f9a06e73d8b4
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+index c5c37241c..9dfb23c8a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+@@ -315,7 +315,7 @@ namespace AscendantDao.Game
+             }
+             var q = new Quarry { uid = (next++).ToString(), breed = b, home = middle, room = room, yaw = UnityEngine.Random.value * 360f, goal = at, timer = UnityEngine.Random.value * 2f };
+             q.beast = UnityEngine.Object.Instantiate(made, at, Quaternion.Euler(0, q.yaw, 0), root); if (q.beast.hover <= 0f) Breeze.Walks(q.beast.transform, q.beast.half + 0.3f);
+-            all.Add(q); Bear(q); return q;
++            all.Add(q); Bear(q); Greatest(q); return q;
+         }
+ 
+         /// <summary>Whether something that size at a place would be seen by them now: before the lens, near enough to notice, and nothing solid between.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Great.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Great.cs
+new file mode 100644
+index 000000000..e85ddd10b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Great.cs
+@@ -0,0 +1,23 @@
++// The great snow leopard of the Cloudpiercer Peaks (Herd.Great.cs; -only great): one of its kind is it when it is wished for, never two, as strong as the others by the engine's word. It is looked at, not fought. With
++// -nogreatbeast it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void GreatPart() { More["great"] = t => t.GreatRun(); }
++
++        IEnumerator GreatRun()
++        {
++            var h = Hunts.Here; if (h == null || !k.Engine.Hunts) { Say(false, "great: there are no hunts"); yield break; } const string There = "cloudpiercer"; Weather.Here.Hold("clear"); k.clock.hour = 5f; var gate = System.Array.Find(k.places, q => q.region == There && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "great: no arrival"); yield break; }
++            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(There) != null && Land.Of(There).sites != null, 60f); var l = Land.Of(There); var ground = l != null && l.sites != null ? l.sites.Nearest("hunt", gate.at, 1e6f) : null; if (ground == null) { Say(false, "great: no hunting ground"); yield break; }
++            Herd.wishGreat = true; var off = ground.at + (gate.at - ground.at).normalized * 55f; off.y = w.world.CoarseHeight(off.x, off.z) + 2f; yield return Put(off, Beings.Yaw(ground.at - off));
++            for (int n = 0; n < 4 && (h.Herd == null || h.Herd.Great == null); n++) { yield return Until(() => h.Herd != null && h.Herd.Great != null, 20f); if (h.Herd != null && h.Herd.Great != null) break; yield return Put(gate.at, gate.facing); yield return Until(() => h.Herd == null, 15f); yield return Put(off, Beings.Yaw(ground.at - off)); } // which kinds come is by lot: another herd
++            Herd.wishGreat = false; var g = h.Herd != null ? h.Herd.Great : null; Say(g != null, "great: " + (g != null ? "it is there, " + g.beast.tall.ToString("0.0") + " m tall" : "it has not come, in four herds")); if (g == null) yield break;
++            int same = 0; foreach (var q in h.Herd.all) if (q != g && q.Alive && q.breed.id == g.breed.id) { same++; if (g.beast.tall < q.beast.tall * 1.5f) same = -99; } Say(same >= 0, "great: larger than each of the " + Mathf.Max(0, same) + " others of its kind"); if (h.Refused.Length > 0) said.Add("LOOK great: this account may not hunt here: " + h.Refused);
++            var at = g.At + Vector3.up * g.beast.tall * 0.6f; var side = g.beast.transform.right * 5f + g.beast.transform.forward * 2.5f; yield return From(at + side + Vector3.up * 0.8f, at, "great-near"); at = g.At + Vector3.up; yield return From(at + side * 4f + Vector3.up * 2f, at, "great-far");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Great.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Great.cs.meta
+new file mode 100644
+index 000000000..e648a358a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Great.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 95e3d07ab2c64f18a7d6413bc08fe52d
