@@ -60,7 +60,9 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `after-e9-wolves-in-den` | pack | living-world. **Touches the hunt: comes off if its checks are red** |
 | `after-e9-no-flakes-indoors` | pack | living-world. Switch `-flakesindoors`; after: `-only roomflakes -shots` |
 
-**Off the list until mended (03:57):** `e10-isles-fort-and-temple` (its two stairs are not in `STAIRS` of `src/steam/mapFacts.ts`, so the map's test fails; **mended 1 January by ex-lands-2:** the patch now brings both, and the map's test passes, 23 of 23 with two others), `e10-isles-pirates-rock` (sits on top of it; goes on again), `e10-kunlun-hornfold` (its own test finds no `hornPost` at Hornfold).
+**Off the list until mended (03:57):** `e10-isles-fort-and-temple` (its two stairs are not in `STAIRS` of `src/steam/mapFacts.ts`, so the map's test fails; **mended 1 January by ex-lands-2:** the patch now brings both, and the map's test passes, 23 of 23 with two others), `e10-isles-pirates-rock` (sits on top of it; goes on again), `e10-kunlun-hornfold` (its own test finds no `hornPost` in the kit; the post stands in its place and no patch takes it away. It goes on once `horn-post-beast-hoop` is in the kit; its wall `lowWallDry` is not built yet).
+
+**Once all patches are on, run `node scripts/ship-map.mjs`** and commit `src/steam/mapShipped.ts` with them: 17 places in Willowmere, the Azure Foothills, the Red Dust and Cloudpiercer moved a thing by a few metres, and until then `mapMarks.test.ts` fails at "what ships is what shared/world says". Tried 1 January on a copy with the 46 of `set-10.txt` and six of ex-lands-2 (the three above, `e10-stages-three-lands`, `e10-frostpeak-last-step-clear`, `e10-ember-night-doors`), the two new kit pieces in `kit.json` and the map written anew: `src/steam/checks`, `mapMarks.test.ts` and `engine.test.ts`, 619 of 619.
 
 **Still to come before the last pack:** the Soul Valley, a second patch each for Willowmere and the Azure Foothills (WI1, WI2, WI4, AZ6 to AZ8), the three named above, and the pieces that PIECES.md does not call BUILT.
 
