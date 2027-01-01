@@ -382,3 +382,18 @@ the night's script, one house first. Only four orders can be open at once, so `e
 Not in it: stalls, fields, rings and caves (no door to go through; they follow once the houses answer), and a lot bid on (no sale was running). The older checks `newdeeds` and `newwords` asked the engine and drew the answer themselves,
 so the rows that rest on them alone show no click in the window either.
 **Deeds at places out of doors** (1 January, E005.2b E005.2c E018.2a E022.1e E026.2a E031.2b E034.2f E047.1e E059.1c E102.1 E252.1b E258.1c E405.o1 E427.1d) have a check of their own now: `-savecheck lastlands -only errands -errands <list>`, lists in `finish/errands/`, the cultivator by `test-account.mjs <folder> errands azureFoothills <sect>`. Somebody is set down before the person, the use key opens the page, each button is clicked in the window, and what changed in the save is written down. They do not walk there from afar. It is in World-e8-check and waits at the end of the queue (`e8-errands.sh`); never started. Of the good column (E258.1c) only the taking up is clicked: the three buckets want the walk.
+
+## The night of 31 December in World-e8, to its end (1 January, 03:17)
+
+The results lie in `unity/out/e8/n-*`. By the owner's decision of 1 January no further round follows: everything is built first, then one big test. The queue behind the night's script was never started (clicks in the houses and out of doors, aimed views, the code trial in World-e8-code); its scripts become parts of the big test.
+
+| What | Where | State |
+|---|---|---|
+| Seven things without a line: two benches, two stoves, a stage, a shelf, a star hall's bench | inns, teahouse, halls | mended by `after-e8-room-lines`, in World-e9, not seen yet |
+| Camera in one's hair for 0.3 and 0.5 s | cross tower in Kunlun, divers' house in the Wilds | `turn-in-time` is in World-e9, not measured |
+| Riding stops 6 m from the door, 1.4 m on, against a collider | `resCommonE` at -109/35 | open, not looked into |
+| After the search no name comes across the screen, and the key still offers "Search the cairn" | `azureCairn` | open: the game or the check, not known |
+| Nobody at the fire at 10 o'clock | Ember | open: the game or the check, not known |
+| The one who was followed stops 3.1 m from the door | `daywalked` | open: the game or the check, not known |
+| `cabinC` at -821: no door of that name | Azure | the check's name only |
+| `n-dusk-round`: no whole answer | | not tested |
