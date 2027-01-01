@@ -1,0 +1,6 @@
+E102.1 | 20 | soulValley:borrowersMarket.ledger | Borrow something | spoon | Borrow it
+E102.1 | 20 | soulValley:borrowersMarket.ledger | Borrow something | An umbrella | Borrow it
+E102.1 | 20 | soulValley:borrowersMarket.ledger | Borrow something | soldier’s whistle | Borrow it
+E102.1 | 10 | soulValley:lampWard.feng | the nun’s spoon
+E102.1 | 10 | soulValley:lampOrchids.yu | Show her the umbrella
+E102.1 | 10 | soulValley:townGorgeHead.shen | the soldier’s whistle

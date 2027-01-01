@@ -160,7 +160,8 @@ namespace AscendantDao.Game
         static bool Leads(string q) { return !(q == "Close" || q == "Walk on" || q.StartsWith("Back", System.StringComparison.Ordinal) || q.StartsWith("More (", System.StringComparison.Ordinal) || q.StartsWith("Other goods", System.StringComparison.Ordinal) || q.StartsWith("See the rest", System.StringComparison.Ordinal)); }
 
         // What a click can change in the save: stones, goods, the body, who is known, what is ordered, lent and read. Asked for off the main thread, for the engine may be at work.
-        IEnumerator State(System.Action<Dictionary<string, string>> then)
+        IEnumerator State(System.Action<Dictionary<string, string>> then) { return StateOf(k, then); }
+        internal static IEnumerator StateOf(SaveKeeper k, System.Action<Dictionary<string, string>> then)
         {
             var ask = System.Threading.Tasks.Task.Run(() => AscendantDao.Crossplay.JsonValue.Parse(k.Engine.Row(""))); float end = Time.realtimeSinceStartup + 30f; while (!ask.IsCompleted && Time.realtimeSinceStartup < end) yield return null;
             var all = new Dictionary<string, string>(); if (ask.Status == System.Threading.Tasks.TaskStatus.RanToCompletion)
@@ -177,7 +178,7 @@ namespace AscendantDao.Game
             all[head] = v.AsNumber() != null ? v.AsNumber().Value.ToString("0.##", CultureInfo.InvariantCulture) : v.AsString() ?? "yes";
         }
         /// <summary>What is different, in words, or "". The hours go by of themselves, so one of them is nothing.</summary>
-        static string Changed(Dictionary<string, string> a, Dictionary<string, string> b)
+        internal static string Changed(Dictionary<string, string> a, Dictionary<string, string> b)
         {
             if (a.Count == 0 || b.Count == 0) return ""; var said = new List<string>(); var names = new SortedSet<string>(a.Keys, System.StringComparer.Ordinal); names.UnionWith(b.Keys);
             foreach (string one in names)

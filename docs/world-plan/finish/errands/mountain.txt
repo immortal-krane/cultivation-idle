@@ -1,0 +1,6 @@
+E047.1e | 10 | azureFoothills:townMountain.lu | for the climb | A stick with nine notches | Borrow it
+E047.1e | 10 | azureFoothills:townMountain.lu | for the climb | Straw shoes | Borrow it
+E047.1e | 10 | azureFoothills:townMountain.lu | for the climb | A broad hat | Borrow it
+E047.1e | 10 | azureFoothills:townMountain.lu | whose the nine notches are
+E047.1e | 10 | azureFoothills:townMountain.qing | the shoes with iron teeth
+E047.1e | 10 | azureFoothills:townMountain.mao | Go past him in the broad hat

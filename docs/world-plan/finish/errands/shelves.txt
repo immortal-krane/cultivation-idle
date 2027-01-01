@@ -1,0 +1,6 @@
+E034.2f | 8 | azureFoothills:azureShelves.tie | drill store | A quilted coat | Borrow it
+E034.2f | 8 | azureFoothills:azureShelves.tie | drill store | Two sandbags | Borrow it
+E034.2f | 8 | azureFoothills:azureShelves.tie | drill store | Forty feet of rope | Borrow it
+E034.2f | 8 | azureFoothills:azureShelves.junior | Put on the quilted coat
+E034.2f | 8 | azureFoothills:azureShelves.junior | Show what you have on your ankles
+E034.2f | 8 | azureFoothills:azureSword.heng | whether the rope is long enough

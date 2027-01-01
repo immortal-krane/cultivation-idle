@@ -1,0 +1,15 @@
+# an account made with "errands azureFoothills azureCloud". row | hour | who | the words of each button
+E005.2b | 10 | willowmere:heronwatch.chai | boat shed lends | long rod | Borrow it
+E005.2b | 10 | willowmere:heronwatch.eel | Show the long rod
+E005.2c | 10 | willowmere:heronwatch.cao | Give them something | Hand Net
+E018.2a | 10 | willowmere:townReedLanding.bian | what she can lend you | long leather sleeve | Borrow it
+E018.2a | 10 | willowmere:townReedLanding.bian | Put on the long sleeve
+E026.2a | 20 | willowmere:tipsyHeron.storyteller | Ask what lies under the long dyke
+E022.1e | 10 | willowmere:townGoosewater.washing | Sit down and cultivate
+E427.1d | 10 | azureFoothills:blueBowlKiln.sun | What else is there | Show what you kept
+E427.1d | 10 | azureFoothills:blueBowlKiln.sun | Ask about the shard from the sands
+E059.1c | 10 | redDust:zhuoFamilyVinegarCourt.mai | Bring her rice for vinegar | Yeast Cake | Order
+# asked once first: only who has been spoken with that day stands well enough for the price in silk
+E252.1b | 10 | blackwindMarsh:quietLoomHouse.baosi | Ask who makes the looms
+E252.1b | 10 | blackwindMarsh:quietLoomHouse.baosi | own price, in silk | Spirit Thread | Order
+E405.o1 | 10 | leviathanCoast:townRibstead.gu | Ask for something for the house | Lamp | Order

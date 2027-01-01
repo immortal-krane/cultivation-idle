@@ -1,0 +1,4 @@
+# the same account as willow.txt, 21 days later: what was ordered is fetched, by opening the page that says "1 ready for you"
+E059.1c | 10 | redDust:zhuoFamilyVinegarCourt.mai | Bring her rice for vinegar | Fetch it
+E252.1b | 10 | blackwindMarsh:quietLoomHouse.baosi | own price, in silk | Fetch it
+E405.o1 | 10 | leviathanCoast:townRibstead.gu | Ask for something for the house | Fetch it

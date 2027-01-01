@@ -1,0 +1,2 @@
+E102.1 | 20 | soulValley:borrowersMarket.ledger | Borrow something | More | A key | Borrow it
+E102.1 | 10 | soulValley:lampInner.shuian | what the key is for

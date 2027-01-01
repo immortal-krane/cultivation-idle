@@ -160,6 +160,16 @@ export function deeds(s, on, played = new Set()) {
   return { said: said.join('; '), given }
 }
 
+/** What -only errands wants (errands-e8.txt): nothing ordered or borrowed yet, what the lenders and makers ask for done, the goods in the bag, and the wet shard kept and not yet shown. */
+export function errands(s, sect) {
+  const a = words(s), given = [...a.given], off = s.kept.world.orders.length; s.kept.world.orders = []
+  for (const id of [...DEED_AFTER, 'mirageSands:townPottersShade.jar', DEED_TASKS.shardThatSweats]) { const t = TASKS.find((x) => x.id === id); if (!isDone(s.known.steps, t)) { s.known.steps[id] = t.parts.length; given.push(id) } }
+  stock(s); for (const id of ['hand_net', 'whale_bone', 'spirit_rice']) s.bank[id] = Math.max(s.bank[id] ?? 0, 60); s.spiritStones = Math.max(s.spiritStones, 1e5)
+  const day = Math.floor(s.time.worldSec / DAY); s.known.people[WEAVER] = { met: Math.max(4, s.known.people[WEAVER]?.met ?? 0), day: day - 1 }
+  if (sect) { s.sect.id = sect; s.sect.rank = 5; given.push(`of ${sect}, rank 5`) }
+  s.edited = true; return { said: `${a.said}; ${off} orders taken off; given: ${given.join(' ')}`, given }
+}
+
 /** The pack's own engine, on a clock that can be put on. */
 export function engineAt(file) {
   let on = 0
@@ -208,15 +218,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // What was finished before anything was given: only that shows that a player gets there (close-from-saves.mjs keeps the two apart).
   if (!s.edited && how !== 'festivals') fs.writeFileSync(path.join(dir, 'plain.json'), JSON.stringify({ done: TASKS.filter((t) => isDone(s.known.steps, t)).map((t) => t.id) }))
   const i = process.argv.indexOf('--engine')
-  if (how === 'ready' || how === 'words' || how === 'deeds' || how === 'houses') {
+  if (how === 'ready' || how === 'words' || how === 'deeds' || how === 'houses' || how === 'errands') {
     const was = path.join(dir, 'newdeeds-played.txt'), again = how === 'deeds' && n === 'on'; if (how === 'deeds' && !again) fs.rmSync(was, { force: true })
-    const r = how === 'houses' ? houses(s, land) : how === 'words' ? words(s) : how === 'deeds' ? deeds(s, again, new Set(fs.existsSync(was) ? fs.readFileSync(was, 'utf8').split(/\r?\n/).filter(Boolean) : [])) : ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said)
+    const r = how === 'errands' ? errands(s, n) : how === 'houses' ? houses(s, land) : how === 'words' ? words(s) : how === 'deeds' ? deeds(s, again, new Set(fs.existsSync(was) ? fs.readFileSync(was, 'utf8').split(/\r?\n/).filter(Boolean) : [])) : ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said)
   }
   else if (how === 'stock') console.log(stock(s))
   else if (how === 'next') {
     const b = next(s, land, /^\d+$/.test(n ?? '') ? +n : 30, i > 0 ? process.argv[i + 1] : 'F:/AscendantDao-expansion/Builds/World-e2/AscendantDao_Data/StreamingAssets/engine/engine.js')
     console.log(b.days, b.days ? `days away; ${b.open.length} tasks can be taken up then` : 'nothing left that another day would open')
-  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, words, deeds, houses, next or festivals?')
+  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, words, deeds, houses, errands, next or festivals?')
   if (process.argv.includes('--fetch')) { if (how === 'stock' || how === 'next') console.log(fetchMade(s, process.argv[process.argv.indexOf('--fetch') + 1] === 'all')); else throw new Error('--fetch goes with stock or next. Nothing was changed.') }
   delete s.csum // it was right for the save as it was; the mark "edited" says the rest
   fs.writeFileSync(file, JSON.stringify(row))

@@ -1,0 +1,4 @@
+E031.2b | 10 | azureFoothills:witheredBoneGate.luKe | in the box | A coat with one sleeve | Borrow it
+E031.2b | 10 | azureFoothills:witheredBoneGate.luKe | in the box | A whistle made of bone | Borrow it
+E031.2b | 10 | azureFoothills:witheredBoneGate.que | the coat with one sleeve
+E031.2b | 10 | azureFoothills:witheredBoneGate.boots | Let him try the bone whistle
