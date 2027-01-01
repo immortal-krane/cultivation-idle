@@ -12,3 +12,9 @@ after-e9-sea-ends-softly
 after-e9-straw-army
 after-e9-willow-named-things
 after-e9-azure-terrace
+e10-reed-beds
+e10-fens
+e10-battlefield
+e10-cloudpiercer
+e10-marsh
+e10-wilds
