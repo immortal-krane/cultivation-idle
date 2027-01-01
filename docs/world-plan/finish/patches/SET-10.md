@@ -49,7 +49,7 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `after-e9-crater-vents`, `-crocodiles-lie`, `-kilns-go-out` | pack | each has a switch |
 | `after-e9-first-lands-stories` | pack, and the room step once | so that `litterLeaves` is among the pieces |
 | `after-e9-willow-named-things` | land (Willowmere) | ex-lands-1. Names pieces that structures is still to make (`villageTemple`, `drainMouth`, `settlingBasins`, `featherWhite`, `sackPosts`, `stallBooks` with the next one); without them they are left out and reported |
-| `after-e9-azure-terrace` | land (Azure Foothills) | ex-lands-1. Five houses of the Seclusion Terrace get their room and a level floor |
+| `after-e9-azure-terrace` | land (Azure Foothills) | ex-lands-1. Five houses of the Seclusion Terrace get their room and a level floor; AZ6 to AZ8. The second file (2460e6113): the first wrote into `azureFoothills.json`, which the builder does not read for this land (`foothills.json`) |
 | `e10-reed-beds`, then `e10-fens`, `e10-battlefield`, `e10-cloudpiercer`, `e10-marsh`, `e10-wilds` | land, each its own | ex-lands-3, note: `e10-five-lands.md`. **Not before PIECES.md says BUILT** for `whiteShrine`, `shieldWall`, `pebblesC`, `stiltTree`, `rootMatA`, `rootMatB`. **Before the Wilds: a layout without a build** (the new headland at 10655/-5155 may move the coast by 20 m). The Marsh was measured on its new tiles afterwards and holds |
 | `e10-stages-above-water` | land (Marsh, Fens, Battlefield, Cloudpiercer), after `e10-wilds` | ex-lands-3. The boards of six landing stages come 0.4 m out of the water. The same stage in the Red Dust, the Venom Jungle, the Coast and the Isles is with ex-lands-1 and -2 |
 | `after-e9-small-sights`, `-small-ways`, `-try-recipes` | see their notes | prep-code |
@@ -68,7 +68,7 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 
 **Once all patches are on, run `node scripts/ship-map.mjs`** and commit `src/steam/mapShipped.ts` with them: 17 places in Willowmere, the Azure Foothills, the Red Dust and Cloudpiercer moved a thing by a few metres, and until then `mapMarks.test.ts` fails at "what ships is what shared/world says". Tried 1 January on a copy with the 46 of `set-10.txt` and six of ex-lands-2 (the three above, `e10-stages-three-lands`, `e10-frostpeak-last-step-clear`, `e10-ember-night-doors`), the two new kit pieces in `kit.json` and the map written anew: `src/steam/checks`, `mapMarks.test.ts` and `engine.test.ts`, 619 of 619.
 
-**Still to come before the last pack:** the Soul Valley, a second patch each for Willowmere and the Azure Foothills (WI1, WI2, WI4, AZ6 to AZ8), the three named above, and the pieces that PIECES.md does not call BUILT.
+**Still to come before the last pack:** the three named above, and the pieces that PIECES.md does not call BUILT.
 
 **The trial of the three for every land** is the Azure Foothills alone, after World-e9's smoke check: nine views, `views-all-lands-azure.txt`, in World-e9 before and in the trial after. prep-code judges. Switches for the builder: `-oldshores`, `-oldlow`, `-wallwords`.
 
