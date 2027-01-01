@@ -1,0 +1,67 @@
+diff --git a/shared/world/spots/redDust.json b/shared/world/spots/redDust.json
+index 9d65bcab7..0b16233c9 100644
+--- a/shared/world/spots/redDust.json
++++ b/shared/world/spots/redDust.json
+@@ -2325,7 +2325,8 @@
+        {
+         "what": "landingStage",
+         "at": [8.97, -8.54],
+-        "turn": 4.3
++        "turn": 4.3,
++        "up": 0.45
+        },
+        {
+         "what": "goodsStove",
+@@ -2474,7 +2475,8 @@
+        {
+         "what": "landingStage",
+         "at": [-4.81, -6.16],
+-        "turn": 184.3
++        "turn": 184.3,
++        "up": 0.45
+        },
+        {
+         "what": "goodsStove",
+@@ -2928,12 +2930,14 @@
+       "model": "landingStage",
+       "at": [3581.39, 352.93],
+       "facing": 358.0,
++      "up": 0.45,
+       "prop": true
+      },
+      {
+       "model": "landingStage",
+       "at": [3575.04, 373.07],
+       "facing": 358.0,
++      "up": 0.45,
+       "prop": true
+      },
+      {
+@@ -9505,12 +9509,14 @@
+       "model": "landingStage",
+       "at": [3793.0, -2242.4],
+       "facing": 18.8,
++      "up": 0.45,
+       "prop": true
+      },
+      {
+       "model": "landingStage",
+       "at": [3797.83, -2228.2],
+       "facing": 18.8,
++      "up": 0.45,
+       "prop": true
+      },
+      {
+diff --git a/src/steam/checks/stagesClear.test.ts b/src/steam/checks/stagesClear.test.ts
+index c7e247598..2d984caf2 100644
+--- a/src/steam/checks/stagesClear.test.ts
++++ b/src/steam/checks/stagesClear.test.ts
+@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
+ // A landing stage has its boards at its own zero, and the builder sets that zero at the water: without "up" only its rails are seen.
+ const DRY = new Set(['saltFrogFarm']) // this one stands on the bank, not in water
+ describe('landing stages', () => {
+-  it.each(['venomJungle', 'leviathanCoast', 'thousandIsles'])('stand clear of the water in %s', (land) => {
++  it.each(['venomJungle', 'leviathanCoast', 'thousandIsles', 'redDust'])('stand clear of the water in %s', (land) => {
+     const { places } = JSON.parse(readFileSync(`shared/world/spots/${land}.json`, 'utf8')) as { places: Record<string, { entries?: { posts?: { model: string; up?: number }[] } }> }
+     const stages = Object.entries(places).filter(([id]) => !DRY.has(id)).flatMap(([id, p]) => (p.entries?.posts ?? []).filter((s) => s.model === 'landingStage').map((s) => [id, s.up ?? 0] as const))
+     expect(stages.length).toBeGreaterThan(0)

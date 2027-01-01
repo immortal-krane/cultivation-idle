@@ -1,0 +1,125 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
+index 9a6084350..77df36947 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
+@@ -98,7 +98,7 @@ namespace AscendantDao.Game
+             { "potter", Rows("wheel | + #table | potterWheel", "kiln | + #stove stand | kilnDoor kilnFire", "shelf | #rack* #display* + | potRack") },
+             { "paperShop", Rows("ropes | #rack* + stand | paperRopes pillDryingRack", "vat | #vat + stand | pulpVat waterVat", "desk | keep #desk #table #display sit + | robeMenderBench") },
+             { "guild", Rows("desk | keep #desk #table sit", "yard | out + stand floor | goodsCrates", Roads) },
+-            { "bounty", Rows("board | #notices + stand | noticeBoard", Counter, "shelf | #books* #cabinet #rack* + | noviceShelf") },
++            { "bounty", Rows("board | #notices + stand | noticeWall noticeBoard", Counter, "shelf | #books* #cabinet #rack* + | noviceShelf") },
+             { "courier", Rows(Counter, "shelf | #books* #rack* #cabinet* + | pigeonholes cupShelf", Roads) },
+             { "ferryOffice", Rows("window | keep #counter #desk #display + sit | ticketWindow goodsCrates", "bench | #bench* + sit* | stoneBench", "rope | + #rack stand | mooringRopes netRack") },
+             { "shipyard", Rows(Counter, "hull | out + stand | hullOnSlip boatBench", "drawings | #notices + #books | drawingBoard noticeBoard") },
+@@ -157,7 +157,7 @@ namespace AscendantDao.Game
+         static readonly Dictionary<string, Row> telling = new Dictionary<string, Row>
+         {
+             { "bath", Tell("pools", "bathBasin warmPool waterVat") }, { "washhouse", Tell("towels", "towelRack waterVat") }, { "drillHall", Tell("line", "woodenArmsRack strawSoldier") }, { "books", Tell("shelf", "noviceShelf") },
+-            { "pawnshop", Tell("shelf", "lostShelf cupShelf") }, { "antiqueShop", Tell("shelf", "lostShelf cupShelf") }, { "doctor", Tell("cabinet", "pillCabinet noviceShelf") }, { "bountyOffice", Tell("board", "noticeBoard") },
++            { "pawnshop", Tell("shelf", "lostShelf cupShelf") }, { "antiqueShop", Tell("shelf", "lostShelf cupShelf") }, { "doctor", Tell("cabinet", "pillCabinet noviceShelf") }, { "bountyOffice", Tell("board", "noticeWall noticeBoard") },
+             { "union", Tell("shelf", "noviceShelf") }, { "silentCells", Tell("rules", "nameBoards noticeBoard") }, { "punishment", Tell("rules", "nameBoards noticeBoard") }, { "lanternMaker", Tell("bench", "boatBench") },
+             { "terraceGarden", Tell("shed", "toolWall stickRack") },
+         };
+@@ -178,6 +178,21 @@ namespace AscendantDao.Game
+             var told = Find(word, first, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants, stairs, kept, lost); return told.Exists(f => f.model != null) ? told : list;
+         }
+ 
++        /// <summary>The log cabins of the Hunter village: what hangs in them says what the people there live by.</summary>
++        public static bool Hunters(string room) { room = (room ?? "").Substring((room ?? "").LastIndexOf('/') + 1); return room.StartsWith("cabin", StringComparison.Ordinal); }
++
++        /// <summary>
++        /// Pieces that are only looked at, put against whatever wall the things of the house (`there`) have left: never in place of one of them, and never on a way through the room.
++        /// Each that has a place comes back; a room too full for one goes without it.
++        /// </summary>
++        public static List<Found> Hang(string[] models, List<Found> there, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<Box> stairs = null)
++        {
++            var list = new List<Found>(); var solid = new List<Box>(boxes); if (stairs != null) foreach (var s in stairs) { var b = Stair(s, floor); if (b != null) solid.Add(b.Value); }
++            foreach (var f in there) { float hx = f.model != null ? f.hx : Math.Max(f.hx, 0.4f), hz = f.model != null ? f.hz : Math.Max(f.hz, 0.4f); solid.Add(new Box { x0 = f.x - hx, x1 = f.x + hx, z0 = f.z - hz, z1 = f.z + hz, y0 = floor, y1 = floor + 1.6f }); }
++            foreach (var m in models) { var s = sizeOf(m); Found spot; if (s == null || !Free(solid, marks, floor, x0, z0, x1, z1, s.Value, true, out spot)) continue; spot.thing = spot.model = m; Put(list, solid, spot, s.Value, floor); }
++            return list;
++        }
++
+         /// <summary>
+         /// Every thing of a house in its place, in the room's own frame. `sizeOf`: how large a model is, or null where there is none of that name.
+         /// `x0..z1`: the room within its walls. `wants` gets the names of the models that are not there.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/UpperFloors.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/UpperFloors.cs
+index 4ef83cb98..b4fd375fc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/UpperFloors.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/UpperFloors.cs
+@@ -22,7 +22,7 @@ namespace AscendantDao.Game
+         static readonly Dictionary<string, string[]> purposes = Read(
+             // the families
+             "family: sleeveRack goodsBaskets sutraChest towelRack beanJar", "weaver: weaveFrame threadBox silkReel sleeveRack", "scholar: noviceShelf robeMenderBench sutraChest drawingBoard", "rich: sleeveRack cupShelf northTable sutraChest",
+-            "farmer: goodsBaskets beanJar sheaves stickRack", "hunter: stickRack beastHideFrame goodsBaskets sleeveRack", "fisher: mooringRopes goodsBaskets goodsBarrels towelRack", "dry: goodsJars cupShelf beanJar goodsBaskets", "soldier: armourStand swordStand woodenArmsRack sutraChest",
++            "farmer: goodsBaskets beanJar sheaves stickRack", "hunter: stickRack beastHideFrame goodsBaskets sleeveRack", "cabin: peltRack beastHideFrame bowRack trapWall", "fisher: mooringRopes goodsBaskets goodsBarrels towelRack", "dry: goodsJars cupShelf beanJar goodsBaskets", "soldier: armourStand swordStand woodenArmsRack sutraChest",
+             // over a shop: what it sells and has not put out yet
+             "cloth: goodsRackWarm threadBox sleeveRack goodsBaskets", "herbs: pillCabinet pillDryingRack goodsBaskets noviceShelf", "pots: potRack goodsJars goodsCrates", "goods: goodsCrates cupShelf goodsBaskets goodsBarrels", "paper: paperRopes robeMenderBench goodsCrates", "arms: woodenArmsRack armourStand swordStand goodsCrates",
+             "wine: vatRow goodsJars goodsBarrels beanJar", "valuables: strongCage goldScales sutraChest cupShelf", "fish: mooringRopes goodsBarrels fishWall goodsBaskets", "smith: toolWall goodsCrates boxBellows goodsBarrels", "wood: timberStack planingBench toolWall", "old: lostShelf goodsCrates northTable sutraChest", "arrays: sandTray drawingBoard noviceShelf",
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomDress.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomDress.cs
+index 1379f95f4..70569bb7d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomDress.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomDress.cs
+@@ -17,9 +17,10 @@ namespace AscendantDao.Game
+             if (parts != null) { if (plan == null) { enabled = false; return; } if (shown != plan.Shown) { shown = plan.Shown; foreach (var r in parts) if (r != null) r.enabled = shown; } return; }
+             if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.25f; if (door == null || plan == null) { enabled = false; return; }
+             if (Keeper == null) return;
+-            bool sure; string word = RoomThings.Word(keeper, door, out sure); if (word == null) { if (sure) enabled = false; return; }
++            bool sure; string word = RoomThings.Word(keeper, door, out sure); if (word == null && !sure) return;
++            var things = word == null ? new List<HouseKinds.Found>() : new List<HouseKinds.Found>(RoomThings.Things(door, plan, word, door.within)); things.AddRange(RoomThings.Hung(door, plan, things));
+             var made = new List<Renderer>(); bool mirrored = plan.transform.lossyScale.x < 0f;
+-            foreach (var f in RoomThings.Things(door, plan, word, door.within))
++            foreach (var f in things)
+             {
+                 if (f.model == null) continue; var piece = Piece(f.model); if (piece == null) continue;
+                 var box = piece.GetComponent<BoxCollider>(); var turn = Quaternion.Euler(0f, f.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomThings.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomThings.cs
+index ee0cc10c1..abe7b471a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomThings.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomThings.cs
+@@ -69,6 +69,12 @@ namespace AscendantDao.Game
+             Vector3 lo = within.min, hi = within.max; var lost = new List<string>(); all = known[house] = HouseKinds.Find(word, Boxes(plan), Marks(plan), Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf, null, Stairs(house, plan), lost);
+             if (lost.Count > 0) Debug.LogWarning("[rooms] " + plan.name + " as " + word + ": the stair leaves no place for " + string.Join(", ", lost)); return all;
+         }
++        /// <summary>What hangs in a hunter's cabin besides, or nothing: looked at only, so it is not among the room's things.</summary>
++        internal static List<HouseKinds.Found> Hung(Doorway door, RoomPlan plan, List<HouseKinds.Found> there)
++        {
++            if (!HouseKinds.Hunters(door.room)) return new List<HouseKinds.Found>(); Vector3 lo = door.within.min, hi = door.within.max;
++            return HouseKinds.Hang(UpperFloors.ModelsOf("cabin"), there, Boxes(plan), Marks(plan), Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf, Stairs(door, plan));
++        }
+         /// <summary>The places of a room as Core knows them, each with its own number.</summary>
+         internal static HouseKinds.Mark[] Marks(RoomPlan plan)
+         {
+diff --git a/unity/tools/HouseKindsCheck.cs b/unity/tools/HouseKindsCheck.cs
+index 2755dc3f1..3633e48d1 100644
+--- a/unity/tools/HouseKindsCheck.cs
++++ b/unity/tools/HouseKindsCheck.cs
+@@ -61,6 +61,16 @@ static class HouseKindsCheck
+         Work(rooms, models, asked, figures, stay, args.Contains("--rooms"));
+         // ---- a town's mixture
+         Towns();
++        // ---- what hangs in the hunters' cabins: as large as it is planned (PIECES.md) until it is in the kit, and never in place of a thing of the home
++        var hangs = new Dictionary<string, HouseKinds.Size> { { "peltRack", new HouseKinds.Size { w = 2.9f, d = 0.8f, h = 2f } }, { "bowRack", new HouseKinds.Size { w = 2.1f, d = 0.4f, h = 1.9f } }, { "trapWall", new HouseKinds.Size { w = 2f, d = 0.5f, h = 1.9f } } }; int cabins = 0;
++        Func<string, HouseKinds.Size?> large = m => { HouseKinds.Size s; return models.TryGetValue(m, out s) || hangs.TryGetValue(m, out s) ? s : (HouseKinds.Size?)null; };
++        foreach (var r in rooms.Where(q => HouseKinds.Hunters("Rooms/" + q.name)))
++        {
++            cabins++; float floor = r.marks.Count == 0 ? 0f : r.marks.Min(m => m.act == "sleep" ? m.y - 0.5f : m.y), x = r.w * 0.5f - 0.2f, z = r.d * 0.5f - 0.2f; var there = HouseKinds.Find("", r.boxes.ToArray(), r.marks.ToArray(), floor, -x, -z, x, z, large);
++            var hung = HouseKinds.Hang(UpperFloors.ModelsOf("cabin"), there, r.boxes.ToArray(), r.marks.ToArray(), floor, -x, -z, x, z, large); Is(r.name + " is seen to be a hunter's: " + string.Join(" ", hung.Select(h => h.model)), hung.Count > 0);
++            foreach (var h in hung) Is("~" + r.name + ": " + h.model + " stands on nothing of the home's", there.All(o => Math.Abs(o.x - h.x) >= o.hx * 0.99f + h.hx * 0.99f || Math.Abs(o.z - h.z) >= o.hz * 0.99f + h.hz * 0.99f));
++        }
++        Is(cabins + " rooms of log cabins", cabins == 5);
+         // ---- every room of the kit
+         Rooms(rooms, models, args.Contains("--rooms"));
+         if (args.Contains("--models")) { var done = new HashSet<string>(); foreach (var k in HouseKinds.Kinds) foreach (var r in HouseKinds.RowsOf(k)) foreach (var m in r.models) if (!models.ContainsKey(m) && done.Add(m)) Console.WriteLine("  to make: " + m + " (" + k + "/" + r.thing + "), until then " + r.models.First(models.ContainsKey)); }
+diff --git a/unity/tools/house-kinds.mjs b/unity/tools/house-kinds.mjs
+index 955ae2898..383dcdeab 100644
+--- a/unity/tools/house-kinds.mjs
++++ b/unity/tools/house-kinds.mjs
+@@ -67,7 +67,7 @@ const sdk = readdirSync(hub).map((v) => join(hub, v, 'Editor/Data/DotNetSdk')).f
+ let end = 0;
+ try {
+   const core = at('unity/AscendantDaoSteam/Assets/Scripts/Core');
+-  execFileSync(run, ['exec', csc, '-nologo', '-nostdlib', '-noconfig', '-langversion:9.0', `-out:${join(out, 'check.dll')}`, ...['System.Runtime', 'System.Collections', 'System.Linq', 'System.Console', 'System.Private.CoreLib', 'System.Runtime.Extensions'].map((n) => `-r:${join(lib, `${n}.dll`)}`), at('unity/tools/HouseKindsCheck.cs'), join(core, 'HouseKinds.cs'), ...['HouseTrades.cs', 'HouseWork.cs', 'DayPlan.cs', 'SectDay.cs'].map((f) => join(core, f))], { stdio: 'inherit' });
++  execFileSync(run, ['exec', csc, '-nologo', '-nostdlib', '-noconfig', '-langversion:9.0', `-out:${join(out, 'check.dll')}`, ...['System.Runtime', 'System.Collections', 'System.Linq', 'System.Console', 'System.Private.CoreLib', 'System.Runtime.Extensions'].map((n) => `-r:${join(lib, `${n}.dll`)}`), at('unity/tools/HouseKindsCheck.cs'), join(core, 'HouseKinds.cs'), ...['HouseTrades.cs', 'HouseWork.cs', 'DayPlan.cs', 'SectDay.cs', 'UpperFloors.cs'].map((f) => join(core, f))], { stdio: 'inherit' });
+   writeFileSync(join(out, 'check.runtimeconfig.json'), JSON.stringify({ runtimeOptions: { tfm: 'net8.0', framework: { name: 'Microsoft.NETCore.App', version: lib.split(/[\\/]/).pop() } } })); writeFileSync(join(out, 'kinds.txt'), lines.join('\n'));
+   execFileSync(run, ['exec', join(out, 'check.dll'), join(out, 'kinds.txt'), ...process.argv.slice(2)], { stdio: 'inherit' });
+ } catch { end = 1; } finally { rmSync(out, { recursive: true, force: true }); }
