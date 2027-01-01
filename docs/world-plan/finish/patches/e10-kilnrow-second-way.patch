@@ -1,0 +1,24 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+index 70cf80be4..72db260fb 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+@@ -4,6 +4,9 @@
+   "spots": ["all"], "newFloors": "after", "newSites": "after",
+   "town": {"name": "Red Dust City", "at": [2320, -1152], "reach": 255, "arrive": [2320, -1330], "facing": 0},
+   "stands": [
++    { "set": "the second way out of the Kilnrow diggings", "why": "L2947: a lamp and a cart beside it, so that it is seen from the first mouth", "things": [
++      {"what":"postLanternCream","at":[2253,-2030],"face":180}, {"what":"oreCartRed","at":[2252.5,-2034],"face":150}
++    ] },
+     { "set": "the merchants' guild", "why": "L1786: a hall unlike its neighbours, on the yard before the caravanserai; its scales beside it", "things": [
+       {"what":"guildHallRed","at":[2494,-1183],"face":0}
+     ] },
+@@ -377,6 +380,9 @@
+   "caravans": ["azure", "ember", "kunlun", "salt"],
+   "climb": 320,
+   "mines": [[1440, -1560], [2420, -2010]],
++  "backways": [
++    {"cavern": "cavern_kilnrow", "at": [2258, -2024], "facing": 180, "model": "caveMouth", "title": "the Kilnrow diggings", "why": "L2947: the clay pit has a way out at the back, 27 m along the same slope as the mouth and facing as it does"}
++  ],
+   "mineName": "the cinnabar diggings",
+   "places": [
+     {"id": "milestone", "name": "the Milestone of All Roads", "keeps": "milestoneOfRoads", "model": "allRoads", "size": [9, 9, 9], "near": [2292, -1200], "exact": true, "facing": 210, "about": [{"what": "stoneBench", "at": [6.4, 0], "turn": 90}, {"what": "stoneBench", "at": [-6.4, 0], "turn": -90}]},

@@ -1,0 +1,71 @@
+diff --git a/art/blender/steamkit/cave_redDust.py b/art/blender/steamkit/cave_redDust.py
+index d679559e0..2db1ddaac 100644
+--- a/art/blender/steamkit/cave_redDust.py
++++ b/art/blender/steamkit/cave_redDust.py
+@@ -198,15 +198,10 @@ def toll(c):
+     mark(c, 'slot', 1.1, r1[3] - 1.2, Z, 180)
+     bench(c, -2.0, foot + 3.0, Z, 90, 2.0, m=red)
+     # the saints
+-    clays = [P.flat(h, name=n, scale=2, depth=0.14) for h, n in (('#a8765a', 'underSaintA'), ('#9a6248', 'underSaintB'), ('#b48a6c', 'underSaintC'))]
+-    c.m.box((-4.0, r2[2] + 0.6, Z), (-3.0, r2[3] - 0.6, Z + 0.35), red)
+-    c.cols.append([-4.0, r2[2] + 0.6, Z, -3.0, r2[3] - 0.6, Z + 0.35])
+-    for k, (sx, hat) in enumerate(((1.35, 'knot'), (0.82, 'cap'), (1.0, 'knot'))):
+-        y = r2[2] + 1.5 + 1.8 * k
+-        before = len(c.m.bm.verts)
+-        statue(c, 0, 0, 0, 0, clays[k], 'sit', 'give', hat, stops=False)
+-        c._move(before, c.at(-3.35, y, Z + 0.33, 90) @ Matrix.Diagonal((sx, 1.0 if k != 0 else 1.15, 1.0, 1)))
+-        c.cols.append([-3.95, y - 0.45, Z, -2.75, y + 0.45, Z + 1.6])
++    # they are pieces of their own (claySaintFat, claySaintThin, claySaintMild), each on its own foot: only where they sit is here.
++    # once the fifth door is open the fat one has moved up and the woman has turned; the thin one keeps to the wall, as the words say
++    for n, dx, dy, turn in (('fatSits', 0, 1.5, 90), ('thinSits', 0, 3.3, 90), ('mildSits', 0, 5.1, 90), ('fatMoved', 0.15, 2.0, 72), ('mildMoved', 0.2, 4.8, 128)):
++        mark(c, n, -3.35 + dx, r2[2] + dy, Z, turn)
+     thing(c, 'saints', -1.7, r2[2] + 3.3, Z, -90)
+     mark(c, 'name', 2.9, y23, Z, 90)
+     # the hour
+diff --git a/shared/world/spots/redDust.json b/shared/world/spots/redDust.json
+index 0b16233c9..16ebc0825 100644
+--- a/shared/world/spots/redDust.json
++++ b/shared/world/spots/redDust.json
+@@ -7844,6 +7844,42 @@
+       "model": "oldCoinBowl",
+       "inside": "tombOfTheTollSaint",
+       "by": "counting"
++     },
++     {
++      "id": "not:fifthDoorOpen",
++      "model": "claySaintFat",
++      "inside": "tombOfTheTollSaint",
++      "piece": "fatSits"
++     },
++     {
++      "id": "not:fifthDoorOpen",
++      "model": "claySaintThin",
++      "inside": "tombOfTheTollSaint",
++      "piece": "thinSits"
++     },
++     {
++      "id": "not:fifthDoorOpen",
++      "model": "claySaintMild",
++      "inside": "tombOfTheTollSaint",
++      "piece": "mildSits"
++     },
++     {
++      "id": "fifthDoorOpen",
++      "model": "claySaintFat",
++      "inside": "tombOfTheTollSaint",
++      "piece": "fatMoved"
++     },
++     {
++      "id": "fifthDoorOpen",
++      "model": "claySaintThin",
++      "inside": "tombOfTheTollSaint",
++      "piece": "thinSits"
++     },
++     {
++      "id": "fifthDoorOpen",
++      "model": "claySaintMild",
++      "inside": "tombOfTheTollSaint",
++      "piece": "mildMoved"
+      }
+     ]
+    },
