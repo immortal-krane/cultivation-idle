@@ -23,3 +23,13 @@ after-e9-small-ways
 after-e9-try-recipes
 after-e9-diving
 e10-stages-above-water
+after-e9-dust-guild-and-board
+after-e9-people-with-arms
+after-e9-letter-cart-goes
+after-e9-dings-bell
+after-e9-moths-shine
+after-e9-fen-light-leads
+after-e9-generals-ranks
+after-e9-great-leopard
+after-e9-wolves-in-den
+after-e9-no-flakes-indoors

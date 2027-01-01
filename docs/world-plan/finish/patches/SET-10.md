@@ -31,7 +31,7 @@ In this order; all fourteen go on one after another, after those of `set-10.txt`
 
 ## Patches on the list (03:31)
 
-The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, nothing is built or played. With the two of ex-lands-1 as well (03:37), all fourteen: no clash, 590 plan tests in 30 files pass. With the six for the five lands (03:42), all twenty: no clash, the same 590 tests pass, the code and the editor compile. With the four more of prep-code (03:45), all twenty-four: no clash, 590 tests, everything compiles. With the landing stages, all twenty-five: no clash, 590 tests (no new C#). After the patches: `ship-map.mjs`, `ship-spots.mjs`, the engine anew.
+The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, nothing is built or played. With the two of ex-lands-1 as well (03:37), all fourteen: no clash, 590 plan tests in 30 files pass. With the six for the five lands (03:42), all twenty: no clash, the same 590 tests pass, the code and the editor compile. With the four more of prep-code (03:45), all twenty-four: no clash, 590 tests, everything compiles. With the landing stages, all twenty-five: no clash, 590 tests (no new C#). With the Red Dust and the nine of living-world (03:53), all thirty-five: no clash, 606 tests in 31 files, everything compiles. After the patches: `ship-map.mjs`, `ship-spots.mjs`, the engine anew.
 
 | Patch | Needs | From |
 |---|---|---|
@@ -51,6 +51,13 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `e10-stages-above-water` | land (Marsh, Fens, Battlefield, Cloudpiercer), after `e10-wilds` | ex-lands-3. The boards of six landing stages come 0.4 m out of the water. The same stage in the Red Dust, the Venom Jungle, the Coast and the Isles is with ex-lands-1 and -2 |
 | `after-e9-small-sights`, `-small-ways`, `-try-recipes` | see their notes | prep-code |
 | `after-e9-diving` | pack | prep-code. Does nothing until a place's plan says "swim" and "dive" |
+| `after-e9-dust-guild-and-board` | land (Red Dust) | ex-lands-1. Waits for two pieces: `guildHallRed`, `dustRings` |
+| `after-e9-people-with-arms`, then `-letter-cart-goes`; `-dings-bell`, `-moths-shine`, `-fen-light-leads`, `-great-leopard` | pack | living-world, each with its note |
+| `after-e9-generals-ranks` | pack | living-world. **Its frame time is to be measured** |
+| `after-e9-wolves-in-den` | pack | living-world. **Touches the hunt: comes off if its checks are red** |
+| `after-e9-no-flakes-indoors` | pack | living-world. Switch `-flakesindoors`; after: `-only roomflakes -shots` |
+
+**Still to come before the last pack:** the Soul Valley, a second patch each for Willowmere and the Azure Foothills (WI1, WI2, WI4, AZ6 to AZ8), Kunlun and the Venom Jungle, and the pieces that PIECES.md does not call BUILT.
 
 **The trial of the three for every land** is the Azure Foothills alone, after World-e9's smoke check: nine views, `views-all-lands-azure.txt`, in World-e9 before and in the trial after. prep-code judges. Switches for the builder: `-oldshores`, `-oldlow`, `-wallwords`.
 
