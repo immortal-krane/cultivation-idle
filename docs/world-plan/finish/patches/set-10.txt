@@ -44,3 +44,7 @@ e10-coast-tower-fires
 e10-frostpeak-bell-rests-warm-room
 e10-jungle-camp-steps
 e10-ember-two-quarters
+e10-isles-fort-and-temple
+e10-isles-pirates-rock
+e10-stages-three-lands
+e10-frostpeak-last-step-clear
