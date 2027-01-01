@@ -1,0 +1,112 @@
+diff --git a/shared/world/spots/thousandIsles.json b/shared/world/spots/thousandIsles.json
+index 416518f..724ce61 100644
+--- a/shared/world/spots/thousandIsles.json
++++ b/shared/world/spots/thousandIsles.json
+@@ -5268,8 +5268,8 @@
+    "status": "clean",
+    "shape": "yard",
+    "at": [9655, -2105],
+-   "reach": 44,
+-   "needsReach": 44,
++   "reach": 100,
++   "needsReach": 100,
+    "slope": 0.03,
+    "falls": 0.5,
+    "wayIn": 294,
+@@ -5293,9 +5293,10 @@
+       "day": [
+        {
+         "hours": [6, 15.4],
+-        "at": [9642.82, -2099.97],
+-        "facing": 26,
+-        "does": "stands"
++        "at": [9750.6, -2094.9],
++        "facing": 0,
++        "does": "stands",
++        "up": 4.15
+        },
+        {
+         "hours": [15.4, 19],
+@@ -5312,12 +5313,14 @@
+       "reach": 2.2
+      },
+      "pier": {
+-      "at": [9642.82, -2098.97],
+-      "reach": 2.2
++      "at": [9753.5, -2093.4],
++      "reach": 2.2,
++      "up": 4.65
+      },
+      "tally": {
+-      "at": [9643.82, -2099.97],
+-      "reach": 2.2
++      "at": [9748, -2093],
++      "reach": 2.2,
++      "up": 3.65
+      }
+     },
+     "marks": {
+@@ -5365,8 +5368,9 @@
+      {
+       "id": "usualSacks",
+       "model": "goodsCrates",
+-      "at": [9643.75, -2098.09],
+-      "facing": 227
++      "at": [9745.2, -2095],
++      "facing": 90,
++      "up": 3.15
+      }
+     ],
+     "out": {
+diff --git a/src/steam/checks/shoreSpots.test.ts b/src/steam/checks/shoreSpots.test.ts
+new file mode 100644
+index 0000000..1d9b958
+--- /dev/null
++++ b/src/steam/checks/shoreSpots.test.ts
+@@ -0,0 +1,37 @@
++// What the game calls a pier, a jetty or a pond stands at the water. The boards were measured in the built land, 1 January.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++import { SHIPPED_FACTS } from '../mapShipped';
++
++type At = [number, number];
++interface Turn { at?: At; up?: number }
++interface Place { at: At; reach: number; entries: { places?: { model: string; near: At }[] }; run: { things: Record<string, { at: At; up?: number }>; people: { id: string; day: Turn[] }[]; changed?: { id: string; at: At; up?: number }[] } }
++const place = (land: string, id: string) => (JSON.parse(readFileSync(`shared/world/spots/${land}.json`, 'utf8')) as { places: Record<string, Place> }).places[id];
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++/** Along and across a pier that faces so, from its middle. */
++const on = (at: At, mid: At, facing: number): At => { const a = (facing * Math.PI) / 180, e = at[0] - mid[0], n = at[1] - mid[1]; return [e * Math.sin(a) + n * Math.cos(a), Math.abs(e * Math.cos(a) - n * Math.sin(a))]; };
++const PIERS = [
++  ['venomJungle', 'townFernwater', ['jetty'], [], [5036.8, -4993.9], 90, 5.5, 1.4],
++  ['leviathanCoast', 'townTidewatch', ['pier', 'nightCatch'], ['pilot', 'waiting', 'elephant'], [9958.6, 249.7], 128, 21, 3.2],
++  ['thousandIsles', 'townGoldsteps', ['pier', 'tally'], ['step'], [9750, -2094], 90, 9, 1.6],
++] as const;
++
++describe('piers and ponds of three lands', () => {
++  it.each(PIERS)('%s: %s', (land, id, things, people, mid, facing, long, wide) => {
++    const p = place(land, id), who = (SHIPPED_FACTS as unknown as Record<string, { reach: number; who: Record<string, At> }>)[`${land}:${id}`];
++    const spots = [...things.map((t) => [t, p.run.things[t]] as const), ...people.map((w) => [w, p.run.people.find((q) => q.id === w)!.day[0]] as const), ...(p.run.changed ?? []).filter((c) => c.id === 'usualSacks').map((c) => [c.id, c] as const)];
++    for (const [name, s] of spots) {
++      const [x, y] = on(s.at!, mid as unknown as At, facing);
++      expect(Math.abs(x), name).toBeLessThan(long); expect(y, name).toBeLessThan(wide);
++      expect(s.up ?? 0, name).toBeGreaterThan(1); expect(far(s.at!, p.at), name).toBeLessThan(p.reach);
++      if (who.who[name]) expect(far(who.who[name], s.at!), name).toBeLessThan(1);
++    }
++    expect(who.reach).toBe(p.reach);
++    for (const [i, a] of spots.entries()) for (const b of spots.slice(i + 1)) expect(far(a[1].at!, b[1].at!), `${a[0]} and ${b[0]}`).toBeGreaterThan(1.2);
++  });
++  it('Dewfield has a pond with lotus, and a small one beside it, each at its own spot', () => {
++    const p = place('leviathanCoast', 'townDewfield'), pond = (m: string) => p.entries.places!.find((x) => x.model === m)!.near;
++    for (const [t, m] of [['pond', 'pondLarge'], ['ducks', 'pondLarge'], ['sidePond', 'pondSmall']]) expect(far(p.run.things[t].at, pond(m)), t).toBeLessThan(4.6);
++    expect(far(pond('pondLarge'), pond('pondSmall'))).toBeGreaterThan(5.4);
++  });
++});
+diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
+index d48f788..d50afca 100644
+--- a/src/steam/mapShipped.ts
++++ b/src/steam/mapShipped.ts
+@@ -334,3 +334,3 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "thousandIsles:tideLockTomb": {"at":[10278,-3498],"up":66,"reach":35,"kind":"under","zoom":2,"mouth":[10272,-3505],"under":true,"by":["tide","thing"],"who":{"door":[10283,-3501]}},
+-  "thousandIsles:townGoldsteps": {"at":[9655,-2105],"reach":44,"kind":"village","zoom":1,"plain":true,"on":"town:goldsteps","who":{"step":[9643,-2100],"terraces":[9660,-2105],"pier":[9643,-2099],"tally":[9644,-2100]}},
++  "thousandIsles:townGoldsteps": {"at":[9655,-2105],"reach":100,"kind":"village","zoom":1,"plain":true,"on":"town:goldsteps","who":{"step":[9751,-2095],"terraces":[9660,-2105],"pier":[9754,-2093],"tally":[9748,-2093]}},
+   "thousandIsles:townLotusRing": {"at":[9660,-3158],"reach":38,"kind":"village","zoom":1,"plain":true,"on":"town:lotusRing","rides":[{"id":"round","kind":"boat","from":[9724,-3179],"to":[9611,-3200],"up":[0,0]}],"who":{"paddle":[9661,-3150],"middle":[9657,-3174]}},

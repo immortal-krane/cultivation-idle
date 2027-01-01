@@ -1,0 +1,163 @@
+diff --git a/shared/world/spots/leviathanCoast.json b/shared/world/spots/leviathanCoast.json
+index e0b3a6d..069669c 100644
+--- a/shared/world/spots/leviathanCoast.json
++++ b/shared/world/spots/leviathanCoast.json
+@@ -3657,8 +3657,8 @@
+    "status": "clean",
+    "shape": "yard",
+    "at": [9865, 323],
+-   "reach": 102,
+-   "needsReach": 102,
++   "reach": 118,
++   "needsReach": 118,
+    "slope": 0.03,
+    "falls": 0.6,
+    "wayIn": 213,
+@@ -3714,9 +3714,10 @@
+       "day": [
+        {
+         "hours": [6.0, 21.5],
+-        "at": [9859.86, 334.07],
+-        "facing": 0,
+-        "does": "stands"
++        "at": [9949.6, 257.4],
++        "facing": 231,
++        "does": "stands",
++        "up": 3.1
+        }
+       ]
+      },
+@@ -3753,9 +3754,10 @@
+       "day": [
+        {
+         "hours": [7, 19],
+-        "at": [9858.36, 332.57],
+-        "facing": 270,
+-        "does": "stands"
++        "at": [9953.2, 256.8],
++        "facing": 128,
++        "does": "stands",
++        "up": 3.1
+        }
+       ]
+      },
+@@ -3766,21 +3768,24 @@
+       "day": [
+        {
+         "hours": [4, 11],
+-        "at": [9857.64, 334.57],
+-        "facing": 312,
+-        "does": "stands"
++        "at": [9953, 253],
++        "facing": 308,
++        "does": "stands",
++        "up": 3.1
+        }
+       ]
+      }
+     ],
+     "things": {
+      "pier": {
+-      "at": [9859.86, 332.57],
+-      "reach": 2.2
++      "at": [9948.2, 255.9],
++      "reach": 2.2,
++      "up": 3.1
+      },
+      "nightCatch": {
+-      "at": [9859.16, 333.27],
+-      "reach": 2.2
++      "at": [9951.6, 254.6],
++      "reach": 2.2,
++      "up": 3.1
+      }
+     },
+     "marks": {
+@@ -4052,7 +4057,53 @@
+     "marks with no thing to be at, set by the script: clay, cut, kitchen, near, plank, second, taste, wrap"
+    ],
+    "wrong": [],
+-   "entries": {},
++   "entries": {
++    "places": [
++     {
++      "id": "townDewfield0",
++      "name": "the lotus pond",
++      "of": "townDewfield",
++      "model": "pondLarge",
++      "size": [7, 5, 0.5],
++      "near": [10163, 1423.8],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 315,
++      "about": [
++       {
++        "what": "node_gather_dew_lotus",
++        "at": [-1.9, 0.5],
++        "up": 0.1
++       },
++       {
++        "what": "node_gather_dew_lotus",
++        "at": [0.1, -0.9],
++        "up": 0.1
++       },
++       {
++        "what": "node_gather_dew_lotus",
++        "at": [1.9, 0.6],
++        "up": 0.1
++       }
++      ]
++     },
++     {
++      "id": "townDewfield1",
++      "name": "a small pond of your own",
++      "of": "townDewfield",
++      "model": "pondSmall",
++      "size": [3.6, 2.8, 0.5],
++      "near": [10158.6, 1419.4],
++      "to": 0,
++      "rise": 0,
++      "on": "level",
++      "exact": true,
++      "facing": 315
++     }
++    ]
++   },
+    "run": {
+     "spot": "leviathanCoast:townDewfield",
+     "land": "leviathanCoast",
+@@ -4080,15 +4131,15 @@
+     ],
+     "things": {
+      "pond": {
+-      "at": [10161.73, 1428.63],
++      "at": [10160.6, 1426.2],
+       "reach": 2.2
+      },
+      "ducks": {
+-      "at": [10161.73, 1429.63],
++      "at": [10162.3, 1427.9],
+       "reach": 2.2
+      },
+      "sidePond": {
+-      "at": [10162.73, 1428.63],
++      "at": [10157, 1421],
+       "reach": 2.2
+      }
+     },
+diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
+index d48f788..d50afca 100644
+--- a/src/steam/mapShipped.ts
++++ b/src/steam/mapShipped.ts
+@@ -208,3 +208,3 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "leviathanCoast:thirdTideCave": {"at":[10560,420],"up":13,"reach":40,"kind":"under","zoom":2,"under":true,"by":["tide"],"who":{"cliff":[10556,422],"board":[10556,423]}},
+-  "leviathanCoast:townDewfield": {"at":[10150,1420],"reach":50,"kind":"village","zoom":1,"plain":true,"on":"town:dewfield","who":{"lian":[10140,1401],"pond":[10162,1429],"ducks":[10162,1430],"sidePond":[10163,1429]}},
++  "leviathanCoast:townDewfield": {"at":[10150,1420],"reach":50,"kind":"village","zoom":1,"plain":true,"on":"town:dewfield","who":{"lian":[10140,1401],"pond":[10161,1426],"ducks":[10162,1428],"sidePond":[10157,1421]}},
+   "leviathanCoast:townGullwatch": {"at":[9735,-165],"reach":42,"kind":"village","zoom":1,"plain":true,"on":"town:gullwatch","who":{"jin":[9749,-153],"glass":[9742,-175],"nightBook":[9742,-176]}},
+@@ -213,3 +213,3 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "leviathanCoast:townStoneshelf": {"at":[9436,462],"reach":42,"kind":"village","zoom":1,"plain":true,"on":"town:stoneshelf","who":{"yu":[9456,473],"ledge":[9435,465],"quarry":[9435,466],"wheel":[9456,472]}},
+-  "leviathanCoast:townTidewatch": {"at":[9865,323],"reach":102,"kind":"town","zoom":0,"plain":true,"on":"arrival","who":{"hai":[9885,362],"menders":[9881,314],"pilot":[9860,334],"chandler":[9882,313],"innwife":[9886,361],"waiting":[9858,333],"elephant":[9858,335],"pier":[9860,333],"nightCatch":[9859,333]}},
++  "leviathanCoast:townTidewatch": {"at":[9865,323],"reach":118,"kind":"town","zoom":0,"plain":true,"on":"arrival","who":{"hai":[9885,362],"menders":[9881,314],"pilot":[9950,257],"chandler":[9882,313],"innwife":[9886,361],"waiting":[9953,257],"elephant":[9953,253],"pier":[9948,256],"nightCatch":[9952,255]}},
+   "leviathanCoast:weighingHouse": {"at":[9648,144],"up":29,"reach":35,"kind":"shop","zoom":1,"plain":true,"who":{"tan":[9644,131],"aunt":[9654,141],"mo":[9642,143],"du":[9639,114],"scale":[9650,141],"halves":[9656,139]}},

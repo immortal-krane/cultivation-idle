@@ -1,0 +1,55 @@
+diff --git a/shared/world/spots/venomJungle.json b/shared/world/spots/venomJungle.json
+index 7d3b0b7..a8584d7 100644
+--- a/shared/world/spots/venomJungle.json
++++ b/shared/world/spots/venomJungle.json
+@@ -15606,8 +15606,8 @@
+    "status": "clean",
+    "shape": "yard",
+    "at": [4975, -5010],
+-   "reach": 48,
+-   "needsReach": 48,
++   "reach": 64,
++   "needsReach": 64,
+    "slope": 0.02,
+    "falls": 0.3,
+    "wayIn": 270,
+@@ -15646,7 +15646,7 @@
+     ],
+     "things": {
+      "ferns": {
+-      "at": [4981.89, -5010.13],
++      "at": [5029.4, -4996.8],
+       "reach": 2.2
+      },
+      "bilge": {
+@@ -15654,9 +15654,10 @@
+       "reach": 2.2
+      },
+      "jetty": {
+-      "at": [4982.89, -5010.13],
++      "at": [5036, -4994.1],
+       "reach": 2.2,
+-      "facing": 270
++      "facing": 90,
++      "up": 1.9
+      }
+     },
+     "marks": {
+@@ -15704,7 +15705,7 @@
+       "beast": "greenSerpent",
+       "long": 1.3,
+       "hours": [6, 10],
+-      "at": [4982.89, -5009.33],
++      "at": [5028.4, -4998.2],
+       "facing": 90,
+       "does": "lies"
+      }
+diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
+index d48f788..d50afca 100644
+--- a/src/steam/mapShipped.ts
++++ b/src/steam/mapShipped.ts
+@@ -368,3 +368,3 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "venomJungle:tombWithItsDoorOutside": {"at":[3570,-4570],"up":59,"reach":36,"kind":"under","zoom":2,"under":true,"by":["puzzle"],"who":{"paintedDoor":[3571,-4586]}},
+-  "venomJungle:townFernwater": {"at":[4975,-5010],"reach":48,"kind":"village","zoom":1,"plain":true,"on":"town:fernwater","who":{"pole":[4964,-5014],"ferns":[4982,-5010],"bilge":[4964,-5013],"jetty":[4983,-5010]}},
++  "venomJungle:townFernwater": {"at":[4975,-5010],"reach":64,"kind":"village","zoom":1,"plain":true,"on":"town:fernwater","who":{"pole":[4964,-5014],"ferns":[5029,-4997],"bilge":[4964,-5013],"jetty":[5036,-4994]}},
+   "venomJungle:townMistpen": {"at":[6180,-5200],"reach":58,"kind":"village","zoom":1,"plain":true,"on":"town:mistpen","who":{"pen":[6156,-5189],"pens":[6194,-5194],"ninthPen":[6194,-5193],"table":[6157,-5188]}},

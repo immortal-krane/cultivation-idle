@@ -405,3 +405,8 @@ Written as patches, one build for each land: `after-e9-cloudpiercer-once-more` (
 - **The lanes need no mend.** Where a lane's raw line crosses water or a cliff, the built way goes round; measured on the built land for all three. In the Fens two ways lead over planks and steps (Reed Walkers' Line, the Barrow That Floats), and one wades 13 m (Market of the Snuffed Lamp): to be walked in the big test.
 - **Pieces the kit lacks:** the peat cut at Grandfather Peat's farm, and the models of 21 small bridges in seven lands (asked of the structures session).
 - **Same fault in kind, Frostpeak:** at the Nine Hundredth Step four ready-made stairs stand side by side and climb into the air by the hut (`r2-frostpeak`, 22-b).
+
+**Written for the build after World-e9 (ex-lands-2, 1 January), none built or seen yet:**
+- Kunlun, Hornfold's gatepost and fourth step: `patches/e10-kunlun-hornfold` (waits for `fieldStep`).
+- Venom Jungle, a thing for each hall of the Strangler Court, and the rings of the Beast Track: `patches/e10-jungle-halls-and-hoops` (waits for six `court...` pieces).
+- Fernwater's jetty, Dewfield's pond, Tidewatch's pier and Goldsteps' pier stand at the water: `patches/e10-three-shores.md`, three patches.
