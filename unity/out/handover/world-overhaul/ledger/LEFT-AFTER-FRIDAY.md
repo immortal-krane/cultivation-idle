@@ -1,10 +1,14 @@
-# What is done and what is left of the overhaul (31 December 2026, 21:05)
+# What is done and what is left of the overhaul (1 January 2027, 01:30)
 
-**1,188 of 2,216 rows are done.** 946 are open, 82 are held: the owner decided them away or put them off. On 30 December 1,031 were done.
+**1,255 of 2,216 rows are done.** 879 are open, 82 are held: the owner decided them away or put them off. On 30 December 1,031 were done.
 
 A row is done only when a run or a picture of a packed game shows it. Many open rows are built and lack only that proof. Row by row: `rows.json`. By what would close each: `OPEN-BY-WHAT-CLOSES.md`.
 
-## Done on the last day: 157 rows
+## Done in the night to 1 January: 67 rows
+
+From runs and pictures that were already there: the walks and houses in the trees, the floating market, the sea caves, the ice caves, the sluice tunnels, the counting house and the appraising, the medicine shop, the books, the inn with its rooms, the medicine gardens, the tree that walks, the door that opens much later, the passage under the Great Jaw and more.
+
+## Done on 31 December: 157 rows
 
 - **The small stories:** 70 rows. Each was come to, asked and told to its end in the game.
 - **Things built on 28 December and since:** the rope along the snowed way, the line of broken spears, the two stone cells, the fallen tent, the slag, the chest on a lonely isle and more.
@@ -16,9 +20,9 @@ A row is done only when a run or a picture of a packed game shows it. Many open 
 
 | Group | Rows | What it takes |
 | --- | ---: | --- |
-| Follow others | 188 | nothing of their own: each closes when its parts close |
-| A land must be built again | 188 | the thing is missing or not good enough: kit, land plan, land build, one picture |
-| The expansion's places answer them | 267 | 156 close with the expansion's own rows; 111 want one look at one thing besides |
+| Follow others | 184 | nothing of their own: each closes when its parts close |
+| A land must be built again | 186 | the thing is missing or not good enough: kit, land plan, land build, one picture |
+| The expansion's places answer them | 206 | 99 close with the expansion's own rows; 107 want one look at one thing besides |
 | A view, a watch or a mend | 138 | each its own small job; about half are best done by hand |
 | Ran in World-e6 and did not close, or never ran | 40 | each row says what it lacks |
 | Small code | 21 | a patch and a pack |
@@ -26,11 +30,12 @@ A row is done only when a run or a picture of a packed game shows it. Many open 
 | The owner's own walk and look | 64 | see below |
 | Frame times | 13 | half an hour with nothing else running on the main PC |
 | Bookkeeping | 2 | close with the last rows |
-| **All** | **946** | |
+| **All** | **879** | |
 
 ### Faults a player can meet
 
-- **Loft houses and the cross tower:** going in, the camera comes so near that the cultivator is out of sight for 0.3 to 0.7 seconds. 13 loft houses in Willowmere, one room in Red Dust's cross tower (L0905 L3064 L3549).
+- **Camera too near on the way in:** the cross tower's second inside in Red Dust for 0.3 seconds, the divers' house (8648 E, -2516 N) for 0.5 (L0905 L3064 L3549). The two loft houses of Willowmere walked again in World-e8 are good; eleven others were red in World-e6 and are not walked again.
+- **Snow in the room:** in a World-e8 picture of a cottage in Frostpeak at dusk, snowflakes fall inside.
 - **Five story steps say nothing or do not come,** cause not looked for: the second bowl (L1546), the foot of the cup (L1566), the sword student at dusk (L1567), the lantern keeper before dawn (L1735), and the fence way of the hunters' story (L2853 F263.3).
 - **The tide towers' ground floor** holds little but a stair with ragged treads (L5612).
 - **When a life ends of old age,** the game says nothing and stops (L4462).
@@ -39,7 +44,7 @@ A row is done only when a run or a picture of a packed game shows it. Many open 
 ### The land builds that would close most
 
 - **Red Dust:** a house of its own for the merchants' guild, a way under the customs house, a sealed counting room, guards at the stores.
-- **Leviathan Coast:** people at work on the quay, a fire on the harbour towers, a passage under the jaw.
+- **Leviathan Coast:** people at work on the quay, a fire on the harbour towers, something to see in the bare passage under the jaw.
 - **Kunlun:** the book pavilion with the room behind the books. The model is ready and stands in no land.
 - **Cloudpiercer:** a ruined hall for the monastery under the cloud, falls that turn to mist.
 - **The Isles:** Grandfather Reef's island that shakes and rises, the pirates' village.
@@ -60,7 +65,7 @@ The full order of work is in `MAIN-NEXT-LAND-BUILDS.md`.
 
 ## Where to go on
 
-1. The faults above, loft houses first: they are small and a player sees them.
+1. The faults above, the camera first: they are small and a player sees them.
 2. One pack with the 21 small pieces of code, and one round of checks on it.
 3. Half an hour of quiet for the 13 rows of frame times and the low mist (L1710).
 4. Then the land builds, one land at a time, each with its views aimed beforehand (`aim-views.mjs` on steam-lore draws what a view will show).
