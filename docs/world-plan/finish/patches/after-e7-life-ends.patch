@@ -1,0 +1,206 @@
+diff --git a/src/steam/engine.test.ts b/src/steam/engine.test.ts
+index 0e1ad44fe..12b136905 100644
+--- a/src/steam/engine.test.ts
++++ b/src/steam/engine.test.ts
+@@ -61,6 +61,26 @@ describe('the Steam client and the engine', () => {
+     expect(view().ring[0].have).toBeGreaterThan(5);
+   });
+ 
++  it('a life that ended of old age is told, and nobody goes on cultivating in it', () => {
++    newCultivator();
++    steam.cultivate();
++    pass(20);
++    const old = JSON.parse(steam.stateJson()) as { player: { bornWorldSec: number } };
++    old.player.bornWorldSec = -1e9; // their age is counted from it
++    steam.open(JSON.stringify(old));
++    settle();
++    pass(3);
++    const told = () => JSON.parse(steam.view()) as View & { ended: boolean; log: { text: string }[] };
++    expect(told()).toMatchObject({ created: true, ended: true, cultivating: false });
++    expect(told().log.some((l) => l.text.includes('passes away'))).toBe(true);
++    steam.cultivate();
++    steam.gather();
++    pass(3);
++    expect(told()).toMatchObject({ ended: true, cultivating: false, gathering: false });
++    // What goes to the website still has the ending in it: that is where the next life is chosen.
++    expect((JSON.parse(steam.row('')) as { legacy: { ending: { cause: string } | null } }).legacy.ending?.cause).toBe('oldAge');
++  });
++
+   it('the sky over a land is the website\'s: mist on the foothills until noon, and the same when asked again', () => {
+     newCultivator();
+     const sky = (region: string, hour: number) => JSON.parse(steam.sky(region, hour)) as { kind: string; season: string; day: number };
+diff --git a/src/steam/engine.ts b/src/steam/engine.ts
+index 7f5fc9fe6..b082bf011 100644
+--- a/src/steam/engine.ts
++++ b/src/steam/engine.ts
+@@ -106,10 +106,12 @@ function safe<T>(name: string, otherwise: T | (() => T), run: () => T, reads = f
+ }
+ /** A press with no words of its own to answer with: when it fails, the Chronicle says so. */
+ function press(name: string, run: () => void): void {
++  if (game?.state.legacy.ending && !['dismissAway', 'ungrounded', 'calm'].includes(name)) return; // a life that is over does nothing more: the next is chosen on the website. What only puts something away still does
+   safe(name, () => game?.log(LOST, 'warning'), run);
+ }
+ /** What was tried and what came of it, or empty when it could not be tried or went wrong. */
+ function tried(name: string, attempted: () => object | null): string {
++  if (game?.state.legacy.ending) return '';
+   return safe(name, () => { game?.log(LOST, 'warning'); return ''; }, () => {
+     const told = attempted();
+     if (told) wantsSave = true;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+index dd7a246b7..f3c340a51 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+@@ -16,7 +16,7 @@ namespace AscendantDao.Game
+         readonly Hud hud;
+         readonly EngineHost engine;
+         readonly Action<string> keepBirth;
+-        readonly Action born;
++        readonly Action born; internal Func<bool> over = () => false;
+         bool awayShown, choiceShown, herbsWereOpen, seen;
+         double lastLog = -1;
+ 
+@@ -73,6 +73,10 @@ namespace AscendantDao.Game
+                 choiceShown = true;
+                 Open("Three cycles turned, and Herb Gathering opens. Keep cultivating, or gather Spirit Grass: either goes on while you walk, and while you are away.");
+             }
++            if (over()) // the life is over: their own pages close, and the page between two lives takes their place (SaveKeeper.cs)
++            {
++                if (menu != null || page != null) { hud.CloseAll(); menu = page = null; } wanted = ""; engine.Wanted = ""; if (stormy != null) { HeavenStorm.End(); stormy = null; } return;
++            }
+             var came = engine.TakeOutcome();
+             if (came != null)
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs
+index 43ec65dd5..bf64c9e63 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LifeWheel.cs
+@@ -62,11 +62,11 @@ namespace AscendantDao.Game
+             if (!Throwaway("lifeend")) yield break; float began = Time.realtimeSinceStartup; bool said_ = false; string words = ""; Func<bool> ended = () => { var e = k.Engine.View?["ended"]; return e != null && e.Kind == JsonKind.Bool && e.Bool; };
+             for (float end = Time.realtimeSinceStartup + 60f; !ended() && Time.realtimeSinceStartup < end;) { if (k.Hud.Toasted.Contains("passes away")) { said_ = true; words = k.Hud.Toasted; } yield return null; }
+             if (!ended()) { said.Add("LOOK lifeend: this cultivator did not come to the end of their years in a minute (the account oldage does)"); yield break; }
+-            for (float end = Time.realtimeSinceStartup + 8f; !said_ && Time.realtimeSinceStartup < end;) { if (k.Hud.Toasted.Contains("passes away")) { said_ = true; words = k.Hud.Toasted; } yield return null; } yield return Shot("lifeend-1-said");
++            for (float end = Time.realtimeSinceStartup + 8f; !said_ && Time.realtimeSinceStartup < end;) { if (k.Hud.Toasted.Contains("passes away")) { said_ = true; words = k.Hud.Toasted; } yield return null; } if (!said_ && k.BetweenOpen && Written().Contains("passes away")) { said_ = true; words = Written(); } yield return Shot("lifeend-1-said");
+             string log = ""; foreach (var l in k.Engine.View["log"].Items) { var t = l["text"].AsString(); if (t.Contains("passes away")) log = t; }
+             // It may come while the land is still being laid out, under the dark: then nobody reads it.
+             Say(said_, "lifeend: the end of their life is said where they can read it" + (said_ ? ": \"" + words + "\"" : ": NOT, it stands in the Chronicle alone: \"" + log + "\""));
+-            yield return new WaitForSeconds(9f); yield return Shot("lifeend-2-after"); k.Hud.CloseAll(); k.Cultivation.Open(null); yield return new WaitForSeconds(1f); string menu = Written(); yield return Shot("lifeend-3-menu"); bool told = menu.Contains("website") || menu.Contains("next life") || menu.Contains("reincarnat");
++            yield return new WaitForSeconds(9f); yield return Shot("lifeend-2-after"); k.Hud.CloseAll(); yield return HuntsTour.Tap(Key.Tab, 1f); /* the key of their cultivation */ string menu = Written(); yield return Shot("lifeend-3-menu"); bool told = menu.Contains("website") || menu.Contains("next life") || menu.Contains("reincarnat");
+             Say(told, "lifeend: nine seconds later their own page says that this life is over and where the next begins" + (told ? "" : ": NOT, it says: " + menu.Replace("\n", " ")));
+             var sit = Pressable("Cultivate"); if (sit != null) { sit.onClick.Invoke(); yield return new WaitForSeconds(1.5f); var on = k.Engine.View["cultivating"]; bool sits = on != null && on.Kind == JsonKind.Bool && on.Bool; Say(!sits, "lifeend: one whose life is over does not go on cultivating" + (sits ? ": they DO, by one press" : "")); } else Say(true, "lifeend: one whose life is over is not offered to go on cultivating"); k.Hud.CloseAll();
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index 5f0047741..8a60c15d4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -174,7 +174,7 @@ namespace AscendantDao.Game
+         {
+             Hud = gameObject.AddComponent<Hud>();
+             Hud.Build();
+-            if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born); acts = gameObject.AddComponent<Acts>(); acts.keeper = this; hunts = gameObject.AddComponent<Hunts>(); hunts.keeper = this; folk = gameObject.AddComponent<Folk>(); folk.keeper = this; gameObject.AddComponent<School>().keeper = this; gameObject.AddComponent<Errand>().keeper = this; gameObject.AddComponent<Rides>().keeper = this; gameObject.AddComponent<Flute>().keeper = this; gameObject.AddComponent<Own>().keeper = this; }
++            if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born) { over = () => Over }; acts = gameObject.AddComponent<Acts>(); acts.keeper = this; hunts = gameObject.AddComponent<Hunts>(); hunts.keeper = this; folk = gameObject.AddComponent<Folk>(); folk.keeper = this; gameObject.AddComponent<School>().keeper = this; gameObject.AddComponent<Errand>().keeper = this; gameObject.AddComponent<Rides>().keeper = this; gameObject.AddComponent<Flute>().keeper = this; gameObject.AddComponent<Own>().keeper = this; }
+             gameObject.AddComponent<MapScreen>().keeper = this;
+             if (Told != null) Hud.Toast(Told, 12f);
+             Card();
+@@ -189,8 +189,9 @@ namespace AscendantDao.Game
+             menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
+             if (Engine != null && !engineStopped)
+             {
+-                Cultivation.Tick(); if (Engine.State == EngineState.Unborn) Between();
+-                if (Living && Session.Engine == null) Session.Engine = steam => Engine.Row(steam);
++                Cultivation.Tick(); if (Engine.State == EngineState.Unborn || Over) Between();
++                if (Running && Session.Engine == null) Session.Engine = steam => Engine.Row(steam);
++                if (Over && !overSeen) { overSeen = true; if (!WasOver) Save(); } // at once: the website is where it goes on
+                 if (Engine.State == EngineState.Failed) EngineStopped();
+             }
+             if (Time.unscaledTime < nextLook) return;
+@@ -206,7 +207,7 @@ namespace AscendantDao.Game
+                     if (Reaches(p, firm) && found.Add(Known(p))) { anew = true; if (Session.Data != null && !Session.Unborn || Living) Hud.Toast(p.title + " found."); }
+                 if (anew || Time.unscaledTime >= nextSave && (Living || (firm - saved).sqrMagnitude > 4f || Session.State == SyncState.Offline)) Save();
+             }
+-            if (Living && Engine.TakeWantsSave()) Save();
++            if (Running && Engine.TakeWantsSave()) Save();
+             var note = Session.TakeNote();
+             if (note != null) { Bare.Show(); Hud.Toast(note, 10f); }
+             Card();
+@@ -219,7 +220,7 @@ namespace AscendantDao.Game
+         /// <summary>Their realm now: by the engine while it runs, for they may have broken through since the save was opened. -1 when nobody knows.</summary>
+         int Realm()
+         {
+-            var v = Living ? Engine.View : null; var m = v != null ? v["map"] : null; if (m != null && m.IsObject) return (int)m["realm"].Number;
++            var v = Running ? Engine.View : null; var m = v != null ? v["map"] : null; if (m != null && m.IsObject) return (int)m["realm"].Number;
+             return Session != null && Session.Hero != null ? (int)Session.Hero.Realm : -1;
+         }
+ 
+@@ -258,7 +259,15 @@ namespace AscendantDao.Game
+         public Vector3 Where { get { return firm; } }
+ 
+         /// <summary>The engine is running their life.</summary>
+-        public bool Living { get { return Engine != null && Engine.State == EngineState.Ready && !making; } }
++        public bool Living { get { return Running && !Over; } }
++        /// <summary>The engine runs, whether they live or their life is over.</summary>
++        bool Running { get { return Engine != null && Engine.State == EngineState.Ready && !making; } }
++
++        static readonly bool silentEnd = Route.Flag("-silentend"); bool overSeen, overKept;
++        /// <summary>Their years are spent: the life is over, and the next is chosen on the website. They can still walk, and leave. `-silentend`: nothing is made of it, as it was.</summary>
++        public bool Over { get { var e = !silentEnd && Running && Engine.View != null ? Engine.View["ended"] : null; return e != null && e.Kind == JsonKind.Bool && e.Bool; } }
++        /// <summary>It was over already in the save as it was opened: there is nothing to add to it.</summary>
++        bool WasOver { get { var l = Session.Data != null ? Session.Data["legacy"] : null; var e = l != null && l.IsObject ? l["ending"] : null; return e != null && e.IsObject; } }
+ 
+         string firmIn; // the land they last stood firmly in
+ 
+@@ -268,17 +277,23 @@ namespace AscendantDao.Game
+         public bool Save()
+         {
+             if (Session == null || Session.Unborn) return false; // between two lives: the save is the website's to go on with
++            bool over = Over; if (over && Session.State != SyncState.Offline && (overKept || WasOver)) return false; // and so it is once the end of a life is in it: to write on would stand in the way of the choice there
++            bool kept = Written(); if (over && kept) overKept = true; return kept;
++        }
++
++        bool Written()
++        {
+             // The time away is still being caught up, or a cultivator still being made: the save is as it was
+             // until then, and the engine counts the same time again from it.
+-            if (Engine != null && !engineStopped && !Living) return false;
+-            if (!standing) return Living && Session.LeaveAt(null);
+-            if (Session.Data == null && !Living) return false;
++            if (Engine != null && !engineStopped && !Running) return false;
++            if (!standing) return Running && Session.LeaveAt(null);
++            if (Session.Data == null && !Running) return false;
+             var near = Nearest(firm);
+             var list = new List<string>(found);
+             list.Sort(StringComparer.Ordinal);
+             saved = firm; nextSave = Time.unscaledTime + every;
+             var stands = firmIn ?? regionId; string counts = null;
+-            if (Living && Engine.View != null && Engine.View["map"] != null && Engine.View["map"].IsObject) counts = Engine.View["map"]["here"]?.AsString();
++            if (Running && Engine.View != null && Engine.View["map"] != null && Engine.View["map"].IsObject) counts = Engine.View["map"]["here"]?.AsString();
+             else if (Session.Data != null) counts = Handoff.Of(Session.Data).RegionId;
+             return Session.LeaveAt(new SteamPlace
+             {
+@@ -299,7 +314,7 @@ namespace AscendantDao.Game
+             if (making) { Hud.SetCard("A new cultivator", regionName, ""); return; }
+             if (Cultivation != null && Cultivation.Storming) return; // it would tell the end of the storm before it is over
+             var h = Session.Hero;
+-            var v = Living ? Engine.View : null;
++            var v = Running ? Engine.View : null;
+             var place = standing ? In(firm) : null;
+             var where = place != null ? place.title : regionName;
+             if (v != null) Hud.SetCard(v["name"].AsString(), v["stage"].AsString() + "\n" + where + "\n" + Cultivation.CardLine(), Line());
+@@ -318,7 +333,8 @@ namespace AscendantDao.Game
+         {
+             bool asks = rig.controls.IdleMenu.WasPressedThisFrame(); if (rig.Holding) return;
+             if (Hud.MenuOpen) { if (asks && between != null) Hud.CloseAll(); return; } if (betweenSaid && !asks) return; betweenSaid = true;
+-            between = Hud.OpenMenu("Reincarnation", NextLife.Length > 0 ? NextLife : "The soul drifts toward the wheel of reincarnation.", 900);
++            string end = ""; if (Over) foreach (var l in Engine.View["log"].Items) { var t = l["text"].AsString(); if (t.Contains(" passes away at ")) end = Cultivation.Plain(t) + "\n\n"; } // the Chronicle's own line of it
++            between = Hud.OpenMenu("Reincarnation", end + (NextLife.Length > 0 ? NextLife : "The soul drifts toward the wheel of reincarnation."), 900);
+             Hud.Button(between, "Save and leave the game", () => { Hud.CloseAll(); Application.Quit(); }); Hud.Button(between, "Close", () => Hud.Close());
+         }
+ 
+@@ -336,7 +352,7 @@ namespace AscendantDao.Game
+             return "";
+         }
+ 
+-        void OnApplicationFocus(bool focused) { if (!focused && !quitting && enabled && (standing || Living)) Save(); }
++        void OnApplicationFocus(bool focused) { if (!focused && !quitting && enabled && (standing || Running)) Save(); }
+ 
+         void OnApplicationQuit()
+         {
