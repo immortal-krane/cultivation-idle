@@ -1,0 +1,7 @@
+{
+ "note": "pack and commit are filled in when the pack for the big test is there: the folder of AscendantDao.exe on each PC, and the commit of steam-lore it was packed from.",
+ "pack": {"main": "", "second": ""},
+ "commit": "",
+ "built_again": ["blackwindMarsh", "southernWilds", "frostpeak", "emberWastes"],
+ "old_accounts": {"main": [], "second": []}
+}
