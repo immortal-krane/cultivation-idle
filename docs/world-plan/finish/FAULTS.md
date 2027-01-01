@@ -361,3 +361,8 @@ All 21 are walked from one end to the other, 9 without a snag. The walker came p
 - **Foothills:** 274/5, -603/517, -668/554, and off a bank at -918/-577 and -981/-601.
 - **Blackwind Marsh:** -1449/-3316, where one comes off a dam, on two roads.
 - **Soul Valley -2551/1947, Frostpeak 2076/2465, 4254/2865 and 4371/2860:** these two lands were built again after World-e5; to be walked again before it counts.
+
+## From the walks of the Marsh and the Wilds on the second PC (World-e6, 31 December)
+
+- **Root Sage's Tree, Southern Wilds:** the walk over open ground stops at 9576.5/-4594.0, 61.3 m high, 5.5 m before its end. Not known what stands there; no picture.
+- **Not a fault of the game:** the tasks pale (Nine-Shade Lotus Water), oldEye (Basking Banks) and wave (Other Lampwick) open only to somebody who told enough right at "Tell one from another", and the tour opens that page without answering. `test-account.mjs ready` gives that eye since 1 January. Dry Boot's bones is a guess with one try a day; it came right in a later sitting, and notebook after it.

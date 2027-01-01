@@ -27,6 +27,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
+import { EYE_AT } from '../../../src/data/steamWorks.ts'
 import { PIECES, PIECES_A_RANK } from '../../../src/data/steamCrafts.ts'
 import { xpForLevel } from '../../../src/engine/xp.ts'
 
@@ -46,7 +47,12 @@ export function ready(s, land) {
   const given = []
   for (const t of mine) for (const id of t.when?.done ?? []) { const o = !own(id) && TASKS.find((x) => x.id === id); if (o && !isDone(s.known.steps, o)) { s.known.steps[id] = o.parts.length; given.push(id) } }
   for (const x of SPOTS.values()) if (own(x.id)) for (const y of [...x.people, ...x.things]) for (const u of y.hidden?.until ?? []) if (u.knows && !own(u.knows) && !s.kept.world.topics.includes(u.knows)) s.kept.world.topics.push(u.knows)
-  if (given.length) said.push(`done elsewhere: ${given.join(' ')}`)
+  // What only opens to somebody who can tell one thing from another (ten right at three a day is four days of looking). The tour opens that page and answers nothing,
+  // so five tasks of three lands were never offered to it: the pale lotus, Old Sunken-Eye's bank, the one with your coat, the moth market's shelf, the stack of crates.
+  for (const x of SPOTS.values()) if (own(x.id)) for (const y of [...x.people, ...x.things]) if (y.offers?.length) for (const u of y.hidden?.until ?? []) if (u.eye) {
+    const had = s.kept.world.eyes[u.eye] ?? { right: 0, seen: 0 }, want = EYE_AT[u.of - 1]; if (had.right < want) { s.kept.world.eyes[u.eye] = { ...had, right: want, seen: had.seen + want - had.right }; given.push(`eye ${u.eye}`) }
+  }
+  if (given.length) said.push(`given beforehand: ${given.join(' ')}`)
   if (SECT[land]) { s.sect.id = SECT[land]; s.sect.rank = 5; said.push(`of ${SECT[land]}, rank 5`) }
   for (const c of new Set(TASKS.map((t) => t.when?.craft?.is).filter(Boolean))) {
     s.known.steps[`craft.${c}`] = 1
