@@ -6,11 +6,11 @@ Made by `node docs/world-plan/finish/to-friday.mjs --write`; do not edit. Sorted
 | --- | --- |
 | Results that are only on the second PC, or here and not read yet (named below) | 1 |
 | One run that closes many | 1248 |
-| One picture | 195 |
+| One picture | 194 |
 | A build first | 101 |
 | The owner | 42 |
-| Unclear | 1 |
-| **Open together** | **1588** |
+| Unclear | 15 |
+| **Open together** | **1601** |
 
 ## Runs, the most rows for a minute first
 
@@ -46,11 +46,11 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | uses-emberWastes | 7 | 3 | 2.3 | this | World-e5 or e6 | measured |
 | pictures-azureFoothills | 7 | 3 | 2.3 | this | World-e5 or e6 | measured: 6.6 s a picture |
 | pictures-frostpeak | 7 | 3 | 2.3 | second | World-e5 or e6 | measured: 6.6 s a picture |
-| pictures-kunlun | 7 | 3 | 2.3 | this | World-e5 or e6 | measured: 6.6 s a picture |
 | sitting-thousandIsles | 13 | 6 | 2.2 | second | World-e5 or e6 | measured |
 | sitting-frostpeak | 12 | 6 | 2.0 | second | World-e5 or e6 | measured |
 | asks-mirageSands | 12 | 6 | 2.0 | second | World-e5 or e6 | measured |
 | pictures-redDust | 6 | 3 | 2.0 | this | World-e5 or e6 | measured: 6.6 s a picture |
+| pictures-kunlun | 6 | 3 | 2.0 | this | World-e5 or e6 | measured: 6.6 s a picture |
 | pictures-emberWastes | 6 | 3 | 2.0 | this | World-e5 or e6 | measured: 6.6 s a picture |
 | festivals-willowmere | 11 | 6 | 1.8 | second | World-e5 or e6 | measured |
 | sitting-kunlun | 10 | 6 | 1.7 | this | World-e5 or e6 | measured |
@@ -262,7 +262,6 @@ How each is played:
 - E307.1a (Changing spring locations): brineSpring.spring at 9462/910, view kunlun-brineSpring-spring-11
 - E308.1e (visible transport): the place townRamstone at 7110/890, by day at 11: the thing itself is not named, so read the row before going there
 - E309.2c (improved terraces): townHornfold.fourthWall at 5881/785, view kunlun-townHornfold-fourthWall-11
-- E310.1b (water collection): townUnderfall.signs, no view made yet
 - E316.r1 (Layout: the bearers’ round of the 24 buildings: `rounds` as at the Outpost of th): orderOfTheLevelGrave.hall at 2919/-3169, view fallenBattlefield-orderOfTheLevelGrave-hall-11
 - E323.2a (The 300 straw soldiers stand there): the place strawArmy at 4240/-3280, by day at 11: the thing itself is not named, so read the row before going there
 - E326.2 (Provide visual access to spoken information.): the place rollCall at 2060/-2720, by day at 11: the thing itself is not named, so read the row before going there
@@ -537,6 +536,7 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 
 ## Unclear
 
+- -: E005.2b, E005.2c, E018.2a, E022.1e, E026.2a, E031.2b, E034.2f, E047.1e, E059.1c, E102.1, E252.1b, E258.1c, E405.o1, E427.1d
 - look: E139.2b
 
 ## The rows of each run
@@ -569,11 +569,11 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **uses-emberWastes**: E363.o1, E365.o1, E374.1d, E380.o1, E383.2b, E385.o1, E389.2c
 - **pictures-azureFoothills**: E028.2, E031.3, E036.r1, E046.3, E046.o1, E049.1b, E050.1b
 - **pictures-frostpeak**: E135.2, E140.2c, E143.1a, E147.2a, E147.r1, E152.1b, E165.1d
-- **pictures-kunlun**: E294.1a, E304.1, E306.1, E307.1a, E308.1e, E309.2c, E310.1b
 - **sitting-thousandIsles**: E436.1c, E438.1a, E438.1b, E438.1c, E438.1f, E441.2c, E443.o1, E445.1, E445.2c, E445.2d, E445.r2, E448.1d, E455.1a
 - **sitting-frostpeak**: E132.2, E143.3, E143.o1, E144.2b, E146.2a, E146.2c, E149.1, E155.r1, E156.1e, E160.1b, E162.2e, E164.1c
 - **asks-mirageSands**: E415.2c, E420.2, E421.2c, E423.1b, E423.1f, E425.2b, E431.1, E433.1a, E433.1b, E433.1c, E433.2, E434.1f
 - **pictures-redDust**: E061.1b, E062.1, E062.2c, E062.r1, E064.1, E068.1c
+- **pictures-kunlun**: E294.1a, E304.1, E306.1, E307.1a, E308.1e, E309.2c
 - **pictures-emberWastes**: E362.r1, E363.1a, E368.1a, E368.r1, E386.r1, E389.r1
 - **festivals-willowmere**: E008.2f, E023.1b, E023.1d, E023.1e, E023.r1, E024.2a, E024.2b, E024.2d, E024.2e, E024.r1, E025.2
 - **sitting-kunlun**: E294.1e, E294.play, E295.2, E296.1, E297.1, E298.play, E302.1d, E303.1c, E308.play, E310.1a
