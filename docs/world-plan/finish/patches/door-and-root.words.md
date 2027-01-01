@@ -1,13 +1,13 @@
 # New words for the owner to read: a door that asks (MA11), and a stone that knows one's root (G36)
 
-Nothing of this is in the game. No gain, no cost, no new person, nothing of the main story. It goes in only as the owner leaves it.
+Nothing of this is in the game. The code is `after-yes-door-and-root.patch`. No gain, no cost, no new person, nothing of the main story. It goes in only as the owner leaves it.
 
-## MA11. The door of the great hall, at the Moon Gate (Blackwind Marsh)
+## MA11. The door of the great hall, on the palace island (Blackwind Marsh)
 
-Today Clerk Mei refuses people in words, and no door is ever shut. Here the door of the great hall stays shut and asks. It opens for Outer Disciples of the Blood Moon,
+Today Clerk Mei refuses people in words, and anybody can walk into the great hall. Here the door of the great hall stays shut and asks. It opens for Outer Disciples of the Blood Moon,
 as Clerk Mei already says. Everybody else is told where they can go instead.
 
-**Button at the door:** Knock
+**Button,** at the steps of the hall, where one looks up at the two guards: Knock
 
 **The door:** There is no handle on this side. At the height of a mouth there is a small hatch, and it slides open at the first knock. “Who is it for?” asks a voice. It does not say what.
 
