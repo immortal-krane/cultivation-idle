@@ -51,11 +51,8 @@ The full order of work is in `MAIN-NEXT-LAND-BUILDS.md`.
 ## Only the owner can do these
 
 1. **Play.** 47 rows want a walk by hand: each of the 16 lands once, the long journey from Cloudrest by day and back at night, each craft once. Whether it is fun, a blow feels right or a place stays in the mind, no check can say.
-2. **Read.** No answer is written down for these yet:
-   - the ten side stories of the first lands (`TO-READ.md`, part 4, numbers 52 to 61; L1648 L1644 L1733 L1734 L1824 L1798 L1568);
-   - the lantern that will not stay lit (L2595) and the sect's last day (L2075);
-   - the new line at the summit (L2771) and the 32 lines in caves and mines (L3015). Both are already in the test builds.
-3. **Decide:** whether the look of the seats, the open water, the dark posts and the low mist is enough (L3421 L1684 L1699 L2294 L2554), and whether more caverns are wanted (L2837 L2983 L1908).
+2. **Read.** Only two things are still without a written yes: the line at the summit (L2771) and the 32 lines in caves and mines (L3015). Both are in the test builds. The ten side stories and the shy lamplighter are answered yes (29 December, What Waits: c4, c7, c13, c14, c32); their words wait in the later queue the owner named. The sect's last day is held by the owner's own word (c35).
+3. **Decided on 29 December, nothing to ask:** signs of qi in the air, open water, worn posts, low mist, the three mines. What is left is to build or show them as answered, and the owner's look at the result (L3421 L1684 L1699 L2294 L2554 L2837 L2983 L1908).
 4. **Give or choose motions** for bowing, pouring tea, eating and playing an instrument (L2510 L3269 L3270 L3271).
 5. **Try the laptop and a gamepad in the hand** (L3756 L3639 L3640).
 6. **Sounds.** 42 of the held rows are sounds. By the owner's word of 29 December they come after the overhaul and the expansion.
