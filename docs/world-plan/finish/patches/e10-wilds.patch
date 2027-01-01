@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
-index a2b7395..a8e77c3 100644
+index a2b7395..749ab2a 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
-@@ -1,6 +1,43 @@
+@@ -1,6 +1,70 @@
  {
 -  "loose": {"bushes": 0.9, "scree": 0.4, "soil": 0.5, "floor": 0.85, "deep": {"from": ["jungleGiant", "fanPalm"], "to": ["banyan", "roundLeafTall"], "height": [11, 18], "share": 0.5}, "stand": [{"what": "signalMastFlags", "at": [10560,-4817], "face": 187}, {"what": "watchTower", "at": [8200,-6480], "face": 213}, {"what": "boulderMossA", "at": [7813,-3982], "face": 181}, {"what": "boulderMossB", "at": [8699,-4099], "face": 3}, {"what": "boulderMossC", "at": [9236,-4955], "face": 247}, {"what": "boulderMossA", "at": [10059,-4963], "face": 183}, {"what": "boulderMossB", "at": [9034,-5149], "face": 76}, {"what": "boulderMossC", "at": [9362,-5901], "face": 18}, {"what": "boulderMossA", "at": [9006,-3868], "face": 210}, {"what": "boulderMossB", "at": [9755,-4284], "face": 220}, {"what": "boulderMossC", "at": [9644,-6053], "face": 284}, {"what": "boulderMossA", "at": [8947,-6485], "face": 178}, {"what": "boulderMossB", "at": [8066,-4196], "face": 277}, {"what": "boulderMossC", "at": [8017,-5036], "face": 270}, {"what": "boulderMossA", "at": [8038,-5909], "face": 251}, {"what": "boulderMossB", "at": [8284,-4675], "face": 180}, {"what": "boulderMossC", "at": [7676,-6498], "face": 150}, {"what": "boulderMossA", "at": [8504,-6587], "face": 272}, {"what": "boulderMossB", "at": [10107,-5951], "face": 341}, {"what": "boulderMossC", "at": [8115,-5124], "face": 235}, {"what": "boulderMossA", "at": [7919,-6421], "face": 210}, {"what": "boulderMossB", "at": [8653,-3784], "face": 220}]},
 +  "loose": {"trod": [
@@ -42,12 +42,39 @@ index a2b7395..a8e77c3 100644
 +    {"what":"rootMatA","at":[9040,-5300],"face":78,"rise":1.1},
 +    {"what":"rootMatA","at":[9300,-5140],"face":151,"rise":1.1},
 +    {"what":"rootMatB","at":[9515,-5345],"face":224,"rise":2},
-+    {"what":"rootMatA","at":[9435,-5135],"face":297,"rise":1.1}]},
++    {"what":"rootMatA","at":[9435,-5135],"face":297,"rise":1.1},
++    {"what":"vineRockB","at":[9673.2,-5055.7],"face":195,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[8016.5,-5496.9],"face":180,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[8778.5,-5785.5],"face":210,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[8747,-5786.7],"face":330,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[8846.6,-4316],"face":330,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[8739,-4419],"face":0,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[9652.3,-5047.9],"face":180,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[8506.5,-4105.5],"face":345,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[10289.1,-4877.8],"face":60,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[9293.1,-6389.3],"face":240,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[8969.2,-5658.4],"face":255,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[10535.9,-4960.2],"face":90,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[9240.9,-4999.3],"face":225,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[10154.2,-4972.2],"face":285,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[8950.4,-5654.2],"face":150,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[9579.3,-5104.1],"face":300,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[9317,-5828.3],"face":30,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[9018.4,-4572.6],"face":285,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[9194.2,-5682],"face":240,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[10247.8,-5731.5],"face":150,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[8022.7,-4794.3],"face":30,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[8093.6,-4184.3],"face":30,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[8628.5,-4117.7],"face":60,"exact":true,"rise":99},
++    {"what":"vineRockA","at":[10066.2,-5002.1],"face":30,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[8021,-4196.4],"face":270,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[9215,-4995.8],"face":180,"exact":true,"rise":99},
++    {"what":"vineRockB","at":[9953.4,-5024.6],"face":15,"exact":true,"rise":99}]},
    "newFloors": "after", "newSites": "after",
    "land": "southernWilds",
    "spots": ["all"], "plotsFree": true,
    "stands": [
-@@ -135,9 +172,10 @@
+@@ -135,9 +199,10 @@
      "hazeBy": 0.4,
      "near": 0.65,
      "far": 0.75,
@@ -59,7 +86,7 @@ index a2b7395..a8e77c3 100644
        {"at": [10500, -4650], "half": [330, 700], "grass": "8a9a5c", "earth": "c0a878", "rock": "8b8978", "blades": 0.8, "thin": 0.02, "mix": [{"kind": "seaPalm", "share": 4, "height": [7, 12]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}], "why": "the coast"},
        {"at": [8600, -3700], "half": [620, 330], "grass": "979a56", "earth": "b3925f", "rock": "8d8066", "blades": 0.75, "thin": 0.03, "mix": [{"kind": "datePalm", "share": 2, "height": [7, 11]}, {"kind": "roundLeaf", "share": 2, "height": [6, 10]}, {"kind": "seaPalm", "share": 1.5, "height": [7, 11]}], "why": "the sands run out into palms"},
        {"at": [7840, -3960], "half": [290, 260], "grass": "a09c5c", "earth": "b8975f", "blades": 0.65, "thin": 0.05, "mix": [{"kind": "datePalm", "share": 2.4, "height": [7, 11]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "roundLeaf", "share": 1.6, "height": [6, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 8]}], "why": "the desert road comes in: dry grass and palms"},
-@@ -148,8 +186,9 @@
+@@ -148,8 +213,9 @@
        {"at": [7825, -4952], "half": [65, 55], "grass": "63723c", "earth": "6d5739", "blades": 0.6, "thin": 0.4, "why": "a clearing round the eldest stump"},
        {"at": [8078, -5562], "half": [45, 38], "grass": "63763f", "earth": "6d5739", "blades": 0.7, "thin": 0.4, "why": "a clearing before the Beast Ancestor's Idol"},
        {"at": [8203, -4634], "half": [48, 42], "grass": "6a783f", "earth": "6f5a3a", "blades": 0.7, "thin": 0.35, "why": "a clearing before the watcher's tree"},
@@ -69,7 +96,7 @@ index a2b7395..a8e77c3 100644
        {"at": [8213,-6331], "half": [76, 76], "clumps": 2, "why": "the Long Grass camp by the river: no tree among its tents"},
        {"at": [8063,-6867], "half": [76, 76], "clumps": 2, "why": "the Long Grass camp under the seven rings: no tree among its tents"},
        {"at": [7437,-6601], "half": [76, 76], "clumps": 2, "why": "the Long Grass camp on the black earth: no tree among its tents"}
-@@ -196,9 +235,10 @@
+@@ -196,9 +262,10 @@
        {"at": [10200, -5150], "half": [110, 90], "turn": 0, "height": 34, "why": "the cape"},
        {"at": [10040, -5350], "half": [90, 110], "turn": 0, "height": 32, "why": ""},
        {"at": [10330, -5290], "half": [70, 70], "turn": 0, "height": 30, "why": ""},

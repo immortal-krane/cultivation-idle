@@ -10,7 +10,7 @@ Each land is built once. Put these in first, in this order, then the new ones:
 2. `e10-reed-beds` (one C# file, `LandStands.cs`; the Fens and the Marsh need it. Without it an entry with `"line"` has no `half` and the build stops)
 3. `e10-fens`, `e10-battlefield`, `e10-cloudpiercer`, `e10-marsh`, `e10-wilds`, in any order
 
-**Wait for the kit** (PIECES.md must say BUILT): `whiteShrine` (Fens), `shieldWall` (Battlefield), `pebblesC` (Cloudpiercer), `stiltTree`, `rootMatA`, `rootMatB` (Wilds). A land built sooner leaves them out and says "NOT IN THE KIT" in its report; then it needs a second build. The Marsh waits for no piece.
+**Wait for the kit** (PIECES.md must say BUILT): `whiteShrine` (Fens), `shieldWall` (Battlefield), `pebblesC` (Cloudpiercer), `stiltTree`, `rootMatA`, `rootMatB`, `vineRockA`, `vineRockB` (Wilds). A land built sooner leaves them out and says "NOT IN THE KIT" in its report; then it needs a second build. The Marsh waits for no piece.
 
 ## What changes
 
@@ -32,13 +32,14 @@ Each land is built once. Put these in first, in this order, then the new ones:
 | G8 | Reeds round the marsh bones (-23.6/-3897.8) | the find stays where it is |
 | WD3 | The old wood gets broad trees and twisted ones, no palms; two `stiltTree`, ten root mats | they look for free ground themselves |
 | VJ8 | `"lawn": 0.1` beside `"floor"`: earth, not grass, under wide-standing trees too. **Does nothing without the C# in `e10-jungle-temple-court`**; before that patch the word is passed over | read in the code |
+| VJ9 | Creeper over 27 rock edges within 32 m of a road or lane (11 `vineRockA`, 16 `vineRockB`) | on the Wilds as built for World-e9, 1 January, 04:10: each edge runs straight for the width of the piece, flat behind, 3.4 m down (A) or 2.2 m (B) within 2 m, nothing solid near. **Ruins are not done:** on a broken wall a piece would have to hang at the wall's height, which this list has no word for |
 | WD4 | A headland at 10655/-5155, 22 m higher, that falls into the sea | there is a cliff of 15 m there today. The Order of the Long Rope lies 90 m north of it |
 | WD5 | Trodden ways of the herds: Herder's Count to the Tents, the Walking Grove and the river, and under the Watcher's Platform | paint only, no height changes |
 | WD6 | A red grove round an old stilt tree at 9130/-5388, past the Last Red Cord; no path leads there | slope of 6 m in 40 |
 
 ## Checked
 
-On a scratch copy with all eleven patches in: they apply in the order above, and `npx vitest run src/steam/checks --maxWorkers=4` passes, 535 of 535 in 26 files. Every name of a piece is in the kit, but for the six above.
+On a scratch copy with all eleven patches in: they apply in the order above, and `npx vitest run src/steam/checks --maxWorkers=4` passes, 535 of 535 in 26 files. Every name of a piece is in the kit, but for the eight above.
 
 ## What to look at after the build
 
