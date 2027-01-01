@@ -3,28 +3,28 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**209 things.** 193 are still to be written, 16 are written and wait for a build or a pack. 60 need a new or changed piece of the kit. 23 are large, each a job of its own, to be done last.
+**209 things.** 193 are still to be written, 16 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
 | Willowmere | 6 | 0 | 2 | 0 |
 | Azure Foothills | 15 | 0 | 4 | 0 |
 | Red Dust | 10 | 1 | 2 | 0 |
-| Soul Valley | 15 | 0 | 7 | 1 |
+| Soul Valley | 15 | 0 | 6 | 1 |
 | Frostpeak | 12 | 1 | 2 | 3 |
 | Kunlun | 8 | 1 | 5 | 2 |
-| Venom Jungle | 13 | 0 | 5 | 2 |
+| Venom Jungle | 13 | 0 | 4 | 2 |
 | Ember Wastes | 9 | 2 | 2 | 0 |
 | Mirage Sands | 7 | 0 | 1 | 0 |
 | Leviathan Coast | 12 | 1 | 4 | 3 |
-| Thousand Isles | 10 | 0 | 3 | 3 |
+| Thousand Isles | 10 | 0 | 3 | 2 |
 | Blackwind Marsh | 13 | 4 | 2 | 1 |
 | Ghostlight Fens | 9 | 0 | 1 | 0 |
 | Battlefield of Fallen Gods | 10 | 0 | 4 | 0 |
-| Cloudpiercer | 11 | 1 | 3 | 0 |
+| Cloudpiercer | 11 | 1 | 2 | 0 |
 | Southern Wilds | 10 | 2 | 3 | 1 |
 | Every land, and code of no land | 39 | 3 | 10 | 7 |
-| **all** | **209** | 16 | 60 | 23 |
+| **all** | **209** | 16 | 57 | 22 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
@@ -39,7 +39,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | ex-lands-1, -2, -3 | 1 | G11 |
 | ex-lands-1, -3 | 1 | G12 |
 
-**How to read a line.** "Kit": "-" nothing needed, "made" it is in the kit, "missing" or "change" goes to structures first, "perhaps" the writer decides. "Rows": L and F the overhaul's, E, S and W the expansion's; FAULTS and MAIN-NEXT are the lists named above, where no row stands. Places are metres east/north of Cloudrest's square.
+**How to read a line.** "Kit": "-" nothing needed, "made" it is in the kit, "missing" or "change" goes to structures first, "perhaps" the writer decides. Names and sizes of the new pieces: PIECES.md in the shared notes, folder kit-for-e10; build no land with one before BUILT stands there. "Rows": L and F the overhaul's, E, S and W the expansion's; FAULTS and MAIN-NEXT are the lists named above, where no row stands. Places are metres east/north of Cloudrest's square.
 **Order.** 1. structures: the small pieces, for the plans wait for them. 2. Each land's owner writes its plan; prep-code the builder's code (the G lines that name it), since every land takes it. 3. Each land is built once. 4. What is large only if its piece is there by then; otherwise it is left out and the coordinator told.
 **Before a line is begun:** look whether it is already in the plan. Some lines were written days ago.
 
@@ -106,7 +106,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | SV11 | Six cups that one can look at one by one | E099.2 | ex-lands-1 | - | new words, the owner first |
 | SV12 | An echo of the name one typed | E100.r1 | prep-code | - | to write |
 | SV13 | The other kiln floors, to walk down to | E095.1a | structures | missing: a cavern inside | large |
-| SV14 | The Stone of the Last Word: deep signs in layers | L2320 | structures | change: the stone | to write |
+| SV14 | The Stone of the Last Word: deep signs in layers | L2320 | structures | made: lastWordStone, lastWordCuts | both are in the kit; structures looks whether they answer the row |
 | SV15 | Lamps in the Gorgehead cavern; table and stools of resCommonI 15 cm further in | L5439 FAULTS | structures | change: cavern, resCommonI room | to write |
 
 ## Frostpeak
@@ -132,7 +132,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | --- | --- | --- | --- | --- | --- |
 | KU1 | The book pavilion with its hidden room | L3372 | ex-lands-2 | made | in the plan, only the build |
 | KU2 | Fourteen folded robes at the Struck Table, four are seen | E302.play | ex-lands-2 | - | to write |
-| KU3 | Hornfold: horns on the gatepost, a low wall for the fourth step | E309.2c E309.play | ex-lands-2 | missing: gatepost with horns; change: low wall | to write |
+| KU3 | Hornfold: horns on the gatepost, a low wall for the fourth step | E309.2c E309.play | ex-lands-2 | made: hornPost (SET-10); missing: lowWallDry | to write |
 | KU4 | Pale steps that show one by one from the First Step up to a ledge, begun by looking up | L2067 L2065 | structures | missing: the ledge and steps | to write, code by prep-code |
 | KU5 | A small room under the sword court, behind three stones | L2069 | structures | missing: the room | large; what it gives is the owner's to say |
 | KU6 | The sealed abode: a room in the rock | E303.1b E303.r1 L2935 | structures | missing: the room, with bed and shelf | large |
@@ -146,7 +146,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | VJ1 | The temple's courts behind the Vine-Eaten Gate | L2408 | ex-lands-2 | missing: halls and court walls overgrown | large |
 | VJ2 | The Hanging Garden: a better shape than the grey cut dome, its way in from the front, a way up from High Loosetop | L2356 L2402 | structures | change: hangingGarden | the turn and the way by ex-lands-2 |
 | VJ3 | The Strangler Court: each hall with a shape or a thing of its own | E204.1a | ex-lands-2 | perhaps: a throne step, a drum | to write |
-| VJ4 | The Beast Track has its rings | E223.1a | ex-lands-2 | missing: a hoop on a post | to write |
+| VJ4 | The Beast Track has its rings | E223.1a | ex-lands-2 | made: beastHoop (SET-10) | to write |
 | VJ5 | The end of the jetty at Fernwater stands at the water | FAULTS | ex-lands-2 | - | to write |
 | VJ6 | A way up to the beast camp on foot | FAULTS | ex-lands-2 | - | walk it from the road first |
 | VJ7 | Beds for the last people without a home near by | L1140 | ex-lands-2 | - | to write |
@@ -176,7 +176,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
 | MI1 | Sharp crests on the dunes | L2123 | ex-lands-2 | - | to write |
-| MI2 | A buried district: roofs and walls round the half-buried gate | L2134 | ex-lands-2 | missing: roofs and wall tops in sand | to write |
+| MI2 | A buried district: roofs and walls round the half-buried gate | L2134 | ex-lands-2 | made: sunkWall, sunkWallCorner, sunkWallEnd; missing: the roofs | to write |
 | MI3 | The wells well2 and well6 clear of the fences | MAIN-NEXT | ex-lands-2 | made | well2 to 6607.5/-3754.8, well6 to 6304/-3621 |
 | MI4 | The broad-leaved trees out of the two patches at the edges | L3908 | ex-lands-2 | - | to write; the desert trees are in |
 | MI5 | The winged tiger off the roof at Green Edge, the man out of the dead tree at the Diggers' Camp | FAULTS | ex-lands-2 | - | to write |
@@ -204,7 +204,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
-| IS1 | The pirates' village in the hollow rock | L2499 | structures | missing: the cavern and houses on ledges | large; words are in prep/d2/pirates-village.words.md |
+| IS1 | The pirates' village in the hollow rock | L2499 | structures | made: pirateRock, pirateVillage; change: faces of pirateRock wound the wrong way | mend first, then ex-lands-2 places it; words are in prep/d2/pirates-village.words.md |
 | IS2 | A small temple on a cliff with a stair | L2472 | ex-lands-2 | made: cliffTemple | to write |
 | IS3 | The sea fort on the headland over Pearlhaven's channel | L2471 | ex-lands-2 | made: seaFort | move it in the plan |
 | IS4 | Goldsteps' pier at the shore; the Oyster Racks in the water | E449.1 FAULTS | ex-lands-2 | - | to write |
@@ -267,7 +267,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | | What | Rows | Who | Kit | State |
 | --- | --- | --- | --- | --- | --- |
 | CL1 | A ruined hall for the monastery under the cloud, in place of the gilded one | L2756 | structures | missing: a ruined hall | then one word in the plan |
-| CL2 | A monastery on a mountain side, a hermitage on a cliff, a temple on posts against the rock | L2732 L2733 L2734 | ex-lands-3 | made: cliffHermitage, cliffTemple; missing: a temple on posts | to write |
+| CL2 | A monastery on a mountain side, a hermitage on a cliff, a temple on posts against the rock | L2732 L2733 L2734 | ex-lands-3 | made: cliffHermitage; cliffTemple is the temple on posts | to write |
 | CL3 | A court before the summit hall in place of the lawn, the trees out of its front | L1274 L2713 | ex-lands-3 | - | to write |
 | CL4 | The Long Stair: roofs on the second and fourth landing, firs only low, bare rock high | L2742 L2744.2 L2744.3 | ex-lands-3 | made | to write |
 | CL5 | Broken rock at the feet of the needles; the green sliver beside a pillar (L2706) | L2714 L2706 | ex-lands-3 | made: boulderSplit | to write |
