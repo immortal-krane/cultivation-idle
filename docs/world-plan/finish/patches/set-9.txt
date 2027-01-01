@@ -11,3 +11,5 @@ after-e8-basking-lane
 after-e8-eel-traps
 after-e8-tents-clearings
 after-e8-ember-ground
+after-e9-small-things-together
+after-e9-sled-deer

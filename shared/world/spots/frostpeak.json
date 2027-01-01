@@ -10109,6 +10109,24 @@
       "back": false
      }
     ],
+    "beasts": [
+     {
+      "id": "deerLeft",
+      "beast": "whiteStag",
+      "tall": 1.5,
+      "at": [181.8, 2335.52],
+      "facing": 307,
+      "does": "stands"
+     },
+     {
+      "id": "deerRight",
+      "beast": "whiteStag",
+      "tall": 1.45,
+      "at": [182.45, 2336.38],
+      "facing": 307,
+      "does": "stands"
+     }
+    ],
     "stops": {
      "pond": {
       "at": [3952, 598],

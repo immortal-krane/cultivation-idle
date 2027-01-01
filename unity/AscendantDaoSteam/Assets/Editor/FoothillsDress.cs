@@ -56,7 +56,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>True when something solid is within `r` of `p`: a footprint, a compound wall, a shop's walk or a prop already placed.</summary>
-        static bool Blocked(Vector2 p, float r, Foot except = null)
+        static bool Blocked(Vector2 p, float r, Foot except = null, int upTo = int.MaxValue)
         {
             foreach (var f in feet) if (f != except && InFoot(f, p, r)) return true;
             foreach (var f in walls) if (InFoot(f, p, r) && !Through(f, p, r)) return true;
@@ -69,7 +69,7 @@ namespace AscendantDao.EditorTools
                 var l = PickLocal(k, p);
                 if (Mathf.Abs(l.x) < hw + r && l.y > -hd - r && l.y < hd + walk + r) return true;
             }
-            foreach (var d in dress) if (Vector2.Distance(new Vector2(d.at.x, d.at.z), p) < r + 0.9f) return true;
+            for (int i = 0; i < dress.Count && i < upTo; i++) if (Vector2.Distance(new Vector2(dress[i].at.x, dress[i].at.z), p) < r + 0.9f) return true; // upTo: not those put down after it began
             return false;
         }
 
