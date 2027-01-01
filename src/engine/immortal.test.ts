@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { REGION_MAP } from '../data/map';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
+import { withClock } from './clock';
 import { Game } from './game';
 import { deserialize, serialize } from './save';
 import { createInitialState } from './state';
@@ -31,6 +32,7 @@ import {
   GOLDEN_HEAL,
   GOLDEN_REALM,
   goldenBodyHolds,
+  goldenBodyReady,
   growCaveHeaven,
   karmicThreads,
   LAW_COST,
@@ -270,6 +272,23 @@ describe('the golden body', () => {
     expect(g.state.player.hp).toBe(1000 * GOLDEN_HEAL);
     expect(goldenBodyHolds(g, 1000, NOW + 60_000)).toBe(false);
     expect(goldenBodyHolds(g, 1000, NOW + DAY)).toBe(true);
+  });
+
+  it('dates a save made while away to the day of the blow, not the day of the return', () => {
+    const g = immortal(GOLDEN_REALM);
+    g.state.player.hp = 1e12; // unhurt, or the fight is refused
+    g.startCombat('azureFoothills', 'spiritRabbit');
+    // No strength to end the fight first, and already struck down: the first blow kills.
+    g.state.buffs.push({ id: 'feeble', name: 'Feeble', kind: 'technique', modifiers: [{ key: 'attackFlat', value: -1e15 }], remainingSec: 1e9 });
+    g.invalidate();
+    g.state.player.hp = -1e12;
+    // Away from ten minutes before midnight to ten after, so the blow falls on the day before.
+    const back = new Date(2026, 10, 6, 0, 10).getTime();
+    g.state.lastUpdate = back - 20 * 60_000;
+    // On a player's device the clock reads the moment of the return.
+    withClock(() => back, () => g.catchUp(back));
+    expect(g.state.stats.goldenBodySaves).toBe(1);
+    expect(goldenBodyReady(g.state, back)).toBe(true);
   });
 });
 

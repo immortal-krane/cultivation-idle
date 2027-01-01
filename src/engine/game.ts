@@ -2575,6 +2575,11 @@ export class Game implements GameContext {
     return ok;
   }
 
+  /** When the step being run happens: during catch-up, a moment of the time away. */
+  stepTime(): number {
+    return this.replayClock ?? wallClock();
+  }
+
   /** True while time away is being caught up. */
   catchingUp(): boolean {
     return this.replayClock !== null || this.awayCapture !== null;

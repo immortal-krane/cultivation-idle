@@ -1,0 +1,22 @@
+{
+  "loadMs": 10800,
+  "bytes": 72062076,
+  "atlas": {
+    "draws": 50,
+    "triangles": 1415450,
+    "lens": "atlas",
+    "medianTwoRafMs": 729.3999998569489
+  },
+  "flight": {
+    "draws": 189,
+    "triangles": 5032588,
+    "lens": "flight",
+    "medianTwoRafMs": 1830
+  },
+  "road": {
+    "draws": 65,
+    "triangles": 3929016,
+    "lens": "road",
+    "medianTwoRafMs": 1516.6000001430511
+  }
+}
