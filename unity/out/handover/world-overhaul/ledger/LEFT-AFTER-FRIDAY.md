@@ -16,7 +16,7 @@ From runs and pictures that were already there: the walks and houses in the tree
 - **The Pool of Lights** follows whoever walks round it. **Lanterns** no longer burn white spots on walls in the rooms measured.
 - **The two skeletons at their chessboard** (L3369) stand in World-e8. The owner said yes on 31 December.
 
-## Left, and why: 946 rows
+## Left, and why: 874 rows
 
 | Group | Rows | What it takes |
 | --- | ---: | --- |
