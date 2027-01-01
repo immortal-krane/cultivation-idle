@@ -1,21 +1,29 @@
 # For World-e8 (1 January 2027): the rows that want one picture. Aimed on the built lands from e8-rows.json with aim-views.mjs (steam-lore); every eye stands free and was drawn beforehand.
 # All lands in one start: AscendantDao.exe -savecheck views -views <this file> -account <that has walked every land> -out unity/out/e8/rows
-# One land: the same with -only <land>- , for example -only soulValley-   Weather is the game's own clear sky; the hour stands in each line, sorted by hour inside a land.
+# One land: the same with -only <land>- , for example -only soulValley-   Weather is clear everywhere; the hour stands in each line, sorted by hour inside a land.
 # The line over each view says which row it is for and what must be plain in it. Where that is not to be seen, the row stays open.
 
 # === willowmere: 8 pictures
 # L1605 (townDykeEnd): Dyke End from the air: its plan of houses and fields unlike Goosewater and Paddyford
-willowmere-L1605-townDykeEndair-11-a eye -1958.2 -156.5 35 210 20.9 0 hour=11 floor=7.61
-willowmere-L1605-townDykeEndair-11-b eye -2048.2 -156.5 35 150 21.1 0 hour=11 floor=7.96
+willowmere-L1605-townDykeEnd-air-11-a eye -1958.2 -156.5 35 210 20.9 0 hour=11 floor=7.61
+willowmere-L1605-townDykeEnd-air-11-b eye -2048.2 -156.5 35 150 21.1 0 hour=11 floor=7.96
 # L1605 (townMillrace): Millrace from the air: mills along the water, a plan of its own
-willowmere-L1605-townMillraceair-11-a eye -1456.3 -885.5 35 165 29.9 0 hour=11 floor=7.70
-willowmere-L1605-townMillraceair-11-b eye -1380.8 -943.5 35 270 30.1 0 hour=11 floor=7.98
+willowmere-L1605-townMillrace-air-11-a eye -1456.3 -885.5 35 165 29.9 0 hour=11 floor=7.70
+willowmere-L1605-townMillrace-air-11-b eye -1380.8 -943.5 35 270 30.1 0 hour=11 floor=7.98
 # F049 (townDykeEnd): what Dyke End lives by: dyke, sods, spade, a mark wall
-willowmere-F049-townDykeEndwork-11-a eye -1988.2 -234.9 2.4 270 7.1 0 hour=11 floor=7.67
-willowmere-F049-townDykeEndwork-11-b eye -2003.2 -244.9 2.4 0 12.8 0 hour=11 floor=8.08
+willowmere-F049-townDykeEnd-work-11-a eye -1988.2 -234.9 2.4 270 7.1 0 hour=11 floor=7.67
+willowmere-F049-townDykeEnd-work-11-b eye -2003.2 -244.9 2.4 0 12.8 0 hour=11 floor=8.08
 # F049 (townMillrace): what Millrace lives by: mill, sacks, people or carts waiting
-willowmere-F049-townMillracework-11-a eye -1444.8 -936.9 2.4 150 11.9 0 hour=11 floor=7.55
-willowmere-F049-townMillracework-11-b eye -1446.4 -949.5 2.4 45 14.6 0 hour=11 floor=7.96
+willowmere-F049-townMillrace-work-11-a eye -1444.8 -936.9 2.4 150 11.9 0 hour=11 floor=7.55
+willowmere-F049-townMillrace-work-11-b eye -1446.4 -949.5 2.4 45 14.6 0 hour=11 floor=7.96
+
+# === blackwindMarsh: 4 pictures
+# F067 L1716 (moonTower): the tower of the compound over the water: reads as a stronghold, though no wall stands round it
+blackwindMarsh-F067_L1716-tower-18-a eye -2304.5 -3408.4 3.6 120 4.3 0 hour=18 floor=0.26
+blackwindMarsh-F067_L1716-tower-18-b eye -2315.7 -3446.9 3.6 60 4.6 0 hour=18 floor=1.50
+# F067 L1716 (moonGate): the gate of the Blood Moon compound at night: would one fear to go in
+blackwindMarsh-F067_L1716-gate-21-a eye -2490.1 -3107.9 2.4 255 1.8 0 hour=21 floor=-0.39
+blackwindMarsh-F067_L1716-gate-21-b eye -2507.5 -3086.5 2.4 180 2.7 0 hour=21 floor=0.28
 
 # === redDust: 6 pictures
 # F081.5 L1795 (dustwheelCircle): the jar for small bets by the track, people near it; does it read as betting
@@ -28,31 +36,56 @@ redDust-F081.5_L1795-race-11-b eye 2068.8 -351.4 2.4 60 6.8 0 hour=11 floor=20.4
 redDust-L1792-yards-11-a eye 3286.1 -1761.1 6 165 12.1 0 hour=11 floor=29.84
 redDust-L1792-yards-11-b eye 3318.8 -1786.2 6 270 12.9 0 hour=11 floor=30.21
 
-# === emberWastes: 5 pictures
+# === emberWastes: 7 pictures
 # F097.10 (townCinderforge): Cinderforge from above: nailers, foundry and chain makers each in a street of their own
-emberWastes-F097.10-townCinderforgetrades-11-a eye 6018 -418.3 14 165 13.4 0 hour=11 floor=117.58
+emberWastes-F097.10-townCinderforge-trades-11-a eye 6018 -418.3 14 165 13.4 0 hour=11 floor=117.58
 # F097.10 (townSlagfoot): Slagfoot: slag heap, moulds and channel, another trade than Cinderforge
-emberWastes-F097.10-townSlagfoottrades-11-a eye 5090 -844.1 5 210 8.9 0 hour=11 floor=38.08
-emberWastes-F097.10-townSlagfoottrades-11-b eye 5058 -868.3 10 90 27.2 0 hour=11 floor=37.95
+emberWastes-F097.10-townSlagfoot-trades-11-a eye 5090 -844.1 5 210 8.9 0 hour=11 floor=38.08
+emberWastes-F097.10-townSlagfoot-trades-11-b eye 5058 -868.3 10 90 27.2 0 hour=11 floor=37.95
+# F100.3 (pillVault): a fire shut away behind a grate, kept for pills: not a furnace room
+emberWastes-F100.3-grate-11-a eye 6327.3 -1460.5 1.7 300 -25 0 hour=11 floor=73.40
+emberWastes-F100.3-grate-11-b eye 6321.8 -1463.1 1.7 30 -25 0 hour=11 floor=73.40
 # F098.5 L1882 (grottoDoor): the grotto door at night: a tunnel lit red from inside
 emberWastes-F098.5_L1882-mouth-22-a eye 6643.1 -1164.6 2.4 240 12.6 0 hour=22 floor=191.39
 emberWastes-F098.5_L1882-mouth-22-b eye 6642.2 -1171.8 2.4 315 18 0 hour=22 floor=192.00
 
-# === frostpeak: 4 pictures
+# === frostpeak: 8 pictures
 # F120.1 L2001 (townColdforge): Ying at the bench with a block of jade before them
 frostpeak-F120.1_L2001-smith-11-a eye 2792.1 2552.4 1.8 135 17.7 0 hour=11 floor=156.83
 frostpeak-F120.1_L2001-smith-11-b eye 2792.1 2548.2 1.8 45 19.7 0 hour=11 floor=156.94
 # F120.1 L2001 (townColdforge): blocks of jade at the cutter's, a saw in one
 frostpeak-F120.1_L2001-jade-11-a eye 2767.4 2572.3 2.4 180 22.3 0 hour=11 floor=156.83
 frostpeak-F120.1_L2001-jade-11-b eye 2771.3 2569.3 2.4 255 22.1 0 hour=11 floor=156.81
+# F112.2 (templeOfTheFallingWater): the frozen falls themselves: ice hanging from the lip; if no ice is to be seen, it is not built
+frostpeak-F112.2-falls-11-a eye 3291.8 1618 2.4 60 7.9 0 hour=11 floor=100.49
+frostpeak-F112.2-falls-11-b eye 3322.9 1614 2.4 300 5.1 0 hour=11 floor=100.49
+# F117.3 (townWarmwater): warm water and steam, and whether a chamber opens behind the springs
+frostpeak-F117.3-pool-11-a eye 5025.8 2809.4 2.4 210 15 0 hour=11 floor=207.83
+frostpeak-F117.3-pool-11-b eye 5025.8 2797.3 2.4 330 15 0 hour=11 floor=207.83
+
+# === kunlun: 6 pictures
+# L2054 (westDoor): a pass: a way between two heights, where the wind is held back
+kunlun-L2054-pass-11-a eye 4834.8 805.4 8 300 8.7 0 hour=11 floor=190.23
+kunlun-L2054-pass-11-b eye 4778.6 782.1 16 15 19.3 0 hour=11 floor=192.06
+# L3374 (shrineToWhoeverIsNext): the shrine with what was given to it: does the giving show
+kunlun-L3374-shrine-11-a eye 9203.2 886.6 2.4 0 17.4 0 hour=11 floor=203.02
+kunlun-L3374-shrine-11-b eye 9198 895.6 2.4 120 13.1 0 hour=11 floor=202.54
+# L2935 (sealedAbode): the door of the sealed abode set in the rock
+kunlun-L2935-door-11-a eye 4387.6 875.1 2.4 240 13.7 0 hour=11 floor=203.36
+kunlun-L2935-door-11-b eye 4381.5 878.6 2.4 180 14.8 0 hour=11 floor=203.51
+
+# === leviathanCoast: 2 pictures
+# F158.1 (houseUnderThePines): the family house under the pines, lived in
+leviathanCoast-F158.1-house-11-a eye 9031.4 311.2 2.4 240 0 0 hour=11 floor=77.39
+leviathanCoast-F158.1-house-11-b eye 9022.8 316.2 2.4 180 4.7 0 hour=11 floor=78.21
 
 # === soulValley: 18 pictures
 # L2298 (hallOfSmallNames): name boards and a bench: reads as a garden of the dead
-soulValley-L2298-hallOfSmallNamesgarden-11-a eye -373.3 1685 2.4 15 11.4 0 hour=11 floor=16.18
-soulValley-L2298-hallOfSmallNamesgarden-11-b eye -376 1695 2.4 135 17 0 hour=11 floor=16.80
+soulValley-L2298-hallOfSmallNames-garden-11-a eye -373.3 1685 2.4 15 11.4 0 hour=11 floor=16.18
+soulValley-L2298-hallOfSmallNames-garden-11-b eye -376 1695 2.4 135 17 0 hour=11 floor=16.80
 # L2298 (moonOrchidCourt): a quiet court of orchids: reads as a memorial garden or not
-soulValley-L2298-moonOrchidCourtgarden-11-a eye -2942.2 1005.6 2.4 300 8.5 0 hour=11 floor=11.69
-soulValley-L2298-moonOrchidCourtgarden-11-b eye -2953.5 1020.1 2.4 180 15.9 0 hour=11 floor=12.02
+soulValley-L2298-moonOrchidCourt-garden-11-a eye -2942.2 1005.6 2.4 300 8.5 0 hour=11 floor=11.69
+soulValley-L2298-moonOrchidCourt-garden-11-b eye -2953.5 1020.1 2.4 180 15.9 0 hour=11 floor=12.02
 # L2305 L2927 (needleLadder): a narrow way up the cliff, and what one finds on its ledges
 soulValley-L2305_L2927-climb-11-a eye -1481.3 1576.3 2.4 255 18.8 0 hour=11 floor=94.74
 soulValley-L2305_L2927-climb-11-b eye -1501.3 1581.6 2.4 135 -6.5 0 hour=11 floor=89.28
@@ -75,7 +108,7 @@ soulValley-F166.1_L2295-road-21-b eye -3196 2202.7 2.4 135 9 0 hour=21 floor=60.
 soulValley-F166.1_L2295-odd-21-a eye -3173.8 2163.1 2.4 240 4.5 0 hour=21 floor=59.87 burst=3 every=2
 soulValley-F166.1_L2295-odd-21-b eye -3183.2 2164.3 2.4 135 6.4 0 hour=21 floor=60.08 burst=3 every=2
 
-# === venomJungle: 6 pictures
+# === venomJungle: 8 pictures
 # F181.6 (townNineleaf): healing plants in beds, one kind unlike the next
 venomJungle-F181.6-herbs-11-a eye 4820.4 -5340.7 1.8 195 22.5 0 hour=11 floor=62.73
 venomJungle-F181.6-herbs-11-b eye 4823.3 -5343.5 1.8 255 20.3 0 hour=11 floor=62.55
@@ -85,8 +118,14 @@ venomJungle-F188-door-11-b eye 3574.8 -4589.4 2.4 315 21.3 0 hour=11 floor=59.00
 # F181.6 (townNineleaf): gathered herbs drying on trays
 venomJungle-F181.6-trays-11-a eye 4864.2 -5389.8 2.4 30 12.2 0 hour=11 floor=62.80
 venomJungle-F181.6-trays-11-b eye 4860.9 -5381.9 2.4 105 13.1 0 hour=11 floor=62.91
+# F181.4 (greenEar): water falling, plain to the eye; the older picture shows only mist far off
+venomJungle-F181.4-falls-11-a eye 3322 -5198.2 2.4 150 3.8 0 hour=11 floor=44.94
+venomJungle-F181.4-falls-11-b eye 3356 -5208.6 2.4 270 29.4 0 hour=11 floor=59.92
 
-# === thousandIsles: 8 pictures
+# === thousandIsles: 12 pictures
+# F199.4 (tenThousandWings): birds in numbers on and over the ledge
+thousandIsles-F199.4-birds-7-a eye 8613 -1124.5 2.4 225 3.5 0 hour=7 floor=-0.20 burst=2 every=3
+thousandIsles-F199.4-birds-7-b eye 8599.5 -1120.9 2.4 165 4.7 0 hour=7 floor=0.09 burst=2 every=3
 # F199.6 L2479 (keelrest): the whole boat yard with its slips and moorings
 thousandIsles-F199.6_L2479-yard-11-a eye 7933.1 -1098 4 195 6 0 hour=11 floor=0.99
 thousandIsles-F199.6_L2479-yard-11-b eye 7902.9 -1121.2 4 90 3.5 0 hour=11 floor=-0.09
@@ -99,8 +138,14 @@ thousandIsles-L2467_F198.1-lagoon-11-b eye 11404.3 -2666.3 6 210 11.5 0 hour=11 
 # F199.6 L2479 (keelrest): a boat on the bench, somebody at work on it
 thousandIsles-F199.6_L2479-bench-11-a eye 7904.2 -1078.7 2.4 285 28.9 0 hour=11 floor=1.00
 thousandIsles-F199.6_L2479-bench-11-b eye 7900.8 -1074.3 2.4 180 28.9 0 hour=11 floor=1.00
+# L2487 (townPearlhaven): pearls being sorted on the cloth, divers' ropes on the quay
+thousandIsles-L2487-quay-11-a eye 9201.8 -1988.7 2.4 120 16.9 0 hour=11 floor=3.70
+thousandIsles-L2487-quay-11-b eye 9211.3 -1986.1 2.4 210 16.1 0 hour=11 floor=3.59
 
-# === ghostlightFens: 4 pictures
+# === ghostlightFens: 6 pictures
+# F222.4 (eelward): the lock and platform of Eelward at dusk
+ghostlightFens-F222.4-lock-19-a eye -1411.5 -5577.5 2.4 255 9.1 0 hour=19 floor=0.10
+ghostlightFens-F222.4-lock-19-b eye -1417.1 -5587.3 2.4 345 13.2 0 hour=19 floor=0.70
 # L2563 (conventOfWrittenNames): a boat in memory of somebody: lights, names or offerings in it; an empty punt is none
 ghostlightFens-L2563-boats-21-a eye -4218 -5867.9 2.4 330 19.4 0 hour=21 floor=-0.42
 ghostlightFens-L2563-boats-21-b eye -4215.5 -5863.6 2.4 270 21.6 0 hour=21 floor=-0.20
@@ -116,7 +161,10 @@ fallenBattlefield-F235.1_L2674-shelf-11-b eye 406.4 -2793.5 2.4 315 10.2 0 hour=
 fallenBattlefield-L2567-lamp-21-a eye 587.3 -5842.3 2.4 135 12.1 0 hour=21 floor=3.38
 fallenBattlefield-L2567-lamp-21-b eye 594.1 -5840.5 2.4 195 14.9 0 hour=21 floor=3.74
 
-# === cloudpiercer: 12 pictures
+# === cloudpiercer: 14 pictures
+# F243.2 (cloudfall): cloud or water going over the edge and down; the later shots show whether it moves
+cloudpiercer-F243.2-edge-7-a eye 10188.5 2072.6 2.4 150 14.7 0 hour=7 floor=77.58 burst=3 every=2
+cloudpiercer-F243.2-edge-7-b eye 10178 2059.8 2.4 75 5.8 0 hour=7 floor=76.58 burst=3 every=2
 # F242.4 (manOnTheLastStep): a cushion on the last step, nothing before it but air: a lone place to sit
 cloudpiercer-F242.4-step-11-a eye 8537.9 3254.8 2.4 60 21.3 0 hour=11 floor=259.99
 cloudpiercer-F242.4-step-11-b eye 8539.7 3261.6 2.4 150 21.3 0 hour=11 floor=259.99
@@ -136,7 +184,7 @@ cloudpiercer-F246.1-stair-11-b eye 10633.6 2984.8 2.4 30 10 0 hour=11 floor=96.8
 cloudpiercer-L2736_F243.1-lift-11-a eye 11094.6 2662.6 2.4 345 13.1 0 hour=11 floor=10.05
 cloudpiercer-L2736_F243.1-lift-11-b eye 11078.2 2671.3 2.4 90 8.3 0 hour=11 floor=9.99
 
-# === southernWilds: 8 pictures
+# === southernWilds: 12 pictures
 # F256.3 L3791 (walkingGrove): an open clearing ringed by old wood
 southernWilds-F256.3_L3791-clearing-11-a eye 7599 -6555.7 2.4 255 -0.1 0 hour=11 floor=2.91
 southernWilds-F256.3_L3791-clearing-11-b eye 7593.4 -6596.5 2.4 345 -0.3 0 hour=11 floor=2.77
@@ -149,3 +197,20 @@ southernWilds-F256.7_L2822-houses-11-b eye 8545.4 -5377 20 300 -1.5 0 hour=11 fl
 # L2934 (swallowingGreen): a green one sinks in, and birds that stand where it bears
 southernWilds-L2934-way-11-a eye 8265.6 -5989.4 2.4 45 -15.3 0 hour=11 floor=13.10
 southernWilds-L2934-way-11-b eye 8279.8 -5987.5 2.4 300 -7.5 0 hour=11 floor=14.39
+# F259.1 (hallOfSharedBreath): the hall where people and beasts live side by side: a beast among the people
+southernWilds-F259.1-hall-11-a eye 8747.8 -5897.2 2.4 210 6.3 0 hour=11 floor=60.87
+southernWilds-F259.1-hall-11-b eye 8737.8 -5897.2 2.4 150 10.5 0 hour=11 floor=61.63
+# F263.2 (silentSawyard): a sawyard that stopped in one day: work left lying
+southernWilds-F263.2-yard-11-a eye 10019.9 -5005.7 2.4 270 22.7 0 hour=11 floor=58.84
+southernWilds-F263.2-yard-11-b eye 10015.4 -5013.5 2.4 330 32.9 0 hour=11 floor=60.90
+
+# === Left out of the 107, no aimed picture here (57 rows)
+# Not in the build, so a new build first: F046.3 L1621 F112.5 F117.2 F182.5 F191.2 F215.6 F215.7 F231.6 L2134 L2659.1 L2659.2 L3046 L3054 L5386
+# (F112.5: the stove of the Three Blanket House stands out of doors; a warm room wants the rooms run with -inside. L2659.1 F232.1: what stands of the tunnels is under the ground.)
+# Under the ground or behind a door, where these eyes cannot stand. Pictures of 31 December lie in unity/out/e7/under and e7/mouths, to be judged first: F069.2 L1728 F156.1 F156.3 F232.1 L2238.1 L2238.2 L2991
+# Yongsha's under part was shut on the account that ran (openTower): F146 L2168 L3058
+# Something done or moving, so a play run and no picture: F046.5 L1626 F081.9 F090.1 F090.3 F209.2 L1819 L1822 L1823 L2508 L3135 L3408 L3409 L3410
+# A page, a count or a whole set to be judged: L1306 L2450 L2898 L3039 L3073 L3305 L3401 L3622 L3623 L3796 L3798
+# Closes with other rows: L1888 L2827.4 L4638 F201
+# No free eye found near the cliffs: F256.9; the second PC's shellbackStrand-day.png may show them
+# No good place found in the plan to aim at: L2993 (the fall in the black-iron trenches)
