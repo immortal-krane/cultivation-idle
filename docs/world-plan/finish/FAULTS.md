@@ -377,5 +377,5 @@ All 21 are walked from one end to the other, 9 without a snag. The walker came p
 
 World-e8 opened the page of every thing in 143 of 144 houses, but clicked no button on it. `-press` (with `-savecheck rooms -pages`, RoomTour.cs) clicks each open button in the window
 and writes what came up into `savecheck-rooms-press.txt`. It is compiled outside Unity (1 January) and has never been run. It buys, works and sits as a click does: a throwaway account only.
-Two accounts are wanted: a stranger, and one known in the town for six days and a member of the sect. Until then 29 rows of `rows/houses.json` rest on the page seen in the game and on the answers of
+Two accounts are wanted: a stranger, and one known in the town for six days and a member of the sect. Until then those rows of `rows/houses.json` are ready and not done: they rest on the page seen in the game and on the answers of
 World-e8's own engine, read at a desk. Each of them says so. No lot was running in the auction hall at the time, so the hall wants an evening with a sale.
