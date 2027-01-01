@@ -1,0 +1,435 @@
+diff --git a/scripts/spots-layout/fallenBattlefield.json b/scripts/spots-layout/fallenBattlefield.json
+index 7a893d5..56c7cd1 100644
+--- a/scripts/spots-layout/fallenBattlefield.json
++++ b/scripts/spots-layout/fallenBattlefield.json
+@@ -7,19 +7,19 @@
+   "beasts": [{"id": "ease", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsAtEase", "how": "about", "at": "matInSun", "does": "lies"}, {"id": "watch", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsOnWatch", "how": "row", "at": "watchPole", "does": "stands", "facing": 301}, {"id": "you", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsByYou", "how": "ring", "at": "matForYou", "does": "lies"}]
+  },
+  "strawArmy": {"courses": {"strawArmyLane": [[4292,-4018],[4292,-3988],[4284,-3976],[4282,-3950],[4278,-3946],[4278,-3838],[4262,-3818],[4262,-3742],[4254,-3730],[4254,-3706],[4250,-3702],[4250,-3690],[4254,-3686],[4254,-3682],[4238,-3666],[4238,-3630],[4250,-3618],[4250,-3614],[4258,-3606],[4258,-3534],[4254,-3530],[4254,-3486],[4266,-3474],[4254,-3462],[4254,-3314]]}, 
+-  "motions": [{"piece": "strawMan1", "model": "strawSoldier", "at": [4235.85, -3287.7], "facing": 300, "how": "hide", "while": "did:man1"},
+-   {"piece": "strawMan2", "model": "strawSoldier", "at": [4232.63, -3285.22], "facing": 300, "how": "hide", "while": "did:man2"},
+-   {"piece": "strawMan3", "model": "strawSoldier", "at": [4230.06, -3279.84], "facing": 300, "how": "hide", "while": "did:man3"},
+-   {"piece": "strawMan4", "model": "strawSoldier", "at": [4231.96, -3273.62], "facing": 300, "how": "hide", "while": "did:man4"},
+-   {"piece": "strawMan5", "model": "strawSoldier", "at": [4238.67, -3272.02], "facing": 300, "how": "hide", "while": "did:man5"},
+-   {"piece": "strawMan6", "model": "strawSoldier", "at": [4243.63, -3272.3], "facing": 300, "how": "hide", "while": "did:man6"},
+-   {"piece": "strawMan7", "model": "strawSoldier", "at": [4247.98, -3274.31], "facing": 300, "how": "hide", "while": "did:man7"},
+-   {"piece": "strawMan8", "model": "strawSoldier", "at": [4248.57, -3281.53], "facing": 300, "how": "hide", "while": "did:man8"},
+-   {"piece": "strawMan9", "model": "strawSoldier", "at": [4246.78, -3285.41], "facing": 300, "how": "hide", "while": "did:man9"},
+-   {"piece": "strawMan10", "model": "strawSoldier", "at": [4241.33, -3287.98], "facing": 300, "how": "hide", "while": "did:man10"}],
++  "motions": [{"piece": "strawMan1", "model": "strawSoldierBlue", "at": [4235.85, -3287.7], "facing": 300, "how": "hide", "while": "did:man1"},
++   {"piece": "strawMan2", "model": "strawSoldierBlue", "at": [4232.63, -3285.22], "facing": 300, "how": "hide", "while": "did:man2"},
++   {"piece": "strawMan3", "model": "strawSoldierBlue", "at": [4230.06, -3279.84], "facing": 300, "how": "hide", "while": "did:man3"},
++   {"piece": "strawMan4", "model": "strawSoldierRed", "at": [4231.96, -3273.62], "facing": 300, "how": "hide", "while": "did:man4"},
++   {"piece": "strawMan5", "model": "strawSoldierRed", "at": [4238.67, -3272.02], "facing": 300, "how": "hide", "while": "did:man5"},
++   {"piece": "strawMan6", "model": "strawSoldierRed", "at": [4243.63, -3272.3], "facing": 300, "how": "hide", "while": "did:man6"},
++   {"piece": "strawMan7", "model": "strawSoldierRed", "at": [4247.98, -3274.31], "facing": 300, "how": "hide", "while": "did:man7"},
++   {"piece": "strawMan8", "model": "strawSoldierRed", "at": [4248.57, -3281.53], "facing": 300, "how": "hide", "while": "did:man8"},
++   {"piece": "strawMan9", "model": "strawSoldierBlue", "at": [4246.78, -3285.41], "facing": 300, "how": "hide", "while": "did:man9"},
++   {"piece": "strawMan10", "model": "strawSoldierBlue", "at": [4241.33, -3287.98], "facing": 300, "how": "hide", "while": "did:man10"}],
+   "floors": [[4262.95, -3293.25, 43.1, 10, 20]],
+-  "why": "an army stands in ranks: two blocks, with their spears before and behind them, and behind the spears eleven ranks more in each block: thirty ranks of ten (E323.2a). The twenty-two are put in by hand",
+-  "items": {"strawRank#1": [-1.4, 10.7, 300], "strawRank#2": [-10.0, -4.1, 300], "strawRank#3": [2.4, 8.5, 300], "strawRank#4": [-6.2, -6.3, 300], "strawRank#5": [6.2, 6.3, 300], "strawRank#6": [-2.4, -8.5, 300], "strawRank#7": [10.0, 4.1, 300], "strawRank#8": [1.4, -10.7, 300], "strawRank#9": [17.72, -0.3, 300], "strawRank#10": [9.12, -15.2, 300], "strawRank#11": [19.63, -1.4, 300], "strawRank#12": [11.03, -16.3, 300], "strawRank#13": [21.53, -2.5, 300], "strawRank#14": [12.93, -17.4, 300], "strawRank#15": [23.44, -3.6, 300], "strawRank#16": [14.84, -18.5, 300], "strawRank#17": [25.34, -4.7, 300], "strawRank#18": [16.74, -19.6, 300], "strawRank#19": [27.25, -5.8, 300], "strawRank#20": [18.65, -20.7, 300], "strawRank#21": [29.15, -6.9, 300], "strawRank#22": [20.55, -21.8, 300], "strawRank#23": [31.06, -8, 300], "strawRank#24": [22.46, -22.9, 300], "strawRank#25": [32.96, -9.1, 300], "strawRank#26": [24.36, -24, 300], "strawRank#27": [34.87, -10.2, 300], "strawRank#28": [26.27, -25.1, 300], "strawRank#29": [36.78, -11.3, 300], "strawRank#30": [28.18, -26.2, 300], "spearLine#1": [-6.0, 12.7, 300], "spearLine#2": [-14.0, -1.2, 300], "spearLine#3": [14.0, 1.2, 120], "spearLine#4": [6.0, -12.7, 120], "hmFieldBarn#1": [-10.8, -18.6, 30]}
++  "why": "an army stands in ranks: two hosts, one in red and one in blue, a block each, with their spears before and behind them, and behind the spears eleven ranks more in each block: thirty ranks of ten (E323.2a). The twenty-two are put in by hand",
++  "items": {"strawRankRed#1": [-1.4, 10.7, 300], "strawRankBlue#1": [-10.0, -4.1, 300], "strawRankRed#2": [2.4, 8.5, 300], "strawRankBlue#2": [-6.2, -6.3, 300], "strawRankRed#3": [6.2, 6.3, 300], "strawRankBlue#3": [-2.4, -8.5, 300], "strawRankRed#4": [10.0, 4.1, 300], "strawRankBlue#4": [1.4, -10.7, 300], "strawRankRed#5": [17.72, -0.3, 300], "strawRankBlue#5": [9.12, -15.2, 300], "strawRankRed#6": [19.63, -1.4, 300], "strawRankBlue#6": [11.03, -16.3, 300], "strawRankRed#7": [21.53, -2.5, 300], "strawRankBlue#7": [12.93, -17.4, 300], "strawRankRed#8": [23.44, -3.6, 300], "strawRankBlue#8": [14.84, -18.5, 300], "strawRankRed#9": [25.34, -4.7, 300], "strawRankBlue#9": [16.74, -19.6, 300], "strawRankRed#10": [27.25, -5.8, 300], "strawRankBlue#10": [18.65, -20.7, 300], "strawRankRed#11": [29.15, -6.9, 300], "strawRankBlue#11": [20.55, -21.8, 300], "strawRankRed#12": [31.06, -8, 300], "strawRankBlue#12": [22.46, -22.9, 300], "strawRankRed#13": [32.96, -9.1, 300], "strawRankBlue#13": [24.36, -24, 300], "strawRankRed#14": [34.87, -10.2, 300], "strawRankBlue#14": [26.27, -25.1, 300], "strawRankRed#15": [36.78, -11.3, 300], "strawRankBlue#15": [28.18, -26.2, 300], "spearLine#1": [-6.0, 12.7, 300], "spearLine#2": [-14.0, -1.2, 300], "spearLine#3": [14.0, 1.2, 120], "spearLine#4": [6.0, -12.7, 120], "hmFieldBarn#1": [-10.8, -18.6, 30]}
+  },
+  "pickersRow": {
+   "items": {"dugoutA#2": [-26, -12, 65]}
+diff --git a/scripts/spots_pieces.py b/scripts/spots_pieces.py
+index dd5e63c..1af7a87 100644
+--- a/scripts/spots_pieces.py
++++ b/scripts/spots_pieces.py
+@@ -75,7 +75,7 @@ for _k, _v in dict(lowcloudLanding='waterBarrel*2', undercliff='goodsPylon', sta
+         barrowThatFloats='barrowShorePost', haft='haftLadder', loomTrees='silkThread', blueBowlKiln='potterWheel glazeBench potRack*2 spoiledShelf', thornappleHideout='limeKilnOld:mouth', yusBeeCliff='hiveBank*4 honeyPress waxPan', halfwayKettle='longTable gooseCart', lowWater='longTable',
+         shrineOfTheJoiningWaters='lostShelf', gooseBlueClayPits='clayPitWall:mouth treadPit*2', twoLanternCrossing='crossingLanternOut', heronwatch='lakeBoat*2:water smokeHouse boatBench crabPot*2', manWhoOwesABoat='boatBench', ninePaddleLanding='racePennantRed racePennantGreen greatScales ropeWalk',
+         whistlingCanes='weaveFrame fluteBench caneDryFire beanJar', tipsyHeron='brewVat winePress', rainCupSpring='rainCup', twinRopes='tugRope', tombOfTheTollSaint='tollGateField', widowGourdsMelonField='scarecrowBig', mapMendersRoof='mapWashingLine farGlass', dustDevilsParliament='hatOnClay', fordkeepersRest='fordMarkPole:water',
+-        lastCoolWell='oldCoinBowl', honestThieves='apologyStone', shrineToWhoeverIsNext='stickRack', struckTable='bentRod', nightWinch='strawCrate', backPracticeCourt='bowSentinel*2', sappersTown='dugoutA:house dugoutC:house listeningJar', pickersRow='tarpStreet', strawArmy='strawRank*8 woodenArmsRack*2', secondPlanting='spearFence*6 armourScarecrow',
++        lastCoolWell='oldCoinBowl', honestThieves='apologyStone', shrineToWhoeverIsNext='stickRack', struckTable='bentRod', nightWinch='strawCrate', backPracticeCourt='bowSentinel*2', sappersTown='dugoutA:house dugoutC:house listeningJar', pickersRow='tarpStreet', strawArmy='strawRankRed*4 strawRankBlue*4 woodenArmsRack*2', secondPlanting='spearFence*6 armourScarecrow',
+         letterCart='letterCart', washingStone='washHooks', shrineOfBothArmies='twinAltars', houseOfTheNinthWick='contractShrine', dogsOfTheLeftWing='pawStone', shellbackStrand='shellPlateOld*3', brokenOathCove='oathPlank emptyHandsSign', silentSawyard='cartWithTree', galleryOfHands='handBoulder', swallowingGreen='greenFirstPole',
+         cordsEnd='oldMotherSkull', walkingGrove='turnedEarth*2', salamandersEmberTomb='lavaTreeHole*2', falseLightShore='figureheadLady*4 figureheadDragon*4 figureheadMerchant*3', ashenWanderersFire='maskString', grottoDoor='grottoOfferings', shelteredGarden='herbTank', standingWater='ironTidePostWorn*3 ironTidePost*8 ironTidePostClean',
+         weighingHouse='cutStoneShelf', driftrow='driftShrine', secondOasis='tinCupPost', courtOfSmallFoxes='saddleThrone', diggersCamp='paperCartLocked', duneThatRuns='duneBellPost', yongsha='towerStump*5', keelrest='unlaunchedShrine mooringRing*2', lampNobodyLit='greatLensDark', manWithThePaperUmbrella='').items():
+diff --git a/shared/world/spots/fallenBattlefield.json b/shared/world/spots/fallenBattlefield.json
+index e629050..52a9fd9 100644
+--- a/shared/world/spots/fallenBattlefield.json
++++ b/shared/world/spots/fallenBattlefield.json
+@@ -4115,7 +4115,7 @@
+      {
+       "id": "strawArmy",
+       "name": "The Straw Army",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14.0, 0.6, 1.7],
+       "near": [4238.6, -3269.3],
+       "to": 0,
+@@ -4141,7 +4141,7 @@
+       "id": "strawArmy2",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14.0, 0.6, 1.7],
+       "near": [4230.0, -3284.1],
+       "to": 0,
+@@ -4154,7 +4154,7 @@
+       "id": "strawArmy3",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14.0, 0.6, 1.7],
+       "near": [4233.8, -3286.3],
+       "to": 0,
+@@ -4167,7 +4167,7 @@
+       "id": "strawArmy4",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14.0, 0.6, 1.7],
+       "near": [4246.2, -3273.7],
+       "to": 0,
+@@ -4180,7 +4180,7 @@
+       "id": "strawArmy5",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14.0, 0.6, 1.7],
+       "near": [4242.4, -3271.5],
+       "to": 0,
+@@ -4193,7 +4193,7 @@
+       "id": "strawArmy6",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14.0, 0.6, 1.7],
+       "near": [4237.6, -3288.5],
+       "to": 0,
+@@ -4206,7 +4206,7 @@
+       "id": "strawArmy7",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14.0, 0.6, 1.7],
+       "near": [4250.0, -3275.9],
+       "to": 0,
+@@ -4219,7 +4219,7 @@
+       "id": "strawArmy8",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14.0, 0.6, 1.7],
+       "near": [4241.4, -3290.7],
+       "to": 0,
+@@ -4296,7 +4296,7 @@
+       "id": "strawArmy13",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4257.72, -3280.3],
+       "to": 0,
+@@ -4309,7 +4309,7 @@
+       "id": "strawArmy14",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4249.12, -3295.2],
+       "to": 0,
+@@ -4322,7 +4322,7 @@
+       "id": "strawArmy15",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4259.63, -3281.4],
+       "to": 0,
+@@ -4335,7 +4335,7 @@
+       "id": "strawArmy16",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4251.03, -3296.3],
+       "to": 0,
+@@ -4348,7 +4348,7 @@
+       "id": "strawArmy17",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4261.53, -3282.5],
+       "to": 0,
+@@ -4361,7 +4361,7 @@
+       "id": "strawArmy18",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4252.93, -3297.4],
+       "to": 0,
+@@ -4374,7 +4374,7 @@
+       "id": "strawArmy19",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4263.44, -3283.6],
+       "to": 0,
+@@ -4387,7 +4387,7 @@
+       "id": "strawArmy20",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4254.84, -3298.5],
+       "to": 0,
+@@ -4400,7 +4400,7 @@
+       "id": "strawArmy21",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4265.34, -3284.7],
+       "to": 0,
+@@ -4413,7 +4413,7 @@
+       "id": "strawArmy22",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4256.74, -3299.6],
+       "to": 0,
+@@ -4426,7 +4426,7 @@
+       "id": "strawArmy23",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4267.25, -3285.8],
+       "to": 0,
+@@ -4439,7 +4439,7 @@
+       "id": "strawArmy24",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4258.65, -3300.7],
+       "to": 0,
+@@ -4452,7 +4452,7 @@
+       "id": "strawArmy25",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4269.15, -3286.9],
+       "to": 0,
+@@ -4465,7 +4465,7 @@
+       "id": "strawArmy26",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4260.55, -3301.8],
+       "to": 0,
+@@ -4478,7 +4478,7 @@
+       "id": "strawArmy27",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4271.06, -3288],
+       "to": 0,
+@@ -4491,7 +4491,7 @@
+       "id": "strawArmy28",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4262.46, -3302.9],
+       "to": 0,
+@@ -4504,7 +4504,7 @@
+       "id": "strawArmy29",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4272.96, -3289.1],
+       "to": 0,
+@@ -4517,7 +4517,7 @@
+       "id": "strawArmy30",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4264.36, -3304],
+       "to": 0,
+@@ -4530,7 +4530,7 @@
+       "id": "strawArmy31",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4274.87, -3290.2],
+       "to": 0,
+@@ -4543,7 +4543,7 @@
+       "id": "strawArmy32",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4266.27, -3305.1],
+       "to": 0,
+@@ -4556,7 +4556,7 @@
+       "id": "strawArmy33",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankRed",
+       "size": [14, 0.6, 1.7],
+       "near": [4276.78, -3291.3],
+       "to": 0,
+@@ -4569,7 +4569,7 @@
+       "id": "strawArmy34",
+       "name": "the straw rank",
+       "of": "strawArmy",
+-      "model": "strawRank",
++      "model": "strawRankBlue",
+       "size": [14, 0.6, 1.7],
+       "near": [4268.18, -3306.2],
+       "to": 0,
+@@ -4809,7 +4809,7 @@
+     "motions": [
+      {
+       "piece": "strawMan1",
+-      "model": "strawSoldier",
++      "model": "strawSoldierBlue",
+       "at": [4235.85, -3287.7],
+       "facing": 300,
+       "how": "hide",
+@@ -4817,7 +4817,7 @@
+      },
+      {
+       "piece": "strawMan2",
+-      "model": "strawSoldier",
++      "model": "strawSoldierBlue",
+       "at": [4232.63, -3285.22],
+       "facing": 300,
+       "how": "hide",
+@@ -4825,7 +4825,7 @@
+      },
+      {
+       "piece": "strawMan3",
+-      "model": "strawSoldier",
++      "model": "strawSoldierBlue",
+       "at": [4230.06, -3279.84],
+       "facing": 300,
+       "how": "hide",
+@@ -4833,7 +4833,7 @@
+      },
+      {
+       "piece": "strawMan4",
+-      "model": "strawSoldier",
++      "model": "strawSoldierRed",
+       "at": [4231.96, -3273.62],
+       "facing": 300,
+       "how": "hide",
+@@ -4841,7 +4841,7 @@
+      },
+      {
+       "piece": "strawMan5",
+-      "model": "strawSoldier",
++      "model": "strawSoldierRed",
+       "at": [4238.67, -3272.02],
+       "facing": 300,
+       "how": "hide",
+@@ -4849,7 +4849,7 @@
+      },
+      {
+       "piece": "strawMan6",
+-      "model": "strawSoldier",
++      "model": "strawSoldierRed",
+       "at": [4243.63, -3272.3],
+       "facing": 300,
+       "how": "hide",
+@@ -4857,7 +4857,7 @@
+      },
+      {
+       "piece": "strawMan7",
+-      "model": "strawSoldier",
++      "model": "strawSoldierRed",
+       "at": [4247.98, -3274.31],
+       "facing": 300,
+       "how": "hide",
+@@ -4865,7 +4865,7 @@
+      },
+      {
+       "piece": "strawMan8",
+-      "model": "strawSoldier",
++      "model": "strawSoldierRed",
+       "at": [4248.57, -3281.53],
+       "facing": 300,
+       "how": "hide",
+@@ -4873,7 +4873,7 @@
+      },
+      {
+       "piece": "strawMan9",
+-      "model": "strawSoldier",
++      "model": "strawSoldierBlue",
+       "at": [4246.78, -3285.41],
+       "facing": 300,
+       "how": "hide",
+@@ -4881,7 +4881,7 @@
+      },
+      {
+       "piece": "strawMan10",
+-      "model": "strawSoldier",
++      "model": "strawSoldierBlue",
+       "at": [4241.33, -3287.98],
+       "facing": 300,
+       "how": "hide",
+diff --git a/src/steam/checks/strawArmy.test.ts b/src/steam/checks/strawArmy.test.ts
+index 6e26a94..2469621 100644
+--- a/src/steam/checks/strawArmy.test.ts
++++ b/src/steam/checks/strawArmy.test.ts
+@@ -4,10 +4,16 @@ import { describe, expect, it } from 'vitest';
+ 
+ interface Piece { model: string; near: [number, number]; facing: number }
+ const army = (JSON.parse(readFileSync('shared/world/spots/fallenBattlefield.json', 'utf8')) as { places: Record<string, { entries: { places: Piece[]; sites: { at: number[]; radius: number }[]; mounds: { at: number[]; radius: number }[] } }> }).places.strawArmy.entries;
+-const ranks = army.places.filter((p) => p.model === 'strawRank');
++const ranks = army.places.filter((p) => /^strawRank(Red|Blue)$/.test(p.model));
+ 
+ describe('the Straw Army', () => {
+   it('stands in thirty ranks of ten', () => { expect(ranks).toHaveLength(30); });
++  it('is two hosts of fifteen ranks, each in its own colour and its own block', () => {
++    const along = (p: Piece) => p.near[0] * Math.cos((p.facing * Math.PI) / 180) - p.near[1] * Math.sin((p.facing * Math.PI) / 180);
++    const [red, blue] = ['strawRankRed', 'strawRankBlue'].map((m) => ranks.filter((p) => p.model === m).map(along));
++    expect([red.length, blue.length]).toEqual([15, 15]);
++    expect(Math.min(...red) > Math.max(...blue) || Math.min(...blue) > Math.max(...red)).toBe(true);
++  });
+   it('leaves room to walk between one rank and the next', () => {
+     for (const a of ranks) for (const b of ranks) {
+       if (a === b) continue;

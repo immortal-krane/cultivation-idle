@@ -10,7 +10,7 @@ Each land is built once. Put these in first, in this order, then the new ones:
 2. `e10-reed-beds` (one C# file, `LandStands.cs`; the Fens and the Marsh need it. Without it an entry with `"line"` has no `half` and the build stops)
 3. `e10-fens`, `e10-battlefield`, `e10-cloudpiercer`, `e10-marsh`, `e10-wilds`, in any order
 
-**Wait for the kit** (PIECES.md must say BUILT): `whiteShrine` (Fens), `shieldWall` (Battlefield), `pebblesC` (Cloudpiercer), `stiltTree`, `rootMatA`, `rootMatB`, `vineRockA`, `vineRockB` (Wilds). A land built sooner leaves them out and says "NOT IN THE KIT" in its report; then it needs a second build. The Marsh waits for no piece.
+**Wait for the kit** (PIECES.md must say BUILT): `whiteShrine` (Fens), `shieldWall`, `strawRankRed`, `strawRankBlue`, `strawSoldierRed`, `strawSoldierBlue` (Battlefield), `pebblesC`, `ruinedMonkHall` (Cloudpiercer), `stiltTree`, `rootMatA`, `rootMatB`, `vineRockA`, `vineRockB` (Wilds). A land built sooner leaves them out and says "NOT IN THE KIT" in its report; then it needs a second build. The Marsh waits for no piece.
 
 ## What changes
 
@@ -23,6 +23,8 @@ Each land is built once. Put these in first, in this order, then the new ones:
 | FE5 | By the Hall of Level Water: a leaning pagoda, three half-sunk homes, and a causeway from the south bank that stops short of the hall | water 1.6 to 7 m deep |
 | BA1 | 16 heaps of earth, 4 to 9 m high, each another size, and 16 cracked slabs and split boulders on the rim round the Fallen God | the rim was a level ring, 51 m high. Kept clear: the furrow from the north-east, the mourners' camp, the way to his head |
 | BA2 | Seven lengths of `shieldWall` in one row, 12 m before the General's line, open before his arch | ground free; it falls up to 1 m along a length, so the build levels it |
+| BA4 | `e10-straw-hosts` (after `after-e9-straw-army`): the thirty ranks as two hosts of fifteen, one block red, one blue, and the ten men that go down in the colour of the block they stand in | nobody moves; only the pieces change |
+| CL1 | In `e10-cloudpiercer`: `ruinedMonkHall` for the gilded hall of the monastery under the cloud, at the same place. The bell in the yard goes, because the new hall has the fallen bell in it | 21 x 15.5 m; the level floor reaches 24 m, its far corner lies at 22.4 m; the gate, lantern, bench, rubble and broken walls stand clear of it |
 | CL2 | Three temples hung on the rock face west of Stillrain Monastery, and one over the Frostpeak road by Pinegate | back edge at the height of the rock, 5 to 6 m of air under the front, rock 7 to 12 m higher behind |
 | CL3 | Before the Hall Above the Cloud: swept earth, a paved way from the stair's head, a row of slabs, six lanterns, no tree | level at 260 m. The Man on the Last Step keeps his place. `swordCourt` was not used: it is a ruin |
 | CL4 | Roofs on the second and fourth landings in place of benches; bare rock and no firs from the third landing up | both landings level and free |
@@ -39,7 +41,7 @@ Each land is built once. Put these in first, in this order, then the new ones:
 
 ## Checked
 
-On a scratch copy with all eleven patches in: they apply in the order above, and `npx vitest run src/steam/checks --maxWorkers=4` passes, 535 of 535 in 26 files. Every name of a piece is in the kit, but for the eight above.
+On a scratch copy with every patch in: they apply in the order above, and `npx vitest run src/steam/checks --maxWorkers=4` passes, 536 of 536 in 26 files. Every name of a piece is in the kit, but for the thirteen above.
 
 ## What to look at after the build
 

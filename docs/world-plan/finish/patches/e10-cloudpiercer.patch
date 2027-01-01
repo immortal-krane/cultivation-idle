@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
-index 481dccd..5257924 100644
+index 481dccd..4b3e112 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
 @@ -1,19 +1,122 @@
@@ -129,7 +129,19 @@ index 481dccd..5257924 100644
        {"what":"nature/rock1","at":[6828.7,2665.1],"face":0,"size":1.6},
        {"what":"nature/rock3","at":[6830.7,2665],"face":67,"size":0.7},
        {"what":"nature/rock2","at":[6832.7,2665.7],"face":134,"size":2.1},
-@@ -200,9 +303,12 @@
+@@ -130,10 +233,9 @@
+       {"what":"stoneBench","at":[9701.3,2843.8],"face":214},
+       {"what":"stoneLantern","at":[9709.3,2835.4],"face":214}
+     ] },
+     { "set": "the monastery under the cloud", "why": "older than the one on the summit; the cloud came up over it", "things": [
+-      {"what":"summitHall","at":[7385,3137],"face":180},
+-      {"what":"frozenBell","at":[7402,3122],"face":250},
++      {"what":"ruinedMonkHall","at":[7385,3137],"face":180},
+       {"what":"gatePostStump","at":[7381.5,3106],"face":180},
+       {"what":"gatePostStump","at":[7388.5,3106],"face":180},
+       {"what":"wallStumpA","at":[7376,3106.5],"face":180},
+       {"what":"wallStumpB","at":[7394.5,3106.5],"face":180},
+@@ -200,9 +302,12 @@
        {"at": [8480, 2915], "half": [125, 110], "grass": "98965f", "earth": "a08f6c", "blades": 0.4, "thin": 0.1, "why": "Cloudsaddle: trodden ground between the houses"},
        {"at": [6690, 2640], "half": [95, 85], "grass": "7a8456", "earth": "8a7658", "blades": 0.45, "thin": 0.02, "why": "Pinegate: chips and needles"},
        {"at": [7740, 2790], "half": [85, 80], "grass": "878a63", "earth": "8f8674", "blades": 0.35, "thin": 0.02, "why": "Starsilver Rest: miners' grey spoil"},
@@ -143,7 +155,7 @@ index 481dccd..5257924 100644
    "clouds": {"level": 92, "depth": 62, "basins": [{"at": [7095, 3175], "half": [980, 170]}, {"at": [7285, 2225], "half": [660, 215]}, {"at": [9500, 2780], "half": [470, 300]}, {"at": [10150, 2760], "half": [250, 300], "depth": 36}, {"at": [8580, 3205], "half": [470, 135], "depth": 52}]},
    "hills": {"jag": 22, "ridge": 20, "from": 125, "full": 280, "scale": 210},
    "erosion": {"drops": 200000, "steps": 64, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 4, "maxFill": 2},
-@@ -362,9 +468,13 @@
+@@ -362,9 +467,13 @@
      {"id": "farPagoda5", "name": "a pagoda nobody has a bridge to", "model": "sectPavilion", "size": [6, 6, 5], "near": [9711, 2846], "to": 4, "rise": 9, "on": "level"},
      {"id": "haltFrost", "name": "the pilgrims' halt under the snow", "model": "waysideShrine", "size": [5, 5, 4], "near": [5954, 2725], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/greenPine", "at": [-9.4, -6], "height": 7}]},
      {"id": "haltKunlun", "name": "the pilgrims' halt on the Kunlun road", "model": "waysideShrine", "size": [5, 5, 4], "near": [8232, 1606], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [6.2, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/huangshanPine", "at": [-9.4, -6], "height": 6}]},
