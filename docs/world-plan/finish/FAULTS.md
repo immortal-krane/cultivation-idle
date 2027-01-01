@@ -390,7 +390,7 @@ The results lie in `unity/out/e8/n-*`. By the owner's decision of 1 January no f
 | What | Where | State |
 |---|---|---|
 | Seven things without a line: two benches, two stoves, a stage, a shelf, a star hall's bench | inns, teahouse, halls | mended by `after-e8-room-lines`, in World-e9, not seen yet |
-| Camera in one's hair for 0.3 and 0.5 s | cross tower in Kunlun, divers' house in the Wilds | `turn-in-time` is in World-e9, not measured |
+| Camera in one's hair for 0.3 and 0.5 s | cross tower in the Red Dust, divers' house in the Wilds | `turn-in-time` is in World-e9, not measured |
 | Riding stops 6 m from the door, 1.4 m on, against a collider | `resCommonE` at -109/35 | open, not looked into |
 | After the search no name comes across the screen, and the key still offers "Search the cairn" | `azureCairn` | open: the game or the check, not known |
 | Nobody at the fire at 10 o'clock | Ember | open: the game or the check, not known |
