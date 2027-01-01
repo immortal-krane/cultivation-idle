@@ -1,0 +1,336 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
+index c84a830af..826346c32 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
+@@ -39,7 +39,7 @@ namespace AscendantDao.Game
+         /// <summary>One way out from the middle of the ground at a time: where it first comes to water, there is a bank to drink from.</summary>
+         void LookForWater()
+         {
+-            if (looked >= Rays || Dull) return; var world = TileStreamer.World; if (world != null && !world.ReadyRound(ground.at, rules.radius)) return; // it can wake before its land is in: a look then would meet nothing, and each is taken once
++            if (looked >= Rays || Dull || under) return; var world = TileStreamer.World; if (world != null && !world.ReadyRound(ground.at, rules.radius)) return; // it can wake before its land is in: a look then would meet nothing, and each is taken once
+             var way = Quaternion.Euler(0f, 360f / Rays * looked++, 0f) * Vector3.forward; bool dry = false; var bank = ground.at; float y = ground.at.y;
+             for (float r = 6f; r <= rules.radius - 1f; r += 1f)
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Under.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Under.cs
+new file mode 100644
+index 000000000..e005c5900
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Under.cs
+@@ -0,0 +1,37 @@
++// A herd on a cavern's floor (Hunts.Dens.cs): there is no land there, only the rock the cavern is made of, with a roof close overhead and the land's rivers far above. Each of its beasts has a hollow of its own, lies or walks about in
++// it, and comes for whoever comes near. One that falls leaves its hollow empty for as long as a ground waits for the next, going out and in again or not; and none comes to an empty one while it would be seen.
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Herd
++    {
++        internal const string Den = "den"; internal const float Hollow = 2.2f; const float Overhead = 1.4f, NotNear = 9f;
++        static bool under; // there is one herd at a time (Hunts.cs)
++        static readonly Dictionary<Vector3, float> empty = new Dictionary<Vector3, float>();
++
++        /// <summary>As Stand, on rock: from under the roof, and no water of the land over it.</summary>
++        static bool Rock(ref Vector3 p, out Vector3 up)
++        {
++            up = Vector3.up; RaycastHit hit; if (!Physics.Raycast(new Vector3(p.x, p.y + Overhead, p.z), Vector3.down, out hit, Overhead + 2f, Solid, QueryTriggerInteraction.Ignore) || hit.collider is CharacterController || hit.normal.y < 0.7f) return false;
++            p = hit.point; up = hit.normal; return true;
++        }
++
++        /// <summary>Down there what one walks on is the same rock as the walls: what faces up is no wall.</summary>
++        static bool Floored(RaycastHit hit) { return under && hit.normal.y > 0.6f; }
++
++        void Nests(Vector3 eye)
++        {
++            var b = breeds.Count > 0 ? breeds[0] : null; var made = b != null ? b.Made : null; if (made == null) return;
++            foreach (var hollow in ground.way)
++            {
++                float till; if (empty.TryGetValue(hollow, out till) && Time.time < till || all.Exists(o => o.home == hollow)) continue;
++                var at = hollow; Vector3 up; if (Flat(at, eye) < NotNear || Seen(at, made.tall) || !Rock(ref at, out up)) continue;
++                var q = Come(b, at, 0f, null); if (q == null) continue; q.home = hollow; q.room = Hollow; return;
++            }
++        }
++
++        void Emptied(Quarry q) { empty[q.home] = Time.time + rules.herdBack; }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Under.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Under.cs.meta
+new file mode 100644
+index 000000000..fc286035b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Under.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: d08b36e4f5724c1f9ab2763ec5140e9b
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+index c5c37241c..92ecbf3b4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+@@ -79,7 +79,7 @@ namespace AscendantDao.Game
+ 
+         public Herd(Sites.Site ground, Sites.Site lair, Rules rules, List<Breed> breeds, float kingIn)
+         {
+-            this.ground = ground; this.lair = lair; this.rules = rules; this.breeds = breeds;
++            this.ground = ground; this.lair = lair; this.rules = rules; this.breeds = breeds; under = ground.kind == Den;
+             root = new GameObject("Hunting ground " + ground.id).transform; for (int i = 0; i < rules.herd; i++) due.Add(0f);
+             kingAt = Time.time + kingIn;
+             foreach (var b in breeds) b.coming = Resources.LoadAsync<GameObject>("Monsters/" + b.id);
+@@ -98,7 +98,7 @@ namespace AscendantDao.Game
+         /// <summary>Where it would stand at this place, or false where it would not go: too steep, too deep, into molten rock or onto a roof.</summary>
+         static bool Stand(Beast b, ref Vector3 p, out Vector3 up)
+         {
+-            up = Vector3.up; RaycastHit hit;
++            if (under) return Rock(ref p, out up); up = Vector3.up; RaycastHit hit;
+             if (!Physics.Raycast(new Vector3(p.x, p.y + 4f, p.z), Vector3.down, out hit, 12f, Solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.74f) return false;
+             bool hot; float deep = Waters.Over(hit.point, out hot) - hit.point.y; if (hot && deep > -0.1f) return false;
+             p = hit.point; up = hit.normal;
+@@ -110,7 +110,7 @@ namespace AscendantDao.Game
+         static bool Wall(Beast b, Vector3 from, Vector3 way, float step)
+         {
+             float r = Mathf.Min(b.half, 0.6f); int n = Physics.SphereCastNonAlloc(from + Vector3.up * Mathf.Max(0.8f, r + 0.35f), r * 0.8f, way, hits, step + b.half, Solid, QueryTriggerInteraction.Ignore);
+-            for (int i = 0; i < n; i++) if (!(hits[i].collider is TerrainCollider)) return true;
++            for (int i = 0; i < n; i++) if (!(hits[i].collider is TerrainCollider) && !Floored(hits[i])) return true;
+             return false;
+         }
+ 
+@@ -240,7 +240,7 @@ namespace AscendantDao.Game
+             {
+                 var c = UnityEngine.Random.insideUnitCircle * r; at = middle + new Vector3(c.x, 0, c.y);
+                 // The ground may rise or fall some way across a ground: looked for from well above.
+-                RaycastHit hit; if (!Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
++                RaycastHit hit; if (!Physics.Raycast(at + Vector3.up * (under ? Overhead : 30f), Vector3.down, out hit, under ? Overhead + 3f : 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
+                 at.y = hit.point.y; float deep; if (wet > 0f) { var bed = at; if (!Bed(ref bed, out deep) || deep < wet) continue; }
+                 if (Stand(b, ref at, out up) && !Physics.CheckSphere(at + Vector3.up * (b.half + 1.1f), b.half, Solid, QueryTriggerInteraction.Ignore)) return true;
+             }
+@@ -422,7 +422,7 @@ namespace AscendantDao.Game
+         public void Fell(Quarry q)
+         {
+             Startle(q); Rouse(q); Breaks(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
+-            if (q.breed.king) kingAt = Time.time + rules.kingBack; else due.Add(Time.time + rules.herdBack);
++            if (q.breed.king) kingAt = Time.time + rules.kingBack; else if (under) Emptied(q); else due.Add(Time.time + rules.herdBack);
+         }
+ 
+         /// <summary>
+@@ -463,7 +463,7 @@ namespace AscendantDao.Game
+             {
+                 look = Time.time + 0.2f; LookForWater(); // one at a time, so a whole ground never wakes in one frame
+                 int live = 0; foreach (var q in all) if (!q.breed.king && q.mode != Quarry.Mode.Dead) live++;
+-                for (int i = 0; i < due.Count && live < rules.herd; i++) if (Time.time >= due[i]) { if (Come(Pick(), ground.at, ground.room > 4f ? Mathf.Min(ground.room, rules.radius) : rules.radius, due[i] > 0f ? (Vector3?)eye : null) != null) due.RemoveAt(i); break; }
++                if (under) Nests(eye); else for (int i = 0; i < due.Count && live < rules.herd; i++) if (Time.time >= due[i]) { if (Come(Pick(), ground.at, ground.room > 4f ? Mathf.Min(ground.room, rules.radius) : rules.radius, due[i] > 0f ? (Vector3?)eye : null) != null) due.RemoveAt(i); break; }
+                 if (lair != null && Time.time >= kingAt && !all.Exists(q => q.breed.king))
+                 { var k = breeds.Find(b => b.king); if (k != null) King(k, eye); }
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
+index 655d4ff76..a6c7ec274 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
+@@ -107,7 +107,7 @@ namespace AscendantDao.Game
+         /// <summary>As Stand, but whoever stands there is not a roof.</summary>
+         static bool Foot(Beast b, ref Vector3 p, out Vector3 up)
+         {
+-            RaycastHit hit; if (Physics.Raycast(new Vector3(p.x, p.y + 4f, p.z), Vector3.down, out hit, 12f, Solid, QueryTriggerInteraction.Ignore) && hit.collider is CharacterController) p.y = hit.point.y - 4.05f; // from inside them
++            RaycastHit hit; if (!under && Physics.Raycast(new Vector3(p.x, p.y + 4f, p.z), Vector3.down, out hit, 12f, Solid, QueryTriggerInteraction.Ignore) && hit.collider is CharacterController) p.y = hit.point.y - 4.05f; // from inside them
+             return Stand(b, ref p, out up);
+         }
+ 
+@@ -115,7 +115,7 @@ namespace AscendantDao.Game
+         static bool Bars(Beast b, Vector3 from, Vector3 way, float step)
+         {
+             float r = Mathf.Min(b.half, 0.6f); int n = Physics.SphereCastNonAlloc(from + Vector3.up * Mathf.Max(0.8f, r + 0.35f), r * 0.8f, way, hits, step + b.half, Solid, QueryTriggerInteraction.Ignore);
+-            for (int i = 0; i < n; i++) if (!(hits[i].collider is TerrainCollider) && !(hits[i].collider is CharacterController)) return true;
++            for (int i = 0; i < n; i++) if (!(hits[i].collider is TerrainCollider) && !(hits[i].collider is CharacterController) && !Floored(hits[i])) return true;
+             return false;
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.Dens.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.Dens.cs
+new file mode 100644
+index 000000000..8c1229a52
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.Dens.cs
+@@ -0,0 +1,32 @@
++// Beasts under the ground (L3005, L3023.5 and .6; the owner's yes of 25 December): what lives in a cavern, and is fought in it. The engine knows nothing of caverns, and need not: those in a den are of one of the land's own
++// hunting grounds, each as strong and worth as much as up there, and a hunter they drive off comes to where they arrived. Herd.Under.cs is how they stand and walk there. -noden leaves the caverns empty.
++//
++// One den for now, the Wolf's Den in the Foothills: caverns.py has marked three places in it for wolves since it was made. Another is a line in `dens`, for a cavern with such places ("lair", look "wolf").
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Hunts
++    {
++        struct Home { public string land, room, ground, breed; public Home(string land, string room, string ground, string breed) { this.land = land; this.room = room; this.ground = ground; this.breed = breed; } }
++        static readonly Home[] dens = { new Home("azureFoothills", "cavernDen", "lowerTerraces", "greyWolf") };
++        static readonly bool noDen = Route.Flag("-noden");
++
++        /// <summary>They are down where the herd that is awake lives.</summary>
++        bool InDen { get { return herd != null && ground != null && ground.kind == Herd.Den && denOf == Underground.Now; } }
++
++        /// <summary>The ground the engine is asked about: a den's own beasts are those of a ground of its land.</summary>
++        static string Told(Sites.Site s) { if (s.kind == Herd.Den) foreach (var d in dens) if (s.id == Herd.Den + ":" + d.room) return d.ground; return s.id; }
++
++        Underground denOf; Sites.Site den;
++        /// <summary>That cavern as a ground, or null where nothing lives in it.</summary>
++        Sites.Site DenOf(Underground u)
++        {
++            if (noDen || u == null || u.Plan == null) return null; if (denOf == u && den != null) return den;
++            var land = Game.Land.At(u.transform.position); if (land == null) return null; int n = System.Array.FindIndex(dens, q => q.land == land.id && q.room == u.Room); if (n < 0) return null;
++            var lie = new List<Vector3>(); var middle = Vector3.zero; foreach (var p in u.Plan.places) if (p.act == "lair" && p.look == "wolf") { var at = u.Plan.transform.TransformPoint(p.at); lie.Add(at); middle += at; } if (lie.Count == 0) return null; middle /= lie.Count;
++            denOf = u; return den = new Sites.Site { id = Herd.Den + ":" + dens[n].room, kind = Herd.Den, name = u.title, look = dens[n].breed, at = middle, stand = middle, room = Herd.Hollow, way = lie.ToArray() };
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.Dens.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.Dens.cs.meta
+new file mode 100644
+index 000000000..4dbae153f
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.Dens.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 6c1e58fa03d94b72a5e8417fb29d06c3
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+index 713d00488..65fa0c3ad 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -14,7 +14,7 @@ using UnityEngine;
+ namespace AscendantDao.Game
+ {
+     [DefaultExecutionOrder(-54)] // after Acts (-55), before Rig (-50), which asks both what a key is for
+-    public sealed class Hunts : MonoBehaviour
++    public sealed partial class Hunts : MonoBehaviour
+     {
+         public static Hunts Here { get; private set; }
+ 
+@@ -59,7 +59,7 @@ namespace AscendantDao.Game
+         internal static bool B(JsonValue v, string key) { var x = v?[key]; return x != null && x.Kind == JsonKind.Bool && x.Bool; }
+ 
+         /// <summary>On their own feet in the open, with nothing else going on.</summary>
+-        bool Afoot { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && Underground.Now == null && !driven; } }
++        bool Afoot { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && (Underground.Now == null || InDen) && !driven; } }
+ 
+         void Update()
+         {
+@@ -69,7 +69,7 @@ namespace AscendantDao.Game
+             var you = walker.transform.position;
+             if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.4f; Choose(you); }
+             if (herd == null) { Hush(); hud.Show(null, null, null, false); return; }
+-            Refused = S(Engine.View?["hunt"], "ground") == ground.id ? S(Engine.View["hunt"], "refused") : Refused;
++            Refused = S(Engine.View?["hunt"], "ground") == Told(ground) ? S(Engine.View["hunt"], "refused") : Refused;
+             bool there = Afoot && !keeper.Hud.MenuOpen && Refused.Length == 0;
+             herd.held = keeper.Hud.MenuOpen && Afoot && Refused.Length == 0;
+             herd.Tick(Mathf.Min(Time.deltaTime, 0.1f), there ? (Vector3?)you : null, you);
+@@ -135,6 +135,7 @@ namespace AscendantDao.Game
+                     if (d < near) { near = d; best = s; lair = k; }
+                 }
+             }
++            if (Underground.Now != null) best = DenOf(Underground.Now); // Hunts.Dens.cs
+             if (ground != null && best != null && best.id == ground.id) { unwanted = 0; if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
+             // Nothing near any more: let go once three looks together say so, and never while any of it is in their sight. One look alone took a
+             // terror from before their eyes (the Coast's lies 90 m out from where one meets it, so its yard is nearly out of its own reach).
+@@ -166,7 +167,7 @@ namespace AscendantDao.Game
+         /// <summary>What lives there and how each measures against them, which changes as they grow.</summary>
+         void Ask(Sites.Site s, Sites.Site lair)
+         {
+-            Engine.Ground(s.id, v =>
++            Engine.Ground(Told(s), v =>
+             {
+                 if (v == null) { waking = null; return; }
+                 if (ground != null && ground.id == s.id) { Learn(v); return; }
+@@ -174,6 +175,7 @@ namespace AscendantDao.Game
+                 waking = null; ground = s; told = v; again = Time.unscaledTime + 15f; Refused = S(v, "refused");
+                 var rules = new Rules { strike = F(v, "strike"), burst = F(v, "burst"), reach = F(v, "reach"), foeReach = F(v, "foeReach"), windup = F(v, "windup"), aggro = F(v, "aggro"), radius = F(v, "radius"), herdBack = F(v, "herdBack"), kingBack = F(v, "kingBack"), herd = (int)F(v, "herd") };
+                 var breeds = new List<Breed>(); foreach (var a in v["animals"].Items) breeds.Add(Read(a, new Breed()));
++                if (s.kind == Herd.Den) { breeds.RemoveAll(b => b.id != s.look); rules.herd = s.way.Length; if (breeds.Count == 0) { Debug.LogError("[Hunts] no " + s.look + " on " + Told(s)); ground = null; return; } }
+                 var at = s.kind == "lair" ? Den(s) : s;
+                 herd = new Herd(at, s.kind == "lair" ? at : lair, rules, breeds, F(v, "kingIn")) { Blow = Blow, Healed = q => Engine.Calm(q.uid), GaveUp = q => hud.Word(q.breed.name + " cannot get to you, and goes home whole") };
+                 Debug.Log("[Hunts] " + s.id + " wakes, " + Flat(s.at, walker.transform.position).ToString("0") + " m off: " + breeds.Count + " kinds" + (breeds.Exists(b => b.king) ? ", its lord in " + F(v, "kingIn").ToString("0") + " s" : ", no lord") + (Refused.Length > 0 ? ", refused: " + Refused : ""));
+@@ -185,7 +187,7 @@ namespace AscendantDao.Game
+             told = v;
+             foreach (var a in v["animals"].Items)
+             {
+-                var b = herd.breeds.Find(o => o.id == S(a, "id")); if (b != null) { Read(a, b); continue; }
++                var b = herd.breeds.Find(o => o.id == S(a, "id")); if (b != null) { Read(a, b); continue; } if (ground.kind == Herd.Den) continue; // the others of its ground are up there
+                 // One that was not there when they came: a terror whose lair has just been found.
+                 b = Read(a, new Breed()); b.coming = Resources.LoadAsync<GameObject>("Monsters/" + b.id); herd.breeds.Add(b);
+             }
+@@ -436,6 +438,7 @@ namespace AscendantDao.Game
+             yield return Curtain.Draw(1f, 0.9f);
+             walker.frozen = false; string land = TileStreamer.HereId; var to = new List<Rig.Footing>();
+             foreach (var p in keeper.places) if (p.region == land && p.id == SaveKeeper.Arrival) to.Add(new Rig.Footing { at = p.at, facing = p.facing });
++            if (Underground.Now != null) Underground.Now.Left();
+             if (to.Count > 0) rig.Return(to, 80f); // if the arrival cannot be stood on, not back into the fight
+             if (walker.Drawn) walker.Sheath(true);
+             float until = Time.unscaledTime + 20f; while (rig.Holding && Time.unscaledTime < until) yield return null;
+@@ -452,7 +455,7 @@ namespace AscendantDao.Game
+         {
+             if (greeted == ground.id || ground.kind == "lair" || !Afoot || keeper.Hud.MenuOpen || Flat(you, ground.at) > herd.rules.radius + 8f) return;
+             greeted = ground.id; var names = new List<string>(); foreach (var b in herd.breeds) if (!b.king) names.Add(b.name);
+-            keeper.Hud.Toast("<b>" + S(told, "name") + "</b>\n" + (Refused.Length > 0 ? Refused : string.Join(", ", names)), 6f);
++            keeper.Hud.Toast("<b>" + (ground.kind == Herd.Den ? Capital(ground.name) : S(told, "name")) + "</b>\n" + (Refused.Length > 0 ? Refused : string.Join(", ", names)), 6f);
+         }
+ 
+         void Tell(Vector3 you)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Den.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Den.cs
+new file mode 100644
+index 000000000..e550728ec
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Den.cs
+@@ -0,0 +1,36 @@
++// The wolves of the Wolf's Den (Hunts.Dens.cs; -only den): they are there, on its floor and inside its walls, one comes for whoever comes near, is fought down there and falls, and one who goes out is in the open again with none of
++// them behind. `den-driven`, after it, lets them bring the player down: to where they arrived, in the light. Both only with a cultivator made to be thrown away. With -noden it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void DenPart() { More["den"] = t => t.DenRun(false); More["den-driven"] = t => t.DenRun(true); }
++
++        IEnumerator DenRun(bool driven)
++        {
++            string name = driven ? "den-driven" : "den"; if (!Throwaway(name)) yield break; Hands_(); var h = Hunts.Here; if (h == null || !k.Engine.Hunts) { Say(false, name + ": no hunts in this build"); yield break; }
++            k.clock.hour = 10f; var by = new Vector3(-760f, 0f, -640f); by.y = w.world.CoarseHeight(by.x, by.z) + 3f; yield return Put(by, 0f); Underground u = null; yield return Until(() => { u = Underground.All.Find(q => q.room.EndsWith("/cavernDen") && Vector3.Distance(q.transform.position, by) < 220f); return u != null; }, 40f); if (u == null) { Say(false, name + ": the Wolf's Den is not where it was laid, by 760 east, 640 north"); yield break; }
++            yield return Before(u); yield return WalkIn(u, 30f); if (Underground.Now != u) { Say(false, name + ": not taken in"); yield break; }
++            yield return Until(() => h.Herd != null && h.Herd.ground.kind == Herd.Den && h.Herd.all.Count > 0, 15f); var herd = h.Herd; if (herd == null || herd.ground.kind != Herd.Den || herd.all.Count == 0) { Say(false, name + ": nothing lives in it"); yield break; }
++            yield return new WaitForSeconds(3f); int n = 0, off = 0; var frame = u.Plan.transform; foreach (var q in herd.all) { n++; RaycastHit floor; if (!Physics.Raycast(q.At + Vector3.up, Vector3.down, out floor, 2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || Mathf.Abs(floor.point.y - q.At.y) > 0.3f) off++; } Say(off == 0, name + ": " + n + " of them, " + off + " not on the floor"); if (h.Refused.Length > 0) { Say(false, name + ": may not hunt here: " + h.Refused); yield break; }
++
++            // The nearest to the way in lies in the hollow on the right, sixteen metres in. They walk there by the run's own bends.
++            Quarry foe = null; float near = 99f; foreach (var q in herd.all) { float d = Vector3.Distance(q.home, u.Plan.transform.TransformPoint(new Vector3(-8.6f, 0.95f, -15.8f))); if (d < near) { near = d; foe = q; } } yield return Shot(name + "-run");
++            foreach (var p in new[] { new Vector3(1.2f, 0.2f, -7f), new Vector3(-2.4f, 0.7f, -13f) }) { var to = frame.TransformPoint(p); w.steerTo = to; yield return Until(() => Level_(w.transform.position - to).magnitude < 0.8f || h.Threatened, 12f); w.steerTo = null; if (h.Threatened) break; }
++            k.rig.follow.yaw = Turn_(Level_(foe.At - w.transform.position)); yield return BladeOut(); yield return Until(() => h.Threatened, 10f); if (!h.Threatened && foe.Alive) { said.Add("LOOK " + name + ": it did not come by itself, they went up to it"); yield return UpTo(foe, 3f, 10f); yield return Until(() => h.Threatened, 5f); }
++            Say(h.Threatened, name + ": one of them comes for whoever is near"); var at = foe.At + Vector3.up * 0.6f; Snap(name + "-fight");
++            if (driven)
++            {
++                int downs = h.DrivenOff; yield return Until(() => h.DrivenOff > downs, 240f); if (h.DrivenOff == downs) { said.Add("LOOK den-driven: in four minutes they did not bring the player down, so that was not tried"); yield break; }
++                yield return new WaitForSeconds(2f); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(3f); var sky = DayClock.Now != null ? DayClock.Now.light : null; var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival);
++                Say(Underground.Now == null && (sky == null || sky.deep < 0.01f) && gate != null && Level_(w.transform.position - gate.at).magnitude < 90f, "den-driven: brought down below, they stand where they arrived, in the light"); yield return Shot("den-driven"); yield break;
++            }
++            int fell = h.Felled; yield return ToTheEnd(h, foe, 90f); Say(h.Felled > fell && h.FelledLast == "greyWolf", "den: a wolf falls under the ground" + (h.LastGot.Length > 0 ? ", and leaves " + h.LastGot : "")); yield return Shot("den-fallen");
++            bool empty = true; for (float end = Time.time + 8f; Time.time < end;) { if (herd == h.Herd && herd.all.Exists(q => q != foe && q.home == foe.home)) empty = false; yield return null; } Say(empty, "den: its hollow stays empty for a while");
++            yield return Until(() => !h.Threatened, 20f); if (u.Pass(false)) { yield return Until(() => Underground.Now == null && !u.Moving, 10f); yield return new WaitForSeconds(3f); Say(Underground.Now == null && !h.Threatened && (h.Herd == null || h.Herd.ground.kind != Herd.Den), "den: out again, and none of them is behind"); } else Say(false, "den: they cannot get out");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Den.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Den.cs.meta
+new file mode 100644
+index 000000000..b346e37a0
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Den.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: a47d9e13c0b6482f8d5f20be7163fa98
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index 88375d97c..365929286 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -243,6 +243,9 @@ namespace AscendantDao.Game
+             moving = false;
+         }
+ 
++        /// <summary>They are carried out of it to somewhere else, behind a dark screen: no longer down here, whatever height they come to (Hunts.Off).</summary>
++        public void Left() { if (Now != this) return; Now = null; Light(false); if (plan != null) plan.Show(false, false); if (people != null) people.Tick(false, false); }
++
+         /// <summary>On the way in or out, behind the fade.</summary>
+         public bool Moving { get { return moving; } }
+         /// <summary>In, or out again, without walking there (the way home, AbodeHome.cs, which first asks whether they may). False when it cannot be now.</summary>

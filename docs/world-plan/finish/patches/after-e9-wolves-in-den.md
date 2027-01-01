@@ -1,0 +1,11 @@
+# after-e9-wolves-in-den: beasts live under the ground, and are fought there
+
+**Written 1 January. Compiled outside Unity with no errors, together with the patches on `set-10.txt` of that hour and my seven others. NOT PLAYED, and no picture yet.** Line G19, L3005, L3023.5 (combat), L3023.6 (death). The owner's yes of 25 December. **It touches the hunt itself, so it is the one of mine to try first and to leave out if in doubt.**
+
+- **What:** three grey wolves live in the Wolf's Den by Twin Falls, each in the hollow that was marked for it when the cavern was made. They lie or walk about, and come for whoever comes near. The great nest under the crack stays empty.
+- **To the engine they are wolves of the Lower Terraces:** as strong, and worth as much. One that fell is back after the same 25 seconds as outside, also for one who goes out and in again, and not while its hollow is seen or nearer than 9 m. There are three, outside four, so it pays no better than the ground does.
+- **One may always walk out**, and they are left behind. **Brought down below,** one comes to where one arrived in the Foothills, as from any other ground, and is out of the cavern by then. Whoever may not hunt on the Lower Terraces is let be.
+- **Only this den.** Another is a line in `Hunts.Dens.cs`, for a cavern with marked places. The ice cave and the noon tomb have their terrors before the door, and stay as they are.
+- **Files:** `Hunts.cs`, `Herd.cs`, `HerdWays.cs`, `Herd.Life.cs`, `Underground.cs` (one method, `Left`), new `Hunts.Dens.cs`, `Herd.Under.cs`, `LastLandsTour.Den.cs`. Up in the open nothing of it runs but one question each time. **Switch:** `-noden`.
+- **Check:** `-only den,den-driven -shots`, with a cultivator made to be thrown away; with `-noden` both must say FAIL. Then `-only huntplayed,huntagain`, for the hunt outside must be as it was. Checks that walk through the Wolf's Den without `Quiet_` (side caves, the stories below) may now meet wolves in it.
+- **Look at** `lastlands-den-run`, `-den-fight`, `-den-fallen`, `-den-driven`: do they stand on the floor and not in the rock; do they get round the bends or stand at a corner (they then give up and go home whole); does the camera have room in the run, which is 3.4 m wide.
