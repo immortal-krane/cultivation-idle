@@ -33,4 +33,15 @@ acc quick-nests unity/out/e7/places-emberWastes/account; one 10 n-quick-nests -s
 acc quick-places $X/night-acc-sit-venomJungle; one 10 n-quick-places -savecheck views -views $(pwd -W)/$D/views-quick-places.txt
 # the Envoy's Tomb inside, with its doors open (E197.1a)
 acc quick-tomb $X/night-acc-sit-venomJungle; one 10 n-quick-tomb -savecheck under -only venomJungle:envoysTomb -shots
+# 5. what was so far only answered from another place: with -only one place the cultivator stands in it the whole time. A later day for each run, because these go on once a day
+acc quick-mare $X/night-acc-uses-venomJungle # salt on three more mornings, then once round with her (E200.1c)
+for n in 1 2 3 4; do fresh n-quick-mare-$n && day 1 0; one 10 n-quick-mare-$n -places -only venomJungle:windmaneFlats -play -rounds 2 -pages; done
+acc quick-cranes $X/night-acc-uses-emberWastes # the morning on which they leave (E369.2c)
+fresh n-quick-cranes && { free emberWastes; day 24 16; }
+one 10 n-quick-cranes -places -only emberWastes:ashCraneRookery -play -rounds 2 -pages
+acc quick-buyer $X/night-acc-uses-emberWastes # the buyer from the coast, there one day in three (E387.1d); met or not stands in the save: emberWastes:townSaltash.buyer.met
+for n in 1 2 3 4; do fresh n-quick-buyer-$n && day 1 0; one 10 n-quick-buyer-$n -places -only emberWastes:townSaltash -use -shots; done
+acc quick-pool unity/out/e7/rest-acc-frostpeak # the water let out in Warmwater (E167.1a, E167.o1)
+fresh n-quick-pool && { node $N $A ready frostpeak 2>&1 | tail -1 | cut -c1-140; day 7 4; } # he lets it out on one day in seven
+one 10 n-quick-pool -places -only frostpeak:townWarmwater -play -rounds 3 -pages
 echo "== QUICK DONE $(date +%T)"
