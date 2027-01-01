@@ -1,0 +1,62 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/fallenBattlefield.json b/unity/AscendantDaoSteam/Assets/World/Regions/fallenBattlefield.json
+index 72e2401..11ce8ed 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/fallenBattlefield.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/fallenBattlefield.json
+@@ -1,6 +1,29 @@
+ {
+-  "loose": {"bushes": 0.9, "stone": "75695f", "scree": 0.4, "soil": 0.5, "stand": [{"what": "brokenBanner", "at": [2522,-3871], "face": 3}, {"what": "kilnChimney", "at": [819,-3440], "face": 214}, {"what": "wardWell", "at": [3860,-4005], "face": 8}, {"what": "treeSnapped", "at": [2476,-4179], "face": 145, "within": 6, "rise": 2.5}, {"what": "treeSnapped", "at": [2447,-4202], "face": 160, "within": 6, "rise": 2.5}, {"what": "brokenBanner", "at": [2474,-4202], "face": 230, "within": 6, "rise": 2}], "untouched": [{"at": [2460,-4189.4], "in": 7.5, "out": 20, "clear": 36, "ring": 5.4, "what": "nature/flowers", "high": 0.9}]},
++  "loose": {"bushes": 0.9, "stone": "75695f", "scree": 0.4, "soil": 0.5, "stand": [{"what": "brokenBanner", "at": [2522,-3871], "face": 3}, {"what": "kilnChimney", "at": [819,-3440], "face": 214}, {"what": "wardWell", "at": [3860,-4005], "face": 8}, {"what": "treeSnapped", "at": [2476,-4179], "face": 145, "within": 6, "rise": 2.5}, {"what": "treeSnapped", "at": [2447,-4202], "face": 160, "within": 6, "rise": 2.5}, {"what": "brokenBanner", "at": [2474,-4202], "face": 230, "within": 6, "rise": 2},
++    {"what":"boulderSplit","at":[1790,-3690],"face":84,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1833,-3687],"face":189,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1860,-3719],"face":294,"within":12,"rise":2.4},
++    {"what":"boulderSplit","at":[1891,-3780],"face":123,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1930,-3803],"face":207,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1905,-3850],"face":326,"within":12,"rise":2.4},
++    {"what":"boulderSplit","at":[1913,-3895],"face":71,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1790,-3973],"face":96,"within":12,"rise":2.4},
++    {"what":"boulderSplit","at":[1749,-3994],"face":208,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1710,-3967],"face":320,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1670,-3950],"face":79,"within":12,"rise":2.4},
++    {"what":"boulderSplit","at":[1624,-3925],"face":205,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1621,-3875],"face":324,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1596,-3827],"face":97,"within":12,"rise":2.4},
++    {"what":"boulderSplit","at":[1687,-3699],"face":157,"within":12,"rise":2.4},
++    {"what":"pavingBroken","at":[1732,-3672],"face":290,"within":12,"rise":2.4},
++    {"what":"shieldWall","at":[3512,-3260.5],"face":270,"exact":true},
++    {"what":"shieldWall","at":[3512,-3269.8],"face":270,"exact":true},
++    {"what":"shieldWall","at":[3512,-3279.1],"face":270,"exact":true},
++    {"what":"shieldWall","at":[3512,-3288.4],"face":270,"exact":true},
++    {"what":"shieldWall","at":[3512,-3311.6],"face":270,"exact":true},
++    {"what":"shieldWall","at":[3512,-3320.9],"face":270,"exact":true},
++    {"what":"shieldWall","at":[3512,-3330.2],"face":270,"exact":true}], "untouched": [{"at": [2460,-4189.4], "in": 7.5, "out": 20, "clear": 36, "ring": 5.4, "what": "nature/flowers", "high": 0.9}]},
+   "newFloors": "after", "newSites": "after",
+   "land": "fallenBattlefield",
+   "spots": ["all"],
+   "stands": [
+@@ -301,9 +324,25 @@
+     {"at":[2254.8,-3242.5],"radius":1.6,"level":37.54,"ease":3.4},
+     {"at":[2255.5,-3245],"radius":1.6,"level":37.64,"ease":3.4},
+     {"at":[2256.5,-3247.5],"radius":1.6,"level":37.81,"ease":3.4},
+     {"at":[2257.6,-3250],"radius":1.6,"level":38.18,"ease":3.4},
+-    {"at":[2258.8,-3252.5],"radius":1.6,"level":38.58,"ease":3.4}
++    {"at":[2258.8,-3252.5],"radius":1.6,"level":38.58,"ease":3.4},
++    {"at":[1770,-3682],"radius":7,"height":6.5,"ease":13,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1814,-3682],"radius":5,"height":4,"ease":10,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1840,-3708],"radius":9,"height":8,"ease":15,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1905,-3791],"radius":6,"height":5,"ease":12,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1920,-3824],"radius":10,"height":8.5,"ease":16,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1902,-3873],"radius":5,"height":4.5,"ease":10,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1897,-3909],"radius":8,"height":7,"ease":14,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1770,-3980],"radius":9,"height":7.5,"ease":15,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1726,-3988],"radius":5,"height":4,"ease":10,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1691,-3961],"radius":7,"height":6,"ease":12,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1645,-3941],"radius":10,"height":9,"ease":17,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1626,-3898],"radius":5,"height":4.5,"ease":10,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1604,-3852],"radius":8,"height":6.5,"ease":13,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1616,-3805],"radius":6,"height":5,"ease":11,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1664,-3707],"radius":9,"height":8,"ease":15,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"},
++    {"at":[1712,-3690],"radius":5,"height":4.5,"ease":10,"why":"BA1: a heap of the earth he threw up; his rim is no smooth ring"}
+   ],
+   "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+   "rivers": {"keepOut": 0.5},
+   "roads": {
