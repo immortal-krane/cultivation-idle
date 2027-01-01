@@ -3,7 +3,7 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**188 things.** 87 are still to be written, 101 are written and wait for a build or a pack. 59 need a new or changed piece of the kit. 19 are large, each a job of its own, to be done last.
+**188 things.** 86 are still to be written, 102 are written and wait for a build or a pack. 59 need a new or changed piece of the kit. 19 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
@@ -13,7 +13,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | Soul Valley | 15 | 3 | 5 | 1 |
 | Frostpeak | 11 | 7 | 2 | 3 |
 | Kunlun | 8 | 3 | 5 | 2 |
-| Venom Jungle | 11 | 7 | 5 | 1 |
+| Venom Jungle | 11 | 8 | 5 | 1 |
 | Ember Wastes | 7 | 6 | 2 | 0 |
 | Mirage Sands | 6 | 5 | 1 | 0 |
 | Leviathan Coast | 10 | 4 | 4 | 3 |
@@ -24,7 +24,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | Cloudpiercer | 9 | 4 | 3 | 0 |
 | Southern Wilds | 10 | 7 | 3 | 1 |
 | Every land, and code of no land | 32 | 13 | 10 | 4 |
-| **all** | **188** | 101 | 59 | 19 |
+| **all** | **188** | 102 | 59 | 19 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
@@ -45,8 +45,8 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 | | Lines | Which |
 | --- | ---: | --- |
 | in the code or plan | 12 | RD5 FR1 KU1 KU2 EM1 EM2 MA1 MA2 MA3 MA4 WD1 WD2 |
-| on set-10 | 85 | WI5 WI6 AZ2 AZ3 AZ4 AZ5 AZ10 AZ15 RD1 RD2 RD3 RD4 RD6 RD7 RD8 RD10 SV9 SV10 FR3 FR4 FR5 FR6 FR9 FR12 KU3 VJ1 VJ3 VJ4 VJ5 VJ6 VJ11 VJ13 EM3 EM4 EM7 EM8 MI1 MI2 MI3 MI4 MI5 CO1 CO2 CO5 CO6 IS1 IS2 IS3 IS4 IS5 MA5 MA6 MA9 MA12 MA13 FE1 FE2 FE3 FE4 FE5 FE6 FE9 BA1 BA2 BA8 BA9 CL2 CL3 CL4 CL5 WD3 WD4 WD5 WD6 WD9 G1 G2 G3 G4 G8 G10 G18 G19 G26 G35 |
-| on set-10, in part | 8 | VJ8 VJ9 MA7 G21 G30 G31 G32 G39 |
+| on set-10 | 86 | WI5 WI6 AZ2 AZ3 AZ4 AZ5 AZ10 AZ15 RD1 RD2 RD3 RD4 RD6 RD7 RD8 RD10 SV9 SV10 FR3 FR4 FR5 FR6 FR9 FR12 KU3 VJ1 VJ3 VJ4 VJ5 VJ6 VJ8 VJ11 VJ13 EM3 EM4 EM7 EM8 MI1 MI2 MI3 MI4 MI5 CO1 CO2 CO5 CO6 IS1 IS2 IS3 IS4 IS5 MA5 MA6 MA9 MA12 MA13 FE1 FE2 FE3 FE4 FE5 FE6 FE9 BA1 BA2 BA8 BA9 CL2 CL3 CL4 CL5 WD3 WD4 WD5 WD6 WD9 G1 G2 G3 G4 G8 G10 G18 G19 G26 G35 |
+| on set-10, in part | 7 | VJ9 MA7 G21 G30 G31 G32 G39 |
 | patch, not on set-10 | 4 | SV12 G17 G20 G5 |
 | patch, not on set-10, in part | 1 | CO7 |
 | no patch: to write | 21 | WI1 WI2 WI4 AZ6 AZ7 AZ8 SV1 SV2 SV3 SV4 SV5 SV7 SV8 MI6 IS7 FE8 CL6 CL8 G9 G16 G40 |
@@ -164,8 +164,8 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 | VJ4 | The Beast Track has its rings | E223.1a | ex-lands-2 | made: beastHoop (SET-10) | written: e10-jungle-halls-and-hoops | on set-10 |
 | VJ5 | The end of the jetty at Fernwater stands at the water | FAULTS | ex-lands-2 | - | written: e10-jungle-fernwater-jetty | on set-10 |
 | VJ6 | A way up to the beast camp on foot | FAULTS | ex-lands-2 | - | written: e10-jungle-camp-steps | on set-10 |
-| VJ8 | Dark floor and roots under close trees, no lawn | L1334 | ex-lands-3 | - | the Jungle's part: written (e10-jungle-temple-court); the Wilds: to write, "lawn": 0.1 beside "floor" in southernWilds.json | on set-10, in part |
-| VJ9 | Vines on cliff edges and ruins (here and in the Wilds) | L1353 | ex-lands-3 | missing: vineRockA, vineRockB | to write for the Wilds; the Jungle's part is written (e10-jungle-temple-court) | on set-10, in part |
+| VJ8 | Dark floor and roots under close trees, no lawn | L1334 | ex-lands-3 | - | written: e10-jungle-temple-court, and e10-wilds for the Wilds (it needs the first one for its code) | on set-10 |
+| VJ9 | Vines on cliff edges and ruins (here and in the Wilds) | L1353 | ex-lands-3 | missing: vineRockA, vineRockB | to write for the Wilds, once World-e9 has built its ground; the Jungle's part is written (e10-jungle-temple-court) | on set-10, in part |
 | VJ10 | The tomb with its door outside: its rooms as a real puzzle | E216.1c E216.o1 | structures | missing: the cavern carved anew | large; drawing in patches/tomb-with-its-door-outside-walked.md | no patch: large |
 | VJ11 | Rings in the puddle show which drop is out of step | E215.r1 E215.2 | prep-code | - | written, compiles: after-e9-small-sights | on set-10 |
 | VJ13 | The moths of the Loom Trees give a little light | L2374 FAULTS | living-world | - | written: after-e9-moths-shine; no haze (L2374): tried before, it could not be seen | on set-10 |
