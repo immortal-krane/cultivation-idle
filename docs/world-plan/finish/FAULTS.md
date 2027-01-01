@@ -373,9 +373,11 @@ All 21 are walked from one end to the other, 9 without a snag. The walker came p
 - **Camera too near:** inside of crossTower 2320/-1152 (0.3 s, nearest 0.3 m) and of diversHouse 8648/-2516 (0.5 s).
 - **Not judged:** riding at resCommonE -109/35 stopped 6.0 m from the door, and cabinC at -821 E was not found by the check.
 
-## For the next check build: the houses' buttons, clicked
+## The houses' buttons, clicked in the window: World-e8-check
 
-World-e8 opened the page of every thing in 143 of 144 houses, but clicked no button on it. `-press` (with `-savecheck rooms -pages`, RoomTour.cs) clicks each open button in the window
-and writes what came up into `savecheck-rooms-press.txt`. It is compiled outside Unity (1 January) and has never been run. It buys, works and sits as a click does: a throwaway account only.
-Two accounts are wanted: a stranger, and one known in the town for six days and a member of the sect. Until then those rows of `rows/houses.json` are ready and not done: they rest on the page seen in the game and on the answers of
-World-e8's own engine, read at a desk. Each of them says so. No lot was running in the auction hall at the time, so the hall wants an evening with a sale.
+World-e8 opened the page of every thing in 143 of 144 houses, but clicked no button on it. `-press` (with `-savecheck rooms -pages`, RoomTour.cs) clicks each open button in the window,
+carries through what is cheap (a night slept, a purchase, a sale, an order, a thing made at a bench) and writes into `savecheck-rooms-press.txt` what came up and what is different in the save.
+World-e8-check is a copy of World-e8 with this one file of code added, compiled outside Unity on 1 January; nothing a player sees is changed. It has not been started yet: `e8-press.sh` plays it after
+the night's script, one house first. The cultivator is known twelve days in every town, of rank 5 and has the goods (`test-account.mjs ... houses`); one run is a stranger's.
+Not in it: stalls, fields, rings and caves (no door to go through), and a lot bid on (no sale was running). The older checks `newdeeds` and `newwords` asked the engine and drew the answer themselves,
+so the rows that rest on them alone show no click in the window either.
