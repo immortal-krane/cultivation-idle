@@ -26,12 +26,15 @@
 | `e10-jungle-camp-steps` | Venom Jungle | nothing | the land |
 | `e10-ember-two-quarters` | Ember Wastes | nothing | the land |
 | `e10-isles-pirates-rock` | Thousand Isles | `pirateRock` mended | the land, plans |
+| `e10-stages-three-lands` | Venom Jungle, Leviathan Coast, Thousand Isles | nothing | the lands, plans, engine |
+| `e10-frostpeak-last-step-clear` | Frostpeak | nothing | the land, plans, engine |
+| `e10-ember-night-doors` | Ember Wastes | `after-e9-night-gates` and its leaves | the land |
 
-In this order; all fourteen go on one after another, after those of `set-10.txt` (tried 1 January on `10b1d1a07`). The third, fourth and fifth share a test and go on together. The five after them are told in `e10-five-lands-second-set.md`, and two of those bring C# that is not compiled. The last four: `e10-frostpeak-and-three-more.md`.
+In this order; all fourteen go on one after another, after those of `set-10.txt` (tried 1 January on `10b1d1a07`). The third, fourth and fifth share a test and go on together. The five after them are told in `e10-five-lands-second-set.md`, and two of those bring C# that is not compiled. The next four: `e10-frostpeak-and-three-more.md`. The last three, written later and tried after all of these: `e10-stages-stairs-doors.md`.
 
 ## Patches on the list (03:31)
 
-The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, nothing is built or played. With the two of ex-lands-1 as well (03:37), all fourteen: no clash, 590 plan tests in 30 files pass. With the six for the five lands (03:42), all twenty: no clash, the same 590 tests pass, the code and the editor compile. With the four more of prep-code (03:45), all twenty-four: no clash, 590 tests, everything compiles. With the landing stages, all twenty-five: no clash, 590 tests (no new C#). With the Red Dust and the nine of living-world (03:53), all thirty-five: no clash, 606 tests in 31 files, everything compiles. After the patches: `ship-map.mjs`, `ship-spots.mjs`, the engine anew.
+The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, nothing is built or played. With the two of ex-lands-1 as well (03:37), all fourteen: no clash, 590 plan tests in 30 files pass. With the six for the five lands (03:42), all twenty: no clash, the same 590 tests pass, the code and the editor compile. With the four more of prep-code (03:45), all twenty-four: no clash, 590 tests, everything compiles. With the landing stages, all twenty-five: no clash, 590 tests (no new C#). With the Red Dust and the nine of living-world (03:53), all thirty-five: no clash, 606 tests in 31 files, everything compiles. With eleven of ex-lands-2 (03:57), all forty-six: no clash, 613 tests in 33 files, everything compiles, their two C# files as well. After the patches: `ship-map.mjs`, `ship-spots.mjs`, the engine anew.
 
 | Patch | Needs | From |
 |---|---|---|
@@ -57,7 +60,9 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `after-e9-wolves-in-den` | pack | living-world. **Touches the hunt: comes off if its checks are red** |
 | `after-e9-no-flakes-indoors` | pack | living-world. Switch `-flakesindoors`; after: `-only roomflakes -shots` |
 
-**Still to come before the last pack:** the Soul Valley, a second patch each for Willowmere and the Azure Foothills (WI1, WI2, WI4, AZ6 to AZ8), Kunlun and the Venom Jungle, and the pieces that PIECES.md does not call BUILT.
+**Off the list until mended (03:57):** `e10-isles-fort-and-temple` (its two stairs are not in `STAIRS` of `src/steam/mapFacts.ts`, so the map's test fails), `e10-isles-pirates-rock` (sits on top of it), `e10-kunlun-hornfold` (its own test finds no `hornPost` at Hornfold).
+
+**Still to come before the last pack:** the Soul Valley, a second patch each for Willowmere and the Azure Foothills (WI1, WI2, WI4, AZ6 to AZ8), the three named above, and the pieces that PIECES.md does not call BUILT.
 
 **The trial of the three for every land** is the Azure Foothills alone, after World-e9's smoke check: nine views, `views-all-lands-azure.txt`, in World-e9 before and in the trial after. prep-code judges. Switches for the builder: `-oldshores`, `-oldlow`, `-wallwords`.
 

@@ -33,3 +33,14 @@ after-e9-generals-ranks
 after-e9-great-leopard
 after-e9-wolves-in-den
 after-e9-no-flakes-indoors
+e10-jungle-halls-and-hoops
+e10-jungle-fernwater-jetty
+e10-coast-pond-and-pier
+e10-isles-goldsteps-pier
+e10-sands-buried-quarter
+e10-jungle-temple-court
+e10-ember-glass-crust
+e10-coast-tower-fires
+e10-frostpeak-bell-rests-warm-room
+e10-jungle-camp-steps
+e10-ember-two-quarters
