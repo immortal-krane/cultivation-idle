@@ -1,0 +1,66 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs
+index fa591b618..d08f1bd36 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs
+@@ -34,7 +34,7 @@ namespace AscendantDao.Game
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+         static void Boot()
+         {
+-            if (Application.isBatchMode || Here != null) return;
++            if (Application.isBatchMode || Here != null) return; Shader.SetGlobalFloat("_SeaEndsHard", Route.Flag("-hardsea") ? 1f : 0f);
+             var go = new GameObject("Water's ways"); DontDestroyOnLoad(go); Here = go.AddComponent<WaterHow>();
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+index 701397388..0c72b8d61 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+@@ -60,6 +60,7 @@ Shader "AscendantDao/Water"
+             float4 _WaterHow;   // WaterHow.cs: x glitter that is smooth far off, y foam where a fall lands, z a sea that follows the weather; all 0: as before
+             float4 _SeaHow;     // how high the sea goes (1: as always), and how many white tops more
+             float4 _FallLands[4]; // where falls land: x, height, z, and how wide the water is stirred there; w 0: none
++            float _SeaEndsHard; // WaterHow.cs: 1 as it was (-hardsea)
+             float4 _StillMarsh; // WaterHow.cs: x, z and half its width each way of a marsh that stands at the sea's height, where no surf runs in; 0: none
+             float4 _Stirred, _StirredHow; // one spot where the water stirs (StirredWater.cs): x, z, how wide, metres drawn back; rings, boil, its height, seconds
+ 
+@@ -163,7 +164,8 @@ Shader "AscendantDao/Water"
+             half4 Frag(Varyings v) : SV_Target
+             {
+                 float3 view = GetWorldSpaceNormalizeViewDir(v.positionWS); float far = v.screen.w, t = _Time.y * _Flow; float2 p = v.positionWS.xz;
+-                float sea = step(v.positionWS.y, 0.12) * step(0.0002, abs(length(v.stream) - 0.0005)); // a marsh at the sea's height is marked, and lies still
++                // Where a river comes in the sea ends by and by: with one height for it, its foam ended in a straight line across the mouth.
++                float sea = (_SeaEndsHard > 0.5 ? step(v.positionWS.y, 0.12) : 1 - smoothstep(0.06, 0.4, v.positionWS.y)) * step(0.0002, abs(length(v.stream) - 0.0005)); // a marsh at the sea's height is marked, and lies still
+                 float2 stream = v.stream * (1 - sea); float speed = length(stream), steep = 1 - saturate(normalize(v.normalWS).y); float2 along = stream / max(0.001, speed);
+                 float calm = saturate(1 - far / 420), fine = saturate(1 - far / 70);
+ 
+@@ -173,9 +175,9 @@ Shader "AscendantDao/Water"
+                 float3 wave = speed > 0.05 ? lerp(Waves(p - carried * f0, t, fine), Waves(p - carried * f1 + 37.3, t, fine), w1) : Waves(p, t + _Breeze.w * 0.02, fine);
+                 float rough = _Ripple * (0.75 + 0.5 * _Breeze.z + 0.25 * saturate(speed * 0.4)) * (0.25 * saturate(1.6 - far / 600) + 0.75 * calm); // level to the eye well before the painted water of the far land takes over (FarLand.shader)
+                 float2 slope = wave.yz * rough; float swell = 0;
+-                if (sea > 0.5)
++                if (sea > 0.001)
+                 {
+-                    swell = SeaSwell(p, _Time.y); slope += float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600) * (_WaterHow.z > 0 ? lerp(1, _SeaHow.x, _WaterHow.z) : 1);
++                    swell = SeaSwell(p, _Time.y); slope += sea * float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600) * (_WaterHow.z > 0 ? lerp(1, _SeaHow.x, _WaterHow.z) : 1);
+                 }
+                 float3 n = normalize(normalize(v.normalWS) + float3(-slope.x, 0, -slope.y));
+                 float drawn = 0, boil = 0;
+@@ -258,8 +260,9 @@ Shader "AscendantDao/Water"
+                 float foam = saturate(shore * 0.75 * (0.4 + 0.6 * calm) + white);
+                 // How the bed leans: over a shelf all of one depth a line of surf has no way to run, and the whole of it turned white at once (Heronwatch).
+                 float lies = max(0, scene - far) * max(0.02, abs(view.y)), leans = length(float2(ddx(lies), ddy(lies))) / max(1e-4, length(fwidth(p)));
+-                if (sea > 0.5)
++                if (sea > 0.001)
+                 {
++                    float fresh = foam; // the river's own
+                     // In a marsh behind the coast there is none, and no white tops: there a line of surf stood round every shallow like a loop. The edge at the bank stays.
+                     float surfs = _StillMarsh.z > 0 ? smoothstep(1.02, 1.14, length((p - _StillMarsh.xy) / _StillMarsh.zw)) : 1;
+                     // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
+@@ -269,6 +272,7 @@ Shader "AscendantDao/Water"
+                     if (_PaintFoam > 0) { surf *= lerp(1, 0.8 * smoothstep(0.3, 0.62, BreezeNoise(p * 0.085 + _Time.y * 0.021)) * (0.45 + 0.55 * smoothstep(0.3, 0.62, lace)), _PaintFoam); edge = lerp(edge, (1 - smoothstep(0.0, 0.12, still)) * smoothstep(0.36, 0.68, lace) * (0.3 + 0.7 * stretch) * 0.9, _PaintFoam); edge = max(edge, _PaintFoam * (1 - smoothstep(0.05, 0.11, still)) * (0.34 + 0.36 * lace) * (0.55 + 0.45 * stretch)); }
+                     foam = max(surf * 1.35 * surfs, edge);
+                     foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500) * surfs)); // a few white tops
++                    foam = lerp(fresh, foam, sea);
+                 }
+                 if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
+                 colour = lerp(colour, pale, max(foam, crest * 0.3));

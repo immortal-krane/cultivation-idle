@@ -1,0 +1,104 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandSigns.cs b/unity/AscendantDaoSteam/Assets/Editor/LandSigns.cs
+index b623587fb..8e7010719 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandSigns.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandSigns.cs
+@@ -12,7 +12,7 @@ namespace AscendantDao.EditorTools
+ {
+     public static partial class FoothillsBuilder
+     {
+-        struct BoardFace { public Vector3 at, face, up, across; public float wide, high; }
++        struct BoardFace { public Vector3 at, face, up, across; public float wide, high; public bool hung; }
+         static readonly Dictionary<string, List<BoardFace>> boardsOf = new Dictionary<string, List<BoardFace>>();
+         static Dictionary<string, Rect> signOn; // by the material's name: where its board lies on the sheet, 0 to 1
+ 
+@@ -47,7 +47,43 @@ namespace AscendantDao.EditorTools
+                     }
+                 }
+             }
+-            return list;
++            Hang(v, list, home); return list;
++        }
++
++        /// <summary>
++        /// A board that a balcony's deck covers from the street (the upper half of "Herbs" in Cloudrest): its word goes on a plank under the deck's outer edge instead, where nothing of the
++        /// house is in its way. Found in the model's own faces, for a balcony has no collider.
++        /// </summary>
++        static void Hang(KitStreet.Variant v, List<BoardFace> list, Matrix4x4 home)
++        {
++            if (list.Count == 0) return; var t = new List<Vector3>();
++            foreach (var r in v.asset.GetComponentsInChildren<MeshRenderer>(true))
++            {
++                var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null || r.name.StartsWith("COL_") || r.name.EndsWith("_LOD1") || r.name.EndsWith("_LOD2")) continue;
++                var to = home * r.transform.localToWorldMatrix; var at = f.sharedMesh.vertices; foreach (int i in f.sharedMesh.triangles) t.Add(to.MultiplyPoint3x4(at[i]));
++            }
++            for (int n = 0; n < list.Count; n++)
++            {
++                var b = list[n]; if (Mathf.Abs(b.face.y) > 0.3f || b.high > b.wide) continue; var low = b.at - b.up * (b.high * 0.5f + 0.1f); float tall = b.high + 0.7f, under = 0f, edge = 0f, y;
++                for (float o = 0.3f; o < 1.7f; o += 0.05f) { if (Cut(t, low + b.face * o, Vector3.up * tall, true, out y)) { under = low.y + y * tall; edge = o; } else if (edge > 0f) break; }
++                if (edge < 0.5f) continue; float eye = b.at.y - 1.7f, top = b.at.y + b.high * 0.4f; if (eye + (top - eye) * (5f - edge) / 5f < under) continue; // from five metres off one sees it whole
++                var h = b; h.hung = true; h.high = Mathf.Min(b.high, 0.46f); h.wide = Mathf.Min(b.wide, 2.6f); h.up = Vector3.up; h.face = new Vector3(b.face.x, 0f, b.face.z).normalized; h.across = Vector3.Cross(h.up, h.face).normalized; h.at = b.at + h.face * (edge + 0.1f); h.at.y = under - 0.12f - h.high * 0.5f;
++                bool free = true; for (int x = -4; x <= 4 && free; x++) for (int z = -1; z <= 1; z++) if (Cut(t, h.at + h.across * (x * h.wide * 0.125f) + h.up * (z * h.high * 0.5f) - h.face * 0.07f, h.face * 0.2f, false, out y)) { free = false; break; } // an awning, a post or a lantern is there
++                if (free) list[n] = h;
++            }
++        }
++
++        /// <summary>Whether a line from a point meets a face of the model, and how far along; with "flat" only level ones count.</summary>
++        static bool Cut(List<Vector3> t, Vector3 from, Vector3 along, bool flat, out float best)
++        {
++            best = 2f;
++            for (int i = 0; i + 2 < t.Count; i += 3)
++            {
++                Vector3 e = t[i + 1] - t[i], g = t[i + 2] - t[i], c = Vector3.Cross(e, g); if (flat && Mathf.Abs(c.y) < 0.95f * c.magnitude) continue;
++                var p = Vector3.Cross(along, g); float det = Vector3.Dot(e, p); if (Mathf.Abs(det) < 1e-9f) continue; var s = from - t[i]; float u = Vector3.Dot(s, p) / det; if (u < 0f || u > 1f) continue;
++                var q = Vector3.Cross(s, e); float w = Vector3.Dot(along, q) / det; if (w < 0f || u + w > 1f) continue; float d = Vector3.Dot(g, q) / det; if (d >= 0f && d <= 1f && d < best) best = d;
++            }
++            return best <= 1f;
+         }
+         static bool Inside(Rect s, Vector2 uv) { float e = s.width * 0.02f; return uv.x > s.xMin - e && uv.x < s.xMax + e && uv.y > s.yMin - e && uv.y < s.yMax + e; }
+ 
+@@ -75,7 +111,7 @@ namespace AscendantDao.EditorTools
+                 {
+                     Vector3 across = go.TransformVector(f.across), up = go.TransformVector(f.up), face = Vector3.Cross(across, up).normalized; if (Vector3.Dot(face, go.rotation * Vector3.Scale(f.face, new Vector3(Mathf.Sign(go.localScale.x), 1f, 1f))) < 0f) face = -face;
+                     float wide = f.wide * across.magnitude, high = f.high * up.magnitude; string text = high > wide * 1.4f ? BoardNames.Down(says) : says; if (text == null) continue;
+-                    list.Add(new Boards.One { text = text, at = go.TransformPoint(f.at), face = face, up = up.normalized, wide = wide, high = high });
++                    list.Add(new Boards.One { text = text, at = go.TransformPoint(f.at), face = face, up = up.normalized, wide = wide, high = high, hung = f.hung });
+                 }
+             }
+             if (bare > 0) report.Add("    boards: " + bare + " houses of tile " + a + "," + b + " have no name to put up");
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Boards.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Boards.cs
+index 12f6d7545..e6c24a04f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Boards.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Boards.cs
+@@ -8,7 +8,7 @@ namespace AscendantDao.Game
+ {
+     public sealed class Boards : MonoBehaviour
+     {
+-        [System.Serializable] public struct One { public string text; public Vector3 at, face, up; /* outward from the wood, and up along it */ public float wide, high; }
++        [System.Serializable] public struct One { public string text; public Vector3 at, face, up; /* outward from the wood, and up along it */ public float wide, high; public bool hung; /* under a balcony's edge: a plank of its own is made for it */ }
+         public One[] all = new One[0];
+ 
+         const float Near = 34f, Off = 40f, Clear = 0.01f, Unit = 0.005f; const int Most = 12; // in one tile at a time
+@@ -33,8 +33,23 @@ namespace AscendantDao.Game
+             }
+         }
+ 
++        static readonly bool NoPlank = Route.Flag("-noplank");
++
++        /// <summary>The plank that hangs under a balcony's edge before a board the balcony covers (Editor/LandSigns.cs finds them). The word goes on it.</summary>
++        void Plank(One b)
++        {
++            float w = b.wide, t = b.high; var go = new GameObject("Hung board"); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(b.at, Quaternion.LookRotation(b.face, b.up));
++            go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("hung board " + w.ToString("0.00") + " " + t.ToString("0.00"), m =>
++            {
++                Color wood = HandMesh.Ink("#4a2c1d"), rim = HandMesh.Ink("#33251c"), iron = HandMesh.Ink("#2c2b2a"); m.Box(new Vector3(0f, 0f, -0.025f), new Vector3(w, t, 0.05f), wood);
++                foreach (int s in new[] { -1, 1 }) m.Box(new Vector3(0f, s * (t * 0.5f + 0.015f), -0.022f), new Vector3(w + 0.06f, 0.03f, 0.065f), rim).Box(new Vector3(s * (w * 0.5f + 0.015f), 0f, -0.022f), new Vector3(0.03f, t, 0.065f), rim).Box(new Vector3(s * w * 0.36f, t * 0.5f + 0.06f, -0.025f), new Vector3(0.025f, 0.12f, 0.025f), iron);
++            });
++            go.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
++        }
++
+         Text Write(One b)
+         {
++            if (b.hung && !NoPlank) Plank(b);
+             var go = new GameObject("Board: " + b.text.Replace("\n", "")); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(b.at + b.face * Clear, Quaternion.LookRotation(-b.face, b.up)); go.transform.localScale = Vector3.one * Unit;
+             var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.WorldSpace; var t = new GameObject("Words").AddComponent<Text>(); t.transform.SetParent(go.transform, false);
+             var r = t.rectTransform; r.sizeDelta = new Vector2(b.wide * 0.84f, b.high * 0.78f) / Unit; ((RectTransform)go.transform).sizeDelta = r.sizeDelta;
