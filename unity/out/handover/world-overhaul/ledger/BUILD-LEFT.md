@@ -3,28 +3,28 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**188 things.** 86 are still to be written, 102 are written and wait for a build or a pack. 59 need a new or changed piece of the kit. 19 are large, each a job of its own, to be done last.
+**188 things.** 79 are still to be written, 109 are written and wait for a build or a pack. 61 need a new or changed piece of the kit. 19 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
 | Willowmere | 6 | 2 | 2 | 0 |
 | Azure Foothills | 14 | 6 | 4 | 0 |
 | Red Dust | 10 | 9 | 3 | 0 |
-| Soul Valley | 15 | 3 | 5 | 1 |
+| Soul Valley | 15 | 10 | 6 | 1 |
 | Frostpeak | 11 | 7 | 2 | 3 |
 | Kunlun | 8 | 3 | 5 | 2 |
 | Venom Jungle | 11 | 8 | 5 | 1 |
 | Ember Wastes | 7 | 6 | 2 | 0 |
 | Mirage Sands | 6 | 5 | 1 | 0 |
 | Leviathan Coast | 10 | 4 | 4 | 3 |
-| Thousand Isles | 8 | 5 | 3 | 2 |
+| Thousand Isles | 8 | 5 | 4 | 2 |
 | Blackwind Marsh | 13 | 9 | 2 | 1 |
 | Ghostlight Fens | 9 | 7 | 1 | 1 |
 | Battlefield of Fallen Gods | 9 | 4 | 4 | 0 |
 | Cloudpiercer | 9 | 4 | 3 | 0 |
 | Southern Wilds | 10 | 7 | 3 | 1 |
 | Every land, and code of no land | 32 | 13 | 10 | 4 |
-| **all** | **188** | 102 | 59 | 19 |
+| **all** | **188** | 109 | 61 | 19 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
@@ -32,24 +32,23 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | prep-code | 35 | WI4 WI6 AZ15 RD7 RD8 RD10 SV12 FR4 VJ11 EM7 MI6 CO2 MA9 MA11 MA13 FE8 FE9 WD9 G1 G2 G3 G4 G10 G16 G17 G20 G21 G22 G30 G31 G32 G35 G36 G39 G5 |
 | ex-lands-2 | 35 | FR1 FR3 FR5 FR6 FR9 FR10 KU1 KU2 KU3 KU8 VJ1 VJ3 VJ4 VJ5 VJ6 EM1 EM2 EM3 EM4 MI1 MI2 MI3 MI4 MI5 CO1 CO4 CO5 CO6 CO12 IS1 IS2 IS3 IS4 IS5 G8 |
 | ex-lands-3 | 32 | VJ8 VJ9 MA1 MA2 MA3 MA4 MA5 MA6 MA7 FE1 FE2 FE3 FE4 FE5 BA1 BA2 BA3 BA10 CL2 CL3 CL4 CL5 CL6 CL8 CL11 WD1 WD2 WD3 WD4 WD5 WD6 WD10 |
-| ex-lands-1 | 24 | WI1 WI2 WI5 AZ2 AZ3 AZ4 AZ5 AZ6 AZ7 AZ8 RD1 RD2 RD3 RD4 RD5 SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV11 G9 |
+| ex-lands-1 | 25 | WI1 WI2 WI5 AZ2 AZ3 AZ4 AZ5 AZ6 AZ7 AZ8 RD1 RD2 RD3 RD4 RD5 SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV11 G9 G40 |
 | living-world | 16 | AZ10 RD6 SV9 SV10 FR12 VJ13 EM8 IS7 MA12 FE6 FE7 BA8 BA9 G18 G19 G26 |
 | ex-lands-1, -2, -3 | 1 | G11 |
 | ex-lands-1, -3 | 1 | G12 |
-| ex-lands-1, -2 | 1 | G40 |
 
 ### For the last pack: which lines have a patch on set-10.txt
 
-Read by script from set-10.txt and set-9.txt on steam-lore each time this file is made (49 patches on set-10). The last column of each table says the same. A patch on the list may still wait for a kit piece: see "Kit".
+Read by script from set-10.txt and set-9.txt on steam-lore each time this file is made (46 patches on set-10). The last column of each table says the same. A patch on the list may still wait for a kit piece: see "Kit".
 
 | | Lines | Which |
 | --- | ---: | --- |
 | in the code or plan | 12 | RD5 FR1 KU1 KU2 EM1 EM2 MA1 MA2 MA3 MA4 WD1 WD2 |
-| on set-10 | 86 | WI5 WI6 AZ2 AZ3 AZ4 AZ5 AZ10 AZ15 RD1 RD2 RD3 RD4 RD6 RD7 RD8 RD10 SV9 SV10 FR3 FR4 FR5 FR6 FR9 FR12 KU3 VJ1 VJ3 VJ4 VJ5 VJ6 VJ8 VJ11 VJ13 EM3 EM4 EM7 EM8 MI1 MI2 MI3 MI4 MI5 CO1 CO2 CO5 CO6 IS1 IS2 IS3 IS4 IS5 MA5 MA6 MA9 MA12 MA13 FE1 FE2 FE3 FE4 FE5 FE6 FE9 BA1 BA2 BA8 BA9 CL2 CL3 CL4 CL5 WD3 WD4 WD5 WD6 WD9 G1 G2 G3 G4 G8 G10 G18 G19 G26 G35 |
+| on set-10 | 81 | WI5 WI6 AZ2 AZ3 AZ4 AZ5 AZ10 AZ15 RD1 RD2 RD3 RD4 RD6 RD7 RD8 RD10 SV9 SV10 FR3 FR4 FR5 FR6 FR9 FR12 VJ1 VJ3 VJ4 VJ5 VJ6 VJ8 VJ11 VJ13 EM3 EM4 EM7 EM8 MI1 MI2 MI3 MI4 MI5 CO1 CO2 CO5 CO6 IS4 MA5 MA6 MA9 MA12 MA13 FE1 FE2 FE3 FE4 FE5 FE6 FE9 BA1 BA2 BA8 BA9 CL2 CL3 CL4 CL5 WD3 WD4 WD5 WD6 WD9 G1 G2 G3 G4 G8 G10 G18 G19 G26 G35 |
 | on set-10, in part | 7 | VJ9 MA7 G21 G30 G31 G32 G39 |
-| patch, not on set-10 | 4 | SV12 G17 G20 G5 |
-| patch, not on set-10, in part | 1 | CO7 |
-| no patch: to write | 21 | WI1 WI2 WI4 AZ6 AZ7 AZ8 SV1 SV2 SV3 SV4 SV5 SV7 SV8 MI6 IS7 FE8 CL6 CL8 G9 G16 G40 |
+| patch, not on set-10 | 16 | SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV12 KU3 IS1 IS2 IS3 IS5 G17 G20 G5 |
+| patch, not on set-10, in part | 2 | CO7 G40 |
+| no patch: to write | 13 | WI1 WI2 WI4 AZ6 AZ7 AZ8 MI6 IS7 FE8 CL6 CL8 G9 G16 |
 | no patch: kit, by structures | 26 | WI3 AZ9 AZ11 AZ12 AZ13 RD9 SV6 SV14 SV15 FR11 KU4 KU7 VJ2 EM5 CO3 MA8 BA4 BA5 BA7 CL1 WD7 G13 G14 G15 G24 G38 |
 | no patch: large | 17 | SV13 FR7 FR8 FR10 KU5 KU6 VJ10 CO9 CO10 IS9 IS10 MA10 FE7 WD8 G22 G23 G25 |
 | no patch: the owner's word first | 5 | SV11 CO4 MA11 CL10 G36 |
@@ -109,14 +108,14 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 
 | | What | Rows | Who | Kit | State | Last pack |
 | --- | --- | --- | --- | --- | --- | --- |
-| SV1 | A pool of its own for the third pool, with something to know it by | L2284 | ex-lands-1 | missing: a pool under a new name | to write | no patch: to write |
-| SV2 | The funeral road is a road one can see, with the things of the dead along it | L2296 | ex-lands-1 | - | to write | no patch: to write |
-| SV3 | Still bare where one presses: the tray of finds, the saucer and slate, signs on the four gates, the hollow, the turfed pit, the larder steps | E113.r1 E099.r2 E104.r1 E087.r1 E088.r1 E121.r1 | ex-lands-1 | missing: tray, saucer and slate, gate signs, turf patch | to write | no patch: to write |
-| SV4 | Plumbank: plum trees, and the shelf of jars turned round | E124.r1 | ex-lands-1 | - | to write | no patch: to write |
-| SV5 | Lantern Rest: the fences out of the pond | E126.r1 | ex-lands-1 | - | to write | no patch: to write |
+| SV1 | A pool of its own for the third pool, with something to know it by | L2284 | ex-lands-1 | missing: slabPool | written: after-e9-soul-road-and-gates. Do not build Soul Valley before slabPool is BUILT | patch, not on set-10 |
+| SV2 | The funeral road is a road one can see, with the things of the dead along it | L2296 | ex-lands-1 | - | written: after-e9-soul-road-and-gates | patch, not on set-10 |
+| SV3 | Still bare where one presses: the tray of finds, the saucer and slate, signs on the four gates, the hollow, the turfed pit, the larder steps | E113.r1 E099.r2 E104.r1 E087.r1 E088.r1 E121.r1 | ex-lands-1 | missing: findsTray, saucerSlate, the four gateSign pieces, turfPatch, larderMouth | written: after-e9-soul-road-and-gates; waits for its pieces | patch, not on set-10 |
+| SV4 | Plumbank: plum trees, and the shelf of jars turned round | E124.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates | patch, not on set-10 |
+| SV5 | Lantern Rest: the fences out of the pond | E126.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates | patch, not on set-10 |
 | SV6 | Needle Ladder: rungs that are fixed to the rock | E098.r1 (FAULTS) | structures | change: the ladder gets arms to the rock | to write | no patch: kit, by structures |
-| SV7 | The way up at the ninefold tower's back: a wall there | E110.2a | ex-lands-1 | - | to write | no patch: to write |
-| SV8 | Mu Tou faces his flag rack; the wandering light keeps off the house doors | E108.r1 FAULTS | ex-lands-1 | - | to write | no patch: to write |
+| SV7 | The way up at the ninefold tower's back: a wall there | E110.2a | ex-lands-1 | missing: lowWallDry | written: after-e9-soul-road-and-gates; waits for lowWallDry | patch, not on set-10 |
+| SV8 | Mu Tou faces his flag rack; the wandering light keeps off the house doors | E108.r1 FAULTS | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the lamp); Mu Tou faces his rack by the plan, look in the game | patch, not on set-10 |
 | SV9 | The twenty with lanterns are on the Lamp Road at half past four; the kilns' chimney stops when the fires are out | E111.1a E095.r1 | living-world | - | written: after-e9-kilns-go-out (the smoke); the walkers are in the land, to be seen | on set-10 |
 | SV10 | Ding the dog wears a bell | E125.r1 | living-world | - | written: after-e9-dings-bell; no kit piece needed | on set-10 |
 | SV11 | Six cups that one can look at one by one | E099.2 | ex-lands-1 | - | new words, the owner first | no patch: the owner's word first |
@@ -147,7 +146,7 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 | --- | --- | --- | --- | --- | --- | --- |
 | KU1 | The book pavilion with its hidden room | L3372 | ex-lands-2 | made | in the plan, only the build | in the code or plan |
 | KU2 | Fourteen folded robes at the Struck Table, four are seen | E302.play | ex-lands-2 | - | written: after-e9-small-things-together | in the code or plan |
-| KU3 | Hornfold: horns on the gatepost, a low wall for the fourth step | E309.2c E309.play | ex-lands-2 | made: hornPost; missing: lowWallDry | written: e10-kunlun-hornfold; waits for lowWallDry | on set-10 |
+| KU3 | Hornfold: horns on the gatepost, a low wall for the fourth step | E309.2c E309.play | ex-lands-2 | made: hornPost; missing: lowWallDry | written: e10-kunlun-hornfold; waits for lowWallDry | patch, not on set-10 |
 | KU4 | Pale steps that show one by one from the First Step up to a ledge, begun by looking up | L2067 L2065 | structures | missing: the ledge and steps | to write, code by prep-code | no patch: kit, by structures |
 | KU5 | A small room under the sword court, behind three stones | L2069 | structures | missing: the room | large; what it gives is the owner's to say | no patch: large |
 | KU6 | The sealed abode: a room in the rock | E303.1b E303.r1 L2935 | structures | missing: the room, with bed and shelf | large | no patch: large |
@@ -212,12 +211,12 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 
 | | What | Rows | Who | Kit | State | Last pack |
 | --- | --- | --- | --- | --- | --- | --- |
-| IS1 | The pirates' village in the hollow rock | L2499 | ex-lands-2 | made: pirateRock, pirateVillage; change: faces of pirateRock wound the wrong way | written: e10-isles-pirates-rock; waits for structures' mend of pirateRock. Nobody lives in it yet: see prep/d2/pirates-village.words.md | on set-10 |
-| IS2 | A small temple on a cliff with a stair | L2472 | ex-lands-2 | made: cliffTemple | written: e10-isles-fort-and-temple | on set-10 |
-| IS3 | The sea fort on the headland over Pearlhaven's channel | L2471 | ex-lands-2 | made: seaFort | written: e10-isles-fort-and-temple | on set-10 |
+| IS1 | The pirates' village in the hollow rock | L2499 | ex-lands-2 | made: pirateRock, pirateVillage; change: faces of pirateRock wound the wrong way | written: e10-isles-pirates-rock; waits for structures' mend of pirateRock. Nobody lives in it yet: see prep/d2/pirates-village.words.md | patch, not on set-10 |
+| IS2 | A small temple on a cliff with a stair | L2472 | ex-lands-2 | made: cliffTemple | written: e10-isles-fort-and-temple | patch, not on set-10 |
+| IS3 | The sea fort on the headland over Pearlhaven's channel | L2471 | ex-lands-2 | made: seaFort | written: e10-isles-fort-and-temple | patch, not on set-10 |
 | IS4 | Goldsteps' pier at the shore | E449.1 FAULTS | ex-lands-2 | - | written: e10-isles-goldsteps-pier | on set-10 |
-| IS5 | The 21 missing pieces of boardwalk between the 25 boats | E441.1 | ex-lands-2 | made | written: e10-isles-pirates-rock; 33 lengths stand there by now, three are opened at the side | on set-10 |
-| IS7 | The trading junks sail | L2474 | living-world | - | waits for ex-lands-2: which junks leave thousandIsles.json (those with a room stay), and a junk without solid parts under Resources | no patch: to write |
+| IS5 | The 21 missing pieces of boardwalk between the 25 boats | E441.1 | ex-lands-2 | made | written: e10-isles-pirates-rock; 33 lengths stand there by now, three are opened at the side | patch, not on set-10 |
+| IS7 | The trading junks sail | L2474 | living-world | missing: a junk without solid parts | to write; three junks are named; waits for a junk without solid parts, by structures | no patch: to write |
 | IS9 | The sea door of the tide-lock tomb moves, and the way changes with the tide | E438.1e E444.1b E444.r1 | structures | missing: the door apart from the tomb | large; code after it | no patch: large |
 | IS10 | The nine flooded rooms | E445.2a E445.r1 | structures | missing: the rooms | large; needs G21 | no patch: large |
 
@@ -313,7 +312,7 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 | G14 | Log cabins: a board over the log ends by the door. Red tents: cloth behind the seams | L5614 L5617 | structures | change: cabinA, cabinC, campTentRed | to write | no patch: kit, by structures |
 | G15 | Plaster without the same marks along each wall; the last blue flakes | L5604 L5441 | structures | change: plaster, and a check of the patch flat-chips | to write | no patch: kit, by structures |
 | G16 | Shafts of light in thick woods, morning and evening | L1411 | prep-code | - | only if it costs no frames | no patch: to write |
-| G17 | City gates that shut by night, with a way of 2.6 m open | L3258 | prep-code | change: gate leaves | written, not compiled: after-e9-night-gates; waits for the leaves. A cinderGate also needs "night": true in its land's plan | patch, not on set-10 |
+| G17 | City gates that shut by night, with a way of 2.6 m open | L3258 | prep-code | change: gate leaves | written, not compiled: after-e9-night-gates; waits for the leaves. Ember's three crater gates: e10-ember-night-doors | patch, not on set-10 |
 | G18 | Stopped wagons and a camp of robbers by a road | L3174 L3183 | living-world | - | written: after-e9-people-with-arms | on set-10 |
 | G19 | Fights, death and beasts under the ground | L3005 L3023.5 L3023.6 | living-world | - | written: after-e9-wolves-in-den, one den; try it first, it touches the hunt | on set-10 |
 | G20 | A second mouth for a cave (Wolf's Den or Kilnrow's mine) | L2947 | prep-code | missing: the cavern with two mouths | written, not compiled: after-e9-second-mouth; waits for the cavern with "mouth2" and for "backways" in the plan | patch, not on set-10 |
@@ -330,7 +329,7 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 | G36 | An elder or a stone that answers one's root | L3403 | prep-code | - | new words, the owner first; the patch is ready for a yes: after-yes-door-and-root | no patch: the owner's word first |
 | G38 | A second and third cut of rock for the mines | L2976 L3903 | structures | change: the mines' rock | to write | no patch: kit, by structures |
 | G39 | Gates of yards one can open; a needle that turns in the hand | E470.1c E054.r1 | prep-code | - | the gates: to write; the needle: written, compiles (after-e9-small-sights) | on set-10, in part |
-| G40 | Landing stages whose boards lie level with the water are lifted 0.45 m (Red Dust, Venom Jungle, Coast, Isles) | FAULTS | ex-lands-1, -2 | made: landingStage | to write; the way is in e10-stages-above-water.md, where six of other lands are written | no patch: to write |
+| G40 | Landing stages whose boards lie level with the water are lifted 0.45 m (Red Dust; the other three lands are written) | FAULTS | ex-lands-1 | made: landingStage | the Red Dust: to write; the rest: written (e10-stages-three-lands) | patch, not on set-10, in part |
 | G5 | Patches of pebbles at the foot of steep ground, in the eleven lands with loose stone | L1327 | prep-code | missing: pebblesA, pebblesB, pebblesC | written, not compiled: after-e9-pebbles; prove it on one land first | patch, not on set-10 |
 
 ## Nothing to build: these belong to the big test
