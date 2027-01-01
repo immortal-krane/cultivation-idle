@@ -48,3 +48,4 @@ e10-isles-fort-and-temple
 e10-isles-pirates-rock
 e10-stages-three-lands
 e10-frostpeak-last-step-clear
+after-e9-junks-sail
