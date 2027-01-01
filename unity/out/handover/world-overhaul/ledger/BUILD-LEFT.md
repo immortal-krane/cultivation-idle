@@ -39,14 +39,14 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 
 ### For the last pack: which lines have a patch on set-10.txt
 
-Read by script from set-10.txt and set-9.txt on steam-lore each time this file is made (50 patches on set-10). The last column of each table says the same. A patch on the list may still wait for a kit piece: see "Kit".
+Read by script from set-10.txt and set-9.txt on steam-lore each time this file is made (52 patches on set-10). The last column of each table says the same. A patch on the list may still wait for a kit piece: see "Kit".
 
 | | Lines | Which |
 | --- | ---: | --- |
 | in the code or plan | 12 | RD5 FR1 KU1 KU2 EM1 EM2 MA1 MA2 MA3 MA4 WD1 WD2 |
-| on set-10 | 87 | WI1 WI2 WI5 WI6 AZ2 AZ3 AZ4 AZ5 AZ10 AZ15 RD1 RD2 RD3 RD4 RD6 RD7 RD8 RD10 SV9 SV10 FR3 FR4 FR5 FR6 FR9 FR12 VJ1 VJ3 VJ4 VJ5 VJ6 VJ8 VJ11 VJ13 EM3 EM4 EM7 EM8 MI1 MI2 MI3 MI4 MI5 CO1 CO2 CO5 CO6 IS1 IS2 IS3 IS4 IS5 MA5 MA6 MA9 MA12 MA13 FE1 FE2 FE3 FE4 FE5 FE6 FE9 BA1 BA2 BA8 BA9 CL2 CL3 CL4 CL5 WD3 WD4 WD5 WD6 WD9 G1 G2 G3 G4 G8 G10 G18 G19 G26 G35 |
+| on set-10 | 95 | WI1 WI2 WI5 WI6 AZ2 AZ3 AZ4 AZ5 AZ10 AZ15 RD1 RD2 RD3 RD4 RD6 RD7 RD8 RD10 SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV9 SV10 FR3 FR4 FR5 FR6 FR9 FR12 VJ1 VJ3 VJ4 VJ5 VJ6 VJ8 VJ11 VJ13 EM3 EM4 EM7 EM8 MI1 MI2 MI3 MI4 MI5 CO1 CO2 CO5 CO6 IS1 IS2 IS3 IS4 IS5 IS7 MA5 MA6 MA9 MA12 MA13 FE1 FE2 FE3 FE4 FE5 FE6 FE9 BA1 BA2 BA8 BA9 CL2 CL3 CL4 CL5 WD3 WD4 WD5 WD6 WD9 G1 G2 G3 G4 G8 G10 G18 G19 G26 G35 |
 | on set-10, in part | 8 | VJ9 MA7 G21 G30 G31 G32 G39 G40 |
-| patch, not on set-10 | 13 | SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV12 KU3 IS7 G17 G20 G5 |
+| patch, not on set-10 | 5 | SV12 KU3 G17 G20 G5 |
 | patch, not on set-10, in part | 1 | CO7 |
 | no patch: to write | 10 | WI4 AZ6 AZ7 AZ8 MI6 FE8 CL6 CL8 G9 G16 |
 | no patch: kit, by structures | 26 | WI3 AZ9 AZ11 AZ12 AZ13 RD9 SV6 SV14 SV15 FR11 KU4 KU7 VJ2 EM5 CO3 MA8 BA4 BA5 BA7 CL1 WD7 G13 G14 G15 G24 G38 |
@@ -108,14 +108,14 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 
 | | What | Rows | Who | Kit | State | Last pack |
 | --- | --- | --- | --- | --- | --- | --- |
-| SV1 | A pool of its own for the third pool, with something to know it by | L2284 | ex-lands-1 | missing: slabPool | written: after-e9-soul-road-and-gates (off the list until the wandering light is mended). Do not build Soul Valley before slabPool is BUILT | patch, not on set-10 |
-| SV2 | The funeral road is a road one can see, with the things of the dead along it | L2296 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (off the list until the wandering light is mended) | patch, not on set-10 |
-| SV3 | Still bare where one presses: the tray of finds, the saucer and slate, signs on the four gates, the hollow, the turfed pit, the larder steps | E113.r1 E099.r2 E104.r1 E087.r1 E088.r1 E121.r1 | ex-lands-1 | missing: findsTray, saucerSlate, the four gateSign pieces, turfPatch, larderMouth | written: after-e9-soul-road-and-gates (off the list until the wandering light is mended); waits for its pieces | patch, not on set-10 |
-| SV4 | Plumbank: plum trees, and the shelf of jars turned round | E124.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (off the list until the wandering light is mended) | patch, not on set-10 |
-| SV5 | Lantern Rest: the fences out of the pond | E126.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (off the list until the wandering light is mended) | patch, not on set-10 |
+| SV1 | A pool of its own for the third pool, with something to know it by | L2284 | ex-lands-1 | missing: slabPool | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list). Do not build Soul Valley before slabPool is BUILT | on set-10 |
+| SV2 | The funeral road is a road one can see, with the things of the dead along it | L2296 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list) | on set-10 |
+| SV3 | Still bare where one presses: the tray of finds, the saucer and slate, signs on the four gates, the hollow, the turfed pit, the larder steps | E113.r1 E099.r2 E104.r1 E087.r1 E088.r1 E121.r1 | ex-lands-1 | missing: findsTray, saucerSlate, the four gateSign pieces, turfPatch, larderMouth | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list); waits for its pieces | on set-10 |
+| SV4 | Plumbank: plum trees, and the shelf of jars turned round | E124.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list) | on set-10 |
+| SV5 | Lantern Rest: the fences out of the pond | E126.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list) | on set-10 |
 | SV6 | Needle Ladder: rungs that are fixed to the rock | E098.r1 (FAULTS) | structures | change: the ladder gets arms to the rock | to write | no patch: kit, by structures |
-| SV7 | The way up at the ninefold tower's back: a wall there | E110.2a | ex-lands-1 | missing: lowWallDry | written: after-e9-soul-road-and-gates (off the list until the wandering light is mended); waits for lowWallDry | patch, not on set-10 |
-| SV8 | Mu Tou faces his flag rack; the wandering light keeps off the house doors | E108.r1 FAULTS | ex-lands-1 | - | written: after-e9-soul-road-and-gates (off the list until the wandering light is mended; the lamp); Mu Tou faces his rack by the plan, look in the game | patch, not on set-10 |
+| SV7 | The way up at the ninefold tower's back: a wall there | E110.2a | ex-lands-1 | missing: lowWallDry | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list); waits for lowWallDry | on set-10 |
+| SV8 | Mu Tou faces his flag rack; the wandering light keeps off the house doors | E108.r1 FAULTS | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list; the lamp); Mu Tou faces his rack by the plan, look in the game | on set-10 |
 | SV9 | The twenty with lanterns are on the Lamp Road at half past four; the kilns' chimney stops when the fires are out | E111.1a E095.r1 | living-world | - | written: after-e9-kilns-go-out (the smoke); the walkers are in the land, to be seen | on set-10 |
 | SV10 | Ding the dog wears a bell | E125.r1 | living-world | - | written: after-e9-dings-bell; no kit piece needed | on set-10 |
 | SV11 | Six cups that one can look at one by one | E099.2 | ex-lands-1 | - | new words, the owner first | no patch: the owner's word first |
@@ -164,7 +164,7 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 | VJ5 | The end of the jetty at Fernwater stands at the water | FAULTS | ex-lands-2 | - | written: e10-jungle-fernwater-jetty | on set-10 |
 | VJ6 | A way up to the beast camp on foot | FAULTS | ex-lands-2 | - | written: e10-jungle-camp-steps | on set-10 |
 | VJ8 | Dark floor and roots under close trees, no lawn | L1334 | ex-lands-3 | - | written: e10-jungle-temple-court, and e10-wilds for the Wilds (it needs the first one for its code) | on set-10 |
-| VJ9 | Vines on cliff edges and ruins (here and in the Wilds) | L1353 | ex-lands-3 | missing: vineRockA, vineRockB | to write for the Wilds, once World-e9 has built its ground; the Jungle's part is written (e10-jungle-temple-court) | on set-10, in part |
+| VJ9 | Vines on cliff edges and ruins (here and in the Wilds) | L1353 | ex-lands-3 | missing: vineRockA, vineRockB | the ruins: to write (a piece would hang at the height of the wall, which the plan's list cannot say); the rock edges: written for the Jungle (e10-jungle-temple-court) and the Wilds (e10-wilds, 27 pieces); both lands wait for the two pieces | on set-10, in part |
 | VJ10 | The tomb with its door outside: its rooms as a real puzzle | E216.1c E216.o1 | structures | missing: the cavern carved anew | large; drawing in patches/tomb-with-its-door-outside-walked.md | no patch: large |
 | VJ11 | Rings in the puddle show which drop is out of step | E215.r1 E215.2 | prep-code | - | written, compiles: after-e9-small-sights | on set-10 |
 | VJ13 | The moths of the Loom Trees give a little light | L2374 FAULTS | living-world | - | written: after-e9-moths-shine; no haze (L2374): tried before, it could not be seen | on set-10 |
@@ -216,7 +216,7 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 | IS3 | The sea fort on the headland over Pearlhaven's channel | L2471 | ex-lands-2 | made: seaFort | written: e10-isles-fort-and-temple; the name of its stair on the map waits for the owner's yes | on set-10 |
 | IS4 | Goldsteps' pier at the shore | E449.1 FAULTS | ex-lands-2 | - | written: e10-isles-goldsteps-pier | on set-10 |
 | IS5 | The 21 missing pieces of boardwalk between the 25 boats | E441.1 | ex-lands-2 | made | written: e10-isles-pirates-rock; 33 lengths stand there by now, three are opened at the side | on set-10 |
-| IS7 | The trading junks sail | L2474 | living-world | - | written: after-e9-junks-sail; the build makes the model that sails, so the Isles and the shared pieces are built together | patch, not on set-10 |
+| IS7 | The trading junks sail | L2474 | living-world | - | written: after-e9-junks-sail; the build makes the model that sails, so the Isles and the shared pieces are built together | on set-10 |
 | IS9 | The sea door of the tide-lock tomb moves, and the way changes with the tide | E438.1e E444.1b E444.r1 | structures | missing: the door apart from the tomb | large; code after it | no patch: large |
 | IS10 | The nine flooded rooms | E445.2a E445.r1 | structures | missing: the rooms | large; needs G21 | no patch: large |
 
