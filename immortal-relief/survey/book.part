@@ -1,0 +1,171 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Immortal Relief • Field review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1450px;background:#102023;color:#f4f0e2;font:16px/1.5 system-ui;padding:2vw 4vw}h1,h2,h3{font-family:Georgia;font-weight:400;line-height:1.12;color:#f4d89e}h1{font-size:clamp(34px,5vw,64px);margin:16px 0}h2{font-size:32px}a{color:#95dfda}header{background:#102023;position:sticky;top:0;padding:10px 0;border-block:1px solid #61767a;z-index:2}button,select,input{font:inherit;background:#1e3537;color:ivory;border:1px solid #748781;border-radius:4px;padding:6px 9px;max-width:100%;margin:3px}button{cursor:pointer}button[aria-pressed=true]{background:wheat;color:#152827}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}img,canvas{display:block;width:100%;height:auto}figure{margin:0}figcaption,small{font-size:14px;color:#d5dacb}p{max-width:86ch}dd{margin:0;overflow-wrap:anywhere}dt{color:wheat;font-weight:bold;margin-top:.4em}section{margin:22px 0}article{white-space:pre-line;max-width:85ch}table{border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #687a78;padding:.55em}.note{border-left:2px solid tan;padding:0 14px}summary{cursor:pointer;color:wheat}@media(max-width:740px){.pair{grid-template-columns:1fr}header{position:static}body{padding:12px}}
+</style>
+<a href="../../ImmortalRelief-Study.html">Open editable study</a> &nbsp; · &nbsp; <a href="../../ImmortalRelief.html">Original</a> &nbsp; · &nbsp; <a href="Brief.md">Owner’s brief</a>
+<h1>Immortal Relief</h1>
+<header><select id=region aria-label="Capital"></select><button id=prev aria-label="Previous region">←</button><button id=next aria-label="Next region">→</button> <button data-tab="visits">Journeys</button><button data-tab="routes">Routes</button><button data-tab="register">Buildings</button><button data-tab="coverage">Coverage</button></header>
+<h2 id=title></h2>
+<section id=visits>
+<div class=pair><figure><a id=artlink><img id=art alt="Regional gallery reference"></a><figcaption>Owner’s gallery</figcaption></figure>
+<figure><canvas id=sky></canvas><figcaption>Study · Ridge · midday</figcaption></figure></div>
+<h3>Approach comparison</h3><div class=pair id=pair></div>
+<div class=strip id=closer></div>
+<h3>Sections</h3><div class=strip id=sections></div>
+<p class=note>These are clipping planes through the model. Building depth and visibility vary. Empty cuts and occluded rooms need design review.</p>
+<h3>Seven journeys</h3><select id=journey aria-label="Journey"></select> <small>Original on the left, proposed on the right. Same midday and camera presets. Ground heights, street targets and framing can move.</small>
+<div class=pair id=journeys></div>
+<p><a href="before-daylight.jpg">All original approaches</a> · <a href="daylight.jpg">All study approaches</a> · <a href="context.jpg">Relics</a> · <a href="streets.jpg">Field views</a> · <a href="sections.jpg">Sections</a></p>
+<details><summary>Regional brief and intended interactions</summary><article id=brief></article></details>
+</section>
+<section id=routes hidden>
+<p id=trade></p>
+<div class=pair><figure><canvas id=plan width=660 height=520></canvas><figcaption>Original parcels and lanes after ground fitting. Ochre marks bridges. Red marks possible entrance conflicts. New market buildings are excluded from the point layer.</figcaption></figure>
+<figure><canvas id=trail width=660 height=520></canvas><figcaption>Village to forbidden site in gold, return in cyan. Red segments exceed 1 unit of rise per 2 horizontal. Both profiles run left to right in travel order.</figcaption></figure></div>
+<p id=routeStats></p><p class=note id=goal></p>
+<h3>Valley comparison</h3><select id=other aria-label="Compare valley"></select>
+<canvas id=profiles width=1140 height=200></canvas>
+<p>East–west samples at capital latitude, 730 atlas units across. Gold shows the selected region. Cyan shows the comparison.</p>
+</section>
+<section id=register hidden>
+<p>Inspect a parcel against its nearest dimensional match in the full register. Search inside the selected region.</p>
+<input id=search placeholder="Address, name, occupation" aria-label="Building search"><select id=address aria-label="Building address"></select><label><input type=checkbox id=mirror>Mirror neighbour</label>
+<p id=match></p><div class=pair id=cards></div>
+</section>
+<section id=coverage hidden>
+<h3>Measured coverage</h3><div id=summary></div>
+<h3>Runtime sample</h3><div id=performanceTable></div>
+<p>Software WebGL in Chromium at 1024 × 640. Life off. Median interval over eight redraws, each waiting two browser animation callbacks. These figures include browser scheduling and machine load. They are not GPU timings or predictions for Unity.</p>
+<p><a href="Review.md">Technical notes, missing assets and design limits</a></p>
+</section>
+<script>
+const [regions,measure,records,perf]=PAYLOAD, $=id=>document.getElementById(id)
+let lookup=new Map(records.map(r=>[r.address,r])),active=0,cache={}
+function fill(id,items){$(id).replaceChildren(...items.map(([value,label])=>new Option(label,value)))}
+const capitals=Object.entries(regions).map(([id,r])=>[id,r.capital])
+fill('region',capitals);fill('other',capitals)
+let seven=[0,12,7,6,8,38,21]
+fill('journey',seven.map((v,i)=>[i,regions[v].capital]))
+function ctx(canvas){let c=canvas.getContext('2d');c.fillStyle='#182f34';c.fillRect(0,0,canvas.width,canvas.height);return c}
+function crop(canvas,file,index,columns){
+ canvas.width=336;canvas.height=216
+ let image=cache[file]
+ if(!image){image=new Image;image.src=file+'.jpg';cache[file]=image}
+ let paint=()=>ctx(canvas).drawImage(image,index%columns*336,Math.floor(index/columns)*216,336,216,0,0,336,216)
+ if(image.complete&&image.naturalWidth)paint();else image.addEventListener('load',paint,{once:true})
+}
+function gallery(id,items){
+ $(id).replaceChildren(...items.map(([label,file,index,n=5])=>{
+ let e=document.createElement('figure'),c=document.createElement('canvas'),f=document.createElement('figcaption')
+ f.textContent=label;crop(c,file,index,n);e.append(c,f);return e
+ }))
+}
+function journey(){
+ gallery('journeys',['Horizon','Flight','Ridge','Rooftop','Street'].flatMap((name,j)=>['before-journeys','journeys'].map(f=>[name,f,5*Number($('journey').value)+j])))
+}
+$('journey').onchange=journey
+function line(c,points,color,width=2){
+ c.strokeStyle=color;c.lineWidth=width;c.beginPath()
+ points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()
+}
+let amber='#f4c274',cyan='#7de0db',red='#ff8068'
+function routes(){
+ let m=measure.find(r=>r.id===active),c=ctx($('plan')),r=regions[active],t=ctx($('trail'))
+ let project=([x,z])=>[330+x*.77,260+z*.77]
+ for(let l of m.lanes)line(c,l.map(project),'#849c93',1.8)
+ for(let [x,z,u,v] of m.bridges)line(c,[project([x,z]),project([u,v])],amber,4)
+ for(let [,x,z,a,risk] of m.entries){c.save();c.translate(...project([x,z]));c.rotate(-a);c.fillStyle=risk?red:'#fff4cf';c.fillRect(-2,-2,4,5);c.restore()}
+ let paths=m.legs.flatMap(l=>l.points),xs=paths.map(p=>p[0]),zs=paths.map(p=>p[2])
+ let X=Math.min(...xs),Z=Math.min(...zs),s=Math.min(570/(Math.max(...xs)-X||1),240/(Math.max(...zs)-Z||1))
+ let yMax=Math.max(...paths.map(p=>p[1]),1)
+ m.legs.forEach((l,i)=>{
+ let col=i?cyan:amber
+ let pts=l.points.map(([x,y,z])=>[40+s*(x-X),30+s*(z-Z)])
+ line(t,pts,col,3)
+ let profile=l.points.map((p,j)=>[30+j*6.6,384+110*i-p[1]/yMax*85])
+ line(t,profile,col)
+ for(let j of l.steep){line(t,pts.slice(j-1,j+1),red,3);line(t,profile.slice(j-1,j+1),red,3)}
+ t.fillStyle=col;t.font='15px system-ui';t.fillText(i?'Return':'Outbound',22,296+110*i)
+ for(let j=0;j<89;j+=11){t.fillRect(pts[j][0]-3,pts[j][1]-3,6,6)}
+ })
+ $('trade').textContent=r.trade+' · '+r.form
+ $('goal').textContent='Future encounter · '+r.plan.split('**Difficult approach.**').pop()
+ $('routeStats').textContent=m.legs.map((l,i)=>(i?'Return':'Outbound')+' · '+l.steep.length+' steep intervals · '+l.wet+' low samples').join('   /   ')+' · '+m.entries.filter(e=>e[4]).length+' entrance flags'
+ let g=ctx($('profiles'))
+ for(let [i,id] of [active,Number($('other').value)].entries()){
+ let w=measure.find(m=>m.id===id)
+ line(g,w.transect.map(([x,y])=>[570+1.5*x,186-y*.72]),i?cyan:amber,3)
+ }
+}
+$('other').onchange=routes
+function register(){
+ let q=$('search').value.toLowerCase()
+ fill('address',records.filter(r=>r.region===active&&[r.address,r.name,r.use].join(' ').toLowerCase().includes(q)).map(r=>[r.address,r.address+' · '+r.name]))
+ choose()
+}
+function choose(){
+ let a=lookup.get($('address').value)
+ $('mirror').checked=!!a?.mirror
+ compare()
+}
+function compare(){
+ let a=lookup.get($('address').value)
+ $('cards').replaceChildren()
+ if(!a){$('match').textContent='No match in this region.';return}
+ let b=lookup.get(a.nearest)
+ $('match').textContent='Closest profile · '+a.difference+' · '+(a.mirror?'reflected match':'direct match')+'. Schematic sections share a scale. Entry is marked in gold.'
+ for(let [i,r] of [a,b].entries()){
+ let e=document.createElement('div'),head=document.createElement('h3'),can=document.createElement('canvas'),dl=document.createElement('dl')
+ head.textContent=regions[r.region].capital+' · '+r.address+' · '+r.name
+ can.width=600;can.height=360
+ let g=ctx(can),f=r.frame,flip=i&&$('mirror').checked,bs=flip?f.bays.slice().reverse():f.bays,door=flip?bs.length-1-f.entry:f.entry
+ let w=f.span*12
+ g.font='15px system-ui';g.fillStyle='wheat'
+ for(let [x,y,s] of [[14,23,'Footprint'],[306,23,'Roof'],[14,181,'Front'],[306,181,'Side']])g.fillText(s,x,y)
+ for(let [j,[lo,hi,h]] of bs.entries()){
+ let x=127+(j-bs.length/2)*w,z=128-hi*9.6,D=(hi-lo)*9.6
+ g.fillStyle='#f1e5c9';g.fillRect(x,z,w-.9,D);g.fillRect(x,332-h*36,w+.3,h*36)
+ g.fillStyle='#aebdbb';g.fillRect(x+294,z-4,w,D+8)
+ line(g,[[x+294,z+D/2],[x+294+w,z+D/2]],'#1a3641')
+ let peak=D*f.pitch/2
+ g.fillRect(x,332-h*36-peak,w+.2,peak)
+ let bx=372+lo*9.6
+ g.beginPath();g.moveTo(bx,332);g.lineTo(bx,332-h*36);g.lineTo(bx+D/2,332-h*36-peak);g.lineTo(bx+D,332-h*36);g.lineTo(bx+D,332);g.fill()
+ if(j===door){g.fillStyle='#b47124';g.fillRect(x+w*.25,z+D-5,w*.5,6);g.fillRect(x+w*.25,305,w*.5,27)}
+ }
+ g.fillStyle=amber;g.fillRect(495,343,60,3);g.fillText('5 units',495,332)
+ for(let [key,val] of Object.entries(r)){
+ if(['frame','nearest','mirror','score','difference','footprint'].includes(key))continue
+ let dt=document.createElement('dt'),dd=document.createElement('dd')
+ dt.textContent=key;dd.textContent=String(val);dl.append(dt,dd)
+ }
+ e.append(head,can,dl);$('cards').append(e)
+ }
+}
+$('address').onchange=choose;$('search').oninput=register;$('mirror').onchange=compare
+function update(){
+ active=Number($('region').value)
+ let r=regions[active];$('title').textContent=r.capital+' · '+r.form
+ $('artlink').href=$('art').src='../../ImmortalReliefGallery/'+r.art
+ $('brief').textContent=r.plan.replaceAll('**','')
+ crop($('sky'),'daylight',active,5)
+ gallery('pair',[['Original · midday','before-daylight',active],['Study · midday','daylight',active]])
+ gallery('closer',[['Relic in context','context',active],...['Street','Construction detail','Wild approach','Entrance','Looking back'].map((v,i)=>[v,'streets',active*5+i])])
+ gallery('sections',['Main seat','Clan','Sect'].map((v,i)=>[v,'sections',active*3+i,3]))
+ $('other').value=({0:1,1:0,6:7,7:6,20:28,28:20})[active]??(active+1)%41
+ if(seven.includes(active))$('journey').value=active
+ $('search').value='';journey();routes();register()
+}
+$('region').onchange=update
+for(let [key,amount] of [['next',1],['prev',-1]])$(key).onclick=()=>{$('region').value=(active+41+amount)%41;update()}
+for(let btn of document.querySelectorAll('[data-tab]'))btn.onclick=()=>{
+ for(let el of document.querySelectorAll('section'))el.hidden=el.id!==btn.dataset.tab
+ for(let el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-pressed',String(el===btn))
+ window.scrollTo(0,0)
+}
+let flags=measure.flatMap(m=>m.entries).filter(e=>e[4]).length
+$('summary').textContent=records.length+' registered plans · '+records.filter(r=>r.score===0).length+' identical or mirrored dimension vectors · '+flags+' possible conflicts among 7,313 legacy entrances. Register excludes monument components, freestanding machinery and scenery. No walkability certification.'
+$('performanceTable').innerHTML='<p>Load '+perf.loadMs+' ms · Study '+perf.bytes+' bytes · Test export '+perf.savedBytes+' bytes</p><table><tr><th>View</th><th>Calls</th><th>Triangles</th><th>Redraw ms</th></tr>'+['atlas','flight','road'].map((k,i)=>'<tr><td>'+['World','Flight','Street'][i]+'</td><td>'+perf[k].draws+'</td><td>'+perf[k].triangles.toLocaleString()+'</td><td>'+Math.round(perf[k].medianTwoRafMs)+'</td></tr>').join('')+'</table>'
+document.querySelector('[data-tab]').click();update()
+</script></html>
