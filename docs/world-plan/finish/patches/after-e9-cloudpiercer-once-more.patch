@@ -1,0 +1,699 @@
+diff --git a/scripts/spots-layout/cloudpiercer.json b/scripts/spots-layout/cloudpiercer.json
+index ff894ee..5747f93 100644
+--- a/scripts/spots-layout/cloudpiercer.json
++++ b/scripts/spots-layout/cloudpiercer.json
+@@ -1,29 +1,31 @@
+ {
+  "undercliff": {"put":[7728,1612],"why":"its houses stood within 24 m of another land, whose ground pulled at their floors (FAULTS.md, 28 December)"},
+  "apesWinery": {"beasts": [{"id": "atTheVats", "beast": "cliffApe", "tall": 1.1, "n": [2, 2], "how": "about", "apart": 1.8, "hours": [8, 19], "at": "vat2 1.4 1.6", "does": "looks"}, {"id": "picker", "beast": "cliffApe", "tall": 1, "hours": [6, 18], "walk": ["pear3", "pear4"], "pace": 0.7, "does": "walks"}, {"id": "asleep", "beast": "cliffApe", "tall": 1.1, "n": [3, 3], "how": "about", "apart": 1.5, "hours": [19, 6], "at": "vat7 -2 0", "does": "sleeps"}]},
++ "dewGarden": {"why":"the drops on its twenty nets, seven to a net, from half past four to nine (run.motes, E174.1b), are put in by hand"},
+  "needleRoost": {"beasts": [{"id": "onTheGrass", "beast": "cloudCrane", "tall": 1.3, "n": [4, 4], "how": "about", "apart": 2, "hours": [7, 18], "at": "grass -2 -2", "does": "grazes"}, {"id": "overTheNeedles", "beast": "cloudCrane", "tall": 1.3, "n": [2, 2], "how": "about", "apart": 4, "hours": [6, 18.5], "up": 12, "pace": 5, "does": "flies", "walk": ["needle1 14 -12", "needle3 -16 -4", "needle5 6 18"]}], "courses": {"needleRoostLane": [[7628,2584],[7392,2556],[7390,2466],[7400,2412],[7378,2388],[7360,2352],[7332,2330],[7331,2268],[7240,2184]]}, "why": "its lane ran over a place that stands in today's game"},
+  "nineGaps": {"courses": {"nineGapsLane": [[6628,2628],[6656,2472],[6676,2440],[6676,2300],[6672,2272]]}, "why": "its lane ran over a place that stands in today's game"},
+  "why": "The Man on the Last Step was given a spot in the cliff under the summit that no stair comes near (written before the Long Stair was built). He sits now where the stair ends.",
+  "manOnTheLastStep": {
+   "put": [8546, 3260],
+   "why": "at the head of the Long Stair, one step under the summit"
+  },
+  "leopardsThreeDoors": {
+   "why": "The leopardess keeps watch from one of her three doors by day (order 11) and changes door every three quarters of an hour. Three metres out from the middle of each cave. In land metres, like all of a run.",
+   "eyes": [{"id": "leopardess", "beast": "snowLeopard", "hours": [6, 20], "does": "lies", "sees": 13, "wide": 100, "stays": 0.75, "behind": 4, "doors": [{"at": [8749.97, 1953.28], "facing": 120.6}, {"at": [8753.41, 1938.66], "facing": 80.6}, {"at": [8765.47, 1948.05], "facing": 160.6}]}]
+  },
+  "stillrainMonastery": {
+   "sky": [{"after": "stormMats", "kind": "storm", "below": 60, "strength": 1}]
+  },
++ "stairThatGoesDown": {"why":"Two stairs of the kit that climb ten metres stood on its level floor and went up into the air. Now it goes down the slope to the east, three flights with a landing after each, and the door is at the lowest. Put in by hand: one house, posts, climbs, a second floor, and the things and marks that belong to them"},
+  "porterWithTheStove": {
+   "goes": ["goodsStove"],
+   "stops": {"inn": {"at": [6352, 2866], "turn": 0}, "dew": {"at": [8030, 2732], "turn": 0}, "silver": {"at": [7738, 2744], "turn": 0}, "pavilion": {"at": [7720, 3010], "turn": 0}}
+  },
+  "townPinegate": {
+   "voices": [{"of": "saw", "at": [6665.11, 2647.23], "hours": [6, 14.6]},
+    {"of": "saw", "at": [6705.04, 2663.7], "hours": [14.6, 18]}]
+  },
+  "orderPlainCloud": {
+   "why": "one hall, and south of it eight courts that are only stakes with string to be tied between them",
+   "items": {"hmCloudHall#1": [0, 12, 180], "teaTable#1": [13, 10, 0], "landStake#1": [-16, 2, 0], "landStake#2": [-8, 2, 0], "landStake#3": [0, 2, 0], "landStake#4": [8, 2, 0], "landStake#5": [16, 2, 0], "landStake#6": [-16, -6, 0], "landStake#7": [-8, -6, 0], "landStake#8": [0, -6, 0], "landStake#9": [8, -6, 0], "landStake#10": [16, -6, 0], "landStake#11": [-16, -14, 0], "landStake#12": [-8, -14, 0], "landStake#13": [0, -14, 0], "landStake#14": [8, -14, 0], "landStake#15": [16, -14, 0]},
+   "marks": {"court1": {"at": [-12, -2], "reach": 2.4}, "court2": {"at": [-4, -2], "reach": 2.4}, "court3": {"at": [4, -2], "reach": 2.4}, "court4": {"at": [12, -2], "reach": 2.4}, "court5": {"at": [-12, -10], "reach": 2.4}, "court6": {"at": [-4, -10], "reach": 2.4}, "court7": {"at": [4, -10], "reach": 2.4}, "court8": {"at": [12, -10], "reach": 2.4}, "sit": {"at": [13, 7.6], "reach": 2.4, "leave": 6}, "empty": {"at": [13, 7.6], "reach": 2.4}}
+diff --git a/shared/world/spots/cloudpiercer.json b/shared/world/spots/cloudpiercer.json
+index b9c188e..0854bc5 100644
+--- a/shared/world/spots/cloudpiercer.json
++++ b/shared/world/spots/cloudpiercer.json
+@@ -3297,25 +3297,185 @@
+       "at": [8030.6, 2759.08],
+       "reach": 1.8,
+       "wait": 3,
+       "facing": 358
+      },
+      "dawn": {
+       "at": [8019.91, 2770.31],
+       "reach": 1.8,
+       "wait": 5,
+       "facing": 93
+      }
+     },
+-    "crowd": []
++    "crowd": [],
++    "motes": [
++     {
++      "how": "tips",
++      "line": [
++       [8032.33, 2756.64],
++       [8031.69, 2756.36],
++       [8031.65, 2757.06],
++       [8031.01, 2756.77],
++       [8030.94, 2757.33],
++       [8030.67, 2757.66],
++       [8030, 2757.23],
++       [8020.35, 2766.72],
++       [8019.7, 2766.43],
++       [8019.66, 2767.13],
++       [8019.02, 2766.85],
++       [8018.95, 2767.41],
++       [8018.69, 2767.74],
++       [8018.01, 2767.31],
++       [8029.63, 2754.79],
++       [8028.99, 2754.51],
++       [8028.95, 2755.21],
++       [8028.31, 2754.92],
++       [8028.24, 2755.48],
++       [8027.97, 2755.81],
++       [8027.3, 2755.38],
++       [8036.86, 2761.65],
++       [8036.22, 2761.37],
++       [8036.18, 2762.07],
++       [8035.53, 2761.79],
++       [8035.47, 2762.34],
++       [8035.2, 2762.67],
++       [8034.52, 2762.24],
++       [8036.08, 2770.57],
++       [8036.45, 2769.98],
++       [8035.76, 2769.84],
++       [8036.13, 2769.24],
++       [8035.59, 2769.1],
++       [8035.3, 2768.78],
++       [8035.83, 2768.18],
++       [8037.09, 2775.27],
++       [8037.46, 2774.67],
++       [8036.77, 2774.53],
++       [8037.14, 2773.94],
++       [8036.6, 2773.79],
++       [8036.31, 2773.48],
++       [8036.83, 2772.87],
++       [8033.72, 2766.69],
++       [8034.1, 2766.09],
++       [8033.41, 2765.96],
++       [8033.78, 2765.36],
++       [8033.24, 2765.21],
++       [8032.95, 2764.9],
++       [8033.47, 2764.29],
++       [8035.73, 2757.91],
++       [8035.09, 2757.63],
++       [8035.05, 2758.33],
++       [8034.41, 2758.05],
++       [8034.34, 2758.61],
++       [8034.07, 2758.93],
++       [8033.4, 2758.5],
++       [8039.58, 2773.85],
++       [8039.95, 2773.26],
++       [8039.26, 2773.12],
++       [8039.64, 2772.52],
++       [8039.09, 2772.37],
++       [8038.8, 2772.06],
++       [8039.33, 2771.46],
++       [8043.27, 2770.93],
++       [8043.64, 2770.33],
++       [8042.95, 2770.19],
++       [8043.33, 2769.59],
++       [8042.78, 2769.45],
++       [8042.5, 2769.14],
++       [8043.02, 2768.53],
++       [8041.86, 2763.79],
++       [8042.23, 2763.19],
++       [8041.54, 2763.06],
++       [8041.92, 2762.46],
++       [8041.37, 2762.31],
++       [8041.09, 2762],
++       [8041.61, 2761.39],
++       [8040.1, 2756.94],
++       [8039.46, 2756.65],
++       [8039.42, 2757.35],
++       [8038.78, 2757.07],
++       [8038.71, 2757.63],
++       [8038.44, 2757.96],
++       [8037.77, 2757.53],
++       [8027.47, 2774.99],
++       [8027.05, 2775.56],
++       [8027.73, 2775.75],
++       [8027.32, 2776.32],
++       [8027.85, 2776.5],
++       [8028.11, 2776.83],
++       [8027.55, 2777.4],
++       [8023.39, 2769.67],
++       [8022.74, 2769.39],
++       [8022.7, 2770.09],
++       [8022.06, 2769.81],
++       [8021.99, 2770.37],
++       [8021.72, 2770.7],
++       [8021.05, 2770.27],
++       [8031.33, 2774.97],
++       [8030.91, 2775.54],
++       [8031.59, 2775.73],
++       [8031.18, 2776.3],
++       [8031.71, 2776.48],
++       [8031.97, 2776.81],
++       [8031.41, 2777.38],
++       [8018.31, 2772.77],
++       [8017.89, 2773.34],
++       [8018.57, 2773.53],
++       [8018.16, 2774.09],
++       [8018.69, 2774.28],
++       [8018.95, 2774.61],
++       [8018.39, 2775.18],
++       [8027.43, 2779.79],
++       [8027.01, 2780.36],
++       [8027.69, 2780.55],
++       [8027.27, 2781.12],
++       [8027.81, 2781.3],
++       [8028.07, 2781.63],
++       [8027.5, 2782.2],
++       [8019.8, 2777.3],
++       [8019.39, 2777.87],
++       [8020.07, 2778.06],
++       [8019.65, 2778.62],
++       [8020.18, 2778.81],
++       [8020.45, 2779.14],
++       [8019.88, 2779.71],
++       [8023.99, 2781.38],
++       [8023.57, 2781.95],
++       [8024.25, 2782.14],
++       [8023.84, 2782.71],
++       [8024.37, 2782.89],
++       [8024.63, 2783.22],
++       [8024.07, 2783.79],
++       [8030.6, 2780.57],
++       [8030.18, 2781.14],
++       [8030.86, 2781.33],
++       [8030.45, 2781.9],
++       [8030.98, 2782.08],
++       [8031.24, 2782.41],
++       [8030.68, 2782.98]
++      ],
++      "up": [
++       0.72,
++       1.24,
++       0.7,
++       1.3,
++       1.27,
++       0.74,
++       0.68
++      ],
++      "tall": 0.06,
++      "hours": [4.5, 9],
++      "low": "#cfe4f2",
++      "tip": "#ffffff"
++     }
++    ]
+    },
+    "reachBy": {
+     "is": "path",
+     "why": "open",
+     "m": 86
+    }
+   },
+   "oldCloudsaddle": {
+    "name": "Old Cloudsaddle",
+    "status": "clean",
+    "shape": "ruin",
+    "at": [7648, 2032],
+@@ -6651,72 +6811,45 @@
+     "things with nothing at their spot to be seen: first (The first step down), tablet (The tablet on the landing), landing (The landing)",
+     "marks with no thing to be at, set by the script: look, names, part1, part2, part3, part4, pole, string, tenth, thirtythird, top, twentieth, twigs"
+    ],
+    "wrong": [],
+    "entries": {
+     "mounds": [
+      {
+       "at": [10638.52, 2998.01],
+       "radius": 7.5,
+       "level": 97.1,
+       "ease": 4.8,
+       "why": "a level floor at The Stair That Goes Down"
++     },
++     {
++      "at": [10669, 2995.5],
++      "radius": 9.5,
++      "level": 91.1,
++      "ease": 4,
++      "why": "a level floor at The Stair That Goes Down"
+      }
+     ],
+     "places": [
+      {
+       "id": "stairThatGoesDown",
+       "name": "The Stair That Goes Down",
+       "model": "sealedDoor",
+       "size": [13.0, 7.0, 8.6],
+-      "near": [10635.19, 3001.04],
+-      "to": 0,
+-      "rise": 0,
+-      "on": "level",
+-      "exact": true,
+-      "facing": 132.2,
+-      "about": [
+-       {
+-        "what": "threeBrooms",
+-        "at": [1.6, 3.53],
+-        "turn": 359.8,
+-        "up": 0.8
+-       }
+-      ]
+-     },
+-     {
+-      "id": "stairThatGoesDown1",
+-      "name": "the place stair_cliff_0",
+-      "of": "stairThatGoesDown",
+-      "model": "placeStair_cliff_0",
+-      "size": [37.9, 3.0, 10.2],
+-      "near": [10632.52, 3008.04],
++      "near": [10669.5, 2999],
+       "to": 0,
+       "rise": 0,
+       "on": "level",
+       "exact": true,
+-      "facing": 132.2
+-     },
+-     {
+-      "id": "stairThatGoesDown2",
+-      "name": "the place stair_cliff_0",
+-      "of": "stairThatGoesDown",
+-      "model": "placeStair_cliff_0",
+-      "size": [37.9, 3.0, 10.2],
+-      "near": [10645.16, 2998.01],
+-      "to": 0,
+-      "rise": 0,
+-      "on": "level",
+-      "exact": true,
+-      "facing": 132.2
++      "facing": 190
+      }
+     ],
+     "roads": [
+      {
+       "id": "stairThatGoesDownLane",
+       "name": "the lane to The Stair That Goes Down",
+       "kind": "lane",
+       "points": [
+        [10130.0, 3118.0],
+        [10190.0, 3118.0],
+        [10202.0, 3106.0],
+        [10234.0, 3106.0],
+@@ -6732,57 +6865,180 @@
+        [10546.0, 3098.0],
+        [10554.0, 3090.0],
+        [10566.0, 3090.0],
+        [10578.0, 3078.0],
+        [10578.0, 3070.0],
+        [10598.0, 3050.0],
+        [10598.0, 3046.0],
+        [10606.0, 3038.0],
+        [10606.0, 3034.0]
+       ],
+       "why": "on foot, by the ground as it lies"
+      }
++    ],
++    "posts": [
++     {
++      "model": "emptyHookPost",
++      "at": [10644.5, 2998.3],
++      "facing": 190,
++      "prop": true
++     },
++     {
++      "model": "threeBrooms",
++      "at": [10644.48, 2998.17],
++      "facing": 190,
++      "prop": true,
++      "up": 0.8
++     }
++    ],
++    "climbs": [
++     {
++      "id": "stairThatGoesDownSteps1",
++      "name": "the stair that goes down",
++      "of": "stairThatGoesDown",
++      "wide": 1.8,
++      "steps": [
++       {
++        "model": "stepsStonePad",
++        "at": [10646.6, 2994.6],
++        "y": 97.1,
++        "facing": 280
++       },
++       {
++        "model": "stepsStone20",
++        "at": [10648.96, 2994.18],
++        "y": 95.1,
++        "facing": 280
++       },
++       {
++        "model": "stepsStonePad",
++        "at": [10651.33, 2993.77],
++        "y": 95.1,
++        "facing": 280
++       },
++       {
++        "model": "stepsStonePad",
++        "at": [10653.1, 2993.45],
++        "y": 95.1,
++        "facing": 280
++       },
++       {
++        "model": "stepsStone20",
++        "at": [10655.46, 2993.04],
++        "y": 93.1,
++        "facing": 280
++       },
++       {
++        "model": "stepsStonePad",
++        "at": [10657.83, 2992.62],
++        "y": 93.1,
++        "facing": 280
++       },
++       {
++        "model": "stepsStonePad",
++        "at": [10659.6, 2992.31],
++        "y": 93.1,
++        "facing": 280
++       },
++       {
++        "model": "stepsStone20",
++        "at": [10661.96, 2991.89],
++        "y": 91.1,
++        "facing": 280
++       },
++       {
++        "model": "stepsStonePad",
++        "at": [10664.33, 2991.47],
++        "y": 91.1,
++        "facing": 280
++       }
++      ],
++      "bed": [
++       {
++        "from": [10645.71, 2994.76, 97.1],
++        "to": [10647.49, 2994.44, 97.1],
++        "half": 1,
++        "bank": 3
++       },
++       {
++        "from": [10650.44, 2993.92, 95.1],
++        "to": [10647.49, 2994.44, 97.1],
++        "half": 1,
++        "bank": 3
++       },
++       {
++        "from": [10650.44, 2993.92, 95.1],
++        "to": [10653.99, 2993.3, 95.1],
++        "half": 1,
++        "bank": 3
++       },
++       {
++        "from": [10656.94, 2992.78, 93.1],
++        "to": [10653.99, 2993.3, 95.1],
++        "half": 1,
++        "bank": 3
++       },
++       {
++        "from": [10656.94, 2992.78, 93.1],
++        "to": [10660.49, 2992.15, 93.1],
++        "half": 1,
++        "bank": 3
++       },
++       {
++        "from": [10663.44, 2991.63, 91.1],
++        "to": [10660.49, 2992.15, 93.1],
++        "half": 1,
++        "bank": 3
++       },
++       {
++        "from": [10663.44, 2991.63, 91.1],
++        "to": [10665.21, 2991.32, 91.1],
++        "half": 1,
++        "bank": 3
++       }
++      ]
++     }
+     ]
+    },
+    "run": {
+     "spot": "cloudpiercer:stairThatGoesDown",
+     "land": "cloudpiercer",
+     "rooms": {},
+     "people": [],
+     "things": {
+      "brooms": {
+-      "at": [10639.66, 2999.14],
++      "at": [10644.45, 2997.4],
+       "reach": 2.2,
+       "on": "threeBrooms#1"
+      },
+      "first": {
+-      "at": [10635.94, 2995.39],
++      "at": [10646.9, 2994.55],
+       "reach": 2.2
+      },
+      "tablet": {
+-      "at": [10643.1, 3000.33],
++      "at": [10673, 2992.3],
+       "reach": 2.2
+      },
+      "landing": {
+-      "at": [10641.3, 2990.81],
++      "at": [10665.8, 2994.3],
+       "reach": 2.2,
+-      "facing": 132
++      "facing": 190
+      },
+      "door": {
+-      "at": [10638.45, 2998.08],
++      "at": [10668.75, 2994.9],
+       "reach": 2.2,
+       "on": "sealedDoor#1"
+      },
+      "ninthStep": {
+-      "at": [10636.65, 2996.1],
++      "at": [10649.26, 2994.13],
+       "reach": 2.2
+      }
+     },
+     "marks": {
+      "twigs": {
+       "at": [10638.47, 3009.17],
+       "reach": 1.8
+      },
+      "pole": {
+       "at": [10651.6, 2991.74],
+       "reach": 1.8
+      },
+@@ -6806,64 +7062,64 @@
+       "at": [10628.25, 2984.25],
+       "reach": 1.8
+      },
+      "part4": {
+       "at": [10624.56, 3004.01],
+       "reach": 1.8
+      },
+      "names": {
+       "at": [10642.21, 3013.62],
+       "reach": 1.8
+      },
+      "tenth": {
+-      "at": [10651.62, 3001.54],
++      "at": [10649.46, 2994.1],
+       "reach": 1.8
+      },
+      "sixteenth": {
+-      "at": [10651.62, 3001.54],
++      "at": [10654.68, 2993.18],
+       "reach": 1.8,
+       "leave": 6,
+-      "facing": 132
++      "facing": 100
+      },
+      "twentieth": {
+-      "at": [10631.03, 3003.23],
++      "at": [10655.76, 2992.99],
+       "reach": 1.8
+      },
+      "twentyninth": {
+-      "at": [10631.03, 3003.23],
++      "at": [10661.27, 2992.01],
+       "reach": 1.8,
+       "leave": 6,
+-      "facing": 132
++      "facing": 100
+      },
+      "thirtythird": {
+-      "at": [10638.41, 2984.17],
++      "at": [10662.06, 2991.87],
+       "reach": 1.8
+      },
+      "top": {
+-      "at": [10634.95, 3007.21],
++      "at": [10646.11, 2994.69],
+       "reach": 1.8
+      },
+      "landing": {
+-      "at": [10634.95, 3007.21],
++      "at": [10669, 2992],
+       "reach": 1.8,
+       "leave": 6,
+-      "facing": 132
++      "facing": 100
+      }
+     },
+     "crowd": [],
+     "changed": [
+      {
+       "id": "pebbleRow",
+       "model": "handBoulder",
+-      "at": [10643.33, 2987.47],
++      "at": [10669.6, 2991],
+       "facing": 329
+      }
+     ]
+    },
+    "reachBy": {
+     "is": "realm",
+     "why": "gated: the door needs a realm this land does not have",
+     "meets": "quSilkCourt",
+     "dry": 533,
+     "m": 533
+    }
+   },
+diff --git a/src/steam/checks/stairDown.test.ts b/src/steam/checks/stairDown.test.ts
+new file mode 100644
+index 0000000..1c81eb2
+--- /dev/null
++++ b/src/steam/checks/stairDown.test.ts
+@@ -0,0 +1,27 @@
++// The Stair That Goes Down goes down: every piece begins where the one above it ends, and the door is at the foot of it.
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++import { SHIPPED_SPOTS } from '../spots/shipped';
++
++interface Step { model: string; at: [number, number]; y: number; facing: number }
++const place = (JSON.parse(readFileSync('shared/world/spots/cloudpiercer.json', 'utf8')) as { places: Record<string, { entries: { places: { model: string; near: number[] }[]; climbs: { steps: Step[] }[] }; run: { things: Record<string, { at: [number, number] }> } }> }).places.stairThatGoesDown;
++const steps = place.entries.climbs[0].steps, run = { stepsStonePad: [1.8, 0], stepsStone20: [3, 2] } as Record<string, [number, number]>;
++const far = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++
++describe('the Stair That Goes Down', () => {
++  it('is a place of the game', () => { expect(SHIPPED_SPOTS.some((s) => s.id === 'cloudpiercer:stairThatGoesDown')).toBe(true); });
++  it('goes down without a gap', () => {
++    for (let i = 1; i < steps.length; i++) {
++      const a = steps[i - 1], b = steps[i], [la] = run[a.model], [lb, rise] = run[b.model];
++      expect(far(a.at, b.at)).toBeCloseTo((la + lb) / 2, 1);
++      expect(a.y - b.y).toBeCloseTo(rise, 5);
++    }
++    expect(steps[0].y - steps[steps.length - 1].y).toBe(6);
++  });
++  it('has its brooms at the head and its door at the foot', () => {
++    const head = steps[0].at, foot = steps[steps.length - 1].at, t = place.run.things;
++    for (const k of ['brooms', 'first']) expect(far(t[k].at, head), k).toBeLessThan(5);
++    for (const k of ['door', 'tablet', 'landing']) expect(far(t[k].at, foot), k).toBeLessThan(10);
++  });
++  it('has no stair that climbs into the air', () => { expect(place.entries.places.filter((p) => p.model.startsWith('placeStair'))).toHaveLength(0); });
++});
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Motes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Motes.cs
+index 010094b..4aa9cb9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Motes.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Motes.cs
+@@ -48,24 +48,27 @@ namespace AscendantDao.Game
+             if (oldMotes) return false; if (flakes == null) { var s = Resources.Load<Shader>("Flakes"); if (s == null || !s.isSupported) return false; flakes = new Material(s) { name = "Flakes" }; }
+             int all = m.seats.Length; m.points = new Vector3[all * 4]; m.faces = new Vector3[all * 4]; m.colours = new Color[all * 4]; var uv = new Vector2[all * 4]; var tri = new int[all * 6];
+             var c = Color.Lerp(m.low, m.tip, 0.5f); c.a = Mathf.Lerp(0.6f, 0.3f, c.grayscale); // how light it is at the least: grey needs more of it, to be seen by night
+             for (int i = 0; i < all; i++)
+             {
+                 int k = i * 4, t = i * 6; for (int q = 0; q < 4; q++) { uv[k + q] = new Vector2(q & 1, q >> 1); m.colours[k + q] = c; } tri[t] = k; tri[t + 1] = k + 2; tri[t + 2] = k + 1; tri[t + 3] = k + 1; tri[t + 4] = k + 2; tri[t + 5] = k + 3;
+             }
+             m.mesh = new Mesh { name = "flakes" }; m.mesh.MarkDynamic(); m.mesh.vertices = m.points; m.mesh.uv = uv; m.mesh.triangles = tri; m.go = new GameObject("Motes"); m.go.transform.position = m.at; m.go.AddComponent<MeshFilter>().sharedMesh = m.mesh;
+             var skin = m.go.AddComponent<MeshRenderer>(); skin.sharedMaterial = flakes; skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; skin.receiveShadows = false; return m.soft = true;
+         }
+         static void Flake(Moting m, int i, Mote o) { int k = i * 4; var at = new Vector3(o.x, o.y, o.z); var size = new Vector3(m.tall * FlakeWide * (0.7f + 0.6f * Motes.Own(i, 5)) * o.size * m.on, 0f, 0f); for (int q = 0; q < 4; q++) { m.points[k + q] = at; m.faces[k + q] = size; } }
+ 
++        /// <summary>What stands on a tip and is under 10 cm high is a drop that glints, and no fire: it lights nothing round it.</summary>
++        static bool Dew(Moting m) { return m.how == Motes.How.Tips && m.tall < 0.1f; }
++
+         static void Clear(Moting m) { if (m.go != null) Destroy(m.go); if (m.mesh != null) Destroy(m.mesh); m.go = null; m.mesh = null; m.glow = null; m.on = m.calm = 0f; m.set = m.soft = false; m.door = null; }
+ 
+         void Flit(Place p, Vector3 you, float h, bool far)
+         {
+             float dt = Mathf.Min(Time.deltaTime, 0.1f); for (int i = 0; i < p.motes.Count; i++)
+             {
+                 var m = p.motes[i]; if (far) { if (m.set) Clear(m); continue; } bool there = Underground.Now == null && Near(m, you) && m.when.Now(p, h) && (!m.rain || Weather.Here != null && Weather.Here.Now.falls == Weather.Falls.Rain && Weather.Here.Falling > 0.05f);
+                 if (there && m.house) { if (m.door == null && Time.time >= m.next) { m.next = Time.time + 1f; m.door = DoorOf(m.at); } there = m.door != null && m.door.Occupied; } // nobody sees them through the walls
+                 if (there && !m.set) { if (Time.time < m.next && !m.house) continue; m.next = Time.time + 0.5f; if (!Sat(m)) continue; m.set = true; }
+                 m.on = Mathf.MoveTowards(m.on, there ? 1f : 0f, dt * 0.7f); if (m.on <= 0f) { if (m.set) Clear(m); continue; }
+                 Drawn(m, you, dt);
+             }
+@@ -88,26 +91,26 @@ namespace AscendantDao.Game
+                 int each = Mathf.Max(1, m.n / m.ups.Length); m.seats = new Vector3[each * m.ups.Length]; var turn = m.house ? m.door.transform.rotation : Quaternion.identity;
+                 for (int f = 0; f < m.ups.Length; f++) for (int i = 0; i < each; i++) { float x, z; Motes.Seat(i, each, m.wide, out x, out z); m.seats[f * each + i] = m.at + turn * new Vector3(x, m.ups[f] + 0.12f * (i % 3 - 1), z); }
+             }
+             else if (m.how == Motes.How.Tips) { m.seats = new Vector3[m.line.Length]; for (int i = 0; i < m.line.Length; i++) { var q = m.line[i]; if (!Level(q, 0f, out on)) return false; m.seats[i] = new Vector3(q.x, on.y + m.ups[i % m.ups.Length], q.z); } }
+             else if (m.how == Motes.How.Run)
+             {
+                 float length = 0f; for (int i = 1; i < m.line.Length; i++) length += Vector3.Distance(m.line[i - 1], m.line[i]); m.seats = new Vector3[m.n]; m.along = new float[m.n]; Vector3 ahead;
+                 for (int i = 0; i < m.n; i++) { m.along[i] = (i + 0.5f) / m.n * length; var q = OnWay(m.line, m.along[i], out ahead); q += new Vector3(ahead.z, 0f, -ahead.x).normalized * ((Motes.Own(i, 6) * 2f - 1f) * m.wide); m.seats[i] = Level(q, 0f, out on) ? on : new Vector3(0f, float.NaN, 0f); }
+             }
+             else m.seats = new Vector3[m.n]; if (m.how == Motes.How.Blow && Flaked(m)) { m.was = walker.transform.position; return true; }
+             int all = m.seats.Length; m.points = new Vector3[all * MoteCorners]; m.faces = new Vector3[m.points.Length]; m.colours = new Color[m.points.Length]; var tri = new int[all * MoteSides.Length]; for (int i = 0; i < all; i++) for (int k = 0; k < MoteSides.Length; k++) tri[i * MoteSides.Length + k] = i * MoteCorners + MoteSides[k];
+             m.mesh = new Mesh { name = "motes" }; m.mesh.MarkDynamic(); m.mesh.vertices = m.points; m.mesh.triangles = tri; m.go = new GameObject("Motes"); m.go.transform.position = m.at; m.go.AddComponent<MeshFilter>().sharedMesh = m.mesh; var skin = m.go.AddComponent<MeshRenderer>(); skin.sharedMaterial = HandMesh.Paint; skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+-            var b = new MaterialPropertyBlock(); b.SetColor(HandMesh.Glow, m.how == Motes.How.Blow ? Color.black : m.how == Motes.How.Settle ? new Color(0.5f, 0.48f, 0.4f) : m.how == Motes.How.Lean ? new Color(1f, 0.62f, 0.28f) * 3f : m.how == Motes.How.Tips ? new Color(0.35f, 0.6f, 1f) * 5f : new Color(0.3f, 0.95f, 0.65f) * 3f); skin.SetPropertyBlock(b);
+-            if (m.how == Motes.How.Run || m.how == Motes.How.Tips) { m.glow = new GameObject("glow").AddComponent<Light>(); m.glow.transform.SetParent(m.go.transform, false); m.glow.type = LightType.Point; m.glow.shadows = LightShadows.None; m.glow.range = 8f; m.glow.intensity = 0f; m.glow.color = m.how == Motes.How.Run ? new Color(0.55f, 1f, 0.8f) : new Color(0.55f, 0.75f, 1f); }
++            var b = new MaterialPropertyBlock(); b.SetColor(HandMesh.Glow, m.how == Motes.How.Blow ? Color.black : m.how == Motes.How.Settle ? new Color(0.5f, 0.48f, 0.4f) : m.how == Motes.How.Lean ? new Color(1f, 0.62f, 0.28f) * 3f : m.how == Motes.How.Tips ? Dew(m) ? new Color(0.75f, 0.9f, 1f) * 1.5f : new Color(0.35f, 0.6f, 1f) * 5f : new Color(0.3f, 0.95f, 0.65f) * 3f); skin.SetPropertyBlock(b);
++            if (m.how == Motes.How.Run || m.how == Motes.How.Tips && !Dew(m)) { m.glow = new GameObject("glow").AddComponent<Light>(); m.glow.transform.SetParent(m.go.transform, false); m.glow.type = LightType.Point; m.glow.shadows = LightShadows.None; m.glow.range = 8f; m.glow.intensity = 0f; m.glow.color = m.how == Motes.How.Run ? new Color(0.55f, 1f, 0.8f) : new Color(0.55f, 0.75f, 1f); }
+             m.was = walker.transform.position; return true;
+         }
+ 
+         void Drawn(Moting m, Vector3 you, float dt)
+         {
+             double t = Time.timeAsDouble; float pace = dt > 0f ? Flat(you, m.was) / dt : 0f; m.was = you; int all = m.seats.Length; float most = 0f; var to = you - m.at; var shine = Vector3.zero;
+             if (m.how == Motes.How.Settle) m.calm = Motes.Calm(m.calm, pace, Flat(m.at, you) < m.wide + 1.5f && !walker.Flying, all, dt); m.gone += dt * (m.fall > 0f ? 0.25f : 1f) * (0.5f + 5f * (Weather.Here != null ? Weather.Here.Wind : 0.1f)); float toward = 53f * Mathf.Deg2Rad; // Breeze.cs has the same way
+             for (int i = 0; i < all; i++)
+             {
+                 Mote o; bool none = float.IsNaN(m.seats[i].y); var s = none ? Vector3.zero : m.seats[i] - m.at; switch (m.how)
+                 {
+                     case Motes.How.Settle: o = Motes.Settle(i, t, m.wide, m.ups[0], Motes.Down(i, m.calm), to.x, to.y, to.z, 1.7f); break;
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
+index 0ba760c..481dccd 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
+@@ -191,25 +191,26 @@
+       {"at": [8520, 2610], "half": [300, 170], "grass": "a89a5a", "earth": "a08a5c", "blades": 0.75, "thin": 0.1, "why": "the monastery's yellow fields south of the town"},
+       {"at": [8560, 3270], "half": [520, 170], "grass": "5b7a4b", "rock": "6f746c", "thin": -0.04, "why": "dark pine green on the monastery's mountain and its pillars"},
+       {"at": [7100, 3120], "half": [560, 260], "grass": "5b7a4b", "rock": "6f746c", "thin": -0.04, "why": "the western needles"},
+       {"at": [9600, 2760], "half": [560, 300], "grass": "62804f", "rock": "6f746c", "thin": -0.03, "why": "the eastern needles, toward the sea"},
+       {"at": [7780, 2920], "half": [420, 230], "grass": "8a9662", "earth": "938467", "blades": 0.8, "thin": 0.02, "why": "the open saddle by Starsilver: thin mountain grass, not one lawn"},
+       {"at": [9000, 2860], "half": [230, 200], "grass": "7e9168", "earth": "8f8468", "blades": 0.75, "thin": 0.05, "why": "the ledges over the cloud: short grass and bare rock"},
+       {"at": [6140, 2760], "half": [250, 320], "grass": "8a9472", "earth": "8f8577", "blades": 0.6, "thin": 0.02, "why": "toward Frostpeak: the green going grey before the snow"},
+       {"at": [8230, 1690], "half": [260, 210], "grass": "8b9063", "earth": "a59672", "blades": 0.65, "thin": 0.02, "why": "toward Kunlun: dry grass"},
+       {"at": [9700, 1680], "half": [260, 190], "grass": "76875a", "earth": "7b6f5b", "blades": 0.75, "thin": 0.02, "why": "toward the coast"},
+       {"at": [8480, 2915], "half": [125, 110], "grass": "98965f", "earth": "a08f6c", "blades": 0.4, "thin": 0.1, "why": "Cloudsaddle: trodden ground between the houses"},
+       {"at": [6690, 2640], "half": [95, 85], "grass": "7a8456", "earth": "8a7658", "blades": 0.45, "thin": 0.02, "why": "Pinegate: chips and needles"},
+       {"at": [7740, 2790], "half": [85, 80], "grass": "878a63", "earth": "8f8674", "blades": 0.35, "thin": 0.02, "why": "Starsilver Rest: miners' grey spoil"},
+-      {"at": [9470, 2130], "half": [85, 75], "grass": "7f8a5c", "earth": "8d7f63", "blades": 0.45, "thin": 0.02, "why": "Seaward"}
++      {"at": [9470, 2130], "half": [85, 75], "grass": "7f8a5c", "earth": "8d7f63", "blades": 0.45, "thin": 0.02, "why": "Seaward"},
++      {"at": [7753.5, 1584], "half": [8, 8], "clumps": 2, "why": "a townswoman of Undercliff walks here: no trunk in her way"}
+     ]},
+   "clouds": {"level": 92, "depth": 62, "basins": [{"at": [7095, 3175], "half": [980, 170]}, {"at": [7285, 2225], "half": [660, 215]}, {"at": [9500, 2780], "half": [470, 300]}, {"at": [10150, 2760], "half": [250, 300], "depth": 36}, {"at": [8580, 3205], "half": [470, 135], "depth": 52}]},
+   "hills": {"jag": 22, "ridge": 20, "from": 125, "full": 280, "scale": 210},
+   "erosion": {"drops": 200000, "steps": 64, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 4, "maxFill": 2},
+   "grain": {"broad": 1.6, "fine": 0.24, "rock": 2.4},
+   "sites": [
+     {"id": "cloudsaddle", "name": "Cloudsaddle", "kind": "merchant", "at": [8480, 2915], "radius": 104, "height": 110, "ease": 80, "why": "the saddle at the foot of the Long Stair"},
+     {"id": "pinegate", "name": "Pinegate", "kind": "hunter", "at": [6690, 2640], "radius": 50, "height": 110, "ease": 70, "why": "woodcutters, where the Frostpeak road comes down into the pines"},
+     {"id": "saddlefields", "name": "Saddlefields", "kind": "farming", "at": [8520, 2640], "radius": 62, "height": 110, "ease": 70, "why": "the monastery's fields, south of the town"},
+     {"id": "starsilver", "name": "Starsilver Rest", "kind": "mining", "at": [7740, 2790], "radius": 46, "height": 110, "ease": 70, "why": "the miners of star-silver and thunder crystal"},
+     {"id": "seaward", "name": "Seaward", "kind": "hunter", "at": [9470, 2130], "radius": 44, "height": 84, "ease": 80, "why": "the last houses before the road goes down to the sea"}
+   ],

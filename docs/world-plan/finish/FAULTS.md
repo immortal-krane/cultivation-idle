@@ -10,7 +10,7 @@ Rows W13 to W17. Made by `node docs/world-plan/improve/tools/wrongs.mjs 74 <land
 | Frostpeak, the way to the plot by Pinewatch, 1754/2397 | a field's fence | the fence rule |
 | Marsh, the ways to Ironwood and Blood Maple, 274/-2477 | a field's fence | the fence rule |
 | Ember, the way to the seat by the cool river, 4810/65 | a tent of the Ashen Wanderers' camp at the ford | mended in data: the camp stands at 4833/56, turned |
-| Battlefield, the jungle road, way back, 2939/-4345 | the ground | open |
+| Battlefield, the jungle road, way back, 2939/-4345 | the ground | the ground there is smooth now, 1.6 m up over 4 m; to be walked once more |
 | Marsh, the walk to the Drowned Shrine, -2294/-3629 | the offering jar on its last metre | to look at: one is meant to reach it from the boards before it |
 
 ## New ways
@@ -284,7 +284,7 @@ Two of the second PC's World-e5 pictures (`keelrest-b-day`, `shrineOfTheWhisker-
 - **Four walks stop short** (`places`): Lowcloud Landing at 10998.5/2601.8, 36 m before its end; the Court of the Kang Family at 2030.5/1269.7, 5.6 m; the Kite Jump at 2237.9/2337.8, 2.9 m; the foot of the Thunder Monastery at 3761.7/2342.0, 5.8 m. The way in World-e6 is the same, point for point, and neither land was built again, so they stand as faults (compared by lands-13-16). **Corrected (1 January):** the Kite Jump and the foot of the Thunder Monastery need no build. Reckoned over the built land in steps of 25 cm, both can be walked (nowhere over 35 and 39 degrees); the check's two routes ran into the slope. New ones are in `play-places-hand.json`; not walked in the game yet. They lie 2.6 to 11.5 m off the planned way. **Why (31 December):** all four lanes. Two end too early, on open ground: Kang and Lowcloud, mended in `patches/after-e7-frostpeak-quiet`, not built. The Kite Jump’s turns back on itself across a bank of 65 to 76 degrees; the Foot’s ends under a bank 3 m high. These two are open.
 - **Roc's Sill:** set down there and opened again, one stands 38 m away and 29 m higher (5458.7/2310.5 at 535 m, then 5496.1/2306.3 at 564 m).
 - **Green Edge, Sands:** the winged tiger lies on a thatched roof. **The Diggers' Camp, Sands:** a man stands inside a dead tree. **Glasswind, Sands:** in one picture the cultivator is not drawn.
-- **The Stair That Goes Down, Cloudpiercer:** loose stones lie on the grass before it.
+- **The Stair That Goes Down, Cloudpiercer:** the "loose stones" on the grass are the feet of two stairs that climb ten metres into the air. Mended in `patches/after-e9-cloudpiercer-once-more`, not built yet.
 
 ### Seen in World-e7: Soul Valley, Red Dust, Battlefield (31 December, ex-lands-1)
 
@@ -397,3 +397,11 @@ The results lie in `unity/out/e8/n-*`. By the owner's decision of 1 January no f
 | The one who was followed stops 3.1 m from the door | `daywalked` | open: the game or the check, not known |
 | `cabinC` at -821: no door of that name | Azure | the check's name only |
 | `n-dusk-round`: no whole answer | | not tested |
+
+## What is left to build in the Fens, the Battlefield and Cloudpiercer (1 January)
+
+Written as patches, one build for each land: `after-e9-cloudpiercer-once-more` (a stair that goes down, drops on the nets, a pine out of the way), `after-e9-straw-army` (thirty ranks) and `after-e9-drum-cult-punt`. None is built or seen.
+
+- **The lanes need no mend.** Where a lane's raw line crosses water or a cliff, the built way goes round; measured on the built land for all three. In the Fens two ways lead over planks and steps (Reed Walkers' Line, the Barrow That Floats), and one wades 13 m (Market of the Snuffed Lamp): to be walked in the big test.
+- **Pieces the kit lacks:** the peat cut at Grandfather Peat's farm, and the models of 21 small bridges in seven lands (asked of the structures session).
+- **Same fault in kind, Frostpeak:** at the Nine Hundredth Step four ready-made stairs stand side by side and climb into the air by the hut (`r2-frostpeak`, 22-b).

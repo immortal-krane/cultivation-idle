@@ -1,0 +1,19 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+index 826b0a7..7991c94 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+@@ -25,13 +25,13 @@
+     ] },
+     { "set": "Sunken Drum Cult", "why": "fishers who drum: racks of fish and nets by the houses, pots and oars on the shore, two punts", "things": [
+       {"what":"fishRack","at":[-2122.5,-6161.7],"face":104}, {"what":"fishRack","at":[-2139.4,-6147.2],"face":217}, {"what":"netRack","at":[-2103.7,-6151.9],"face":27}, {"what":"netRack","at":[-2112.4,-6159.8],"face":353},
+       {"what":"netRack","at":[-2134.6,-6145],"face":136}, {"what":"postLanternCream","at":[-2116.6,-6144.7],"face":126}, {"what":"crabPot","at":[-2065,-6119],"face":330}, {"what":"crabPot","at":[-2151.7,-6149.7],"face":103},
+       {"what":"crabPot","at":[-2112,-6139.6],"face":240}, {"what":"crabPot","at":[-2083.4,-6134.7],"face":146}, {"what":"namedOars","at":[-2080,-6126],"face":278}, {"what":"goodsBaskets","at":[-2122,-6141.6],"face":216},
+       {"what":"goodsBaskets","at":[-2124.2,-6139.8],"face":36}, {"what":"ropeDrum","at":[-2097,-6146.3],"face":194}, {"what":"driftwoodA","at":[-2171.6,-6147.2],"face":211}, {"what":"driftwoodA","at":[-2149.4,-6151.3],"face":63},
+-      {"what":"driftwoodB","at":[-2081.5,-6134],"face":31}, {"what":"driftwoodB","at":[-2085,-6134],"face":278}, {"what":"marshPunt","at":[-2086.1,-6123.3],"face":158,"wet":0}, {"what":"marshPunt","at":[-2092,-6136.7],"face":222,"wet":0},
++      {"what":"driftwoodB","at":[-2081.5,-6134],"face":31}, {"what":"driftwoodB","at":[-2085,-6134],"face":278}, {"what":"marshPunt","at":[-2086.1,-6123.3],"face":158,"wet":0}, {"what":"marshPunt","at":[-2099.5,-6127.5],"face":222,"wet":0},
+       {"what":"nature/reedClump","at":[-2169.1,-6147.1],"size":1.79}, {"what":"nature/reedClump","at":[-2169,-6148.4],"size":1.33}, {"what":"nature/reedClump","at":[-2125.3,-6137.8],"size":1.33}, {"what":"nature/reedClump","at":[-2125.4,-6137],"size":0.97},
+       {"what":"nature/reedClump","at":[-2124.1,-6133.4],"size":1.55}, {"what":"nature/reedClump","at":[-2086.5,-6137],"size":1.69}, {"what":"nature/reedClump","at":[-2085.8,-6137.5],"size":1.28}, {"what":"nature/reedClump","at":[-2085.5,-6137.3],"size":0.9},
+       {"what":"nature/reedClump","at":[-2092.2,-6141.6],"size":1.23}, {"what":"nature/reedClump","at":[-2091.6,-6142.5],"size":1.63}, {"what":"nature/reedClump","at":[-2066.3,-6120.9],"size":1.45}, {"what":"nature/reedClump","at":[-2065.4,-6120.3],"size":1.63},
+       {"what":"nature/reedClump","at":[-2065.5,-6120.9],"size":0.95}, {"what":"nature/reedClump","at":[-2082.2,-6128.4],"size":1.16}, {"what":"nature/reedClump","at":[-2081.7,-6129.5],"size":1.35}, {"what":"nature/reedClump","at":[-2074.4,-6122.5],"size":1.59},
+       {"what":"nature/reedClump","at":[-2073.8,-6123.4],"size":0.88}, {"what":"nature/reedClump","at":[-2073.7,-6123.2],"size":1.25}, {"what":"nature/reedClump","at":[-2082.9,-6130],"size":1.04}, {"what":"nature/reedClump","at":[-2143.6,-6144.4],"size":1.48},
+       {"what":"nature/reedClump","at":[-2144.6,-6144.5],"size":1.06}, {"what":"nature/reedClump","at":[-2086.5,-6135.9],"size":1.05}, {"what":"nature/reedClump","at":[-2121.9,-6134],"size":1.04}, {"what":"nature/reedClump","at":[-2073.5,-6123.2],"size":1.75},
