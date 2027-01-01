@@ -3,14 +3,14 @@
 One list from both: the overhaul's open rows that need a land, a model or code, with MAIN-NEXT-LAND-BUILDS.md, and the expansion's 2 missing and 74 partial rows with FAULTS.md. Doubles are one line. Made by reading the rows, the plans and the kit; nothing was built or played for it.
 By the owner's word of 1 January: build all of this, each land once, then one big test over the whole map. A row stays open until that test shows it.
 
-**191 things.** 121 are still to be written, 70 are written and wait for a build or a pack. 57 need a new or changed piece of the kit. 22 are large, each a job of its own, to be done last.
+**192 things.** 118 are still to be written, 74 are written and wait for a build or a pack. 58 need a new or changed piece of the kit. 20 are large, each a job of its own, to be done last.
 
 | Land | Things | Written already | Kit piece new or changed | Large |
 | --- | ---: | ---: | ---: | ---: |
 | Willowmere | 6 | 2 | 2 | 0 |
 | Azure Foothills | 15 | 3 | 4 | 0 |
 | Red Dust | 10 | 5 | 2 | 0 |
-| Soul Valley | 15 | 2 | 5 | 1 |
+| Soul Valley | 15 | 3 | 5 | 1 |
 | Frostpeak | 12 | 3 | 2 | 3 |
 | Kunlun | 8 | 3 | 5 | 2 |
 | Venom Jungle | 12 | 5 | 5 | 2 |
@@ -23,14 +23,14 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | Battlefield of Fallen Gods | 9 | 4 | 4 | 0 |
 | Cloudpiercer | 9 | 4 | 3 | 0 |
 | Southern Wilds | 10 | 7 | 3 | 1 |
-| Every land, and code of no land | 31 | 9 | 9 | 6 |
-| **all** | **191** | 70 | 57 | 22 |
+| Every land, and code of no land | 32 | 12 | 10 | 4 |
+| **all** | **192** | 74 | 58 | 20 |
 
 | Who writes it | Things | Lines |
 | --- | ---: | --- |
 | structures | 44 | WI3 AZ9 AZ11 AZ12 AZ13 AZ14 RD9 SV6 SV13 SV14 SV15 FR7 FR8 FR11 KU4 KU5 KU6 KU7 VJ2 VJ10 EM5 CO3 CO7 CO9 CO10 IS1 IS9 IS10 MA8 MA10 BA4 BA5 BA7 CL1 CL10 WD7 WD8 G13 G14 G15 G23 G24 G25 G38 |
 | ex-lands-2 | 39 | FR1 FR2 FR3 FR5 FR6 FR9 FR10 KU1 KU2 KU3 KU8 VJ1 VJ3 VJ4 VJ5 VJ6 VJ7 VJ8 VJ9 EM1 EM2 EM3 EM4 EM6 MI1 MI2 MI3 MI4 MI5 CO1 CO4 CO5 CO6 CO12 IS2 IS3 IS4 IS5 G8 |
-| prep-code | 33 | WI6 AZ15 RD7 RD8 RD10 SV12 FR4 VJ11 EM7 MI6 CO2 MA9 MA11 MA13 FE8 FE9 WD9 G1 G2 G3 G4 G10 G16 G17 G20 G21 G22 G30 G31 G32 G35 G36 G39 |
+| prep-code | 34 | WI6 AZ15 RD7 RD8 RD10 SV12 FR4 VJ11 EM7 MI6 CO2 MA9 MA11 MA13 FE8 FE9 WD9 G1 G2 G3 G4 G10 G16 G17 G20 G21 G22 G30 G31 G32 G35 G36 G39 G5 |
 | ex-lands-3 | 30 | MA1 MA2 MA3 MA4 MA5 MA6 MA7 FE1 FE2 FE3 FE4 FE5 BA1 BA2 BA3 BA10 CL2 CL3 CL4 CL5 CL6 CL8 CL11 WD1 WD2 WD3 WD4 WD5 WD6 WD10 |
 | ex-lands-1 | 25 | WI1 WI2 WI4 WI5 AZ1 AZ2 AZ3 AZ4 AZ5 AZ6 AZ7 AZ8 RD1 RD2 RD3 RD4 RD5 SV1 SV2 SV3 SV4 SV5 SV7 SV8 SV11 |
 | living-world | 16 | AZ10 RD6 SV9 SV10 FR12 VJ13 EM8 IS7 MA12 FE6 FE7 BA8 BA9 G18 G19 G26 |
@@ -83,8 +83,8 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | RD4 | The second courier bag of the temple of undelivered letters hangs at a wall | FAULTS | ex-lands-1 | - | to write |
 | RD5 | Teal banners on the gates and the tower | L5386 | ex-lands-1 | made (redland-new) | only the build |
 | RD6 | Two guards at the storehouses; twice as many walkers with loads and a caravan at two hours | L1791 L1803 | living-world | - | written: after-e9-people-with-arms |
-| RD7 | The falling water of the Dry Aqueduct, today a stiff pale pole, and its flat pool | E064.1 | prep-code | - | written, not compiled: after-e9-small-sights |
-| RD8 | On the pipes only the ribbon lifts, not the whole pole | E062.r1 | prep-code | perhaps: ribbon and pole apart | written, not compiled: after-e9-small-sights |
+| RD7 | The falling water of the Dry Aqueduct, today a stiff pale pole, and its flat pool | E064.1 | prep-code | - | written, compiles: after-e9-small-sights |
+| RD8 | On the pipes only the ribbon lifts, not the whole pole | E062.r1 | prep-code | perhaps: ribbon and pole apart | written, compiles: after-e9-small-sights |
 | RD9 | The clay saints move | E067.r1 | structures | missing: the saints apart from the cavern | to write, code after it |
 | RD10 | Two approved stories: The Short Cut Round the Toll Fort, The Smugglers' Hill | L1824 L1798 | prep-code | - | written: after-e9-first-lands-stories; the room step once for the leaves |
 
@@ -103,7 +103,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | SV9 | The twenty with lanterns are on the Lamp Road at half past four; the kilns' chimney stops when the fires are out | E111.1a E095.r1 | living-world | - | written: after-e9-kilns-go-out (the smoke); the walkers are in the land, to be seen |
 | SV10 | Ding the dog wears a bell | E125.r1 | living-world | - | written: after-e9-dings-bell; no kit piece needed |
 | SV11 | Six cups that one can look at one by one | E099.2 | ex-lands-1 | - | new words, the owner first |
-| SV12 | An echo of the name one typed | E100.r1 | prep-code | - | to write |
+| SV12 | An echo of the name one typed | E100.r1 | prep-code | - | written, not compiled: after-e9-name-echo |
 | SV13 | The other kiln floors, to walk down to | E095.1a | structures | missing: a cavern inside | large |
 | SV14 | The Stone of the Last Word: deep signs in layers | L2320 | structures | made: lastWordStone, lastWordCuts | both are in the kit; structures looks whether they answer the row |
 | SV15 | Lamps in the Gorgehead cavern; table and stools of resCommonI 15 cm further in | L5439 FAULTS | structures | change: cavern, resCommonI room | to write |
@@ -152,7 +152,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | VJ8 | Dark floor and roots under close trees, no lawn | L1334 | ex-lands-2 | - | to write (here and in the Wilds) |
 | VJ9 | Vines on cliff edges and ruins (here and in the Wilds) | L1353 | ex-lands-2 | made: vineHangA, vineHangB hang on trees; missing: one for rock | to write |
 | VJ10 | The tomb with its door outside: its rooms as a real puzzle | E216.1c E216.o1 | structures | missing: the cavern carved anew | large; drawing in patches/tomb-with-its-door-outside-walked.md |
-| VJ11 | Rings in the puddle show which drop is out of step | E215.r1 E215.2 | prep-code | - | written, not compiled: after-e9-small-sights |
+| VJ11 | Rings in the puddle show which drop is out of step | E215.r1 E215.2 | prep-code | - | written, compiles: after-e9-small-sights |
 | VJ13 | The moths of the Loom Trees give a little light | L2374 FAULTS | living-world | - | written: after-e9-moths-shine; no haze (L2374): tried before, it could not be seen |
 
 ## Ember Wastes
@@ -165,7 +165,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | EM4 | Quarters one can tell apart from above: furnaces, potters | L1884 | ex-lands-2 | - | to write |
 | EM5 | Scorched walls in the street of the furnaces | L1876 | structures | missing: scorched house fronts | to write |
 | EM6 | The view point of the longest bridge stands at the bridge | L1280 | ex-lands-2 | - | to write |
-| EM7 | Two more marks with a glimpse of their own | L1904 | prep-code | - | written, not compiled: after-e9-small-sights |
+| EM7 | Two more marks with a glimpse of their own | L1904 | prep-code | - | written, compiles: after-e9-small-sights |
 | EM8 | Four vents that glow two seconds, then burst, in the great beast's fight | L1919 L4639 | living-world | - | written: after-e9-crater-vents |
 
 ## Mirage Sands
@@ -189,7 +189,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | CO4 | A third hull of the lost fleet, with one thing to read | L2250 | ex-lands-2 | perhaps: one more wreck | to write; the line is new words |
 | CO5 | Dewfield: a pond at the sluice for the lotus | E406.1 | ex-lands-2 | - | written: e10-coast-pond-and-pier |
 | CO6 | The post at the end of Tidewatch's pier stands at the water | FAULTS | ex-lands-2 | - | written: e10-coast-pond-and-pier |
-| CO7 | The smugglers' cave with a back way out | L2220 | structures | missing: a cave with two mouths | large; shares its code with G20 |
+| CO7 | The smugglers' cave with a back way out | L2220 | structures | missing: a cave with two mouths | large; the code is written, not compiled (after-e9-second-mouth) |
 | CO9 | The junk inside: compartments and a captain's cabin | E394.1a L3054 | structures | missing: a new inside | large |
 | CO10 | The Street Behind the Gate under water | E400.1a E400.r1 | structures | missing: a sill in the cavern | large; needs swimming in caverns (G21) |
 | CO12 | One thing to remember in Tidewatch, and one great route | L3881 L3883 | ex-lands-2 | perhaps | on paper first |
@@ -219,9 +219,9 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | MA6 | A way up to the decks of the Moon Piles | FAULTS | ex-lands-3 | - | written: e10-marsh, over the wet 30 m only; goes with MA1, both are needed and no longer meet |
 | MA7 | Dense beds of reeds, and one black pool that mirrors | L1696 L1698 | ex-lands-3 | - | the reeds: written (e10-marsh with e10-reed-beds); the black water: to write, by prep-code |
 | MA8 | More moss on the sunken shrine | L1705 | structures | change: the shrine | to write |
-| MA9 | The town in the water off the Other Lampwick, today six dark boards | E255.1 | prep-code | - | written, not compiled: after-e9-small-sights |
+| MA9 | The town in the water off the Other Lampwick, today six dark boards | E255.1 | prep-code | - | written, compiles: after-e9-small-sights |
 | MA10 | A drowned house one can go into | E238.1a | structures | missing: an open drowned house | large |
-| MA11 | A door that asks before it opens | E256.1b | prep-code | - | new words, the owner first |
+| MA11 | A door that asks before it opens | E256.1b | prep-code | - | new words: drafted (patches/door-and-root.words.md), the owner first |
 | MA12 | The crocodiles lie when they sleep | E237.1c | living-world | - | written: after-e9-crocodiles-lie |
 | MA13 | Three approved stories: The Offering That Stays Dry, Names on the Willow, Nine in the Right Order | L1733 L1734 L4759 | prep-code | perhaps: nine small marks round the stele | written: after-e9-first-lands-stories; the room step once for the leaves |
 
@@ -279,7 +279,7 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | WD6 | A grove past the last cord | F259.3 | ex-lands-3 | - | written: e10-wilds |
 | WD7 | hmWildsCottage: its stair can be climbed | L4444 | structures | change: its room | to write |
 | WD8 | Some of the forty tree homes open | E346.o1 | structures | missing: a tree home with a room | large |
-| WD9 | The wood round the angry stump darker | L2855.1 | prep-code | - | written, not compiled: after-e9-small-sights |
+| WD9 | The wood round the angry stump darker | L2855.1 | prep-code | - | written, compiles: after-e9-small-sights |
 | WD10 | Small finds without pay | L3889 | ex-lands-3 | - | proposal on paper (FIVE-LANDS-ON-PAPER.md); then to write |
 
 ## Every land, and code of no land
@@ -299,24 +299,25 @@ By the owner's word of 1 January: build all of this, each land once, then one bi
 | G14 | Log cabins: a board over the log ends by the door. Red tents: cloth behind the seams | L5614 L5617 | structures | change: cabinA, cabinC, campTentRed | to write |
 | G15 | Plaster without the same marks along each wall; the last blue flakes | L5604 L5441 | structures | change: plaster, and a check of the patch flat-chips | to write |
 | G16 | Shafts of light in thick woods, morning and evening | L1411 | prep-code | - | only if it costs no frames |
-| G17 | City gates that shut by night, with a way of 2.6 m open | L3258 | prep-code | change: gate leaves | large |
+| G17 | City gates that shut by night, with a way of 2.6 m open | L3258 | prep-code | change: gate leaves | written, not compiled: after-e9-night-gates; waits for the leaves. A cinderGate also needs "night": true in its land's plan |
 | G18 | Stopped wagons and a camp of robbers by a road | L3174 L3183 | living-world | - | written: after-e9-people-with-arms |
 | G19 | Fights, death and beasts under the ground | L3005 L3023.5 L3023.6 | living-world | - | written: after-e9-wolves-in-den, one den; try it first, it touches the hunt |
-| G20 | A second mouth for a cave (Wolf's Den or Kilnrow's mine) | L2947 | prep-code | missing: the cavern with two mouths | large |
-| G21 | Swimming in a cavern | E007.r1 E186.r1 E257.1b E272.1b | prep-code | - | large; going under is written, not compiled (after-e9-diving). Each place still needs "swim" and "dive" in its plan, and water over 1.15 m deep: by the lands' owners |
+| G20 | A second mouth for a cave (Wolf's Den or Kilnrow's mine) | L2947 | prep-code | missing: the cavern with two mouths | written, not compiled: after-e9-second-mouth; waits for the cavern with "mouth2" and for "backways" in the plan |
+| G21 | Swimming in a cavern | E007.r1 E186.r1 E257.1b E272.1b | prep-code | - | large; going under is written, compiles (after-e9-diving). Each place still needs "swim" and "dive" in its plan, and water over 1.15 m deep: by the lands' owners |
 | G22 | Climbing at rungs and ice | E060.r1 E098.1 E098.2a | prep-code | - | large |
 | G23 | Small pocket realms with a light of their own | L2897 L2945 | structures | missing: a shell | large |
 | G24 | A prison or a deserted one, and a garden under the ground in a herb cave | L3004 L3056 L3794 | structures | missing: two rooms | first say whether the cells under the discipline house count |
 | G25 | The home beyond its hall: garden, study, alchemy room, beasts, trophies, visitors, things from the lands | L3079 L3081 L3084 L3087 L3088 L3089 L3090 L3091 L3092 L3093 L3094 | structures | missing: the rooms | large; nothing that needs a new line in the save |
 | G26 | A secret great beast | L2941 | living-world | - | written: after-e9-great-leopard |
-| G30 | Lines that wait for each other; "Opens at" under 3 names on the map | L3621 L3643 | prep-code | - | the map: written, not compiled (after-e9-small-ways); the lines: to write |
-| G31 | The mount in a narrow lane; the camera in the wall on two stairs; the mount over a bridge, held on a steep bank | L3589 L0893 L3534 L3550 | prep-code | - | the lane and the stairs: to write, look first; the other two: written, not compiled (after-e9-small-ways) |
-| G32 | Speed seen on robe and hair, branches brushed; the stronger sword trail | L3575 L3574 L3540 | prep-code | - | speed and branches: to write; the trail's colour: written, not compiled (after-e9-small-sights) |
-| G35 | Recipes tried at the furnace | L2899 | prep-code | - | written, not tested: after-e9-try-recipes |
-| G36 | An elder or a stone that answers one's root | L3403 | prep-code | - | new words, the owner first |
+| G30 | Lines that wait for each other; "Opens at" under 3 names on the map | L3621 L3643 | prep-code | - | the map: written, compiles (after-e9-small-ways); the lines: to write |
+| G31 | The mount in a narrow lane; the camera in the wall on two stairs; the mount over a bridge, held on a steep bank | L3589 L0893 L3534 L3550 | prep-code | - | the lane and the stairs: to write, look first; the other two: written, compiles (after-e9-small-ways) |
+| G32 | Speed seen on robe and hair, branches brushed; the stronger sword trail | L3575 L3574 L3540 | prep-code | - | speed and branches: to write; the trail's colour: written, compiles (after-e9-small-sights) |
+| G35 | Recipes tried at the furnace | L2899 | prep-code | - | written, its test passes: after-e9-try-recipes |
+| G36 | An elder or a stone that answers one's root | L3403 | prep-code | - | new words: drafted (patches/door-and-root.words.md), the owner first |
 | G38 | A second and third cut of rock for the mines | L2976 L3903 | structures | change: the mines' rock | to write |
-| G39 | Gates of yards one can open; a needle that turns in the hand | E470.1c E054.r1 | prep-code | - | the gates: to write; the needle: written, not compiled (after-e9-small-sights) |
+| G39 | Gates of yards one can open; a needle that turns in the hand | E470.1c E054.r1 | prep-code | - | the gates: to write; the needle: written, compiles (after-e9-small-sights) |
 | G40 | Landing stages whose boards lie level with the water are lifted 0.45 m (Red Dust, Venom Jungle, Coast, Isles) | FAULTS | ex-lands-1, -2 | made: landingStage | to write; the way is in e10-stages-above-water.md, where six of other lands are written |
+| G5 | Patches of pebbles at the foot of steep ground, in the eleven lands with loose stone | L1327 | prep-code | missing: pebblesA, pebblesB, pebblesC | written, not compiled: after-e9-pebbles; prove it on one land first |
 
 ## Nothing to build: these belong to the big test
 
@@ -326,7 +327,7 @@ By the plans and the kit they stand already, or the last build should have mende
 - Expansion, built, to be walked, seen or counted: E081.1a E130.1 E146.1 E160.1a E185.1 E260.1b E257.1a E342.1 E367.1 E469.4b S1369 S1374 S1381 S1382 S1390 S1542 W15 W16 W17
 - By the land's own build report or the code, in since the old lists were written: the Pearl Palace's rooms, the reef shark's ground (23 m, water 18 m off), the finds set at one's feet, the railing before the east gate's quay, the mill race, the carp's bank, the jar at the Drowned Shrine, the stele at the Long Stair, the shelters by true roofs, the desert trees, young trees in four lands, moss on bark, the landings of tall shops
 - In the code on steam-lore, compared with the patches (1 January, 03:45), only to be seen: L1412 L1522 L1826 L2200 L3376 L2564 (small things by the way), L3597 (the mount grazes; lying down needs the owner's bones), L1406 (a storm from the air), L2124 and L1961 (plumes of sand and snow), L2728 and L2752 (cloud banks, the sky well), E286.1 (the procession). F199.4 L2477 (the birds of the Ten Thousand Wings): by the code they sit and rise, nobody has seen it, the old eye had its back to them. New aims: views-e9-life-aimed-again.txt
-- In the code on steam-lore by prep-code's word and the code read (1 January, 04:00), only to be seen: L1328 L1327 (litter and loose stone), L1340 L5438 (steep banks), L2456 (the wet edge), L1416 (the fire in the mouths), L3645 (the name on the enemy's plate), E423.1c E423.r1 (the channel flows), L1546 L1566 L1567 L1735 (silent steps go on), L4462 L3413 (a life that ends of old age), and without a row: floors of the road shelters, things in the rooms one can use, "Learn" only where somebody teaches. The divers' house door: in, but nobody has shown that it measures better
+- In the code on steam-lore by prep-code's word and the code read (1 January, 04:00), only to be seen: L1328 (litter under trees), L1340 L5438 (steep banks), L2456 (the wet edge), L1416 (the fire in the mouths), L3645 (the name on the enemy's plate), E423.1c E423.r1 (the channel flows), L1546 L1566 L1567 L1735 (silent steps go on), L4462 L3413 (a life that ends of old age), and without a row: floors of the road shelters, things in the rooms one can use, "Learn" only where somebody teaches. The divers' house door: in, but nobody has shown that it measures better
 - Only to be walked: Cloudpiercer's lanes at Lowcloud Landing and the Sunken Stream (E169.2 E186.1a L2754); the way back on the jungle road in the Battlefield (2939/-4345), its ground is smooth by the plan
 - The rows of OPEN-BY-WHAT-CLOSES.md under "one aimed look", "ran and not closed", "a view, a watch or a mend", "Tie", "Parts" and "quiet", but for those named above.
 
