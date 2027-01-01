@@ -4,6 +4,8 @@
 //     up to each door, in, to a seat or the counter, up the stair where there is one, and out again; then a ride at a
 //     door, one door at night from both sides, and last it saves upstairs in the teahouse and quits
 //     -pages: E is pressed before every thing of the house, too; its page has to open, with words on every button.
+//     -press, with -pages: and every open button of that page is clicked, each on a page opened anew; savecheck-rooms-press.txt says what came up of each
+//     (the page's words and its buttons, or what was said), with a picture. It does what a player's click does, so only ever on a throwaway account
 //     They make the journey to the land first, for without it a thing only says so; an account that may not go there says why in a LOOK
 //
 //   -lookcost: nothing of the round. In the nearest of those houses they stand in the doorway between its side rooms, the view goes round them, and one
@@ -118,9 +120,58 @@ namespace AscendantDao.Game
                 yield return new WaitForSeconds(0.3f); if (!k.Hud.MenuOpen) { Say(false, "(new) " + d.title + ", " + t.thing + ": E opens no page" + (Folk.Here != null && Folk.Here.Spoke.Length > 0 ? "; it says: " + Folk.Here.Spoke : "")); continue; }
                 int all = 0, bare = 0; foreach (var b in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)) { bool words = false; foreach (var s in b.GetComponentsInChildren<UnityEngine.UI.Text>()) words |= s.text.Trim().Length > 0; all++; if (!words) bare++; }
                 Say(bare == 0, "(new) " + d.title + ", " + t.thing + ": its page opens, " + all + " buttons" + (bare > 0 ? ", " + bare + " WITHOUT A WORD" : "")); if (++n <= 6) yield return Shot(d.title.Split(' ')[0] + "-" + at + "-page-" + t.thing);
+                if (presses) yield return Press(d, at, t.thing, mine, w.transform.position, turn);
                 k.Hud.CloseAll(); yield return new WaitForSeconds(0.2f);
             }
             w.Teleport(stood, yaw); yield return new WaitForSeconds(0.5f);
+        }
+
+        // ---- -press: every open button of a page, clicked in the window
+
+        static readonly bool presses = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-press") >= 0; readonly List<string> pressed = new List<string>(); readonly HashSet<string> shown = new HashSet<string>();
+
+        static string Words(UnityEngine.UI.Button b) { var all = new List<string>(); foreach (var s in b.GetComponentsInChildren<UnityEngine.UI.Text>()) if (s.text.Trim().Length > 0) all.Add(s.text.Trim()); return string.Join(" ", all).Replace('\n', ' '); }
+        List<UnityEngine.UI.Button> Buttons() { var all = new List<UnityEngine.UI.Button>(); foreach (var b in k.Hud.Root.GetComponentsInChildren<UnityEngine.UI.Button>()) if (Words(b).Length > 0) all.Add(b); return all; }
+        /// <summary>What stands on the page that is open: its words, then its buttons in brackets. Those of the screen behind it are left out.</summary>
+        string Page()
+        {
+            var all = Buttons(); if (all.Count == 0) return ""; var top = all[all.Count - 1].transform; while (top.parent != null && top.parent != k.Hud.Root.transform) top = top.parent;
+            var words = new List<string>(); foreach (var s in top.GetComponentsInChildren<UnityEngine.UI.Text>()) if (s.text.Trim().Length > 0 && s.GetComponentInParent<UnityEngine.UI.Button>() == null) words.Add(s.text.Trim().Replace('\n', ' '));
+            var on = new List<string>(); foreach (var b in all) on.Add(Words(b) + (b.interactable ? "" : " -")); return string.Join(" | ", words) + " [" + string.Join("; ", on) + "]";
+        }
+
+        /// <summary>Up again from a seat that a button sat them down on, as one who walks on.</summary>
+        IEnumerator Up() { if (!Rest.Seated && !Acts.Working) yield break; w.steerTo = w.transform.position - w.transform.forward * 4f; float end = Time.realtimeSinceStartup + 6f; while ((Rest.Seated || Acts.Working) && Time.realtimeSinceStartup < end) yield return null; w.steerTo = null; }
+
+        IEnumerator Press(Doorway d, int at, string thing, string mine, Vector3 stand, float turn)
+        {
+            var names = new List<string>(); foreach (var b in Buttons()) { string q = Words(b); if (b.interactable && q != "Close" && !names.Contains(q)) names.Add(q); else if (!b.interactable) pressed.Add("SHUT " + d.title + ", " + thing + " [" + q + "]"); }
+            string first = Page(); int n = 0;
+            foreach (string name in names)
+            {
+                string head = d.title + ", " + thing + " [" + name + "]";
+                if (n++ > 0)
+                {
+                    // Opened anew for each, by the key, where it was opened the first time.
+                    k.Hud.CloseAll(); yield return new WaitForSeconds(0.2f); yield return Up(); w.Teleport(stand, turn); w.enabled = true; float until = Time.realtimeSinceStartup + 4f;
+                    while (!(Folk.Here != null && Folk.Here.Says && Folk.Here.Near_.Contains(mine)) && Time.realtimeSinceStartup < until) yield return null;
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.E)); yield return new WaitForSeconds(0.08f);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState()); until = Time.realtimeSinceStartup + 6f; while (!k.Hud.MenuOpen && Time.realtimeSinceStartup < until) yield return null;
+                    yield return new WaitForSeconds(0.3f); if (!k.Hud.MenuOpen) { Say(false, "(new) " + head + ": the page does not open again"); pressed.Add("LEFT " + head + ": the page does not open again"); yield break; }
+                    first = Page();
+                }
+                // What is under a button may change by what was pressed before it (a number left for today), so it is found by the words it begins with.
+                UnityEngine.UI.Button one = null; foreach (var b in Buttons()) if (b.interactable && Words(b) == name) one = b; if (one == null) foreach (var b in Buttons()) if (b.interactable && Words(b).Split('(')[0] == name.Split('(')[0]) one = b;
+                if (one == null) { pressed.Add("LEFT " + head + ": not there, or shut, after the ones before it"); continue; }
+                string spoke = Folk.Here != null ? Folk.Here.Spoke : ""; one.onClick.Invoke(); float end = Time.realtimeSinceStartup + 6f; yield return new WaitForSeconds(0.2f);
+                while (k.Hud.MenuOpen && Page() == first && Time.realtimeSinceStartup < end) yield return null; yield return new WaitForSeconds(0.3f);
+                string now = k.Hud.MenuOpen ? Page() : "", said_ = Folk.Here != null && Folk.Here.Spoke != spoke ? Folk.Here.Spoke : ""; bool came = now.Length > 0 && now != first || said_.Length > 0 || !k.Hud.MenuOpen;
+                pressed.Add((came ? "PRESSED " : "NOTHING ") + head + ": " + (now.Length > 0 && now != first ? now : k.Hud.MenuOpen ? "the same page" : "no page") + (said_.Length > 0 ? "; it says: " + said_ : ""));
+                if (!came) Say(false, "(new) " + head + ": nothing comes of it in six seconds");
+                if (shown.Add(d.Plan.name + "/" + thing + "/" + name)) yield return Shot(d.title.Split(' ')[0] + "-" + at + "-press-" + thing + "-" + n);
+            }
+            k.Hud.CloseAll(); yield return Up(); w.enabled = true;
+            File.WriteAllLines(Path.Combine(dir, "savecheck-rooms-press.txt"), pressed);
         }
 
         readonly List<string> frames = new List<string>(); int turnsMet, taken;

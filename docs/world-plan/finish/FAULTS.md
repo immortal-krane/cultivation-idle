@@ -372,3 +372,10 @@ All 21 are walked from one end to the other, 9 without a snag. The walker came p
 - **Furniture where no line comes up before it, so E was not tried:** inn at Cloudrest, stove; teahouse at Cloudrest, stage; sect refectory 617/747, stove; sect armoury 658/707, board and bench; talisman hall 610/719, stove, rack and shelf; caravanserai 2235/-1005, stove; star hall -2661/2294, bench. Nearly the same list came on the second PC in World-e6, so it is not chance. Why is not known. Two guesses, neither tried: somebody of the house stands nearer and holds the key without a word, or the thing's turn sends the look away from it.
 - **Camera too near:** inside of crossTower 2320/-1152 (0.3 s, nearest 0.3 m) and of diversHouse 8648/-2516 (0.5 s).
 - **Not judged:** riding at resCommonE -109/35 stopped 6.0 m from the door, and cabinC at -821 E was not found by the check.
+
+## For the next check build: the houses' buttons, clicked
+
+World-e8 opened the page of every thing in 143 of 144 houses, but clicked no button on it. `-press` (with `-savecheck rooms -pages`, RoomTour.cs) clicks each open button in the window
+and writes what came up into `savecheck-rooms-press.txt`. It is compiled outside Unity (1 January) and has never been run. It buys, works and sits as a click does: a throwaway account only.
+Two accounts are wanted: a stranger, and one known in the town for six days and a member of the sect. Until then 29 rows of `rows/houses.json` rest on the page seen in the game and on the answers of
+World-e8's own engine, read at a desk. Each of them says so. No lot was running in the auction hall at the time, so the hall wants an evening with a sale.
