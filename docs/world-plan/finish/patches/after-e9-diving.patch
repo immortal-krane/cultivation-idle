@@ -1,0 +1,125 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DiveFilm.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DiveFilm.cs
+new file mode 100644
+index 000000000..3e6d52fed
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DiveFilm.cs
+@@ -0,0 +1,27 @@
++// What one sees under the water of a cavern (Walker.cs, Dived): a dim green film over the picture while the camera is under, deeper the further down it is.
++// It lies under everything the Hud writes. Made at the first dive, and it goes again with the walker's scene.
++using UnityEngine;
++using UnityEngine.UI;
++
++namespace AscendantDao.Game
++{
++    public sealed class DiveFilm : MonoBehaviour
++    {
++        static DiveFilm here; Image film; float shown;
++
++        public static void Ready()
++        {
++            if (here != null || Application.isBatchMode || Route.Flag("-nofilm")) return;
++            var go = new GameObject("Under water"); here = go.AddComponent<DiveFilm>(); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = -50;
++            var on = new GameObject("film", typeof(RectTransform)); on.transform.SetParent(go.transform, false); var r = (RectTransform)on.transform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
++            here.film = on.AddComponent<Image>(); here.film.raycastTarget = false; here.film.enabled = false;
++        }
++
++        void LateUpdate()
++        {
++            var eye = Camera.main; float want = 0f; bool hot; if (eye != null) { float over = Waters.Over(eye.transform.position, out hot) - eye.transform.position.y; if (!hot && over > 0f) want = Mathf.Lerp(0.38f, 0.66f, over / 5f); }
++            shown = want <= 0f ? 0f : shown <= 0f ? want : Mathf.MoveTowards(shown, want, Time.deltaTime * 0.4f); // the surface is crossed at once; the dark comes slowly
++            film.enabled = shown > 0f; if (film.enabled) film.color = new Color(0.03f, 0.17f, 0.18f, shown);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DiveFilm.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/DiveFilm.cs.meta
+new file mode 100644
+index 000000000..57f3e342a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DiveFilm.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: bcee6846b2c585b3cb6a745bf46bc095
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Waters.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Waters.cs
+index bf1bb3003..941597dc3 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Waters.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Waters.cs
+@@ -1,7 +1,7 @@
+ // The waters a place has of its own ("waters" in its plan): where one may swim, and what rises and falls. The land's rivers and its sea are
+ // built and stand still; this is one more sheet of water that lies at its place, comes up out of them or out of the ground at the hours the
+ // words speak of, and goes down again so slowly that one sees it only by where the stones have gone. It counts for whoever wades like any
+-// other water (Waters.cs). Where the plan says "swim", it carries them once it is over their chest (Walker.cs); nobody can dive.
++// other water (Waters.cs). Where the plan says "swim", it carries them once it is over their chest (Walker.cs); where it says "dive" too, they can go under.
+ //
+ // Compiled, and its sums tested, outside Unity; not seen there yet (docs/world-plan/improve/CLIENT.md).
+ using System.Collections.Generic;
+@@ -13,13 +13,13 @@ namespace AscendantDao.Game
+     public sealed partial class School
+     {
+         /// <summary>`low` and `up`: how far under or over the water or the ground of that spot it stands at its least and its most. Both nothing: only a place to swim in the water that is there.</summary>
+-        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, moves, known, still; /* in a cavern: whose, and the name of the spot it lies at */ public string inside = "", spot = ""; /* "floor": laid on the lowest floor round the spot; `by`: a spot to go by where the cavern has none called `spot` */ public bool floor; public string by = ""; public Waters.Sheet sheet; public Transform go; }
++        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, dive, moves, known, still; /* in a cavern: whose, and the name of the spot it lies at */ public string inside = "", spot = ""; /* "floor": laid on the lowest floor round the spot; `by`: a spot to go by where the cavern has none called `spot` */ public bool floor; public string by = ""; public Waters.Sheet sheet; public Transform go; }
+ 
+         static void Pools(Place p, JsonValue v)
+         {
+             if (!v.Has("waters")) return; foreach (var j in v["waters"].Items)
+             {
+-                var w = new Pool { when = WhenOf(j), at = j.Has("at") ? EN(j["at"]) : p.middle, inside = Whole(p, Hunts.S(j, "inside")), spot = Hunts.S(j, "spot"), floor = Hunts.B(j, "floor"), by = Hunts.S(j, "by"), still = Hunts.B(j, "still"), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim") }; w.moves = w.low != 0f || w.up != 0f; if (w.inside.Length > 0 && w.spot.Length == 0) { Debug.LogWarning("[School] " + p.name + ": water inside, and no spot for it"); continue; }
++                var w = new Pool { when = WhenOf(j), at = j.Has("at") ? EN(j["at"]) : p.middle, inside = Whole(p, Hunts.S(j, "inside")), spot = Hunts.S(j, "spot"), floor = Hunts.B(j, "floor"), by = Hunts.S(j, "by"), still = Hunts.B(j, "still"), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim"), dive = Hunts.B(j, "dive") }; w.moves = w.low != 0f || w.up != 0f; if (w.inside.Length > 0 && w.spot.Length == 0) { Debug.LogWarning("[School] " + p.name + ": water inside, and no spot for it"); continue; }
+                 if (j.Has("high")) { var all = j["high"].Items; w.high = new float[all.Count]; for (int i = 0; i < all.Count; i++) w.high[i] = (float)all[i].Number; } p.pools.Add(w);
+             }
+         }
+@@ -28,6 +28,9 @@ namespace AscendantDao.Game
+         /// <summary>Whether one may swim there. Nothing is looked for: only the water they are at is asked.</summary>
+         internal static bool Swims(Vector3 at) { return pool != null && Under == pool.inside && Flat(pool.at, at) < pool.r; }
+ 
++        /// <summary>Whether one may go under there: only where the plan says "dive" besides "swim". What lies below has to be worth it, and open.</summary>
++        internal static bool Dives(Vector3 at) { return pool != null && pool.dive && Swims(at); }
++
+         static void Dry(Pool w) { if (w.sheet != null) Waters.Sheets.Remove(w.sheet); w.sheet = null; if (w.go != null) Destroy(w.go.gameObject); w.go = null; }
+         void Dry() { pool = null; foreach (var p in places) foreach (var w in p.pools) Dry(w); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index a3dddc2b0..a1c85e91b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -204,7 +204,7 @@ namespace AscendantDao.Game
+             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));
+             body.enabled = true;
+             fallSpeed = 0; falling = false; pace = 0f;
+-            Flying = Landing = Swimming = false;
++            Flying = Landing = Swimming = Dived = false;
+         }
+ 
+         /// <summary>
+@@ -346,7 +346,7 @@ namespace AscendantDao.Game
+             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
+             bool landed = body.isGrounded && falling, sinks = body.velocity.y < Falling * 0.5f; // one caught between two rocks is not grounded, and does not fall either
+             falling = !body.isGrounded && sinks && (falling || fallSpeed < Falling && !Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 0.3f + Clear, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore));
+-            float want = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed)); float rises = Swims(); weighs = steerTo.HasValue ? 1f : Mathf.MoveTowards(weighs, burden, Time.deltaTime * 1.5f); // whoever is led, as in a fight, is as fast as ever
++            float want = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed)); float rises = Swims(rise); weighs = steerTo.HasValue ? 1f : Mathf.MoveTowards(weighs, burden, Time.deltaTime * 1.5f); // whoever is led, as in a fight, is as fast as ever
+             if (riding == null) want *= weighs * (Swimming ? Afloat.Pace : 1f); float speed = Gathered(want);
+             if (want > 0.01f) heading = move.normalized;
+             if (move.sqrMagnitude > 0.0004f)
+@@ -380,12 +380,19 @@ namespace AscendantDao.Game
+         }
+ 
+         /// <summary>Whether the water carries them now, and how fast it lifts or lets them down. It is only asked where there is such a water by them.</summary>
+-        float Swims()
++        float Swims(float rise)
+         {
+-            var p = transform.position; if (riding != null || !School.Swims(p)) { Swimming = false; return 0f; }
++            var p = transform.position; if (riding != null || !School.Swims(p)) { Swimming = Dived = false; return 0f; }
+             bool hot; float deep = Waters.Over(p, out hot) - p.y; bool now = !hot && Afloat.Lifts(deep, Waters.Wade, Swimming); if (now && !Swimming) { splash = 0f; if (Drawn) Sheath(true); HandSound.Play(HandSound.Of.Splash, 0.35f, 0.8f); }
+-            Swimming = now; return now ? Afloat.Rise(deep) : 0f;
++            Swimming = now; float lies = now ? Afloat.Rise(deep) : 0f; if (!now || !School.Dives(p)) { Dived = false; return lies; }
++            // Down while the key for it is held, the one that takes a flyer down; let go, they come up by themselves, so nobody is ever lost below. Up is quicker with the other.
++            if (rise < -0.1f) { if (!Dived) DiveFilm.Ready(); Dived = true; return Down; }
++            if (Dived && lies < Up) Dived = false; // at the top again, or very nearly
++            return !Dived ? lies : rise > 0.1f ? Quick : Up;
+         }
++        const float Down = -1.3f, Up = 0.5f, Quick = 1.5f;
++        /// <summary>Under the water, in a cavern where the plan lets them (School.Dives).</summary>
++        public bool Dived { get; private set; }
+ 
+         /// <summary>
+         /// The speed of this frame on the way to the one they want. Only what the player's own hands steer is eased: a step in a
