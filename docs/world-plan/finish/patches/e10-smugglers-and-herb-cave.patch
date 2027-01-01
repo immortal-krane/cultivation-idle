@@ -1,0 +1,78 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandBackways.cs b/unity/AscendantDaoSteam/Assets/Editor/LandBackways.cs
+index 01361fe..208a289 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandBackways.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandBackways.cs
+@@ -3,6 +3,7 @@
+ //                 "title": what the first mouth is called, "place": the new place it is the inside of, if it is one }]
+ // The cavern has a point "mouth2", a step inside its second opening and looking in. The first mouth stays as it is. In at one and out at the
+ // other; the two must stand within 600 m, so that the ground at the far one is in.
++// With "first": true it is the cavern's first mouth, for a cavern no mouth of the kit leads to by itself (cavernSmugglers, cavernHerbGarden).
+ using UnityEditor;
+ using UnityEngine;
+ using AscendantDao.Game;
+@@ -11,6 +12,12 @@ namespace AscendantDao.EditorTools
+ {
+     public static partial class FoothillsBuilder
+     {
++        /// <summary>A mouth that leads in, or the plain cave mouth, which elsewhere waits for its place's own cavern.</summary>
++        static bool Mouthed(string model, out System.Collections.Generic.KeyValuePair<string, Vector2> to)
++        {
++            if (Leads(model, out to)) return true; to = new System.Collections.Generic.KeyValuePair<string, Vector2>("", new Vector2(-1.7f, 1.6f)); return model == "caveMouth";
++        }
++
+         static void BackWays(System.Func<Vector3, bool> inside)
+         {
+             var list = land.plan["backways"]; if (list == null) return;
+@@ -18,12 +25,12 @@ namespace AscendantDao.EditorTools
+             {
+                 string room = j["cavern"].AsString(), model = j["model"].AsString(); var c = U(EN(j["at"])); var at = OnGround(c); if (!inside(at)) continue;
+                 var made = AssetDatabase.LoadAssetAtPath<GameObject>(RoomDir + room + ".prefab"); var plan = made != null ? made.GetComponent<RoomPlan>() : null;
+-                if (plan == null || plan.Named("mouth2") < 0) { report.Add("    NO SECOND MOUTH in " + room + ": it has no point mouth2"); continue; }
+-                var v = AnyVariant(model); System.Collections.Generic.KeyValuePair<string, Vector2> to; if (v == null || !Leads(model, out to)) { report.Add("    a second mouth of " + room + ": " + model + (v == null ? " is not in the kit" : " is no mouth")); continue; }
++                bool first = j["first"] != null; if (plan == null || !first && plan.Named("mouth2") < 0) { report.Add("    NO SECOND MOUTH in " + room + ": it has no point mouth2"); continue; }
++                var v = AnyVariant(model); System.Collections.Generic.KeyValuePair<string, Vector2> to; if (v == null || !Mouthed(model, out to)) { report.Add("    a second mouth of " + room + ": " + model + (v == null ? " is not in the kit" : " is no mouth")); continue; }
+                 float yaw = Num(j, "facing", 0f) + 180f; var root = new GameObject("Back way " + room); root.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); CameraShape(KitStreet.Place(root.transform, v, kitMat, at, yaw, false).transform, v);
+-                var u = root.AddComponent<Underground>(); u.room = "Rooms/" + room; u.into = "mouth2"; u.second = true; u.title = j["title"] != null ? j["title"].AsString() : room; u.seed = Mathf.Abs(Mathf.RoundToInt(at.x * 13f + at.z * 7f));
++                var u = root.AddComponent<Underground>(); u.room = "Rooms/" + room; u.into = first ? "" : "mouth2"; u.second = !first; u.title = j["title"] != null ? j["title"].AsString() : room; u.seed = Mathf.Abs(Mathf.RoundToInt(at.x * 13f + at.z * 7f));
+                 u.entry = Dark(model, to.Value.x); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - at.y - 30f, to.Value.x); if (j["place"] != null) { u.place = j["place"].AsString(); Below(u); }
+-                report.Add("  a second mouth of " + room + " at " + (-at.x).ToString("0") + " E, " + (-at.z).ToString("0") + " N");
++                report.Add((first ? "  the mouth of " : "  a second mouth of ") + room + " at " + (-at.x).ToString("0") + " E, " + (-at.z).ToString("0") + " N");
+             }
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+index c3c2b7a..d732e9e 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+@@ -299,6 +299,14 @@
+   "marsh": {"areas": [], "cuts": [{"points": [[9933.0, 175.7], [9932.2, 196.3], [9935.5, 216.7], [9942.8, 236.0], [9953.8, 253.4], [9968.1, 268.3], [9985.1, 280.1], [10004.0, 288.2], [10024.2, 292.4]], "half": 16, "deep": 2.6, "why": "the water comes up to the quay"}, {"points": [[10108.0, 118.0], [10124.0, 93.0], [10138.7, 70.8], [10146.0, 62.4]], "half": 8, "deep": 2.6, "why": "a channel through the bar of sand, from the basin to the Sea Gate: the boats go out by it"}]},
+   "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+   "rivers": {"keepOut": 0.5},
++  "backways": [
++    {"cavern": "cavernSmugglers", "at": [10105, 48], "facing": 330, "model": "caveMouth", "title": "the smugglers' cave", "first": true, "why": "L2220: from the beach under the tide tower"},
++    {"cavern": "cavernSmugglers", "at": [10129, 6], "facing": 150, "model": "caveMouth", "title": "the smugglers' cave", "why": "L2220: and out behind its rock, over the sea, 4.4 m higher"}
++  ],
++  "climbs": [
++    {"id":"smugglersIn","name":"the cut at the smugglers' cave","wide":3,"steps":[],"bed":[{"from":[10102.75,51.9,1.1],"to":[10105.6,46.96,1.1],"half":1.6,"bank":1.5}]},
++    {"id":"smugglersOut","name":"the cut at its other mouth","wide":3,"steps":[],"bed":[{"from":[10131.25,2.1,5.5],"to":[10128.4,7.04,5.5],"half":1.6,"bank":1.5}]}
++  ],
+   "roads": {
+     "flow": 30,
+     "kinds": {"imperial": {"width": 8, "grade": 0.083}, "avenue": {"width": 10, "grade": 0.083}, "street": {"width": 6, "grade": 0.125}, "country": {"width": 5, "grade": 0.125}, "mountain": {"width": 5, "grade": 0.167}, "lane": {"width": 2.5, "grade": 0.22}},
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+index 341f98b..7eb8e8e 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+@@ -251,6 +251,12 @@
+   "climb": 320,
+   "mines": [[5560, -5010]],
+   "mineName": "the green-copper diggings",
++  "backways": [
++    {"cavern": "cavernHerbGarden", "at": [4408, -5380], "facing": 30, "model": "caveMouth", "title": "the herb cave", "first": true, "why": "L3794: a garden under the ground, in the bank under the war road"}
++  ],
++  "climbs": [
++    {"id":"herbCaveIn","name":"the cut at the herb cave","wide":3,"steps":[],"bed":[{"from":[4410.25,-5376.1,59.4],"to":[4407.4,-5381.04,59.4],"half":1.6,"bank":1.5}]}
++  ],
+   "places": [
+     {"id": "motherTree", "name": "the Mother Tree", "model": "motherTree", "size": [74, 46, 34], "near": [4400, -5655], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "motherTree", "clear": 4, "about": [{"what": "bannerGreen", "at": [-8, 25]}, {"what": "bannerGreen", "at": [8, 25]}, {"what": "goodsBaskets", "at": [-5.5, 26]}, {"what": "potClay", "at": [5.5, 26]}, {"what": "rootDoor", "at": [0, 5.3], "up": 0}]},
+     {"id": "mothersNest", "name": "the Mother's Nest", "model": "mothersNest", "size": [22, 20, 14], "near": [4760, -6232], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 300, "clear": 4, "path": 200, "about": [{"what": "secretBones", "at": [-7, 12]}, {"what": "nature/mossyBoulder", "at": [9, 12.4], "size": 1.2}, {"what": "nature/fern", "at": [-10.4, 12], "size": 0.9}]},

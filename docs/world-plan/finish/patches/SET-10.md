@@ -29,8 +29,12 @@
 | `e10-stages-three-lands` | Venom Jungle, Leviathan Coast, Thousand Isles | nothing | the lands, plans, engine |
 | `e10-frostpeak-last-step-clear` | Frostpeak | nothing | the land, plans, engine |
 | `e10-ember-night-doors` | Ember Wastes | `after-e9-night-gates` and its leaves | the land |
+| `e10-bath-basin` | all (C#) | nothing; `bathBasin` in the kit to be seen | HouseKinds.cs, not compiled |
+| `e10-kunlun-pale-steps` | Kunlun | the three pale pieces in the kit, and prep-code's showing of them | the land |
+| `e10-smugglers-and-herb-cave` | Leviathan Coast, Venom Jungle (C#) | `after-e9-second-mouth`, before it; the two caverns in the kit | the lands; LandBackways.cs, not compiled |
+| `e10-ember-soot` | Ember Wastes (C#) | `sootWallA`, `B`, `C` in the kit | the land; LandSoot.cs, not compiled |
 
-In this order; all fourteen go on one after another, after those of `set-10.txt` (tried 1 January on `10b1d1a07`). The third, fourth and fifth share a test and go on together. The five after them are told in `e10-five-lands-second-set.md`, and two of those bring C# that is not compiled. The next four: `e10-frostpeak-and-three-more.md`. The last three, written later and tried after all of these: `e10-stages-stairs-doors.md`.
+In this order; all fourteen go on one after another, after those of `set-10.txt` (tried 1 January on `10b1d1a07`). The third, fourth and fifth share a test and go on together. The five after them are told in `e10-five-lands-second-set.md`, and two of those bring C# that is not compiled. The next four: `e10-frostpeak-and-three-more.md`. The last three, written later and tried after all of these: `e10-stages-stairs-doors.md`. The four of the new pieces (bath, pale steps, two caves, soot) came after that and are told in `e10-five-new-places.md`; they were tried last of all.
 
 ## Patches on the list (03:31)
 

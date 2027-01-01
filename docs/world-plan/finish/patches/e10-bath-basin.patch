@@ -1,0 +1,22 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
+index 693c35f..9a60843 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/HouseKinds.cs
+@@ -78,7 +78,7 @@ namespace AscendantDao.Game
+             { "garden", Rows("beds | out + | plantingBed vegBed", "bench | out #bench sit + | stoneBench", "shed | #rack + stand | toolWall stickRack") },
+             { "stable", Rows("box | out + stand | horseBox hitchRail", "loft | + #stores sit | hayLoft beastHayRack", "tack | #rack + stand | saddleWall stickRack") },
+             { "nursery", Rows("pen | + stand | beastFence goodsBaskets", "table | #table #desk + sit | teaTable", "larder | #stores #cabinet + | nineBowls beanJar", "eggs | + #chest | eggBasket goodsBaskets") },
+-            { "bathhouse", Rows("pools | out pool #vat + floor | warmPool waterVat", "bench | #bench* sit* + | stoneBench", "stove | #stove #cauldron + stand | goodsStove", "towels | keep #rack #chest + stand | towelRack stickRack") },
++            { "bathhouse", Rows("pools | out pool #vat + floor | bathBasin warmPool waterVat", "bench | #bench* sit* + | stoneBench", "stove | #stove #cauldron + stand | goodsStove", "towels | keep #rack #chest + stand | towelRack stickRack") },
+             { "alchemist", Rows(Counter, "cabinet | #drawers #cabinet #rack + | pillCabinet noviceShelf", "furnace | #cauldron + stand #stove | pillYardFurnace") },
+             { "refinery", Rows(Counter, "crucible | #cauldron + stand #stove | crucible kilnFire", "bench | #desk #table + sit | fineBench glazeBench") },
+             { "talismanShop", Rows(Counter, "desk | #desk + #table sit | robeMenderBench") },
+@@ -156,7 +156,7 @@ namespace AscendantDao.Game
+         /// </summary>
+         static readonly Dictionary<string, Row> telling = new Dictionary<string, Row>
+         {
+-            { "bath", Tell("pools", "warmPool waterVat") }, { "washhouse", Tell("towels", "towelRack waterVat") }, { "drillHall", Tell("line", "woodenArmsRack strawSoldier") }, { "books", Tell("shelf", "noviceShelf") },
++            { "bath", Tell("pools", "bathBasin warmPool waterVat") }, { "washhouse", Tell("towels", "towelRack waterVat") }, { "drillHall", Tell("line", "woodenArmsRack strawSoldier") }, { "books", Tell("shelf", "noviceShelf") },
+             { "pawnshop", Tell("shelf", "lostShelf cupShelf") }, { "antiqueShop", Tell("shelf", "lostShelf cupShelf") }, { "doctor", Tell("cabinet", "pillCabinet noviceShelf") }, { "bountyOffice", Tell("board", "noticeBoard") },
+             { "union", Tell("shelf", "noviceShelf") }, { "silentCells", Tell("rules", "nameBoards noticeBoard") }, { "punishment", Tell("rules", "nameBoards noticeBoard") }, { "lanternMaker", Tell("bench", "boatBench") },
+             { "terraceGarden", Tell("shed", "toolWall stickRack") },
