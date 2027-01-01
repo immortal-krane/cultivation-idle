@@ -1,0 +1,97 @@
+diff --git a/shared/world/spots/kunlun.json b/shared/world/spots/kunlun.json
+index b596910..9c12412 100644
+--- a/shared/world/spots/kunlun.json
++++ b/shared/world/spots/kunlun.json
+@@ -5601,8 +5601,8 @@
+       "id": "townHornfold0",
+       "name": "a gatepost",
+       "of": "townHornfold",
+-      "model": "gatePostStump",
+-      "size": [1.1, 1.1, 2.0],
++      "model": "hornPost",
++      "size": [1.2, 1.2, 1.75],
+       "near": [5879.8, 781.0],
+       "to": 0,
+       "rise": 0,
+@@ -5656,7 +5656,7 @@
+       "reach": 2.2
+      },
+      "terrace": {
+-      "at": [5881.39, 782.46],
++      "at": [5878.3, 784.9],
+       "reach": 2.2
+      }
+     },
+@@ -5693,10 +5693,16 @@
+     "crowd": [],
+     "changed": [
+      {
+-      "id": "fourthWall",
++      "id": "not:fourthWall",
+       "model": "wallStumpB",
+-      "at": [5881.3, 784.74],
++      "at": [5877.5, 787],
+       "facing": 181
++     },
++     {
++      "id": "fourthWall",
++      "model": "fieldStep",
++      "at": [5877.5, 787.2],
++      "facing": 180
+      }
+     ],
+     "beasts": [
+diff --git a/src/steam/checks/kunlunPieces.test.ts b/src/steam/checks/kunlunPieces.test.ts
+index 3ebaa73..a5c373b 100644
+--- a/src/steam/checks/kunlunPieces.test.ts
++++ b/src/steam/checks/kunlunPieces.test.ts
+@@ -16,7 +16,7 @@ const pieces = (p: Place) => (p.entries.places ?? []).flatMap((x) => [{ model: x
+ describe('what one presses in Kunlun can be seen', () => {
+   it.each([
+     ['unswornHouse', 'errand', 'bookOnStand'], ['unswornHouse', 'list', 'wtNoticeBoard'], ['unswornHouse', 'jar', 'slotJar'], ['unswornHouse', 'hall', 'footBoards'], ['struckTable', 'robes', 'foldedRobe'],
+-    ['townHornfold', 'horns', 'gatePostStump'], ['townUnderfall', 'spray', 'benchCut'], ['townUnderfall', 'spout', 'springRunnel'], ['townSeafoot', 'brake', 'driftwoodB'], ['douIronWoolClan', 'pen', 'beastLogTrough'],
++    ['townHornfold', 'horns', 'hornPost'], ['townUnderfall', 'spray', 'benchCut'], ['townUnderfall', 'spout', 'springRunnel'], ['townSeafoot', 'brake', 'driftwoodB'], ['douIronWoolClan', 'pen', 'beastLogTrough'],
+   ])('%s, %s: a %s within reach', (place, thing, model) => {
+     const p = places[place];
+     expect(kit.has(model)).toBe(true);
+@@ -35,9 +35,12 @@ describe('what one presses in Kunlun can be seen', () => {
+     }
+     expect(far(pen.at, p.run.things.pen.at)).toBeLessThan(5);
+   });
+-  it('the mended road lies flat, and the wall of the fourth step is a low wall', () => {
++  it('the mended road lies flat, and the wall of the fourth step is broken before it is mended and whole after', () => {
+     const road = places.townSeafoot.run.changed!.filter((c) => c.id === 'mendedRoad');
+     expect(road.map((c) => c.model)).toEqual(['slabWalk', 'slabWalk', 'slabWalk', 'slabWalk']);
+-    expect(places.townHornfold.run.changed!.find((c) => c.id === 'fourthWall')!.model).toBe('wallStumpB');
++    const wall = (id: string) => places.townHornfold.run.changed!.find((c) => c.id === id)!;
++    expect([wall('not:fourthWall').model, wall('fourthWall').model]).toEqual(['wallStumpB', 'fieldStep']);
++    expect(far(wall('fourthWall').at, places.townHornfold.run.things.terrace.at)).toBeLessThan(2.8);
++    expect(pieces(places.townHornfold).some((x) => x.model === 'hornPost')).toBe(true);
+   });
+ });
+diff --git a/src/steam/spots/more/kunlun.ts b/src/steam/spots/more/kunlun.ts
+index 8d980a5..40116b7 100644
+--- a/src/steam/spots/more/kunlun.ts
++++ b/src/steam/spots/more/kunlun.ts
+@@ -793,7 +793,7 @@ export const MORE: More[] = [
+     },
+     newPeople: [{ id: 'weaver', by: 'horns', name: 'Suo Yue', who: 'She spins and knits, and keeps her door on the latch.', look: 'townswoman', hours: [6, 21], lines: [{ says: 'Feel that. No, you will not feel it, that is what is so good about it. It is on your hand already.' }, { says: 'He blows it every evening, for the dog. It is one note and a half. The neighbours have been very kind about it.', when: [chose(`${SHELF}.whistle`, 'boy')] }, { says: 'I had it here, against my front, the whole of the first night. Then I gave it to the boy. It was always meant to be bitten.', when: [chose(`${SHELF}.whistle`, 'mother')] }], works: [{ is: 'order', maker: `${HORN}.basket`, label: 'Have something made of soft wool' }] }],
+     newThings: [{ id: 'terrace', by: 'horns', name: 'A step of the hill', use: 'Look at the wall', offers: [`${HORN}.wall`], works: [{ is: 'grow', as: 'terrace', crops: ['spiritGrass', 'frostOrchid', 'jadeGinseng'], label: 'See to your own step', when: [did(`${HORN}.wall`)] }], text: [{ says: ['The hill has been made into stairs, and every stair is a field, as wide as a bed. On the fourth the wall has bulged, and the earth is looking out. Nobody has got round to it. It was Old Suo’s.'] }, { says: ['The wall on the fourth step stands straight. Between two stones somebody has left a gap, just as wide as a ram’s nose. They only want to look.'], when: [did(`${HORN}.wall`)] }] }],
+-    changed: [{ id: 'fourthWall', when: [did(`${HORN}.wall`)], model: 'wallStumpB', by: 'terrace' }],
++    changed: [{ id: 'fourthWall', when: [did(`${HORN}.wall`)], model: 'fieldStep', by: 'terrace' }],
+     makers: [{ id: `${HORN}.basket`, place: HORN, who: 'weaver', name: 'Suo Yue’s basket', says: '“From their undersides, in the spring, by hand,” says Suo Yue. “They like it. They lean on you. The Dou shear with helmets on. I do not say anything against it.” She holds something up against you, and it is exactly your size.', makes: [{ what: 'furn_cushion', n: 1, uses: [['rabbit_fur', 6], ['spirit_grass', 4]], hours: 16 }, { what: 'furn_caneMat', n: 2, uses: [['thin_cane', 4], ['rabbit_fur', 1]], hours: 10 }, { what: 'cloud_silk_sheet', n: 2, uses: [['rabbit_fur', 2], ['spirit_thread', 1]], hours: 12 }], done: 'It is so soft that you do not notice when she puts it in your arms. You go on holding them out. “You have got it,” says Suo Yue.' }],
+     tasks: [
+       {
+diff --git a/src/steam/mapShipped.ts b/src/steam/mapShipped.ts
+index 30cf569..d48f788 100644
+--- a/src/steam/mapShipped.ts
++++ b/src/steam/mapShipped.ts
+@@ -188,7 +188,7 @@ export const SHIPPED_FACTS: Record<string, PlaceFact> = {
+   "kunlun:sealedAbode": {"at":[4384,864],"up":202,"reach":35,"kind":"place","zoom":1,"by":["flight","opening"],"who":{"table":[4381,834],"court":[4385,873],"door":[4378,870],"mat":[4384,876],"jamb":[4379,871],"room":[4379,872]}},
+   "kunlun:shrineToWhoeverIsNext": {"at":[9200,896],"up":201,"reach":12,"kind":"shrine","zoom":1,"plain":true,"who":{"clerk":[9205,891],"box":[9201,896],"rack":[9203,887],"bench":[9205,889],"gap":[9204,886]}},
+   "kunlun:struckTable": {"at":[4912,1200],"up":188,"reach":50,"kind":"place","zoom":2,"who":{"zuo":[4925,1200],"grandchild":[4939,1192],"glass":[4925,1203],"robes":[4937,1192],"stone":[4940,1191]}},
+-  "kunlun:townHornfold": {"at":[5870,770],"reach":56,"kind":"village","zoom":1,"plain":true,"on":"town:hornfold","who":{"she":[5867,775],"weaver":[5881,783],"horns":[5881,782],"terrace":[5881,782]}},
++  "kunlun:townHornfold": {"at":[5870,770],"reach":56,"kind":"village","zoom":1,"plain":true,"on":"town:hornfold","who":{"she":[5867,775],"weaver":[5881,783],"horns":[5881,782],"terrace":[5878,785]}},
+   "kunlun:townRamstone": {"at":[7110,890],"reach":92,"kind":"town","zoom":0,"plain":true,"on":"arrival","who":{"mo":[7115,898],"chun":[7124,951],"tally":[7097,883],"lad":[7097,880],"block":[7097,882],"banker":[7097,881],"paper":[7097,882]}},
+   "kunlun:townSeafoot": {"at":[9050,632],"reach":46,"kind":"village","zoom":1,"plain":true,"on":"town:seafoot","who":{"pan":[9051,621],"salt":[9041,622],"brake":[9040,623]}},
+   "kunlun:townUnderfall": {"at":[5650,1705],"reach":50,"kind":"village","zoom":1,"plain":true,"on":"town:underfall","who":{"ling":[5641,1721],"cook":[5650,1702],"spray":[5650,1701],"spout":[5650,1700]}},
