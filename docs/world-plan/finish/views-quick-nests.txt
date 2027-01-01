@@ -1,0 +1,5 @@
+# Out of views-aim-emberWastes.txt, for e8-night-quick.sh
+emberWastes-ashCraneRookery-rising-a eye 6921.0 -674.0 2.5 180 -11 0 hour=6.1 burst=10 every=1 floor=179.0
+emberWastes-ashCraneRookery-rising-b eye 6941.8 -686.0 2.5 240 -20 0 hour=6.1 burst=10 every=1 floor=174.9
+emberWastes-ashCraneRookery-nests-a eye 6921.0 -715.9 2.5 30 6 0 hour=10 floor=177.5
+emberWastes-ashCraneRookery-nests-b eye 6922.9 -694.2 2.5 160 5 0 hour=10 floor=177.3

@@ -1,0 +1,19 @@
+# Aimed from aims-quick.txt for e8-night-quick.sh
+venomJungle-envoysTomb-mouth-11-a eye 1648.0 -5858.0 2.5 180 3 0 hour=11 floor=5.5
+venomJungle-envoysTomb-mouth-11-b eye 1661.2 -5867.2 2.5 250 2 0 hour=11 floor=5.3
+venomJungle-envoysTomb-mouth-22-a eye 1648.0 -5858.0 2.5 180 3 0 hour=22 floor=5.5
+venomJungle-envoysTomb-mouth-22-b eye 1661.2 -5867.2 2.5 250 2 0 hour=22 floor=5.3
+venomJungle-tombWithItsDoorOutside-door-11-a eye 3580.0 -4575.3 2.5 220 2 0 hour=11 floor=59.0
+venomJungle-tombWithItsDoorOutside-door-11-b eye 3584.8 -4588.4 2.5 280 2 0 hour=11 floor=59.0
+venomJungle-tombWithItsDoorOutside-door-22-a eye 3580.0 -4575.3 2.5 220 2 0 hour=22 floor=59.0
+venomJungle-tombWithItsDoorOutside-door-22-b eye 3584.8 -4588.4 2.5 280 2 0 hour=22 floor=59.0
+venomJungle-beastKennels-pen-11-a eye 4656.3 -5192.7 2.5 230 5 0 hour=11 floor=61.9
+venomJungle-beastKennels-pen-11-b eye 4656.3 -5213.3 2.5 310 2 0 hour=11 floor=61.2
+venomJungle-beastKennels-pen-22-a eye 4656.3 -5192.7 2.5 230 5 0 hour=22 floor=61.9
+venomJungle-beastKennels-pen-22-b eye 4656.3 -5213.3 2.5 310 2 0 hour=22 floor=61.2
+venomJungle-oldHundredPoisonsHut-hut-11-a eye 6850.3 -6807.7 2.5 220 -5 0 hour=11 floor=6.3
+venomJungle-oldHundredPoisonsHut-hut-11-b eye 6855.8 -6822.8 2.5 280 -0 0 hour=11 floor=7.5
+venomJungle-oldHundredPoisonsHut-hut-22-a eye 6850.3 -6807.7 2.5 220 -5 0 hour=22 floor=6.3
+venomJungle-oldHundredPoisonsHut-hut-22-b eye 6855.8 -6822.8 2.5 280 -0 0 hour=22 floor=7.5
+venomJungle-greenEar-fall-11-a eye 3339.6 -5222.8 2.5 320 5 0 hour=11 floor=48.0
+venomJungle-greenEar-fall-22-a eye 3339.6 -5222.8 2.5 320 5 0 hour=22 floor=48.0

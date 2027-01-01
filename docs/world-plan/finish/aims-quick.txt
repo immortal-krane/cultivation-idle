@@ -1,0 +1,7 @@
+# Aimed for e8-night-quick.sh, 1 January: what the jungle's .play rows still want to see. aim.mjs reads it.
+E197.play | venomJungle | envoysTomb-mouth | 1648/-5872 | s=7 h=2 d=14 hours=11,22 | the mouth of the tomb
+E216.play | venomJungle | tombWithItsDoorOutside-door | 3571/-4586 | s=7 h=2 d=14 hours=11,22 | the door that stands outside, and the mound
+E222.play | venomJungle | beastKennels-pen | 4644/-5203 | s=12 h=2 d=20 hours=11,22 | the kennels
+E203.play | venomJungle | oldHundredPoisonsHut-hut | 6840/-6820 | s=8 h=2.5 d=16 hours=11,22 | the hut of Old Hundred Poisons
+E209.play | venomJungle | greenEar-fall | 3328/-5209 | s=8 h=3 d=18 hours=11,22 | the ninth fall
+E389.2c | emberWastes | ashCraneRookery-nests | 6927/-705.5 | s=5 h=1.5 d=12 hour=10 | the nests on the ledge, empty
