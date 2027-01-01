@@ -22,6 +22,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -129,7 +130,9 @@ namespace AscendantDao.Game
 
         // ---- -press: every open button of a page, clicked in the window
 
-        static readonly bool presses = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-press") >= 0; readonly List<string> pressed = new List<string>(); readonly HashSet<string> shown = new HashSet<string>();
+        static readonly bool presses = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-press") >= 0; readonly List<string> pressed = new List<string>(); readonly HashSet<string> shown = Before(); readonly List<string> through = new List<string>();
+        // -pressafter <file>: what an earlier round has clicked and carried through is not clicked again, so that a second round has room for the orders left over.
+        static HashSet<string> Before() { var args = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(args, "-pressafter"); return i >= 0 && i + 1 < args.Length ? new HashSet<string>(File.ReadAllLines(args[i + 1])) : new HashSet<string>(); }
 
         static string Words(UnityEngine.UI.Button b) { var all = new List<string>(); foreach (var s in b.GetComponentsInChildren<UnityEngine.UI.Text>()) if (s.text.Trim().Length > 0) all.Add(s.text.Trim()); return string.Join(" ", all).Replace('\n', ' '); }
         List<UnityEngine.UI.Button> Buttons() { var all = new List<UnityEngine.UI.Button>(); foreach (var b in k.Hud.Root.GetComponentsInChildren<UnityEngine.UI.Button>()) if (Words(b).Length > 0) all.Add(b); return all; }
@@ -223,7 +226,7 @@ namespace AscendantDao.Game
             bool fresh = true; int n = 0;
             foreach (string name in names)
             {
-                string head = d.title + ", " + thing + " [" + name + "]"; n++;
+                string head = d.title + ", " + thing + " [" + name + "]"; n++; int before = pressed.Count;
                 if (!fresh)
                 {
                     // Opened anew for each, by the key, where it was opened the first time.
@@ -247,7 +250,8 @@ namespace AscendantDao.Game
                     way += " > " + Words(next); yield return Click(next); if (!cameNow) { stop = "nothing comes of the last click"; Say(false, "(new) " + way + ": nothing comes of the click in six seconds"); }
                 }
                 if (deed != null || k.Hud.MenuOpen == false) { yield return new WaitForSeconds(1.5f); float slept = Time.realtimeSinceStartup + 60f; while ((Curtain.Closing || k.rig.Holding) && Time.realtimeSinceStartup < slept) yield return null; yield return State(v => now = v); string diff = Changed(was, now); pressed.Add((stop.Length > 0 ? "LEFT " : diff.Length > 0 ? "DONE " : "READ ") + way + ": " + (stop.Length > 0 ? stop + "; " : "") + spokenNow + " || " + (diff.Length > 0 ? diff : "nothing in the save changed")); if (deed != null && deed.Length > 1) yield return Shot(d.title.Split(' ')[0] + "-" + at + "-deed-" + thing + "-" + n); }
-                File.WriteAllLines(Path.Combine(dir, "savecheck-rooms-press.txt"), pressed);
+                if (!pressed.Skip(before).Any(x => x.StartsWith("LEFT", System.StringComparison.Ordinal) || x.StartsWith("NOTHING", System.StringComparison.Ordinal)) && cameNow) through.Add(word + "/" + thing + "/" + name.Split('(')[0]);
+                File.WriteAllLines(Path.Combine(dir, "savecheck-rooms-press.txt"), pressed); File.WriteAllLines(Path.Combine(dir, "savecheck-rooms-press-through.txt"), through);
             }
             k.Hud.CloseAll(); yield return Up(); w.enabled = true;
         }
