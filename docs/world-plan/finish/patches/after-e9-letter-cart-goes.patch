@@ -1,0 +1,149 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LetterCart.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LetterCart.cs
+new file mode 100644
+index 000000000..175787e59
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LetterCart.cs
+@@ -0,0 +1,25 @@
++// Old Xin takes his letter cart away in the evening and brings it in the morning (TownWalkers.Letter.cs; -only lettercart), from whichever of its four stops it is at today. With -lettercartstays it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void LetterCartPart() { More["lettercart"] = t => t.LetterCartRun(); }
++
++        IEnumerator LetterCartRun()
++        {
++            var a = TownWalkers.Here; if (a == null) { Say(false, "lettercart: nobody walks the roads"); yield break; } const string There = "fallenBattlefield", Place = "fallenBattlefield:letterCart"; Weather.Here.Hold("clear"); float wasHour = k.clock.hour; k.clock.hour = 12f;
++            var gate = System.Array.Find(k.places, q => q.region == There && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "lettercart: no arrival"); yield break; } yield return Put(gate.at, gate.facing); yield return Until(() => School.Named(Place) != null && School.Named(Place).stop.Length > 0, 60f);
++            var p = School.Named(Place); if (p == null || p.stop.Length == 0) { Say(false, "lettercart: nobody says where it is today"); yield break; } var by = p.middle; by.y = w.world.CoarseHeight(by.x, by.z) + 2f; yield return Put(by, 0f); yield return new WaitForSeconds(3f); Say(a.LetterStop.Length > 0 && !a.Taken, "lettercart: at noon it stands at " + p.stop);
++            foreach (bool evening in new[] { true, false })
++            {
++                string when = evening ? "in the evening" : "in the morning"; k.clock.hour = evening ? 18.5f : 6.3f; yield return LookRound(() => a.Xin != null && a.Pushes != null, 40f); Say(a.Xin != null && a.Pushes != null, "lettercart: " + when + " he is on his way with it" + (a.Taken ? "" : "; the one at the stop still stands")); if (a.Xin == null || a.Pushes == null) continue;
++                var t = a.Xin; var from = t.position; var eye = t.position + t.right * 4.5f + t.forward * 2.5f; eye.y = w.world.CoarseHeight(eye.x, eye.z) + 1.9f; yield return From(eye, t.position + t.forward + Vector3.up * 0.8f, "lettercart-" + (evening ? "evening" : "morning")); k.clock.running = true; yield return new WaitForSeconds(6f); k.clock.running = false;
++                t = a.Xin; if (t == null) { said.Add("LOOK lettercart: he was gone too soon to judge"); continue; } Say(Beings.Flat(t.position, from) > 3f, "lettercart: " + when + " he went " + Beings.Flat(t.position, from).ToString("0.0") + " m in six seconds"); var c = a.Pushes; Vector3 g; if (c != null) Say(Beings.Flat(c.position, t.position) < 2.2f && Beings.Ground(c.position, 0.6f, 0.6f, false, out g) && Mathf.Abs(g.y - c.position.y) < 0.2f, "lettercart: it goes on the ground before him");
++            }
++            k.clock.hour = 12f; yield return LookRound(() => !a.Taken, 20f); Say(!a.Taken && a.Pushes == null, "lettercart: by day it stands there again"); k.clock.hour = wasHour;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LetterCart.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LetterCart.cs.meta
+new file mode 100644
+index 000000000..f26dc3a5f
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LetterCart.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 08d5f6c21be94a7c9e43d70a5b18f2e6
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Carts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Carts.cs
+index be8a53edc..53c8d0054 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Carts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Carts.cs
+@@ -125,7 +125,7 @@ namespace AscendantDao.Game
+             for (int i = 0; i < 5; i++) h.Box(new Vector3(0f, 0.14f, -0.7f + i * 0.34f), new Vector3(1f, 0.07f, 0.24f), CartWood);
+             h.Box(new Vector3(0f, 0.3f, -0.05f), new Vector3(0.82f, 0.25f, 1.2f), CartStone, Quaternion.identity, 0.96f, 0.97f);
+         }
+-        static void CartHand(HandMesh h)
++        internal static void CartHand(HandMesh h)
+         {
+             CartWheels(h, 0.5f, -0.1f, 0.36f); h.Box(new Vector3(0f, 0.48f, 0f), new Vector3(0.86f, 0.07f, 1.3f), CartWood);
+             foreach (int x in new[] { -1, 1 }) h.Box(new Vector3(x * 0.41f, 0.64f, 0f), new Vector3(0.05f, 0.26f, 1.3f), CartDark).Rod(new Vector3(x * 0.34f, 0.5f, 0.6f), new Vector3(x * 0.3f, 0.82f, 1.5f), 0.028f, 0.025f, CartWood);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.Letter.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.Letter.cs
+new file mode 100644
+index 000000000..409aa42b2
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.Letter.cs
+@@ -0,0 +1,57 @@
++// Old Xin's letter cart goes from stop to stop (E327.1). Where it stands is the engine's to say, a new stop on a new day, and nobody was ever seen to come or go. Now he takes it away when his day there is over, at six
++// in the evening: one sees him push it off along his way out, down to the road and on; and in the morning he comes up the same way to where he stands that day. His big cart of sacks stays by the road, with what one
++// reads on it. The cart that stands there is gone while he has it, and is never seen to go: only once nobody looks.
++//
++// Nothing is asked of the engine and nothing saved; his hours and his errands stay as they are. -lettercartstays leaves it standing.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class TownWalkers
++    {
++        const string LetterLand = "fallenBattlefield", LetterPlace = "fallenBattlefield:letterCart"; const float Packs = 18.05f, Sets = 6.9f; static readonly bool letterStays = Route.Flag("-lettercartstays");
++        /// <summary>His way out from each stop to the nearest road, and some of that: east, north (the stops of shared/world/spots, the roads of World/Regions).</summary>
++        static readonly (string stop, float[] en)[] LetterWays =
++        {
++            ("pang", new[] { 3407f, -3996f, 3412f, -3994f, 3424f, -3970f, 3424f, -3930f, 3452f, -3898f, 3452f, -3874f, 3536f, -3794f }),
++            ("well", new[] { 3862f, -4050f, 3886f, -3958f, 3776f, -3930f, 3700f, -3884f }),
++            ("rest", new[] { 2468f, -3889f, 2458f, -3877f, 2500f, -3845f, 2560f, -3800f }),
++            ("order", new[] { 2899f, -3229f, 2760f, -3246f }),
++        };
++        string letterStop = ""; One goes, comes; Transform cart; Changed stands; bool taken; Vector3 cartAt;
++
++        /// <summary>For the check: his cart while he pushes it, himself, and whether the one that stands at the stop is gone.</summary>
++        internal Transform Pushes { get { return cart != null && cart.gameObject.activeSelf ? cart : null; } }
++        internal Transform Xin { get { return goes != null && goes.body.Here ? goes.body.t : comes != null && comes.body.Here ? comes.body.t : null; } }
++        internal bool Taken { get { return stands != null && taken; } }
++        internal string LetterStop { get { return letterStop; } }
++
++        /// <summary>Four times a second: which stop it is today, and whether the cart stands there or is under way.</summary>
++        void Letters(string land)
++        {
++            if (letterStays) return; var p = land == LetterLand ? School.Named(LetterPlace) : null; var clock = DayClock.Now; if (p == null || p.stop.Length == 0 || clock == null) { if (letterStop.Length > 0) NoLetters(); return; }
++            if (p.stop != letterStop || goes == null) { NoLetters(); letterStop = p.stop; Way w = null; foreach (var one in LetterWays) if (one.stop == letterStop) w = LetterWay(one.en); if (w == null) return; float takes = w.length / (Pace * clock.HourSeconds); goes = new One { way = w, leaves = Packs, lane = 0f, body = new Beings.Body("oldMan") }; comes = new One { way = w, back = true, leaves = Sets - takes, lane = 0f, body = new Beings.Body("oldMan") }; }
++            if (stands == null) { taken = false; foreach (var c in Changed.All) if (c.place == LetterPlace && c.id == "letterCart#1" && Beings.Flat(c.transform.position, p.middle) < 30f) stands = c; if (stands == null) return; }
++            bool away = !DayClock.Within(clock.hour, Sets, Packs), under = goes.body.Here || comes.body.Here; if (away != taken && Beings.Unseen(stands.transform.position) && (away || !under)) { taken = away; stands.Veil(taken); }
++            bool there = false; foreach (var q in p.people) if (q.body != null) there = true; bool may = taken && !there; // never two of him, nor of his cart
++            May(goes, may); May(comes, may);
++        }
++        void May(One o, bool may) { bool has = all.Contains(o); if (may && !has) { o.held = 0f; o.shutTill = -1f; all.Add(o); } else if (!may && has && !o.body.Here) all.Remove(o); }
++        void NoLetters() { foreach (var o in new[] { goes, comes }) if (o != null) { o.body.Go(); all.Remove(o); } goes = comes = null; letterStop = ""; if (stands != null) stands.Veil(false); stands = null; taken = false; if (cart != null) cart.gameObject.SetActive(false); }
++
++        static Way LetterWay(float[] en)
++        {
++            var w = new Way { land = LetterLand, from = "letterCart", to = "road", p = new Vector3[en.Length / 2], gone = new float[en.Length / 2] }; for (int i = 0; i < w.p.Length; i++) { w.p[i] = new Vector3(-en[i * 2], 0f, -en[i * 2 + 1]); if (i > 0) w.gone[i] = w.length += Vector3.Distance(w.p[i - 1], w.p[i]); } return w;
++        }
++
++        /// <summary>After they have walked: it goes before him, on the ground, and its handles come back to his hands.</summary>
++        void Pushed()
++        {
++            var t = Xin; if (t == null) { if (cart != null && cart.gameObject.activeSelf) cart.gameObject.SetActive(false); return; }
++            if (cart == null) { var go = new GameObject("Xin's letter cart"); go.transform.SetParent(transform, false); go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("cart handcart", School.CartHand); go.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint; cart = go.transform; cart.gameObject.SetActive(false); }
++            var f = t.forward; f.y = 0f; f.Normalize(); Vector3 on, fore; var at = t.position + f * 1.75f; if (!Beings.Ground(at, 0.9f, 1.3f, false, out on)) on = new Vector3(at.x, t.position.y, at.z); if (!Beings.Ground(at + f * 0.5f, 0.9f, 1.3f, false, out fore)) fore = on + f * 0.5f;
++            bool first = !cart.gameObject.activeSelf; if (first) { cart.gameObject.SetActive(true); cartAt = on; } cartAt = new Vector3(on.x, first ? on.y : Mathf.MoveTowards(cartAt.y, on.y, 1.5f * Time.deltaTime), on.z); var slope = fore - on; slope.y = Mathf.Clamp(slope.y, -0.2f, 0.2f);
++            cart.SetPositionAndRotation(cartAt, Quaternion.LookRotation(-(slope.sqrMagnitude > 0.01f ? slope : f))); // its handles are at its front end, and he is behind them
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.Letter.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.Letter.cs.meta
+new file mode 100644
+index 000000000..2a5cd0539
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.Letter.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 4e9b02d7a1c84f6fb35d81e7c0629fa4
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.cs
+index f46f9d0ea..7461e66a2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.cs
+@@ -13,7 +13,7 @@ using UnityEngine;
+ 
+ namespace AscendantDao.Game
+ {
+-    public sealed class TownWalkers : MonoBehaviour
++    public sealed partial class TownWalkers : MonoBehaviour
+     {
+         const float Pace = 1.3f, Shows = 75f, Hides = 90f, Bend = 4f; // metres before and after a place that its direction is taken over
+         static readonly float[] Lanes = { 0.7f, 1.4f, 0f, -0.7f, -1.4f }; static readonly Collider[] met = new Collider[12];
+@@ -108,10 +108,10 @@ namespace AscendantDao.Game
+             if (Time.unscaledTime >= next)
+             {
+                 next = Time.unscaledTime + 0.25f; string land = none || !there ? "" : TileStreamer.HereId ?? ""; if (land != here) Take(land);
+-                if (all.Count > 0 && Time.unscaledTime >= asks) { asks = Time.unscaledTime + 20f; if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper != null && keeper.Engine != null) keeper.Engine.Beside("lair", "terror_" + land, v => { if (v != null && here == land) { var d = v["done"]; slain = d.Kind == JsonKind.Bool && d.Bool; } }); }
++                Letters(land); if (all.Count > 0 && Time.unscaledTime >= asks) { asks = Time.unscaledTime + 20f; if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper != null && keeper.Engine != null) keeper.Engine.Beside("lair", "terror_" + land, v => { if (v != null && here == land) { var d = v["done"]; slain = d.Kind == JsonKind.Bool && d.Bool; } }); }
+                 if (all.Count > 0 && clock != null) foreach (var o in all) { if (!o.body.Here) { ByHour(o, clock); if (Out(o)) Appear(o, you); } }
+             }
+-            if (all.Count == 0 || clock == null) return; float dt = Mathf.Min(Time.deltaTime, 0.1f); foreach (var o in all) if (o.body.Here) Walk(o, clock, you, dt);
++            if (all.Count == 0 || clock == null) return; float dt = Mathf.Min(Time.deltaTime, 0.1f); foreach (var o in all) if (o.body.Here) Walk(o, clock, you, dt); Pushed();
+         }
+ 
+         /// <summary>How far along they are by the hour, less what they were kept waiting.</summary>

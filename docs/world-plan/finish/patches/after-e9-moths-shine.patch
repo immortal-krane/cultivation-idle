@@ -1,0 +1,117 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Beast.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Beast.cs
+index ed7abe0e6..288d479a4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Beast.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Beast.cs
+@@ -40,6 +40,10 @@ namespace AscendantDao.Game
+         BeastManner.Pose back; float left; // how it stood drawn back, and how much of that is left once it lets go
+         void LetGo() { if (wind >= 0f) left = 1f; wind = -1f; }
+ 
++        /// <summary>A light of its own, for what shines in the dark (School.Moths.cs). One with bones has none.</summary>
++        internal void Shine(Color own_) { ownLight = own_; if (own != null) own.SetColor(Glow, own_); }
++        internal float Shines { get { return ownLight.maxColorComponent; } }
++
+         void Start() { Kind = BeastManner.Of(name); if (own != null) ownLight = own.GetColor(Glow); }
+ 
+         /// <summary>Struck, along `way` over the ground, `much` 0 to 1: it gives that way and comes back. Its feet, and where Herd.cs has it, stay.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Moths.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Moths.cs
+new file mode 100644
+index 000000000..4cfe84981
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Moths.cs
+@@ -0,0 +1,18 @@
++// The moths of the Loom Trees shine when it is dark, and not by day (School.Moths.cs; -only moths). With -darkmoths it must say FAIL.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void MothsPart() { More["moths"] = t => t.MothsRun(); }
++
++        IEnumerator MothsRun()
++        {
++            Weather.Here.Hold("clear"); k.clock.hour = 21f; var by = new Vector3(-6645f, 0f, 4535f); by.y = w.world.CoarseHeight(by.x, by.z) + 2f; yield return Put(by, 0f); float least = 0f; Vector3 at = Vector3.zero; int n = 0;
++            yield return Until(() => (n = School.MothsOut(out least, out at)) > 0 && least > 0.5f, 40f); Say(n > 0, "moths: " + n + " out at nine in the evening"); if (n == 0) yield break; Say(least > 0.5f, "moths: the least of them shines " + least.ToString("0.00"));
++            yield return From(at + new Vector3(3.2f, 0.4f, 3.2f), at, "moths-night"); k.clock.hour = 18.1f; yield return new WaitForSecondsRealtime(1f); School.MothsOut(out least, out at); Say(least < 0.5f, "moths: at six it is " + least.ToString("0.00")); yield return From(at + new Vector3(3.2f, 0.4f, 3.2f), at, "moths-dusk");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Moths.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Moths.cs.meta
+new file mode 100644
+index 000000000..810cc0ac1
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Moths.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: e2906d4b7fa14c538b3d1e6f0a95c748
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
+index 12e1f8885..543f82012 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Beasts.cs
+@@ -22,7 +22,7 @@ namespace AscendantDao.Game
+             public string id = "", body = ""; public bool eyes; public float tall, longs; public int nth, least = 1, most = 1; public uint seed; public readonly List<Turn> day = new List<Turn>(); public Turn now;
+             public GameObject go; public Beast beast; public ResourceRequest coming; public CapsuleCollider solid; public Renderer[] skins; public bool none, rose, hidden;
+             public Vector3 at, stood; public float yaw, bears, y, low, height, speed, tried, outBy = 1f; public int step = -1, door;
+-            /* of a flock that is driven: it has been set going, the task it was for is over, how far along the line it is, and how far beside it */ public bool driven, over; public float along, off;
++            /* of a flock that is driven: it has been set going, the task it was for is over, how far along the line it is, and how far beside it */ public bool driven, over; public float along, off; /* how brightly it shines (School.Moths.cs) */ public float shone;
+         }
+ 
+         const float WildSeen = 150f, WildGone = 180f, Goes = 1.3f; static readonly string[] WildLists = { "eyes", "beasts" };
+@@ -124,7 +124,7 @@ namespace AscendantDao.Game
+             Vector3 on; bool ok = About(at, t.up, out on); y = on.y; return ok;
+         }
+ 
+-        static void Gone(Wild w) { if (w.go != null) Destroy(w.go); w.go = null; w.beast = null; w.solid = null; w.skins = null; w.coming = null; w.tried = 0f; w.hidden = w.rose = w.driven = w.over = false; w.step = -1; }
++        static void Gone(Wild w) { if (w.go != null) Destroy(w.go); w.go = null; w.beast = null; w.solid = null; w.skins = null; w.coming = null; w.tried = 0f; w.hidden = w.rose = w.driven = w.over = false; w.step = -1; w.shone = 0f; }
+ 
+         /// <summary>Everybody of this kind at a place. True while any of them is still drawn.</summary>
+         bool Wilds(Place p, Vector3 you, float h, bool far)
+@@ -173,7 +173,7 @@ namespace AscendantDao.Game
+                 if (w.height > 0.7f && t.does != "flies") { var on = new GameObject("Solid"); on.layer = 2; on.transform.SetParent(w.go.transform, false); w.solid = on.AddComponent<CapsuleCollider>(); w.solid.direction = 2; w.solid.radius = Mathf.Max(0.1f, Mathf.Min(w.beast.half * 0.8f, w.beast.tall * 0.45f)); w.solid.height = w.beast.deep * 0.85f; w.solid.center = Vector3.up * w.beast.tall * 0.45f; } // nobody walks through it; no eye and no ray minds it
+                 return;
+             }
+-            float d = Flat(w.at, you); if (far || d > WildGone || Underground.Now != null || t == null && (d > 60f || folk.OutOfSight(w.at, you))) { Gone(w); return; }
++            if (w.body == Moth) Glows(w, h); float d = Flat(w.at, you); if (far || d > WildGone || Underground.Now != null || t == null && (d > 60f || folk.OutOfSight(w.at, you))) { Gone(w); return; }
+             float dt = Mathf.Min(Time.deltaTime, 0.1f); if (dt <= 0f) return; bool doors = t != null && t.doors != null;
+             if (w.driven) { Drove(w, you, dt); return; }
+             // To where it should be by its own feet, unless that is far or nobody is near enough to mind.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moths.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moths.cs
+new file mode 100644
+index 000000000..ec7b9a539
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moths.cs
+@@ -0,0 +1,25 @@
++// The soul moths that fly at the new places (the Loom Trees of the Venom Jungle, from six in the evening) have a little light of their own: their wings shine pale as it gets dark, and one of them
++// lights the leaves round it. Without it they could not be seen at dusk (FAULTS.md). By day nothing of it is there. -darkmoths leaves it out.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class School
++    {
++        const string Moth = "soulMoth"; static readonly bool darkMoths = Route.Flag("-darkmoths"); static readonly Color MothPale = new Color(0.62f, 0.86f, 0.8f, 0f);
++
++        static void Glows(Wild w, float h)
++        {
++            if (darkMoths || w.beast == null) return; float dark = DayClock.Evening(h); if (Mathf.Abs(dark * 1.5f - w.shone) < 0.02f) return; w.shone = dark * 1.5f; w.beast.Shine(MothPale * w.shone); if (w.nth != 0) return;
++            var lit = w.go.GetComponentInChildren<Light>(true);
++            if (lit == null) { var go = new GameObject("Moth light"); go.transform.SetParent(w.go.transform, false); lit = go.AddComponent<Light>(); lit.type = LightType.Point; lit.color = new Color(0.72f, 1f, 0.9f); lit.range = 6f; lit.shadows = LightShadows.None; }
++            lit.intensity = 1.6f * dark; lit.enabled = dark > 0.02f;
++        }
++
++        /// <summary>For the check: how many of them are drawn, how brightly the least of them shines, and where one is.</summary>
++        internal static int MothsOut(out float least, out Vector3 at)
++        {
++            least = 99f; at = Vector3.zero; int n = 0; if (Here != null) foreach (var p in Here.places) foreach (var w in p.wilds) if (w.body == Moth && w.beast != null) { n++; least = Mathf.Min(least, w.beast.Shines); if (n == 1 || w.nth == 0) at = w.go.transform.position; } return n;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moths.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moths.cs.meta
+new file mode 100644
+index 000000000..a8cf3dda3
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moths.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: c7e15f3a90d24b6e8a1f5b72d3c48e06
