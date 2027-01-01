@@ -364,7 +364,7 @@ All 21 are walked from one end to the other, 9 without a snag. The walker came p
 
 ## From the walks of the Marsh and the Wilds on the second PC (World-e6, 31 December)
 
-- **Root Sage's Tree, Southern Wilds:** the walk over open ground stops at 9576.5/-4594.0, 61.3 m high, 5.5 m before its end. Not known what stands there; no picture.
+- **Root Sage's Tree, Southern Wilds:** the walk over open ground stops at 9576.5/-4594.0, 61.3 m high, 5.5 m before its end. The walk was stopped by a tree trunk on the check’s straight line. **But the place itself is at fault:** no way up to the tree on foot was found, and the sage stands 32 to 42 m away at the foot of the hill (lands-13-16, from the built land, not played). Mend: `patches/after-e8-sage-in-his-tree`.
 - **Not a fault of the game:** the tasks pale (Nine-Shade Lotus Water), oldEye (Basking Banks) and wave (Other Lampwick) open only to somebody who told enough right at "Tell one from another", and the tour opens that page without answering. `test-account.mjs ready` gives that eye since 1 January. Dry Boot's bones is a guess with one try a day; it came right in a later sitting, and notebook after it.
 
 ## Houses in World-e8 (31 December, groups `rooms-*`)

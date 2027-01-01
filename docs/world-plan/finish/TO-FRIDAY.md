@@ -5,12 +5,12 @@ Made by `node docs/world-plan/finish/to-friday.mjs --write`; do not edit. Sorted
 | Closed by | Rows |
 | --- | --- |
 | Results that are only on the second PC, or here and not read yet (named below) | 1 |
-| One run that closes many | 1205 |
+| One run that closes many | 1248 |
 | One picture | 195 |
-| A build first | 102 |
+| A build first | 101 |
 | The owner | 42 |
 | Unclear | 1 |
-| **Open together** | **1546** |
+| **Open together** | **1588** |
 
 ## Runs, the most rows for a minute first
 
@@ -60,10 +60,10 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | pictures-venomJungle | 5 | 3 | 1.7 | this | World-e5 or e6 | measured: 6.6 s a picture |
 | asks-cloudpiercer | 9 | 6 | 1.5 | second | World-e5 or e6 | measured |
 | asks-thousandIsles | 9 | 6 | 1.5 | second | World-e5 or e6 | measured |
+| houses | 266 | 180 | 1.5 | either | World-e6 | guess |
 | uses-redDust | 4 | 3 | 1.3 | this | World-e5 or e6 | measured |
 | festivals-redDust | 8 | 6 | 1.3 | this | World-e5 or e6 | measured |
 | pictures-fallenBattlefield | 4 | 3 | 1.3 | this | World-e5 or e6 | measured: 6.6 s a picture |
-| houses | 224 | 180 | 1.2 | either | World-e6 | guess |
 | sitting-blackwindMarsh | 7 | 6 | 1.2 | second | World-e6 | measured |
 | sitting-mirageSands | 7 | 6 | 1.2 | second | World-e5 or e6 | measured |
 | people-day | 34 | 30 | 1.1 | either | World-e5 or e6 | guess |
@@ -136,12 +136,12 @@ The rows are the most that a run can close. A sitting ends only the tasks whose 
 | festivals-mirageSands | 1 | 6 | 0.2 | second | World-e5 or e6 | measured |
 | places-frostpeak | 11 | 74 | 0.1 | second | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-emberWastes | 8 | 55 | 0.1 | this | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
+| places-southernWilds | 5 | 42 | 0.1 | second | World-e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-mirageSands | 4 | 36 | 0.1 | second | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | hand-blackwindMarsh | 1 | 10 | 0.1 | second | World-e6 | guess: 4 a row |
 | hand-fallenBattlefield | 1 | 10 | 0.1 | this | World-e5 or e6 | guess: 4 a row |
 | hand-southernWilds | 1 | 10 | 0.1 | second | World-e6 | guess: 4 a row |
 | hand-leviathanCoast | 1 | 10 | 0.1 | this | World-e5 or e6 | guess: 4 a row |
-| places-southernWilds | 4 | 42 | 0.1 | second | World-e6 | measured: 1.6 a walk, 0.5 for its pictures |
 | places-cloudpiercer | 4 | 48 | 0.1 | second | World-e5 or e6 | measured: 1.6 a walk, 0.5 for its pictures |
 
 How each is played:
@@ -415,7 +415,7 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 
 - E021.2b: flour collection | waits for World-e6, which has the flour
 
-**World-e6, then a look** (62)
+**World-e6, then a look** (61)
 
 - E048.1c: independent mining and processing | The mining is proven with the mend (World-e6). The twins would not take the order, for four other things were being made already (e5/uses-azureFoothills); on an account w
 - E077.1a: accessible mines | The bench works with the mend (World-e6): seven cold iron ore in the bag. But "The upper gallery" stands at the corner of a brick house in a yard, no mine to be seen (FAU
@@ -445,7 +445,6 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - E341.play: Played in the packed game: found from its clue or the map, walked to, entered, everything  | World-e6, second PC: all tasks done, came back, saved. Its caves were walked through (World-e7, mouths). Still coming there by what one knows, at low water, and a person 
 - E342.play: Played in the packed game: found from its clue or the map, walked to, entered, everything  | World-e6, second PC: all else yes, 121 m walked. A person finds it by its clue, a goat path from the cape
 - E343.play: Played in the packed game: found from its clue or the map, walked to, entered, everything  | By the script all yes on the second PC (World-e6, readied; hallOfSharedBreath 122 m of road walked in). Only its two pictures, by day and by night, have to be looked at: 
-- E344.play: Played in the packed game: found from its clue or the map, walked to, entered, everything  | World-e6, second PC: the walk stops at 9576.5/-4594.0, 5.5 m before the end (FAULTS.md); all else yes. And a person finds it by its clue, the one tree with no birds in it
 - E345.play: Played in the packed game: found from its clue or the map, walked to, entered, everything  | By the script all yes on the second PC (World-e6, readied; silentSawyard 122 m of road walked in). Only its two pictures, by day and by night, have to be looked at: they 
 - E346.play: Played in the packed game: found from its clue or the map, walked to, entered, everything  | By the script all yes on the second PC (World-e6, readied; upperleaf 122 m of road walked in). Only its two pictures, by day and by night, have to be looked at: they lie 
 - E347.play: Played in the packed game: found from its clue or the map, walked to, entered, everything  | By the script all yes on the second PC (World-e6, readied; cordsEnd 87 m of road walked in). Only its two pictures, by day and by night, have to be looked at: they lie on
@@ -584,10 +583,10 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **pictures-venomJungle**: E204.1a, E218.1, E219.r1, E223.1a, E234.1c
 - **asks-cloudpiercer**: E170.1d, E181.1b, E184.1a, E192.1a, E192.1b, E192.1c, E193.2a, E193.2b, E193.2d
 - **asks-thousandIsles**: E437.1c, E441.2b, E448.1c, E451.2a, E453.1a, E453.1b, E453.1c, E453.1d, E454.1e
+- **houses**: E456.2, E456.3, E456.4, E456.5, E456.6, E456.7, E456.8, E456.9, E456.10, E456.11, E456.12, E456.13, E456.14, E456.15, E456.16, E456.play, E457.1a, E457.1b, E457.1c, E457.1d, E457.2a, E457.2b, E457.2c, E457.2d, E457.play, E458.1a, E458.1b, E458.2a, E458.2b, E458.2c, E458.2d, E458.2e, E458.3, E458.play, E459.1a, E459.1c, E459.1d, E459.1e, E459.1f, E459.1g, E459.2a, E459.2b, E459.2c, E459.2d, E459.2e, E459.play, E460.1a, E460.1b, E460.1c, E460.1d, E460.1e, E460.1f, E460.1g, E460.2a, E460.2b, E460.play, E461.1a, E461.1b, E461.1c, E461.1d, E461.1e, E461.1f, E461.1g, E461.play, E462.1a, E462.1b, E462.1c, E462.1d, E462.2a, E462.2c, E462.2d, E462.2e, E462.2f, E462.2g, E462.play, E463.1a, E463.1b, E463.1c, E463.1d, E463.1e, E463.1f, E463.1g, E463.1h, E463.play, E464.1a, E464.1b, E464.1c, E464.1d, E464.1e, E464.1f, E464.1g, E464.1h, E464.play, E465.3, E465.4, E465.5, E465.7, E465.8, E465.9, E465.10, E465.11, E465.12, E465.13, E465.play, E466.1a, E466.1b, E466.1c, E466.1d, E466.1e, E466.1f, E466.1g, E466.1h, E466.1i, E466.1j, E466.2, E466.play, E467.3, E467.4, E467.5, E467.6, E467.7, E467.8, E467.9, E467.10, E467.11, E467.12, E467.13, E467.14, E467.15, E467.16, E467.17, E467.18, E467.19, E467.20, E467.21, E467.22, E467.23, E467.24, E467.25, E467.play, E468.1, E468.3, E468.4, E468.5, E468.7, E468.8, E468.9, E468.10, E468.11, E468.12, E468.13, E468.14, E468.15, E468.16, E468.17, E468.18, E468.20, E468.play, E469.1a, E469.1b, E469.1c, E469.1d, E469.1e, E469.1f, E469.1g, E469.1i, E469.2, E469.4a, E469.4b, E469.play, E470.1a, E470.1b, E470.1d, E470.1e, E470.1f, E470.1g, E470.1h, E470.1i, E470.2a, E470.2b, E470.play, E471.1a, E471.1b, E471.1e, E471.1f, E471.1g, E471.1h, E471.3a, E471.play, E472.1, E472.3, E472.4, E472.5, E472.6, E472.7, E472.8, E472.10, E472.11, E472.12, E472.14, E472.play, E005.3b, E005.r1, E010.3, E017.2e, E042.2a, E042.2b, E042.2c, E042.2e, E057.1, E097.r1, E101.2, E103.r1, E109.r1, E162.1b, E175.r1, E201.1a, E394.r1, E397.1a, E440.1b, S1239, S1240, S1241, S1242, S1243, S1244, S1245, S1246, S1247, S1248, S1249, S1250, S1251, S1252, S1253, S1255, S1258, S1259, S1260, S1261, S1262, S1263, S1265, S1266, S1267, S1268, S1269, S1270, S1272, S1273, S1274, S1276, S1277, S1278, S1279, S1280, S1281, S1282, S1294, S1405, S1406, S1407, S1420, S1582, S1583, S1588
 - **uses-redDust**: E057.2a, E058.1, E073.1, E074.1c
 - **festivals-redDust**: E080.1a, E080.1b, E080.1c, E081.1a, E081.1b, E082.2a, E082.2b, E082.2c
 - **pictures-fallenBattlefield**: E316.r1, E323.2a, E326.2, E329.1
-- **houses**: E456.2, E456.3, E456.4, E456.5, E456.6, E456.7, E456.8, E456.9, E456.10, E456.11, E456.15, E456.play, E457.1b, E457.1c, E457.2d, E457.play, E458.1a, E458.1b, E458.2a, E458.2c, E458.2d, E458.2e, E458.3, E458.play, E459.1a, E459.1c, E459.1d, E459.1f, E459.play, E460.1a, E460.1b, E460.1c, E460.1d, E460.1e, E460.1g, E460.2a, E460.2b, E460.play, E461.1b, E461.1c, E461.1d, E461.1g, E461.play, E462.1a, E462.1b, E462.1c, E462.1d, E462.2a, E462.2c, E462.2d, E462.2e, E462.2f, E462.2g, E462.play, E463.1a, E463.1d, E463.1g, E463.1h, E463.play, E464.1a, E464.1b, E464.1c, E464.1d, E464.1f, E464.1h, E464.play, E465.3, E465.4, E465.5, E465.7, E465.8, E465.9, E465.10, E465.11, E465.12, E465.13, E465.play, E466.1a, E466.1b, E466.1c, E466.1e, E466.1g, E466.1h, E466.1i, E466.1j, E466.2, E466.play, E467.5, E467.6, E467.7, E467.8, E467.9, E467.10, E467.11, E467.12, E467.13, E467.14, E467.15, E467.16, E467.17, E467.18, E467.19, E467.21, E467.22, E467.23, E467.24, E467.play, E468.1, E468.3, E468.4, E468.5, E468.7, E468.8, E468.9, E468.10, E468.11, E468.12, E468.13, E468.14, E468.16, E468.17, E468.18, E468.20, E468.play, E469.1a, E469.1c, E469.1d, E469.1e, E469.1f, E469.1g, E469.1i, E469.2, E469.4a, E469.4b, E469.play, E470.1a, E470.1b, E470.1d, E470.1e, E470.1f, E470.1h, E470.1i, E470.2a, E470.2b, E470.play, E471.1b, E471.1e, E471.1h, E471.3a, E471.play, E472.3, E472.4, E472.5, E472.6, E472.7, E472.10, E472.11, E472.14, E472.play, E005.3b, E005.r1, E010.3, E017.2e, E042.2a, E042.2b, E042.2c, E042.2e, E057.1, E097.r1, E101.2, E103.r1, E109.r1, E162.1b, E175.r1, E201.1a, E394.r1, E397.1a, E440.1b, S1239, S1240, S1241, S1242, S1243, S1244, S1245, S1246, S1247, S1248, S1249, S1250, S1251, S1252, S1253, S1255, S1258, S1259, S1260, S1261, S1262, S1263, S1265, S1266, S1267, S1268, S1269, S1270, S1272, S1273, S1274, S1276, S1277, S1278, S1279, S1280, S1281, S1282, S1294, S1405, S1406, S1407, S1420, S1582, S1583, S1588
 - **sitting-blackwindMarsh**: E237.1b, E238.1b, E248.1, E249.2, E253.1, E255.2, E262.1
 - **sitting-mirageSands**: E414.2d, E415.1, E417.1g, E418.1a, E425.2d, E427.1c, E433.1d
 - **people-day**: E005.3a, E019.2, E042.1, E087.r2, E103.r2, E111.1a, E111.r1, E184.o1, E242.r1, E281.r1, E316.1a, S1475, S1476, S1477, S1478, S1479, S1480, S1481, S1482, S1483, S1484, S1485, S1486, S1487, S1488, S1489, S1490, S1491, S1493, S1497, S1499, S1501, S1503, S1614
@@ -660,10 +659,10 @@ New Blender pieces (to be named by Thursday, 9:00): E067.r1, E095.1a, E216.1c, E
 - **festivals-mirageSands**: E431.2a
 - **places-frostpeak**: E130.play, E133.play, E143.play, E146.play, E147.play, E150.play, E151.play, E153.play, E157.play, E165.play, E168.play
 - **places-emberWastes**: E364.play, E368.play, E371.play, E372.play, E373.play, E377.play, E379.play, E390.play
+- **places-southernWilds**: E344.play, E358.play, E359.play, E360.play, E361.play
 - **places-mirageSands**: E419.play, E422.play, E431.play, E432.play
 - **hand-blackwindMarsh**: E249.r1
 - **hand-fallenBattlefield**: E321.r1
 - **hand-southernWilds**: E354.r1
 - **hand-leviathanCoast**: E399.r1
-- **places-southernWilds**: E358.play, E359.play, E360.play, E361.play
 - **places-cloudpiercer**: E181.play, E192.play, E193.play, E195.play
