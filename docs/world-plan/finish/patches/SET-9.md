@@ -1,0 +1,58 @@
+# SET 9: what World-e9 holds, and in which order it is made
+
+Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it is built or played. Unity starts only on the coordinator's word.** The list is `set-9.txt`, in the order in which the patches go on; the story patch is not in it yet (below).
+
+## First, without Unity
+
+1. The night's script of World-e8 to its end, then the houses' buttons clicked (`World-e8-check`, by itself).
+2. The aimed views of prep-6-8 and the short runs of ex-lands-2, in World-e8.
+3. **The code of this list in a copy of World-e8**, as with `World-e8-check`: the code is compiled outside Unity and laid into the copy. So `room-lines`, `turn-in-time` and the story patch can be played before any land is built, and what fails comes off the list. `life-ends` also needs the engine built anew in that copy. Not made yet.
+
+## The patches
+
+| Patch | Land | What a player would notice | Before it goes in, and after |
+|---|---|---|---|
+| `after-e8-quarter-rail` | **Marsh** | one can step on to the boardwalk of the Outer Quarter from the road | after: walk `moonPiles` |
+| `after-e8-sage-in-his-tree` | **Wilds** | one can walk to the Root Sage, and he sits inside his tree | after the patch `node scripts/ship-map.mjs` (the mark moves), then the engine anew; after: `--only rootSagesTree` |
+| (in the plan since a8e6a40ef) | **Frostpeak** | the bathing apes are seen in their pool | after: the views `apes-*` |
+| `after-e6-ember-on-the-wall` | **Ember** | the small scorpions of Emberhook sit on the walls | one line of code belongs to it; after: Emberhook by night |
+| `after-e8-room-lines` | code | every thing in an inn, teahouse, refectory, armoury, talisman hall and star hall can be used. **Cooking at an inn is one press more** | the seven houses with `-savecheck rooms -pages`, then `-savecheck acts` |
+| `after-e7-life-ends` | code, engine | a life that ends of old age is told, and the buttons stop | `-only lifeend` with the old-age save, then `nextlife`. The engine anew |
+| `after-e7-turn-in-time` | code | perhaps: the view is no longer in one's hair in tight doors | **only if** the cross tower and the divers' house show fewer seconds than with `-lateturn`; measure with `-lookcost` |
+| `after-e8-two-walks` | check | nothing | last, and only when the Marsh **and** the Wilds are both built |
+
+**The story patch:** one only, never two. `after-e8-story-steps` and `after-e7-silent-tales` mend the same four stories. living-world makes the one; it goes in after `room-lines`, which fits with `after-e8-story-steps` too.
+**`after-e8-story-steps` does not compile as it is:** it adds a `Stories.First()`, and the class has a list called `First` already (`Stories.Book.cs:19`; CS0102 at `Stories.cs:289`). With another name for the new one, also in `Rig.cs`, everything compiles.
+
+## What was tried (1 January, 01:35 to 01:40)
+
+- All eight patches, `after-e8-story-steps` among them, go on one after the other without a clash.
+- Compiled against World-e8's own libraries, outside Unity, as the game's code: without the story patch 0 errors; with it the one above, and 0 once it is renamed. The editor's code was not compiled; no patch changes it.
+- The tests of the plans: see the end of this file.
+
+## Order of the build
+
+1. Look whether Unity may run (the word, no game of the owner's, 11 GB free on C:, 15 GB of memory).
+2. Put on the patches, `ship-map.mjs`, `ship-spots.mjs`, the engine; then the tests of the plans.
+3. Build Marsh, Wilds, Frostpeak, Ember, each once. Count people, houses and rows against today's after each. Frostpeak took about 17 minutes last time.
+4. Join and borders (about 14 minutes), pack (about 39), into a folder of its own. Save version stays 172.
+5. Play the rows above, then walk the four lands' ways again, since their ground is new.
+
+## Found for these four lands, and not written yet
+
+If each is to be built once, these must be written before step 2. Without a patch they stay out.
+
+| Land | What | Row | Whose |
+|---|---|---|---|
+| Ember | the Ashen Wanderers' camp by the river (4632/138) stands in Cooling Ford's vegetable beds | FAULTS.md | ex-lands-2 |
+| Ember | the lanes of the Warm Snow Hermitage and the Twin Basin Baths on steep ground: does one come up on foot without a snag? | E368.play, E372.play | ex-lands-2 |
+| Ember | bushes and a dead tree over the moat's lava | FAULTS.md | ex-lands-2 |
+| Frostpeak | the Kite Jump (2237.9/2337.8) stops 2.9 m short, the foot of the Thunder Monastery (3761.7/2342.0) 5.8 m. Seen in World-e5; Frostpeak was built again since, so first walk them in World-e8 | FAULTS.md | ex-lands-2 |
+| Marsh | the python lies on the stair of the Tomb of the Ninth Serpent, and one walks through it: to the foot of the stair, to one side | E244.r1 | ex-lands-3 |
+| Marsh | the lane to the Basking Banks goes through a gully half a metre under water (-3254/-3404) | FAULTS.md | ex-lands-3 |
+| Marsh | no eel trap by the water at Eelgrass | L1702 | ex-lands-3 |
+| Wilds | the Tents of the Long Grass stand in the wood: 13 to 23 of 35 pieces have a trunk through them at each stop | FAULTS.md | ex-lands-3 |
+
+Code, in no land: the town in the water off the Other Lampwick is six dark boards (E255.1); the water of the Dry Aqueduct is a stiff pale pole (E064.1); the door of `cabinC` is not found by the check (its name only).
+
+Not for this build, for they lie in other lands: Dewfield's sluice, Goldsteps' pier, the Seclusion Terrace, Hornfold, the Strangler Court, Array Works, Plumbank. Left as they are: the Pill Terraces.
