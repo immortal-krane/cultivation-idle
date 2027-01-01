@@ -1,5 +1,7 @@
 # after-e7-silent-tales: four small stories that fell silent can go on
 
+**REPLACED on 1 January by [after-e8-story-steps](after-e8-story-steps.md), which has the best of both. Do not put this one in: they change the same lines.**
+
 **Written on 1 January, for L1546, L1566, L1567 and L1735. Compiled together with `after-e7-life-ends` and `after-e7-turn-in-time`: 0 errors. NOT PLAYED. The causes are read in the code, not seen in the game.**
 
 | Step | What a player met | Why | The mend |
