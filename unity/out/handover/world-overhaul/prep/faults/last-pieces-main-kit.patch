@@ -1,0 +1,35 @@
+diff --git a/art/blender/steamkit/homes.py b/art/blender/steamkit/homes.py
+index f21e80255..1401574a3 100644
+--- a/art/blender/steamkit/homes.py
++++ b/art/blender/steamkit/homes.py
+@@ -70,10 +70,11 @@ def kin(spec, sockets, r, plaster):
+     pot(r, r.at(s * (X - 0.3), y0 + 0.35, z))
+     rack(r, r.at(s * (X - 0.24), ly - 0.1, z, -90 * s), 1.1, 'pottery', h=1.7, levels=3) if X - abs(dx) > 1.0 else None
+     tx = -s * (X - 1.25)
+-    T = r.at(tx, ly, z)
+-    lamp(r, tx, ly, top - 0.2, drop=0.55, reach=6.5)
++    ty = ly + (0.15 if spec['name'].startswith('resCommonI') else 0)  # in the narrow house the near stool stood 0.63 m from the front wall, and a body is 0.70 m wide
++    T = r.at(tx, ty, z)
++    lamp(r, tx, ty, top - 0.2, drop=0.55, reach=6.5)
+     lamp(r, sx, ly, top - 0.2, drop=0.4, reach=4.5)
+-    table(r, T, w=0.9, d=1.5, seats=4, only=(0, 3 if s > 0 else 2, 1), sitters=[(0, come + [(dx, ly - 1.4), (tx, ly - 1.6)]), (3 if s > 0 else 2, come + [(dx, ly)])])
++    table(r, T, w=0.9, d=1.5, seats=4, only=(0, 3 if s > 0 else 2, 1), sitters=[(0, come + [(dx, ty - 1.4), (tx, ty - 1.6)]), (3 if s > 0 else 2, come + [(dx, ty)])])
+     tea_things(r, T, cups=4)
+     altar(r, r.at((gd + sx - s * 0.25) / 2, yp - 0.28, z))  # against the wall between the doorway and the stove
+     # behind: beds side by side under the back wall, all their heads to it
+diff --git a/art/blender/steamkit/kits.py b/art/blender/steamkit/kits.py
+index 1ad4a7252..46d59b075 100644
+--- a/art/blender/steamkit/kits.py
++++ b/art/blender/steamkit/kits.py
+@@ -310,6 +310,11 @@ def _logs(m, x0, x1, y0, y1, z0, z1, holes=()):
+             for a, b in runs(side, y0 - 0.3, y1 + 0.3, z + r):
+                 P.pole(m, (x, a, z + r), (x, b, z + r), r, wood['Y'], n=6)
+         z += 2 * r * 0.96
++    for side, a, b, foot, head in holes:  # a board up each side of a door, over the cut ends of the logs
++        if side != 'F' or foot > z0 + 0.4:
++            continue
++        for x, s in ((a, 1), (b, -1)):
++            m.box((min(x - s * 0.02, x + s * 0.04), y0 - 0.1, z0), (max(x - s * 0.02, x + s * 0.04), y0 + 0.24, head + 0.02), wood['Z'])
+ 
+ 
+ def _thatched_lod2(name, w, d, top_z, look):

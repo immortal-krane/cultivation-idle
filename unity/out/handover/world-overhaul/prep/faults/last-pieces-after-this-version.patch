@@ -1,0 +1,68 @@
+diff --git a/art/blender/steamkit/cave_leviathanCoast.py b/art/blender/steamkit/cave_leviathanCoast.py
+index 24f255a06..3f00b41c0 100644
+--- a/art/blender/steamkit/cave_leviathanCoast.py
++++ b/art/blender/steamkit/cave_leviathanCoast.py
+@@ -94,14 +94,37 @@ def cradle_cave(c):
+ 
+ # -- the Street behind the Gate ------------------------------------------------------------------------------------------------------
+ 
++SILL = 3.0  # how far one lands above the street: water up to 2.6 leaves the landing dry
++
++
+ def street(c):
+     ends = 62.0
+-    c.tunnel([(0, 0.95, 0), (0, 5, 0)], 1.8, 3.4, 2.4)
++    c.tunnel([(0, 0.95, 0), (0, 5, 0)], 1.8, 5.9, 2.4)
+     c.tunnel([(0, 5, 0), (0, 10, 0)], 6.0, 6.0, 2.4)
+     c.tunnel([(0, 17, 0), (0, ends - 9, 0)], 11.4, 10.0, 3.0)
+-    c.shaft(0, 1.55, 2.6, 15.0, 1.3)
++    c.shaft(0, 1.55, SILL + 2.2, 15.0, 1.3)
+     c.carve(*sea())
++    was = len(c.cols), len(c.spots), len(c.lights)
+     ladder_in(c, 15.0, reach=11.0)
++    for b in c.cols[was[0]:]:
++        b[2] += SILL
++        b[5] += SILL
++    for s in c.spots[was[1]:] + c.lights[was[2]:]:
++        s['z'] = round(s['z'] + SILL, 3)
++    for s in c.spots[was[1]:]:
++        s['y'] = min(s['y'], 2.9)
++    pier = P.flat('#7d8b88', name='underGateStone', scale=1.4, depth=0.16)
++    c.m.box((-1.75, -0.6, -0.1), (1.75, 3.3, SILL), pier, skip=('bottom',))  # the pier one lands on
++    c.m.box((-1.85, -0.6, SILL - 0.3), (1.85, 3.4, SILL - 0.12), pier)
++    c.cols.append([-1.75, -0.6, -0.1, 1.75, 3.3, SILL])
++    for k in range(15):  # and its stair, 15 steps down to the forecourt
++        c.m.box((-1.3, 3.3 + 0.32 * k, -0.1), (1.3, 3.3 + 0.32 * (k + 1), SILL - 0.19 * (k + 1)), pier, skip=('bottom',))
++        c.cols.append([-1.3, 3.3 + 0.32 * k, -0.1, 1.3, 3.3 + 0.32 * (k + 1), SILL - 0.19 * (k + 1)])
++    for s in (-1, 1):
++        for y, h in ((3.2, SILL), (8.0, 0.1)):
++            c.m.box((s * 1.45 - 0.16, y - 0.16, h - 0.2), (s * 1.45 + 0.16, y + 0.16, h + 0.95), pier)
++        c.m.strut((s * 1.45, 3.2, SILL + 0.72), (s * 1.45, 8.0, 0.82), 0.14, 0.16, pier)
++        c.cols.append([s * 1.45 - 0.17, 3.0, -0.1, s * 1.45 + 0.17, 3.4, SILL + 1])
+     P.stone(0.5, 0.2, hexcol='#8a6a58')
+     wd, wood = P.timber('#4a4238'), P.timber('#6a5c48')
+     # .. the drowned gate, its leaves pushed back
+@@ -121,7 +144,7 @@ def street(c):
+     c.m.box((-2.7, 8.6, 3.0), (2.7, 9.6, 3.5), st)
+     c.m.taper((0, 9.1), 3.5, 4.5, (6.4, 2.2), (4.6, 0.25), P.flat('#46565a', name='underTile46565a', scale=3, depth=0.2, bands=True))
+     c.m.box((-0.8, 8.56, 3.08), (0.8, 8.62, 3.42), P.timber(P.WOOD_DARK)['X'])
+-    mark(c, 'gate', 0, 7.0, 0, 180, 'thing')
++    mark(c, 'gate', 0, 8.6, 0, 180, 'thing')
+     pave = P.flat('#77796a', name='underPavingSea', scale=1.6, depth=0.16)
+     for k in range(45):
+         c.m.taper((0.7 * math.sin(k * 2.3), 10.4 + 1.05 * k), -0.05, 0.025, (1.2 + 0.3 * (k % 3), 0.95), (1.1 + 0.3 * (k % 3), 0.85), pave)
+diff --git a/art/blender/steamkit/cave_thousandIsles.py b/art/blender/steamkit/cave_thousandIsles.py
+index e45fe04ad..061dd6b40 100644
+--- a/art/blender/steamkit/cave_thousandIsles.py
++++ b/art/blender/steamkit/cave_thousandIsles.py
+@@ -273,9 +273,7 @@ def tidelock(c):
+     vault(c, *charts[:4], 4.9, 5.7, ash)
+     # .. the sea door, round, rolled aside, and over it a ship with nine sails
+     c.m.lathe([(0.95, 0.0), (1.4, 0.0), (1.4, 0.24), (0.95, 0.24), (0.95, 0.0)], st, n=24, M=Matrix.Translation((0, 6.2, 1.1)) @ Matrix.Rotation(math.pi / 2, 4, 'X'), smooth=False)
+-    c.m.lathe([(0, 0), (1.05, 0), (1.05, 0.24), (0.17, 0.24), (0.17, 0.1), (0, 0.1)], P.flat('#7c8684', name='underSeaDoor', scale=1.6, depth=0.16), n=24,
+-              M=Matrix.Translation((1.5, 5.92, 1.06)) @ Matrix.Rotation(math.pi / 2, 4, 'X'), smooth=False)
+-    c.cols.append([0.62, 5.6, 0, 2.0, 5.95, 2.1])
++    # its leaf is the kit's seaDoor (lastcaves.py), for the game to roll: open at (1.5, 5.92), shut at (0, 5.92)
+     thing(c, 'door', 0.1, 4.7, 0, 150)
+     for k in range(9):
+         u = -0.8 + 0.2 * k
