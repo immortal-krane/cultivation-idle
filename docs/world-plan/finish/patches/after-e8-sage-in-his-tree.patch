@@ -1,0 +1,186 @@
+diff --git a/shared/world/spots/southernWilds.json b/shared/world/spots/southernWilds.json
+index df7008714..38aca94d0 100644
+--- a/shared/world/spots/southernWilds.json
++++ b/shared/world/spots/southernWilds.json
+@@ -4759,16 +4759,14 @@
+    "name": "The Root Sage's Tree",
+    "status": "flagged",
+    "shape": "yard",
+-   "at": [9520, -4624],
++   "at": [9586, -4643],
+    "reach": 56,
+    "needsReach": 56,
+-   "slope": 0.74,
+-   "falls": 32.6,
++   "slope": 0.1,
++   "falls": 6.0,
+    "wayIn": 62,
+-   "near": "townRedcordWatch 568 m",
+-   "flags": [
+-    "steep: cut into the hill, up to 8 m, under the hollow tree: it wants a wall or a bank at its back"
+-   ],
++   "near": "townRedcordWatch 617 m",
++   "flags": [],
+    "unity": [
+     "things with nothing at their spot to be seen: edge (The edge of the noise), bark (The door of bark), root (A root at the right height)",
+     "marks with no thing to be at, set by the script: beam, flows, gully, oak, pull, sit, tree"
+@@ -4777,10 +4775,10 @@
+    "entries": {
+     "mounds": [
+      {
+-      "at": [9496.62, -4646.75],
+-      "radius": 25.3,
+-      "level": 91.5,
+-      "ease": 16.0,
++      "at": [9580.0, -4646.0],
++      "radius": 28.0,
++      "level": 61.3,
++      "ease": 12.0,
+       "why": "a level floor at The Root Sage's Tree"
+      }
+     ],
+@@ -4790,7 +4788,7 @@
+       "name": "The Root Sage's Tree",
+       "model": "sageTree",
+       "size": [34.0, 34.0, 20.0],
+-      "near": [9496.62, -4646.75],
++      "near": [9572.0, -4650.0],
+       "to": 0,
+       "rise": 0,
+       "on": "level",
+@@ -4811,14 +4809,14 @@
+       "day": [
+        {
+         "hours": [5.5, 17.0],
+-        "at": [9521.96, -4616.88],
+-        "facing": 154,
++        "at": [9573.5, -4651.5],
++        "facing": 62,
+         "does": "stands"
+        },
+        {
+         "hours": [17.0, 21.5],
+-        "at": [9525.22, -4616.68],
+-        "facing": 197,
++        "at": [9573.5, -4651.5],
++        "facing": 62,
+         "does": "stands"
+        }
+       ]
+@@ -4826,94 +4824,94 @@
+     ],
+     "things": {
+      "edge": {
+-      "at": [9529.83, -4620.59],
++      "at": [9597.0, -4637.0],
+       "reach": 2.2
+      },
+      "bark": {
+-      "at": [9520.31, -4615.92],
++      "at": [9581.0, -4644.1],
+       "reach": 2.2
+      },
+      "root": {
+-      "at": [9528.62, -4618.81],
++      "at": [9587.0, -4649.5],
+       "reach": 2.2,
+       "facing": 32
+      },
+      "cup": {
+-      "at": [9528.62, -4617.81],
++      "at": [9587.0, -4648.5],
+       "reach": 2.2
+      }
+     },
+     "marks": {
+      "edge": {
+-      "at": [9529.83, -4620.59],
++      "at": [9597.0, -4637.0],
+       "reach": 2.2,
+       "leave": 12,
+       "facing": 32
+      },
+      "nearer": {
+-      "at": [9529.83, -4620.59],
++      "at": [9597.0, -4637.0],
+       "reach": 2.2,
+       "leave": 6,
+       "facing": 32
+      },
+      "tree": {
+-      "at": [9532.7, -4622.17],
++      "at": [9591.0, -4641.0],
+       "reach": 1.8
+      },
+      "sit": {
+-      "at": [9518.48, -4614.93],
++      "at": [9575.5, -4650.4],
+       "reach": 1.8
+      },
+      "word1": {
+-      "at": [9518.48, -4614.93],
++      "at": [9575.5, -4650.4],
+       "reach": 1.8,
+       "leave": 6,
+-      "facing": 32
++      "facing": 241
+      },
+      "word2": {
+-      "at": [9518.48, -4614.93],
++      "at": [9575.5, -4650.4],
+       "reach": 1.8,
+       "leave": 6,
+-      "facing": 32
++      "facing": 241
+      },
+      "word3": {
+-      "at": [9518.48, -4614.93],
++      "at": [9575.5, -4650.4],
+       "reach": 1.8,
+       "leave": 6,
+-      "facing": 32
++      "facing": 241
+      },
+      "oak": {
+-      "at": [9521.29, -4617.13],
++      "at": [9585.0, -4640.5],
+       "reach": 1.8
+      },
+      "gully": {
+-      "at": [9529.93, -4617.32],
++      "at": [9594.0, -4644.0],
+       "reach": 1.8
+      },
+      "beam": {
+-      "at": [9526.47, -4618.2],
++      "at": [9590.0, -4646.0],
+       "reach": 1.8
+      },
+      "pull": {
+-      "at": [9524.51, -4615.74],
++      "at": [9588.5, -4643.5],
+       "reach": 1.8,
+       "leave": 12,
+       "facing": 32
+      },
+      "flows": {
+-      "at": [9522.07, -4613.72],
++      "at": [9586.5, -4638.0],
+       "reach": 1.8
+      },
+      "sage": {
+-      "at": [9521.96, -4616.88],
++      "at": [9573.5, -4651.5],
+       "reach": 2.4,
+       "who": "sage"
+      },
+      "given": {
+-      "at": [9518.48, -4614.93],
++      "at": [9575.5, -4650.4],
+       "reach": 1.8,
+       "leave": 6,
+-      "facing": 32
++      "facing": 241
+      }
+     },
+     "crowd": []
