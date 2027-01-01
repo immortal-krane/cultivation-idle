@@ -1,0 +1,164 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs b/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs
+index 4ba7d844b..9d88bc492 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs
+@@ -120,7 +120,7 @@ namespace AscendantDao.EditorTools
+ 
+         // ------------------------------------------------------------------ gates
+ 
+-        struct RoadGate { public Vector3 at; public float yaw; public string model; }
++        struct RoadGate { public Vector3 at; public float yaw; public string model; public bool night; /* it has leaves that shut by night (LandNightGates.cs) */ }
+         static readonly List<RoadGate> gateways = new List<RoadGate>();
+ 
+         /// <summary>The road comes back past here on another leg, close enough to run into a gate's post.</summary>
+@@ -134,7 +134,7 @@ namespace AscendantDao.EditorTools
+                 var r = RoadBy(j["road"].AsString()); if (r == null) { report.Add("    no road for a gate: " + j["road"].AsString()); continue; }
+                 var near = U(EN(j["at"])); int at = 6; for (int i = 6; i < r.pts.Count - 6; i++) if (Vector2.Distance(r.pts[i], near) < Vector2.Distance(r.pts[at], near)) at = i;
+                 for (int t = 0; t < 60 && at > 8 && (NearBridge(r.pts[at], 12f) || Vector2.Angle(r.pts[at] - r.pts[at - 5], r.pts[at + 5] - r.pts[at]) > 25f || Doubles(r, at) || Gap(r.pts[at].x, r.pts[at].y) || feet.Exists(f => Vector2.Distance(f.c, r.pts[at]) < Mathf.Max(f.w, f.d) * 0.5f + 10f)); t++) at--; // clear of a bridge's end, of a bend, of the road's next leg up a slope and of any house
+-                var d = (r.pts[at + 4] - r.pts[at - 4]).normalized; var p = r.pts[at]; var g = new RoadGate { at = new Vector3(p.x, r.prof[at], p.y), yaw = YawOfDir(d), model = j["model"].AsString() }; gateways.Add(g);
++                var d = (r.pts[at + 4] - r.pts[at - 4]).normalized; var p = r.pts[at]; var g = new RoadGate { at = new Vector3(p.x, r.prof[at], p.y), yaw = YawOfDir(d), model = j["model"].AsString(), night = j["night"] != null && j["night"].Bool }; gateways.Add(g);
+                 // Its feet stand on level ground at the road's height, and nothing else is put there.
+                 // A gate with a guard room in its tower needs it level under the whole tower and before the door at its back.
+                 var side = new Vector2(-d.y, d.x); if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
+@@ -157,7 +157,7 @@ namespace AscendantDao.EditorTools
+             foreach (var g in gateways)
+             {
+                 if (!InTile(new Vector2(g.at.x, g.at.z), a, b)) continue; var v = kitVars.Find(o => o.name == g.model); if (v == null) { report.Add("    no model for a gate: " + g.model); continue; }
+-                if (root == null) root = new GameObject("Gates over the roads");
++                if (root == null) root = new GameObject("Gates over the roads"); if (g.night) NightLeaves(g.model, g.at, g.yaw, Vector3.one);
+                 if (Deep(kitVars.Find(o => o.name == g.model + "Open")) && OpenBuilding(root.transform, new KitPick { f = new Foot { c = new Vector2(g.at.x, g.at.z), yaw = g.yaw, w = v.w, d = v.d, cat = "", model = "kit:" + g.model }, v = v, at = g.at, yaw = g.yaw, sx = 1f, sz = 1f })) continue; // the rooms in its towers
+                 var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs b/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs
+new file mode 100644
+index 000000000..67d5b22bf
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs
+@@ -0,0 +1,50 @@
++// The leaves that shut a city's gates by night (Game/NightGate.cs). In the kit's own measure (PIECES, G17): zero of a leaf is its hinge's
++// foot; A hangs on the left and runs to +x, B on the right and runs to -x; turned by 0 they are shut. Folded they lie along the way's walls.
++//   a city's own gates have them (cityGateGrand, redGate); a gate over a road (LandGorge.cs, "gates") where the plan says "night": true.
++// With -gatesbare the builder hangs none.
++using System.Collections.Generic;
++using UnityEngine;
++using AscendantDao.Game;
++
++namespace AscendantDao.EditorTools
++{
++    public static partial class FoothillsBuilder
++    {
++        static bool GatesBare { get { return Route.Flag("-gatesbare") || UnityEditor.SessionState.GetBool("-gatesbare", false); } }
++
++        /// <summary>Which leaves a gate takes, how far out its hinges are, and how far before its middle.</summary>
++        static bool LeavesOf(string gate, out string a, out string b, out float x, out float y)
++        {
++            if (gate.EndsWith("Open")) gate = gate.Substring(0, gate.Length - 4); a = "gateLeafA"; b = "gateLeafB"; x = 4.72f; y = -3.1f;
++            if (gate == "cinderGate") { a = "cinderLeafA"; b = "cinderLeafB"; x = 3.55f; y = -1.9f; return true; }
++            return gate == "cityGateGrand" || gate == "redGate";
++        }
++
++        static void NightGates(int a, int b)
++        {
++            if (GatesBare) return;
++            foreach (var p in kitPicks) { string l, r; float x, y; if (p.v != null && p.model == null && InTile(p.f.c, a, b) && LeavesOf(p.v.name, out l, out r, out x, out y)) NightLeaves(p.v.name, p.at, p.yaw, new Vector3(p.sx, HeightOf(p), p.sz)); }
++        }
++
++        static void NightLeaves(string gate, Vector3 at, float yaw, Vector3 size)
++        {
++            string left, right; float x, y; if (GatesBare || !LeavesOf(gate, out left, out right, out x, out y)) return;
++            var a = AnyVariant(left); var b = AnyVariant(right); if (a == null || b == null) { report.Add("    no leaves in the kit for the gate " + gate + ": " + left + ", " + right); return; }
++            var root = new GameObject("Night gate"); root.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); var it = root.AddComponent<NightGate>(); it.leaves = new Transform[2]; it.folded = new[] { -90f, 90f };
++            float lowX = float.MaxValue, highX = float.MinValue, lowZ = float.MaxValue, highZ = float.MinValue;
++            for (int i = 0; i < 2; i++)
++            {
++                // The kit's +x is Unity's -x, and its -y Unity's +z (ToUnity).
++                var hinge = Vector3.Scale(ToUnity(i == 0 ? -x : x, y, 0f), size); var leaf = new GameObject(i == 0 ? "Leaf A" : "Leaf B").transform; leaf.SetParent(root.transform, false); leaf.localPosition = hinge;
++                var go = KitStreet.Place(leaf, i == 0 ? a : b, kitMat, leaf.position, yaw, false); foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
++                // A leaf turns, so it is as thick as it was made: only its length and its height go with the gate.
++                go.transform.localScale = new Vector3(size.x, size.y, 1f); var g = go.GetComponent<LODGroup>(); if (g != null) g.RecalculateBounds();
++                var body = leaf.gameObject.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false; // solid things that move
++                float far = (i == 0 ? a : b).w * size.x; lowX = Mathf.Min(lowX, hinge.x); highX = Mathf.Max(highX, hinge.x); lowZ = Mathf.Min(lowZ, hinge.z - far); highZ = Mathf.Max(highZ, hinge.z + 0.4f);
++                it.leaves[i] = leaf; leaf.localRotation = Quaternion.Euler(0f, it.folded[i], 0f);
++            }
++            it.sweep = new Bounds(new Vector3((lowX + highX) * 0.5f, 3f, (lowZ + highZ) * 0.5f), new Vector3(highX - lowX, 9f, highZ - lowZ));
++            report.Add("    a gate that shuts by night: " + gate + ", " + (-at.x).ToString("0") + " E, " + (-at.z).ToString("0") + " N");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs.meta b/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs.meta
+new file mode 100644
+index 000000000..bd8351d01
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandNightGates.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: c90e3b255b66e1a4dedbc2b88a3fca74
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+index a2ec0623c..4d6a58c48 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+@@ -273,6 +273,7 @@ namespace AscendantDao.EditorTools
+         /// <summary>Drawn with the building's tile, stretched and mirrored as it is (KitTile).</summary>
+         static void OnTile(int a, int b)
+         {
++            NightGates(a, b); // LandNightGates.cs
+             GameObject root = null; Lived();
+             foreach (var o in OnThings())
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/NightGate.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/NightGate.cs
+new file mode 100644
+index 000000000..7cdede1b4
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/NightGate.cs
+@@ -0,0 +1,43 @@
++// A city's gate that shuts by night: two leaves that turn on their hinges at ten in the evening and stand open again from five. Shut, they
++// leave 2.6 m between them, so nobody is ever shut in or out. They wait while the cultivator is where they turn, and nothing is saved.
++// The world builder hangs them (Editor/LandNightGates.cs), open. -gatesopen leaves them so.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class NightGate : MonoBehaviour
++    {
++        public const float Shuts = 22f, Opens = 5f;
++        const float Near = 170f, Slow = 12f, Free = 1f;
++        /// <summary>The leaves, and how far each is turned when it is folded open, in degrees.</summary>
++        public Transform[] leaves = new Transform[0];
++        public float[] folded = new float[0];
++        /// <summary>The ground they turn over, in the gate's own frame.</summary>
++        public Bounds sweep;
++        /// <summary>For the checks: 0 open, 1 shut.</summary>
++        public float Shut { get; private set; }
++        static Walker walker; float next, to; bool near, begun;
++        static readonly bool always = Route.Flag("-gatesopen");
++
++        void Update()
++        {
++            if (always) return;
++            if (Time.time >= next)
++            {
++                next = Time.time + 0.5f; if (DayClock.Now == null) return; to = DayClock.Within(DayClock.Now.hour, Shuts, Opens) ? 1f : 0f;
++                var eye = Camera.main; near = eye != null && (eye.transform.position - transform.position).sqrMagnitude < Near * Near;
++                if (!near || !begun) { begun = true; if (Shut != to && !InTheWay()) { Shut = to; Turn(); } return; } // nobody sees it: it is as it should be
++            }
++            if (!near || Shut == to || InTheWay()) return;
++            Shut = Mathf.MoveTowards(Shut, to, Time.deltaTime / Slow); Turn();
++        }
++
++        bool InTheWay()
++        {
++            if (walker == null) walker = FindAnyObjectByType<Walker>(); if (walker == null) return false;
++            var at = transform.InverseTransformPoint(walker.transform.position); var room = sweep; room.Expand(Free * 2f); return room.Contains(at);
++        }
++
++        void Turn() { float part = Mathf.SmoothStep(0f, 1f, Shut); for (int i = 0; i < leaves.Length; i++) if (leaves[i] != null) leaves[i].localRotation = Quaternion.Euler(0f, folded[i] * (1f - part), 0f); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/NightGate.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/NightGate.cs.meta
+new file mode 100644
+index 000000000..57b330049
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/NightGate.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 9d2b60a41ae721c58c6295992e88a5e1
