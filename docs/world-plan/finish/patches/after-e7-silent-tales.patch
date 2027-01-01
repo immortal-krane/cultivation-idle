@@ -1,0 +1,106 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+index 4495cd0a6..0f9cdc922 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+@@ -266,6 +266,7 @@ namespace AscendantDao.Game
+ 
+         bool Use()
+         {
++            if (at == null && Stories.KeyIsIts) return false; // the screen shows a story's question: the key answers that, and the next press is the seat's or the work's
+             if (!Able || settle >= 0f || Engine.Waiting) return at != null || near != null && settle >= 0f;
+             var by = at ?? near; var t = Told(by);
+             if (t == null || !B(t, "open")) return at != null;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs
+index 37c75d682..8d5157539 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallA.cs
+@@ -153,7 +153,7 @@ namespace AscendantDao.Game
+             stories.Add(new Story { id = "lampByDay", land = "blackwindMarsh", title = "Who Trims the Lamp", beats = new[]
+             {
+                 new Beat { name = "day", site = "hpReedShrine", within = 9f, from = 8f, until = 17f, needs = "hidden|hpReedShrine", line = "By day the flame is hardly to be seen. The glass is clean, and the wick has been cut straight across." },
+-                new Beat { name = "bank", site = "hpReedShrine", within = 9f, from = 3.1f, until = 4.5f, needs = "hidden|hpReedShrine", verb = "look", ask = "Look at the bank", line = "A long furrow in the mud, where a boat was drawn up. It is still filling with water." },
++                new Beat { name = "bank", site = "hpReedShrine", way = true, within = 9f, from = 3.1f, until = 4.5f, needs = "hidden|hpReedShrine", verb = "look", ask = "Look at the bank", line = "A long furrow in the mud, where a boat was drawn up. It is still filling with water." },
+                 new Beat { name = "nearly", spoke = "cast|muChengfeng", after = "bank", needs = "cast|muChengfeng", who = "Mu Chengfeng", line = "So you were nearly in time. I was nearly in time once. Then I thought: somebody who comes at three does not want to be thanked." },
+             } });
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Things.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Things.cs
+index 97d43bfcd..8bfa1d7fb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Things.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Things.cs
+@@ -251,12 +251,20 @@ namespace AscendantDao.Game
+                 plan = s.stand + on * b.ahead + new Vector3(on.z, 0f, -on.x) * b.side; plan.y = 0f; yaw = Mathf.Atan2(on.x, on.z) * Mathf.Rad2Deg;
+             }
+             float far = Flat(plan, you);
++            if (b.who != null && !fits && far <= Leaves && !OldTales && Passes(b, hour)) return;
+             if (b.who != null) { b.who.leaving = !fits || far > Leaves; if (b.who.leaving && b.who.go == null) b.who = null; return; }
+             if (!fits || far > Leaves || Time.unscaledTime < b.again || bodies.Exists(o => o != b && o.id == b.id && o.who != null)) return; // the same person is still elsewhere
+             b.again = Time.unscaledTime + 0.7f; Vector3 at; if (!Ground(plan, b.floor, float.NaN, out at)) return;
+             b.who = new Folk.Person { kind = "story", id = "story." + b.id, look = b.look, at = at, yaw = yaw, rest = b.rest.Length > 0 ? b.rest : null, still = b.still || b.drills, exact = true };
+         }
+ 
++        /// <summary>The same person at the same place, only in another way now: whoever stands there goes on from one to the other before one's eyes, and is not "leaving" for as long as somebody looks.</summary>
++        bool Passes(Body b, float hour)
++        {
++            if (b.who.go == null) return false; var o = bodies.Find(x => x != b && x.id == b.id && x.who == null && x.look == b.look && x.site == b.site && x.en == b.en && x.ahead == b.ahead && x.side == b.side && x.floor == b.floor && x.bound == b.bound && Fits(x, hour)); if (o == null) return false;
++            o.who = b.who; b.who = null; o.who.leaving = false; o.who.rest = o.rest.Length > 0 ? o.rest : null; o.who.still = o.still || o.drills; if (o.site.Length == 0) o.who.yaw = o.face + 180f; return true;
++        }
++
+         void Lives(Folk folk, Body b, Vector3 you)
+         {
+             bool was = b.who.go != null; folk.Draw(b.who, you); if (b.who.go == null) return;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+index 97052ba32..a84c7cb44 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+@@ -37,6 +37,8 @@ namespace AscendantDao.Game
+             public string found = "";
+             /// <summary>Asked with the use key: "read", "look" or "ring", and the words beside the key. Only once the place is found.</summary>
+             public string verb = "", ask = "";
++            /// <summary>Asked anywhere on the way from where one stands to the place: what it is about lies between the two.</summary>
++            public bool way;
+             /// <summary>Presses of the use key at this secret that are answered with `line` before the search goes through.</summary>
+             public int hold;
+             /// <summary>`dry`: only with their feet out of the water. `alone`: the beast at their side goes off behind them while they sit there.</summary>
+@@ -61,6 +63,9 @@ namespace AscendantDao.Game
+         public static bool Hurry;
+         /// <summary>A story is asking the use key now; Folk leaves the foot of the screen to it (see INTEGRATE.md, Folk.Tell).</summary>
+         public static bool Speaking { get { return Here != null && Here.asking != null; } }
++        /// <summary>A question of a story is on the screen, and the key is its own before it is a seat's or a work's beside it (Acts.cs). `-oldtales`: as it was.</summary>
++        public static bool KeyIsIts { get { return Speaking && !OldTales; } }
++        static readonly bool OldTales = Route.Flag("-oldtales");
+         /// <summary>For the checks: the beats shown in this sitting.</summary>
+         public IEnumerable<string> Shown_ { get { return shown; } }
+         /// <summary>For the checks (kept only with -stories): each line told to its end, in which land and when it began and ended, and how long of the time it asked for it could be read.</summary>
+@@ -211,10 +216,17 @@ namespace AscendantDao.Game
+             if (b.room.Length > 0) { var u = Underground.Now; if (u == null || !u.Loaded || u.Room != b.room) return false; at = u.Plan.transform.TransformPoint(b.cave); return true; }
+             if (b.point) { at = Unity(b.en); return true; }
+             if (b.cast.Length > 0) { foreach (var p in Folk.Places(land)) if (p.Key == b.cast) { at = p.Value; return true; } return false; }
+-            if (b.site.Length > 0) { var s = sites != null ? sites.Find(b.site) : null; if (s == null) return false; at = b.verb.Length > 0 ? s.at : s.stand; return true; }
++            if (b.site.Length > 0) { var s = sites != null ? sites.Find(b.site) : null; if (s == null) return false; at = b.verb.Length > 0 ? s.at : s.stand; if (b.way && !OldTales) at = Between(s.stand, s.at); return true; }
+             return b.seat.Length > 0; // a seat is found by Acts, wherever it is
+         }
+ 
++        /// <summary>The point nearest to them on the way from where one stands to the place itself.</summary>
++        static Vector3 Between(Vector3 stand, Vector3 to)
++        {
++            var rig = Folk.Here != null && Folk.Here.keeper != null ? Folk.Here.keeper.rig : null; if (rig == null || rig.walker == null) return to;
++            var on = to - stand; on.y = 0f; var d = rig.walker.transform.position - stand; d.y = 0f; float long_ = on.sqrMagnitude; return long_ < 0.01f ? to : stand + (to - stand) * Mathf.Clamp01(Vector3.Dot(d, on) / long_);
++        }
++
+         void Later(Beat b, float wait) { if (!shown.Contains(b.key) && !Waiting(b)) due.Add(new KeyValuePair<float, Beat>(Time.unscaledTime + wait, b)); }
+ 
+         /// <summary>One line at a time, each until it could be read. A word of the game's own may cover one (it can be urgent): the line comes back after it.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+index 39d3520b4..0eaf364e5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+@@ -141,7 +141,8 @@ namespace AscendantDao.Game
+             {
+                 var s = land.sites.sites.FirstOrDefault(q => q.kind == "seat" && string.Equals(q.name, b.seat, StringComparison.OrdinalIgnoreCase)); if (s == null) { said.Add("FAIL " + key + ": no seat " + b.seat); yield break; }
+                 var face = Quaternion.Euler(0, s.yaw, 0) * Vector3.forward; yield return Put(s.stand - face * 1.4f, s.yaw); yield return Up(() => s.stand, 0.6f, 4f);
+-                yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
++                yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); for (int n = 0; n < 6 && Stories.KeyIsIts; n++) yield return Tap(Key.E, 1f); // what there is to look at is asked first, and answered
++                yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
+             }
+             else if (b.prop.Length > 0 || b.body.Length > 0 || b.room.Length > 0) { var met = new string[1]; yield return Beside(story, b, land, st, met); how += met[0]; }
+             else if (b.spoke.StartsWith("spot|")) { var met = new string[1]; yield return Host(b.spoke, met); how += met[0]; }
