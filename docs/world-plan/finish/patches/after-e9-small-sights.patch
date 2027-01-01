@@ -1,0 +1,489 @@
+diff --git a/src/steam/doorTask.ts b/src/steam/doorTask.ts
+index 330d49b51..4c7f0c9f3 100644
+--- a/src/steam/doorTask.ts
++++ b/src/steam/doorTask.ts
+@@ -65,7 +65,7 @@ export function taskPage(g: Game, t: Task, hour: number): Page {
+   const h = hand(s, t);
+   if (h) {
+     const p = t.parts[partNow(s, t)];
+-    return { ...base, text: [...(p.says ? [p.says] : asksOf(s, t)), ...tellOf(s, t, p)], notes: progress(s, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) && !isDone(s, t) ? 'What you have finished stays finished.' : '')] };
++    return { ...base, ...(tellOf(s, t, p).length ? { shows: rightToday(s, t, p as Extract<Part, { is: 'guess' }>) } : {}), text: [...(p.says ? [p.says] : asksOf(s, t)), ...tellOf(s, t, p)], notes: progress(s, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) && !isDone(s, t) ? 'What you have finished stays finished.' : '')] };
+   }
+   const no = why(s, t, hour);
+   const other = s.known.doing && TASK_BY_ID.get(s.known.doing.id);
+diff --git a/src/steam/page.ts b/src/steam/page.ts
+index d47b4973f..81b126f96 100644
+--- a/src/steam/page.ts
++++ b/src/steam/page.ts
+@@ -8,7 +8,7 @@ import type { GameState } from '../engine/state';
+ import { currentRegionId, isTravelling, regionName } from '../engine/systems/map';
+ 
+ export interface Button { id: string; label: string; under: string; can: boolean }
+-export interface Page { title: string; sub: string; text: string[]; notes: string[]; buttons: Button[]; /** There is a board on it, and the client draws it (Game/BoardTable.cs). */ board?: BoardView }
++export interface Page { title: string; sub: string; text: string[]; notes: string[]; buttons: Button[]; /** There is a board on it, and the client draws it (Game/BoardTable.cs). */ board?: BoardView; /** What its words describe can be seen at the place as well: the id of it, for the client to show (School.Shows). */ shows?: string }
+ /**
+  * A game of chess as it stands. `at`: ninety letters, nine to a rank from red's side: K A B N R C P are red's general, guard, elephant,
+  * horse, wagon, cannon and soldier, small letters are black's, a full stop is an empty point. A move is "b2e2". What they may do is
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AngryWood.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/AngryWood.cs
+index 6d939ff3d..199186e48 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/AngryWood.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AngryWood.cs
+@@ -11,6 +11,7 @@ namespace AscendantDao.Game
+     {
+         const string Wood = "southernWilds", Stump = "terror_southernWilds"; const float From = 115f, Full = 40f, Rises = 5f, Falls = 9f;
+ 
++        static readonly bool pale = Route.Flag("-palewood"); // the dark of before, which one hardly saw
+         float level, want, look, leaf; HandBits leaves;
+ 
+         public static AngryWood Here { get; private set; }
+@@ -27,7 +28,7 @@ namespace AscendantDao.Game
+ 
+         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+ 
+-        void OnDestroy() { if (level > 0f && Weather.Here != null) Weather.Here.darkens = 0f; if (leaves != null) leaves.Forget(); if (Here == this) Here = null; }
++        void OnDestroy() { if (level > 0f && Weather.Here != null) Weather.Here.darkens = Weather.Here.woods = 0f; if (leaves != null) leaves.Forget(); if (Here == this) Here = null; }
+ 
+         static Vector3 You() { var cam = Camera.main; if (cam == null) return Vector3.zero; var f = cam.GetComponent<FollowCamera>(); return f != null && f.target != null ? f.target.position : cam.transform.position; }
+ 
+@@ -41,7 +42,7 @@ namespace AscendantDao.Game
+         {
+             if (Time.time >= look) { look = Time.time + 0.5f; want = Anger(); }
+             if (want <= 0f && level <= 0f) return;
+-            level = Mathf.MoveTowards(level, want, Time.deltaTime / (want > level ? Rises : Falls)); if (Weather.Here != null) Weather.Here.darkens = level;
++            level = Mathf.MoveTowards(level, want, Time.deltaTime / (want > level ? Rises : Falls)); if (Weather.Here != null) { Weather.Here.darkens = level; Weather.Here.woods = pale ? 0f : level; }
+             if (level < 0.35f || Time.time < leaf || Underground.Now != null) return; leaf = Time.time + Mathf.Lerp(3.2f, 1.3f, level);
+             if (leaves == null) leaves = new HandBits(); var you = You(); float turn = UnityEngine.Random.value * 6.283f; var at = you + new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * 7f;
+             leaves.Throw(HandBits.Sort.Petals, at + new Vector3(-3.2f, 8f, -2.4f), new Vector3(3.2f, -1.6f, 2.4f), 7f, 0.55f, 0.13f, 6f, new Color(0.42f, 0.3f, 0.14f, 0.9f), new Color(0.3f, 0.34f, 0.14f, 0.9f), you.y);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
+index 55fb00536..56e0e8543 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Changed.cs
+@@ -24,7 +24,7 @@ namespace AscendantDao.Game
+         {
+             Mended.Settle(this);
+             if (kind == "light") { Make("changed light", Errand.Lantern, true); var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = new Vector3(0f, 0.3f, 0.1f); l.type = LightType.Point; l.range = 9f; l.color = new Color(1f, 0.76f, 0.45f); l.shadows = LightShadows.None; }
+-            else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { (up > 0.3f || flatPool ? Make("changed water", Pool, false) : Make("changed water in stones", Rimmed, false)).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = Make("changed fall", Fall, false); fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
++            else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { (flatPool ? Make("changed water", Pool, false) : Make("changed water in stones", Rimmed, false)).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = rod ? Make("changed fall", Fall, false) : Make("changed fall in strands", Strands, false); if (!rod) { strands = fall; drops = new HandBits(); } fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
+             if (id != null && (id.IndexOf('+') >= 0 || id.StartsWith("not:", System.StringComparison.Ordinal))) ids = id.Split('+'); if (dark) Make("changed dark", h => h.Turned(new Vector3(0f, 0.06f, 0f), HandMesh.Ink("#0e0c0b"), 14, new Vector2(0f, 0f), new Vector2(1.15f, 0f)), false);
+             if (Resting.Is(kind)) beasts = Resting.On(gameObject, kind);
+             skins = GetComponentsInChildren<Renderer>(true); solids = GetComponentsInChildren<Collider>(true); lamps = GetComponentsInChildren<Light>(true); Show(false);
+@@ -46,6 +46,33 @@ namespace AscendantDao.Game
+             string[] stone = { "#5b5550", "#4a4541", "#6a635b" }; for (int i = 0; i < 17; i++) { float a = (i + 0.3f * (i * 5 % 3 - 1)) * Mathf.PI * 2f / 17f, r = 1.5f + 0.07f * (i * 7 % 3 - 1), wide = 0.42f + 0.07f * (i * 5 % 4); h.Lump(new Vector3(Mathf.Cos(a) * r, 0.05f, Mathf.Sin(a) * r), new Vector3(wide, 0.2f + 0.05f * (i * 3 % 4), wide * 0.85f), HandMesh.Ink(stone[i * 2 % 3]), 40 + i); }
+         }
+         static readonly bool flatPool = Route.Flag("-flatpool");
++        static readonly bool rod = Route.Flag("-rodfall"); Transform strands; HandBits drops; float splash;
++        /// <summary>Water falling a metre: strands wound about each other, ragged, thin where it leaves the lip and wider below. Turned, they seem to run down (LateUpdate).</summary>
++        static void Strands(HandMesh h)
++        {
++            string[] ink = { "#8fb4b6", "#a9c8c8", "#c6dddb", "#9bbfc0", "#dcebe8" };
++            for (int s = 0; s < 5; s++)
++            {
++                float turn = s * Mathf.PI * 0.4f, wide = 0.035f + 0.012f * (s * 2 % 3); Vector3 was = Vector3.zero; for (int i = 0; i <= 14; i++)
++                {
++                    float y = 1f - i / 14f, a = turn + (1f - y) * (5.5f + 0.6f * s), r = 0.03f + 0.075f * (1f - y); var p = new Vector3(Mathf.Cos(a) * r, 0.03f + 0.97f * y, Mathf.Sin(a) * r);
++                    if (i > 0 && (i + s * 3) % 9 != 0) h.Rod(was, p, wide * (1f - 0.45f * y), wide * (1f - 0.45f * y), HandMesh.Ink(ink[(s + i) % 5]), HandMesh.Ink(ink[(s + i + 1) % 5]), 5); was = p;
++                }
++            }
++        }
++
++        void LateUpdate()
++        {
++            if (strands == null || !shown) return; var cam = Camera.main; if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > 3600f) return;
++            strands.localRotation = Quaternion.Euler(0f, Time.time * 420f % 360f, 0f);
++            if (Time.time >= splash)
++            {
++                splash = Time.time + 0.16f; var foot = transform.position + Vector3.down * (up - 0.08f); drops.Throw(HandBits.Sort.Drops, foot, Vector3.up * 1.2f, 0.9f, 0.5f, 0.035f, 0.5f, new Color(0.86f, 0.95f, 0.96f, 0.8f), new Color(0.7f, 0.86f, 0.88f, 0.6f), foot.y);
++                if (Random.value < 0.25f) drops.Throw(HandBits.Sort.Rings, foot, Vector3.zero, 0f, 0.6f, 0.7f, 1.2f, new Color(0.9f, 0.97f, 0.97f, 0.5f), new Color(0.75f, 0.88f, 0.9f, 0.3f), foot.y);
++            }
++            drops.Draw(0);
++        }
++
+         static void Fall(HandMesh h) { h.Rod(new Vector3(0f, 0.05f, 0f), new Vector3(0f, 1f, 0f), 0.09f, 0.05f, HandMesh.Ink("#a9c8c8")); }
+         /// <summary>Earth that a rake has been drawn over: low ridges, side by side.</summary>
+         static void Raked(HandMesh h) { for (int i = 0; i < 9; i++) h.Box(new Vector3((i - 4) * 0.24f, 0.01f, 0f), new Vector3(0.17f, 0.08f, 1.7f), HandMesh.Ink(i % 2 == 0 ? "#6b5238" : "#745b40"), Quaternion.identity, 0.45f, 0.95f); }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+index a00b89620..b115f4f2d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+@@ -47,6 +47,8 @@ namespace AscendantDao.Game
+         [Range(0, 1), NonSerialized] public float cloud, mist;
+         /// <summary>How dark a wood's anger makes the day (AngryWood.cs, by Weather.cs): a closed sky alone lights grass as evenly as ever. -palewood leaves it out.</summary>
+         [Range(0, 1), NonSerialized] public float gloom;
++        /// <summary>The dark of a wood that is angry: the light from all over goes down with the sun's, and the far trees sink into it.</summary>
++        [Range(0, 1), NonSerialized] public float woods; float shownWoods;
+         public static readonly bool Pale = Route.Flag("-palewood");
+         float shownGloom;
+         /// <summary>What colour the thick air is at noon: blown sand, ash. Clear (no alpha) for mist, which takes the sky's.</summary>
+@@ -114,7 +116,7 @@ namespace AscendantDao.Game
+         void Update()
+         {
+             Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime)); string here = TileStreamer.HereId; lanterns = Mathf.MoveTowards(lanterns, nightOn && (here == "soulValley" || here == "ghostlightFens") ? 1f : 0f, Time.deltaTime * 0.1f);
+-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || Moved(lanterns, shownLanterns) || flash != shownFlash) Apply(evening);
++            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || Moved(woods, shownWoods) || Moved(lanterns, shownLanterns) || flash != shownFlash) Apply(evening);
+             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
+             under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
+             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
+@@ -156,8 +158,9 @@ namespace AscendantDao.Game
+         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
+         public void Apply(float t)
+         {
+-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom; shownLanterns = lanterns;
++            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom; shownWoods = woods; shownLanterns = lanterns;
+             float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
++            float deepWood = woods * (1f - Dark(now));
+             float dim = gloom * (1f - Dark(now)); // the night is dark already, and one has to see what one fights
+             if (sun != null)
+             {
+@@ -169,13 +172,15 @@ namespace AscendantDao.Game
+             var own = land.haze * (Bright(now.haze) / Mathf.Max(0.05f, noon)); own.a = now.haze.a;
+             var haze = Dull(Color.Lerp(now.haze, own, land.haze.a), Mathf.Max(cloud, mist)); haze = Color.Lerp(haze, new Color(air.r, air.g, air.b, haze.a) * Mathf.Clamp01(haze.g * 1.35f), air.a * Mathf.Sqrt(mist));
+             if (dim > 0f) haze = Color.Lerp(haze, new Color(haze.r * 0.62f, haze.g * 0.68f, haze.b * 0.64f, haze.a), dim);
++            if (deepWood > 0f) haze = Color.Lerp(haze, new Color(haze.r * 0.5f, haze.g * 0.58f, haze.b * 0.52f, haze.a), deepWood);
+             RenderSettings.ambientSkyColor = Color.Lerp(Dull(now.skyShade, cloud) * Mathf.Lerp(1f, 1.18f, cloud), /* the light comes from all over instead */ DeepShade, deep);
+             RenderSettings.ambientEquatorColor = Color.Lerp(Dull(now.wallShade, cloud) * Mathf.Lerp(1f, 1.1f, cloud), DeepShade, deep);
+             if (flash > 0f) { var light = new Color(0.62f, 0.68f, 0.82f) * (flash * (1f - deep)); RenderSettings.ambientSkyColor += light; RenderSettings.ambientEquatorColor += light * 0.7f; haze = Color.Lerp(haze, new Color(0.72f, 0.76f, 0.86f, haze.a), flash * 0.5f); }
+             RenderSettings.ambientGroundColor = Color.Lerp(now.groundShade, DeepShade * 0.8f, deep);
++            if (deepWood > 0f) { RenderSettings.ambientSkyColor *= 1f - 0.4f * deepWood; RenderSettings.ambientEquatorColor *= 1f - 0.45f * deepWood; RenderSettings.ambientGroundColor *= 1f - 0.45f * deepWood; }
+             RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
+             RenderSettings.fogStartDistance = Mathf.Lerp(now.hazeFrom * land.near * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
+-            RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep);
++            RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep); if (deepWood > 0f) { RenderSettings.fogStartDistance = Mathf.Lerp(RenderSettings.fogStartDistance, 14f, 0.8f * deepWood); RenderSettings.fogEndDistance = Mathf.Min(RenderSettings.fogEndDistance, Mathf.Lerp(900f, 210f, deepWood)); }
+             Shader.SetGlobalVector(NightId, NightEye * (Dark(now) * (1f - deep))); Shader.SetGlobalFloat(WaterHourId, Mathf.Max(t, deep));
+             Mist(now, haze);
+             if (sky != null)
+@@ -192,7 +197,7 @@ namespace AscendantDao.Game
+             if (grade != null)
+             {
+                 if (exposure == null) { var p = Application.isPlaying ? grade.profile : grade.sharedProfile; if (p != null) p.TryGet(out exposure); }
+-                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(now.exposure - 0.8f * dim, 0.35f, deep);
++                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(now.exposure - 0.8f * dim - 0.45f * deepWood, 0.35f, deep);
+             }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Errand.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Errand.cs
+index 0a93d55f2..3517d9e1a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Errand.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Errand.cs
+@@ -322,9 +322,25 @@ namespace AscendantDao.Game
+                 var b = new MaterialPropertyBlock(); b.SetColor(HandMesh.Glow, Paper.Gold * 1.6f); r.SetPropertyBlock(b);
+                 var l = new GameObject("Light"); l.transform.SetParent(go.transform, false); l.transform.localPosition = new Vector3(0, 0.36f, 0); lamp = l.AddComponent<Light>(); lamp.type = LightType.Point; lamp.range = 9f; lamp.color = new Color(1f, 0.76f, 0.46f); lamp.shadows = LightShadows.None;
+             }
++            if (what == "compass")
++            {
++                var n = new GameObject("needle").transform; n.SetParent(go.transform, false); n.localPosition = new Vector3(0f, 0.022f, 0f); n.gameObject.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
++                n.gameObject.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("held needle", h => h.Tri(new Vector3(-0.009f, 0f, 0f), new Vector3(0f, 0f, 0.076f), new Vector3(0.009f, 0f, 0f), HandMesh.Ink("#8f3b2c")).Tri(new Vector3(-0.009f, 0f, 0f), new Vector3(0.009f, 0f, 0f), new Vector3(0f, 0f, -0.076f), HandMesh.Ink("#3a3a3c"))); n.gameObject.AddComponent<Unsettled>();
++            }
+             return go.transform;
+         }
+ 
++        /// <summary>The needle of the compass that will not settle: it swings about, however one turns, and for as long as it is held still at a place it is asked at, it trembles at one mark.</summary>
++        sealed class Unsettled : MonoBehaviour
++        {
++            float a, at; bool held;
++            void LateUpdate()
++            {
++                float t = Time.time, want = 150f * Mathf.Sin(t * 0.17f) + 60f * Mathf.Sin(t * 0.43f + 1f); bool still = Here != null && Here.job != null; if (still) { if (!held) at = a; want = at + 7f * Mathf.Sin(t * 31f); } held = still;
++                a = Mathf.LerpAngle(a, want, 1f - Mathf.Exp(-(still ? 14f : 1.6f) * Time.deltaTime)); transform.rotation = Quaternion.LookRotation(transform.parent.up, Vector3.forward) * Quaternion.identity; transform.localRotation = Quaternion.Euler(0f, a, 0f);
++            }
++        }
++
+         // Along +Y from the grip, as every tool is (HandMesh.cs).
+         static readonly Color Wood = HandMesh.Ink("#8a6a45"), Dark = HandMesh.Ink("#4a3626"), Straw = HandMesh.Ink("#b99a5b"), Cord = HandMesh.Ink("#6e4b32"), Water = HandMesh.Ink("#6f8f95");
+         static void Broom(HandMesh h)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index 2564f389a..ba242c2c0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -481,7 +481,7 @@ namespace AscendantDao.Game
+         /// <summary>`held`: the button that had the focus on the page before this one. It keeps it if it is still there, so that who buys one thing after another stays on it.</summary>
+         void Open(JsonValue p, Thing t, string came, string held)
+         {
+-            var hud = keeper.Hud; string sub = S(p, "sub"); if (t.title != null) sub = t.title + (sub.Length > 0 ? ". " + sub : ""); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, Wide(p)); page = sheet; pageOf = t.Key; fresh = true; Button same = null;
++            var hud = keeper.Hud; string sub = S(p, "sub"); if (t.title != null) sub = t.title + (sub.Length > 0 ? ". " + sub : ""); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, Wide(p)); page = sheet; pageOf = t.Key; fresh = true; Button same = null; if (S(p, "shows").Length > 0) School.Shows(S(p, "shows")); // what it tells in words is seen there as well
+             if (came.Length > 0) hud.Line(sheet, came, Paper.Cinnabar);
+             foreach (var l in Items(p, "text")) if (l.AsString().Length > 0) hud.Line(sheet, l.AsString());
+             foreach (var l in Items(p, "notes")) hud.Aside(sheet, l.AsString());
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Held.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Held.cs
+index 2539077a4..b4b6c7617 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Held.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Held.cs
+@@ -25,6 +25,7 @@ namespace AscendantDao.Game
+             new[] { "tray", "tray", "hat", "cage", "sieve", "kite" },
+             new[] { "blade", "sword", "blade" },
+             new[] { "jar", "jar", "jars", "flask", "can", "drum", "pot", "jug", "skin", "bottle", "bucket", "pail", "tin", "kettle" },
++            new[] { "compass", "compass" },
+             new[] { "bowl", "bowl", "bowls", "pan", "pans", "cup", "cups", "dish", "basin", "soup", "salve", "embers", "egg", "lens", "comb" },
+             new[] { "paper", "paper", "papers", "letter", "letters", "badge", "blanket", "gloves", "map", "book", "scroll", "tablet", "note", "cloth", "robe", "coat", "servant" },
+             new[] { "coil", "rope", "net", "string", "thread", "line", "reel", "chain", "cord", "threads", "ribbon", "hemp" },
+@@ -46,7 +47,7 @@ namespace AscendantDao.Game
+         }
+ 
+         public static bool BothHands(string shape) { return Array.IndexOf(Wide, shape) >= 0; }
+-        static readonly string[] Wide = { "basket", "tray", "box", "jar", "bowl", "paper", "coil", "sack", "plank" };
++        static readonly string[] Wide = { "basket", "tray", "box", "jar", "bowl", "paper", "coil", "sack", "plank", "compass" };
+         public static bool Small(string shape) { return shape == "tool" || shape == "blade" || shape == "sprig" || shape == "taper"; }
+         /// <summary>Worked over the ground before them, to and fro.</summary>
+         public static bool Sweeps(string shape) { return shape == "broom" || shape == "rake"; }
+@@ -66,8 +67,8 @@ namespace AscendantDao.Game
+             {
+                 var on = arms.right.Shoulder + Vector3.up * (0.1f + step) + side * 0.03f; arms.right.goal = on + fwd * 0.34f + Vector3.up * 0.02f; arms.right.weight = 1f; arms.Place(); held.SetPositionAndRotation(on, Quaternion.LookRotation(fwd, Vector3.up)); return;
+             }
+-            float wide = shape == "bowl" ? 0.09f : shape == "paper" ? 0.12f : shape == "jar" ? 0.15f : shape == "coil" ? 0.16f : 0.22f;
+-            var at = body.position + Vector3.up * ((down ? 0.72f : shape == "bowl" || shape == "paper" ? 1.14f : 1.02f) + step) + fwd * (down ? 0.5f : 0.38f);
++            float wide = shape == "bowl" || shape == "compass" ? 0.09f : shape == "paper" ? 0.12f : shape == "jar" ? 0.15f : shape == "coil" ? 0.16f : 0.22f;
++            var at = body.position + Vector3.up * ((down ? 0.72f : shape == "bowl" || shape == "compass" || shape == "paper" ? 1.14f : 1.02f) + step) + fwd * (down ? 0.5f : 0.38f);
+             arms.right.goal = at + side * wide; arms.left.goal = at - side * wide; arms.right.weight = arms.left.weight = 1f; arms.Place(); held.SetPositionAndRotation(at, Quaternion.LookRotation(fwd, Vector3.up));
+         }
+ 
+@@ -98,6 +99,11 @@ namespace AscendantDao.Game
+                 case "tray": return h => h.Turned(new Vector3(0, -0.03f, 0), Straw, 16, new Vector2(0.2f, 0f), new Vector2(0.23f, 0.05f), new Vector2(0.215f, 0.05f), new Vector2(0.19f, 0.015f), new Vector2(0f, 0.012f));
+                 case "blade": return h => h.Rod(new Vector3(0, -0.09f, 0), new Vector3(0, 0.08f, 0), 0.014f, 0.014f, Cord).Box(new Vector3(0, 0.09f, 0), new Vector3(0.11f, 0.022f, 0.035f), Dark).Box(new Vector3(0, 0.46f, 0), new Vector3(0.032f, 0.72f, 0.008f), Iron, Quaternion.identity, 0.4f, 1f);
+                 case "jar": return h => h.Turned(new Vector3(0, -0.17f, 0), Clay, 14, new Vector2(0.08f, 0f), new Vector2(0.14f, 0.1f), new Vector2(0.145f, 0.2f), new Vector2(0.09f, 0.3f), new Vector2(0.075f, 0.33f), new Vector2(0.09f, 0.35f)).Turned(new Vector3(0, 0.18f, 0), Cloth, 12, new Vector2(0.098f, -0.02f), new Vector2(0.094f, 0.01f), new Vector2(0f, 0.03f));
++                case "compass": return h => // a dish of brass with a ring of marks, and a peg for the needle (Errand.Make)
++                {
++                    Color brass = HandMesh.Ink("#a08a4c"), dark = HandMesh.Ink("#5d4d28"), face = HandMesh.Ink("#d8ceb0"); h.Turned(new Vector3(0, -0.02f, 0), brass, 20, new Vector2(0.05f, 0f), new Vector2(0.1f, 0.012f), new Vector2(0.108f, 0.04f), new Vector2(0.1f, 0.04f), new Vector2(0.097f, 0.026f)).Turned(new Vector3(0, -0.02f, 0), face, 20, new Vector2(0.097f, 0.026f), new Vector2(0f, 0.027f));
++                    for (int i = 0; i < 8; i++) { var q = Quaternion.Euler(0f, i * 45f, 0f); h.Box(q * new Vector3(0f, 0.008f, 0.08f), new Vector3(i % 2 == 0 ? 0.008f : 0.004f, 0.002f, i % 2 == 0 ? 0.022f : 0.014f), dark, q); } h.Rod(new Vector3(0, 0.006f, 0), new Vector3(0, 0.022f, 0), 0.004f, 0.002f, dark, dark, 6);
++                };
+                 case "bowl": return h => h.Turned(new Vector3(0, -0.03f, 0), Glaze, 14, new Vector2(0.035f, 0f), new Vector2(0.04f, 0.012f), new Vector2(0.08f, 0.045f), new Vector2(0.095f, 0.085f), new Vector2(0.088f, 0.085f), new Vector2(0.07f, 0.06f), new Vector2(0f, 0.055f));
+                 case "paper": return h => { h.Box(new Vector3(0, 0, 0), new Vector3(0.24f, 0.018f, 0.17f), HandMesh.Ink("#d8cdb4")).Box(new Vector3(0, 0.012f, 0), new Vector3(0.03f, 0.008f, 0.175f), HandMesh.Ink("#8f3a30")); };
+                 case "coil": return h => { for (int i = 0; i < 4; i++) for (int k = 0; k < 14; k++) { float a = k * Mathf.PI / 7f, b = (k + 1) * Mathf.PI / 7f, r = 0.15f - 0.008f * (i % 2), y = -0.045f + i * 0.03f; h.Rod(new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), new Vector3(Mathf.Cos(b) * r, y, Mathf.Sin(b) * r), 0.016f, 0.016f, Straw, Straw, 5); } };
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moves.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moves.cs
+index feaf3bffc..08ca25c45 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moves.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Moves.cs
+@@ -77,6 +77,7 @@ namespace AscendantDao.Game
+             foreach (var c in Changed.All)
+             {
+                 if (c.place != p.name || c.id != s.id) continue; var t = c.transform; s.piece = c; s.at = t.position; s.turned = t.rotation; s.frame = c.kind.Length == 0 && t.childCount > 0 ? t.GetChild(0).rotation : t.rotation; s.skins = c.GetComponentsInChildren<Renderer>(true); s.veiled = false;
++                if (System.Array.Exists(s.skins, r => r.name.IndexOf("Pennant", System.StringComparison.Ordinal) >= 0 || r.transform.parent != null && r.transform.parent.name.IndexOf("Pennant", System.StringComparison.Ordinal) >= 0) && Sway.Flutter(t)) s.all.RemoveAll(o => o.m.how == PieceMove.How.Sway); // the pole stands, and its ribbon alone goes with the wind (Sway.cs)
+                 bool solid = c.GetComponentInChildren<Collider>(true) != null; float reach = 1f; foreach (var r in s.skins) reach = Mathf.Max(reach, Flat(r.bounds.center, s.at) + Mathf.Max(r.bounds.extents.x, r.bounds.extents.z));
+                 bool goes = false; foreach (var o in s.all) { o.begun = false; o.beam = null; o.look = 0f; o.at = default(Moved); if (o.tread) o.m.Steady(reach); if (o.m.how == PieceMove.How.Glow) c.Lamp(s.pivot); else if (o.m.how == PieceMove.How.Beam) o.beam = c.Beam(s.pivot); else goes |= o.m.how != PieceMove.How.Show && o.m.how != PieceMove.How.Hide; }
+                 if (solid && goes && c.GetComponent<Rigidbody>() == null) { var b = c.gameObject.AddComponent<Rigidbody>(); b.isKinematic = true; b.useGravity = false; } // its walls go with it, and the still world is not sorted anew each time
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
+index 50f619e0b..48dfac597 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Shown.Things.cs
+@@ -262,7 +262,30 @@ namespace AscendantDao.Game
+         // ------------------------------------------------------------ the other Lampwick
+ 
+         /// <summary>Lampwick as it lies in the water: the quay farthest off, its roofs toward whoever looks. Nine lights in the top row, seven in the middle, five along the quay, and a gap: the third from the bridge, which is to the right.</summary>
++        static readonly bool sixBoards = Route.Flag("-sixboards");
++        /// <summary>
++        /// A row of roofs on a lit shore that is not there, upside down in the water: one dark line of houses, eaves to eaves, cut by the water into strips that slip to either side and grow
++        /// thinner and further apart toward whoever looks. Nothing in it has a straight edge longer than a hand's breadth of the picture.
++        /// </summary>
+         static void OtherTown(HandMesh h)
++        {
++            if (sixBoards) { SixBoards(h); return; }
++            Color wall = HandMesh.Ink("#17212b"), roof = HandMesh.Ink("#0f161e"), lit = HandMesh.Ink("#f0bd6a", 1f), dim = HandMesh.Ink("#c78d45", 0.55f); const float Far = 7f, Half = 15.5f; var rnd = new System.Random(3131); float[] mid = new float[9], half = new float[9], deep = new float[9];
++            for (int i = 0; i < 9; i++) { mid[i] = -14f + 3.5f * i + ((float)rnd.NextDouble() - 0.5f) * 0.9f; half[i] = 1.7f + 0.6f * (float)rnd.NextDouble(); deep[i] = 5.2f + 1.5f * ((i * 4) % 5); }
++            Func<float, float> tall = x => { float best = 1.1f; for (int i = 0; i < 9; i++) { float o = Mathf.Abs(x - mid[i]) / half[i]; if (o < 1f) best = Mathf.Max(best, deep[i]); else if (o < 1.35f) best = Mathf.Max(best, deep[i] * 0.8f); if (o < 1.35f) best = Mathf.Max(best, deep[i] + 2.1f * (1f - o / 1.35f)); } return best; };
++            for (int row = 0; row < 46; row++)
++            {
++                float d = row * 0.28f, gone = d / 12.9f, thick = 0.27f * (1f - 0.55f * gone), slip = (0.1f + 0.35f * gone) * Mathf.Sin(row * 1.9f) + 0.12f * ((float)rnd.NextDouble() - 0.5f), from = float.NaN, last = 0f;
++                for (float x = -Half; x <= Half + 0.01f; x += 0.25f)
++                {
++                    bool there = x < Half - 0.3f && tall(x) > d && !(gone > 0.35f && Mathf.Sin(x * 2.7f + row * 2.1f) > 1.35f - gone); if (there && float.IsNaN(from)) from = x; if (there) { last = x; continue; } if (float.IsNaN(from)) continue;
++                    float a = from + slip + 0.1f * ((float)rnd.NextDouble() - 0.5f), b = last + 0.25f + slip + 0.1f * ((float)rnd.NextDouble() - 0.5f), z = Far - d, m = (a + b) * 0.5f; var ink = d > 5f ? roof : wall; // each strip runs out to a point at both ends
++                    h.Quad(new Vector3(a + 0.12f, 0f, z), new Vector3(b - 0.12f, 0f, z), new Vector3(b - 0.12f, 0f, z - thick), new Vector3(a + 0.12f, 0f, z - thick), ink).Tri(new Vector3(a + 0.12f, 0f, z), new Vector3(a + 0.12f, 0f, z - thick), new Vector3(a - 0.16f, 0f, z - thick * 0.5f), ink).Tri(new Vector3(b - 0.12f, 0f, z - thick), new Vector3(b - 0.12f, 0f, z), new Vector3(b + 0.16f, 0f, z - thick * 0.5f), ink); from = float.NaN;
++                }
++            }
++            for (int i = 0; i < 9; i++) { if (i == 3) continue; for (int n = 0; n < 1 + i % 2; n++) Streak(h, mid[i] + (n == 0 ? -0.45f : 0.65f), Far - 1.3f, 0.2f + 0.05f * (i % 3), lit, dim); if (deep[i] > 7f) Streak(h, mid[i] + 0.2f, Far - 4.2f, 0.17f, lit, dim); }
++        }
++        static void SixBoards(HandMesh h)
+         {
+             Color wall = HandMesh.Ink("#17212b"), roof = HandMesh.Ink("#0f161e"), lit = HandMesh.Ink("#f0bd6a", 1f), dim = HandMesh.Ink("#c78d45", 0.55f);
+             for (int i = 0; i < 6; i++)
+@@ -364,14 +387,35 @@ namespace AscendantDao.Game
+         static void Ring(HandMesh h) { h.Turned(Vector3.zero, HandMesh.Ink("#a9c9bd"), 24, new Vector2(1f, 0f), new Vector2(0.94f, 0.012f), new Vector2(0.86f, 0f)); }
+         static void Bead(HandMesh h) { h.Lump(Vector3.zero, new Vector3(0.05f, 0.11f, 0.05f), HandMesh.Ink("#bfe0d2", 0.3f), 3); }
+         const float DripEvery = 3f, DripFalls = 0.7f, RingLasts = 1.7f;
+-        /// <summary>A drop, and the ring that opens where it fell: every three seconds, which is the time of the drill. It is the plain beat; which of the day's drops is out of step is still for the ear.</summary>
++        /// <summary>A drop, and the ring that opens where it fell: every three seconds, which is the time of the drill. It is the plain beat; while it is asked which of the day's drops is out of step (Folk.cs, a page that `shows`), six fall in a ring, and the one is to be seen.</summary>
+         static void Drips(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
+         {
++            if (Odd.Length > 0 && OddDay == TownNews.Day && !oneDrip) { Six(o, you); return; } var six = o.more as Transform[]; if (six != null) foreach (var q in six) if (q.gameObject.activeSelf) q.gameObject.SetActive(false);
+             if (o.parts == null) o.parts = new[] { Part(o, "drip bead", Bead, Color.clear), Part(o, "drip ring", Ring, Color.clear) }; float t = Mathf.Repeat(Time.time, DripEvery); bool falls = t < DripFalls, open = !falls && t < DripFalls + RingLasts;
+             if (o.parts[0].gameObject.activeSelf != falls) { o.parts[0].gameObject.SetActive(falls); if (!falls && Flat(o.at, you) < 14f) HandSound.Play(HandSound.Of.Plop, 0.22f, 1.3f); } if (o.parts[1].gameObject.activeSelf != open) o.parts[1].gameObject.SetActive(open);
+             if (falls) { float k = t / DripFalls; o.parts[0].localPosition = new Vector3(0f, 3.4f * (1f - k * k), 0f); } else if (open) { float k = (t - DripFalls) / RingLasts, r = Mathf.Lerp(0.06f, 1.02f, 1f - (1f - k) * (1f - k)); o.parts[1].localPosition = new Vector3(0f, 0.012f, 0f); o.parts[1].localScale = new Vector3(r, 1f - k, r); }
+         }
+ 
++        static readonly bool oneDrip = Route.Flag("-onedrip"); static string Odd = ""; static int OddDay = -1;
++        /// <summary>What is the matter with the day's odd drop, as the page that asks it says it in words: late, two, thick, slant or none. It is seen in the puddle until the day is over.</summary>
++        internal static void Shows(string odd) { Odd = odd ?? ""; OddDay = TownNews.Day; }
++
++        /// <summary>Six drops and their six rings, and one of them not like the others.</summary>
++        static void Six(Shaped o, Vector3 you)
++        {
++            if (o.parts != null) foreach (var q in o.parts) if (q.gameObject.activeSelf) q.gameObject.SetActive(false);
++            var p = o.more as Transform[]; if (p == null) { p = new Transform[14]; for (int i = 0; i < 7; i++) { p[i] = Part(o, "drip bead", Bead, Color.clear); p[7 + i] = Part(o, "drip ring", Ring, Color.clear); } foreach (var q in p) q.gameObject.SetActive(false); o.more = p; }
++            const int One = 2; float every = DripEvery * 1.35f, now = Mathf.Repeat(Time.time, every);
++            for (int i = 0; i < 7; i++)
++            {
++                bool odd = i == One, extra = i == 6; int at = extra ? One : i; float a = at * Mathf.PI / 3f + 0.3f, t = now - (odd && Odd == "late" ? 1.15f : extra ? 0.42f : 0f); bool any = extra ? Odd == "two" : !(odd && Odd == "none");
++                bool falls = any && t >= 0f && t < DripFalls, open = any && t >= DripFalls && t < DripFalls + RingLasts; if (p[i].gameObject.activeSelf != falls) { p[i].gameObject.SetActive(falls); if (!falls && any && t >= DripFalls && (i == 0 || odd || extra) && Flat(o.at, you) < 14f) HandSound.Play(HandSound.Of.Plop, 0.2f, odd && Odd == "thick" ? 0.85f : 1.3f); } if (p[7 + i].gameObject.activeSelf != open) p[7 + i].gameObject.SetActive(open);
++                var on = new Vector3(Mathf.Cos(a) * 0.66f, 0f, Mathf.Sin(a) * 0.66f); bool thick = odd && Odd == "thick", slant = odd && Odd == "slant";
++                if (falls) { float k = t / DripFalls; p[i].localPosition = on + new Vector3(slant ? 0.9f * (1f - k) : 0f, 3.4f * (1f - k * k), 0f); p[i].localScale = Vector3.one * (thick ? 2.2f : 1f); }
++                else if (open) { float k = (t - DripFalls) / RingLasts, r = Mathf.Lerp(0.03f, thick ? 0.46f : extra ? 0.16f : 0.3f, 1f - (1f - k) * (1f - k)); p[7 + i].localPosition = on + Vector3.up * (extra ? 0.016f : 0.012f); p[7 + i].localRotation = Quaternion.identity; p[7 + i].localScale = new Vector3(slant ? r * 1.5f : r, thick ? 3f * (1f - k) * (1f - k) + 0.3f : 1f - k, slant ? r * 0.7f : r); }
++            }
++        }
++
+         const float BeatEvery = 7f;
+         /// <summary>In the caves behind the drum holes: six times in seven a drop falls and the sand on the floor jumps with it; the seventh is only a breath.</summary>
+         static void Beat(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Sway.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Sway.cs
+index bf909f8c0..21f28a765 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Sway.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Sway.cs
+@@ -77,6 +77,12 @@ namespace AscendantDao.Game
+             found.Clear();
+         }
+ 
++        /// <summary>A pole with a ribbon that a place puts up by itself (School.Moves.cs): the ribbon alone lifts and sinks with the wind. True when it does.</summary>
++        internal static bool Flutter(Transform t)
++        {
++            if (Here == null || !Here.enabled || Here.old) return false; int had = Here.all.Count; foreach (var r in t.GetComponentsInChildren<Renderer>(true)) if (!Here.all.Exists(p => p.drawn == r)) Here.Add(3, t, r); else had = -1; return Here.all.Count > had;
++        }
++
+         void Add(int kind, Transform t, Renderer r)
+         {
+             var own = r.sharedMaterials; var hangs = new bool[own.Length]; bool any = false; var box = r.bounds;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
+index 7f5345f63..b78eaecc8 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
+@@ -19,6 +19,7 @@ namespace AscendantDao.Game
+         [System.NonSerialized] public string element;
+         static readonly bool oneTint = Route.Flag("-notrailtint");
+         static readonly int ColourId = Shader.PropertyToID("_Colour"); // SwordTrail.shader's
++        static readonly bool faint = Route.Flag("-fainttrail"); static readonly int StrongId = Shader.PropertyToID("_Strong");
+         Material painted; string tinted;
+         /// <summary>For the checks: the colour the light is drawn in now, clear (no alpha) before there is one.</summary>
+         public Color Hue { get { return tail != null && tail.sharedMaterial != null ? tail.sharedMaterial.GetColor(ColourId) : Color.clear; } }
+@@ -47,10 +48,10 @@ namespace AscendantDao.Game
+         void Tint()
+         {
+             if (element == tinted || tail == null || light == null) return; tinted = element; var hex = oneTint ? null : Of(element); Color c;
+-            if (hex == null || !ColorUtility.TryParseHtmlString(hex, out c)) { tail.sharedMaterial = light; return; }
++            if (hex == null || !ColorUtility.TryParseHtmlString(hex, out c)) { if (faint) { tail.sharedMaterial = light; return; } c = light.GetColor(ColourId); c = new Color(Mathf.Clamp01(c.r), Mathf.Clamp01(c.g), Mathf.Clamp01(c.b)); }
+             if (painted == null) painted = new Material(light) { name = "Sword light, tinted" };
+-            var was = light.GetColor(ColourId); c = Color.Lerp(c, Color.white, 0.35f); c *= was.maxColorComponent / Mathf.Max(0.01f, c.maxColorComponent); c.a = was.a;
+-            painted.SetColor(ColourId, c); tail.sharedMaterial = painted;
++            var was = light.GetColor(ColourId); c = Color.Lerp(c, Color.white, faint ? 0.35f : 0.1f); c *= (faint ? 1f : 1.7f) * was.maxColorComponent / Mathf.Max(0.01f, c.maxColorComponent); c.a = was.a;
++            painted.SetFloat(StrongId, faint ? 1f : 1.6f); painted.SetColor(ColourId, c); tail.sharedMaterial = painted;
+         }
+ 
+         const float Stance = 62f; // how far side on they stand, degrees
+@@ -99,7 +100,7 @@ namespace AscendantDao.Game
+             tail = new GameObject("Light").AddComponent<TrailRenderer>(); tail.transform.SetParent(blade, false); tail.transform.localPosition = new Vector3(0, -0.02f, -length * 0.46f);
+             tail.sharedMaterial = light; tail.minVertexDistance = 0.35f; tail.numCapVertices = 0; tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; tail.receiveShadows = false;
+             tail.widthCurve = new AnimationCurve(new Keyframe(0, 0.35f), new Keyframe(0.08f, 1f), new Keyframe(1, 0.05f)); tail.emitting = false;
+-            var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(0.75f, 0.9f, 1f), 1) }, new[] { new GradientAlphaKey(0.85f, 0), new GradientAlphaKey(0.4f, 0.35f), new GradientAlphaKey(0, 1) });
++            var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(0.75f, 0.9f, 1f), 1) }, new[] { new GradientAlphaKey(faint ? 0.85f : 1f, 0), new GradientAlphaKey(faint ? 0.4f : 0.62f, 0.35f), new GradientAlphaKey(0, 1) });
+             tail.colorGradient = g; blade.gameObject.SetActive(false);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+index dbf2ed572..b807f3113 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+@@ -60,6 +60,8 @@ namespace AscendantDao.Game
+         [NonSerialized] public float stilled;
+         /// <summary>A place may open the sky for a moment (the top of the Long Stair) or darken it (the old wood's anger): 0 as it is, 1 in full. Only what is seen and felt; the weather itself goes on.</summary>
+         [NonSerialized] public float opens, darkens;
++        /// <summary>How deep the wood's own dark is besides (AngryWood.cs), 0 to 1: by day only.</summary>
++        [NonSerialized] public float woods;
+         /// <summary>The same darkening for heaven's storm over a breakthrough (HeavenStorm.cs): a number of its own, for the old wood writes the other every frame.</summary>
+         [NonSerialized] public float heaven;
+         float Darkens { get { return Mathf.Clamp01(Mathf.Max(darkens, heaven)); } }
+@@ -176,7 +178,7 @@ namespace AscendantDao.Game
+         {
+             float dt = Time.deltaTime; Ask(); Take(dt / Turn);
+             Wet = Mathf.MoveTowards(Wet, falling == Falls.Rain && Falling > 0.05f ? 1f : 0f, dt / (Falling > 0.05f ? Mathf.Lerp(60f, 15f, Falling) : 150f)); // the stones dry slowly
+-            if (light != null) { light.cloud = SeenCloud; light.gloom = DayLight.Pale ? 0f : Darkens; light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
++            if (light != null) { light.cloud = SeenCloud; light.gloom = DayLight.Pale ? 0f : Darkens; light.woods = woods; light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
+             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
+             if (Wet > 0.02f && Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))) < 0.01f && Underground.Now == null && Camera.main != null) Survey(Camera.main.transform.position, Rays / 2); // while things dry it is still asked what lies under a roof (WetCoat.cs)
+             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f); if (noRings) Shader.SetGlobalFloat("_NoRainRings", 1f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index ebf712fb8..a021dd9ac 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -798,6 +798,7 @@ namespace AscendantDao.Game
+         /// <summary>Two fire cultivators duelled here until the sand ran. Stand where one of them stood, and the glass shows the last thing they saw: the other, across it, and the fire coming.</summary>
+         sealed class GlassField : Wonder
+         {
++            bool twoMore; readonly Vector3[] side = new Vector3[2]; readonly float[] sideNext = new float[2], sideBegan = { -100f, -100f }; readonly int[] sideStage = new int[2];
+             AudioSource roar; Light fire, ember; Vector3 here, there, mark; float next, began = -100f; int stage;
+             public override float Reach { get { return 220f; } }
+             public int Told(out Vector3 yours, out Vector3 before, out bool due) { yours = mark; before = here; due = Time.time >= next; return stage; }
+@@ -810,10 +811,29 @@ namespace AscendantDao.Game
+                 var frame = Frame(at + Vector3.up * 0.3f, 14f); Vector3 a = Kit(frame, 0f, -2.35f, 0f, y), b = Kit(frame, 0f, 2.35f, 0f, y); bool first = Flat(a, stand) <= Flat(b, stand);
+                 mark = first ? a : b; there = first ? b : a; mark.y = Floor(mark, 6f); there.y = Floor(there, 6f);
+                 fire = Lamp(there + Vector3.up * 1.6f, new Color(1f, 0.55f, 0.2f), 26f); ember = Lamp(new Vector3(at.x, y + 0.6f, at.z), new Color(1f, 0.45f, 0.18f), 12f);
+-                roar = Voice(Tone.Flare("glass-flare", 5f), 6f, 90f, false); roar.transform.position = at;
++                roar = Voice(Tone.Flare("glass-flare", 5f), 6f, 90f, false); roar.transform.position = at; twoMore = !Route.Flag("-onemark"); if (twoMore) for (int s = 0; s < 2; s++) { side[s] = Kit(frame, s == 0 ? -6.2f : 6.2f, s == 0 ? -1.2f : 1.4f, 0f, y); side[s].y = Floor(side[s], 6f); sideNext[s] = Time.time + 3f; }
+                 next = Time.time + (WakeAll ? 2f : 3f);
+             }
+ 
++            /// <summary>
++            /// Two places at the sides of the glass keep other moments of it. To the one side: feet that ran from the one mark to the other, each a ring of heat where it came down. To the other:
++            /// the middle of it, where two blades met, three times, each time harder. No sound, and the fire is not in them.
++            /// </summary>
++            void Beside(int s, Color hot, Color white)
++            {
++                float since = Time.time - sideBegan[s]; if (sideStage[s] == 0) { if (Time.time >= sideNext[s] && Flat(Feet(), side[s]) < 1.8f) { sideStage[s] = 1; sideBegan[s] = Time.time; } return; }
++                if (s == 0)
++                {
++                    const int Steps = 9; if (sideStage[s] <= Steps) { if (since < 0.5f + 0.19f * sideStage[s]) return; float k = (sideStage[s] - 0.5f) / Steps; var p = Vector3.Lerp(mark, there, k); var across = Vector3.Cross(Vector3.up, there - mark).normalized; p += across * (sideStage[s] % 2 == 0 ? 0.16f : -0.16f); p.y = Floor(p, 6f) + 0.05f; all.bits.Throw(HandBits.Sort.Rings, p, Vector3.zero, 0f, 1f, 0.5f, 1.6f, white, hot, p.y); all.bits.Throw(HandBits.Sort.Embers, p, Vector3.up * 0.5f, 0.2f, 0.6f, 0.06f, 1.4f, hot, white, p.y); sideStage[s]++; return; }
++                }
++                else if (sideStage[s] <= 3)
++                {
++                    if (since < 0.1f + 0.75f * sideStage[s]) return; var p = Vector3.Lerp(mark, there, 0.5f) + Vector3.up * (1.1f + 0.15f * sideStage[s]); all.bits.Throw(HandBits.Sort.Sparks, p, Vector3.up * 1.5f, 1f, 0.6f + 0.2f * sideStage[s], 0.07f + 0.02f * sideStage[s], 0.7f, white, hot, mark.y);
++                    if (sideStage[s] == 3) all.bits.Throw(HandBits.Sort.Rings, new Vector3(p.x, mark.y + 0.06f, p.z), Vector3.zero, 0f, 1f, 3f, 1.8f, white, hot, mark.y); sideStage[s]++; return;
++                }
++                if (since > 6f) { sideStage[s] = 0; sideNext[s] = Time.time + UnityEngine.Random.Range(20f, 34f); }
++            }
++
+             public override void Tick(float dt, float near, float hour)
+             {
+                 float since = Time.time - began; Color hot = new Color(1f, 0.4f, 0.08f, 0.95f), white = new Color(1f, 0.72f, 0.3f, 0.95f);
+@@ -837,6 +857,7 @@ namespace AscendantDao.Game
+                     stage = 3; all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, Floor(at, 6f) + 0.08f, at.z), Vector3.zero, 0f, 1f, 11f, 3.2f, white, hot, at.y); // it runs out over the glass and is gone
+                 }
+                 else if (stage == 3 && since > 6f) { stage = 0; next = Time.time + (WakeAll ? 5f : UnityEngine.Random.Range(24f, 40f)); }
++                if (twoMore && stage == 0) for (int s = 0; s < 2; s++) Beside(s, hot, white);
+                 float flash = stage == 0 ? 0f : since < 1.5f ? since / 1.5f * 2.5f : since < 2.5f ? 2.5f + (since - 1.5f) * 9f : 11.5f * Mathf.Exp(-(since - 2.5f) * 1.4f);
+                 fire.intensity = flash; fire.transform.position = Vector3.Lerp(there, here, stage >= 2 ? Mathf.Clamp01((since - 1.5f) / 0.9f) : 0f) + Vector3.up * 1.6f;
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/SwordTrail.shader b/unity/AscendantDaoSteam/Assets/Shaders/SwordTrail.shader
+index 1bb81de36..d87182e0d 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/SwordTrail.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/SwordTrail.shader
+@@ -1,7 +1,7 @@
+ // The light a flying sword leaves behind it: soft at its edges, gone at its end, and drawn over nothing nearer than itself.
+ Shader "AscendantDao/SwordTrail"
+ {
+-    Properties { [HDR] _Colour ("Colour", Color) = (0.62, 1.15, 0.95, 1) }
++    Properties { [HDR] _Colour ("Colour", Color) = (0.62, 1.15, 0.95, 1) _Strong ("How strong", Float) = 1 }
+     SubShader
+     {
+         Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent+20" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
+@@ -14,7 +14,7 @@ Shader "AscendantDao/SwordTrail"
+             #pragma fragment Frag
+             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+             CBUFFER_START(UnityPerMaterial)
+-                half4 _Colour;
++                half4 _Colour; float _Strong;
+             CBUFFER_END
+             struct Attributes { float4 positionOS : POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; };
+             struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float off : TEXCOORD1; };
+@@ -24,7 +24,7 @@ Shader "AscendantDao/SwordTrail"
+                 float across = abs(i.uv.y * 2 - 1);
+                 half soft = pow(saturate(1 - across), 1.6), core = pow(saturate(1 - across * 2.6), 2);
+                 half a = i.color.a * (soft * 0.35 + core * 0.4) * smoothstep(2.5, 7.5, i.off); // it thins towards the eye, or it stands in the picture as a beam
+-                return half4((_Colour.rgb * i.color.rgb + core * 0.35) * a, a * 0.35); // half light, half mist: it neither burns nor hides
++                a = saturate(a * _Strong); return half4((_Colour.rgb * i.color.rgb + core * 0.35 / _Strong) * a, a * 0.35); // half light, half mist: it neither burns nor hides
+             }
+             ENDHLSL
+         }

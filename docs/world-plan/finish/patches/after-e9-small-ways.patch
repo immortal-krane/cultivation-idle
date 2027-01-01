@@ -1,0 +1,73 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapPlan.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapPlan.cs
+index a88a09c7b..307d9f533 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapPlan.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapPlan.cs
+@@ -154,6 +154,7 @@ namespace AscendantDao.Game
+             if (!landsDone) Lands(lands); Names = written;
+         }
+ 
++        static readonly bool narrow = Route.Flag("-narrownames");
+         void Lands(MapLand[] lands)
+         {
+             foreach (var l in lands)
+@@ -169,6 +170,12 @@ namespace AscendantDao.Game
+                     l.shown = true; l.x = x; l.y = at;
+                     break;
+                 }
++                // A land that is shut has a second line, and wants more room than there is over some: then a little to one side. What opens it is to be read.
++                if (!l.shown && !narrow && !string.IsNullOrEmpty(l.under)) for (int i = 0; i < 28 && !l.shown; i++)
++                {
++                    float beside = x + (i / 7 / 2 + 1) * (i / 7 % 2 == 0 ? 45f : -45f), at = y + (i % 7 + 1) / 2 * (i % 2 == 0 ? 22f : -22f);
++                    if (room.Take(beside - w, at - down, beside + w, at + LandTall * 0.5f)) { l.shown = true; l.x = beside; l.y = at; }
++                }
+             }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
+index c245518b2..ea0b1b405 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
+@@ -363,11 +363,12 @@ namespace AscendantDao.Game
+             return false;
+         }
+ 
++        static readonly float[] Afar = { 15f, 11f, 8f }, Nearer = { 6f, 5f, 8f, 11f }; static readonly bool farOff = Route.Flag("-farmount");
+         /// <summary>A place behind them, out of the picture, with room for it and no wall between.</summary>
+         bool Behind(Vector3 you, out Vector3 to, out float yaw)
+         {
+             var eye = Camera.main; float back = (eye != null ? eye.transform.eulerAngles.y : master.transform.eulerAngles.y) + 180f;
+-            foreach (float r in new[] { 15f, 11f, 8f })
++            foreach (float r in fetched && !farOff ? Nearer : Afar) // set down once already and stuck there, as at the foot of a bridge: nearer, so that one can get on
+                 foreach (float a in new[] { 40f, -40f, 60f, -60f, 25f, -25f, 80f, -80f }) // never straight behind: it would walk through the lens
+                 {
+                     var p = you + Quaternion.Euler(0, back + a, 0) * Vector3.forward * r; yaw = back + a + 180f;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index a3dddc2b0..08aee892d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -244,6 +244,16 @@ namespace AscendantDao.Game
+         public bool KnowsFlight { get { if (!MustLearn || realmNow == null) return true; int r = realmNow(); return r < 0 || r >= FlightRealm; } }
+ 
+         /// <summary>A cliff takes only the speed that went into it: the sword goes on along its face, and does not lean there.</summary>
++        static readonly bool heldOnBank = Route.Flag("-heldonbank");
++        /// <summary>Slantwise at a bank too steep to go up they stood still against it. They go along it instead, as fast as their way lies along it; whoever walks straight at it still stops.</summary>
++        void Along(Vector3 step, Vector3 before)
++        {
++            float want = step.magnitude; var gone = transform.position - before; gone.y = 0f; if (want < 0.0001f || Vector3.Dot(gone, step) > want * want * 0.5f) return;
++            RaycastHit hit; if (!Physics.Raycast(before + step / want * (body.radius + 0.15f) + Vector3.up * 1.2f, Vector3.down, out hit, 2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y > Mathf.Cos(body.slopeLimit * Mathf.Deg2Rad)) return;
++            var along = Vector3.Cross(Vector3.up, hit.normal).normalized; float part = Vector3.Dot(along, step); if (Mathf.Abs(part) < want * 0.3f) return;
++            var aside = along * part - Vector3.Project(gone, along); if (Vector3.Dot(aside, along * part) > 0f) body.Move(Ashore(aside) + Vector3.down * 0.02f);
++        }
++
+         void OnControllerColliderHit(ControllerColliderHit hit)
+         {
+             if (!Flying || Plain || Mathf.Abs(hit.normal.y) > 0.7f) return;
+@@ -357,7 +367,7 @@ namespace AscendantDao.Game
+             if (Swimming) { fallSpeed = rises; falling = false; } else fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
+             var step = heading * speed * Time.deltaTime;
+             step = Within(step, 2.5f, 6f); speed *= 1f - Turned; want *= 1f - Turned; if (speed > 0f) step = Ashore(step);
+-            body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
++            var before = transform.position; body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime)); if (speed > 0.5f && !Swimming && !falling && !heldOnBank) Along(step, before);
+             if (figure != null && riding != null)
+             {
+                 // Mount fits the lower body to the moving saddle after animation.
