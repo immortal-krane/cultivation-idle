@@ -21,7 +21,7 @@
 | `e10-jungle-temple-court` | Venom Jungle | five `vine...` pieces | C# of the editor, the land |
 | `e10-ember-glass-crust` | Ember Wastes | `glassCrustA`, `glassCrustB` | the land |
 | `e10-coast-tower-fires` | Leviathan Coast | nothing | the land |
-| `e10-isles-fort-and-temple` | Thousand Isles | nothing | the land |
+| `e10-isles-fort-and-temple` | Thousand Isles | nothing | the land, plans, engine |
 | `e10-frostpeak-bell-rests-warm-room` | Frostpeak | nothing | the land |
 | `e10-jungle-camp-steps` | Venom Jungle | nothing | the land |
 | `e10-ember-two-quarters` | Ember Wastes | nothing | the land |
@@ -60,7 +60,7 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `after-e9-wolves-in-den` | pack | living-world. **Touches the hunt: comes off if its checks are red** |
 | `after-e9-no-flakes-indoors` | pack | living-world. Switch `-flakesindoors`; after: `-only roomflakes -shots` |
 
-**Off the list until mended (03:57):** `e10-isles-fort-and-temple` (its two stairs are not in `STAIRS` of `src/steam/mapFacts.ts`, so the map's test fails), `e10-isles-pirates-rock` (sits on top of it), `e10-kunlun-hornfold` (its own test finds no `hornPost` at Hornfold).
+**Off the list until mended (03:57):** `e10-isles-fort-and-temple` (its two stairs are not in `STAIRS` of `src/steam/mapFacts.ts`, so the map's test fails; **mended 1 January by ex-lands-2:** the patch now brings both, and the map's test passes, 23 of 23 with two others), `e10-isles-pirates-rock` (sits on top of it; goes on again), `e10-kunlun-hornfold` (its own test finds no `hornPost` at Hornfold).
 
 **Still to come before the last pack:** the Soul Valley, a second patch each for Willowmere and the Azure Foothills (WI1, WI2, WI4, AZ6 to AZ8), the three named above, and the pieces that PIECES.md does not call BUILT.
 
