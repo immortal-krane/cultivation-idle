@@ -17,8 +17,13 @@
 | `e10-jungle-fernwater-jetty` | Venom Jungle | nothing | plans, engine |
 | `e10-coast-pond-and-pier` | Leviathan Coast | nothing | the land (Dewfield's pond), plans, engine |
 | `e10-isles-goldsteps-pier` | Thousand Isles | nothing | plans, engine |
+| `e10-sands-buried-quarter` | Mirage Sands | `buriedRoofA`, `buriedRoofB`, `buriedTower` | C# of the editor, the land, plans |
+| `e10-jungle-temple-court` | Venom Jungle | five `vine...` pieces | C# of the editor, the land |
+| `e10-ember-glass-crust` | Ember Wastes | `glassCrustA`, `glassCrustB` | the land |
+| `e10-coast-tower-fires` | Leviathan Coast | nothing | the land |
+| `e10-isles-fort-and-temple` | Thousand Isles | nothing | the land |
 
-In this order; all five go on one after another (tried on a copy of the tip, 1 January). The last three share a test and go on together.
+In this order; all ten go on one after another, after the 20 of `set-10.txt` (tried 1 January, 03:45). The third, fourth and fifth share a test and go on together. The last five are told in `e10-five-lands-second-set.md`; their C# is not compiled.
 
 ## Patches on the list (03:31)
 

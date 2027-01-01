@@ -1,0 +1,77 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+index fe20972..5711107 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+@@ -162,7 +162,8 @@
+     {"at": [9700, -3288], "radius": 11, "level": 0.4, "ease": 26, "why": "and on"},
+     {"at": [9680, -3238], "radius": 14, "level": 0.6, "ease": 20, "why": "joins the bar to the ring island, so one can walk out to the seat across from the island"},
+     {"at": [9309, -1682], "radius": 9, "level": 24, "ease": 10, "after": true, "why": "the shelf the cliff pagoda stands on"},
+-    {"at": [9397, -2157], "radius": 17, "level": 22, "ease": 16, "after": true, "why": "the shelf the sea fort stands on, over the way into Pearlhaven's harbour"}
++    {"at": [9330, -2188], "radius": 17, "level": 14, "ease": 9, "after": true, "why": "the headland the sea fort stands on, its foot in the channel to Pearlhaven's harbour"},
++    {"at": [9329, -1655.5], "radius": 4.5, "level": 32, "ease": 5, "after": true, "why": "where the second stair ends, level with the deck of the hanging temple"}
+   ],
+   "marsh": {"areas": [], "cuts": [{"points": [[9147.5, -2159.4], [9159.7, -2149.1], [9173.7, -2141.4], [9189.1, -2136.6], [9205.0, -2135.0], [9220.9, -2136.6], [9236.3, -2141.4], [9250.3, -2149.1], [9262.5, -2159.4]], "half": 15, "deep": 2.6, "why": "the water comes up to the quay"}]},
+   "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+@@ -180,12 +181,14 @@
+       {"id": "palaceWay", "name": "the palace forecourt", "kind": "lane", "points": [[9200, -1863], [9200, -1858], [9200, -1853]], "why": "from the stair to the palace steps: a tree grew in the middle of it"},
+       {"id": "goldPierLane", "late": true, "name": "the lane to the ring boat's pier", "kind": "lane", "points": [[9708, -2088], [9733, -2094]], "why": "from the back street of Goldsteps to its pier"},
+       {"id": "cliffLane", "late": true, "name": "the way to the cliff stair", "kind": "lane", "points": [[9281, -1619], [9287, -1618], [9294, -1620]], "why": "from the north road to the foot of the stair"},
+-      {"id": "fortLane", "late": true, "name": "the way up to the sea fort", "kind": "lane", "points": [[9404, -2287], [9405, -2262], [9403, -2240], [9407, -2229], [9409, -2219], [9415, -2209], [9412, -2199], [9409, -2192], [9405, -2185], [9408, -2179], [9413.5, -2173], [9415, -2166], [9412.5, -2158]], "why": "from the east road up the flank of the headland to the fort's gate"}
++      {"id": "fortLane", "late": true, "name": "the way up to the sea fort", "kind": "lane", "points": [[9404, -2287], [9405, -2262], [9401, -2240], [9389, -2220], [9380, -2204], [9375, -2188]], "why": "from the east road up the flank of the headland to the fort's gate"}
+     ]
+   },
+   "stairs": [
+     {"id": "palaceStair", "name": "the Palace Stair", "width": 9, "points": [[9200, -1944, 3.6], [9200, -1864, 26]]},
+-    {"id": "cliffStair", "name": "the stair to the cliff pagoda", "width": 4, "points": [[9296, -1621, 9.6], [9306, -1667, 24]]}
++    {"id": "cliffStair", "name": "the stair to the cliff pagoda", "width": 4, "points": [[9296, -1621, 9.6], [9306, -1667, 24]]},
++    {"id": "fortStair", "name": "the stair to the sea fort", "width": 4, "points": [[9373, -2188, 3.6], [9349, -2188, 14]]},
++    {"id": "templeStair", "name": "the stair to the hanging temple", "width": 3, "points": [[9313.5, -1663.5, 24], [9327, -1652, 32]]}
+   ],
+   "layout": {
+     "lookout": 0.2,
+@@ -358,7 +361,8 @@
+     {"id": "haltNorth", "name": "the halt on the north shore", "model": "waysideShrine", "size": [5, 5, 4], "near": [9400, -1602], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentB", "at": [-7.8, 2.5]}, {"what": "stoneTable", "at": [7.4, 1.6]}, {"what": "potBlue", "at": [7.8, -2]}, {"what": "stoneLantern", "at": [4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "trees/seaPalm", "at": [-8.8, -6], "height": 9}]},
+     {"id": "haltRing", "name": "the halt off the ring boat", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [9745, -3135], "to": 30, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.8, 1.8]}, {"what": "handCart", "at": [7.8, 0.2], "turn": -20}, {"what": "goodsJars", "at": [7.6, -3]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "waystone", "at": [-5.2, 3.2]}, {"what": "trees/seaPalm", "at": [-8.8, -6], "height": 9}]},
+     {"id": "cliffPagoda", "name": "the cliff pagoda", "model": "lakePagoda", "size": [13, 13, 14], "near": [9309, -1682], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 348, "clear": 3, "about": [{"what": "stoneLantern", "at": [-4.6, 8.6]}, {"what": "stoneLantern", "at": [4.6, 8.6]}, {"what": "stoneBench", "at": [7.6, 7.4], "turn": 0}]},
+-    {"id": "seaFort", "name": "the sea fort", "model": "seaFort", "size": [26.6, 21, 11], "near": [9397, -2157], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 90, "clear": 3, "about": [{"what": "bannerOchre", "at": [-3.4, 11.8]}, {"what": "bannerOchre", "at": [3.4, 11.8]}, {"what": "goodsCrates", "at": [6.6, 12.4], "turn": 15}]}
++    {"id": "hangingTemple", "name": "the temple on the rock face", "model": "cliffTemple", "size": [17.6, 11.4, 10], "near": [9328.5, -1669], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 270, "y": 32},
++    {"id": "seaFort", "name": "the sea fort", "model": "seaFort", "size": [26.6, 21, 11], "near": [9330, -2188], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 90, "clear": 3, "about": [{"what": "bannerOchre", "at": [-3.4, 11.8]}, {"what": "bannerOchre", "at": [3.4, 11.8]}, {"what": "goodsCrates", "at": [6.6, 12.4], "turn": 15}]}
+   ],
+   "hunts": {"coralShallows": [9600, -2210], "pirateCove": [8440, -2650]},
+   "banks": [
+diff --git a/src/steam/checks/isleSteps.test.ts b/src/steam/checks/isleSteps.test.ts
+new file mode 100644
+index 0000000..94f2d3d
+--- /dev/null
++++ b/src/steam/checks/isleSteps.test.ts
+@@ -0,0 +1,30 @@
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++
++// The sea fort on its headland and the temple on the rock face: each stair ends at the height of what it leads to.
++type Mound = { at: [number, number]; radius: number; level: number; ease: number }
++type Stair = { id: string; points: [number, number, number][] }
++type Place = { id: string; near: [number, number]; size: number[]; y?: number }
++const plan = JSON.parse(readFileSync('unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json', 'utf8')) as { mounds: Mound[]; stairs: Stair[]; places: Place[]; roads: { list: { id: string; points: number[][] }[] } }
++const stair = (id: string) => plan.stairs.find((s) => s.id === id)!.points
++const place = (id: string) => plan.places.find((p) => p.id === id)!
++const far = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1])
++const climb = (p: [number, number, number][]) => (p[1][2] - p[0][2]) / far(p[0], p[1])
++
++describe('the isles’ new stairs', () => {
++  it('the fort lane meets the fort stair, and the stair ends on the fort’s own level ground', () => {
++    const fort = place('seaFort'), up = stair('fortStair'), under = plan.mounds.find((m) => far(m.at, fort.near) < 1)!, lane = plan.roads.list.find((r) => r.id === 'fortLane')!.points
++    expect(far(lane[lane.length - 1], up[0])).toBeLessThan(3)
++    expect(up[1][2]).toBe(under.level)
++    expect(far(up[1], under.at)).toBeLessThan(under.radius + under.ease)
++    expect(climb(up)).toBeLessThan(0.65)
++  })
++  it('the temple stair ends level with the deck, beside its open end', () => {
++    const temple = place('hangingTemple'), up = stair('templeStair'), shelf = plan.mounds.find((m) => far(m.at, up[1]) < m.radius)!
++    expect(up[1][2]).toBe(temple.y)
++    expect(shelf.level).toBe(temple.y)
++    expect(far(up[0], stair('cliffStair')[1])).toBeLessThan(10)
++    expect(far(shelf.at, [temple.near[0], temple.near[1] + temple.size[0] / 2])).toBeLessThan(shelf.radius + 1)
++    expect(climb(up)).toBeLessThan(0.65)
++  })
++})
