@@ -410,3 +410,5 @@ Written as patches, one build for each land: `after-e9-cloudpiercer-once-more` (
 - Kunlun, Hornfold's gatepost and fourth step: `patches/e10-kunlun-hornfold` (waits for `lowWallDry`).
 - Venom Jungle, a thing for each hall of the Strangler Court, and the rings of the Beast Track: `patches/e10-jungle-halls-and-hoops` (waits for six `court...` pieces).
 - Fernwater's jetty, Dewfield's pond, Tidewatch's pier and Goldsteps' pier stand at the water: `patches/e10-three-shores.md`, three patches.
+
+**Small stories in World-e6 on the second PC, two runs (told by lands-13-16, 1 January; lines read, no pictures).** Three steps failed in one run and not in the other, so the game or the check, not known; to look at in the big test: `notThatOne/open` in the Marsh (1.5 m from the boatman at 10 o'clock, not asked), `halfDone/roots` in the Wilds (not asked to look), `faceOnIdol/stump` in the Wilds (only after the terror's end). In both Wilds cases the walker stood at the terror's spot. `lampByDay/bank` failed in both; `patches/after-e8-story-steps` mends it. The Fens: nothing new.
