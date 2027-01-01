@@ -1,12 +1,12 @@
 # SET 9: what World-e9 holds, and in which order it is made
 
-Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it is built or played. Unity starts only on the coordinator's word.** The list is `set-9.txt`, in the order in which the patches go on; the story patch is not in it yet (below).
+Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it is built or played. Unity starts only on the coordinator's word.** The list is `set-9.txt`, in the order in which the patches go on.
 
 ## First, without Unity
 
 1. The night's script of World-e8 to its end, then the houses' buttons clicked (`World-e8-check`, by itself).
 2. The aimed views of prep-6-8 and the short runs of ex-lands-2, in World-e8.
-3. **The code of this list in a copy of World-e8**, as with `World-e8-check`: the code is compiled outside Unity and laid into the copy. So `room-lines`, `turn-in-time` and the story patch can be played before any land is built, and what fails comes off the list. `life-ends` also needs the engine built anew in that copy. Not made yet.
+3. **The code of this list in a copy of World-e8**, as with `World-e8-check`: the code is compiled outside Unity and laid into the copy. So `room-lines`, `turn-in-time`, `life-ends` and the story patch are played before any land is built, and what fails comes off the list. The copy is made: `World-e8-code` (its Core, Game and engine.js differ from World-e8's, and nothing else; in the engine only the five lines of `life-ends`). **Not started yet:** `e8-tail.sh` plays it after the houses.
 
 ## The patches
 
@@ -17,19 +17,19 @@ Written on 1 January, 01:40, by the expansion, on `9d3f8683e`. **Nothing of it i
 | (in the plan since a8e6a40ef) | **Frostpeak** | the bathing apes are seen in their pool | after: the views `apes-*` |
 | `after-e6-ember-on-the-wall` | **Ember** | the small scorpions of Emberhook sit on the walls | one line of code belongs to it; after: Emberhook by night |
 | `after-e8-room-lines` | code | every thing in an inn, teahouse, refectory, armoury, talisman hall and star hall can be used. **Cooking at an inn is one press more** | the seven houses with `-savecheck rooms -pages`, then `-savecheck acts` |
+| `after-e8-story-steps` | code | five steps of small stories that fell silent go on; the key does what the screen says | the three runs of its note, and once with `-oldtales` |
 | `after-e7-life-ends` | code, engine | a life that ends of old age is told, and the buttons stop | `-only lifeend` with the old-age save, then `nextlife`. The engine anew |
 | `after-e7-turn-in-time` | code | perhaps: the view is no longer in one's hair in tight doors | **only if** the cross tower and the divers' house show fewer seconds than with `-lateturn`; measure with `-lookcost` |
 | `after-e8-two-walks` | check | nothing | last, and only when the Marsh **and** the Wilds are both built |
 
-**The story patch:** one only, never two. `after-e8-story-steps` and `after-e7-silent-tales` mend the same four stories. living-world makes the one; it goes in after `room-lines`, which fits with `after-e8-story-steps` too.
-**`after-e8-story-steps` does not compile as it is:** it adds a `Stories.First()`, and the class has a list called `First` already (`Stories.Book.cs:19`; CS0102 at `Stories.cs:289`). With another name for the new one, also in `Rig.cs`, everything compiles.
+**The story patch** is `after-e8-story-steps`, in living-world's version of 01:36 (0126a38a2). It takes the place of `after-e7-silent-tales`: never both. `-oldtales` gives today's game. After: the three runs in its note.
 
 ## What was tried (1 January, 01:35 to 01:40)
 
 - All eight patches, `after-e8-story-steps` among them, go on one after the other without a clash.
-- Compiled against World-e8's own libraries, outside Unity, as the game's code: without the story patch 0 errors; with it the one above, and 0 once it is renamed. The editor's code was not compiled; no patch changes it.
+- Compiled against World-e8's own libraries, outside Unity, all eight together (01:40, with the mended story patch): Core and Game, 0 errors. The editor's code was not compiled; no patch changes it.
 - `ship-map.mjs` on the patched plans: 393 places, and only the line of the Root Sage's Tree is another (9520/-4624 becomes 9586/-4643).
-- After it, with all eight patches on: `src/steam/checks`, `engine.test.ts` and `mapMarks.test.ts`, 556 tests in 24 files, all passed. The files of `src/steam` outside these were not run. To be run again once the story patch is in.
+- After it, with all eight patches on: `src/steam/checks`, `engine.test.ts` and `mapMarks.test.ts`, 556 tests in 24 files, all passed. The files of `src/steam` outside these were not run. That was with the first version of the story patch; the second changes C# only.
 
 ## Order of the build
 
