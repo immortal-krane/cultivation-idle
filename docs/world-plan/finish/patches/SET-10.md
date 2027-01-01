@@ -80,7 +80,7 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 
 **Off the list:** nothing that was asked for. Left out on purpose: every `after-yes-...` patch and the tide-lock tomb (IS9).
 
-**Waits for the owner's word:** two names on the map in `e10-isles-fort-and-temple`, "the stair to the sea fort" and "the stair to the hanging temple". The patch is on the list. A no takes the two names off the map (the two entries in `STAIRS`), not the stairs away; the map's test then has to be told of it.
+**The two map names are approved (owner, 1 January 2027, "Use both names"):** "the stair to the sea fort" and "the stair to the hanging temple", in `e10-isles-fort-and-temple`. Both stay as the patch has them.
 
 **Once all patches are on, run `node scripts/ship-map.mjs`** and commit `src/steam/mapShipped.ts` with them: 17 places in Willowmere, the Azure Foothills, the Red Dust and Cloudpiercer moved a thing by a few metres, and until then `mapMarks.test.ts` fails at "what ships is what shared/world says". Tried 1 January on a copy with the 46 of `set-10.txt` and six of ex-lands-2 (the three above, `e10-stages-three-lands`, `e10-frostpeak-last-step-clear`, `e10-ember-night-doors`), the two new kit pieces in `kit.json` and the map written anew: `src/steam/checks`, `mapMarks.test.ts` and `engine.test.ts`, 619 of 619.
 
