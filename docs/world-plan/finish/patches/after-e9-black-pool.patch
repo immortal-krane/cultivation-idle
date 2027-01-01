@@ -1,0 +1,259 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader b/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader
+index 60f2af1b3..0170dc0c9 100644
+--- a/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader
++++ b/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader
+@@ -6,6 +6,8 @@ Shader "AscendantDao/PoolMirror"
+     {
+         [NoScaleOffset] _Seen ("What shows in it", 2D) = "black" {}
+         _Show ("How much of it shows", Range(0, 1)) = 0
++        _Dark ("Black water of its own under it", Range(0, 1)) = 0 // BlackPool.cs: it lies in the open marsh, and has no pool of stone
++        _Wide ("Half its width", Float) = 4.55
+     }
+     SubShader
+     {
+@@ -21,17 +23,18 @@ Shader "AscendantDao/PoolMirror"
+             #pragma target 3.5
+             #pragma vertex Vert
+             #pragma fragment Frag
++            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+             CBUFFER_START(UnityPerMaterial)
+-                float _Show;
++                float _Show, _Dark, _Wide;
+             CBUFFER_END
+             TEXTURE2D(_Seen);
+             float4x4 _PoolSees; // from the world into the second eye's picture
+ 
+             struct Attributes { float4 positionOS : POSITION; };
+-            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
++            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float2 from : TEXCOORD1; };
+ 
+-            Varyings Vert(Attributes v) { Varyings o; o.positionWS = TransformObjectToWorld(v.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.positionWS); return o; }
++            Varyings Vert(Attributes v) { Varyings o; o.from = v.positionOS.xz; o.positionWS = TransformObjectToWorld(v.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.positionWS); return o; }
+ 
+             half4 Frag(Varyings i) : SV_Target
+             {
+@@ -39,7 +42,12 @@ Shader "AscendantDao/PoolMirror"
+                 float4 p = mul(_PoolSees, float4(i.positionWS, 1)); float2 uv = p.xy / p.w * 0.5 + 0.5;
+                 half3 seen = min(SAMPLE_TEXTURE2D(_Seen, sampler_LinearClamp, uv).rgb, 8) * half3(0.9, 0.93, 1);
+                 float flat_ = 1 - saturate(normalize(_WorldSpaceCameraPos - i.positionWS).y);
+-                return half4(seen, _Show * lerp(0.55, 0.94, flat_ * flat_ * flat_));
++                float shows = _Show * lerp(0.55, 0.94, flat_ * flat_ * flat_);
++                if (_Dark <= 0) return half4(seen, shows);
++                // The black one: dark to its bed, and out into the marsh's own water with no line between them.
++                float r = length(i.from) / _Wide, a = atan2(i.from.y, i.from.x), edge = smoothstep(1, 0.7, r + 0.06 * sin(a * 3 + 1.1) + 0.04 * sin(a * 7 + 0.4));
++                half3 black = MixFog(half3(0.006, 0.009, 0.010), ComputeFogFactor(TransformWorldToHClip(i.positionWS).z));
++                return half4(lerp(black, seen, shows), edge * _Dark);
+             }
+             ENDHLSL
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BlackPool.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BlackPool.cs
+new file mode 100644
+index 000000000..ffb2ab92f
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BlackPool.cs
+@@ -0,0 +1,67 @@
++// The black pool of Blackwind Marsh: off the firm place in the Black Water where people kneel, one round of water is black to its bed and
++// still as glass, and everything stands in it upside down: the reeds, the sky, and the one who looks.
++//
++// The mirror is that of the Pool Without a Reflection (StillPool.cs). Its place is looked for when one comes near, in open water
++// that is deep all over, the side of the kneelers first; where there is none, there is no pool. The second eye opens from
++// 22 m off its edge, and sees 350 m. -greypool plays without it. Nothing is asked, given or saved, and it has no sound.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class BlackPool : StillPool
++    {
++        const float Half = 11f, Deep = 0.45f, Far = 115f;
++        static readonly int DarkId = Shader.PropertyToID("_Dark"), WideId = Shader.PropertyToID("_Wide");
++        static bool grey;
++
++        protected override float Wide { get { return Half; } }
++        protected override float Seen { get { return 22f; } }
++        protected override float Whole { get { return 13f; } }
++        protected override float Farthest { get { return 350f; } }
++        protected override bool Yours_ { get { return true; } }
++        public override float Reach { get { return Far + 60f; } }
++
++        protected override void Find()
++        {
++            grey |= Route.Flag("-greypool"); if (grey) throw new Wonders.NotYet();
++            for (float out_ = 44f; out_ <= 68f; out_ += 6f)
++                for (int k = 0; k < 24; k++)
++                {
++                    float turn = (k + 1) / 2 * (k % 2 == 0 ? 15f : -15f) * Mathf.Deg2Rad; // from the kneelers' side (the south, which is +z) out to both hands
++                    var p = at + new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * out_; float level; if (!Open_(p, out level)) continue;
++                    mid = p; Level = level + Over; return;
++                }
++            throw new Wonders.NotYet(); // its water or its ground has not come in
++        }
++
++        /// <summary>One level, and deep enough, at the middle and all round.</summary>
++        static bool Open_(Vector3 p, out float level)
++        {
++            level = 0f;
++            for (int i = 0; i < 13; i++)
++            {
++                float a = i * Mathf.PI / 3f, r = i == 0 ? 0f : i < 7 ? Half * 0.5f : Half * 0.92f; var q = p + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r;
++                bool hot; float y = Waters.Over(q, out hot); if (hot || y < -100f) return false; if (i == 0) level = y; else if (Mathf.Abs(y - level) > 0.03f) return false;
++                RaycastHit hit; q.y = y + 12f; if (!Physics.Raycast(q, Vector3.down, out hit, 40f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || hit.point.y > y - Deep) return false; // a walk or a post over it, or a shoal
++            }
++            return true;
++        }
++
++        public override void Begin()
++        {
++            base.Begin(); if (Paint == null) return;
++            Paint.renderQueue = 3001; Paint.SetFloat(WideId, Half); // after the marsh's water, which would be drawn over it
++        }
++
++        public override void Tick(float dt, float near, float hour)
++        {
++            var main = Camera.main; if (main != null) near = Mathf.Max(0f, Vector3.Distance(main.transform.position, new Vector3(mid.x, Level, mid.z)) - Half); base.Tick(dt, near, hour);
++        }
++
++        protected override void Face(MeshRenderer face, bool open, float near)
++        {
++            float dark = Underground.Now != null ? 0f : Mathf.InverseLerp(Far, Far - 30f, near); bool on = dark > 0f; if (!on) { if (face.enabled) face.enabled = false; return; }
++            Paint.SetFloat(DarkId, dark); if (!open) Paint.SetFloat("_Show", 0f); if (!face.enabled) face.enabled = true;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BlackPool.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/BlackPool.cs.meta
+new file mode 100644
+index 000000000..4895a7acc
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BlackPool.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: d58f2042d64c162349d9909e0ff1871d
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs
+index d4aab3bcf..ddef07626 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs
+@@ -12,9 +12,16 @@ using UnityEngine.Rendering.Universal;
+ 
+ namespace AscendantDao.Game
+ {
+-    public sealed class StillPool : Wonders.Wonder
++    public class StillPool : Wonders.Wonder
+     {
+-        const float Wide = 4.55f, Over = 0.045f, Seen = 24f, Whole = 17f; // the water's half width; how far over the solid under it; it begins to show, and shows in full, this near
++        /// <summary>The Black Pool (BlackPool.cs) is one of these too: another width, another place, with dark water of its own under what shows, and with the one who looks.</summary>
++        protected virtual float Wide { get { return 4.55f; } }
++        protected virtual float Seen { get { return 24f; } }
++        protected virtual float Whole { get { return 17f; } }
++        protected virtual float Farthest { get { return 1500f; } }
++        protected virtual bool Yours_ { get { return ShowsYou; } }
++        protected Vector3 mid; protected Material Paint { get { return paint; } }
++        protected const float Over = 0.045f; // Wide, Over, Seen, Whole: the water's half width; how far over the solid under it; it begins to show, and shows in full, this near
+         static readonly int SeesId = Shader.PropertyToID("_PoolSees"), SeenId = Shader.PropertyToID("_Seen"), ShowId = Shader.PropertyToID("_Show"), WildId = Shader.PropertyToID("_WildSight");
+ 
+         /// <summary>For the checks and for measuring: no mirror; and one that shows the cultivator too.</summary>
+@@ -24,26 +31,32 @@ namespace AscendantDao.Game
+         public bool Open { get { return eye != null && eye.enabled; } }
+         public RenderTexture Picture { get { return picture; } }
+         public float Shows { get; private set; }
+-        public float Level { get; private set; }
++        public float Level { get; protected set; }
+ 
+         Camera eye; RenderTexture picture; Material paint; Mesh disc; MeshRenderer face; bool listening, hidden; float look; Vector4 wild;
+         readonly List<Renderer> yours = new List<Renderer>(); readonly List<bool> was = new List<bool>(); readonly Plane[] view = new Plane[6];
+ 
+         public override float Reach { get { return 40f; } }
+ 
+-        public override void Begin()
++        /// <summary>Where the water lies: its middle and its height.</summary>
++        protected virtual void Find()
+         {
+             RaycastHit hit; // the pool itself, not the ground it will stand on
+             if (!Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || hit.collider is TerrainCollider) throw new Wonders.NotYet();
+-            Level = hit.point.y + Over; Off |= Route.Flag("-nopool");
++            Level = hit.point.y + Over; mid = at; Off |= Route.Flag("-nopool"); Here = this;
++        }
++
++        public override void Begin()
++        {
++            Find();
+             var shader = Resources.Load<Shader>("PoolMirror"); if (shader == null) { Debug.LogWarning("[Pool] its shader is not in the game"); return; }
+-            paint = new Material(shader) { hideFlags = HideFlags.DontSave }; disc = Disc();
+-            var go = new GameObject("still water", typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(root, false); go.transform.position = new Vector3(at.x, Level, at.z);
++            paint = new Material(shader) { hideFlags = HideFlags.DontSave }; disc = Disc(Wide);
++            var go = new GameObject("still water", typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(root, false); go.transform.position = new Vector3(mid.x, Level, mid.z);
+             go.GetComponent<MeshFilter>().sharedMesh = disc; face = go.GetComponent<MeshRenderer>(); face.sharedMaterial = paint; face.shadowCastingMode = ShadowCastingMode.Off; face.receiveShadows = false; face.enabled = false;
+ 
+             var e = new GameObject("the eye under the water"); e.transform.SetParent(root, false); eye = e.AddComponent<Camera>(); eye.enabled = false; eye.depth = -50f; eye.allowMSAA = false; eye.allowHDR = true; eye.useOcclusionCulling = false;
+             var more = eye.GetUniversalAdditionalCameraData(); more.renderShadows = false; more.renderPostProcessing = false; more.antialiasing = AntialiasingMode.None;
+-            RenderPipelineManager.beginCameraRendering += Before; RenderPipelineManager.endCameraRendering += After; listening = true; Here = this;
++            RenderPipelineManager.beginCameraRendering += Before; RenderPipelineManager.endCameraRendering += After; listening = true;
+         }
+ 
+         public override void Tick(float dt, float near, float hour)
+@@ -54,7 +67,7 @@ namespace AscendantDao.Game
+             if (Shows > 0f && main != null && main.transform.position.y > Level + 0.1f)
+             {
+                 GeometryUtility.CalculateFrustumPlanes(main, view); // wider than it is: the view may turn before this frame is drawn
+-                on = GeometryUtility.TestPlanesAABB(view, new Bounds(new Vector3(at.x, Level, at.z), new Vector3(Wide * 2f + 5f, 3f, Wide * 2f + 5f)));
++                on = GeometryUtility.TestPlanesAABB(view, new Bounds(new Vector3(mid.x, Level, mid.z), new Vector3(Wide * 2f + 5f, 3f, Wide * 2f + 5f)));
+             }
+             if (on)
+             {
+@@ -68,9 +81,12 @@ namespace AscendantDao.Game
+                 paint.SetFloat(ShowId, Shows);
+             }
+             if (eye.enabled != on) { eye.enabled = on; if (!on) yours.Clear(); }
+-            if (face.enabled != on) face.enabled = on;
++            Face(face, on, near);
+         }
+ 
++        /// <summary>Whether its water is drawn: here only while something shows in it, for the pool's own stone lies under it.</summary>
++        protected virtual void Face(MeshRenderer face, bool open, float near) { if (face.enabled != open) face.enabled = open; }
++
+         /// <summary>The cultivator, all they wear and hold, and what they ride: whatever hangs under the one the camera follows.</summary>
+         void Yours(Camera main)
+         {
+@@ -83,15 +99,15 @@ namespace AscendantDao.Game
+             if (cam != eye || eye == null) return; var main = Camera.main; if (main == null) return;
+             var t = main.transform; Vector3 p = t.position, f = t.forward, u = t.up; p.y = 2f * Level - p.y; f.y = -f.y; u.y = -u.y;
+             eye.transform.SetPositionAndRotation(p, Quaternion.LookRotation(f, u)); // no left and right are changed here: the shader finds its place in the picture by the water's own points
+-            eye.clearFlags = main.clearFlags; eye.backgroundColor = main.backgroundColor; eye.cullingMask = main.cullingMask; eye.nearClipPlane = main.nearClipPlane; eye.farClipPlane = Mathf.Min(main.farClipPlane, 1500f);
++            eye.clearFlags = main.clearFlags; eye.backgroundColor = main.backgroundColor; eye.cullingMask = main.cullingMask; eye.nearClipPlane = main.nearClipPlane; eye.farClipPlane = Mathf.Min(main.farClipPlane, Farthest);
+             eye.ResetProjectionMatrix(); eye.fieldOfView = main.fieldOfView; eye.aspect = main.aspect;
+             var from = eye.worldToCameraMatrix; var whole = eye.projectionMatrix * from; eye.cullingMatrix = whole; Shader.SetGlobalMatrix(SeesId, whole);
+             // Nothing below the water's face: it would stand between.
+-            Vector3 on = from.MultiplyPoint(new Vector3(at.x, Level + 0.02f, at.z)), up = from.MultiplyVector(Vector3.up).normalized;
++            Vector3 on = from.MultiplyPoint(new Vector3(mid.x, Level + 0.02f, mid.z)), up = from.MultiplyVector(Vector3.up).normalized;
+             eye.projectionMatrix = eye.CalculateObliqueMatrix(new Vector4(up.x, up.y, up.z, -Vector3.Dot(on, up)));
+ 
+             wild = Shader.GetGlobalVector(WildId); Shader.SetGlobalVector(WildId, new Vector4(0f, wild.y, wild.z, wild.w));
+-            was.Clear(); for (int i = 0; i < yours.Count; i++) { var r = yours[i]; was.Add(r != null && r.forceRenderingOff); if (r != null && !ShowsYou) r.forceRenderingOff = true; }
++            was.Clear(); for (int i = 0; i < yours.Count; i++) { var r = yours[i]; was.Add(r != null && r.forceRenderingOff); if (r != null && !Yours_) r.forceRenderingOff = true; }
+             hidden = true;
+         }
+ 
+@@ -110,10 +126,10 @@ namespace AscendantDao.Game
+ 
+         void Drop() { if (eye != null) eye.targetTexture = null; if (picture == null) return; picture.Release(); Object.Destroy(picture); picture = null; }
+ 
+-        static Mesh Disc()
++        static Mesh Disc(float wide)
+         {
+             const int N = 48; var v = new Vector3[N + 1]; var t = new int[N * 3];
+-            for (int i = 0; i < N; i++) { float a = i * Mathf.PI * 2f / N; v[i + 1] = new Vector3(Mathf.Sin(a) * Wide, 0f, Mathf.Cos(a) * Wide); t[i * 3] = 0; t[i * 3 + 1] = i + 1; t[i * 3 + 2] = (i + 1) % N + 1; }
++            for (int i = 0; i < N; i++) { float a = i * Mathf.PI * 2f / N; v[i + 1] = new Vector3(Mathf.Sin(a) * wide, 0f, Mathf.Cos(a) * wide); t[i * 3] = 0; t[i * 3 + 1] = i + 1; t[i * 3 + 2] = (i + 1) % N + 1; }
+             var m = new Mesh { name = "still pool", vertices = v, triangles = t, hideFlags = HideFlags.DontSave }; m.RecalculateBounds(); return m;
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index ebf712fb8..2d93d0140 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -104,6 +104,7 @@ namespace AscendantDao.Game
+         {
+             new Fixed { land = "frostpeak", at = new Vector3(-4150.3f, 186f, -2959.9f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
+             new Fixed { land = "thousandIsles", at = new Vector3(-9288f, 4.2f, 2265f), make = () => new HarbourBell() }, // over Pearlhaven's harbour (Regions/thousandIsles.json, harbourBell)
++            new Fixed { land = "blackwindMarsh", at = new Vector3(2752f, 1f, 3440f), make = () => new BlackPool() }, // off the firm place in the Black Water (Regions/blackwindMarsh.json, mounds)
+         };
+ 
+         public static Wonders Here { get; private set; }
