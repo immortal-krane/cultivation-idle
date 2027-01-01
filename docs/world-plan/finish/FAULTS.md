@@ -46,8 +46,8 @@ Not looked at in the expansion's lands yet. Pictures in main's `unity/out/overha
 | Ember, the moat | a red bush, a green bush and a dead tree hang over the lava | f3-play/again/ember-moat-north2.png | mended in the build of 29 December (348 plants taken from the edge, in the land’s report); no new picture yet: `views-e9-ember.txt`, moatEast and moatWest |
 | Marsh, Eelgrass (L1702) | two eel traps among the houses, none by the water | | written: `after-e8-eel-traps`, for World-e9; not built |
 | Cloudpiercer, near 1240 in the picture's right side | a cliff ends in a straight upright cut | f3-play/g-rest/cloud-clear-240.png, -320, -420 | open, with the next build |
-| Willowmere, Paddyford (L1624) | paddies lie apart, no dykes to walk between them | f3-play/g-rest/willow-paddy-air.png | open |
-| Willowmere, Millrace (L1618) | fish and net racks, no rice rack | | open |
+| Willowmere, Paddyford (L1624) | paddies lie apart, no dykes to walk between them | f3-play/g-rest/willow-paddy-air.png | written: `after-e9-willow-named-things`; the banks were there, but only 20 cm over the water; not built |
+| Willowmere, Millrace (L1618) | fish and net racks, no rice rack | | in the plan since World-e7: two rice racks at -1571/-896; to be seen |
 | Venom, the frog pools (L2351) | the four pools lie 24 to 80 m from the place's middle | f1/sites/site-frogPools.png | open |
 | Isles (L2456) | squares on the wet spit, squared brown edges on the beach; land or shader not known | f3-play/sand/isle-sand-120.png, -300 | open; perhaps the same as the Isles' dark blue patch (seaSquares) |
 
@@ -154,7 +154,7 @@ Balance, also on the website; nothing changes in World-e6. The coordinator puts 
 - **Answered, no fault: the way to the Leech Doctors of Tanglehouse.** The first walk stuck at 7456/-5532, 77 m short, because the plan's last steps went straight through rock. By the nearer edge it is walked without a stop, 150 m, and ends before the house (`places-venom-near`, 30 December).
 - **To be looked at: the beast camp of the Venom Jungle on foot.** Two walks over open ground stuck at 4526.4/-5100.9, five metres short, in the grass by the water; the camp's houses are up on the hill, and no way up was walked. **Steps are written for the next build** (`patches/e10-jungle-camp-steps`, 1 January). Walk it from the side of the road in World-e6, with a picture.
 - **Two of the people of Verdigris Cut stand on the rock wall** (Venom Jungle, `inside-venom/verdigrisCut-a-day`, 30 December): one in brown near the top and one in white half way down, on ground too steep to stand on. By the land's tiles, Dun Yishi's walk ends on 45 degrees (4127.5/-4659) and the child's evening place lies on 56 (4110/-4645.1). They want level ground on the rim. The place's `mistakes`, `mould` and `gate` lie on 42 to 63 degrees as well, which may be meant (a wall of green stones).
-- **No way up to the Abandoned Spur on foot** (Azure Foothills, E040). Its own words say that a path comes from Alchemy Peak and goes round a rock; the layout says "path" too. By the land's tiles the terrace lies at 136 m over a cliff of about 39 m, and its lane is 12 m long at the bottom. Whoever flies gets there. It needs a stair up the cliff, or a bridge from Alchemy Peak: a land build.
+- **No way up to the Abandoned Spur on foot** (Azure Foothills, E040). **No fault in the land as built (1 January):** three flights of a stair lead up from 603/1308 to 496/1329; to be walked in the big test. As it was written down: Its own words say that a path comes from Alchemy Peak and goes round a rock; the layout says "path" too. By the land's tiles the terrace lies at 136 m over a cliff of about 39 m, and its lane is 12 m long at the bottom. Whoever flies gets there. It needs a stair up the cliff, or a bridge from Alchemy Peak: a land build.
 - **"Learn weaving" and "Learn clay" where nobody teaches it** (`src/steam/doorCraft.ts:67`): a bench without `teaches` shows whoever has not learnt the craft a row "Learn …", and the page behind it has no "Ask to be shown". Seen at `redDust:townKilnrow`, `southernWilds:cordsEnd` and `southernWilds:barrowOfTheWoodsBride` (30 December). A small one, for the words; not mended.
 
 ## From the check of the kit (S1556, 30 December)
@@ -416,3 +416,18 @@ Written as patches, one build for each land: `after-e9-cloudpiercer-once-more` (
 **The same runs in Cloudpiercer and Frostpeak: no fault in the game (looked into 1 January by ex-lands-2).** "Does not stand there" (oneCupEach, handsPeaks, wrongBell, leftKnee, oursPolite, ropeShort, twoThatFell, wrongPlace) and "not asked" at tenGrooves/edge and twoThatFell/first were the check: in high lands it looked near sea level. World-e6 on this PC failed at the same ones, 13 in Frostpeak; the mended check (main f89f50011) then passed them all there and in Cloudpiercer (`unity/out/e6/overhaul/RESULTS.txt`, `tale-cloudpiercer-slain.log`). The second PC has World-e6 with the old check, so a run there says the same again until it has a newer build. These things are put down by the game itself and stand in no land plan. Still open: `stairBreaker/after`, and the two `gone_` lines, as before.
 
 **A test with dice (1 January, 04:03):** `src/steam/engine.test.ts`, "Dao: chosen, contemplated in place of cultivating until full ..." failed once at line 221 (a Dao that fell short of its breakthrough could not be contemplated at once) and passed seven times. Not looked into: either the test forgets a wait after a failed breakthrough, or the client tells one wrongly that they cannot.
+
+### What is written for Willowmere, Azure, Red Dust and the Soul Valley (1 January, ex-lands-1)
+
+Not built, not seen. Each land needs its patch and one build. The note beside each patch lists every place.
+
+| Land | Patch | What of this list it mends | Waits for the kit |
+| --- | --- | --- | --- |
+| Willowmere | `after-e9-willow-named-things` | the dykes and the long roads (L1624, L1599), a temple (L1625), bare spots | `villageTemple`, `drainMouth`, `settlingBasins`, `featherWhite` |
+| Azure Foothills | `after-e9-azure-terrace` | the Seclusion Terrace, the green line and the jade face of Cold Pine Hollow, Withered Bone's light, the strip of tracks, the yard, the poor lane, the healers, the den (L1513, L1512, L1506, L3858, L3866) | `sackPosts`, `stallBooks` |
+| Red Dust | `after-e9-dust-guild-and-board` | the guild hall, the board at the Circle, the courier bag under the ground, bare spots | `guildHallRed`, `dustRings` |
+| Soul Valley | `after-e9-soul-road-and-gates` | the pond of Lantern Rest, the plum trees and the jars of Plumbank, the tray of finds, the turfed pit, the larder, the odd lamp, the four gates, the funeral road | **`slabPool` before the build**, `larderMouth`, the gate signs |
+
+- **Mu Tou and the flag rack (E108.r1):** in the plan they stand north of the rack and face it. If the big test still shows their back, they are turned in the game.
+- **A landmark for every village (L1300):** read from the plans, each village of Willowmere (5), the Foothills (6), the Red Dust (6) and the Soul Valley (4) has one. Four have only the common wayside shrine: the Foothills' at 0/-667, Goosewater, Mapleford, Plumbank. To be seen.
+- **Six cups, one by one (SV11):** wants new words, so it waits for the owner.
