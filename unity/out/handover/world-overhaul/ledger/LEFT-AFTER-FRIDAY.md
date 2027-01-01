@@ -1,10 +1,10 @@
 # What is done and what is left of the overhaul (1 January 2027, 01:30)
 
-**1,255 of 2,216 rows are done.** 879 are open, 82 are held: the owner decided them away or put them off. On 30 December 1,031 were done.
+**1,260 of 2,216 rows are done.** 874 are open, 82 are held: the owner decided them away or put them off. On 30 December 1,031 were done.
 
 A row is done only when a run or a picture of a packed game shows it. Many open rows are built and lack only that proof. Row by row: `rows.json`. By what would close each: `OPEN-BY-WHAT-CLOSES.md`.
 
-## Done in the night to 1 January: 67 rows
+## Done in the night to 1 January: 72 rows
 
 From runs and pictures that were already there: the walks and houses in the trees, the floating market, the sea caves, the ice caves, the sluice tunnels, the counting house and the appraising, the medicine shop, the books, the inn with its rooms, the medicine gardens, the tree that walks, the door that opens much later, the passage under the Great Jaw and more.
 
@@ -21,16 +21,16 @@ From runs and pictures that were already there: the walks and houses in the tree
 | Group | Rows | What it takes |
 | --- | ---: | --- |
 | Follow others | 184 | nothing of their own: each closes when its parts close |
-| A land must be built again | 186 | the thing is missing or not good enough: kit, land plan, land build, one picture |
+| A land must be built again | 184 | the thing is missing or not good enough: kit, land plan, land build, one picture |
 | The expansion's places answer them | 206 | 99 close with the expansion's own rows; 107 want one look at one thing besides |
-| A view, a watch or a mend | 138 | each its own small job; about half are best done by hand |
-| Ran in World-e6 and did not close, or never ran | 40 | each row says what it lacks |
+| A view, a watch or a mend | 137 | each its own small job; about half are best done by hand |
+| Ran in World-e6 and did not close, or never ran | 38 | each row says what it lacks |
 | Small code | 21 | a patch and a pack |
 | Stories | 25 | 11 have words that wait for the owner, 14 have no words yet |
 | The owner's own walk and look | 64 | see below |
 | Frame times | 13 | half an hour with nothing else running on the main PC |
 | Bookkeeping | 2 | close with the last rows |
-| **All** | **879** | |
+| **All** | **874** | |
 
 ### Faults a player can meet
 
@@ -39,7 +39,7 @@ From runs and pictures that were already there: the walks and houses in the tree
 - **Five story steps say nothing or do not come,** cause not looked for: the second bowl (L1546), the foot of the cup (L1566), the sword student at dusk (L1567), the lantern keeper before dawn (L1735), and the fence way of the hunters' story (L2853 F263.3).
 - **The tide towers' ground floor** holds little but a stair with ragged treads (L5612).
 - **When a life ends of old age,** the game says nothing and stops (L4462).
-- **Blue flakes on the plaster** upstairs in the evening: a mend is written, no picture proves it (L5441).
+- **Blue flakes on the plaster** upstairs in the evening: mostly gone in World-e8, a few are left at the top of the near left wall (L5441).
 
 ### The land builds that would close most
 
