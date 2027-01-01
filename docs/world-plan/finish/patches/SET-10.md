@@ -22,7 +22,7 @@ In this order; all five go on one after another (tried on a copy of the tip, 1 J
 
 ## Patches on the list (03:31)
 
-The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, no plan test was run on the twelve together, and nothing is built or played.
+The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, nothing is built or played. With the two of ex-lands-1 as well (03:37), all fourteen: no clash, 590 plan tests in 30 files pass. After the patches: `ship-map.mjs`, `ship-spots.mjs`, the engine anew.
 
 | Patch | Needs | From |
 |---|---|---|
@@ -36,5 +36,7 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `after-e9-sea-ends-softly` | pack; a shader | look at its errors first |
 | `after-e9-crater-vents`, `-crocodiles-lie`, `-kilns-go-out` | pack | each has a switch |
 | `after-e9-first-lands-stories` | pack, and the room step once | so that `litterLeaves` is among the pieces |
+| `after-e9-willow-named-things` | land (Willowmere) | ex-lands-1. Names pieces that structures is still to make (`drainMouth`, `settlingBasins`, `featherWhite`, `sackPosts`, `stallBooks` with the next one); without them they are left out and reported |
+| `after-e9-azure-terrace` | land (Azure Foothills) | ex-lands-1. Five houses of the Seclusion Terrace get their room and a level floor |
 
 **While Unity builds, nobody puts C# into this checkout's Assets, and nothing is merged into it that brings any:** the pack would compile anew in the middle and the queue would be lost.
