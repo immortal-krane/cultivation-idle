@@ -1,0 +1,129 @@
+diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
+index 9fa082a30..491792cd9 100644
+--- a/art/blender/steamkit/build.py
++++ b/art/blender/steamkit/build.py
+@@ -145,6 +145,9 @@ VARIANTS = [
+     *[('stall', n, w, d, 1, wl, x) for n, w, d, wl, x in market.STALLS],  # one trade each (market.py)
+     # the gatehouses of courtyard homes, in the gap of the compound wall
+     ('gate', 'compoundGate', 4.4, 4.0, 1, 1, None), ('gate', 'compoundGateRich', 4.4, 4.0, 1, 2, None),
++    # the same two without their leaves, and the leaves: a kind of their own, so that no town takes an open gatehouse by chance
++    ('yardgate', 'compoundGateBare', 4.4, 4.0, 1, 1, {'base': 'compoundGate', 'bare': True}), ('yardgate', 'compoundGateRichBare', 4.4, 4.0, 1, 2, {'base': 'compoundGateRich', 'bare': True}),
++    ('yardleaf', 'yardLeaf', 0.9, 0.1, 1, 1, {'base': 'compoundGate', 'h': 2.47}), ('yardleaf', 'yardLeafRich', 0.9, 0.1, 1, 2, {'base': 'compoundGateRich', 'h': 2.47}),
+     # the drum tower's stone gateway (Unity stands the drum tower on its deck)
+     ('base', 'drumTowerBase', 20.0, 20.0, 1, 1, None),
+     # street props (kits.PROPS), one near model each: Unity places them along the streets (FoothillsDress.cs)
+@@ -197,7 +200,7 @@ VARIANTS = [
+     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in streetlife.YARD],
+ ]
+ country.YARD_COLS.update({row[0]: row[4] for row in streetlife.YARD})
+-GUESTS = {row[0] for row in streetlife.YARD} | {row[1] for row in insides.opened(None) + insides.rooms()}  # they take no part in sharing out the sheet
++GUESTS = {row[0] for row in streetlife.YARD} | {row[1] for row in insides.opened(None) + insides.rooms()} | {'compoundGateBare', 'compoundGateRichBare', 'yardLeaf', 'yardLeafRich'}  # they take no part in sharing out the sheet
+ ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None  # a look at a few, in a folder of their own: --only wt --to <folder>
+ if ONLY:
+     VARIANTS = [v for v in VARIANTS if any(v[1].startswith(o) for o in ONLY) and v[0] != 'room']  # a room wears materials the others make
+@@ -214,7 +217,7 @@ if SET:
+     VARIANTS += getattr(own, 'HOUSES', [])  # whole houses of the kits' own frame (weathered.py): kind, name, w, d, storeys, wealth, more
+     VARIANTS += insides.opened(SET)  # the set's great buildings one can go into: guests, so that its sheet lies as it did
+     GUESTS = {row[1] for row in insides.opened(SET)}
+-RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
++RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'yardgate': kits.gatehouse, 'yardleaf': kits.yard_leaf, 'land': landmarks.landmark,
+            'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf, 'cavern': caverns.cavern}
+ 
+ for o in list(bpy.data.objects):
+@@ -238,7 +241,7 @@ for kind, name, w, d, storeys, wealth, roof in VARIANTS:
+     spec = dict({'name': name, 'w': w, 'd': d, 'storeys': storeys, 'wealth': wealth, 'roof': roof, 'seed': hash(name) & 0xffff}, **extra)
+     spec['seed'] = sum(ord(c) * (i + 1) for i, c in enumerate(spec.get('base', name)))  # an open building is its closed one
+     objs, tris, sockets = {}, {}, None
+-    for lod in ((0,) if kind in ('prop', 'room', 'leaf', 'cavern') else (0, 1) if kind == 'stall' else (0, 1, 2)):
++    for lod in ((0,) if kind in ('prop', 'room', 'leaf', 'yardleaf', 'cavern') else (0, 1) if kind == 'stall' else (0, 1, 2)):
+         kits.P.lantern = far_lantern if SET and lod else near_lantern  # today's models keep theirs
+         res = RECIPES[kind](spec, lod)
+         if isinstance(res, tuple):
+@@ -354,8 +357,8 @@ if not SET and '--relay' not in sys.argv and os.path.exists(os.path.join(OUT, 'k
+ if SET and '--keep-sheet' in sys.argv:
+     with open(os.path.join(ROOT, 'art', 'models', 'steam', 'kit', 'sets', SET + '.json')) as f:
+         last = json.load(f)
+-    if {m.name for m in slots} != set(last['materials']) or last['size'] != atlas.SIZE:
+-        raise RuntimeError('the sheet cannot stay: the set has other colours now: ' + ' '.join(sorted({m.name for m in slots} ^ set(last['materials']))))
++    if not {m.name for m in slots} <= set(last['materials']) or last['size'] != atlas.SIZE:
++        raise RuntimeError('the sheet cannot stay: the set has new colours: ' + ' '.join(sorted({m.name for m in slots} - set(last['materials']))))
+     slots = {m: tuple(last['materials'][m.name]) for m in slots}
+     print('SHEET kept as it was')
+ # A guest's colour that is not on the sheet takes the square of the same colour under another name.
+@@ -491,7 +494,7 @@ for kind, spec, objs, sockets, tris in built:
+             cols.append(col_mesh('COL_MESH', *walked))
+     elif kind == 'tea':
+         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
+-    elif kind in ('room', 'leaf'):  # a room's boxes are in kit.json; a leaf stops nobody (the doorway does)
++    elif kind in ('room', 'leaf', 'yardleaf'):  # a room's boxes are in kit.json; a leaf stops nobody (the doorway does)
+         cols = []
+     elif kind == 'cavern':  # what is stood on is the rock itself; the boxes of what is in it are in kit.json
+         cols = [col_mesh('COL_SHELL', *spec['shell'])]
+@@ -499,7 +502,7 @@ for kind, spec, objs, sockets, tris in built:
+         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(rooms.structure(spec, sockets, kind))]
+     elif kind == 'stall':
+         cols = [col_box('COL_0', (-w / 2, -d / 2, 0), (w / 2, -d / 2 + 1.0, 0.86))]
+-    elif kind == 'gate':  # the passage stays open: its walls stop you, its floor and steps hold you up
++    elif kind in ('gate', 'yardgate'):  # the passage stays open: its walls stop you, its floor and steps hold you up
+         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(kits.gate_cols(w, d, spec['wealth']))]
+     else:
+         ph = kits.PLINTH[spec['wealth']] * (0.7 if kind == 'shop' else 1)
+diff --git a/art/blender/steamkit/cave_mirageSands.py b/art/blender/steamkit/cave_mirageSands.py
+index b0367c1dd..7da3e57a5 100644
+--- a/art/blender/steamkit/cave_mirageSands.py
++++ b/art/blender/steamkit/cave_mirageSands.py
+@@ -355,6 +355,8 @@ def cool(c):
+     mark(c, 'bed', -3.3, mid[2] + 1.4, Z, -90)
+     mark(c, 'dream', -3.2, mid[2] + 0.8, Z, -90, act='sleep')
+     c.spots[-1].update(x=mid[0] + 0.75, y=mid[2] + 2.0, z=Z + 0.2, face=0)
++    # the way to it from the foot of the steps: between the tables, round the board, down the passage and in at the second door on the left
++    c.spots[-1]['way'] = [round(v, 3) for q in ((0, foot + 1.6), (0, y0 + 6.5), (-1.3, y0 + 7.4), (-1.3, y0 + 9.5), (0, a + 0.6), (0, mid[2] + 1.6), (-1.6, mid[2] + 1.6), (-3.4, mid[2] + 1.6)) for v in q]
+     person(c, 'peng', -3.0, cells[4][2] + 1.5, Z, 70)
+     for k, b in enumerate(cells):
+         s = -1 if b[0] < 0 else 1
+diff --git a/art/blender/steamkit/check_kit.mjs b/art/blender/steamkit/check_kit.mjs
+index 115470e2b..2d7a92e1e 100644
+--- a/art/blender/steamkit/check_kit.mjs
++++ b/art/blender/steamkit/check_kit.mjs
+@@ -108,7 +108,7 @@ for (const name of names.sort()) {
+   seen++
+   if (file.bytes > LIMIT) W(`${(file.bytes / 1048576).toFixed(1)} MB`)
+   if (file.bytes !== v.bytes) L(`${file.bytes} bytes, its row says ${v.bytes}`)
+-  const want = v.kit === 'prop' || v.kit === 'room' || v.kit === 'leaf' || v.kit === 'cavern' ? ['LOD0'] : v.kit === 'stall' ? ['LOD0', 'LOD1'] : ['LOD0', 'LOD1', 'LOD2']
++  const want = v.kit === 'prop' || v.kit === 'room' || v.kit === 'leaf' || v.kit === 'yardleaf' || v.kit === 'cavern' ? ['LOD0'] : v.kit === 'stall' ? ['LOD0', 'LOD1'] : ['LOD0', 'LOD1', 'LOD2']
+   for (const l of want) {
+     if (!m[l]) { W(`no ${l}`); continue }
+     if (m[l].tris.length !== v.triangles[l]) W(`${l} has ${m[l].tris.length} triangles, its row says ${v.triangles[l]}`)
+diff --git a/art/blender/steamkit/kits.py b/art/blender/steamkit/kits.py
+index 1ad4a7252..cfefcb3e2 100644
+--- a/art/blender/steamkit/kits.py
++++ b/art/blender/steamkit/kits.py
+@@ -971,8 +971,8 @@ def gatehouse(spec, lod=0):
+     m.box((-door_w / 2 - 0.1, yd - 0.14, ph + door_h), (door_w / 2 + 0.1, yd + 0.14, ph + door_h + 0.18), look.frame['X'])
+     m.box((-door_w / 2, yd - 0.06, ph), (door_w / 2, yd + 0.06, ph + 0.2), look.frame['X'])  # the threshold
+     P.panel(m, look.sign, (0, yd - 0.1, ph + door_h + 0.42), 1.5, 0.42)
+-    # The two leaves, swung in against the passage walls.
+-    for sx in (-1, 1):
++    # The two leaves, swung in against the passage walls; a gatehouse whose leaves turn has them as models of their own (yard_leaf).
++    for sx in () if spec.get('bare') else (-1, 1):
+         hinge = sx * door_w / 2
+         P.panel(m, look.board, (hinge - sx * 0.06, yd + door_w / 4 + 0.05, ph + door_h / 2 + 0.02), door_w / 2, door_h, face=sx * 90, depth=0.06, back=True)
+     if lod == 0:
+@@ -989,6 +989,17 @@ def gatehouse(spec, lod=0):
+     return m, {'doors': [{'x': 0.0, 'y': round(yd, 3), 'z': round(ph, 3), 'w': door_w, 'h': door_h}], 'storeys': [ph], 'bays': [1, 1], 'roofTop': round(roof_top, 3)}
+ 
+ 
++def yard_leaf(spec, lod=0):
++    """One leaf of a courtyard gate, hung at x = 0 and reaching to +x, zero at its foot: the same boards as the gatehouse's own, a ring on each side.
++    It hangs behind the door frame at (-0.9, 0.075) as it is and at (0.9, 0.075) turned half round, 0.02 over the floor (PLINTH)."""
++    look = Look(spec['wealth'], random.Random(spec['seed'])).for_review(spec)
++    m, w, h = kit.Model(spec['name']), spec['w'], spec['h']
++    P.panel(m, look.board, (w / 2, 0.03, h / 2), w - 0.01, h, face=0, depth=0.06, back=True)
++    for s in (-1, 1):
++        m.box((w - 0.17, s * 0.045 - 0.015, h * 0.4), (w - 0.11, s * 0.045 + 0.015, h * 0.4 + 0.14), kit.painted('kitBronze', '#5c5236', scale=5, depth=0.16, rough=0.5))
++    return m
++
++
+ # -- street props --------------------------------------------------------------------------------------
+ # What stands about a street: lanterns on posts and strung across lanes, stone lanterns by grand gates, a shop's
+ # banner on its pole, the fire-water vat, and goods stacked by shop doors. Each is one near model; Unity places

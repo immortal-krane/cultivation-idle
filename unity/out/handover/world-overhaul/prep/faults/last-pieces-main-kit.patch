@@ -21,15 +21,16 @@ diff --git a/art/blender/steamkit/kits.py b/art/blender/steamkit/kits.py
 index 1ad4a7252..46d59b075 100644
 --- a/art/blender/steamkit/kits.py
 +++ b/art/blender/steamkit/kits.py
-@@ -310,6 +310,11 @@ def _logs(m, x0, x1, y0, y1, z0, z1, holes=()):
+@@ -310,6 +310,12 @@ def _logs(m, x0, x1, y0, y1, z0, z1, holes=()):
              for a, b in runs(side, y0 - 0.3, y1 + 0.3, z + r):
                  P.pole(m, (x, a, z + r), (x, b, z + r), r, wood['Y'], n=6)
          z += 2 * r * 0.96
++    board = P.timber('#6e5236')['Z']  # the logs' own brown has no upright square on the sheet, and a new one would move every other
 +    for side, a, b, foot, head in holes:  # a board up each side of a door, over the cut ends of the logs
 +        if side != 'F' or foot > z0 + 0.4:
 +            continue
 +        for x, s in ((a, 1), (b, -1)):
-+            m.box((min(x - s * 0.02, x + s * 0.04), y0 - 0.1, z0), (max(x - s * 0.02, x + s * 0.04), y0 + 0.24, head + 0.02), wood['Z'])
++            m.box((min(x - s * 0.02, x + s * 0.04), y0 - 0.1, z0), (max(x - s * 0.02, x + s * 0.04), y0 + 0.24, head + 0.02), board)
  
  
  def _thatched_lod2(name, w, d, top_z, look):
