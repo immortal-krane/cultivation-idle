@@ -1,5 +1,16 @@
 # SET 10: what World-e10 would hold
 
+## The whole list, 1 January, 15:33: eighty patches
+
+All of `set-10.txt` tried together on a copy, outside Unity: every patch goes on in the order of the file, Core, Game and the editor's code compile (player and editor), `ship-map.mjs` and `ship-spots.mjs` run, and `src/steam/checks`, `mapMarks.test.ts` and `engine.test.ts` pass, 654 of 654 in 36 files, with the 84 new pieces in the copy's `kit.json`. Shaders are not compiled. Nothing is built, packed or seen.
+
+- **Pieces:** every new piece a patch names is in `kit-for-e10` and BUILT. **One thing is not:** `cavern_tombOfTheTollSaint` must be made again in Blender from the recipe in `e10-saints-that-move`; without it the three saints stay as they are (nothing breaks).
+- **Ward roofs** is `after-e9-ward-roofs.patch`, a copy of `prep/faults/ward-roofs.patch` of main.
+- **On every land, not yet proven on one:** `-even-shores`, `-low-plants`, `-hung-words`, and `-pebbles` (switch `-nopebbles`), which BUILD-LEFT.md also wants proven on one land first.
+- **Shaders to look at in the log:** Steam (`-fall-cloud`), Water (`-sea-ends-softly`), SwordTrail (`-small-sights`), PoolMirror (`-black-pool`), Figure (`-robe-trails`).
+- **Recipes of main:** `horn-post-beast-hoop.patch` and `last-pieces.patch` each go on after all eighty.
+- The names of the two stairs of `e10-isles-fort-and-temple` are still in it and wait for the owner's word.
+
 **The last pack (coordinator, 1 January, 03:30): all 16 lands built once, in one night, from the same code.** World-e8 and World-e9 stay as the way back. Begun on 1 January with the kit pieces; the expansion orders the rest.
 
 ## Before any land is built
@@ -67,13 +78,13 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `after-e9-no-flakes-indoors` | pack | living-world. Switch `-flakesindoors`; after: `-only roomflakes -shots` |
 | `after-e9-junks-sail` | land (Thousand Isles) and the room step | living-world. Three junks sail. Switch `-nojunks`; after: `-only junks -shots` |
 
-**Off the list (04:05):** `e10-kunlun-hornfold` (only waits until `hornPost` is in the kit), `e10-ember-night-doors` (waits for `after-e9-night-gates`).
+**Off the list:** nothing that was asked for. Left out on purpose: every `after-yes-...` patch and the tide-lock tomb (IS9).
 
 **Waits for the owner's word:** two names on the map in `e10-isles-fort-and-temple`, "the stair to the sea fort" and "the stair to the hanging temple". The patch is on the list. A no takes the two names off the map (the two entries in `STAIRS`), not the stairs away; the map's test then has to be told of it.
 
 **Once all patches are on, run `node scripts/ship-map.mjs`** and commit `src/steam/mapShipped.ts` with them: 17 places in Willowmere, the Azure Foothills, the Red Dust and Cloudpiercer moved a thing by a few metres, and until then `mapMarks.test.ts` fails at "what ships is what shared/world says". Tried 1 January on a copy with the 46 of `set-10.txt` and six of ex-lands-2 (the three above, `e10-stages-three-lands`, `e10-frostpeak-last-step-clear`, `e10-ember-night-doors`), the two new kit pieces in `kit.json` and the map written anew: `src/steam/checks`, `mapMarks.test.ts` and `engine.test.ts`, 619 of 619.
 
-**Still to come before the last pack:** the three named above, and the pieces that PIECES.md does not call BUILT.
+**Still to come before the last pack:** see the top of this page.
 
 **The trial of the three for every land** is the Azure Foothills alone, after World-e9's smoke check: nine views, `views-all-lands-azure.txt`, in World-e9 before and in the trial after. prep-code judges. Switches for the builder: `-oldshores`, `-oldlow`, `-wallwords`.
 
