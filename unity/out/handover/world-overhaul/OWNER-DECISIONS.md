@@ -122,3 +122,5 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 The owner: "the game is almost finished and i want to work on the models and the game vfx and sounds ... all these tests is going to take weeks. i dont want that can we finish building the entire game then run one massive test that walks all over the map then interacts with everything?"
 
 So: no long test rounds between builds. Everything still to build is built first, each land once if possible. Then one big run over the whole map that walks everywhere and presses everything, then one round of mends. A row stays open until that run shows it.
+
+**The 17 large jobs wait until after this version** (the owner, 1 January 2027: "Yes, leave them"): SV13 FR7 FR8 FR10 KU5 KU6 VJ10 CO9 CO10 IS9 IS10 MA10 FE7 WD8 G22 G23 G25 of BUILD-LEFT.md. Their rows count as put off, not as done.
