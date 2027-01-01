@@ -7,6 +7,9 @@
 //   node docs/world-plan/finish/test-account.mjs <account folder> words <land>
 //        for the check of the new words (-only newwords), whichever land is named: what the account has borrowed is brought back, for the game lends three things and
 //        no more; the tasks after which Heronwatch, Reed Landing and the Borrowers' Market lend anything are given; and Azure's town has known them for six days
+//   node docs/world-plan/finish/test-account.mjs <account folder> houses <land>
+//        for the round of the houses that clicks every button (-savecheck rooms -pages -press): known 12 days in every town of the land, rank 5 in the sect that
+//        holds it, a million stones and the goods, so that nothing is shut. A stranger is the same account without this.
 //   node docs/world-plan/finish/test-account.mjs <account folder> deeds <land> [on]
 //        for the check that does things once (-only newdeeds), whichever land is named: nothing in the making, nothing borrowed, almost a stranger in Azure's town,
 //        100,000 stones and the goods for every order. The tasks it plays are put back to not done, those before them are given. Then the day on which the
@@ -117,6 +120,17 @@ const DEED_AFTER = ['blackwindMarsh:quietLoomHouse.signs', 'redDust:zhuoFamilyVi
 const DEED_GOODS = ['hand_net', 'moon_koi', 'whale_bone', 'mud_eel', 'venomfin', 'ember_ginseng'], WEAVER = 'blackwindMarsh:quietLoomHouse.baosi', GROUNDS = ['teahouse.house.teaQuestion', 'sect.house.elderHour'].map((x) => `azureFoothills:room.azureFoothills.${x}`)
 /** One is in one sect at a time, so each sitting has the sect of the first of these that has not been played. */
 const DEED_SECTS = [['theGoodColumn', 'bloodMoon'], ['elderHour', 'azureCloud'], ['throughTheDoor', 'myriadBeast']]
+/** What the round of the houses wants that clicks every button (-savecheck rooms -pages -press): nothing is shut for want of days known, rank, goods, craft or stones. */
+const HOUSE_GOODS = ['candle', 'venom_extract', 'jade_ginseng', 'talisman_paper', 'spirit_ink', 'forge_ash', 'beast_feed', 'bamboo_arrow', 'wolf_pelt', 'roast_beast_meat', 'spirit_rice', 'cloud_pine', 'peach_wood', 'spirit_wood', 'spirit_thread']
+export function houses(s, land) {
+  const day = Math.floor(s.time.worldSec / DAY), given = [], w = s.kept.world, off = w.orders.length, lent = w.loans.length; w.orders = []; w.loans = []; stock(s); for (const k of Object.values(s.skills)) k.xp = Math.max(k.xp, xpForLevel(40)); s.spiritStones = Math.max(s.spiritStones, 1e6)
+  const goods = HOUSE_GOODS; for (const id of goods) s.bank[id] = Math.max(s.bank[id] ?? 0, 60)
+  // Every town and village that has a place of its own is one in which the houses ask how many days one is known.
+  const towns = new Set([land, ...[...SPOTS.keys()].filter((id) => id.startsWith(land + ':town')).map((id) => id.slice(land.length + 1))]); for (const town of towns) { const id = `${land}:room.${town}.homes`; s.known.people[id] = { met: 12, day: day - 1 } }
+  given.push(`known 12 days in ${towns.size} towns of ${land}`); const sect = SECT[land]; if (sect) { s.sect.id = sect; s.sect.rank = 5; given.push(`of ${sect}, rank 5`) }
+  s.edited = true; return { said: `${off} orders and ${lent} borrowed things taken off; ${given.join('; ')}; 60 each of ${goods.length} goods more`, given }
+}
+
 export function deeds(s, on, played = new Set()) {
   const said = [], given = [], w = s.kept.world, day = Math.floor(s.time.worldSec / DAY), task = (id) => TASKS.find((t) => t.id === id)
   const know = (id, met) => { if ((s.known.people[id]?.met ?? 0) !== met) given.push(`known ${met} days: ${id}`); s.known.people[id] = { met, day: Math.min(day, s.known.people[id]?.day ?? day) - 1 } }
@@ -194,15 +208,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // What was finished before anything was given: only that shows that a player gets there (close-from-saves.mjs keeps the two apart).
   if (!s.edited && how !== 'festivals') fs.writeFileSync(path.join(dir, 'plain.json'), JSON.stringify({ done: TASKS.filter((t) => isDone(s.known.steps, t)).map((t) => t.id) }))
   const i = process.argv.indexOf('--engine')
-  if (how === 'ready' || how === 'words' || how === 'deeds') {
+  if (how === 'ready' || how === 'words' || how === 'deeds' || how === 'houses') {
     const was = path.join(dir, 'newdeeds-played.txt'), again = how === 'deeds' && n === 'on'; if (how === 'deeds' && !again) fs.rmSync(was, { force: true })
-    const r = how === 'words' ? words(s) : how === 'deeds' ? deeds(s, again, new Set(fs.existsSync(was) ? fs.readFileSync(was, 'utf8').split(/\r?\n/).filter(Boolean) : [])) : ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said)
+    const r = how === 'houses' ? houses(s, land) : how === 'words' ? words(s) : how === 'deeds' ? deeds(s, again, new Set(fs.existsSync(was) ? fs.readFileSync(was, 'utf8').split(/\r?\n/).filter(Boolean) : [])) : ready(s, land), f = path.join(dir, 'plain.json'), p = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { done: [] }; p.given = [...new Set([...(p.given ?? []), ...r.given])]; fs.writeFileSync(f, JSON.stringify(p)); console.log(r.said)
   }
   else if (how === 'stock') console.log(stock(s))
   else if (how === 'next') {
     const b = next(s, land, /^\d+$/.test(n ?? '') ? +n : 30, i > 0 ? process.argv[i + 1] : 'F:/AscendantDao-expansion/Builds/World-e2/AscendantDao_Data/StreamingAssets/engine/engine.js')
     console.log(b.days, b.days ? `days away; ${b.open.length} tasks can be taken up then` : 'nothing left that another day would open')
-  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, words, deeds, next or festivals?')
+  } else if (how === 'festivals') { for (const f of festivals(land)) console.log(f.day, f.festival, f.tasks.join(' ')); process.exit() } else throw new Error('ready, stock, words, deeds, houses, next or festivals?')
   if (process.argv.includes('--fetch')) { if (how === 'stock' || how === 'next') console.log(fetchMade(s, process.argv[process.argv.indexOf('--fetch') + 1] === 'all')); else throw new Error('--fetch goes with stock or next. Nothing was changed.') }
   delete s.csum // it was right for the save as it was; the mark "edited" says the rest
   fs.writeFileSync(file, JSON.stringify(row))

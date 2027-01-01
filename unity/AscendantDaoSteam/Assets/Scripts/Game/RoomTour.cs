@@ -4,8 +4,9 @@
 //     up to each door, in, to a seat or the counter, up the stair where there is one, and out again; then a ride at a
 //     door, one door at night from both sides, and last it saves upstairs in the teahouse and quits
 //     -pages: E is pressed before every thing of the house, too; its page has to open, with words on every button.
-//     -press, with -pages: and every open button of that page is clicked, each on a page opened anew; savecheck-rooms-press.txt says what came up of each
-//     (the page's words and its buttons, or what was said), with a picture. It does what a player's click does, so only ever on a throwaway account
+//     -press, with -pages: and every open button of that page is clicked in the window, once for a kind of house, each on a page opened anew. What is cheap is
+//     carried through (a night, a purchase, an order, a thing made at a bench). savecheck-rooms-press.txt: PRESSED, DONE, READ, BEGUN, SHUT, LEFT or NOTHING,
+//     what came up, and after || what is different in the save; with pictures. NOTHING is a FAIL. It does what a player's click does, so only ever on a throwaway account
 //     They make the journey to the land first, for without it a thing only says so; an account that may not go there says why in a LOOK
 //
 //   -lookcost: nothing of the round. In the nearest of those houses they stand in the doorway between its side rooms, the view goes round them, and one
@@ -120,7 +121,7 @@ namespace AscendantDao.Game
                 yield return new WaitForSeconds(0.3f); if (!k.Hud.MenuOpen) { Say(false, "(new) " + d.title + ", " + t.thing + ": E opens no page" + (Folk.Here != null && Folk.Here.Spoke.Length > 0 ? "; it says: " + Folk.Here.Spoke : "")); continue; }
                 int all = 0, bare = 0; foreach (var b in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)) { bool words = false; foreach (var s in b.GetComponentsInChildren<UnityEngine.UI.Text>()) words |= s.text.Trim().Length > 0; all++; if (!words) bare++; }
                 Say(bare == 0, "(new) " + d.title + ", " + t.thing + ": its page opens, " + all + " buttons" + (bare > 0 ? ", " + bare + " WITHOUT A WORD" : "")); if (++n <= 6) yield return Shot(d.title.Split(' ')[0] + "-" + at + "-page-" + t.thing);
-                if (presses) yield return Press(d, at, t.thing, mine, w.transform.position, turn);
+                if (presses) yield return Press(d, at, word, t.thing, mine, w.transform.position, turn);
                 k.Hud.CloseAll(); yield return new WaitForSeconds(0.2f);
             }
             w.Teleport(stood, yaw); yield return new WaitForSeconds(0.5f);
@@ -143,35 +144,112 @@ namespace AscendantDao.Game
         /// <summary>Up again from a seat that a button sat them down on, as one who walks on.</summary>
         IEnumerator Up() { if (!Rest.Seated && !Acts.Working) yield break; w.steerTo = w.transform.position - w.transform.forward * 4f; float end = Time.realtimeSinceStartup + 6f; while ((Rest.Seated || Acts.Working) && Time.realtimeSinceStartup < end) yield return null; w.steerTo = null; }
 
-        IEnumerator Press(Doorway d, int at, string thing, string mine, Vector3 stand, float turn)
+        /// <summary>A deed that is cheap to carry through: how the first button begins, then the words the next ones begin with; "*" is the first open one that does not lead back.</summary>
+        static readonly string[][] deeds =
         {
-            var names = new List<string>(); foreach (var b in Buttons()) { string q = Words(b); if (b.interactable && q != "Close" && !names.Contains(q)) names.Add(q); else if (!b.interactable) pressed.Add("SHUT " + d.title + ", " + thing + " [" + q + "]"); }
-            string first = Page(); int n = 0;
+            new[] { "Ask for a bed", "Sleep here" }, new[] { "Buy herbs", "*", "Buy 1 for" }, new[] { "Buy pills", "*", "Buy 1 for" }, new[] { "Sell herbs", "*", "Sell 1 for" }, new[] { "See the tools", "*", "Buy 1 for" }, new[] { "See what hangs on the wall", "*", "Buy 1 for" },
+            new[] { "Ask what is for sale", "See what is on the shelves", "*", "Buy 1 for" }, new[] { "Trade with them", "See what is on the shelves", "*", "Buy 1 for" }, new[] { "Have medicine made up", "*", "Order" }, new[] { "Have something", "*", "Order" }, new[] { "Have a ", "*", "Order" }, new[] { "Have ink", "*", "Order" },
+            new[] { "Have your own leaves", "*", "Order" }, new[] { "Have pills", "*", "Order" }, new[] { "Have feed", "*", "Order" }, new[] { "Have paper", "*", "Order" }, new[] { "Give the smith an order", "*", "Order" }, new[] { "Ask for something from the vats", "*", "Order" },
+            new[] { "Bring ", "Hand it over" }, new[] { "Fill the bins", "Hand it over" }, new[] { "Ask what there is", "*" }, new[] { "Ask what the kitchen has", "*", "*" }, new[] { "Hire the furnace", "Hire it" }, new[] { "Ask for a permit", "*", "Borrow it" }, new[] { "Put something in the sale", "*", "*" },
+            new[] { "Ask about a room", "*", "*" }, new[] { "Ask what the town wants done", "*", "Take" }, new[] { "Weigh out the day", "*" }, new[] { "Lend a hand", "*" }, new[] { "Count them with the guard", "*" }, new[] { "Work the bellows", "*" }, new[] { "Ask what they would lend you", "*", "Borrow it" }, new[] { "Borrow ", "*", "Borrow it" },
+            new[] { "The shelf of", "*", "*" }, new[] { "Take one down", "*", "*", "*" }, new[] { "Look what may be read", "*", "*" }, new[] { "Go along the three floors", "*", "*", "*" }, new[] { "Look up ", "*" }, new[] { "The cat of the barn", "*" }, new[] { "Draw a slip" }, new[] { "Try a practice paper", "*" }, new[] { "Ask about the craft unions", "*", "*" }, new[] { "Ask for a blessing", "Ask for it" },
+        };
+        static bool Leads(string q) { return !(q == "Close" || q == "Walk on" || q.StartsWith("Back", System.StringComparison.Ordinal) || q.StartsWith("More (", System.StringComparison.Ordinal) || q.StartsWith("Other goods", System.StringComparison.Ordinal) || q.StartsWith("See the rest", System.StringComparison.Ordinal)); }
+
+        // What a click can change in the save: stones, goods, the body, who is known, what is ordered, lent and read. Asked for off the main thread, for the engine may be at work.
+        IEnumerator State(System.Action<Dictionary<string, string>> then)
+        {
+            var ask = System.Threading.Tasks.Task.Run(() => AscendantDao.Crossplay.JsonValue.Parse(k.Engine.Row(""))); float end = Time.realtimeSinceStartup + 30f; while (!ask.IsCompleted && Time.realtimeSinceStartup < end) yield return null;
+            var all = new Dictionary<string, string>(); if (ask.Status == System.Threading.Tasks.TaskStatus.RanToCompletion)
+            {
+                var s = ask.Result; Flatten(all, "stones", s["spiritStones"]); Flatten(all, "bag", s["bank"]); Flatten(all, "known", s["known"]); Flatten(all, "buffs", s["buffs"]); Flatten(all, "kept", s["kept"]);
+                if (s["player"] != null) Flatten(all, "karma", s["player"]["karma"]); var sec = s["time"] != null && s["time"]["worldSec"] != null ? s["time"]["worldSec"].AsNumber() : null; if (sec != null) all["hours of the world"] = System.Math.Floor(sec.Value / 3600.0).ToString(CultureInfo.InvariantCulture);
+            }
+            then(all);
+        }
+        static void Flatten(Dictionary<string, string> all, string head, AscendantDao.Crossplay.JsonValue v)
+        {
+            if (v == null) return; if (v.IsObject) { foreach (string one in v.Keys) Flatten(all, head + "." + one, v[one]); return; }
+            if (v.IsArray) { int i = 0; foreach (var one in v.Items) Flatten(all, head + "#" + i++, one); return; }
+            all[head] = v.AsNumber() != null ? v.AsNumber().Value.ToString("0.##", CultureInfo.InvariantCulture) : v.AsString() ?? "yes";
+        }
+        /// <summary>What is different, in words, or "". The hours go by of themselves, so one of them is nothing.</summary>
+        static string Changed(Dictionary<string, string> a, Dictionary<string, string> b)
+        {
+            if (a.Count == 0 || b.Count == 0) return ""; var said = new List<string>(); var names = new SortedSet<string>(a.Keys, System.StringComparer.Ordinal); names.UnionWith(b.Keys);
+            foreach (string one in names)
+            {
+                string was, now; if (!a.TryGetValue(one, out was)) was = "nothing"; if (!b.TryGetValue(one, out now)) now = "nothing"; if (was == now) continue;
+                if (one == "hours of the world") { double x, y; if (double.TryParse(was, NumberStyles.Any, CultureInfo.InvariantCulture, out x) && double.TryParse(now, NumberStyles.Any, CultureInfo.InvariantCulture, out y) && y - x < 2) continue; }
+                said.Add(one + " " + was + " to " + now);
+            }
+            return said.Count <= 10 ? string.Join(", ", said) : string.Join(", ", said.GetRange(0, 10)) + " and " + (said.Count - 10) + " more";
+        }
+
+        string spokenNow = ""; bool cameNow;
+        /// <summary>One click in the window, once the page takes one (Folk.Listens), and a wait for what comes of it: another page, a line, or the page gone.</summary>
+        IEnumerator Click(UnityEngine.UI.Button one)
+        {
+            float end = Time.realtimeSinceStartup + 4f; while (Folk.Here != null && !Folk.Here.Listens && Time.realtimeSinceStartup < end) yield return null;
+            string first = Page(), spoke = Folk.Here != null ? Folk.Here.Spoke : ""; one.onClick.Invoke(); end = Time.realtimeSinceStartup + 6f; yield return new WaitForSeconds(0.2f);
+            while (k.Hud.MenuOpen && Page() == first && (Folk.Here == null || Folk.Here.Spoke == spoke) && Time.realtimeSinceStartup < end) yield return null; yield return new WaitForSeconds(0.4f);
+            string now = k.Hud.MenuOpen ? Page() : "", line = Folk.Here != null && Folk.Here.Spoke != spoke ? Folk.Here.Spoke : ""; cameNow = now != first || line.Length > 0;
+            spokenNow = (now.Length == 0 ? "no page" : now == first ? "the same page" : now) + (line.Length > 0 ? "; it says: " + line : "");
+        }
+
+        /// <summary>At a bench: the first thing that can be made there is begun, and waited for a minute.</summary>
+        IEnumerator Craft(string head)
+        {
+            var list = k.Engine.Panel; if (!k.Hud.MenuOpen || list == null || list["recipes"] == null || !list["recipes"].IsArray) yield break; string recipe = null; var live = list["live"];
+            foreach (var r in list["recipes"].Items) { string can = Hunts.S(live, Hunts.S(r, "id")); if (Hunts.B(r, "open") && (can.StartsWith("Enough for", System.StringComparison.Ordinal) || can.StartsWith("One every", System.StringComparison.Ordinal))) { recipe = Hunts.S(r, "id"); break; } }
+            UnityEngine.UI.Button row = null, go = null; if (recipe != null) foreach (var b in k.Hud.Root.GetComponentsInChildren<UnityEngine.UI.Button>()) if (b.name == recipe && b.interactable) row = b;
+            if (row == null) { pressed.Add("LEFT " + head + " > the bench: nothing there can be made with what they carry"); yield break; }
+            Dictionary<string, string> was = null, now = null; yield return State(v => was = v); row.onClick.Invoke(); float end = Time.realtimeSinceStartup + 6f;
+            while (go == null && Time.realtimeSinceStartup < end) { foreach (var b in k.Hud.Root.GetComponentsInChildren<UnityEngine.UI.Button>()) if (b.name == "go" && b.interactable) go = b; yield return null; }
+            if (go == null) { pressed.Add("LEFT " + head + " > " + recipe + ": no button to begin"); yield break; }
+            yield return new WaitForSeconds(0.5f); go.onClick.Invoke(); end = Time.realtimeSinceStartup + 60f; string diff = ""; bool worked = false;
+            while (diff.Length == 0 && Time.realtimeSinceStartup < end) { yield return new WaitForSeconds(3f); worked |= Acts.Working; yield return State(v => now = v); diff = Changed(was, now); }
+            pressed.Add((diff.Length > 0 ? "DONE " : worked ? "BEGUN " : "NOTHING ") + head + " > " + recipe + " > begin: " + (diff.Length > 0 ? diff : worked ? "at work for a minute, nothing finished in it" : "no work and nothing changed in a minute"));
+            if (diff.Length == 0 && !worked) Say(false, "(new) " + head + ": the bench does not begin");
+        }
+
+        IEnumerator Press(Doorway d, int at, string word, string thing, string mine, Vector3 stand, float turn)
+        {
+            var names = new List<string>(); foreach (var b in Buttons())
+            {
+                string q = Words(b); if (!Leads(q)) continue; if (!b.interactable) { if (shown.Add(word + "/" + thing + "/shut/" + q)) pressed.Add("SHUT " + d.title + ", " + thing + " [" + q + "]"); continue; }
+                if (!names.Contains(q) && shown.Add(word + "/" + thing + "/" + q.Split('(')[0])) names.Add(q); // once for a kind of house
+            }
+            bool fresh = true; int n = 0;
             foreach (string name in names)
             {
-                string head = d.title + ", " + thing + " [" + name + "]";
-                if (n++ > 0)
+                string head = d.title + ", " + thing + " [" + name + "]"; n++;
+                if (!fresh)
                 {
                     // Opened anew for each, by the key, where it was opened the first time.
-                    k.Hud.CloseAll(); yield return new WaitForSeconds(0.2f); yield return Up(); w.Teleport(stand, turn); w.enabled = true; float until = Time.realtimeSinceStartup + 4f;
+                    k.Hud.CloseAll(); yield return new WaitForSeconds(0.2f); yield return Up(); w.Teleport(stand, turn); w.enabled = true; float until = Time.realtimeSinceStartup + 6f;
                     while (!(Folk.Here != null && Folk.Here.Says && Folk.Here.Near_.Contains(mine)) && Time.realtimeSinceStartup < until) yield return null;
                     UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.E)); yield return new WaitForSeconds(0.08f);
                     UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState()); until = Time.realtimeSinceStartup + 6f; while (!k.Hud.MenuOpen && Time.realtimeSinceStartup < until) yield return null;
-                    yield return new WaitForSeconds(0.3f); if (!k.Hud.MenuOpen) { Say(false, "(new) " + head + ": the page does not open again"); pressed.Add("LEFT " + head + ": the page does not open again"); yield break; }
-                    first = Page();
+                    yield return new WaitForSeconds(0.3f); if (!k.Hud.MenuOpen) { Say(false, "(new) " + head + ": the page does not open again"); pressed.Add("LEFT " + head + ": the page does not open again"); continue; }
                 }
-                // What is under a button may change by what was pressed before it (a number left for today), so it is found by the words it begins with.
-                UnityEngine.UI.Button one = null; foreach (var b in Buttons()) if (b.interactable && Words(b) == name) one = b; if (one == null) foreach (var b in Buttons()) if (b.interactable && Words(b).Split('(')[0] == name.Split('(')[0]) one = b;
-                if (one == null) { pressed.Add("LEFT " + head + ": not there, or shut, after the ones before it"); continue; }
-                string spoke = Folk.Here != null ? Folk.Here.Spoke : ""; one.onClick.Invoke(); float end = Time.realtimeSinceStartup + 6f; yield return new WaitForSeconds(0.2f);
-                while (k.Hud.MenuOpen && Page() == first && Time.realtimeSinceStartup < end) yield return null; yield return new WaitForSeconds(0.3f);
-                string now = k.Hud.MenuOpen ? Page() : "", said_ = Folk.Here != null && Folk.Here.Spoke != spoke ? Folk.Here.Spoke : ""; bool came = now.Length > 0 && now != first || said_.Length > 0 || !k.Hud.MenuOpen;
-                pressed.Add((came ? "PRESSED " : "NOTHING ") + head + ": " + (now.Length > 0 && now != first ? now : k.Hud.MenuOpen ? "the same page" : "no page") + (said_.Length > 0 ? "; it says: " + said_ : ""));
-                if (!came) Say(false, "(new) " + head + ": nothing comes of it in six seconds");
-                if (shown.Add(d.Plan.name + "/" + thing + "/" + name)) yield return Shot(d.title.Split(' ')[0] + "-" + at + "-press-" + thing + "-" + n);
+                // What stands in brackets under a button may change by what was clicked before it (how many are left for today), so it is found by the words before them too.
+                UnityEngine.UI.Button one = null; foreach (var b in Buttons()) if (b.interactable && Words(b).Split('(')[0] == name.Split('(')[0]) { one = b; if (Words(b) == name) break; }
+                if (one == null) { pressed.Add("LEFT " + head + ": not there, or shut, after the ones before it"); fresh = false; continue; }
+                fresh = false; Dictionary<string, string> was = null, now = null; yield return State(v => was = v); yield return Click(one);
+                pressed.Add((cameNow ? "PRESSED " : "NOTHING ") + head + ": " + spokenNow); if (!cameNow) Say(false, "(new) " + head + ": nothing comes of the click in six seconds");
+                yield return Shot(d.title.Split(' ')[0] + "-" + at + "-press-" + thing + "-" + n); yield return Craft(head);
+                string[] deed = null; foreach (var x in deeds) if (deed == null && name.StartsWith(x[0], System.StringComparison.Ordinal)) deed = x; string way = head, stop = "";
+                for (int i = 1; deed != null && i < deed.Length && cameNow; i++)
+                {
+                    UnityEngine.UI.Button next = null; string shut = ""; foreach (var b in Buttons()) { string q = Words(b); if (next != null || !Leads(q) || deed[i] != "*" && !q.StartsWith(deed[i], System.StringComparison.Ordinal)) continue; if (b.interactable) next = b; else if (shut.Length == 0) shut = q; }
+                    if (next == null) { stop = deed[i] + (shut.Length > 0 ? " is shut: " + shut : " is not on the page"); break; }
+                    way += " > " + Words(next); yield return Click(next); if (!cameNow) { stop = "nothing comes of the last click"; Say(false, "(new) " + way + ": nothing comes of the click in six seconds"); }
+                }
+                if (deed != null || k.Hud.MenuOpen == false) { yield return new WaitForSeconds(1.5f); float slept = Time.realtimeSinceStartup + 60f; while ((Curtain.Closing || k.rig.Holding) && Time.realtimeSinceStartup < slept) yield return null; yield return State(v => now = v); string diff = Changed(was, now); pressed.Add((stop.Length > 0 ? "LEFT " : diff.Length > 0 ? "DONE " : "READ ") + way + ": " + (stop.Length > 0 ? stop + "; " : "") + spokenNow + " || " + (diff.Length > 0 ? diff : "nothing in the save changed")); if (deed != null && deed.Length > 1) yield return Shot(d.title.Split(' ')[0] + "-" + at + "-deed-" + thing + "-" + n); }
+                File.WriteAllLines(Path.Combine(dir, "savecheck-rooms-press.txt"), pressed);
             }
             k.Hud.CloseAll(); yield return Up(); w.enabled = true;
-            File.WriteAllLines(Path.Combine(dir, "savecheck-rooms-press.txt"), pressed);
         }
 
         readonly List<string> frames = new List<string>(); int turnsMet, taken;
