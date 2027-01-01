@@ -1,10 +1,10 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
-index c3c2b7a..1419908 100644
+index c3c2b7a..3c1feb2 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
 @@ -1,4 +1,5 @@
  {
-+  "finds": {"coastBones": {"at": [9170, -690], "within": 60, "why": "he crawled up the beach: it lay 43 m up, out of sight of the sea"}},
++  "finds": {"coastBones": {"at": [9005, -745], "within": 45, "why": "he crawled up the beach: it lay 43 m up, out of sight of the sea"}},
    "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.4, "floor": 0.4, "stand": [{"what": "wreckBow", "at": [10548, 1120], "face": 239}, {"what": "waysideShrine", "at": [10149, 1394], "face": 330}, {"what": "smokeHouse", "at": [10405, 1521], "face": 204}, {"what": "watchTower", "at": [9433, 451], "face": 24}, {"what": "signalMastFlags", "at": [9730,-162], "face": 122}, {"what": "countryShed", "at": [10653, 1414], "face": 180}]},
    "land": "leviathanCoast",
    "spots": ["all"], "newFloors": "after",
