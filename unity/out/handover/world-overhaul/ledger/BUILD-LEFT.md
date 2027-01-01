@@ -108,14 +108,14 @@ Read by script from set-10.txt and set-9.txt on steam-lore each time this file i
 
 | | What | Rows | Who | Kit | State | Last pack |
 | --- | --- | --- | --- | --- | --- | --- |
-| SV1 | A pool of its own for the third pool, with something to know it by | L2284 | ex-lands-1 | missing: slabPool | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list). Do not build Soul Valley before slabPool is BUILT | on set-10 |
-| SV2 | The funeral road is a road one can see, with the things of the dead along it | L2296 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list) | on set-10 |
-| SV3 | Still bare where one presses: the tray of finds, the saucer and slate, signs on the four gates, the hollow, the turfed pit, the larder steps | E113.r1 E099.r2 E104.r1 E087.r1 E088.r1 E121.r1 | ex-lands-1 | missing: findsTray, saucerSlate, the four gateSign pieces, turfPatch, larderMouth | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list); waits for its pieces | on set-10 |
-| SV4 | Plumbank: plum trees, and the shelf of jars turned round | E124.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list) | on set-10 |
-| SV5 | Lantern Rest: the fences out of the pond | E126.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list) | on set-10 |
+| SV1 | A pool of its own for the third pool, with something to know it by | L2284 | ex-lands-1 | missing: slabPool | written: after-e9-soul-road-and-gates. Do not build Soul Valley before slabPool is BUILT | on set-10 |
+| SV2 | The funeral road is a road one can see, with the things of the dead along it | L2296 | ex-lands-1 | - | written: after-e9-soul-road-and-gates | on set-10 |
+| SV3 | Still bare where one presses: the tray of finds, the saucer and slate, signs on the four gates, the hollow, the turfed pit, the larder steps | E113.r1 E099.r2 E104.r1 E087.r1 E088.r1 E121.r1 | ex-lands-1 | missing: findsTray, saucerSlate, the four gateSign pieces, turfPatch, larderMouth | written: after-e9-soul-road-and-gates; waits for its pieces | on set-10 |
+| SV4 | Plumbank: plum trees, and the shelf of jars turned round | E124.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates | on set-10 |
+| SV5 | Lantern Rest: the fences out of the pond | E126.r1 | ex-lands-1 | - | written: after-e9-soul-road-and-gates | on set-10 |
 | SV6 | Needle Ladder: rungs that are fixed to the rock | E098.r1 (FAULTS) | structures | change: the ladder gets arms to the rock | to write | no patch: kit, by structures |
-| SV7 | The way up at the ninefold tower's back: a wall there | E110.2a | ex-lands-1 | missing: lowWallDry | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list); waits for lowWallDry | on set-10 |
-| SV8 | Mu Tou faces his flag rack; the wandering light keeps off the house doors | E108.r1 FAULTS | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the wandering light is mended, e8d29bcfd; to go back on the list; the lamp); Mu Tou faces his rack by the plan, look in the game | on set-10 |
+| SV7 | The way up at the ninefold tower's back: a wall there | E110.2a | ex-lands-1 | missing: lowWallDry | written: after-e9-soul-road-and-gates; waits for lowWallDry | on set-10 |
+| SV8 | Mu Tou faces his flag rack; the wandering light keeps off the house doors | E108.r1 FAULTS | ex-lands-1 | - | written: after-e9-soul-road-and-gates (the lamp); Mu Tou faces his rack by the plan, look in the game | on set-10 |
 | SV9 | The twenty with lanterns are on the Lamp Road at half past four; the kilns' chimney stops when the fires are out | E111.1a E095.r1 | living-world | - | written: after-e9-kilns-go-out (the smoke); the walkers are in the land, to be seen | on set-10 |
 | SV10 | Ding the dog wears a bell | E125.r1 | living-world | - | written: after-e9-dings-bell; no kit piece needed | on set-10 |
 | SV11 | Six cups that one can look at one by one | E099.2 | ex-lands-1 | - | new words, the owner first | no patch: the owner's word first |
