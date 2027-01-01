@@ -4,11 +4,11 @@
 
 All of `set-10.txt` tried together on a copy, outside Unity: every patch goes on in the order of the file, Core, Game and the editor's code compile (player and editor), `ship-map.mjs` and `ship-spots.mjs` run, and `src/steam/checks`, `mapMarks.test.ts` and `engine.test.ts` pass, 654 of 654 in 36 files, with the 84 new pieces in the copy's `kit.json`. Shaders are not compiled. Nothing is built, packed or seen.
 
-- **Pieces:** every new piece a patch names is in `kit-for-e10` and BUILT. **One thing is not:** `cavern_tombOfTheTollSaint` must be made again in Blender from the recipe in `e10-saints-that-move`; without it the three saints stay as they are (nothing breaks).
+- **Pieces:** every new piece a patch names is in `kit-for-e10` and BUILT. `cavern_tombOfTheTollSaint` too, made again from the recipe in `e10-saints-that-move`: take the kit in the same step as that patch.
 - **Ward roofs** is `after-e9-ward-roofs.patch`, a copy of `prep/faults/ward-roofs.patch` of main.
 - **On every land, not yet proven on one:** `-even-shores`, `-low-plants`, `-hung-words`, and `-pebbles` (switch `-nopebbles`), which BUILD-LEFT.md also wants proven on one land first.
 - **Shaders to look at in the log:** Steam (`-fall-cloud`), Water (`-sea-ends-softly`), SwordTrail (`-small-sights`), PoolMirror (`-black-pool`), Figure (`-robe-trails`).
-- **Recipes of main:** `horn-post-beast-hoop.patch` and `last-pieces.patch` each go on after all eighty.
+- **Recipes of main:** `horn-post-beast-hoop.patch` and `last-pieces.patch` each go on after all eighty, then `last-pieces-main-kit.patch` and `last-pieces-late.patch`.
 - The names of the two stairs of `e10-isles-fort-and-temple` are still in it and wait for the owner's word.
 
 **The last pack (coordinator, 1 January, 03:30): all 16 lands built once, in one night, from the same code.** World-e8 and World-e9 stay as the way back. Begun on 1 January with the kit pieces; the expansion orders the rest.
@@ -18,7 +18,7 @@ All of `set-10.txt` tried together on a copy, outside Unity: every patch goes on
 | What | For | How |
 |---|---|---|
 | `horn-post-beast-hoop` (structures): `hornPost`, `beastHoop`, two new small models | Hornfold in Kunlun (E309.play), the Beast Track in the Venom Jungle (E223.1a); the patches that name them are ex-lands-2's | apply `prep/faults/horn-post-beast-hoop.patch` (main, da10f9bd8), run `take.mjs` of the folder `kit-for-e10` (coordinator's side-session notes) on `art/models/steam/kit`, import the two. Built and looked at in Blender, not in the game |
-| `last-pieces` (structures): the 82 other kit pieces, all BUILT (69 new, 13 changed, two new sheets) | every land that waits for a piece, `cavernSmugglers` and `cavernHerbGarden` too | the same `take.mjs` brings them all at once; recipes `prep/faults/last-pieces.patch`, told in `last-pieces.md` (main). Camp tents: their cloth comes in another order, so a land with them has to be built anew |
+| `last-pieces` (structures): the other kit pieces, all BUILT (95 with `hornPost` and `beastHoop`; two new sheets). Late on 1 January also the cabins, room 3 of `resCommonI`, the Toll Saint's tomb, the way to the bed in the Cool Cellar, and yard gates with loose leaves (`last-pieces-late.md`, main: these need code, without it nothing changes) | every land that waits for a piece, `cavernSmugglers` and `cavernHerbGarden` too | the same `take.mjs` brings them all at once; recipes `prep/faults/last-pieces.patch`, told in `last-pieces.md` (main). Camp tents: their cloth comes in another order, so a land with them has to be built anew |
 
 ## The lands of ex-lands-2, after the pieces
 
