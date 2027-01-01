@@ -31,7 +31,7 @@ In this order; all fourteen go on one after another, after those of `set-10.txt`
 
 ## Patches on the list (03:31)
 
-The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, nothing is built or played. With the two of ex-lands-1 as well (03:37), all fourteen: no clash, 590 plan tests in 30 files pass. With the six for the five lands (03:42), all twenty: no clash, the same 590 tests pass, the code and the editor compile. With the four more of prep-code (03:45), all twenty-four: no clash, 590 tests, everything compiles. After the patches: `ship-map.mjs`, `ship-spots.mjs`, the engine anew.
+The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, nothing is built or played. With the two of ex-lands-1 as well (03:37), all fourteen: no clash, 590 plan tests in 30 files pass. With the six for the five lands (03:42), all twenty: no clash, the same 590 tests pass, the code and the editor compile. With the four more of prep-code (03:45), all twenty-four: no clash, 590 tests, everything compiles. With the landing stages, all twenty-five: no clash, 590 tests (no new C#). After the patches: `ship-map.mjs`, `ship-spots.mjs`, the engine anew.
 
 | Patch | Needs | From |
 |---|---|---|
@@ -47,7 +47,8 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `after-e9-first-lands-stories` | pack, and the room step once | so that `litterLeaves` is among the pieces |
 | `after-e9-willow-named-things` | land (Willowmere) | ex-lands-1. Names pieces that structures is still to make (`drainMouth`, `settlingBasins`, `featherWhite`, `sackPosts`, `stallBooks` with the next one); without them they are left out and reported |
 | `after-e9-azure-terrace` | land (Azure Foothills) | ex-lands-1. Five houses of the Seclusion Terrace get their room and a level floor |
-| `e10-reed-beds`, then `e10-fens`, `e10-battlefield`, `e10-cloudpiercer`, `e10-marsh`, `e10-wilds` | land, each its own | ex-lands-3, note: `e10-five-lands.md`. **Not before PIECES.md says BUILT** for `whiteShrine`, `shieldWall`, `pebblesC`, `stiltTree`, `rootMatA`, `rootMatB`. **Before the Wilds: a layout without a build** (the new headland at 10655/-5155 may move the coast by 20 m). The Marsh is the least sure |
+| `e10-reed-beds`, then `e10-fens`, `e10-battlefield`, `e10-cloudpiercer`, `e10-marsh`, `e10-wilds` | land, each its own | ex-lands-3, note: `e10-five-lands.md`. **Not before PIECES.md says BUILT** for `whiteShrine`, `shieldWall`, `pebblesC`, `stiltTree`, `rootMatA`, `rootMatB`. **Before the Wilds: a layout without a build** (the new headland at 10655/-5155 may move the coast by 20 m). The Marsh was measured on its new tiles afterwards and holds |
+| `e10-stages-above-water` | land (Marsh, Fens, Battlefield, Cloudpiercer), after `e10-wilds` | ex-lands-3. The boards of six landing stages come 0.4 m out of the water. The same stage in the Red Dust, the Venom Jungle, the Coast and the Isles is with ex-lands-1 and -2 |
 | `after-e9-small-sights`, `-small-ways`, `-try-recipes` | see their notes | prep-code |
 | `after-e9-diving` | pack | prep-code. Does nothing until a place's plan says "swim" and "dive" |
 
