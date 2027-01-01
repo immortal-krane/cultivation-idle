@@ -3,6 +3,7 @@ import json, os, sys, time
 a = sys.argv[1:]; arg = lambda n: a[a.index(n) + 1] if n in a else None; out = arg('-out'); lore = os.environ['BIGTEST_LORE']; n = os.path.basename(out.rstrip('/')); has = lambda w: w in a
 if n == 'fights-redDust': time.sleep(60)
 if n == 'bouts': sys.exit(1)
+if has('-script') and n.startswith('story'): import subprocess; [subprocess.run([sys.executable, '-c', 'import time; time.sleep(0.05)']) for _ in range(40)]
 if has('-script'): print('PASS ' + arg('-script')); sys.exit(0)
 def w(f, t, m='w'): open(out + '/' + f, m, encoding='utf8').write(t)
 if arg('-only') == 'everything':

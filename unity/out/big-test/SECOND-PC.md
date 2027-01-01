@@ -1,0 +1,23 @@
+# The big test, on the second PC
+
+## For the owner
+
+1. Copy this whole folder (6 GB) to the second PC's own drive, as `C:/AscendantDao-big-test`. There should be about 37 GB free there first. Delete nothing that is there.
+2. On the second PC open the Claude Code session that runs the checks, or a new one in the folder `cultivation-idle`. Paste this:
+
+   > Read START-HERE.md in the folder C:/AscendantDao-big-test and do what it says. It runs by itself, day and night, for two to three days.
+
+3. Leave the PC on. To play on it, just open your game: the test makes way by itself and goes on five minutes after you close it. After a restart of the PC, paste the same line again.
+
+## For the Claude session on the second PC
+
+1. Read the repo's `CLAUDE.md` and the notes' `Reference/Mistakes.md`. If the rehearsal still runs, make a file `STOP` in `unity/out/big-test`, wait for its end and take the file away again. Delete none of its results.
+2. In the repo: `git pull --ff-only`. If changed files are in the way, stop and say which. Discard nothing.
+3. `python start.py` in this folder (or `py -3`). **It must end with READY.**
+4. In the background, in the repo: `python unity/out/big-test/go.py second`. Started again, it goes on where it stopped.
+5. After the first two starts (about fifteen minutes) look at a few of their pictures, in `unity/out/big-test/results/second`. Then look in about every four hours: does it still run, and what does `report/REPORT.md` say?
+6. **The pictures stay on this PC, so they are judged here.** `unity/out/big-test/report/look.txt` names each with what must be seen in it. Write the answers into `unity/out/big-test/seen.txt`, one line each: `<picture> yes`, or `<picture> no <why>`. "Yes" only if somebody who does not know the row sees it at once. Small helpers (Sonnet 5.6) may look; open full size what is in doubt. Then `python unity/out/big-test/close.py`.
+7. It ends by itself when the first start clicked nothing, or four starts in a row gave no answer. Write its last lines into `Reference/Second-PC-checks.md` and leave it.
+8. The facts go over by themselves once an hour. At the end write a line into `Second-PC-checks.md`.
+
+Mend no script here. Never start the game plainly, never touch `AppData/LocalLow/Ascendant Dao`, commit nothing in the game's repo. Never type `python -` in any form.

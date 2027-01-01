@@ -1,4 +1,5 @@
 """What the big test has shown, row by row. It plays nothing and writes into no ledger.
+   python close.py --rehearsal    the same for the rehearsal: results/rehearsal, its facts in Reference/Big-test-rehearsal.json. Its rows go to would-close.txt and into no ledger
    python close.py            after every start go.py calls it by itself; it reads results/<pc>, puts the facts of this PC into the notes (Reference/Big-test-<pc>.json) and
                               joins them with the other PC's
 Written beside this file, in report/:
@@ -11,9 +12,9 @@ When a row closes: a task row when each of its tasks was done in the window; a b
 whole place when it was walked to, saved and opened again, everybody and everything there was met, all its tasks are done and its two pictures were seen. Nothing else closes by itself."""
 import collections, glob, json, os, re, sys
 sys.stdout.reconfigure(encoding='utf8', errors='replace')
-HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); ROOT = os.path.abspath(HERE + '/../../..').replace('\\', '/'); RES = os.environ.get('BIGTEST_OUT'); REP = (RES + '/report') if RES else HERE + '/report'
-LORE = os.environ.get('BIGTEST_LORE') or HERE + '/lore'; F = LORE + '/docs/world-plan/finish'; NOTES = None if RES else ROOT + '/Reference'; read = lambda f: json.load(open(f, encoding='utf8')); quiet = '--quiet' in sys.argv; os.makedirs(REP, exist_ok=True)
-runs = {r['name']: r for r in read(os.environ.get('BIGTEST_RUNS') or HERE + '/runs.json')}; conf = read(HERE + '/config.json')
+HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); ROOT = os.path.abspath(HERE + '/../../..').replace('\\', '/'); RES = os.environ.get('BIGTEST_OUT'); REH = '--rehearsal' in sys.argv; REP = (RES + '/report') if RES else HERE + ('/report-rehearsal' if REH else '/report'); SEEN = (RES or HERE) + ('/seen-rehearsal.txt' if REH else '/seen.txt')
+LORE = os.environ.get('BIGTEST_LORE') or HERE + ('/lore-rehearsal' if REH else '/lore'); F = LORE + '/docs/world-plan/finish'; NOTES = None if RES else ROOT + '/Reference'; read = lambda f: json.load(open(f, encoding='utf8')); quiet = '--quiet' in sys.argv; os.makedirs(REP, exist_ok=True)
+runs = {r['name']: r for r in read(os.environ.get('BIGTEST_RUNS') or HERE + ('/runs-rehearsal.json' if REH else '/runs.json'))}; conf = read(HERE + '/config.json')
 short = lambda s, n=160: re.sub(r'\s+', ' ', s or '')[:n].strip()
 
 def gather(pc, d):
@@ -46,7 +47,7 @@ def gather(pc, d):
             n = re.sub(r'^(view|savecheck|views)-', '', os.path.basename(p)[:-4])
             if n in r.get('views', {}): o['pics'][n] = os.path.relpath(p, HERE).replace('\\', '/')
         if r.get('part') == 'places' and os.path.exists(out + '/walk/state.json'): places(o, out + '/walk', r)
-    o['faults'] = dict(o['faults']); return o
+    o['faults'] = dict(o['faults']); log = d + '/go.log'; o['log'] = open(log, encoding='utf8').read().split('\n')[-60:] if os.path.exists(log) else []; return o # the other PC reads how it went, too
 
 def places(o, walk, r):
     """Each place: walked to, saved in, opened again, two pictures. Judged by play-places.mjs, which knows the ways."""
@@ -58,9 +59,9 @@ def places(o, walk, r):
             for p in glob.glob('%s/views-*/%s-%s.png' % (walk, m[2].split(':')[1], h)): o['pics']['%s-%s' % (m[2], h)] = os.path.relpath(p, HERE).replace('\\', '/')
 
 facts = []
-for pc in ('main', 'second'):
+for pc in ('rehearsal',) if REH else ('main', 'second'):
     d = RES if RES else HERE + '/results/' + pc; n = NOTES and NOTES + '/Big-test-%s.json' % pc
-    if os.path.exists(d + '/state.json') and (not RES or pc == 'main'):
+    if os.path.exists(d + '/state.json') and (not RES or pc != 'second'):
         facts.append(gather(pc, d))
         if n: json.dump(facts[-1], open(n, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     elif n and os.path.exists(n): facts.append(read(n))
@@ -72,8 +73,8 @@ for o in facts:
         if not tasks.get(t, [0])[0]: tasks[t] = v
     for c in o['clicks']: clicks[c[0]].append(c)
 seen = {}
-if os.path.exists(HERE + '/seen.txt') and not RES or RES and os.path.exists(RES + '/seen.txt'):
-    for l in open((RES or HERE) + '/seen.txt', encoding='utf8'):
+if os.path.exists(SEEN):
+    for l in open(SEEN, encoding='utf8'):
         w = l.split(None, 2)
         if len(w) > 1 and w[1] in ('yes', 'no'): seen[w[0]] = (w[1] == 'yes', w[2].strip() if len(w) > 2 else '')
 
@@ -138,7 +139,7 @@ for r in OPEN:
     else: need_reader = True
     if pic and pic[0]: ok, why, need_reader = ok or kind in ('look', None, 'map', 'other'), (why + '; ' if why else '') + pic[1], need_reader and kind not in ('look', None)
     elif pic and not ok: why = (why + '; ' if why else '') + pic[1]
-    if ok and not need_reader: close.append('%s state=done | build=%s | evidence=%s' % (r, os.path.basename(conf['pack']['main'] or 'big test'), short(why.replace('|', '/'), 900))); continue
+    if ok and not need_reader: close.append('%s state=done | build=%s | evidence=%s' % (r, conf['rehearsal' if REH else 'pack']['name'] or 'big test', short(why.replace('|', '/'), 900))); continue
     mine = [w for p in pages_at(r) for k in ('people', 'things') for y in SPOTS.get(p, {}).get(k, []) for w in [p + '.' + y['id']] if w in clicks] if need_reader else []
     if ok or mine or need_reader and kind == 'house' and house:
         rd.append((r, h.get('note') or '', why, sum(len(clicks[w]) for w in mine), mine)); continue
@@ -149,7 +150,7 @@ for r in OVER:
     else: left.append((r, pic[1] if pic else short(over[r].get('next') or 'its row says nothing of what it wants')))
 
 def write(n, lines): open(REP + '/' + n, 'w', encoding='utf8', newline='\n').write('\n'.join(lines) + '\n')
-write('close.txt', close); write('close-overhaul.txt', close_over); write('look.txt', ['%s\n   %s\n   must be seen: %s' % (v, p, w) for v, (p, w) in sorted(look.items())]); write('open.txt', ['%s: %s' % x for x in sorted(left)])
+write('would-close.txt' if REH else 'close.txt', close); write('close-overhaul.txt', close_over); write('look.txt', ['%s\n   %s\n   must be seen: %s' % (v, p, w) for v, (p, w) in sorted(look.items())]); write('open.txt', ['%s: %s' % x for x in sorted(left)])
 out = []
 for r, note, why, n, mine in sorted(rd):
     out.append('%s  %s' % (r, short(rows[r].get('ask'), 300))); out.append('   asked besides: ' + note if note else ''); out.append('   shown: ' + why if why else '')

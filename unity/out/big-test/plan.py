@@ -1,15 +1,17 @@
 """Writes runs.json: every start of the big test, in the order it is played, with its PC, its minutes and the rows it can close.
    python plan.py            after setup.py, because it reads the lists of the commit that was packed (lore/)
    python plan.py --from <a checkout of steam-lore>      for a look before there is a pack
+   python plan.py --rehearsal   the same for the rehearsal on an older pack: runs-rehearsal.json, all for one PC; tier 1 is one of each kind, tier 3 the rest of it
+The second PC has the time, so it has the lands. config.json can give lands to the main PC (main_lands), before anything is played.
 A start: name, part, pc, tier (1 must, 2 should, 3 if there is time), min (expected), limit (minutes of play, then it is ended), acc (the account it goes on with),
 copy (from which account that one is made), prep (what is done to it before), game (the game's own switches) or script (a check script that starts the game itself), rows."""
 import collections, json, os, re, sys
 sys.stdout.reconfigure(encoding='utf8', errors='replace')
 HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); ROOT = os.path.abspath(HERE + '/../../..').replace('\\', '/')
-LORE = os.path.abspath(sys.argv[sys.argv.index('--from') + 1]).replace('\\', '/') if '--from' in sys.argv else HERE + '/lore'
+LORE = os.path.abspath(sys.argv[sys.argv.index('--from') + 1]).replace('\\', '/') if '--from' in sys.argv else HERE + ('/lore-rehearsal' if '--rehearsal' in sys.argv else '/lore'); REH = '--rehearsal' in sys.argv
 F = LORE + '/docs/world-plan/finish'; VIEWS = ROOT + '/unity/out/handover/world-overhaul/prep/views'; ROUTES = ROOT + '/unity/out/handover/world-overhaul/prep/routes/routes.txt'
 read = lambda f: json.load(open(f, encoding='utf8')); CONF = read(HERE + '/config.json')
-LANDS = {'main': 'soulValley azureFoothills redDust emberWastes venomJungle kunlun leviathanCoast'.split(), 'second': 'fallenBattlefield willowmere frostpeak blackwindMarsh cloudpiercer southernWilds ghostlightFens mirageSands thousandIsles'.split()}
+LANDS = {'main': list(CONF['main_lands']), 'second': [l for l in 'blackwindMarsh southernWilds frostpeak emberWastes soulValley azureFoothills redDust venomJungle kunlun leviathanCoast fallenBattlefield willowmere cloudpiercer ghostlightFens mirageSands thousandIsles'.split() if l not in CONF['main_lands']]}
 PC = {l: pc for pc, ls in LANDS.items() for l in ls}; ALL = LANDS['main'] + LANDS['second']
 text = open(LORE + '/src/steam/spots/shipped.ts', encoding='utf8').read()
 def shipped(n):
@@ -23,7 +25,7 @@ over = read(ROOT + '/unity/out/handover/world-overhaul/ledger/rows.json')['rows'
 how = read(F + '/row-tasks.json'); entry = read(F + '/entry-places.json'); runs = []
 
 def run(name, part, pc, tier, minutes, limit, acc=None, copy=None, prep=(), game=None, script=None, rows=(), **more):
-    runs.append(dict(name=name, part=part, pc=pc, tier=tier, min=round(minutes, 1), limit=limit, acc=acc, copy=copy, prep=[p.split(' ') for p in prep], game=game, script=script, rows=sorted(set(rows) & OPEN), **more))
+    runs.append(dict(name=name, part=part, pc=pc, tier=tier, min=round(minutes, 1), limit=limit if more.get('again_until_whole') else max(limit, round(minutes * 2)), acc=acc, copy=copy, prep=[p.split(' ') for p in prep], game=game, script=script, rows=sorted(set(rows) & OPEN), **more))
 
 # ---- what the clicking takes, land by land: reckoned from what the places hold. No run of it was ever played, so the first land says whether this is right.
 count = {l: collections.Counter() for l in ALL}
@@ -48,10 +50,11 @@ TA = '{lore}/docs/world-plan/finish/test-account.mjs'; EV = ['-savecheck', 'last
 T, NEW = '{here}/accounts/travelled', '{here}/accounts/untouched' # both have travelled; the second has done no task, met nobody and heard no talk anywhere
 
 # ---- 0. first: does the clicking click? Nothing else begins on a PC before this has answered.
-for pc, place in (('main', 'kunlun:westDoor'), ('second', 'ghostlightFens:lanternHospice')):
-    place = place if any(s['id'] == place for s in SPOTS) else next(s['id'] for s in SPOTS if PC[land(s['id'])] == pc)
+for pc, place in (('main', 'kunlun:westDoor'), ('second', 'ghostlightFens:warmPan')):
+    if not LANDS[pc]: continue
+    if not any(s['id'] == place for s in SPOTS): sys.exit('no such place: ' + place)
     run('first-' + pc, 'first', pc, 1, 8, 20, 'first', NEW, ['ready ' + land(place), 'stock %s --fetch all' % land(place)], EV + ['-land', land(place), '-places', place, '-rounds', '1', '-minutes', '12'], stop_if_empty=True)
-run('first-house', 'first', 'main', 1, 4, 20, 'first-house', T, ['houses azureFoothills'], ['-savecheck', 'rooms', '-from', '60,30', '-only', 'shopCommonC at -105 E', '-each', '-shots', '-pages', '-press'], stop_if_empty=True)
+run('first-house', 'first', 'second', 1, 4, 20, 'first-house', T, ['houses azureFoothills'], ['-savecheck', 'rooms', '-from', '60,30', '-only', 'shopCommonC at -105 E', '-each', '-shots', '-pages', '-press'], stop_if_empty=True)
 
 # ---- 1. everything at the places, clicked and played by somebody who has done nothing there. Ended and begun again every 80 minutes: a start goes on where the last one ended.
 for l in ALL:
@@ -75,7 +78,7 @@ for l in ALL:
     if todo: run('places-' + l, 'places', PC[l], 1, 1.05 * len(todo) + 2, 90, 'every-' + l, None, [], script=['node', '{lore}/docs/world-plan/finish/play-places.mjs', 'run', l, '--pack', '{pack}', '--account', '{acc}', '--out', '{out}/walk', '--quiet', '{here}/quiet.py', '--only', ','.join(q.split(':')[1] for q in todo)], rows=[r for q in todo for r in names[q]], places=todo, needs='every-' + l)
 # ---- 5. the roads between the lands, both gates; those that touch a land built again are a must, the others were walked whole on 31 December
 for r in re.findall(r'^(road-[a-zA-Z]+-[a-zA-Z]+)', open(ROUTES, encoding='utf8').read(), re.M):
-    a, b = r.split('-')[1:]; new = a in CONF['built_again'] or b in CONF['built_again']; run(r, 'roads', PC.get(b, 'main'), 1 if new else 3, 12, 40, r, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', r, '-oneway'])
+    a, b = r.split('-')[1:]; new = a in CONF['built_again'] or b in CONF['built_again']; run(r, 'roads', PC.get(b, 'second'), 1 if new else 3, 12, 40, r, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', r, '-oneway'])
 for l in ALL: run('lair-' + l, 'roads', PC[l], 1 if l in CONF['built_again'] else 3, 4, 25, 'lair-' + l, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', 'lair-' + l])
 
 # ---- 6. every kind of house: in through its door, every button clicked
@@ -84,10 +87,10 @@ home = lambda g: 'azureFoothills' if g.startswith(('capital', 'mine')) else 'wil
 houses = [x['id'] for x in read(F + '/rows/houses.json')]
 for g, frm, only in groups:
     n = only.count(',') + 1; run('house-' + g, 'houses', PC[home(g)], 1, 1.9 * n + 1, 120, 'house-' + g, T, ['houses ' + home(g)], ['-savecheck', 'rooms', '-from', frm, '-only', only, '-each', '-shots', '-pages', '-press'], rows=houses)
-run('house-stranger', 'houses', 'main', 2, 12, 40, 'house-stranger', T, [], ['-savecheck', 'rooms', '-from', '60,30', '-only', 'shopCommonC at -105 E,cityCornerTower,sectHall (mission),sectHall (treasury),sectHall (refectory),sectHallSide (infirmary)', '-each', '-shots', '-pages', '-press'], rows=houses)
-run('doors', 'houses', 'second', 2, 36, 90, script=['python', '{here}/quiet.py', 'run', '{repo}/unity/out/handover/doors/doors-check.py', '-shots'])
-run('doors-folk', 'houses', 'second', 2, 8, 40, script=['python', '{here}/quiet.py', 'run', '{repo}/unity/out/handover/doors/doors-check.py', 'folk'])
-run('under', 'houses', 'main', 1, 20, 60, 'under', T, [], ['-savecheck', 'under', '-shots'])
+run('house-stranger', 'houses', 'second', 2, 12, 40, 'house-stranger', T, [], ['-savecheck', 'rooms', '-from', '60,30', '-only', 'shopCommonC at -105 E,cityCornerTower,sectHall (mission),sectHall (treasury),sectHall (refectory),sectHallSide (infirmary)', '-each', '-shots', '-pages', '-press'], rows=houses)
+run('doors', 'houses', 'second', 2, 36, 90, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/doors/doors-check.py', '-shots'])
+run('doors-folk', 'houses', 'second', 2, 8, 40, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/doors/doors-check.py', 'folk'])
+run('under', 'houses', 'second', 1, 20, 60, 'under', T, [], ['-savecheck', 'under', '-shots'])
 below = sorted(q['id'] for q in SPOTS if any('inside' in json.dumps(y) for k in ('people', 'things') for y in q.get(k, [])) or 'inside' in json.dumps(q.get('standing') or ''))
 for pc in LANDS:
     b = [q for q in below if PC[land(q)] == pc]
@@ -111,38 +114,46 @@ for f in files:
 os.makedirs(HERE + '/views', exist_ok=True)
 for i in range(0, len(pick), 60):
     some, n = pick[i:i + 60], 'pictures-%d' % (i // 60 + 1); open(HERE + '/views/%s.txt' % n, 'w', encoding='utf8', newline='\n').writelines('# %s\n%s\n' % (w, l) for _, l, _, w in some)
-    run(n, 'pictures', 'main' if (i // 60) % 2 == 0 else 'second', 1, 0.19 * len(some) + 1, 45, n, T, [], ['-savecheck', 'views', '-views', '{here}/views/%s.txt' % n], rows=[r for v in some for r in v[2]], views={v[0]: [v[2], v[3]] for v in some})
+    run(n, 'pictures', 'main', 1, 0.19 * len(some) + 1, 45, n, T, [], ['-savecheck', 'views', '-views', '{here}/views/%s.txt' % n], rows=[r for v in some for r in v[2]], views={v[0]: [v[2], v[3]] for v in some})
 
 # ---- 8. people through a day, trade, boats, travel by the map, stuck and set free, old saves, stories, fights
 last = lambda n, part, pc, tier, m, only=None, acc=T, prep=(), more=(), **kw: run(n, part, pc, tier, m, max(20, int(m * 3)), n, acc, prep, (['-testcultivator'] if acc == '-' else []) + ['-savecheck', 'lastlands', '-only', only or n, '-shots', *more], **kw)
-for i, (n, m) in enumerate((('followed', 7), ('daywalked', 5), ('dusk-round', 13), ('dusk-far', 3), ('newwords', 15))): last(n, 'people', 'main' if i % 2 == 0 else 'second', 2, m)
-run('life', 'people', 'main', 2, 6, 25, 'life', T, [], ['-savecheck', 'life', '-shots']); run('folk', 'people', 'second', 2, 9, 40, 'folk', T, [], ['-savecheck', 'folk', '-shots'])
-for w in ('soulValley:lastWarmRoom.bao', 'fallenBattlefield:quarrelsEndFord.ke'): last('trade-' + land(w), 'people', 'main', 2, 8, 'traderplay', prep=['stock ' + land(w)], more=['-trader', w])
-for i, (n, m) in enumerate((('ferryride', 10), ('mountways', 6), ('swordways', 6), ('bodyways', 6), ('mountstands', 4), ('mines', 6))): last(n, 'travel', 'second' if i % 2 == 0 else 'main', 2, m)
-run('travel-by-map', 'travel', 'main', 1, 8, 30, 'by-map', T, [], ['-savecheck', 'lastlands', '-only', 'below', '-shots']); run('travel-opened-again', 'travel', 'main', 1, 4, 20, 'by-map', None, [], ['-savecheck', 'lastlands', '-only', 'below-again', '-shots'], needs='travel-by-map')
-run('map', 'travel', 'second', 2, 3, 20, script=['python', '{here}/quiet.py', 'run', '{repo}/unity/out/handover/map/map-check.py', '-shots'])
+for i, (n, m) in enumerate((('followed', 7), ('daywalked', 5), ('dusk-round', 13), ('dusk-far', 3), ('newwords', 15))): last(n, 'people', 'second', 2, m)
+run('life', 'people', 'second', 2, 6, 25, 'life', T, [], ['-savecheck', 'life', '-shots']); run('folk', 'people', 'second', 2, 9, 40, 'folk', T, [], ['-savecheck', 'folk', '-shots'])
+for w in ('soulValley:lastWarmRoom.bao', 'fallenBattlefield:quarrelsEndFord.ke'): last('trade-' + land(w), 'people', 'second', 2, 8, 'traderplay', prep=['stock ' + land(w)], more=['-trader', w])
+for i, (n, m) in enumerate((('ferryride', 10), ('mountways', 6), ('swordways', 6), ('bodyways', 6), ('mountstands', 4), ('mines', 6))): last(n, 'travel', 'second', 2, m)
+run('travel-by-map', 'travel', 'second', 1, 8, 30, 'by-map', T, [], ['-savecheck', 'lastlands', '-only', 'below', '-shots']); run('travel-opened-again', 'travel', 'second', 1, 4, 20, 'by-map', None, [], ['-savecheck', 'lastlands', '-only', 'below-again', '-shots'], needs='travel-by-map')
+run('map', 'travel', 'second', 2, 3, 20, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/map/map-check.py', '-shots'])
 for n in ('older-save-158', 'late-game-two-lives'): run('old-' + n, 'saves', 'main', 1, 1.5, 10, 'old-' + n, '{lore}/shared/fixtures/%s.json' % n, [], ['-savecheck', 'look'])
 for pc in LANDS:
     for i, a in enumerate(CONF['old_accounts'][pc]): run('old-%s-%d' % (pc, i + 1), 'saves', pc, 1, 1.5, 10, 'old-%s-%d' % (pc, i + 1), a, [], ['-savecheck', 'look'])
-run('keep', 'saves', 'main', 1, 3, 30, script=['python', '{here}/quiet.py', 'run', '{repo}/unity/out/handover/keep/keep-check.py'])
+run('keep', 'saves', 'main', 1, 3, 30, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/keep/keep-check.py'])
 TALE = ['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/stories/story-check.py']
 for l in ALL: run('story-' + l, 'stories', PC[l], 2, 8, 50, script=TALE + ['big-' + l, l, '--', '-shots'])
 for l in ('cloudpiercer', 'southernWilds', 'willowmere', 'blackwindMarsh', 'emberWastes', 'kunlun'): run('story-slain-' + l, 'stories', PC[l], 2, 4, 30, script=TALE + ['bigslain-' + l, 'slain', l, '--', '-shots'])
 for l in ALL: run('fights-' + l, 'fights', PC[l], 2 if l in CONF['built_again'] + ['azureFoothills', 'redDust', 'venomJungle'] else 3, 6, 25, 'fights-' + l, '-', [], ['-testcultivator', '-savecheck', 'fights', '-land', l, '-shots'])
-last('bouts', 'fights', 'main', 2, 8)
-for l in ALL: run('kings-' + l, 'mouse', PC[l], 3, 4, 30, script=['python', '{here}/quiet.py', 'run', '{repo}/unity/out/handover/hunts/lairs-check.py', '--lairs', l, '--kings'], front=True)
-run('hunts', 'mouse', 'second', 2, 6, 30, script=['python', '{here}/quiet.py', 'run', '{repo}/unity/out/handover/hunts/hunts-check.py', '-shots'], front=True)
+last('bouts', 'fights', 'second', 2, 8)
+for l in ALL: run('kings-' + l, 'mouse', PC[l], 3, 4, 30, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/hunts/lairs-check.py', '--lairs', l, '--kings'], front=True)
+run('hunts', 'mouse', 'second', 2, 6, 30, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/hunts/hunts-check.py', '-shots'], front=True)
 # ---- 9. an hour of play in one start: does it grow, does it slow down. Then, last of all and alone, the frame times.
 run('long', 'end', 'second', 2, 60, 100, 'long', T, [], ['-savecheck', 'long', '-minutes', '55'])
 for l, v in (('high', []), ('lighter', ['-lighter'])):
     for i in (1, 2): run('frames-%s-%d' % (l, i), 'end', 'main', 1, 6, 25, 'frames-%s-%d' % (l, i), '-', [], ['-testcultivator', '-bench', 'foothills', '-brief'] + v, alone=True)
 
 ORDER = ['first', 'pictures', 'every', 'places', 'houses', 'saves', 'travel', 'later', 'feasts', 'roads', 'people', 'stories', 'stranger', 'fights', 'mouse', 'end']
-runs.sort(key=lambda r: (r['part'] == 'end' , r['tier'] if r['part'] != 'first' else 0, ORDER.index(r['part'])))
-json.dump(runs, open(HERE + '/runs.json', 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+BY_LAND = ('every', 'places', 'later', 'feasts') # a land is played to its end before the next, so that it can be judged while the others go on
+worth = {l: len({x for r in runs if r['part'] in BY_LAND and l in r['name'] for x in r['rows']}) / sum(r['min'] for r in runs if r['part'] in BY_LAND and l in r['name']) for l in ALL}; which = lambda r: next((l for l in ALL if r['part'] in BY_LAND and l in r['name']), '')
+if REH: # lands that were built again since that pack are left out; nothing of the main PC's own
+    stale = CONF['built_again']; runs = [dict(r, pc='rehearsal') for r in runs if r['part'] != 'pictures' and not r['name'].startswith(('frames-', 'old-')) and not any(l in r['name'] for l in stale)]
+    one = CONF['rehearsal']['each_kind']; missing = [n for n in one if n not in {r['name'] for r in runs}]
+    if missing: sys.exit('no such starts: ' + ', '.join(missing))
+    for r in runs: r['tier'] = 1 if r['name'] in one else 3
+    LANDS = {'rehearsal': ALL}
+runs.sort(key=lambda r: (r['part'] == 'end', 0 if r['part'] == 'first' else r['tier'], ORDER.index('every' if r['part'] in BY_LAND else r['part']), -worth.get(which(r), 0), ORDER.index(r['part'])))
+json.dump(runs, open(HERE + ('/runs-rehearsal.json' if REH else '/runs.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0)
 print('%d starts, %d rows named of %d open' % (len(runs), len({x for r in runs for x in r['rows']}), len(OPEN)))
 t = collections.defaultdict(float)
 for r in runs: t[r['part'], r['pc'], r['tier']] += r['min'] / 60
-print('%-10s %28s %28s' % ('hours', 'main PC: must should rest', 'second PC: must should rest'))
+print('%-10s ' % 'hours' + '    '.join('%-20s' % (pc + ': must should rest') for pc in LANDS))
 for p in ORDER: print('%-10s ' % p + '    '.join(' '.join('%6.1f' % t[p, pc, k] for k in (1, 2, 3)) for pc in LANDS))
 for pc in LANDS: print(pc, ' '.join('tier %d: %.1f h' % (k, sum(v for (a, b, c), v in t.items() if b == pc and c == k)) for k in (1, 2, 3)))
