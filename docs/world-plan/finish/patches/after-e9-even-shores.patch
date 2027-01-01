@@ -11,10 +11,10 @@ index 70afbabda..2d0d4e438 100644
                         spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
          }
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandMends.cs b/unity/AscendantDaoSteam/Assets/Editor/LandMends.cs
-index f57a4f0cf..8cbb2f267 100644
+index f57a4f0cf..853dcafee 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/LandMends.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandMends.cs
-@@ -35,6 +35,46 @@ namespace AscendantDao.EditorTools
+@@ -35,6 +35,47 @@ namespace AscendantDao.EditorTools
              if (n > 0) report.Add("  lake shores and river islands with a gentler bed, made after today's houses and roads: " + n + " m2"); shoreLater.Clear();
          }
  
@@ -25,6 +25,7 @@ index f57a4f0cf..8cbb2f267 100644
 +        /// </summary>
 +        static void EvenShores(float[] road, float[] built)
 +        {
++            if (AscendantDao.Game.Route.Flag("-oldshores") || UnityEditor.SessionState.GetBool("-oldshores", false)) { report.Add("    shores as they were (-oldshores)"); return; }
 +            const float Most = 1.3f; const int Wide = 3; var lv = new Dictionary<int, float>(); var near = new Dictionary<int, int>(); var edge = new List<int>();
 +            for (int j = Wide + 2; j < FH - Wide - 2; j++) for (int i = Wide + 2; i < FW - Wide - 2; i++)
 +                {

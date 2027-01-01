@@ -1,0 +1,10 @@
+# For the three patches that change every land (after-e9-even-shores, -low-plants, -hung-words), tried on azureFoothills alone. Read by aim.mjs.
+# rows | land | name | E/N | what=value | what must be plain
+L1332 L4448 | azureFoothills | lake-low | -904/1166 | s=5 h=0.1 d=7 from=90 one=1 hour=11 | the waterline of Jade Mirror Lake runs smooth, no steps of a metre; nothing at it floats or is sunk
+L1332 L4448 | azureFoothills | lake-side | -834/1224 | s=5 h=0.1 d=7 from=0 hour=11 | the same on the east shore
+S1587 | azureFoothills | herbs | -190.5/-91.1 | s=2.6 y=43.0 t=0.5 d=6 from=180 one=1 hour=11 | "Herbs" can be read whole, on a plank under the balcony's edge; the shop's sign post does not stand before it
+S1587 | azureFoothills | herbs-south | -197.2/-123.8 | s=2.6 y=41.9 t=0.5 d=6 from=0 one=1 hour=11 | the other "Herbs", across the street
+S1587 | azureFoothills | tailor | -170.9/-116.2 | s=2.6 y=42.4 t=0.5 d=6 from=180 one=1 hour=11 | "Tailor" whole: on a plank if it has a balcony, on its wall if not
+L1332 L4448 | azureFoothills | lake-high | ! eye -830 1236 14 230 16 0 hour=11 floor=30.8 | | the whole line from a height: curves, not stairs
+L1310 | azureFoothills | border-willowmere | -60/-1005 | s=14 h=0.5 d=18 from=0 one=1 hour=11 | ferns, bushes and flowers thin out in patches toward Willowmere, no straight edge
+L1310 | azureFoothills | border-redDust | 1140/-1005 | s=14 h=0.5 d=18 from=0 one=1 hour=11 | the same toward Red Dust

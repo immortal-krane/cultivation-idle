@@ -1,6 +1,6 @@
 # after-e9-small-sights
 
-**NOT COMPILED YET (1 January, 03:35): Unity was building. Do not take it in before this line is gone.**
+Compiled outside Unity on 1 January, 0 errors, all seven after-e9 patches of that night together (shaders are only read). Not seen in the game.
 
 Nothing in the save, no new words, no new sound. Pack only, except `src/steam/page.ts` and `doorTask.ts` (the engine's bundle).
 

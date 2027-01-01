@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandSigns.cs b/unity/AscendantDaoSteam/Assets/Editor/LandSigns.cs
-index b623587fb..8e7010719 100644
+index b623587fb..a84f8edd3 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/LandSigns.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandSigns.cs
 @@ -12,7 +12,7 @@ namespace AscendantDao.EditorTools
@@ -25,7 +25,7 @@ index b623587fb..8e7010719 100644
 +        /// </summary>
 +        static void Hang(KitStreet.Variant v, List<BoardFace> list, Matrix4x4 home)
 +        {
-+            if (list.Count == 0) return; var t = new List<Vector3>();
++            if (list.Count == 0 || AscendantDao.Game.Route.Flag("-wallwords") || UnityEditor.SessionState.GetBool("-wallwords", false)) return; var t = new List<Vector3>();
 +            foreach (var r in v.asset.GetComponentsInChildren<MeshRenderer>(true))
 +            {
 +                var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null || r.name.StartsWith("COL_") || r.name.EndsWith("_LOD1") || r.name.EndsWith("_LOD2")) continue;

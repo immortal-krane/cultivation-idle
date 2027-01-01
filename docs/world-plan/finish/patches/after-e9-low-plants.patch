@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
-index 70afbabda..6e0f34c11 100644
+index 70afbabda..fe0ea330a 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
 @@ -212,16 +212,16 @@ namespace AscendantDao.EditorTools
@@ -27,7 +27,7 @@ index 70afbabda..6e0f34c11 100644
              }
              AddViews(looks, wide); // LandStands.cs
              float low = BushFrom(); // LandLoose.cs
-+            var eyes = keptPlaces.FindAll(s => s.kind == "landmark" && s.front.sqrMagnitude > 0.1f).ConvertAll(s => new KeyValuePair<Vector2, Vector2>(s.at + s.front.normalized * s.stand, -s.front.normalized)); int before = 0; // where one stands for a landmark, and which way it lies
++            var eyes = keptPlaces.FindAll(s => s.kind == "landmark" && s.front.sqrMagnitude > 0.1f).ConvertAll(s => new KeyValuePair<Vector2, Vector2>(s.at + s.front.normalized * s.stand, -s.front.normalized)); int before = 0; if (OldLow) { eyes.Clear(); report.Add("    low plants as they were (-oldlow)"); } // where one stands for a landmark, and which way it lies
              int n = wilds.RemoveAll(w =>
              {
                  var kind = wildKinds[w.kind]; if (kind.stone || kind.small && (w.height < low || !kind.model.StartsWith("nature/bush"))) return false; var p = new Vector2(w.at.x, w.at.z); if (!kind.small && BetweenClumps(p)) return true;
@@ -43,21 +43,24 @@ index 70afbabda..6e0f34c11 100644
  
          static void Under(bool[] mark, Vector2 a, Vector2 b, float half)
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandLook.cs b/unity/AscendantDaoSteam/Assets/Editor/LandLook.cs
-index e36ca576d..a7562f569 100644
+index e36ca576d..94b307bcf 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/LandLook.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandLook.cs
-@@ -104,6 +104,21 @@ namespace AscendantDao.EditorTools
+@@ -104,6 +104,24 @@ namespace AscendantDao.EditorTools
              lentMix[o] = mix = new List<Growth>(); var plan = JsonValue.Parse(System.IO.File.ReadAllText(file)); if (plan["woods"] != null) ReadMix(plan["woods"]["mix"], mix); return mix;
          }
  
 +        /// <summary>Where low plants may grow, by one land's plan: its ground is bare under so much grass or above its snow, green bushes keep off that, and straw-coloured ones grow on it.</summary>
 +        sealed class LowWays { public float bare, blades = 1f, snow = float.MaxValue; public bool off, dry; public bool Bare(Vector2 p, float y) { return bare > 0f && (y > snow || BladesAt(p, blades) < bare); } }
++        /// <summary>-oldlow when Unity is started, or SessionState in an editor that is open: low plants and the bushes before landmarks as they were.</summary>
++        static bool OldLow { get { return AscendantDao.Game.Route.Flag("-oldlow") || UnityEditor.SessionState.GetBool("-oldlow", false); } }
 +        static readonly Dictionary<int, LowWays> lowOf = new Dictionary<int, LowWays>(); static LowWays lowOwn; static string lowFor;
 +
 +        /// <summary>This land's ways; within 110 m of a border here and there the neighbour's, as its trees already come over (BorderMix). Both lands do it, so they mix over some 200 m. Throws no dice.</summary>
 +        static LowWays LowHere(Vector2 p)
 +        {
 +            if (lowFor != land.id) { lowFor = land.id; lowOf.Clear(); lowOwn = null; } if (lowOwn == null) lowOwn = new LowWays { bare = bareUnder, blades = bladesHere, snow = snowFrom, off = bushesOffBare, dry = dryBushes };
++            if (OldLow) return lowOwn;
 +            const float Reach = 110f; float a = Hash01(p, 613) * Mathf.PI * 2f, r = Hash01(p, 614) * Reach; var q = p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
 +            var w = Lands.World; int o = w.Owner(Mathf.FloorToInt(q.x / Size), Mathf.FloorToInt(q.y / Size)); if (o < 0 || w.ids[o] == land.id) return lowOwn;
 +            LowWays ways; if (lowOf.TryGetValue(o, out ways)) return ways; string file = "Assets/World/Regions/" + w.ids[o] + ".json"; if (!System.IO.File.Exists(file)) return lowOf[o] = lowOwn;

@@ -1,0 +1,20 @@
+# One land for the three patches that change every land: after-e9-even-shores, -low-plants, -hung-words. Made by aim.mjs from aims-all-lands.txt against the built land.
+# AscendantDao.exe -savecheck views -views <this file> -account <that has played azureFoothills> -out <dir>
+# Take them from the pack before as well, to set side by side. Red Dust and Willowmere are not built again, so the borders mix on this side only.
+# L1332 L4448 the waterline of Jade Mirror Lake runs smooth, no steps of a metre; nothing at it floats or is sunk
+azureFoothills-lake-low-a eye -898.4 1166.0 2.5 270 23 0 hour=11 floor=31.1
+# L1332 L4448 the same on the east shore
+azureFoothills-lake-side-a eye -830.5 1230.1 2.5 210 18 0 hour=11 floor=30.8
+azureFoothills-lake-side-b eye -827.0 1224.0 2.5 270 21 0 hour=11 floor=31.1
+# S1587 "Herbs" can be read whole, on a plank under the balcony's edge; the shop's sign post does not stand before it
+azureFoothills-herbs-a eye -190.5 -97.1 2.5 0 -13 0 hour=11 floor=39.1
+# S1587 the other "Herbs", across the street
+azureFoothills-herbs-south-a eye -197.2 -117.8 2.5 180 -4 0 hour=11 floor=38.9
+# S1587 "Tailor" whole: on a plank if it has a balcony, on its wall if not
+azureFoothills-tailor-a eye -170.9 -122.2 2.5 0 -8 0 hour=11 floor=39.1
+# L1332 L4448 the whole line from a height: curves, not stairs
+azureFoothills-lake-high eye -830 1236 14 230 16 0 hour=11 floor=30.8
+# L1310 ferns, bushes and flowers thin out in patches toward Willowmere, no straight edge
+azureFoothills-border-willowmere-a eye -60.0 -987.0 2.5 180 8 0 hour=11 floor=27.9
+# L1310 the same toward Red Dust
+azureFoothills-border-redDust-a eye 1140.0 -987.0 2.5 180 4 0 hour=11 floor=28.9

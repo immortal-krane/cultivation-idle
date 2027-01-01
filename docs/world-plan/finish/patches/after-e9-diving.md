@@ -1,6 +1,6 @@
 # after-e9-diving
 
-**NOT COMPILED YET (1 January, 03:45): Unity was building. Do not take it in before this line is gone.**
+Compiled outside Unity on 1 January, 0 errors, all seven after-e9 patches of that night together (shaders are only read). Not seen in the game.
 
 G21 (E007.r1 E186.r1 E257.1b E272.1b; CO10 and IS10 wait for it too). Swimming on a cavern's water was in the code already ("swim" with "inside").
 New is going under. A swimmer goes down while the key that takes a flyer down is held (C), and comes up by themself when it is let go, quicker with Space. Nobody can drown.
