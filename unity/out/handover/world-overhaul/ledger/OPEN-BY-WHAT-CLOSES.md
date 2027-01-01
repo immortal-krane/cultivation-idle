@@ -1,4 +1,4 @@
-# The open rows by what would close each (31 December 2026, 21:30; for Friday 1 January, 2:00)
+# The open rows by what would close each (31 December 2026, 21:05; for Friday 1 January, 2:00)
 
 No row is closed by this table. Row numbers are those of `rows.json`; every open row stands once, at the foot.
 **1188 of 2,216 are done** (1031 on 30 December; 157 closed on 31 December). 946 are open, 82 are held by the owner's own words. The total stays 2,216. In plain words: LEFT-AFTER-FRIDAY.md.
@@ -28,7 +28,7 @@ That a row stands under "yes" is no promise: a run must pass and a picture must 
 - **Loft houses:** the first run is through with 13 FAIL, the camera too near for 0.4 to 0.7 s. L0905 L3064 L3549 wait for the rest of the script.
 - Nothing new from the second PC for these rows. Sections 1 to 5 below are as they stood on 30 December; only the numbers at the top and the lists at the foot are of today.
 
-## 0b. The last look of 31 December, 21:30
+## 0b. The last look of 31 December, 21:05
 
 - **Aimed pictures of World-e7** (`unity/out/e7/last-1`, `last-2`, `last-3`, 75 pictures): 32 rows closed with their twins and parts; 18 looked at and open. L3372 stands in no built land.
 - **Caves of World-e7** (`e7/caves`): L1638 the cellar of the silent mill, L1906 the cold furnace, L2324 the room by the Circle, L1551 the cave behind the fall. Closed.
