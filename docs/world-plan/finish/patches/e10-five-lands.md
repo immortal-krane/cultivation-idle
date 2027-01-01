@@ -27,7 +27,7 @@ Each land is built once. Put these in first, in this order, then the new ones:
 | CL3 | Before the Hall Above the Cloud: swept earth, a paved way from the stair's head, a row of slabs, six lanterns, no tree | level at 260 m. The Man on the Last Step keeps his place. `swordCourt` was not used: it is a ruin |
 | CL4 | Roofs on the second and fourth landings in place of benches; bare rock and no firs from the third landing up | both landings level and free |
 | CL5 | 16 big boulders with loose stones at the feet of steep rock along the three roads | 25 to 57 m from the road, where the ground jumps 16 to 24 m |
-| MA6 | A boardwalk from the north ground to the deck of the Outer Quarter, -2838/-3254 to -2778.6/-3255 | measured on the built Marsh on 1 January, 03:42: wet sedge under it, -1 to 1 m; both ends on firm ground |
+| MA6 | A boardwalk over the wet 30 m before the Outer Quarter, -2838/-3254 to -2806/-3253.6. From there one goes on over firm ground to the boards without rails at -2782/-3259 (`after-e8-quarter-rail`, in the plan already) | measured on the built Marsh on 1 January, 03:42: wet sedge under it, both ends on firm ground. It first ran on to -2778.6/-3255; there it went through the railing of the pavilion, so it stops before |
 | MA7 | The eight beds in open water five times as thick, without gaps | measured: open water, 2 m deep, with a strip of bank in five of them, where nothing grows |
 | G8 | Reeds round the marsh bones (-23.6/-3897.8) | the find stays where it is |
 | WD3 | The old wood gets broad trees and twisted ones, no palms; two `stiltTree`, ten root mats | they look for free ground themselves |

@@ -347,7 +347,7 @@ Nothing of it is written yet.
 - **Lamp Road (E111.1a):** the twenty people with lanterns (4 to 6 h) are not there at half past four.
 - **Seclusion Terrace, Azure (E041.play):** a bare slope with firs; no terrace, bench or mat is seen. World-e8 (1 January, `unity/out/e8/n-uses-azureFoothills-1`): where one is set down there it is still a slope among firs.
 - **The lane to the Basking Banks, Blackwind Marsh:** near -3254/-3404 the lane as built cuts a corner of the layout (which goes round by -3250/-3398) and runs through a gully, half a metre under the water with a bank of some 1.5 m behind it; the walk of World-e8 stuck there twice. The check now goes round it on dry ground. The lane itself: `after-e8-basking-lane`, for World-e9; not built.
-- **Moon Piles, Blackwind Marsh:** no lane or boardwalk leads on to its decks; on foot one comes there over open ground from the north (-2838/-3254 to -2778/-3254, wading at most). Walked in World-e8: one stops at -2782/-3257, at the foot of the deck that begins at -2778/-3255. Open: whether one gets up on foot. **Written 1 January: a boardwalk from -2838/-3254 to the deck (`patches/e10-marsh`), not built.**
+- **Moon Piles, Blackwind Marsh:** no lane or boardwalk leads on to its decks; on foot one comes there over open ground from the north (-2838/-3254 to -2778/-3254, wading at most). Walked in World-e8: one stops at -2782/-3257, at the foot of the deck that begins at -2778/-3255. Open: whether one gets up on foot. **Written 1 January: a boardwalk over the wet part, -2838/-3254 to -2806/-3253.6 (`patches/e10-marsh`), and the railing in the way gone (`patches/after-e8-quarter-rail`); neither built.**
 
 ### Seen in World-e8: Willowmere and Red Dust (31 December, evening, ex-lands-1)
 

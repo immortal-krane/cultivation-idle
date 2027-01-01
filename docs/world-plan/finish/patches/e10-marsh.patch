@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
-index b211f22..222e211 100644
+index b211f22..97b891f 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
 @@ -193,16 +193,16 @@
@@ -46,7 +46,7 @@ index b211f22..222e211 100644
      {"id": "toadWalk", "name": "the toad walk", "points": [[-1048, -3440], [-1030, -3490], [-1014, -3545]], "deck": 1.2},
 -    {"id":"reedWay","name":"the planks behind the reeds","points":[[-2350,-3619],[-2338,-3627],[-2321,-3634],[-2306.6,-3644.6]],"deck":0.6,"ends":[0.6,0.9]}
 +    {"id":"reedWay","name":"the planks behind the reeds","points":[[-2350,-3619],[-2338,-3627],[-2321,-3634],[-2306.6,-3644.6]],"deck":0.6,"ends":[0.6,0.9]},
-+    {"id": "pilesWalk", "name": "the boardwalk on to the Outer Quarter", "points": [[-2838, -3254], [-2808, -3254.6], [-2778.6, -3255]], "deck": 1.0}
++    {"id": "pilesWalk", "name": "the boardwalk on to the Outer Quarter", "points": [[-2838, -3254], [-2822, -3254], [-2806, -3253.6]], "deck": 1.0}
    ],
    "afloat": [
      {"model": "junkReefed", "at": [-1578, -3345], "facing": 0},
