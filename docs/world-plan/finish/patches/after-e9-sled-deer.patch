@@ -1,0 +1,93 @@
+diff --git a/scripts/spots-layout/frostpeak.json b/scripts/spots-layout/frostpeak.json
+index 93bfbc6..1bc6bd4 100644
+--- a/scripts/spots-layout/frostpeak.json
++++ b/scripts/spots-layout/frostpeak.json
+@@ -24,6 +24,7 @@
+  "sledOfLittleBells": {
+   "why": "Turned at each stop so that the sled still runs downhill.",
+   "goes": ["bellSled", "sledTrack", "sledTrackSpur"],
++  "beasts": [{"id": "deerLeft", "beast": "whiteStag", "tall": 1.5, "at": [181.8, 2335.52], "facing": 307, "does": "stands"}, {"id": "deerRight", "beast": "whiteStag", "tall": 1.45, "at": [182.45, 2336.38], "facing": 307, "does": "stands"}],
+   "stops": {"pond": {"at": [3952, 598], "turn": 120}, "inn": {"at": [434, 1810], "turn": 165}, "wood": {"at": [1706, 2322], "turn": 345}, "steps": {"at": [-212, 2062], "turn": 45}}
+  },
+  "nineHundredthStep": {"courses": {"nineHundredthStepLane": [[-250, 1958], [-240, 1959], [-230, 1957], [-228, 1954.5], [-234, 1953.8], [-239.5, 1952.3]], "nineHundredthStepLane1": [[-169,2259],[-198,2230],[-198,2226],[-214,2210],[-214,2198],[-226,2186],[-226,2146],[-242,2130],[-242,2114],[-254,2102],[-254,2042],[-250,2038],[-254,2038],[-250,2034],[-254,2034],[-250,2030],[-254,2030],[-246,2022],[-250,2022],[-246,2018],[-250,2018],[-246,2014],[-250,2014],[-250,2010],[-246,2006],[-254,2006],[-250,2002],[-254,2002],[-250,1998],[-254,1998],[-250,1994],[-254,1994],[-250,1990],[-254,1986],[-242,1978],[-250,1970],[-246,1966],[-250,1958]]}, 
+diff --git a/shared/world/spots/frostpeak.json b/shared/world/spots/frostpeak.json
+index c456c33..3770b98 100644
+--- a/shared/world/spots/frostpeak.json
++++ b/shared/world/spots/frostpeak.json
+@@ -10109,6 +10109,24 @@
+       "back": false
+      }
+     ],
++    "beasts": [
++     {
++      "id": "deerLeft",
++      "beast": "whiteStag",
++      "tall": 1.5,
++      "at": [181.8, 2335.52],
++      "facing": 307,
++      "does": "stands"
++     },
++     {
++      "id": "deerRight",
++      "beast": "whiteStag",
++      "tall": 1.45,
++      "at": [182.45, 2336.38],
++      "facing": 307,
++      "does": "stands"
++     }
++    ],
+     "stops": {
+      "pond": {
+       "at": [3952, 598],
+diff --git a/src/steam/checks/sledDeer.test.ts b/src/steam/checks/sledDeer.test.ts
+new file mode 100644
+index 0000000..e4b170a
+--- /dev/null
++++ b/src/steam/checks/sledDeer.test.ts
+@@ -0,0 +1,33 @@
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++type At = [number, number];
++interface Run { beasts?: { id: string; beast: string; at: At; facing: number }[]; stops: Record<string, { at: At }>; changed: { stop?: string; model?: string; at?: At }[] }
++const run = (land: string, place: string) => (JSON.parse(readFileSync(`shared/world/spots/${land}.json`, 'utf8')) as { places: Record<string, { run: Run }> }).places[place].run;
++const clearings = (land: string) => (JSON.parse(readFileSync(`unity/AscendantDaoSteam/Assets/World/Regions/${land}.json`, 'utf8')) as { look: { patches: { at: At; half: At; clumps?: number }[] } }).look.patches.filter((p) => p.clumps === 2);
++const far = (a: At, b: At) => Math.hypot(a[0] - b[0], a[1] - b[1]);
++
++describe('the sled with the little bells', () => {
++  const sled: At = [184.84, 2333.86], turn = (307 * Math.PI) / 180, ahead: At = [Math.sin(turn), Math.cos(turn)];
++  const deer = run('frostpeak', 'sledOfLittleBells').beasts ?? [];
++  it('has two deer before it, side by side, looking the way it goes', () => {
++    expect(deer.map((d) => d.beast)).toEqual(['whiteStag', 'whiteStag']);
++    for (const d of deer) {
++      const out = (d.at[0] - sled[0]) * ahead[0] + (d.at[1] - sled[1]) * ahead[1];
++      expect(out).toBeGreaterThan(3); expect(out).toBeLessThan(4); expect(d.facing).toBe(307);
++    }
++    expect(far(deer[0].at, deer[1].at)).toBeGreaterThan(0.9);
++  });
++});
++
++describe('no tree stands in the sled at the stops that were wooded', () => {
++  it.each([['frostpeak', 'sledOfLittleBells', ['pond', 'inn', 'steps']]] as const)('%s: %s', (land, place, stops) => {
++    const { changed } = run(land, place), clear = clearings(land);
++    for (const stop of stops) {
++      const put = changed.filter((c) => c.stop === stop && c.at);
++      expect(put.length).toBeGreaterThan(0);
++      // the edge of a clearing is ragged: only the inner six tenths are surely bare
++      expect(clear.some((p) => put.every((c) => far(c.at!, p.at) <= p.half[0] * 0.6)), stop).toBe(true);
++    }
++  });
++});
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
+index 887dc5a..f20acb0 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
+@@ -178,7 +178,7 @@
+   "town": {"name": "Frostmarch Hold", "at": [4070, 2825], "reach": 165, "arrive": [4059, 2764], "facing": 180},
+   "about": "Frostpeak Range (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a town of warm timber on the shore of a frozen lake, a great bell and round terraces for reading the sky on the shoulders above it, falls that have stopped in the air, hot springs by the roads, red gates against the snow. Four roads climb to it. Snow lies from about 70 m up, so the feet of the range are still green.",
+   "edgeKeep": 96,
+-  "look": {"grass": "77846a", "earth": "8d8177", "rock": "63666a", "water": "5fb4c6", "snow": 72, "blades": 0.35, "haze": "c9d9ea", "hazeBy": 0.45, "near": 0.8, "far": 0.9, "patches": [{"at": [3500, 1130], "half": [460, 260], "grass": "88895a", "earth": "93724f", "rock": "74695e", "blades": 0.6, "thin": 0.02, "mix": [{"kind": "greenPine", "share": 2, "height": [8, 12]}, {"kind": "roundLeaf", "share": 2, "height": [6, 9]}, {"kind": "redTwisted", "share": 2, "height": [5, 8]}, {"kind": "huangshanPine", "share": 1.2, "height": [6, 9]}], "why": "the foot of the climb: Red Dust's maples and dry earth begin"}, {"at": [5330, 1930], "half": [300, 260], "grass": "8d8a66", "earth": "8d7d5f", "rock": "77746c", "blades": 0.45, "thin": 0.02, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 13]}, {"kind": "huangshanPine", "share": 1.6, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "deadTree", "share": 0.8, "height": [4, 7]}], "why": "the stony grass under Kunlun"}, {"at": [330, 1640], "half": [330, 260], "grass": "85876e", "earth": "86765c", "rock": "6c6d66", "blades": 0.42, "thin": 0.0, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 13]}, {"kind": "huangshanPine", "share": 1.6, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "deadTree", "share": 0.8, "height": [4, 7]}], "why": "the Foothills' grass giving out, stone showing through it"}, {"at": [3720, 1450], "half": [190, 190], "grass": "8d9078", "earth": "85786a", "rock": "6d6c68", "blades": 0.4, "thin": 0.02, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 13]}, {"kind": "huangshanPine", "share": 1.6, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "deadTree", "share": 0.8, "height": [4, 7]}], "why": "Snowmelt's own ground: thin cold turf and melt-water mud"}]},
++  "look": {"grass": "77846a", "earth": "8d8177", "rock": "63666a", "water": "5fb4c6", "snow": 72, "blades": 0.35, "haze": "c9d9ea", "hazeBy": 0.45, "near": 0.8, "far": 0.9, "patches": [{"at": [3500, 1130], "half": [460, 260], "grass": "88895a", "earth": "93724f", "rock": "74695e", "blades": 0.6, "thin": 0.02, "mix": [{"kind": "greenPine", "share": 2, "height": [8, 12]}, {"kind": "roundLeaf", "share": 2, "height": [6, 9]}, {"kind": "redTwisted", "share": 2, "height": [5, 8]}, {"kind": "huangshanPine", "share": 1.2, "height": [6, 9]}], "why": "the foot of the climb: Red Dust's maples and dry earth begin"}, {"at": [5330, 1930], "half": [300, 260], "grass": "8d8a66", "earth": "8d7d5f", "rock": "77746c", "blades": 0.45, "thin": 0.02, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 13]}, {"kind": "huangshanPine", "share": 1.6, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "deadTree", "share": 0.8, "height": [4, 7]}], "why": "the stony grass under Kunlun"}, {"at": [330, 1640], "half": [330, 260], "grass": "85876e", "earth": "86765c", "rock": "6c6d66", "blades": 0.42, "thin": 0.0, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 13]}, {"kind": "huangshanPine", "share": 1.6, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "deadTree", "share": 0.8, "height": [4, 7]}], "why": "the Foothills' grass giving out, stone showing through it"}, {"at": [3720, 1450], "half": [190, 190], "grass": "8d9078", "earth": "85786a", "rock": "6d6c68", "blades": 0.4, "thin": 0.02, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 13]}, {"kind": "huangshanPine", "share": 1.6, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "deadTree", "share": 0.8, "height": [4, 7]}], "why": "Snowmelt's own ground: thin cold turf and melt-water mud"}, {"at": [3949, 595], "half": [22, 22], "clumps": 2, "why": "the sled with the bells at the pond: no tree in the sled or its deer"}, {"at": [429, 1808], "half": [22, 22], "clumps": 2, "why": "the sled with the bells at the inn: the same"}, {"at": [-208, 2058], "half": [22, 22], "clumps": 2, "why": "the sled with the bells at the steps: the same"}]},
+   "ice": 120,
+   "hills": {"jag": 24, "ridge": 34, "from": 110, "full": 330, "scale": 250},
+   "erosion": {"drops": 240000, "steps": 70, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 5, "maxFill": 2},
