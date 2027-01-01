@@ -1,6 +1,6 @@
 # SET 10: what World-e10 would hold
 
-Kunlun and the Venom Jungle are each built once in it. Begun on 1 January with the kit pieces; the expansion orders the rest.
+**The last pack (coordinator, 1 January, 03:30): all 16 lands built once, in one night, from the same code.** World-e8 and World-e9 stay as the way back. Begun on 1 January with the kit pieces; the expansion orders the rest.
 
 ## Before any land is built
 
@@ -19,3 +19,22 @@ Kunlun and the Venom Jungle are each built once in it. Begun on 1 January with t
 | `e10-isles-goldsteps-pier` | Thousand Isles | nothing | plans, engine |
 
 In this order; all five go on one after another (tried on a copy of the tip, 1 January). The last three share a test and go on together.
+
+## Patches on the list (03:31)
+
+The order is `set-10.txt`. All twelve go on one after the other without a clash on `43364614c`, and Core, Game and the editor's code compile outside Unity with no error. The shaders were not compiled, no plan test was run on the twelve together, and nothing is built or played.
+
+| Patch | Needs | From |
+|---|---|---|
+| `after-e9-cloudpiercer-once-more` | land | ex-lands-3. Plain `git apply` only. **For me after the build:** the stair's door in `play-places.json` goes from 10652.7/3017.5 to 10668.75/2994.9, with the walk down |
+| `after-e9-straw-army` | land (Battlefield) | ex-lands-3 |
+| `after-e9-drum-cult-punt` | land (Fens) | ex-lands-3 |
+| `after-e9-even-shores` | **every land** | to be proven on one land first, or it stays out |
+| `after-e9-low-plants` | **every land** | to be proven on one land first, or it stays out |
+| `after-e9-hung-words` | **every land** | to be proven on one land first, or it stays out |
+| `after-e9-fall-cloud` | pack; a shader | look at its errors first |
+| `after-e9-sea-ends-softly` | pack; a shader | look at its errors first |
+| `after-e9-crater-vents`, `-crocodiles-lie`, `-kilns-go-out` | pack | each has a switch |
+| `after-e9-first-lands-stories` | pack, and the room step once | so that `litterLeaves` is among the pieces |
+
+**While Unity builds, nobody puts C# into this checkout's Assets, and nothing is merged into it that brings any:** the pack would compile anew in the middle and the queue would be lost.
