@@ -7,6 +7,7 @@
 | What | For | How |
 |---|---|---|
 | `horn-post-beast-hoop` (structures): `hornPost`, `beastHoop`, two new small models | Hornfold in Kunlun (E309.play), the Beast Track in the Venom Jungle (E223.1a); the patches that name them are ex-lands-2's | apply `prep/faults/horn-post-beast-hoop.patch` (main, da10f9bd8), run `take.mjs` of the folder `kit-for-e10` (coordinator's side-session notes) on `art/models/steam/kit`, import the two. Built and looked at in Blender, not in the game |
+| `last-pieces` (structures): the 82 other kit pieces, all BUILT (69 new, 13 changed, two new sheets) | every land that waits for a piece, `cavernSmugglers` and `cavernHerbGarden` too | the same `take.mjs` brings them all at once; recipes `prep/faults/last-pieces.patch`, told in `last-pieces.md` (main). Camp tents: their cloth comes in another order, so a land with them has to be built anew |
 
 ## The lands of ex-lands-2, after the pieces
 
