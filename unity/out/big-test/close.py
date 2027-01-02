@@ -17,20 +17,27 @@ LORE = os.environ.get('BIGTEST_LORE') or HERE + ('/lore-rehearsal' if REH else '
 runs = {r['name']: r for r in read(os.environ.get('BIGTEST_RUNS') or HERE + ('/runs-rehearsal.json' if REH else '/runs.json'))}; conf = read(HERE + '/config.json')
 short = lambda s, n=160: re.sub(r'\s+', ' ', s or '')[:n].strip()
 
+CLOCK = re.compile(r'buffs#\d+\.remainingSec \S+ to \S+?(?:, |$)') # a potion's own clock runs on whatever is clicked: that is no answer to a click
+def answered(x, after):
+    """Whether something came of a click: words, a page or a change in the save other than a clock, or what it began (a seat, a boat, a night, a bout), which is the line behind it."""
+    return x['came'] == 'yes' and bool(x['says'] or x['page'] or CLOCK.sub('', x['save']).strip(', ') or after.get('what') == 'began' and after.get('who') == x['who'])
+
 def gather(pc, d):
     """The facts of one PC, small enough for the notes: [who, button, came, changed the save, where it is written], tasks, places, houses, pictures, faults."""
     o = dict(pc=pc, state=read(d + '/state.json'), met={}, clicks=[], tasks={}, places={}, house=[], pics={}, faults=collections.Counter(), missed={})
     for name, s in o['state'].items():
         out, r = d + '/' + name, runs.get(name, {})
         if os.path.exists(out + '/everything.jsonl'):
+            lines = []
             for l in open(out + '/everything.jsonl', encoding='utf8'):
-                try: x = json.loads(l)
+                try: lines.append(json.loads(l))
                 except ValueError: continue # the line that was being written when the owner opened their game
+            for x, after in zip(lines, lines[1:] + [{}]):
                 w = x.get('who', '')
                 if x['what'] in ('page', 'place'): o['met'].setdefault(w, name)
                 elif x['what'] == 'click':
-                    o['clicks'].append([w, x['id'], x['came'] == 'yes', bool(x['save']), name, short(x['label'], 60), short(x['says'] or x['page'] or x['save'], 220), x['stood'] == 'yes'])
-                    if x['came'] != 'yes': o['faults']['nothing comes of a click: %s "%s" [%s]' % (w, short(x['label'], 60), x['id'])] += 1
+                    x['save'] = CLOCK.sub('', x['save']).strip(', '); came = answered(x, after); o['clicks'].append([w, x['id'], came, bool(x['save']), name, short(x['label'], 60), short(x['says'] or x['page'] or x['save'], 220), x['stood'] == 'yes'])
+                    if not came: o['faults']['nothing comes of a click: %s "%s" [%s]' % (w, short(x['label'], 60), x['id'])] += 1
                 elif x['what'] == 'task' and not (o['tasks'].get(x['task'], [0])[0]): o['tasks'][x['task']] = [x['done'] == 'yes', name, x['why not'], x['marks'], x['presses']]
                 elif x['what'] == 'mark' and x['counted'] != 'yes': o['faults']['a mark does not count: %s, %s (%s)' % (x['task'], x['id'], x['way'])] += 1
                 elif x['what'] == 'mark' and 'shut' in x['way']: o['faults']['a mark that cannot be walked to: %s, %s' % (x['task'], x['id'])] += 1
