@@ -11,11 +11,11 @@
 
 ## For the Claude session on the second PC
 
-1. Read the repo's `CLAUDE.md` and the notes' `Reference/Mistakes.md`. If the rehearsal still runs, make a file `STOP` in `unity/out/big-test`, wait for its end and take the file away again. Delete none of its results.
+1. Read the repo's `CLAUDE.md` and the notes' `Reference/Mistakes.md`. **If the rehearsal still runs, let it come to its end first**, and do what the last notes to keifer2 in `Reference/Second-PC-checks.md` ask for at its end. Copying this folder meanwhile does no harm. Delete none of its results.
 2. In the repo: `git pull --ff-only`. If changed files are in the way, stop and say which. Discard nothing.
-3. `python start.py` in this folder (or `py -3`). **It must end with READY.**
+3. `python start.py` in this folder (or `py -3`). It must say "the mended check is laid into the pack" and **end with READY.**
 4. In the background, in the repo: `python unity/out/big-test/go.py second`. Started again, it goes on where it stopped.
-5. After the first two starts (about fifteen minutes) look at a few of their pictures, in `unity/out/big-test/results/second`. Then look in about every four hours: does it still run, and what does `report/REPORT.md` say?
+5. The first nine starts take about an hour. They are what the makers of this pack want to know first. Look at all pictures of `first-looks`, `first-stair`, `first-gates` and `first-moon-door` in `unity/out/big-test/results/second` (what each must show stands in `unity/out/big-test/views/first-looks.txt`), and read the PASS and FAIL lines of their `savecheck-*.txt`. Write one line each into `Reference/Second-PC-checks.md` and sync: the missing guild hall, the stair down and up, the yard gates, the Blood Moon door, the sheep pen, the rock village, and whether `first-level-water` met Sister Heng (`everything.jsonl`, a line `"what":"page"` with `hallOfLevelWater.heng`). It goes on by itself meanwhile. Then look in about every four hours: does it still run, and what does `report/REPORT.md` say?
 6. **The pictures stay on this PC, so they are judged here.** `unity/out/big-test/report/look.txt` names each with what must be seen in it. Write the answers into `unity/out/big-test/seen.txt`, one line each: `<picture> yes`, or `<picture> no <why>`. "Yes" only if somebody who does not know the row sees it at once. Small helpers (Sonnet 5.6) may look; open full size what is in doubt. Then `python unity/out/big-test/close.py`.
 7. It ends by itself when the first start clicked nothing, or four starts in a row gave no answer. Write its last lines into `Reference/Second-PC-checks.md` and leave it.
 8. The facts go over by themselves once an hour. At the end write a line into `Second-PC-checks.md`.

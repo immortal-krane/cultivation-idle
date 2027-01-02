@@ -56,6 +56,27 @@ for pc, place in (('main', 'kunlun:westDoor'), ('second', 'ghostlightFens:warmPa
     run('first-' + pc, 'first', pc, 1, 8, 20, 'first', NEW, ['ready ' + land(place), 'stock %s --fetch all' % land(place)], EV + ['-land', land(place), '-places', place, '-rounds', '1', '-minutes', '12'], stop_if_empty=True)
 run('first-house', 'first', 'second', 1, 4, 20, 'first-house', T, ['houses azureFoothills'], ['-savecheck', 'rooms', '-from', '60,30', '-only', 'shopCommonC at -105 E', '-each', '-shots', '-pages', '-press'], stop_if_empty=True)
 
+# What the expansion asks to have looked at first in World-e10 (the top of SET-10.md), and the two places the rehearsal could not finish
+LOOKS = [('first-guildhall-south', 'eye 2494 -1216 7 0 10 0 hour=11', 'Red Dust, the merchants\' guild: its hall found no room. What stands there now: scales, banner and crates with no house to them?'),
+    ('first-guildhall-east', 'eye 2527 -1183 7 270 10 0 hour=11', 'The same from the east'), ('first-guildhall-above', 'eye 2494 -1222 26 0 32 0 hour=11', 'The same from above: is there a gap where the hall should be?'),
+    ('first-stair-top', 'eye 10638 2996 4 100 18 0 hour=11', 'Cloudpiercer, the stair by the sea-fort from its top: does its first step meet the ground, or is there a ledge of more than a step?'), ('first-stair-foot', 'eye 10676 2990 4 285 0 0 hour=11', 'The same stair from its foot'),
+    ('first-sheep-pen-old-spot', 'eye 5817 1285.4 2.3 180 22 0 hour=12', 'Kunlun, the sheep pen, from where it was seen before: is that spot inside a house now?'), ('first-sheep-pen-north', 'eye 5817 1312 16 180 32 0 hour=12', 'The pen from the north and above: is it there with its sheep, and does a house stand in it?'), ('first-sheep-pen-south', 'eye 5817 1246 16 0 32 0 hour=12', 'The pen from the south and above')]
+STAIR = '10605.7,3038.1;10626.4,3015.2;10641,2999;10646.6,2994.6;10651.3,2993.8;10657.8,2992.6;10664.3,2991.5;10668.8,2994.9'
+TOWNS = {'azureFoothills': (12, 0, 270), 'blackwindMarsh': (-1416, -3322, 160), 'cloudpiercer': (8480, 2895, 0), 'emberWastes': (6075, -635, 0), 'fallenBattlefield': (2440, -3880, 60), 'frostpeak': (4059, 2764, 180), 'ghostlightFens': (-2112, -5074, 200), 'kunlun': (7110, 868, 0), 'leviathanCoast': (9928, 267, 108), 'mirageSands': (6518, -3766, 0), 'redDust': (2320, -1330, 0), 'soulValley': (-2608.5, 1940.9, 39), 'southernWilds': (8993, -4904, 105), 'thousandIsles': (9199.1, -2103.2, 0), 'venomJungle': (4788.4, -5395, 98), 'willowmere': (-1846, -1176, 180)}
+if not REH:
+    os.makedirs(HERE + '/views', exist_ok=True); put = lambda n, t: open(HERE + '/views/%s.txt' % n, 'w', encoding='utf8', newline='\n').write(t)
+    put('first-looks', ''.join('# %s\n%s %s\n' % (w, n, l) for n, l, w in LOOKS)); put('first-stair', 'stair|%s\n' % STAIR); put('first-capitals', ''.join('# the main town of %s, standing and running\n%s-stands stand %s %s 0 %s 12 6 hour=11\n%s-runs run %s %s 0 %s 12 6 hour=11\n' % (l, l, e, n, y, l, e, n, y) for l, (e, n, y) in TOWNS.items()))
+    run('first-looks', 'first', 'second', 1, 3, 20, 'first-looks', T, [], ['-savecheck', 'views', '-views', '{here}/views/first-looks.txt'], views={n: [[], w] for n, _, w in LOOKS})
+    run('first-stair', 'first', 'second', 1, 3, 20, 'first-stair', T, [], ['-savecheck', 'road', '-route', '{here}/views/first-stair.txt', '-only', 'stair', '-every', '10']) # down and up again
+    run('first-gates', 'first', 'second', 1, 3, 20, 'first-gates', T, [], ['-savecheck', 'lastlands', '-only', 'yardgates', '-land', 'azureFoothills', '-shots'])
+    run('first-moon-door', 'first', 'second', 1, 3, 20, 'first-moon-door', NEW, [], ['-savecheck', 'lastlands', '-only', 'bloodmoondoor', '-land', 'blackwindMarsh', '-shots'])
+    for n, l, places, m in (('first-rock-village', 'thousandIsles', 'hollowRock', 8), ('first-moon-island', 'blackwindMarsh', 'moonIsland', 10), ('first-level-water', 'ghostlightFens', 'hallOfLevelWater,reedWalkersLine', 20)):
+        ids = [l + ':' + q for q in places.split(',')]; gone = [q for q in ids if not any(s['id'] == q for s in SPOTS)]
+        if gone: sys.exit('no such place: ' + ', '.join(gone))
+        run(n, 'first', 'second', 1, m, 45, n, NEW, ['ready ' + l, 'stock %s --fetch all' % l], EV + ['-land', l, '-places', ','.join(ids), '-rounds', '2', '-minutes', '35'])
+    run('first-capitals', 'first', 'main', 1, 6, 30, 'first-capitals', T, [], ['-savecheck', 'views', '-views', '{here}/views/first-capitals.txt'], alone=True)
+    last0 = ['-savecheck', 'lastlands', '-only', 'ranks', '-shots']; run('first-ranks', 'first', 'main', 1, 4, 20, 'first-ranks', T, [], last0, alone=True)
+
 # ---- 1. everything at the places, clicked and played by somebody who has done nothing there. Ended and begun again every 80 minutes: a start goes on where the last one ended.
 for l in ALL:
     run('every-' + l, 'every', PC[l], 1, minutes(count[l]), 110, 'every-' + l, NEW, ['ready ' + l, 'stock %s --fetch all' % l], EV + ['-land', l, '-rounds', '6', '-minutes', '80'], rows=rows_click(l), again_until_whole=8, tries=4)
