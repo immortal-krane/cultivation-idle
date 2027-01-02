@@ -1,0 +1,103 @@
+diff --git a/shared/world/spots/soulValley.json b/shared/world/spots/soulValley.json
+index 97f48c051..e864d91d7 100644
+--- a/shared/world/spots/soulValley.json
++++ b/shared/world/spots/soulValley.json
+@@ -6233,6 +6233,30 @@
+      "slate": {
+       "at": [-2892.65, 3392.76],
+       "reach": 2.2
++     },
++     "cupHigh": {
++      "at": [-2899.64, 3380.06],
++      "reach": 1.2
++     },
++     "cupLow": {
++      "at": [-2898.1, 3383.53],
++      "reach": 1.2
++     },
++     "cupMended": {
++      "at": [-2897.75, 3384.31],
++      "reach": 1.2
++     },
++     "cupSmall": {
++      "at": [-2898.49, 3382.65],
++      "reach": 1.2
++     },
++     "cupWeb": {
++      "at": [-2899.28, 3380.87],
++      "reach": 1.2
++     },
++     "cupWorn": {
++      "at": [-2898.82, 3381.9],
++      "reach": 1.2
+      }
+     },
+     "marks": {
+diff --git a/src/steam/checks/namedSoulValley.test.ts b/src/steam/checks/namedSoulValley.test.ts
+index a2a744ad8..19aacac20 100644
+--- a/src/steam/checks/namedSoulValley.test.ts
++++ b/src/steam/checks/namedSoulValley.test.ts
+@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
+ 
+ type At = [number, number];
+ interface Thing { what: string; at: At; face?: number; up?: number }
+-interface Place { entries: { places?: { model: string; near: At; facing: number }[] }; run: { things: Record<string, { at: At }>; changed?: { id?: string; model?: string; at: At }[]; motions?: { piece: string; at?: At }[] } }
++interface Place { entries: { places?: { model: string; near: At; facing: number }[] }; run: { things: Record<string, { at: At; reach?: number }>; changed?: { id?: string; model?: string; at: At }[]; motions?: { piece: string; at?: At }[] } }
+ const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
+ const { places } = read('shared/world/spots/soulValley.json') as { places: Record<string, Place> };
+ const region = read('unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json') as { places: { id: string; model: string }[]; stands: { set: string; things: Thing[] }[] };
+@@ -75,3 +75,25 @@ describe('the pool, the pond, the road and the gates', () => {
+     for (let i = 1; i < wall.length; i++) expect(far(wall[i - 1].at, wall[i].at)).toBeLessThan(6.1);
+   });
+ });
++
++describe('the six cups of the Listener’s wall', () => {
++  const { things } = places.listenerOnTheNorthLip.run, ids = Object.keys(things).filter((id) => id.startsWith('cup') && id !== 'cups');
++  // As the game picks (School.Beside): the one whose way is the smallest part of its reach.
++  const picked = (at: At) => Object.entries(things).map(([id, x]) => ({ id, d: far(x.at, at) / x.reach! })).filter((x) => x.d < 1).sort((a, b) => a.d - b.d)[0]?.id;
++  it('each has a cup of its own before it, within an arm’s length', () => {
++    expect(ids).toHaveLength(6);
++    const cups = set('the wall of cups').filter((x) => x.what === 'teaCup' || x.what === 'rainCupFree');
++    expect(cups).toHaveLength(6);
++    expect(new Set(ids.map((id) => cups.reduce((a, b) => (far(a.at, things[id].at) < far(b.at, things[id].at) ? a : b)))).size).toBe(6);
++    for (const id of ids) expect(Math.min(...cups.map((c) => far(c.at, things[id].at)))).toBeLessThan(0.9);
++  });
++  it('each is the one that is offered anywhere within a step of 35 cm of it, and so are the older ones at their own spots', () => {
++    for (const id of ids) for (let a = 0; a < 360; a += 15) expect(picked([things[id].at[0] + 0.35 * Math.cos((a * Math.PI) / 180), things[id].at[1] + 0.35 * Math.sin((a * Math.PI) / 180)])).toBe(id);
++    for (const id of ['cups', 'sand', 'stool', 'slate']) expect(picked(things[id].at)).toBe(id);
++  });
++  it('the highest stands above a head, and the lowest at one’s feet', () => {
++    const up = (id: string) => set('the wall of cups').filter((x) => x.what === 'rainCupFree').reduce((a, b) => (far(a.at, things[id].at) < far(b.at, things[id].at) ? a : b)).up!;
++    expect(up('cupHigh')).toBeGreaterThan(1.9);
++    expect(up('cupLow')).toBeLessThan(0.15);
++  });
++});
+diff --git a/src/steam/spots/more/soulValley.ts b/src/steam/spots/more/soulValley.ts
+index 144eae68c..c480e9a25 100644
+--- a/src/steam/spots/more/soulValley.ts
++++ b/src/steam/spots/more/soulValley.ts
+@@ -1224,6 +1224,12 @@ export const MORE: More[] = [
+           { says: ['The slate has been wiped. There is one line on it in his own large hand, for you to find: “GONE FOR WATER. THE KETTLE KNOWS.”'], when: [{ bond: 'tan', of: 2 }] },
+         ],
+       },
++      { id: 'cupHigh', by: 'cups', name: 'The highest cup', use: 'Put your ear to it', text: [{ says: ['You have to stand on your toes for it. There is wind in it, and behind the wind a crow, complaining about the wind.'] }] },
++      { id: 'cupLow', by: 'cups', name: 'The lowest cup', use: 'Put your ear to it', text: [{ says: ['You have to lie down for it. It has the kettle in it. The sound has gone out along the wall, and thought better of it, and come in again.'] }] },
++      { id: 'cupMended', by: 'cups', name: 'A mended cup', use: 'Put your ear to it', text: [{ says: ['Somebody has mended it with pine gum. It says “Good night”, and then, more faintly, “Good night”. You wait for a third, and there is one.'] }] },
++      { id: 'cupSmall', by: 'cups', name: 'A very small cup', use: 'Put your ear to it', text: [{ says: ['It would hold one mouthful of wine. “Has anybody fed the dog?” A long pause. Then a second voice, much further away. “Twice.”'] }] },
++      { id: 'cupWeb', by: 'cups', name: 'A cup with a web across it', use: 'Put your ear to it', text: [{ says: ['The web trembles, and nothing has been caught in it. You cannot hear a word. You wait until it is still before you go on.'] }] },
++      { id: 'cupWorn', by: 'cups', name: 'A cup with a worn rim', use: 'Put your ear to it', text: [{ says: ['The glaze has worn away where an ear would rest. You hear nothing. After a while you try the other ear.'] }] },
+     ],
+     eyes: [{
+       id: `${L}:listenerOnTheNorthLip.wall`, place: `${L}:listenerOnTheNorthLip`, name: 'Three hundred cups',
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json b/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
+index 6bd05757e..de3b01af4 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
+@@ -165,6 +165,7 @@
+       {"what":"trees/plumBlossom","at":[-2409,854],"face":0,"height":5.4},
+       {"what":"plumJarRow","at":[-2389.07,813.36],"face":0,"up":0}
+     ] },
++    {"set":"the wall of cups","why":"three more shelves of the Listener’s wall, the last on two benches, and the six cups one can put an ear to, in their empty places","things":[{"what":"cupShelf","at":[-2897.17,3383.53],"face":294,"up":-0.03},{"what":"cupShelf","at":[-2897.92,3381.85],"face":294,"up":-0.03},{"what":"stoneBench","at":[-2898.65,3380.2],"face":294,"up":-0.03},{"what":"stoneBench","at":[-2898.79,3379.83],"face":294,"up":-0.05},{"what":"cupShelf","at":[-2898.73,3380.02],"face":294,"up":0.45},{"what":"rainCupFree","at":[-2898.79,3379.88],"face":294,"up":1.97},{"what":"rainCupFree","at":[-2897.29,3383.24],"face":294,"up":0.09},{"what":"rainCupFree","at":[-2896.98,3383.95],"face":294,"up":1.14},{"what":"teaCup","at":[-2897.73,3382.27],"face":294,"up":1.14},{"what":"rainCupFree","at":[-2898.54,3380.45],"face":294,"up":1.62},{"what":"rainCupFree","at":[-2897.98,3381.7],"face":294,"up":1.49}]},
+     { "set": "signs on the four gates", "why": "E104.r1: low down, by the left hinge", "things": [
+       {"what":"gateSignRing","at":[-2246.29,3182.12],"face":39},
+       {"what":"gateSignThree","at":[-2229.28,3190.3],"face":219},
