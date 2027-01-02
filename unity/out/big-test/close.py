@@ -22,6 +22,14 @@ def answered(x, after):
     """Whether something came of a click: words, a page or a change in the save other than a clock, or what it began (a seat, a boat, a night, a bout), which is the line behind it."""
     return x['came'] == 'yes' and bool(x['says'] or x['page'] or CLOCK.sub('', x['save']).strip(', ') or after.get('what') == 'began' and after.get('who') == x['who'])
 
+def finished(x, lines):
+    """Whether a task is done. The check looks at the save the moment the last page closes, and can be too early: then the save's own count says it, or the task's page when it is opened again later. Both only for a task begun in this window and not done before."""
+    if x['done'] == 'yes': return True
+    row = 'task:' + x['task']
+    if not any(y['what'] == 'click' and y['id'] == row + '>begin' for y in lines) or int(x['before'] or 0) >= int(x['parts'] or 0) > 0: return False
+    later = lines[next(i for i, y in enumerate(lines) if y is x) + 1:]
+    return int(x['steps'] or 0) >= int(x['parts'] or 0) > 0 or any(y['what'] == 'click' and y['id'] == row and 'You have done this' in y['page'] for y in later)
+
 def gather(pc, d):
     """The facts of one PC, small enough for the notes: [who, button, came, changed the save, where it is written], tasks, places, houses, pictures, faults."""
     o = dict(pc=pc, state=read(d + '/state.json'), met={}, clicks=[], tasks={}, places={}, house=[], pics={}, faults=collections.Counter(), missed={})
@@ -38,7 +46,7 @@ def gather(pc, d):
                 elif x['what'] == 'click':
                     x['save'] = CLOCK.sub('', x['save']).strip(', '); came = answered(x, after); o['clicks'].append([w, x['id'], came, bool(x['save']), name, short(x['label'], 60), short(x['says'] or x['page'] or x['save'], 220), x['stood'] == 'yes'])
                     if not came: o['faults']['nothing comes of a click: %s "%s" [%s]' % (w, short(x['label'], 60), x['id'])] += 1
-                elif x['what'] == 'task' and not (o['tasks'].get(x['task'], [0])[0]): o['tasks'][x['task']] = [x['done'] == 'yes', name, x['why not'], x['marks'], x['presses']]
+                elif x['what'] == 'task' and not (o['tasks'].get(x['task'], [0])[0]): o['tasks'][x['task']] = [finished(x, lines), name, '' if finished(x, lines) else x['why not'], x['marks'], x['presses']]
                 elif x['what'] == 'mark' and x['counted'] != 'yes': o['faults']['a mark does not count: %s, %s (%s)' % (x['task'], x['id'], x['way'])] += 1
                 elif x['what'] == 'mark' and 'shut' in x['way']: o['faults']['a mark that cannot be walked to: %s, %s' % (x['task'], x['id'])] += 1
                 elif x['what'] == 'miss': o['missed'][w] = x['why']
