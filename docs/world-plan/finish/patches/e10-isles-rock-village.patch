@@ -1,0 +1,553 @@
+diff --git a/docs/world-plan/places-to-build.md b/docs/world-plan/places-to-build.md
+index ba9f9fb3d..dd0f13a79 100644
+--- a/docs/world-plan/places-to-build.md
++++ b/docs/world-plan/places-to-build.md
+@@ -2,7 +2,7 @@
+ 
+ Written by `node scripts/check-world.mjs --write` from `shared/world/places.json`. Do not edit it by hand.
+ 
+-258 places. **Yes** (3): all of it can be built with today’s kit and systems. **In part** (154): it can stand and has something to do, and the last column comes later. **No** (101): 99 need something made first (**Make**), 2 have nothing to do until a system exists.
++259 places. **Yes** (3): all of it can be built with today’s kit and systems. **In part** (154): it can stand and has something to do, and the last column comes later. **No** (102): 99 need something made first (**Make**), 3 have nothing to do until a system exists.
+ 
+ Every place’s words are drafts until the owner has read them (`read` in `shared/world/places-words.json`), so none may ship before that. "Yes" still means a line of data or text for each seat, spot and thing to read.
+ 
+@@ -46,7 +46,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
+ | new gate, thing: a thing carried | 7 |
+ | new gate, tide: low water | 7 |
+ | new gate, puzzle: a puzzle solved | 6 |
+-| new gate, boat: a boat | 4 |
++| new gate, boat: a boat | 5 |
+ 
+ ## Group 1: Valley of Wailing Souls, Frostpeak Range, Cloudpiercer Peaks
+ 
+@@ -287,7 +287,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
+ 
+ ## Group 5: Scorched Ember Wastes, Leviathan Coast, Mirage Sands, The Thousand Isles
+ 
+-49 places: 1 yes, 21 in part, 27 no.
++50 places: 1 yes, 21 in part, 28 no.
+ 
+ | Place | Land | East, north | Today | Waits for |
+ | --- | --- | --- | --- | --- |
+@@ -339,4 +339,5 @@ Every place’s words are drafts until the owner has read them (`read` in `share
+ | Ten Thousand Wings | The Thousand Isles | 8602, -1133 | no | **Make:** sea birds in flocks. herd, game |
+ | The Tide-Lock Tomb | The Thousand Isles | 10278, -3498 | no | **Make:** five rooms that fill and empty with the tide. tide, puzzle, gate: tide, gate: thing |
+ | The Unlit Steps | The Thousand Isles | 8268, -947 | no | **Make:** a boat cave. choice, ride |
++| the village in the rock | The Thousand Isles | 8412, -2815 | no | gate: boat |
+ | The Nine Posts | The Thousand Isles | 10664, -2508 | no | course, boat |
+diff --git a/scripts/check-world.mjs b/scripts/check-world.mjs
+index d26b04028..2d9e029f0 100644
+--- a/scripts/check-world.mjs
++++ b/scripts/check-world.mjs
+@@ -84,7 +84,8 @@ export function loadKnown(root = ROOT) {
+     const own = plan.run?.school;
+     if (own) laid.set(`${plan.land}:${own}`, plan.sites.find((s) => s.id === own)?.at ?? null);
+     // "near" is where the builder starts to look for a spot, so only "at" says where a thing stands.
+-    (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isObject(v)) { if (typeof v.id === 'string' && v.id !== own) note(plan.land, v.id, Array.isArray(v.at) && typeof v.at[0] === 'number' ? v.at : null); Object.values(v).forEach(walk); } })(plan);
++    // So is a rock or a house set down by hand that people live in now ("lived").
++    (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isObject(v)) { if (typeof v.id === 'string' && v.id !== own && !v.lived) note(plan.land, v.id, Array.isArray(v.at) && typeof v.at[0] === 'number' ? v.at : null); Object.values(v).forEach(walk); } })(plan);
+   }
+   // Ids the builder writes in code, for whichever land it is building.
+   const editor = 'unity/AscendantDaoSteam/Assets/Editor', coded = new Set();
+diff --git a/shared/world/places-words.json b/shared/world/places-words.json
+index 4fa894b26..1f6ff3690 100644
+--- a/shared/world/places-words.json
++++ b/shared/world/places-words.json
+@@ -3625,6 +3625,19 @@
+       "access": "hidden: not on the map until you land",
+       "links": "Uses the hidden master from the shared game data; the ferrymen of Pearl Quay never mention her"
+     },
++    "thousandIsles:hollowRock": {
++      "read": false,
++      "name": "the village in the rock",
++      "why": "A rock that is hollow, with houses on the ledges inside it. The owner said on 1 January 2027 that people live there and are no enemies.",
++      "size": "5 houses and an open shed on the ledges of one rock",
++      "buildings": "An open shed with a counter, five small houses, stairs and bridges",
++      "people": "The keeper of the shed, a net mender, a cook, a lookout, an old hand and a captain",
++      "do": "Talk to them, and buy ordinary goods from the shed",
++      "reward": "None",
++      "realm": "Core Formation",
++      "access": "hidden: not on the map until you come there",
++      "links": "None"
++    },
+     "thousandIsles:lampNobodyLit": {
+       "read": false,
+       "name": "The Lamp Nobody Lit",
+diff --git a/shared/world/places.json b/shared/world/places.json
+index 9dd8372db..1e0f6c526 100644
+--- a/shared/world/places.json
++++ b/shared/world/places.json
+@@ -4729,6 +4729,24 @@
+       "access": {"is": "hidden", "by": ["boat"]},
+       "links": ["thousandIsles:pearlQuay"]
+     },
++    {
++      "id": "thousandIsles:hollowRock",
++      "land": "thousandIsles",
++      "category": "village",
++      "group": 5,
++      "at": [8412, -2815],
++      "height": 1,
++      "reach": 34,
++      "map": {"depth": 3, "known": "found"},
++      "buildings": {"pirateRock": 1, "pirateVillage": 1},
++      "needs": [],
++      "people": {"merchant": 1, "fisherman": 1, "host": 1, "porter": 1, "oldMan": 1, "townswoman": 1},
++      "do": [{"service": "talk"}],
++      "resources": [],
++      "realm": 3,
++      "access": {"is": "hidden", "by": ["boat"]},
++      "links": ["thousandIsles:unlitSteps"]
++    },
+     {
+       "id": "thousandIsles:lampNobodyLit",
+       "land": "thousandIsles",
+diff --git a/shared/world/spots/thousandIsles.json b/shared/world/spots/thousandIsles.json
+index a535d5f65..f10c6b88c 100644
+--- a/shared/world/spots/thousandIsles.json
++++ b/shared/world/spots/thousandIsles.json
+@@ -2334,6 +2334,163 @@
+     "why": "hidden: not on the map until you land"
+    }
+   },
++  "hollowRock": {
++   "name": "the village in the rock",
++   "status": "clean",
++   "shape": "yard",
++   "at": [8412, -2815],
++   "reach": 34,
++   "needsReach": 34,
++   "slope": 0,
++   "falls": 0,
++   "wayIn": 0,
++   "near": "unlitSteps",
++   "flags": [],
++   "unity": [
++    "written by hand, not by scripts/spots-layout.py: the people stand on the ledges of the model (art/blender/steamkit/cove.py), and \"up\" is over the sea"
++   ],
++   "wrong": [],
++   "entries": {},
++   "run": {
++    "spot": "thousandIsles:hollowRock",
++    "land": "thousandIsles",
++    "sea": true,
++    "arrive": {
++     "at": [8417, -2764],
++     "facing": 180
++    },
++    "rooms": {},
++    "people": [
++     {
++      "id": "keeper",
++      "name": "The keeper of the shed",
++      "look": "merchant",
++      "day": [
++       {
++        "hours": [0, 24],
++        "at": [8420.1, -2813],
++        "up": 0.6,
++        "facing": 180,
++        "does": "stands"
++       }
++      ]
++     },
++     {
++      "id": "mender",
++      "name": "The net mender",
++      "look": "fisherman",
++      "day": [
++       {
++        "hours": [6, 19],
++        "at": [8403, -2814.5],
++        "up": 0.6,
++        "facing": 180,
++        "does": "sits"
++       },
++       {
++        "hours": [19, 6],
++        "at": [8422, -2823.25],
++        "up": 3.4,
++        "facing": 270,
++        "does": "stands"
++       }
++      ]
++     },
++     {
++      "id": "cook",
++      "name": "The cook",
++      "look": "host",
++      "day": [
++       {
++        "hours": [6, 19],
++        "at": [8406.8, -2837.4],
++        "up": 6.2,
++        "facing": 0,
++        "does": "stands"
++       },
++       {
++        "hours": [19, 6],
++        "at": [8413.6, -2836.8],
++        "up": 6.2,
++        "facing": 0,
++        "does": "stands"
++       }
++      ]
++     },
++     {
++      "id": "lookout",
++      "name": "The lookout",
++      "look": "porter",
++      "day": [
++       {
++        "hours": [5, 20],
++        "at": [8412.6, -2812.4],
++        "up": 8.4,
++        "facing": 0,
++        "does": "stands"
++       },
++       {
++        "hours": [20, 5],
++        "at": [8412.6, -2812.4],
++        "up": 8.4,
++        "facing": 0,
++        "does": "stands",
++        "lantern": true
++       }
++      ]
++     },
++     {
++      "id": "oldHand",
++      "name": "The old hand",
++      "look": "oldMan",
++      "day": [
++       {
++        "hours": [6, 19],
++        "at": [8421.5, -2827.2],
++        "up": 3.4,
++        "facing": 270,
++        "does": "sits"
++       },
++       {
++        "hours": [19, 6],
++        "at": [8422, -2830.1],
++        "up": 3.4,
++        "facing": 270,
++        "does": "stands"
++       }
++      ]
++     },
++     {
++      "id": "captain",
++      "name": "The captain",
++      "look": "townswoman",
++      "day": [
++       {
++        "hours": [6, 19],
++        "at": [8398.8, -2823.5],
++        "up": 9,
++        "facing": 90,
++        "does": "stands"
++       },
++       {
++        "hours": [19, 6],
++        "at": [8398.2, -2829],
++        "up": 9,
++        "facing": 90,
++        "does": "stands"
++       }
++      ]
++     }
++    ],
++    "things": {},
++    "marks": {},
++    "crowd": []
++   },
++   "reachBy": {
++    "is": "foot",
++    "why": "a bar of sand leads from the cove to its gate"
++   }
++  },
+   "lampNobodyLit": {
+    "name": "The Lamp Nobody Lit",
+    "status": "clean",
+diff --git a/src/steam/checks/isleSteps.test.ts b/src/steam/checks/isleSteps.test.ts
+index b8652e769..02bec57ac 100644
+--- a/src/steam/checks/isleSteps.test.ts
++++ b/src/steam/checks/isleSteps.test.ts
+@@ -11,6 +11,8 @@ const place = (id: string) => plan.places.find((p) => p.id === id)!
+ const far = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1])
+ const climb = (p: [number, number, number][]) => (p[1][2] - p[0][2]) / far(p[0], p[1])
+ 
++const spots = JSON.parse(readFileSync('shared/world/spots/thousandIsles.json', 'utf8')) as unknown
++
+ describe('the isles’ new stairs', () => {
+   it('the fort lane meets the fort stair, and the stair ends on the fort’s own level ground', () => {
+     const fort = place('seaFort'), up = stair('fortStair'), under = plan.mounds.find((m) => far(m.at, fort.near) < 1)!, lane = plan.roads.list.find((r) => r.id === 'fortLane')!.points
+@@ -40,3 +42,29 @@ describe('the pirates’ rock', () => {
+     expect(far(bar[bar.length - 1].at, [8414, -2796])).toBeLessThan(4)
+   })
+ })
++
++/** The ledges of the rock as art/blender/steamkit/cove.py builds them: west, far, east, near and how high over the water. */
++const LEDGES = [
++  [-17.2, -15.2, -3.4, -9, 0.6], [4, -15.2, 17.2, -9, 0.6], [-17.2, -6, -10, 8, 3.4], [-10, 9, 8, 15.2, 6.2], [10, -5, 17.2, 9, 9], [-6, -15.2, 5, -11.4, 8.4],
++]
++/** What takes up room on them: the counter, the houses, the looking glass and the lantern posts. */
++const FULL = [
++  [-12.2, -12.5, -8, -11.9], [-17.1, -4.9, -12.8, -0.6], [-17.1, 2, -12.8, 6.2], [-7.6, 11.6, 0.4, 15.1], [12.7, -0.2, 17.1, 6.2], [-3.9, -14.3, -3.3, -13.7],
++  [-10.4, -5.8, -10.2, -5.6], [10.2, -4.8, 10.4, -4.6], [11.6, 5.2, 11.8, 5.4], [4.5, -11.9, 4.7, -11.7],
++]
++
++describe('who lives in the rock', () => {
++  const run = (spots as { places: Record<string, { run: { sea?: boolean; people: { id: string; day: { hours: number[]; at: number[]; up: number }[] }[] } }> }).places.hollowRock.run
++  it('stands on a ledge of it, clear of walls and posts, at every hour', () => {
++    expect(run.sea).toBe(true)
++    expect(run.people.map((p) => p.id)).toEqual(['keeper', 'mender', 'cook', 'lookout', 'oldHand', 'captain'])
++    for (const p of run.people) {
++      expect(p.day.reduce((n, d) => n + ((d.hours[1] - d.hours[0] + 24) % 24 || 24), 0), p.id).toBe(24)
++      for (const d of p.day) {
++        const x = 8410 - d.at[0], y = -2826 - d.at[1]
++        expect(LEDGES.some(([a, b, c, e, up]) => x > a + 0.5 && x < c - 0.5 && y > b + 0.5 && y < e - 0.5 && up === d.up), `${p.id} at ${x}, ${y}`).toBe(true)
++        expect(FULL.filter(([a, b, c, e]) => x > a - 0.35 && x < c + 0.35 && y > b - 0.35 && y < e + 0.35), p.id).toEqual([])
++      }
++    }
++  })
++})
+diff --git a/src/steam/doorSpot.test.ts b/src/steam/doorSpot.test.ts
+index 0a8c2ba4a..ee6122f80 100644
+--- a/src/steam/doorSpot.test.ts
++++ b/src/steam/doorSpot.test.ts
+@@ -297,6 +297,16 @@ describe('what they keep', () => {
+     expect(answer('stone', 'serve:trade>take:1:' + item).page!.title).toBe('The marked stone'); // it keeps no counter
+   });
+ 
++  it('lets the keeper of a counter speak over it: while you look, and when you have bought', () => {
++    open('redDust', [], 2, (s) => { s.spiritStones = 1e6; });
++    lay((x) => { x.people[0].goods = ['steamed_spirit_rice']; x.people[0].looks = 'Look, then.'; x.people[0].sold = 'It is yours.'; });
++    const list = answer('keeper', 'serve:trade').page!;
++    expect(list.text.join(' ')).toContain('Look, then.');
++    const one = answer('keeper', list.buttons[0].id).page!;
++    expect(one.text.join(' ')).not.toContain('It is yours.');
++    expect(answer('keeper', one.buttons[0].id).page!.text.join(' ')).toContain('It is yours.');
++  });
++
+   /** Everybody who sells in a land that has no town. */
+   const lonely = () => [...SPOT_BY_ID.values()].filter((x) => !SETTLEMENT_BY_REGION[x.id.split(':')[0]])
+     .flatMap((x) => x.people.filter((p) => p.serves?.includes('trade')).map((p) => ({ p, at: `${x.id}.${p.id}@${p.hours?.[0] ?? 12}`, land: x.id.split(':')[0], goods: p.goods ?? [] })));
+diff --git a/src/steam/doorSpot.ts b/src/steam/doorSpot.ts
+index 3ddb31611..51ff5d8e8 100644
+--- a/src/steam/doorSpot.ts
++++ b/src/steam/doorSpot.ts
+@@ -286,16 +286,16 @@ function counter(g: Game, a: At, inner: string | null): Came {
+   const list = (toast = ''): Came => came({
+     toast,
+     page: {
+-      title: 'On the counter', sub: '', text: [], notes: purse(s),
++      title: 'On the counter', sub: '', text: a.p?.looks ? [quoted(a.p.looks)] : [], notes: purse(s),
+       buttons: goods.map((id) => { const p = price.get(id); return button(`good:${id}`, itemName(id), p === undefined ? 'None to be had in this land now.' : stones(p), p !== undefined); }),
+     },
+   });
+-  const one = (id: string, toast = ''): Came => {
++  const one = (id: string, toast = '', said: string[] = []): Came => {
+     const p = price.get(id)!;
+     return came({
+       toast,
+       page: {
+-        title: itemName(id), sub: `${stones(p)} each`, text: tells(id), notes: [...purse(s), `You hold ${fmtInt(Math.floor(itemCount(s, id)))} of these.`],
++        title: itemName(id), sub: `${stones(p)} each`, text: [...said, ...tells(id)], notes: [...purse(s), `You hold ${fmtInt(Math.floor(itemCount(s, id)))} of these.`],
+         buttons: [...AMOUNTS.map((n) => button(`take:${n}:${id}`, `Buy ${n} for ${stones(p * n)}`, '', s.spiritStones >= p * n)), button('counter', 'Back to the counter')],
+       },
+     });
+@@ -303,7 +303,11 @@ function counter(g: Game, a: At, inner: string | null): Came {
+   const good = verb === 'good' ? [x, ...more].join(':') : more.join(':');
+   if (!goods.includes(good) || !price.has(good) || !ITEMS[good]) return list();
+   if (verb === 'good') return one(good);
+-  if (verb === 'take' && AMOUNTS.includes(Number(x))) return one(good, chronicled(g, () => { if (lone) buyLone(g, a.p, good, Number(x)); else g.buyGoods(good, Number(x)); }));
++  if (verb === 'take' && AMOUNTS.includes(Number(x))) {
++    const held = itemCount(s, good);
++    const toast = chronicled(g, () => { if (lone) buyLone(g, a.p, good, Number(x)); else g.buyGoods(good, Number(x)); });
++    return one(good, toast, a.p?.sold && itemCount(s, good) > held ? [quoted(a.p.sold)] : []);
++  }
+   return list();
+ }
+ 
+diff --git a/src/steam/mapMarks.test.ts b/src/steam/mapMarks.test.ts
+index de3dc6a3c..74ceff7e1 100644
+--- a/src/steam/mapMarks.test.ts
++++ b/src/steam/mapMarks.test.ts
+@@ -54,11 +54,11 @@ function lay(fact: Partial<PlaceFact> = {}, change: (x: Spot) => void = () => {}
+ }
+ 
+ describe('where the places are', () => {
+-  it('every one of the 392 laid out has a mark at its own spot in shared/world, and so has the staff hall', () => {
++  it('every one of the 393 laid out has a mark at its own spot in shared/world, and so has the staff hall', () => {
+     const ids = Object.keys(world.laid);
+-    expect(ids).toHaveLength(392);
++    expect(ids).toHaveLength(393);
+     expect([...ids, 'willowmere:willowStaffHall'].filter((id) => !all[id])).toEqual([]);
+-    expect(Object.keys(all)).toHaveLength(393);
++    expect(Object.keys(all)).toHaveLength(394);
+     const s = state0();
+     for (const [id, f] of Object.entries(all)) {
+       const raw = world.places.find((p) => p.id === id)!;
+diff --git a/src/steam/spots/lands/thousandIsles.ts b/src/steam/spots/lands/thousandIsles.ts
+index 701d630d9..c60865efe 100644
+--- a/src/steam/spots/lands/thousandIsles.ts
++++ b/src/steam/spots/lands/thousandIsles.ts
+@@ -4,7 +4,7 @@ import type { Spot } from '../types';
+ const L = 'thousandIsles';
+ const STEPS = `${L}:unlitSteps`, KEEL = `${L}:keelrest`, OAR = `${L}:houseOfTheQuietOar`, TOMB = `${L}:tideLockTomb`, ISLE = `${L}:isleWithNoName`;
+ const LAMP = `${L}:lampNobodyLit`, MARKET = `${L}:lashedMarket`, POSTS = `${L}:ninePosts`, WINGS = `${L}:tenThousandWings`, LUNG = `${L}:lung`;
+-const STAIR = `${L}:pearlStair`, SAILS = `${L}:schoolOfNineSails`, LATE = `${L}:lateBoat`;
++const STAIR = `${L}:pearlStair`, SAILS = `${L}:schoolOfNineSails`, LATE = `${L}:lateBoat`, ROCK = `${L}:hollowRock`;
+ /** The ledger the two wreckers carried off (tasks/lands/emberWastes.ts). */
+ const LEDGER = 'emberWastes:falseLightShore.two';
+ 
+@@ -420,4 +420,52 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
+       ] },
+     ],
+   },
++  // The village in the hollow rock: the owner gave every line of it on 1 January 2027. Nobody here pays, asks for anything or is an enemy.
++  {
++    id: ROCK,
++    people: [
++      {
++        id: 'keeper', name: 'The keeper of the shed', who: 'Trades in ordinary goods at ordinary prices.', look: 'merchant', serves: ['trade'],
++        goods: ['stream_minnow', 'willow_perch', 'dish_stream', 'minor_healing_pill', 'wooden_parts', 'furn_lantern'],
++        looks: 'Then look. Looking is free. Touching is not.', sold: 'Good. Now you are a customer, and customers do not tell.',
++        lines: [
++          { says: 'By the gate, you’re a guest. Over the wall, you’re something else. We’ll call it the gate.' },
++          { says: 'Rope, oil, salt. All of it paid for. Most of it.', when: [{ met: 'keeper', days: 1 }] },
++        ],
++      },
++      {
++        id: 'mender', name: 'The net mender', who: 'Lives in the village in the rock.', look: 'fisherman',
++        lines: [
++          { says: 'A net does not ask who the fish belonged to.' },
++        ],
++      },
++      {
++        id: 'cook', name: 'The cook', who: 'Lives in the village in the rock.', look: 'host',
++        lines: [
++          { says: 'Fish. Tomorrow, fish. On feast days we have fish, and somebody sings.' },
++        ],
++      },
++      {
++        id: 'lookout', name: 'The lookout', who: 'Lives in the village in the rock.', look: 'porter',
++        lines: [
++          { says: 'I saw you when you were still on the beach. You walk very loudly.' },
++          { says: 'Two lamps on the water. One is the moon.', hours: [20, 5] },
++        ],
++      },
++      {
++        id: 'oldHand', name: 'The old hand', who: 'Lives in the village in the rock.', look: 'oldMan',
++        lines: [
++          { says: 'I came in here to hide for one night. That was thirty years ago.' },
++        ],
++      },
++      {
++        id: 'captain', name: 'The captain', who: 'Lives in the village in the rock.', look: 'townswoman',
++        lines: [
++          { says: 'Nobody finds this place. So you were never here, and you are welcome.' },
++          { says: 'Still not here? Good. Mind the bridge, it is older than I am.', when: [{ met: 'captain', days: 1 }] },
++        ],
++      },
++    ],
++    things: [],
++  },
+ ];
+diff --git a/src/steam/spots/list.ts b/src/steam/spots/list.ts
+index d18f30a94..fd4103f3f 100644
+--- a/src/steam/spots/list.ts
++++ b/src/steam/spots/list.ts
+@@ -55,7 +55,7 @@ export const APPROVED: string[] = [
+   'thousandIsles:isleWithNoName', 'thousandIsles:lampNobodyLit', 'thousandIsles:lashedMarket', 'thousandIsles:ninePosts',
+   'thousandIsles:tenThousandWings', 'thousandIsles:lung', 'thousandIsles:pearlStair', 'thousandIsles:schoolOfNineSails',
+   'thousandIsles:lateBoat', 'thousandIsles:townPearlhaven', 'thousandIsles:townGoldsteps', 'thousandIsles:townNetmend',
+-  'thousandIsles:townLotusRing',
++  'thousandIsles:townLotusRing', 'thousandIsles:hollowRock',
+   // leviathanCoast, 25 December 2026
+   'leviathanCoast:shelteredGarden', 'leviathanCoast:driftrow', 'leviathanCoast:shipOnTheHill',
+   'leviathanCoast:womanWhoFishesWithoutALine', 'leviathanCoast:weighingHouse', 'leviathanCoast:houseUnderThePines',
+diff --git a/src/steam/spots/types.ts b/src/steam/spots/types.ts
+index c2b4fb195..0a1a8fe95 100644
+--- a/src/steam/spots/types.ts
++++ b/src/steam/spots/types.ts
+@@ -94,6 +94,9 @@ export interface SpotPerson {
+   serves?: Service[];
+   /** For 'trade': what lies on their counter, items the game has. The price is the engine's. */
+   goods?: string[];
++  /** What they say while their counter is looked over, and when something on it has been bought. */
++  looks?: string;
++  sold?: string;
+   /** For the page of a hidden thing: its id in the game. */
+   opens?: string;
+   works?: Work[];
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Edge.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Edge.cs
+index 8db298229..674d3af15 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Edge.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.Edge.cs
+@@ -8,11 +8,16 @@ namespace AscendantDao.Game
+     {
+         static readonly bool noEdges = Array.IndexOf(Environment.GetCommandLineArgs(), "-noedges") >= 0;
+ 
++        /// <summary>The one place a border runs through the middle of, in a land that is not the one it is mostly in: it is there for whoever wakes in it or comes down into it from the air, not only for who walks in from its own side.</summary>
++        const string Split = "hollowRock", SplitOf = "thousandIsles";
++
+         /// <summary>The land one was in, for as long as one is still inside one of its places; or null.</summary>
+         Land StillHere()
+         {
+-            if (noEdges || land.Length == 0 || land == TileStreamer.HereId || string.IsNullOrEmpty(TileStreamer.HereId)) return null;
+-            var you = walker.transform.position; foreach (var p in places) if (p.Spot && Flat(you, p.middle) <= p.reach) return Land.Of(land);
++            if (noEdges || string.IsNullOrEmpty(TileStreamer.HereId)) return null; var you = walker.transform.position;
++            if (TileStreamer.HereId != SplitOf) { var l = Land.Of(SplitOf); if (l != null) foreach (var s in l.spots) if (s.id == SplitOf + ":" + Split && Flat(you, s.reach > 0f ? s.stands : s.at) <= s.reach) return l; }
++            if (land.Length == 0 || land == TileStreamer.HereId) return null;
++            foreach (var p in places) if (p.Spot && Flat(you, p.middle) <= p.reach) return Land.Of(land);
+             return null;
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
+index d4c836d36..b5b08e14d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/School.cs
+@@ -116,6 +116,7 @@ namespace AscendantDao.Game
+ 
+         static void Read(Place p, JsonValue v)
+         {
++            if (Hunts.B(v, "sea")) AtSea[p.name] = new Vector3(p.at.x, p.reach, p.at.z);
+             if (p.kind == "school") { p.name = Hunts.S(v, "school"); p.task = Hunts.S(v, "land") + ":" + p.name + "."; }
+             foreach (string what in ByName) if (v.Has(what)) foreach (string k in v[what].Keys) { string b = Hunts.S(v[what][k], "by"); if (b.Length > 0) p.by[k] = b; } if (v.Has("people")) foreach (var j in v["people"].Items) { string b = Hunts.S(j, "by"), who = Hunts.S(j, "id"); if (b.Length > 0 && who.Length > 0) p.by[who] = b; }
+             if (v.Has("rooms")) foreach (string k in v["rooms"].Keys) { var r = v["rooms"][k]; p.rooms.Add(new Room { id = k, of = p, at = EN(r.IsArray ? r : r["at"]) }); }
+@@ -325,13 +326,18 @@ namespace AscendantDao.Game
+             return false;
+         }
+ 
++        /// <summary>The places that stand in the water on a rock of their own ("sea" in their plan), and how far each goes: middle in x and z, reach in y. Their heights are over the sea, not over its bed.</summary>
++        static readonly Dictionary<string, Vector3> AtSea = new Dictionary<string, Vector3>(); const float Head = 1.6f;
++        static bool OverSea(Vector3 want) { foreach (var s in AtSea.Values) { float x = want.x - s.x, z = want.z - s.z; if (x * x + z * z < s.y * s.y) return true; } return false; }
++
+         static bool Level(Vector3 want, float up, float off, out Vector3 at)
+         {
+             at = want; var h = Here; if (h == null || h.rig == null) return false;
+             float top = (h.rig.streamer != null ? h.rig.streamer.CoarseHeight(want.x, want.z) : h.walker.transform.position.y) + Mathf.Max(25f, up + 8f), ground = float.NaN, best = float.NaN;
++            bool sea = OverSea(want); if (sea) top = up + Head; // from just over their heads: what lies higher on the same rock, or the roof they stand under, is not their floor
+             int n = Physics.RaycastNonAlloc(new Vector3(want.x, top, want.z), Vector3.down, hits, 25f + Mathf.Max(25f, up + 8f), Solid, QueryTriggerInteraction.Ignore);
+             for (int i = 0; i < n; i++) if (hits[i].collider is TerrainCollider) ground = hits[i].point.y;
+-            if (float.IsNaN(ground)) return false; up = Boarded(want, ground, up);
++            if (float.IsNaN(ground)) return false; if (sea) ground = 0f; else up = Boarded(want, ground, up);
+             for (int i = 0; i < n; i++) if (hits[i].normal.y > 0.7f && Mathf.Abs(hits[i].point.y - ground - up) < off && (float.IsNaN(best) || Mathf.Abs(hits[i].point.y - ground - up) < Mathf.Abs(best - ground - up))) best = hits[i].point.y;
+             if (float.IsNaN(best)) return false; // the terrace has not come with its tile yet
+             at.y = best; return true;
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+index 1fe12f3de..3bb7ed221 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+@@ -228,7 +228,7 @@
+     ]
+   },
+   "posts": [
+-    {"id": "pirateVillage", "name": "the village in the rock", "model": "pirateRock", "at": [8410, -2826], "facing": 0, "pool": 36},
++    {"id": "hollowRock", "lived": true, "name": "the village in the rock", "model": "pirateRock", "at": [8410, -2826], "facing": 0, "pool": 36},
+     {"id": "pearlQuay", "name": "Pearl Quay", "model": "pearlQuay", "at": [9205, -2136], "facing": 0, "keeps": "pearlQuay", "pool": 15},
+     {"id": "westPier", "name": "the Leviathan boat's pier", "model": "pier", "at": [9150.4, -2156.5], "facing": 317, "pool": 10},
+     {"id": "eastPier", "name": "the desert boat's pier", "model": "pier", "at": [9259.6, -2156.5], "facing": 43, "pool": 10},

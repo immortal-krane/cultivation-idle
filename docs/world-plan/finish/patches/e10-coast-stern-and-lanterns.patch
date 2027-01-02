@@ -1,0 +1,31 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
+index 91bd024da..ee1f09353 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.SmallB.cs
+@@ -386,6 +386,14 @@ namespace AscendantDao.Game
+                     new Beat { name = "wall", site = "ridgeTempleRoom", within = 5f, verb = "read", ask = "Read the wall", after = "foot", line = "'I have nothing to leave you. I had a great deal once. It was heavy, and I put it down somewhere, and have been well since. If you came for it, sit down first. The mat is dry.'" },
+                     new Beat { name = "mat", seat = "the mat under the ridge temple", sat = 20f, after = "wall", line = "When you get up, it is evening. You had gone out for something. Herbs, was it?", note = End },
+                 } },
++                new Story { id = "rockGate", land = "thousandIsles", title = "The Village in the Rock", beats = new[] // on coming through the gate of the hollow rock
++                {
++                    new Beat { name = "gate", point = true, en = new Vector2(8414.4f, -2812f), within = 3.5f, line = "Lamps, washing, somebody's supper. People live in here." },
++                } },
++                new Story { id = "sternNames", land = "leviathanCoast", title = "The Names on the Stern", beats = new[] // one of the three old hulls
++                {
++                    new Beat { name = "names", point = true, en = new Vector2(10818f, 890f), within = 9f, verb = "read", ask = "Read the names on the stern", again = true, line = "Forty names are cut into the stern, one under the other. Somebody has come back since and smoothed three of them away." },
++                } },
+             });
+ 
+             things.AddRange(new[]
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+index 2987d8a01..a9a621cb9 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
+@@ -1,6 +1,6 @@
+ {
+   "finds": {"coastBones": {"at": [9005, -745], "within": 45, "why": "he crawled up the beach: it lay 43 m up, out of sight of the sea"}},
+-  "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.4, "floor": 0.4, "stand": [{"what": "wreckBow", "at": [10548, 1120], "face": 239}, {"what": "waysideShrine", "at": [10149, 1394], "face": 330}, {"what": "smokeHouse", "at": [10405, 1521], "face": 204}, {"what": "watchTower", "at": [9433, 451], "face": 24}, {"what": "signalMastFlags", "at": [9730,-162], "face": 122}, {"what": "countryShed", "at": [10653, 1414], "face": 180}]},
++  "loose": {"bushes": 0.9, "scree": 0.8, "soil": 0.4, "floor": 0.4, "stand": [{"what": "wreckBow", "at": [10548, 1120], "face": 239}, {"what": "postLanternRed", "at": [10313, 272], "face": 180, "within": 2}, {"what": "postLanternRed", "at": [10290, 560], "face": 180, "within": 2}, {"what": "postLanternRed", "at": [10384.7, 727.5], "face": 90, "within": 2}, {"what": "postLanternRed", "at": [10605.1, 756.5], "face": 90, "within": 2}, {"what": "waysideShrine", "at": [10149, 1394], "face": 330}, {"what": "smokeHouse", "at": [10405, 1521], "face": 204}, {"what": "watchTower", "at": [9433, 451], "face": 24}, {"what": "signalMastFlags", "at": [9730,-162], "face": 122}, {"what": "countryShed", "at": [10653, 1414], "face": 180}]},
+   "land": "leviathanCoast",
+   "spots": ["all"], "newFloors": "after",
+   "stands": [
