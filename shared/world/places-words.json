@@ -3625,6 +3625,19 @@
       "access": "hidden: not on the map until you land",
       "links": "Uses the hidden master from the shared game data; the ferrymen of Pearl Quay never mention her"
     },
+    "thousandIsles:hollowRock": {
+      "read": false,
+      "name": "the village in the rock",
+      "why": "A rock that is hollow, with houses on the ledges inside it. The owner said on 1 January 2027 that people live there and are no enemies.",
+      "size": "5 houses and an open shed on the ledges of one rock",
+      "buildings": "An open shed with a counter, five small houses, stairs and bridges",
+      "people": "The keeper of the shed, a net mender, a cook, a lookout, an old hand and a captain",
+      "do": "Talk to them, and buy ordinary goods from the shed",
+      "reward": "None",
+      "realm": "Core Formation",
+      "access": "hidden: not on the map until you come there",
+      "links": "None"
+    },
     "thousandIsles:lampNobodyLit": {
       "read": false,
       "name": "The Lamp Nobody Lit",

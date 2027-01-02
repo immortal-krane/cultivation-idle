@@ -2929,6 +2929,7 @@
       "model": "landingStage",
       "at": [-4211.54, -5872.95],
       "facing": 275.5,
+      "up": 0.45,
       "prop": true
      }
     ],

@@ -19,6 +19,7 @@ namespace AscendantDao.Game
         [System.NonSerialized] public string element;
         static readonly bool oneTint = Route.Flag("-notrailtint");
         static readonly int ColourId = Shader.PropertyToID("_Colour"); // SwordTrail.shader's
+        static readonly bool faint = Route.Flag("-fainttrail"); static readonly int StrongId = Shader.PropertyToID("_Strong");
         Material painted; string tinted;
         /// <summary>For the checks: the colour the light is drawn in now, clear (no alpha) before there is one.</summary>
         public Color Hue { get { return tail != null && tail.sharedMaterial != null ? tail.sharedMaterial.GetColor(ColourId) : Color.clear; } }
@@ -47,10 +48,10 @@ namespace AscendantDao.Game
         void Tint()
         {
             if (element == tinted || tail == null || light == null) return; tinted = element; var hex = oneTint ? null : Of(element); Color c;
-            if (hex == null || !ColorUtility.TryParseHtmlString(hex, out c)) { tail.sharedMaterial = light; return; }
+            if (hex == null || !ColorUtility.TryParseHtmlString(hex, out c)) { if (faint) { tail.sharedMaterial = light; return; } c = light.GetColor(ColourId); c = new Color(Mathf.Clamp01(c.r), Mathf.Clamp01(c.g), Mathf.Clamp01(c.b)); }
             if (painted == null) painted = new Material(light) { name = "Sword light, tinted" };
-            var was = light.GetColor(ColourId); c = Color.Lerp(c, Color.white, 0.35f); c *= was.maxColorComponent / Mathf.Max(0.01f, c.maxColorComponent); c.a = was.a;
-            painted.SetColor(ColourId, c); tail.sharedMaterial = painted;
+            var was = light.GetColor(ColourId); c = Color.Lerp(c, Color.white, faint ? 0.35f : 0.1f); c *= (faint ? 1f : 1.7f) * was.maxColorComponent / Mathf.Max(0.01f, c.maxColorComponent); c.a = was.a;
+            painted.SetFloat(StrongId, faint ? 1f : 1.6f); painted.SetColor(ColourId, c); tail.sharedMaterial = painted;
         }
 
         const float Stance = 62f; // how far side on they stand, degrees
@@ -99,7 +100,7 @@ namespace AscendantDao.Game
             tail = new GameObject("Light").AddComponent<TrailRenderer>(); tail.transform.SetParent(blade, false); tail.transform.localPosition = new Vector3(0, -0.02f, -length * 0.46f);
             tail.sharedMaterial = light; tail.minVertexDistance = 0.35f; tail.numCapVertices = 0; tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; tail.receiveShadows = false;
             tail.widthCurve = new AnimationCurve(new Keyframe(0, 0.35f), new Keyframe(0.08f, 1f), new Keyframe(1, 0.05f)); tail.emitting = false;
-            var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(0.75f, 0.9f, 1f), 1) }, new[] { new GradientAlphaKey(0.85f, 0), new GradientAlphaKey(0.4f, 0.35f), new GradientAlphaKey(0, 1) });
+            var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(0.75f, 0.9f, 1f), 1) }, new[] { new GradientAlphaKey(faint ? 0.85f : 1f, 0), new GradientAlphaKey(faint ? 0.4f : 0.62f, 0.35f), new GradientAlphaKey(0, 1) });
             tail.colorGradient = g; blade.gameObject.SetActive(false);
         }
 

@@ -224,17 +224,19 @@ def rice_rack(m, rnd):
     rails = ((0.0, 1.72, 11), (-0.3, 0.97, 10))
     for y, z, n in rails:
         P.pole(m, (-w - 0.14, y, z), (w + 0.14, y, z), 0.035, wood['X'])
-        for k in range(n):  # one sheaf split in two over the rail: a half on each side, spreading downwards
-            x = -w + 0.16 + (2 * w - 0.32) * k / (n - 1) + rnd.uniform(-0.025, 0.025)
-            mat, drop = straw[(k + (y < 0)) % 2], rnd.uniform(0.56, 0.7)
+        for k in range(n):  # a sheaf is tied at its foot and hung over the rail by the tie, half on each side, its heads down: thin above, broad and gold below
+            x = -w + 0.16 + (2 * w - 0.32) * k / (n - 1) + rnd.uniform(-0.02, 0.02)
+            mat, drop = straw[(k + (y < 0)) % 2], rnd.uniform(0.36, 0.42)
             for s in (-1, 1):
-                foot = Vector((x + rnd.uniform(-0.03, 0.03), y + s * rnd.uniform(0.11, 0.15), z - drop))
-                m.tube([(Vector((x, y, z + 0.06)), 0.045), (Vector((x, y + s * 0.08, z - 0.06)), 0.045), (foot, 0.085)], mat, n=5, smooth=False, side_ref=(1, 0, 0))
-                for q in range(4):  # the ears hang out of it, each its own way
-                    top = foot + Vector((-0.09 + 0.06 * q, s * rnd.uniform(-0.03, 0.05), 0.05))
-                    end, side = top + Vector(((q - 1.5) * 0.035, s * rnd.uniform(0.0, 0.07), -rnd.uniform(0.2, 0.32))), Vector((0.034, 0, 0))
-                    both(m, [top - side * 0.6, top + side * 0.6, top.lerp(end, 0.6) + side, end, top.lerp(end, 0.6) - side], [(0, 1, 2, 3, 4)], ear, (0, s, 0))
-            m.box((x - 0.055, y - 0.055, z + 0.03), (x + 0.055, y + 0.055, z + 0.065), tie)
+                foot = Vector((x + rnd.uniform(-0.02, 0.02), y + s * rnd.uniform(0.12, 0.15), z - drop))
+                m.tube([(Vector((x, y, z + 0.06)), 0.04), (Vector((x, y + s * 0.07, z - 0.05)), 0.042), (foot, 0.1)], mat, n=5, smooth=False, side_ref=(1, 0, 0))
+                for q in range(4):  # the ears: each a long drop full of grain, bowed outward by its own weight
+                    a = (q - 1.5) * 0.7
+                    top = foot + Vector((0.085 * math.sin(a), s * 0.055 * math.cos(a), 0.06))
+                    bow = top + Vector((0.06 * math.sin(a), s * (0.05 + 0.03 * math.cos(a)), -0.11))
+                    end = bow + Vector((0.01 * math.sin(a), s * 0.005, -rnd.uniform(0.17, 0.25)))
+                    m.tube([(top, 0.014), (bow.lerp(end, 0.3), 0.038), (end, 0.006)], ear, n=3, smooth=False, side_ref=(1, 0, 0))
+            m.box((x - 0.05, y - 0.06, z - 0.02), (x + 0.05, y + 0.06, z + 0.075), tie)
 
 
 def eel_trap(m, rnd):

@@ -578,12 +578,16 @@ def hanging_garden(spec, lod=0):
     shrine with its lamps lit."""
     look, m, rnd = _begin(spec, lod)
     cols, rock, dark, gilt = [], _rock(), P.flat('#4d5148', name='woodCave', bands=True), P.flat('#c8962f', name='woodGilt')
-    n, rows = (26, 16, 10)[lod], (8, 6, 4)[lod]
+    n = (36, 20, 12)[lod]
+    # four broken tiers, each leaning out a little over the one below, and a bed of green on every one: (foot, lip, height of the foot, height of the lip)
+    tiers = ((0.97, 1.02, -1.2, 3.1), (0.84, 0.9, 3.3, 6.5), (0.64, 0.71, 6.7, 9.7), (0.38, 0.47, 9.9, 12.9))
+    shape = [(q + (w - q) * e, z0 + (z1 - z0) * e, k) for k, (q, w, z0, z1) in enumerate(tiers) for e in (0.0, 0.55, 1.0)]
+    rows = len(shape) - 1
 
-    def hill(i, j):  # a dome, open at the front
-        a, t = 2 * math.pi * i / n, j / rows
-        k = 1 + 0.1 * math.sin(3 * a + 2) + 0.07 * math.sin(7 * a + 5 * t)
-        return 14.0 * k * math.cos(a) * math.cos(t * 1.5), 3.0 + 10.0 * k * math.sin(a) * math.cos(t * 1.5), -1.2 + 13.0 * math.sin(t * 1.5) * (1 + 0.05 * math.sin(4 * a))
+    def hill(i, j):  # open at the front
+        a, (q, z, tier) = 2 * math.pi * i / n, shape[j]
+        k = q * (1 + 0.09 * math.sin(3 * a + 2 + tier) + 0.06 * math.sin(7 * a + 2.3 * tier) + 0.035 * math.sin(13 * a + 4 * j))
+        return 14.0 * k * math.cos(a), 3.0 + 10.0 * k * math.sin(a), z + (0.35 * math.sin(2 * a + 1.7 * tier) + 0.2 * math.sin(5 * a + tier) if j else 0)
 
     def mouth(q):
         return q[1] < 0.5 and abs(q[0]) < 7.0 and q[2] < 7.2 - 0.10 * q[0] ** 2
@@ -595,11 +599,36 @@ def hanging_garden(spec, lod=0):
             for i in range(n):
                 q = (j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
                 c = [sum(v[w][b] for w in q) / 4 for b in range(3)]
-                if not mouth(c) and (0 if j < rows * 0.45 else 1 + ((i * 5 + j * 11) % 7 < 2)) == k:
+                if not mouth(c) and (1 + ((i * 5 + j * 11) % 7 < 2) if j % 3 == 2 else 0) == k:
                     f.append(q)
         if f:
             m.add(v, f, mat, smooth=False, hint=lambda c: Vector((c.x, c.y - 3, c.z)))
+    own, top = __import__('random').Random('hangingGarden tiers'), [v[rows * n + i] for i in range(n)]
+    m.add(top, [tuple(range(n))], green[0], smooth=False, hint=(0, 0, 1))
+    for tier in range(4):  # what grows on each: bushes on the bed, wisteria over the lip
+        ring = [v[(tier * 3 + 2) * n + i] for i in range(n)]
+        count = ((15, 13, 10, 7), (9, 8, 6, 4), (5, 5, 4, 3))[lod][tier]
+        for k in range(count):
+            i = int((k + own.random()) * n / count) % n
+            x, y, z = ring[i]
+            if mouth((x, y, z - 1)) or tier == 0 and y < -2 and abs(x) < 9:
+                continue
+            _crown(m, own, (x * 0.94, 3 + (y - 3) * 0.94, z + 0.25), own.uniform(0.8, 1.5), green, 1 if lod == 0 else 2)
+        falls = ((26, 30, 26, 20), (13, 15, 13, 10), (6, 7, 6, 5))[lod][tier]
+        for k in range(falls):
+            t = (k + own.random()) * n / falls
+            i, f = int(t) % n, t % 1
+            p = Vector(ring[i]).lerp(Vector(ring[(i + 1) % n]), f)
+            out = Vector((p.x, (p.y - 3) * 1.4, 0)).normalized()
+            if tier == 0 and p.y < -2 and abs(p.x) < 8:
+                continue
+            side, w, deep = Vector((-out.y, out.x, 0)), own.uniform(0.3, 0.55) * (1, 1.5, 2.2)[lod], own.uniform(1.0, 2.9)
+            p = p + out * 0.22 + UP * 0.1
+            m.add([p - side * w * 0.6, p - side * w - UP * deep * 0.3, p - UP * deep + out * 0.06, p + side * w - UP * deep * 0.3, p + side * w * 0.6], [(0, 1, 2, 3, 4)], _leaf(WISTERIA)[k % 3] if k % 4 else green[1], smooth=False, hint=tuple(out))
     m.lathe([(0, 9.6), (4.5, 8.6), (7.6, 5.0), (8.2, -0.5)], dark, n=n, smooth=False, M=Matrix.Translation((0, 4.2, 0)) @ Matrix.Diagonal((1.0, 0.82, 1, 1)), hint=lambda c: Vector((-c.x, 4.2 - c.y, 2 - c.z)))
+    arch = [(x, 8.1 - 0.115 * x * x) for x in (-7.5, -6, -4, -2, 0, 2, 4, 6, 7.5)]
+    arch = [(-7.6, -0.5), *arch, (7.6, -0.5)]  # the way in: its sides and its roof, from the lip to the hollow
+    m.add([(x, 3.5 - 10 * math.sqrt(1 - (x / 14) ** 2), z) for x, z in arch] + [(x, 1.6, z) for x, z in arch], [(i, i + 1, 12 + i, 11 + i) for i in range(10)], dark, smooth=False, hint=lambda c: Vector((-c.x, 0, 2.5 - c.z)))
     m.lathe([(8.0, 0.05), (0, 0.12)], P.flat(MOSS, name='woodMoss'), n=n, smooth=False, M=Matrix.Translation((0, 3.0, 0)), hint=(0, 0, 1))
     m.lathe([(2.6, 0), (2.6, 0.7), (0, 0.7)], rock, n=8, smooth=False, M=Matrix.Translation((0, 6.2, 0)))
     end = 0.7
@@ -612,6 +641,23 @@ def hanging_garden(spec, lod=0):
             P.lantern(m, (s * 3.4, 5.0, 2.2), r=0.34, paper=kits.LANTERN_CREAM)
             m.strut((s * 3.4, 5.0, 2.5), (s * 3.4, 5.0, 7.5), 0.03, 0.03, G.dot('#5f452d'))
     mats = _leaf(WISTERIA)
+    for k in range(7 if lod < 2 else 0):  # the garden that hangs: broad baskets on three cords, each with its own flowers, high and low round the shrine
+        a = math.radians(-205 + 41.5 * k)
+        x, y, z = 4.9 * math.cos(a), 3.4 + 3.3 * math.sin(a), (3.0, 4.3, 3.5, 4.9, 4.6, 3.3, 4.1)[k]
+        if abs(x) < 1.6 and y < 2:
+            x = 2.2
+        m.lathe([(0.25, -0.42), (0.62, -0.2), (0.78, 0.06), (0.7, 0.06), (0, 0.0)], G.dot('#5f452d'), n=9, smooth=False, M=Matrix.Translation((x, y, z)))
+        for j in range(3):
+            b = 2 * math.pi * j / 3 + k
+            m.strut((x + 0.72 * math.cos(b), y + 0.72 * math.sin(b), z + 0.04), (x, y, z + 1.9), 0.03, 0.03, G.dot('#5f452d'))
+        m.strut((x, y, z + 1.9), (x, y, 8.9), 0.03, 0.03, G.dot('#5f452d'))
+        _crown(m, own, (x, y, z + 0.3), 0.66, mats if k % 2 else green, 2)
+        for j in range(8 if lod == 0 else 4):
+            b = 2 * math.pi * j / (8 if lod == 0 else 4) + k
+            d = Vector((math.cos(b), math.sin(b), 0))
+            p, e, deep = Vector((x, y, z + 0.08)) + d * 0.78, Vector((-d.y, d.x, 0)) * 0.17, own.uniform(0.7, 1.7)
+            for s in (1, -1):
+                m.add([p - e, p - e * 0.9 - UP * deep * 0.6, p - UP * deep, p + e * 0.9 - UP * deep * 0.6, p + e], [(0, 1, 2, 3, 4)], (green[1], mats[j % 3])[(j + k) % 2], smooth=False, hint=tuple(d * s))
     for k in range((90, 46, 22)[lod]):  # the curtain, parted at the middle
         a = -1 + 2 * ((k * 0.618) % 1)
         x = 7.4 * a

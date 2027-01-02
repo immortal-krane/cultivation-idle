@@ -33,14 +33,14 @@ namespace AscendantDao.Game
                 See("bones", -3.6f, 25f, 0.3f, 1.8f, "Look at the bones", "Long bones, picked clean, all over the floor."),
                 See("bed", -10.6f, 31.4f, 0.9f, 2.2f, "Look at the straw", "Straw, trodden into a bed. It is wider than you are tall.") } },
             { "cavernHermit", new[] {
-                See("scrolls", -6.5f, 24.35f, 1.6f, 1.8f, "Look at the scrolls", "Five scrolls, laid side by side. You leave them as they are."),
+                See("scrolls", -6.5f, 24.35f, 1.6f, 1.8f, "Look at the scrolls", "Five scrolls lie side by side. The middle one is worn thin at the edges."),
                 See("pool", 3.1f, 24.4f, 1.6f, 2.5f, "Look into the pool", "A small, still pool, with dew lotus growing along its edge."),
                 See("sky", 0.4f, 22.4f, 1.6f, 3.4f, "Look up", "A round of open sky, straight above the mat.") } },
             { "cavern_kilnrow", new[] {
                 See("bricks", 5.5f, 26f, -0.6f, 2.2f, "Look at the bricks", "Stacked with gaps between them, so the air can dry them. The darker ones have been through the fire."),
                 See("pillar", -3.5f, 28.4f, -0.6f, 2.4f, "Look at the pillar", "Nobody built this. They dug round it and left it standing, to hold up the roof."),
-                See("jars", -11.1f, 39f, -0.8f, 1.7f, "Look at the jars", "As high as your chest, and most of them with the lid on."),
-                See("sherds", -12.6f, 45.6f, -0.8f, 1.8f, "Look at the pieces", "One jar, broken. All the others are whole.") } },
+                See("jars", -11.1f, 39f, -0.8f, 1.7f, "Look at the jars", "The jars come up to your chest. Most still have their lids on."),
+                See("sherds", -12.6f, 45.6f, -0.8f, 1.8f, "Look at the pieces", "Only one jar has broken. Someone has gathered all the pieces.") } },
             { "cavern_kunlun", new[] {
                 See("pillar", 2.75f, 20f, 0f, 2.2f, "Look at the pillar", "A gate pillar, finished, with a ram's horns on it and the ropes still round it. Nobody came to fetch it."),
                 See("stone", 1.4f, 48.2f, -3f, 2.2f, "Look at the hanging stone", "It was lifted just clear of the floor, and left hanging."),

@@ -87,6 +87,9 @@ namespace AscendantDao.Game
             if (on) h.works.Add(new Work { of = at, m = new Mouth { at = at.position, sort = steam ? Sort.Spring : Sort.Stove, own = Own(at.position, 0), high = 11f } }); return true;
         }
 
+        /// <summary>For the checks: how much smoke comes out within so many metres of there now, 0 to 1.</summary>
+        internal float Out(Vector3 at, float round) { float most = 0f; foreach (var s in slots) if (s.of != null && Beings.Flat(s.m.at, at) < round) most = Mathf.Max(most, s.now); return most; }
+
         static float Own(Vector3 p, int k) { return Mathf.Repeat(p.x * 0.137f + p.z * 0.071f + k * 0.37f, 1f); }
         static bool Is(string title, string what) { return title.StartsWith(what, StringComparison.Ordinal); }
 
@@ -150,7 +153,7 @@ namespace AscendantDao.Game
                 Mouth m; if (!homes.TryGetValue(d, out m)) homes[d] = m = Of(d); if (m.sort == Sort.None) continue;
                 float b = Burns(m, hour, snow, d.from, d.until); if (b > 0f) Put(new Slot { of = d, m = m, want = b }, far);
             }
-            foreach (var w in works) { if (w.of == null) continue; float far = (w.m.at - eye).sqrMagnitude; if (far < Far * Far) Put(new Slot { of = w.of, nth = w.nth, m = w.m, want = Burns(w.m, hour, snow, 0f, 0f) }, far); }
+            foreach (var w in works) { if (w.of == null || w.m.sort == Sort.Works && Changed.Out(w.m.at)) continue; float far = (w.m.at - eye).sqrMagnitude; if (far < Far * Far) Put(new Slot { of = w.of, nth = w.nth, m = w.m, want = Burns(w.m, hour, snow, 0f, 0f) }, far); }
             for (int i = 0; i < Most; i++)
             {
                 int k = 0; while (k < many && !(best[k].of == slots[i].of && best[k].nth == slots[i].nth)) k++;

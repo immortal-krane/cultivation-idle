@@ -120,7 +120,7 @@ namespace AscendantDao.EditorTools
 
         // ------------------------------------------------------------------ gates
 
-        struct RoadGate { public Vector3 at; public float yaw; public string model; }
+        struct RoadGate { public Vector3 at; public float yaw; public string model; public bool night; /* it has leaves that shut by night (LandNightGates.cs) */ }
         static readonly List<RoadGate> gateways = new List<RoadGate>();
 
         /// <summary>The road comes back past here on another leg, close enough to run into a gate's post.</summary>
@@ -134,7 +134,7 @@ namespace AscendantDao.EditorTools
                 var r = RoadBy(j["road"].AsString()); if (r == null) { report.Add("    no road for a gate: " + j["road"].AsString()); continue; }
                 var near = U(EN(j["at"])); int at = 6; for (int i = 6; i < r.pts.Count - 6; i++) if (Vector2.Distance(r.pts[i], near) < Vector2.Distance(r.pts[at], near)) at = i;
                 for (int t = 0; t < 60 && at > 8 && (NearBridge(r.pts[at], 12f) || Vector2.Angle(r.pts[at] - r.pts[at - 5], r.pts[at + 5] - r.pts[at]) > 25f || Doubles(r, at) || Gap(r.pts[at].x, r.pts[at].y) || feet.Exists(f => Vector2.Distance(f.c, r.pts[at]) < Mathf.Max(f.w, f.d) * 0.5f + 10f)); t++) at--; // clear of a bridge's end, of a bend, of the road's next leg up a slope and of any house
-                var d = (r.pts[at + 4] - r.pts[at - 4]).normalized; var p = r.pts[at]; var g = new RoadGate { at = new Vector3(p.x, r.prof[at], p.y), yaw = YawOfDir(d), model = j["model"].AsString() }; gateways.Add(g);
+                var d = (r.pts[at + 4] - r.pts[at - 4]).normalized; var p = r.pts[at]; var g = new RoadGate { at = new Vector3(p.x, r.prof[at], p.y), yaw = YawOfDir(d), model = j["model"].AsString(), night = j["night"] != null && j["night"].Bool }; gateways.Add(g);
                 // Its feet stand on level ground at the road's height, and nothing else is put there.
                 // A gate with a guard room in its tower needs it level under the whole tower and before the door at its back.
                 var side = new Vector2(-d.y, d.x); if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
@@ -153,11 +153,12 @@ namespace AscendantDao.EditorTools
 
         static void GateTile(int a, int b)
         {
+            PebbleTile(a, b); // LandPebbles.cs
             GameObject root = null;
             foreach (var g in gateways)
             {
                 if (!InTile(new Vector2(g.at.x, g.at.z), a, b)) continue; var v = kitVars.Find(o => o.name == g.model); if (v == null) { report.Add("    no model for a gate: " + g.model); continue; }
-                if (root == null) root = new GameObject("Gates over the roads");
+                if (root == null) root = new GameObject("Gates over the roads"); if (g.night) NightLeaves(g.model, g.at, g.yaw, Vector3.one);
                 if (Deep(kitVars.Find(o => o.name == g.model + "Open")) && OpenBuilding(root.transform, new KitPick { f = new Foot { c = new Vector2(g.at.x, g.at.z), yaw = g.yaw, w = v.w, d = v.d, cat = "", model = "kit:" + g.model }, v = v, at = g.at, yaw = g.yaw, sx = 1f, sz = 1f })) continue; // the rooms in its towers
                 var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
             }

@@ -159,4 +159,6 @@ export const STAIRS: { id: string; land: string; name: string; marks: string[]; 
   { id: 'sectStair', land: 'kunlun', name: 'the stair of the fallen sect', marks: ['colonnadeEast', 'swordCourt'], foot: [7985, 872, 178], head: [7985, 950, 203] },
   { id: 'palaceStair', land: 'thousandIsles', name: 'the Palace Stair', marks: ['arrival'], foot: [9200, -1944, 4], head: [9200, -1864, 26] },
   { id: 'cliffStair', land: 'thousandIsles', name: 'the stair to the cliff pagoda', marks: ['cliffPagoda'], foot: [9296, -1621, 10], head: [9306, -1667, 24] },
+  { id: 'fortStair', land: 'thousandIsles', name: 'the stair to the sea fort', marks: ['seaFort'], foot: [9373, -2188, 4], head: [9349, -2188, 14] },
+  { id: 'templeStair', land: 'thousandIsles', name: 'the stair to the hanging temple', marks: ['hangingTemple'], foot: [9313.5, -1663.5, 24], head: [9327, -1652, 32] },
 ];

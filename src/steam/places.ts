@@ -468,7 +468,7 @@ function recipes(g: Game, p: Place, group: number, page: number): object {
 function extraList(g: Game, p: Place, group: number, page: number): object {
   const { kinds } = offered(g, p);
   const root = `craft|${p.id}|${p.kind}|${p.look}`;
-  const all = extras(g, kinds[group]);
+  const all = extras(g, kinds[group], skillOf(p)!);
   const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
   const now = Math.min(page, pages - 1);
   const shown = all.slice(now * PER_PAGE, (now + 1) * PER_PAGE);
@@ -477,7 +477,7 @@ function extraList(g: Game, p: Place, group: number, page: number): object {
     title: title(p),
     part: lv.part,
     kinds: kinds.map((k, i) => ({ id: `${root}|list|${i}|0`, name: k, on: i === group })),
-    empty: shown.length ? '' : extrasEmpty(g, kinds[group]),
+    empty: shown.length ? '' : extrasEmpty(g, kinds[group], skillOf(p)!),
     recipes: shown.map((x) => ({ id: x.id, name: x.name, to: `${root}|one|${x.id}`, on: false, open: x.open })),
     page: pages > 1 ? `Page ${now + 1} of ${pages}` : '',
     before: now > 0 ? `${root}|list|${group}|${now - 1}` : '',
@@ -491,7 +491,7 @@ function extraOne(g: Game, p: Place, id: string): object | null {
   const told = extraPage(g, id);
   if (!told) return null;
   const { kinds } = offered(g, p);
-  const group = kinds.findIndex((k) => extras(g, k).some((x) => x.id === id));
+  const group = kinds.findIndex((k) => extras(g, k, skillOf(p)!).some((x) => x.id === id));
   // A place offers only what is done there.
   if (group < 0) return null;
   const lv = level(g, skillOf(p)!);

@@ -5601,8 +5601,8 @@
       "id": "townHornfold0",
       "name": "a gatepost",
       "of": "townHornfold",
-      "model": "gatePostStump",
-      "size": [1.1, 1.1, 2.0],
+      "model": "hornPost",
+      "size": [1.2, 1.2, 1.75],
       "near": [5879.8, 781.0],
       "to": 0,
       "rise": 0,
@@ -5656,7 +5656,7 @@
       "reach": 2.2
      },
      "terrace": {
-      "at": [5881.39, 782.46],
+      "at": [5878.3, 784.9],
       "reach": 2.2
      }
     },
@@ -5693,10 +5693,16 @@
     "crowd": [],
     "changed": [
      {
-      "id": "fourthWall",
+      "id": "not:fourthWall",
       "model": "wallStumpB",
-      "at": [5881.3, 784.74],
+      "at": [5877.5, 787],
       "facing": 181
+     },
+     {
+      "id": "fourthWall",
+      "model": "lowWallDry",
+      "at": [5877.5, 787.2],
+      "facing": 180
      }
     ],
     "beasts": [

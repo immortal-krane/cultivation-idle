@@ -920,6 +920,10 @@ def _canvas(m, at, r, wall, peak, cloths, lod, n=10, trim='#b98d3c', door=True, 
         way = Vector((math.cos((a0 + a1) / 2), math.sin((a0 + a1) / 2), 0))
         if not (door and i == 0):
             m.add([p[0], p[5], p[6], p[1]], [(0, 1, 2, 3)], can[0], smooth=False, hint=tuple(way))
+        if lod < 2:  # cloth behind the seam: between the wall's top and the roof one saw the sky
+            q = [o + Vector((r * k * math.cos(a), r * k * math.sin(a), z)) for a in (a0, a1) for k, z in ((1.0, wall - 0.01), (0.965, wall + (peak - wall) * 0.11))]
+            for look in (way, -way):
+                m.add([q[0], q[2], q[3], q[1]], [(0, 1, 2, 3)], can[0], smooth=False, hint=tuple(look))
         m.add([p[2], p[7], p[8], p[3], p[9], p[4]], [(0, 1, 2, 3), (3, 2, 4, 5)], can[1], smooth=False, hint=tuple(way + Vector((0, 0, 0.6))))
         if lod < 2:
             m.strut(tuple(p[2]), tuple(p[3] + Vector((0, 0, 0.02))), 0.06, 0.06, G.dot(trim))
@@ -931,8 +935,16 @@ def _canvas(m, at, r, wall, peak, cloths, lod, n=10, trim='#b98d3c', door=True, 
         w = r * math.sin(math.pi / n)
         y = o.y - r * math.cos(math.pi / n) + 0.35
         m.add([(o.x - w, y, o.z), (o.x + w, y, o.z), (o.x + w, y, o.z + wall), (o.x - w, y, o.z + wall)], [(0, 1, 2, 3)], G.dot('#2b211d'), smooth=False, hint=(0, -1, 0))
-        for s in (-1, 1):  # its flaps, tied back
-            m.add([(o.x + s * w, y - 0.3, o.z), (o.x + s * w * 0.55, y - 0.36, o.z + 0.1), (o.x + s * w * 0.86, y - 0.4, o.z + wall * 0.5), (o.x + s * w * 0.1, y - 0.32, o.z + wall), (o.x + s * w, y - 0.3, o.z + wall)], [(0, 1, 2, 3, 4)], can[0], smooth=False, hint=(0, -1, 0))
+        for s in (-1, 1):  # its flaps, tied back: full at the top, drawn in at the cord, loose again below, in folds that go in and out
+            if lod == 2:
+                m.add([(o.x + s * w, y - 0.3, o.z), (o.x + s * w * 0.55, y - 0.36, o.z + 0.1), (o.x + s * w * 0.86, y - 0.4, o.z + wall * 0.5), (o.x + s * w * 0.1, y - 0.32, o.z + wall), (o.x + s * w, y - 0.3, o.z + wall)], [(0, 1, 2, 3, 4)], can[0], smooth=False, hint=(0, -1, 0))
+                continue
+            rows, folds = ((0.0, 0.5, 0.06), (0.2, 0.42, 0.06), (0.4, 0.2, 0.035), (0.46, 0.15, 0.02), (0.54, 0.24, 0.035), (0.75, 0.6, 0.06), (1.0, 0.94, 0.05)), 8
+            g = [(o.x + s * w * (1 - wide * i / folds), y - 0.33 - deep * (1 if i % 2 else -0.2) - 0.05 * math.sin(math.pi * i / folds), o.z + wall * t) for t, wide, deep in rows for i in range(folds + 1)]
+            f = [(j * (folds + 1) + i, j * (folds + 1) + i + 1, (j + 1) * (folds + 1) + i + 1, (j + 1) * (folds + 1) + i) for j in range(len(rows) - 1) for i in range(folds)]
+            m.add(g, f, can[0], smooth=True, hint=(0, -1, 0))
+            m.add([(x, yy + 0.012, z) for x, yy, z in g], f, can[0], smooth=True, hint=(0, 1, 0))
+            m.box(tuple(Vector((min(o.x + s * w, o.x + s * w * 0.83), y - 0.4, o.z + wall * 0.445))), tuple(Vector((max(o.x + s * w, o.x + s * w * 0.83), y - 0.3, o.z + wall * 0.475))), G.dot(trim))
     if post:
         m.lathe([(0.07, peak - 0.3), (0.06, peak + 0.7), (0.15, peak + 0.8), (0, peak + 1.2)], G.dot(GILT), n=6, smooth=False, M=Matrix.Translation(o))
 

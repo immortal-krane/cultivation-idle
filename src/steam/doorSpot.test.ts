@@ -20,10 +20,12 @@ import type { PlaceNow } from './doorSpot';
 import * as steam from './engine';
 import type { Came, Near } from './page';
 import { YARD, YARD_ID, YARD_TASKS } from './spots/invented';
-import { SPOT_BY_ID } from './spots/run';
+import { all, SPOT_BY_ID } from './spots/run';
+import { HALL_ASKS, HALL_FOR, HALL_STRING, STONE_ASKS } from './spots/doorAndRoot';
+import { withMore } from './works/merge';
 import type { Service, Spot, SpotThing } from './spots/types';
 import { TASK_BY_ID } from './tasks/list';
-import { nextDay, open, play, setClock, state } from './tasks/playing';
+import { nextDay, open, play, reopen, setClock, state } from './tasks/playing';
 
 const id = (what: string, hour: number | '' = 12) => `${YARD_ID}.${what}${hour === '' ? '' : `@${hour}`}`;
 const near = (what: string, hour?: number | '') => JSON.parse(steam.beside('spot', id(what, hour))) as Near;
@@ -53,6 +55,77 @@ afterEach(() => {
   for (const t of YARD_TASKS) TASK_BY_ID.delete(t.id);
   SPOT_BY_ID.delete(YARD_ID);
   vi.useRealTimers();
+});
+
+describe('a door that asks, and a stone that knows one’s root', () => {
+  /** The steps of the yard as the hall's door, with what the second layer lays over it. */
+  const hall = (pass: string) => lay((x) => {
+    const first = { id: x.things[0].id, name: 'The steps', use: 'Look up', text: [{ says: ['Two guards look at you.'] }], asks: HALL_ASKS }, string = HALL_STRING.map((a) => ({ ...a, when: [{ did: pass }] }));
+    x.things[0] = withMore({ ...x, things: [first] }, { id: x.id, things: { [first.id]: { asks: string } } }).things[0];
+  });
+  it('asks first, and gives the answers only after the knock', () => {
+    hall('nobody:ever.did');
+    const thing = SPOT_BY_ID.get(YARD_ID)!.things[0].id;
+    expect(labels(speak(thing))).toContain('Knock');
+    expect(labels(speak(thing))).not.toContain('It is for me');
+    const asked = answer(thing, 'ask:knock');
+    expect(asked.page!.text.join()).toContain('Who is it for?');
+    expect(labels(asked).slice(0, 3)).toEqual(['It is for me', 'I am looking for Clerk Mei', 'Where may I go, then?']);
+    expect(labels(asked)).not.toContain('Show the red string');
+    expect(labels(asked)).not.toContain('Say nothing, and wait');
+    const told = answer(thing, 'ask:me');
+    expect(told.page!.text.join()).toContain('It is always for me');
+    expect(labels(told)).toContain('Knock');
+    expect(answer(thing, 'ask:wait').page!.text.join()).toBe('Two guards look at you.'); // not theirs to press
+  });
+  it('takes the red string of whoever was let in at the gate, and of nobody before', () => {
+    expect(HALL_STRING.map((a) => a.when)).toEqual([[{ did: 'blackwindMarsh:moonGate.pass' }]]);
+    hall(ROPE.id);
+    const thing = SPOT_BY_ID.get(YARD_ID)!.things[0].id;
+    expect(labels(answer(thing, 'ask:knock'))).not.toContain('Show the red string');
+    play(ROPE, 0, { pages: [], words: [] });
+    expect(labels(answer(thing, 'ask:knock'))).toContain('Show the red string');
+    expect(answer(thing, 'ask:string').page!.text).toEqual([HALL_STRING[0].says]);
+  });
+  it('opens to an Outer Disciple of the Blood Moon, and shuts again when they leave the sect or fall in rank', () => {
+    lay((x) => { x.doors = [{ id: 'hallOpen', when: HALL_FOR }]; });
+    /** Loaded as they are: the door is read from that and never from the save. */
+    const as = (sect: string | null, rank: number): boolean => { const s = state(); Object.assign(s.sect, { id: sect, rank }); reopen(s); return open(); };
+    const open = (): boolean => { const { there, gone } = now()[0]; expect(there.includes('hallOpen')).toBe(!gone.includes('hallOpen')); return there.includes('hallOpen'); };
+    expect(as(null, 0)).toBe(false);
+    expect(as('bloodMoon', 0)).toBe(false);
+    expect(as('bloodMoon', 1)).toBe(true);
+    expect(as('bloodMoon', 2)).toBe(true);
+    expect(as('bloodMoon', 0)).toBe(false); // fell in rank
+    expect(as('azureCloud', 1)).toBe(false);
+    expect(as('bloodMoon', 1)).toBe(true);
+    expect(as(null, 0)).toBe(false); // left
+  });
+  it('shows every root its own words under one button, and never two', () => {
+    lay((x) => { x.people[0].asks = STONE_ASKS; });
+    const who = SPOT_BY_ID.get(YARD_ID)!.people[0].id, { says: first, by } = STONE_ASKS[0], seen = new Set<string>();
+    const born = (begins: string, grade: GameState['player']['root']['grade'], ...elements: GameState['player']['root']['elements'][number]['element'][]) => {
+      const s = state();
+      s.player.root = { grade, elements: elements.map((element) => ({ element, purity: 50 })) };
+      reopen(s);
+      expect(by!.filter((b) => all(s, SPOT_BY_ID.get(YARD_ID)!, b.when))).toHaveLength(1);
+      expect(labels(speak(who)).filter((x) => x === 'Hold the old testing stone')).toHaveLength(1);
+      const text = answer(who, 'ask:stone').page!.text;
+      expect(text).toHaveLength(1);
+      expect(text[0].startsWith(`${first} ${begins}`), text[0]).toBe(true);
+      seen.add(text[0]);
+    };
+    born('One colour', 'heavenly', 'fire');
+    born('It does not light. It ticks', 'variant', 'lightning');
+    born('It does not light. When you try', 'variant', 'ice');
+    born('It does not light. Every flame', 'variant', 'wind');
+    born('Two colours', 'earth', 'fire', 'wood');
+    born('Three colours', 'human', 'fire', 'wood', 'water');
+    born('Four colours', 'mixed', 'fire', 'wood', 'water', 'metal');
+    born('All five', 'pseudo', 'fire', 'wood', 'water', 'metal', 'earth');
+    expect(seen.size).toBe(8);
+    expect([...seen].sort()).toEqual(by!.map((b) => `${first} ${b.says}`).sort());
+  });
 });
 
 describe('somebody at a new place', () => {
@@ -256,6 +329,16 @@ describe('what they keep', () => {
     expect(JSON.parse(before).spiritStones).toBe(state().spiritStones);
     expect(JSON.parse(before).bank).toEqual(state().bank);
     expect(answer('stone', 'serve:trade>take:1:' + item).page!.title).toBe('The marked stone'); // it keeps no counter
+  });
+
+  it('lets the keeper of a counter speak over it: while you look, and when you have bought', () => {
+    open('redDust', [], 2, (s) => { s.spiritStones = 1e6; });
+    lay((x) => { x.people[0].goods = ['steamed_spirit_rice']; x.people[0].looks = 'Look, then.'; x.people[0].sold = 'It is yours.'; });
+    const list = answer('keeper', 'serve:trade').page!;
+    expect(list.text.join(' ')).toContain('Look, then.');
+    const one = answer('keeper', list.buttons[0].id).page!;
+    expect(one.text.join(' ')).not.toContain('It is yours.');
+    expect(answer('keeper', one.buttons[0].id).page!.text.join(' ')).toContain('It is yours.');
   });
 
   /** Everybody who sells in a land that has no town. */

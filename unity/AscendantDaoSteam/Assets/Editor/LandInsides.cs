@@ -139,6 +139,7 @@ namespace AscendantDao.EditorTools
 
         static void DownTile(System.Func<Vector3, bool> inside)
         {
+            BackWays(inside); // LandBackways.cs
             foreach (var w in downs)
             {
                 if (!inside(w.at)) continue; var go = new GameObject("Way down " + w.place); go.transform.SetPositionAndRotation(w.at, Quaternion.Euler(0, w.yaw, 0)); var u = go.AddComponent<Underground>(); var foot = go.transform.TransformPoint(new Vector3(0, 0, w.step));

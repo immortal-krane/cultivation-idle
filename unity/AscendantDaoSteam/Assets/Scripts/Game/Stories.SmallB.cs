@@ -386,6 +386,14 @@ namespace AscendantDao.Game
                     new Beat { name = "wall", site = "ridgeTempleRoom", within = 5f, verb = "read", ask = "Read the wall", after = "foot", line = "'I have nothing to leave you. I had a great deal once. It was heavy, and I put it down somewhere, and have been well since. If you came for it, sit down first. The mat is dry.'" },
                     new Beat { name = "mat", seat = "the mat under the ridge temple", sat = 20f, after = "wall", line = "When you get up, it is evening. You had gone out for something. Herbs, was it?", note = End },
                 } },
+                new Story { id = "rockGate", land = "thousandIsles", title = "The Village in the Rock", beats = new[] // on coming through the gate of the hollow rock
+                {
+                    new Beat { name = "gate", point = true, en = new Vector2(8414.4f, -2812f), within = 3.5f, line = "Lamps, washing, somebody's supper. People live in here." },
+                } },
+                new Story { id = "sternNames", land = "leviathanCoast", title = "The Names on the Stern", beats = new[] // one of the three old hulls
+                {
+                    new Beat { name = "names", point = true, en = new Vector2(10818f, 890f), within = 9f, verb = "read", ask = "Read the names on the stern", again = true, line = "Forty names are cut into the stern, one under the other. Somebody has come back since and smoothed three of them away." },
+                } },
             });
 
             things.AddRange(new[]

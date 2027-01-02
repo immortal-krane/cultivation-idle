@@ -68,7 +68,10 @@ namespace AscendantDao.Game
         public void Tried(bool success) { SoundBook.Play("act.breakthrough"); if (many < 0.01f) Look(); tried = 0f; held = success; rang = false; Marks.Fade(circle, 0.5f); circle = Marks.Circle(transform.position, 5.2f); }
 
         /// <summary>Only while there is nothing to see: a mote does not change its way in the air.</summary>
-        void Look() { way = Plain ? 0 : WayAt(transform.position); }
+        void Look() { way = Plain ? 0 : WayAt(transform.position); if (way == 2 && !FlakesIn && Roofed) way = 0; }
+        /// <summary>Flakes in a room look as if it snowed in: under a roof the snow's ground has the round lights (-flakesindoors: as before).</summary>
+        bool Roofed { get { if (rig == null) rig = FindAnyObjectByType<Rig>(); return rig != null && rig.follow != null && rig.follow.indoors; } }
+        Rig rig; static readonly bool FlakesIn = Route.Flag("-flakesindoors");
 
         void LateUpdate()
         {

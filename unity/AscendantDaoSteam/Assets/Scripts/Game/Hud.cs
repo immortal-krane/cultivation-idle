@@ -162,6 +162,12 @@ namespace AscendantDao.Game
 
         public void Toast(string text, float seconds = 5f)
         {
+            if (Waits(text, seconds)) return; // Hud.Waiting.cs
+            Lay(text, seconds);
+        }
+
+        void Lay(string text, float seconds)
+        {
             toast.text = text;
             var room = new Vector2(760, Mathf.Max(72f, toast.preferredHeight + 8f)); toast.rectTransform.sizeDelta = room;
             ((RectTransform)toast.GetComponent<BackdropFollow>().backdrop.transform).sizeDelta = room + new Vector2(90, 56);
@@ -171,7 +177,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
+            if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil && !NextLine()) toast.gameObject.SetActive(false);
             DiscoveryTick();
             if (controls == null) return; KnownKeys.Look(controls);
             if (controls.Back.WasPressedThisFrame() && MenuOpen && !mustAnswer && !Inside()) Close();

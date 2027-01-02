@@ -76,6 +76,7 @@ namespace AscendantDao.Game
         // Each half of the small stories fills its own lists in its own file. One that is not there yet adds nothing.
         static partial void SmallA(List<Story> stories, List<Prop> things, List<Body> people);
         static partial void SmallB(List<Story> stories, List<Prop> things, List<Body> people);
+        static partial void SmallC(List<Story> stories); // Stories.FirstLands.cs
 
         static Story[] book; static Prop[] allProps; static Body[] allBodies;
         /// <summary>Every side story: the tales of Stories.Book.cs, and the small ones after them.</summary>
@@ -84,13 +85,13 @@ namespace AscendantDao.Game
         internal static Prop[] Props_ { get { Gather(); return allProps; } }
         internal static Body[] Bodies_ { get { Gather(); return allBodies; } }
         /// <summary>The kit's pieces they are made of, for the build (HouseDeal.cs).</summary>
-        public static IEnumerable<string> Models { get { return Props_.Select(p => p.model).Distinct(); } }
+        public static IEnumerable<string> Models { get { return Props_.Select(p => p.model).Concat(new[] { "litterLeaves" }).Distinct(); } } // the leaves on the Cloud-Washing Steps (Stories.FirstLands.cs)
 
         static void Gather()
         {
             if (book != null) return;
             var stories = new List<Story>(First); var things = new List<Prop>(); var people = new List<Body>();
-            SmallA(stories, things, people); SmallB(stories, things, people);
+            SmallA(stories, things, people); SmallB(stories, things, people); SmallC(stories);
             allProps = things.ToArray(); allBodies = people.ToArray(); book = stories.ToArray();
         }
 

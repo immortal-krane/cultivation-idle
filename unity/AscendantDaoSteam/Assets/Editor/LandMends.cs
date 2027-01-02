@@ -35,6 +35,47 @@ namespace AscendantDao.EditorTools
             if (n > 0) report.Add("  lake shores and river islands with a gentler bed, made after today's houses and roads: " + n + " m2"); shoreLater.Clear();
         }
 
+        /// <summary>
+        /// The line where still or running water meets its bank, without saw teeth. A lake's edge drops 0.65 m from one metre to the next (Lakes()), so the line that the eye sees went
+        /// round every square of the ground like a stair. Here the height over the water is evened out within three metres of that line. Called when everything stands and grows, so that
+        /// nothing of today moves; what grows there goes up or down with its ground. Walls, cliffs, falls, roads, yards, fields, molten rock and every kept place stay as they are.
+        /// </summary>
+        static void EvenShores(float[] road, float[] built)
+        {
+            if (AscendantDao.Game.Route.Flag("-oldshores") || UnityEditor.SessionState.GetBool("-oldshores", false)) { report.Add("    shores as they were (-oldshores)"); return; }
+            const float Most = 1.3f; const int Wide = 3; var lv = new Dictionary<int, float>(); var near = new Dictionary<int, int>(); var edge = new List<int>();
+            for (int j = Wide + 2; j < FH - Wide - 2; j++) for (int i = Wide + 2; i < FW - Wide - 2; i++)
+                {
+                    int k = j * FW + i; float w = waterAt[k]; if (float.IsNaN(w) || field[k] >= w) continue; bool rim = false;
+                    foreach (int n in new[] { k - 1, k + 1, k - FW, k + FW }) if (float.IsNaN(waterAt[n]) || field[n] >= waterAt[n]) rim = true; if (rim) edge.Add(k);
+                }
+            foreach (int k in edge) for (int z = -Wide - 1; z <= Wide + 1; z++) for (int x = -Wide - 1; x <= Wide + 1; x++)
+                    {
+                        int n = k + z * FW + x, far = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)), had; if (near.TryGetValue(n, out had) && had <= far) continue; near[n] = far; lv[n] = float.IsNaN(waterAt[n]) ? waterAt[k] : waterAt[n];
+                    }
+            var now = new Dictionary<int, float>(); foreach (var kv in lv) now[kv.Key] = field[kv.Key] - kv.Value; var may = new List<int>();
+            foreach (var kv in near)
+            {
+                int k = kv.Key; if (kv.Value > Wide || road[k] < 1.5f || built[k] < 2f || roadAt[k] > 0.05f || used[k] != 0 || grassOff[k] || Molten(k) || gorgeAt != null && gorgeAt[k] || fallAt != null && fallAt[k] || ditchWet.Contains(k) || Kept(new Vector2(X0 + k % FW, Z0 + k / FW), 1.5f)) continue; bool even = true;
+                for (int z = -1; z <= 1 && even; z++) for (int x = -1; x <= 1; x++) { int n = k + z * FW + x; float d, l; if (!now.TryGetValue(n, out d) || Mathf.Abs(d) > Most || !lv.TryGetValue(n, out l) || Mathf.Abs(l - lv[k]) > 0.1f) { even = false; break; } } // a wall, a cliff, or water that falls
+                if (even) may.Add(k);
+            }
+            var first = new Dictionary<int, float>(now); var next = new float[may.Count];
+            for (int pass = 0; pass < 8; pass++)
+            {
+                for (int m = 0; m < may.Count; m++) { int k = may[m]; next[m] = (4f * now[k] + 2f * (now[k - 1] + now[k + 1] + now[k - FW] + now[k + FW]) + now[k - FW - 1] + now[k - FW + 1] + now[k + FW - 1] + now[k + FW + 1]) / 16f; }
+                for (int m = 0; m < may.Count; m++) now[may[m]] = next[m];
+            }
+            var by = new Dictionary<int, float>(); float up = 0f, down = 0f;
+            foreach (int k in may)
+            {
+                float d = Mathf.Lerp(now[k], first[k], Mathf.Max(0, near[k] - 1) / (float)Wide); if (float.IsNaN(waterAt[k])) d = Mathf.Max(d, Mathf.Min(first[k], 0.03f)); // ground that the plan keeps dry stays dry
+                float move = d - first[k]; if (Mathf.Abs(move) < 0.005f) continue; by[k] = move; field[k] += move; up = Mathf.Max(up, move); down = Mathf.Min(down, move);
+            }
+            for (int w = 0; w < wilds.Count; w++) { float move; var o = wilds[w]; if (!by.TryGetValue(Cell(o.at.x, o.at.z), out move)) continue; if (waterAt[Cell(o.at.x, o.at.z)] - 0.04f < o.at.y && wildKinds[o.kind].model.EndsWith("lotusPatch")) continue; o.at.y += move; wilds[w] = o; }
+            report.Add("    shores evened: " + by.Count + " m2 along " + edge.Count + " m of edge, by " + up.ToString("0.00") + " m up and " + (-down).ToString("0.00") + " m down at the most");
+        }
+
         const float SheerDrop = 1.2f; // metres down in one metre, from dry ground to under the water
 
         /// <summary>

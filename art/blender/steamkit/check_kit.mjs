@@ -108,7 +108,7 @@ for (const name of names.sort()) {
   seen++
   if (file.bytes > LIMIT) W(`${(file.bytes / 1048576).toFixed(1)} MB`)
   if (file.bytes !== v.bytes) L(`${file.bytes} bytes, its row says ${v.bytes}`)
-  const want = v.kit === 'prop' || v.kit === 'room' || v.kit === 'leaf' || v.kit === 'cavern' ? ['LOD0'] : v.kit === 'stall' ? ['LOD0', 'LOD1'] : ['LOD0', 'LOD1', 'LOD2']
+  const want = v.kit === 'prop' || v.kit === 'room' || v.kit === 'leaf' || v.kit === 'yardleaf' || v.kit === 'cavern' ? ['LOD0'] : v.kit === 'stall' ? ['LOD0', 'LOD1'] : ['LOD0', 'LOD1', 'LOD2']
   for (const l of want) {
     if (!m[l]) { W(`no ${l}`); continue }
     if (m[l].tris.length !== v.triangles[l]) W(`${l} has ${m[l].tris.length} triangles, its row says ${v.triangles[l]}`)

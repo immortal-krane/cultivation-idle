@@ -22,7 +22,7 @@ namespace AscendantDao.Game
         static readonly Dictionary<string, string[]> purposes = Read(
             // the families
             "family: sleeveRack goodsBaskets sutraChest towelRack beanJar", "weaver: weaveFrame threadBox silkReel sleeveRack", "scholar: noviceShelf robeMenderBench sutraChest drawingBoard", "rich: sleeveRack cupShelf northTable sutraChest",
-            "farmer: goodsBaskets beanJar sheaves stickRack", "hunter: stickRack beastHideFrame goodsBaskets sleeveRack", "fisher: mooringRopes goodsBaskets goodsBarrels towelRack", "dry: goodsJars cupShelf beanJar goodsBaskets", "soldier: armourStand swordStand woodenArmsRack sutraChest",
+            "farmer: goodsBaskets beanJar sheaves stickRack", "hunter: stickRack beastHideFrame goodsBaskets sleeveRack", "cabin: peltRack beastHideFrame bowRack trapWall", "fisher: mooringRopes goodsBaskets goodsBarrels towelRack", "dry: goodsJars cupShelf beanJar goodsBaskets", "soldier: armourStand swordStand woodenArmsRack sutraChest",
             // over a shop: what it sells and has not put out yet
             "cloth: goodsRackWarm threadBox sleeveRack goodsBaskets", "herbs: pillCabinet pillDryingRack goodsBaskets noviceShelf", "pots: potRack goodsJars goodsCrates", "goods: goodsCrates cupShelf goodsBaskets goodsBarrels", "paper: paperRopes robeMenderBench goodsCrates", "arms: woodenArmsRack armourStand swordStand goodsCrates",
             "wine: vatRow goodsJars goodsBarrels beanJar", "valuables: strongCage goldScales sutraChest cupShelf", "fish: mooringRopes goodsBarrels fishWall goodsBaskets", "smith: toolWall goodsCrates boxBellows goodsBarrels", "wood: timberStack planingBench toolWall", "old: lostShelf goodsCrates northTable sutraChest", "arrays: sandTray drawingBoard noviceShelf",

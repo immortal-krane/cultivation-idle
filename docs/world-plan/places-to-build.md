@@ -2,7 +2,7 @@
 
 Written by `node scripts/check-world.mjs --write` from `shared/world/places.json`. Do not edit it by hand.
 
-258 places. **Yes** (3): all of it can be built with today’s kit and systems. **In part** (154): it can stand and has something to do, and the last column comes later. **No** (101): 99 need something made first (**Make**), 2 have nothing to do until a system exists.
+259 places. **Yes** (3): all of it can be built with today’s kit and systems. **In part** (154): it can stand and has something to do, and the last column comes later. **No** (102): 99 need something made first (**Make**), 3 have nothing to do until a system exists.
 
 Every place’s words are drafts until the owner has read them (`read` in `shared/world/places-words.json`), so none may ship before that. "Yes" still means a line of data or text for each seat, spot and thing to read.
 
@@ -46,7 +46,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | new gate, thing: a thing carried | 7 |
 | new gate, tide: low water | 7 |
 | new gate, puzzle: a puzzle solved | 6 |
-| new gate, boat: a boat | 4 |
+| new gate, boat: a boat | 5 |
 
 ## Group 1: Valley of Wailing Souls, Frostpeak Range, Cloudpiercer Peaks
 
@@ -287,7 +287,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 
 ## Group 5: Scorched Ember Wastes, Leviathan Coast, Mirage Sands, The Thousand Isles
 
-49 places: 1 yes, 21 in part, 27 no.
+50 places: 1 yes, 21 in part, 28 no.
 
 | Place | Land | East, north | Today | Waits for |
 | --- | --- | --- | --- | --- |
@@ -339,4 +339,5 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | Ten Thousand Wings | The Thousand Isles | 8602, -1133 | no | **Make:** sea birds in flocks. herd, game |
 | The Tide-Lock Tomb | The Thousand Isles | 10278, -3498 | no | **Make:** five rooms that fill and empty with the tide. tide, puzzle, gate: tide, gate: thing |
 | The Unlit Steps | The Thousand Isles | 8268, -947 | no | **Make:** a boat cave. choice, ride |
+| the village in the rock | The Thousand Isles | 8412, -2815 | no | gate: boat |
 | The Nine Posts | The Thousand Isles | 10664, -2508 | no | course, boat |

@@ -47,6 +47,8 @@ namespace AscendantDao.Game
         [Range(0, 1), NonSerialized] public float cloud, mist;
         /// <summary>How dark a wood's anger makes the day (AngryWood.cs, by Weather.cs): a closed sky alone lights grass as evenly as ever. -palewood leaves it out.</summary>
         [Range(0, 1), NonSerialized] public float gloom;
+        /// <summary>The dark of a wood that is angry: the light from all over goes down with the sun's, and the far trees sink into it.</summary>
+        [Range(0, 1), NonSerialized] public float woods; float shownWoods;
         public static readonly bool Pale = Route.Flag("-palewood");
         float shownGloom;
         /// <summary>What colour the thick air is at noon: blown sand, ash. Clear (no alpha) for mist, which takes the sky's.</summary>
@@ -114,7 +116,7 @@ namespace AscendantDao.Game
         void Update()
         {
             Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime)); string here = TileStreamer.HereId; lanterns = Mathf.MoveTowards(lanterns, nightOn && (here == "soulValley" || here == "ghostlightFens") ? 1f : 0f, Time.deltaTime * 0.1f);
-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || Moved(lanterns, shownLanterns) || flash != shownFlash) Apply(evening);
+            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || Moved(gloom, shownGloom) || Moved(woods, shownWoods) || Moved(lanterns, shownLanterns) || flash != shownFlash) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
             under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
@@ -156,8 +158,9 @@ namespace AscendantDao.Game
         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
         public void Apply(float t)
         {
-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom; shownLanterns = lanterns;
+            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash; shownGloom = gloom; shownWoods = woods; shownLanterns = lanterns;
             float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
+            float deepWood = woods * (1f - Dark(now));
             float dim = gloom * (1f - Dark(now)); // the night is dark already, and one has to see what one fights
             if (sun != null)
             {
@@ -169,13 +172,15 @@ namespace AscendantDao.Game
             var own = land.haze * (Bright(now.haze) / Mathf.Max(0.05f, noon)); own.a = now.haze.a;
             var haze = Dull(Color.Lerp(now.haze, own, land.haze.a), Mathf.Max(cloud, mist)); haze = Color.Lerp(haze, new Color(air.r, air.g, air.b, haze.a) * Mathf.Clamp01(haze.g * 1.35f), air.a * Mathf.Sqrt(mist));
             if (dim > 0f) haze = Color.Lerp(haze, new Color(haze.r * 0.62f, haze.g * 0.68f, haze.b * 0.64f, haze.a), dim);
+            if (deepWood > 0f) haze = Color.Lerp(haze, new Color(haze.r * 0.5f, haze.g * 0.58f, haze.b * 0.52f, haze.a), deepWood);
             RenderSettings.ambientSkyColor = Color.Lerp(Dull(now.skyShade, cloud) * Mathf.Lerp(1f, 1.18f, cloud), /* the light comes from all over instead */ DeepShade, deep);
             RenderSettings.ambientEquatorColor = Color.Lerp(Dull(now.wallShade, cloud) * Mathf.Lerp(1f, 1.1f, cloud), DeepShade, deep);
             if (flash > 0f) { var light = new Color(0.62f, 0.68f, 0.82f) * (flash * (1f - deep)); RenderSettings.ambientSkyColor += light; RenderSettings.ambientEquatorColor += light * 0.7f; haze = Color.Lerp(haze, new Color(0.72f, 0.76f, 0.86f, haze.a), flash * 0.5f); }
             RenderSettings.ambientGroundColor = Color.Lerp(now.groundShade, DeepShade * 0.8f, deep);
+            if (deepWood > 0f) { RenderSettings.ambientSkyColor *= 1f - 0.4f * deepWood; RenderSettings.ambientEquatorColor *= 1f - 0.45f * deepWood; RenderSettings.ambientGroundColor *= 1f - 0.45f * deepWood; }
             RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
             RenderSettings.fogStartDistance = Mathf.Lerp(now.hazeFrom * land.near * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
-            RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep);
+            RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep); if (deepWood > 0f) { RenderSettings.fogStartDistance = Mathf.Lerp(RenderSettings.fogStartDistance, 14f, 0.8f * deepWood); RenderSettings.fogEndDistance = Mathf.Min(RenderSettings.fogEndDistance, Mathf.Lerp(900f, 210f, deepWood)); }
             Shader.SetGlobalVector(NightId, NightEye * (Dark(now) * (1f - deep))); Shader.SetGlobalFloat(WaterHourId, Mathf.Max(t, deep));
             Mist(now, haze);
             if (sky != null)
@@ -192,7 +197,7 @@ namespace AscendantDao.Game
             if (grade != null)
             {
                 if (exposure == null) { var p = Application.isPlaying ? grade.profile : grade.sharedProfile; if (p != null) p.TryGet(out exposure); }
-                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(now.exposure - 0.8f * dim, 0.35f, deep);
+                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(now.exposure - 0.8f * dim - 0.45f * deepWood, 0.35f, deep);
             }
         }
 

@@ -731,8 +731,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 332,
-    "LOD1": 332,
+    "LOD0": 774,
+    "LOD1": 774,
     "LOD2": 72
    },
    "sockets": {
@@ -748,10 +748,11 @@
    },
    "materials": {
     "mm_canopyFabric_a8473a": 20,
-    "mm_canopyFabric_d8c7a3": 11,
+    "mm_canopyFabric_d8c7a3": 221,
     "mm_darkTimber_8a7a58": 48
    },
-   "bytes": 62008
+   "bytes": 124064,
+   "sheet": "steamKit_fallen"
   },
   {
    "name": "campTentPlain",
@@ -761,8 +762,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 332,
-    "LOD1": 332,
+    "LOD0": 774,
+    "LOD1": 774,
     "LOD2": 72
    },
    "sockets": {
@@ -777,10 +778,11 @@
     "roofTop": 4.5
    },
    "materials": {
-    "mm_canopyFabric_d8c7a3": 31,
+    "mm_canopyFabric_d8c7a3": 241,
     "mm_darkTimber_8a7a58": 48
    },
-   "bytes": 61260
+   "bytes": 123292,
+   "sheet": "steamKit_fallen"
   },
   {
    "name": "campPavilion",
@@ -790,8 +792,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1714,
-    "LOD1": 1435,
+    "LOD0": 3080,
+    "LOD1": 2801,
     "LOD2": 252
    },
    "sockets": {
@@ -809,13 +811,14 @@
     "mm_canopyFabric_96291f": 48,
     "mm_canopyFabric_9c382c": 48,
     "mm_canopyFabric_c08a35": 48,
-    "mm_canopyFabric_d8c7a3": 75,
+    "mm_canopyFabric_d8c7a3": 725,
     "mm_canopyFabric_e3d3a8": 8,
     "mm_darkTimber_5f4835": 80,
     "mm_darkTimber_8a6b49": 5,
     "mm_darkTimber_8e2f27": 40
    },
-   "bytes": 264472
+   "bytes": 456116,
+   "sheet": "steamKit_fallen"
   },
   {
    "name": "siegeBow",
@@ -1027,8 +1030,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2244,
-    "LOD1": 1965,
+    "LOD0": 3626,
+    "LOD1": 3347,
     "LOD2": 252
    },
    "sockets": {
@@ -1187,13 +1190,14 @@
     "mm_canopyFabric_96291f": 48,
     "mm_canopyFabric_9c382c": 58,
     "mm_canopyFabric_c08a35": 48,
-    "mm_canopyFabric_d8c7a3": 171,
+    "mm_canopyFabric_d8c7a3": 827,
     "mm_canopyFabric_e3d3a8": 8,
     "mm_darkTimber_5f4835": 80,
     "mm_darkTimber_8a6b49": 11,
     "mm_darkTimber_8e2f27": 50
    },
-   "bytes": 551776
+   "bytes": 745396,
+   "sheet": "steamKit_fallen"
   },
   {
    "name": "campTentPlainOpen",
@@ -1203,8 +1207,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 468,
-    "LOD1": 468,
+    "LOD0": 786,
+    "LOD1": 786,
     "LOD2": 72
    },
    "sockets": {
@@ -1280,11 +1284,12 @@
     "windows": []
    },
    "materials": {
-    "mm_canopyFabric_d8c7a3": 56,
+    "mm_canopyFabric_d8c7a3": 204,
     "mm_darkTimber_5f4835": 32,
     "mm_darkTimber_8a7a58": 48
    },
-   "bytes": 138368
+   "bytes": 182872,
+   "sheet": "steamKit_fallen"
   },
   {
    "name": "campTentRedOpen",
@@ -1294,8 +1299,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 462,
-    "LOD1": 462,
+    "LOD0": 824,
+    "LOD1": 824,
     "LOD2": 72
    },
    "sockets": {
@@ -1372,11 +1377,12 @@
    },
    "materials": {
     "mm_canopyFabric_a8473a": 29,
-    "mm_canopyFabric_d8c7a3": 25,
+    "mm_canopyFabric_d8c7a3": 193,
     "mm_darkTimber_5f4835": 32,
     "mm_darkTimber_8a7a58": 48
    },
-   "bytes": 130764
+   "bytes": 181444,
+   "sheet": "steamKit_fallen"
   }
  ],
  "mmMaterials": [

@@ -204,7 +204,7 @@ namespace AscendantDao.Game
             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));
             body.enabled = true;
             fallSpeed = 0; falling = false; pace = 0f;
-            Flying = Landing = Swimming = false;
+            Flying = Landing = Swimming = Dived = false;
         }
 
         /// <summary>
@@ -244,6 +244,16 @@ namespace AscendantDao.Game
         public bool KnowsFlight { get { if (!MustLearn || realmNow == null) return true; int r = realmNow(); return r < 0 || r >= FlightRealm; } }
 
         /// <summary>A cliff takes only the speed that went into it: the sword goes on along its face, and does not lean there.</summary>
+        static readonly bool heldOnBank = Route.Flag("-heldonbank");
+        /// <summary>Slantwise at a bank too steep to go up they stood still against it. They go along it instead, as fast as their way lies along it; whoever walks straight at it still stops.</summary>
+        void Along(Vector3 step, Vector3 before)
+        {
+            float want = step.magnitude; var gone = transform.position - before; gone.y = 0f; if (want < 0.0001f || Vector3.Dot(gone, step) > want * want * 0.5f) return;
+            RaycastHit hit; if (!Physics.Raycast(before + step / want * (body.radius + 0.15f) + Vector3.up * 1.2f, Vector3.down, out hit, 2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y > Mathf.Cos(body.slopeLimit * Mathf.Deg2Rad)) return;
+            var along = Vector3.Cross(Vector3.up, hit.normal).normalized; float part = Vector3.Dot(along, step); if (Mathf.Abs(part) < want * 0.3f) return;
+            var aside = along * part - Vector3.Project(gone, along); if (Vector3.Dot(aside, along * part) > 0f) body.Move(Ashore(aside) + Vector3.down * 0.02f);
+        }
+
         void OnControllerColliderHit(ControllerColliderHit hit)
         {
             if (!Flying || Plain || Mathf.Abs(hit.normal.y) > 0.7f) return;
@@ -346,7 +356,7 @@ namespace AscendantDao.Game
             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
             bool landed = body.isGrounded && falling, sinks = body.velocity.y < Falling * 0.5f; // one caught between two rocks is not grounded, and does not fall either
             falling = !body.isGrounded && sinks && (falling || fallSpeed < Falling && !Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 0.3f + Clear, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore));
-            float want = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed)); float rises = Swims(); weighs = steerTo.HasValue ? 1f : Mathf.MoveTowards(weighs, burden, Time.deltaTime * 1.5f); // whoever is led, as in a fight, is as fast as ever
+            float want = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed)); float rises = Swims(rise); weighs = steerTo.HasValue ? 1f : Mathf.MoveTowards(weighs, burden, Time.deltaTime * 1.5f); // whoever is led, as in a fight, is as fast as ever
             if (riding == null) want *= weighs * (Swimming ? Afloat.Pace : 1f); float speed = Gathered(want);
             if (want > 0.01f) heading = move.normalized;
             if (move.sqrMagnitude > 0.0004f)
@@ -357,7 +367,7 @@ namespace AscendantDao.Game
             if (Swimming) { fallSpeed = rises; falling = false; } else fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
             var step = heading * speed * Time.deltaTime;
             step = Within(step, 2.5f, 6f); speed *= 1f - Turned; want *= 1f - Turned; if (speed > 0f) step = Ashore(step);
-            body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
+            var before = transform.position; body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime)); if (speed > 0.5f && !Swimming && !falling && !heldOnBank) Along(step, before);
             if (figure != null && riding != null)
             {
                 // Mount fits the lower body to the moving saddle after animation.
@@ -380,12 +390,19 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Whether the water carries them now, and how fast it lifts or lets them down. It is only asked where there is such a water by them.</summary>
-        float Swims()
+        float Swims(float rise)
         {
-            var p = transform.position; if (riding != null || !School.Swims(p)) { Swimming = false; return 0f; }
+            var p = transform.position; if (riding != null || !School.Swims(p)) { Swimming = Dived = false; return 0f; }
             bool hot; float deep = Waters.Over(p, out hot) - p.y; bool now = !hot && Afloat.Lifts(deep, Waters.Wade, Swimming); if (now && !Swimming) { splash = 0f; if (Drawn) Sheath(true); HandSound.Play(HandSound.Of.Splash, 0.35f, 0.8f); }
-            Swimming = now; return now ? Afloat.Rise(deep) : 0f;
+            Swimming = now; float lies = now ? Afloat.Rise(deep) : 0f; if (!now || !School.Dives(p)) { Dived = false; return lies; }
+            // Down while the key for it is held, the one that takes a flyer down; let go, they come up by themselves, so nobody is ever lost below. Up is quicker with the other.
+            if (rise < -0.1f) { if (!Dived) DiveFilm.Ready(); Dived = true; return Down; }
+            if (Dived && lies < Up) Dived = false; // at the top again, or very nearly
+            return !Dived ? lies : rise > 0.1f ? Quick : Up;
         }
+        const float Down = -1.3f, Up = 0.5f, Quick = 1.5f;
+        /// <summary>Under the water, in a cavern where the plan lets them (School.Dives).</summary>
+        public bool Dived { get; private set; }
 
         /// <summary>
         /// The speed of this frame on the way to the one they want. Only what the player's own hands steer is eased: a step in a

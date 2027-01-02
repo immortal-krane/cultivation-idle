@@ -33,6 +33,7 @@ namespace AscendantDao.Game
         public void Ride(Walker w)
         {
             if (rider != null || w == null || w.riding != null) return;
+            float wide = Room(w);
             rider = w; coming = false;
             w.riding = this;
             posing = w;
@@ -54,7 +55,50 @@ namespace AscendantDao.Game
             }
             var body = w.GetComponent<CharacterController>();
             oldRadius = body.radius; oldHeight = body.height; oldCentre = body.center;
-            body.radius = radius; body.height = height; body.center = new Vector3(0, height / 2, 0);
+            body.radius = wide; body.height = height; body.center = new Vector3(0, height / 2, 0); narrow = wide < radius;
+        }
+
+        // ------------------------------------------------------------ in a narrow lane
+
+        static readonly bool tightAsWas = Route.Flag("-tightmount"); bool narrow; float widen;
+        /// <summary>For the checks: it goes narrower than it is, between two walls.</summary>
+        public bool Narrow { get { return narrow; } }
+
+        /// <summary>Whether a wall or a thing stands in a rider of that breadth there. The ground, what one steps over and people do not count.</summary>
+        bool Tight(Walker w, Vector3 feet, float r)
+        {
+            int n = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * (0.45f + r), feet + Vector3.up * Mathf.Max(0.5f + r, height - r), r, touched, Fixed, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) { var t = touched[i].transform; if (!(touched[i] is TerrainCollider) && !(touched[i] is CharacterController) && !t.IsChildOf(transform) && !t.IsChildOf(w.transform)) return true; }
+            return false;
+        }
+
+        /// <summary>How broad the two can be as they mount. Against a wall they first move off it by up to 0.6 m; where there is no room on any side they stay narrow until there is, or they would sit in the wall.</summary>
+        float Room(Walker w)
+        {
+            if (tightAsWas || w.Flying || w.Swimming) return radius; var body = w.GetComponent<CharacterController>(); var feet = w.transform.position; if (!Tight(w, feet, radius)) return radius;
+            for (float far = 0.15f; far < 0.65f; far += 0.15f) for (int k = 0; k < 8; k++)
+                {
+                    var way = Quaternion.Euler(0f, w.transform.eulerAngles.y + k * 45f, 0f) * Vector3.forward * far; float y;
+                    if (!Open(feet, feet + way) || !Floor(feet + way, out y) || Mathf.Abs(y - feet.y) > 0.3f || Tight(w, new Vector3(feet.x + way.x, y, feet.z + way.z), radius)) continue;
+                    body.Move(way); return Tight(w, w.transform.position, radius) ? body.radius : radius;
+                }
+            for (float r = radius - 0.1f; r > body.radius; r -= 0.1f) if (!Tight(w, feet, r)) return r;
+            return body.radius;
+        }
+
+        /// <summary>Out of the lane they are as broad as ever again.</summary>
+        void Widen()
+        {
+            if (Time.time < widen) return; widen = Time.time + 0.2f; if (Tight(rider, rider.transform.position, radius)) return;
+            narrow = false; rider.GetComponent<CharacterController>().radius = radius;
+        }
+
+        /// <summary>Where it stands beside them when there is no room for the whole of it: on no wall's other side and in no house, or null.</summary>
+        Vector3? Beside(Walker w)
+        {
+            var feet = w.transform.position; Vector3 right = w.transform.right, ahead = w.transform.forward;
+            foreach (float far in new[] { 1.8f, 1.2f }) foreach (var way in new[] { right, -right, -ahead, ahead }) { var at = feet + way * far; float y; if (Open(feet, at) && Floor(at, out y) && House(at) == null) return at; }
+            return null;
         }
 
         /// <summary>Off the beast; it stands at the cultivator's right.</summary>
@@ -65,11 +109,12 @@ namespace AscendantDao.Game
             rider = null;
             w.riding = null;
             var body = w.GetComponent<CharacterController>();
-            body.radius = oldRadius; body.height = oldHeight; body.center = oldCentre;
+            body.radius = oldRadius; body.height = oldHeight; body.center = oldCentre; narrow = false;
             transform.SetParent(w.transform.parent, true);
             Vector3 clear; bool room = Find(w.transform.position, w.transform.eulerAngles.y, false, out clear, out _);
             bool found = room && parkAt == null; var at = parkAt ?? (room ? clear : w.transform.position + w.transform.right * 1.8f);
             if (!room && parkAt == null && House(at) != null) { var left = w.transform.position - w.transform.right * 1.8f; if (House(left) == null) at = left; }
+            if (!room && parkAt == null && !tightAsWas) at = Beside(w) ?? at;
             RaycastHit hit;
             if (!found && Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 10f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
             landing = at;
@@ -238,6 +283,7 @@ namespace AscendantDao.Game
         /// </summary>
         void Update()
         {
+            if (narrow && rider != null) Widen();
             if (back == null) back = GetComponentInChildren<BeastMotion>();
             if (master == null || rider != null || posing != null || !master.enabled && !master.handsFull || master.Flying) { going = coming = false; standing.Forget(); Rest(false); return; }
             var you = master.transform.position;
@@ -363,11 +409,12 @@ namespace AscendantDao.Game
             return false;
         }
 
+        static readonly float[] Afar = { 15f, 11f, 8f }, Nearer = { 6f, 5f, 8f, 11f }; static readonly bool farOff = Route.Flag("-farmount");
         /// <summary>A place behind them, out of the picture, with room for it and no wall between.</summary>
         bool Behind(Vector3 you, out Vector3 to, out float yaw)
         {
             var eye = Camera.main; float back = (eye != null ? eye.transform.eulerAngles.y : master.transform.eulerAngles.y) + 180f;
-            foreach (float r in new[] { 15f, 11f, 8f })
+            foreach (float r in fetched && !farOff ? Nearer : Afar) // set down once already and stuck there, as at the foot of a bridge: nearer, so that one can get on
                 foreach (float a in new[] { 40f, -40f, 60f, -60f, 25f, -25f, 80f, -80f }) // never straight behind: it would walk through the lens
                 {
                     var p = you + Quaternion.Euler(0, back + a, 0) * Vector3.forward * r; yaw = back + a + 180f;

@@ -32,14 +32,16 @@ namespace AscendantDao.Game
                 var rule = new GameObject("Rule", typeof(RectTransform), typeof(Image)); rule.transform.SetParent(go.transform, false); foundRule = (RectTransform)rule.transform;
                 Place(foundRule, new Vector2(0.5f, 1), new Vector2(0, -124), new Vector2(10, 2)); foundRule.pivot = new Vector2(0.5f, 1f); var line = rule.GetComponent<Image>(); line.color = Paper.Gold; line.raycastTarget = false;
             }
-            foundOver.text = Spaced(over); foundName.text = name; foundAt = Time.unscaledTime; Discoveries++; Discovery = name;
+            Discoveries++; Discovery = name; if (!NameWaits(over, name)) Name(over, name); // Hud.Waiting.cs
         }
+
+        void Name(string over, string name) { foundSays = over; foundOver.text = Spaced(over); foundName.text = name; foundAt = Time.unscaledTime; }
 
         static string Spaced(string s) { var b = new System.Text.StringBuilder(); foreach (char c in s.ToUpperInvariant()) { b.Append(c); b.Append(c == ' ' ? "  " : " "); } return b.ToString().TrimEnd(); }
 
         void DiscoveryTick()
         {
-            if (foundGroup == null) return; float t = Time.unscaledTime - foundAt, whole = FoundIn + FoundHolds + FoundOut;
+            if (foundGroup == null) return; NextName(); float t = Time.unscaledTime - foundAt, whole = FoundIn + FoundHolds + FoundOut;
             if (t > whole || MenuOpen) { if (foundGroup.alpha > 0f) foundGroup.alpha = 0f; if (MenuOpen) foundAt = -100f; return; }
             float a = t < FoundIn ? t / FoundIn : t < FoundIn + FoundHolds ? 1f : 1f - (t - FoundIn - FoundHolds) / FoundOut; foundGroup.alpha = Mathf.SmoothStep(0f, 1f, a);
             // Under whatever is being told at the head of the screen, never across it; and the rule is drawn out from the middle as the name comes.

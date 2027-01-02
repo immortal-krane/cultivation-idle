@@ -37,6 +37,8 @@ namespace AscendantDao.Game
             public string found = "";
             /// <summary>Asked with the use key: "read", "look" or "ring", and the words beside the key. Only once the place is found.</summary>
             public string verb = "", ask = "";
+            /// <summary>A wonder has to have seen something in this sitting (Stories.Sign): a lamp looked at, a stone head turned.</summary>
+            public string sign = "";
             /// <summary>Presses of the use key at this secret that are answered with `line` before the search goes through.</summary>
             public int hold;
             /// <summary>`dry`: only with their feet out of the water. `alone`: the beast at their side goes off behind them while they sit there.</summary>
@@ -171,7 +173,7 @@ namespace AscendantDao.Game
                 if (b.found.Length > 0 || b.hold > 0 || shown.Contains(b.key) && !b.again || Waiting(b)) continue;
                 if (b.small && Alone.Length > 0 && b.story != Alone) continue;
                 if (b.waits || !Fits(b, hour) || Shut(b)) continue;
-                if (!Sky(b.sky)) continue;
+                if (!Sky(b.sky) || b.sign.Length > 0 && !signs.Contains(b.sign)) continue;
                 if (b.dry && Waters.Over(you, out _) - you.y > 0.1f) continue;
                 if (b.seat.Length > 0 && (!string.Equals(seatAt, b.seat, StringComparison.OrdinalIgnoreCase) && seatId != b.seat || Time.unscaledTime - seatSince < (Loud ? 1f : b.sat))) continue;
                 bool anywhere = b.seat.Length > 0 || b.spoke.Length > 0 && b.site.Length == 0 && b.cast.Length == 0 && !b.point && b.prop.Length == 0 && b.body.Length == 0 && b.room.Length == 0; // a seat is found by Acts, a talk by Folk: wherever they are
@@ -314,6 +316,7 @@ namespace AscendantDao.Game
         static readonly Dictionary<string, Func<Wonders.Wonder>> SightBy = new Dictionary<string, Func<Wonders.Wonder>>
         {
             { "riceMother", () => new RiceBowl() }, { "coiledIdol", () => new VenomBowl() }, { "sunkenShrine", () => new ShrineBell() }, { "deadKingsDial", () => new DialStone() },
+            { "cloudWashingSteps", () => new StepLeaves() }, { "serpentStele", () => new NineHeads() }, // Stories.FirstLands.cs
         };
 
         readonly Dictionary<string, Wonders.Wonder> sights = new Dictionary<string, Wonders.Wonder>();

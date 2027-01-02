@@ -212,16 +212,16 @@ namespace AscendantDao.EditorTools
                         else AddWild(q < 0.65 ? r1 : r2, p, y - 0.06f, Rand(rnd, 0.25f, 0.7f), rnd);
                         stones++; continue;
                     }
-                    if (s > 0.85f) continue;
+                    if (s > 0.85f) continue; var low_ = LowHere(p); // near a border by the neighbour's ways in some places, and by this land's in others
                     if (r < 0.1f + 0.24f * w + 0.2f * edge && clump > 0.42f && (w > 0.05f || q < 0.12))
                     {
-                        if ((q < 0.6 || bushesOffBare) && Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } // the same two throws, so what grows elsewhere stays put
-                        if (dryBushes && q >= 0.6 && Bare(p, y)) AddWild(WK("bushDry"), p, y - 0.2f, Rand(rnd, 0.7f, 1.3f), rnd);
+                        if ((q < 0.6 || low_.off) && low_.Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } // the same two throws, so what grows elsewhere stays put
+                        if (low_.dry && q >= 0.6 && low_.Bare(p, y)) AddWild(WK("bushDry"), p, y - 0.2f, Rand(rnd, 0.7f, 1.3f), rnd);
                         else if (q < 0.42) AddWild(fern, p, y - 0.03f, Rand(rnd, 0.5f, 0.95f), rnd); else if (q < 0.6) AddWild(plant, p, y - 0.03f, Rand(rnd, 0.4f, 0.7f), rnd);
                         else if (q < 0.9) AddWild(bush, p, y - 0.22f, Rand(rnd, 0.8f, 1.6f), rnd); else AddWild(bushF, p, y - 0.18f, Rand(rnd, 0.8f, 1.3f), rnd);
                         floor++; continue;
                     }
-                    if (w < 0.3f && s < 0.5f && Perlin(p, 34f, 149f) > 0.62f && r < 0.4) { if (Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } AddWild(q < 0.6 ? fl : flT, p, y - 0.03f, Rand(rnd, 0.35f, 0.7f), rnd); flowers++; }
+                    if (w < 0.3f && s < 0.5f && Perlin(p, 34f, 149f) > 0.62f && r < 0.4) { if (low_.Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } AddWild(q < 0.6 ? fl : flT, p, y - 0.03f, Rand(rnd, 0.35f, 0.7f), rnd); flowers++; }
                 }
             if (left > 0) report.Add("    ferns, low plants and flowers kept off bare ground: " + left);
             // Reeds in the shallows and at the brim, in stands; lotus on still water.
@@ -258,6 +258,7 @@ namespace AscendantDao.EditorTools
             WoodFloor(road, water, built, city); // LandStands.cs: only where the plan asks
             ShowFaces(); OffLava(); // LandLava.cs
             LooseGround(road, water, built, city); // LandLoose.cs: only where the plan asks
+            EvenShores(road, built); // LandMends.cs: last, when nothing is placed by the ground any more
             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
         }
@@ -293,15 +294,17 @@ namespace AscendantDao.EditorTools
             }
             AddViews(looks, wide); // LandStands.cs
             float low = BushFrom(); // LandLoose.cs
+            var eyes = keptPlaces.FindAll(s => s.kind == "landmark" && s.front.sqrMagnitude > 0.1f).ConvertAll(s => new KeyValuePair<Vector2, Vector2>(s.at + s.front.normalized * s.stand, -s.front.normalized)); int before = 0; if (OldLow) { eyes.Clear(); report.Add("    low plants as they were (-oldlow)"); } // where one stands for a landmark, and which way it lies
             int n = wilds.RemoveAll(w =>
             {
                 var kind = wildKinds[w.kind]; if (kind.stone || kind.small && (w.height < low || !kind.model.StartsWith("nature/bush"))) return false; var p = new Vector2(w.at.x, w.at.z); if (!kind.small && BetweenClumps(p)) return true;
+                if (kind.small && kind.model.StartsWith("nature/bush")) foreach (var e in eyes) { var o = p - e.Key; if (o.sqrMagnitude < 144f && Vector2.Dot(o, e.Value) > -1f) { before++; return true; } } // no bush within 12 m of it on that side
                 for (int i = 0; i < faces.Count; i++) { var o = p - faces[i].Key; var f = faces[i].Value; float on = Vector2.Dot(o, f); if (on > 0f && on < room[i].y && Mathf.Abs(o.x * f.y - o.y * f.x) < room[i].x) return true; }
                 for (int i = 0; i < looks.Count; i++) // as wide as the gate where it stands, narrowing to the eye
                 { var l = looks[i]; var o = p - l.Key; var f = l.Value - l.Key; float far = f.magnitude, on = Vector2.Dot(o, f) / far; if (on > 0f && on < far && Mathf.Abs(o.x * f.y - o.y * f.x) / far < Mathf.Lerp(2f, wide[i], on / far)) return true; }
                 return false;
             });
-            if (n > 0) report.Add("    trees taken from before landmarks and gates, and between the clumps: " + n);
+            if (n > 0) report.Add("    trees taken from before landmarks and gates, and between the clumps: " + n + (before > 0 ? ", " + before + " of them bushes close before a landmark" : ""));
         }
 
         static void Under(bool[] mark, Vector2 a, Vector2 b, float half)

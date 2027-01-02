@@ -104,6 +104,24 @@ namespace AscendantDao.EditorTools
             lentMix[o] = mix = new List<Growth>(); var plan = JsonValue.Parse(System.IO.File.ReadAllText(file)); if (plan["woods"] != null) ReadMix(plan["woods"]["mix"], mix); return mix;
         }
 
+        /// <summary>Where low plants may grow, by one land's plan: its ground is bare under so much grass or above its snow, green bushes keep off that, and straw-coloured ones grow on it.</summary>
+        sealed class LowWays { public float bare, blades = 1f, snow = float.MaxValue; public bool off, dry; public bool Bare(Vector2 p, float y) { return bare > 0f && (y > snow || BladesAt(p, blades) < bare); } }
+        /// <summary>-oldlow when Unity is started, or SessionState in an editor that is open: low plants and the bushes before landmarks as they were.</summary>
+        static bool OldLow { get { return AscendantDao.Game.Route.Flag("-oldlow") || UnityEditor.SessionState.GetBool("-oldlow", false); } }
+        static readonly Dictionary<int, LowWays> lowOf = new Dictionary<int, LowWays>(); static LowWays lowOwn; static string lowFor;
+
+        /// <summary>This land's ways; within 110 m of a border here and there the neighbour's, as its trees already come over (BorderMix). Both lands do it, so they mix over some 200 m. Throws no dice.</summary>
+        static LowWays LowHere(Vector2 p)
+        {
+            if (lowFor != land.id) { lowFor = land.id; lowOf.Clear(); lowOwn = null; } if (lowOwn == null) lowOwn = new LowWays { bare = bareUnder, blades = bladesHere, snow = snowFrom, off = bushesOffBare, dry = dryBushes };
+            if (OldLow) return lowOwn;
+            const float Reach = 110f; float a = Hash01(p, 613) * Mathf.PI * 2f, r = Hash01(p, 614) * Reach; var q = p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            var w = Lands.World; int o = w.Owner(Mathf.FloorToInt(q.x / Size), Mathf.FloorToInt(q.y / Size)); if (o < 0 || w.ids[o] == land.id) return lowOwn;
+            LowWays ways; if (lowOf.TryGetValue(o, out ways)) return ways; string file = "Assets/World/Regions/" + w.ids[o] + ".json"; if (!System.IO.File.Exists(file)) return lowOf[o] = lowOwn;
+            var plan = JsonValue.Parse(System.IO.File.ReadAllText(file)); JsonValue woods = plan["woods"], look = plan["look"];
+            return lowOf[o] = new LowWays { bare = Num(woods, "bare", 0f), blades = Num(look, "blades", 1f), snow = Num(look, "snow", float.MaxValue), off = Num(woods, "bushes", 1f) == 0f, dry = Num(woods, "dryBushes", 0f) > 0f };
+        }
+
         static void ReadMix(JsonValue list, List<Growth> into)
         {
             if (list == null) return; float sum = 0; foreach (var j in list.Items) sum += Num(j, "share", 1); float at = 0;

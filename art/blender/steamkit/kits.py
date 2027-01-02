@@ -310,6 +310,12 @@ def _logs(m, x0, x1, y0, y1, z0, z1, holes=()):
             for a, b in runs(side, y0 - 0.3, y1 + 0.3, z + r):
                 P.pole(m, (x, a, z + r), (x, b, z + r), r, wood['Y'], n=6)
         z += 2 * r * 0.96
+    board = P.timber('#6e5236')['Z']  # the logs' own brown has no upright square on the sheet, and a new one would move every other
+    for side, a, b, foot, head in holes:  # a board up each side of a door, over the cut ends of the logs
+        if side != 'F' or foot > z0 + 0.4:
+            continue
+        for x, s in ((a, 1), (b, -1)):
+            m.box((min(x - s * 0.02, x + s * 0.04), y0 - 0.1, z0), (max(x - s * 0.02, x + s * 0.04), y0 + 0.24, head + 0.02), board)
 
 
 def _thatched_lod2(name, w, d, top_z, look):
@@ -971,8 +977,8 @@ def gatehouse(spec, lod=0):
     m.box((-door_w / 2 - 0.1, yd - 0.14, ph + door_h), (door_w / 2 + 0.1, yd + 0.14, ph + door_h + 0.18), look.frame['X'])
     m.box((-door_w / 2, yd - 0.06, ph), (door_w / 2, yd + 0.06, ph + 0.2), look.frame['X'])  # the threshold
     P.panel(m, look.sign, (0, yd - 0.1, ph + door_h + 0.42), 1.5, 0.42)
-    # The two leaves, swung in against the passage walls.
-    for sx in (-1, 1):
+    # The two leaves, swung in against the passage walls; a gatehouse whose leaves turn has them as models of their own (yard_leaf).
+    for sx in () if spec.get('bare') else (-1, 1):
         hinge = sx * door_w / 2
         P.panel(m, look.board, (hinge - sx * 0.06, yd + door_w / 4 + 0.05, ph + door_h / 2 + 0.02), door_w / 2, door_h, face=sx * 90, depth=0.06, back=True)
     if lod == 0:
@@ -987,6 +993,17 @@ def gatehouse(spec, lod=0):
                 P.brackets(m, x, y0, zt, look.frame, [((1 if x == x0 else -1), 0)], n=wealth, reach=0.3 + 0.15 * wealth)
     roof_top = _roof(m, look, w, d, top_z, 'hip', roof_lod, eave_reach=0.75, horns=True)
     return m, {'doors': [{'x': 0.0, 'y': round(yd, 3), 'z': round(ph, 3), 'w': door_w, 'h': door_h}], 'storeys': [ph], 'bays': [1, 1], 'roofTop': round(roof_top, 3)}
+
+
+def yard_leaf(spec, lod=0):
+    """One leaf of a courtyard gate, hung at x = 0 and reaching to +x, zero at its foot: the same boards as the gatehouse's own, a ring on each side.
+    It hangs behind the door frame at (-0.9, 0.075) as it is and at (0.9, 0.075) turned half round, 0.02 over the floor (PLINTH)."""
+    look = Look(spec['wealth'], random.Random(spec['seed'])).for_review(spec)
+    m, w, h = kit.Model(spec['name']), spec['w'], spec['h']
+    P.panel(m, look.board, (w / 2, 0.03, h / 2), w - 0.01, h, face=0, depth=0.06, back=True)
+    for s in (-1, 1):
+        m.box((w - 0.17, s * 0.045 - 0.015, h * 0.4), (w - 0.11, s * 0.045 + 0.015, h * 0.4 + 0.14), kit.painted('kitBronze', '#5c5236', scale=5, depth=0.16, rough=0.5))
+    return m
 
 
 # -- street props --------------------------------------------------------------------------------------

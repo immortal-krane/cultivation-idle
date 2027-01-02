@@ -1,13 +1,13 @@
 // The lights of the Ghostlight Fens. After dark a few pale lights hang over the water round whoever walks there. They answer: they keep
 // their distance from one who comes at them and are gone from one who runs, and to one who stands still they come nearer, one by one, and
-// brighten. They never come close, they lead nowhere, and nothing is asked, given or saved.
+// brighten. They never come close, and nothing is asked, given or saved. One of them may lead somewhere (FenLights.Leads.cs).
 //
 // It starts itself. The Lantern Bridge has lights of its own (Wonders.cs): none of these are lit near it.
 using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public sealed class FenLights : MonoBehaviour
+    public sealed partial class FenLights : MonoBehaviour
     {
         const string Fens = "ghostlightFens"; const int Many = 7;
         const float Least = 9f, First = 24f, Out = 46f, Bridge = 140f;
@@ -48,7 +48,7 @@ namespace AscendantDao.Game
         void Update()
         {
             float dark = TileStreamer.HereId == Fens && DayClock.Now != null && Underground.Now == null ? DayClock.Evening(DayClock.Now.hour) : 0f; bool on = dark > 0.35f;
-            if (!on && Lit == 0) return; // by day, and in every other land, this is all it costs
+            if (!on && Lit == 0 && led.lit <= 0f) return; // by day, and in every other land, this is all it costs
             var cam = Camera.main; var follow = cam != null ? cam.GetComponent<FollowCamera>() : null; if (cam == null) return;
             if (root == null) Make();
             var you = follow != null && follow.target != null ? follow.target.position : cam.transform.position; float dt = Time.deltaTime; if (dt <= 0f) return;
@@ -56,7 +56,7 @@ namespace AscendantDao.Game
             bool fight = Hunts.Here != null && Hunts.Here.Threatened, away = Ferry.Sailing || NearBridge(you); if (fight || away) on = false;
             if (on && Time.time >= next) { next = Time.time + 0.6f; Seek(you); }
 
-            int lit = 0, near = -1; float least = float.MaxValue;
+            Leads(you, on, dark, dt); int lit = 0, near = -1; float least = float.MaxValue;
             for (int i = 0; i < Many; i++)
             {
                 var o = all[i]; if (!o.there && o.lit <= 0f) continue;

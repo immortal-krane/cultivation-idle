@@ -426,6 +426,9 @@
    ],
    "wrong": [],
    "entries": {
+    "hollows": [
+     {"id":"coldPinePool","at":[-1141.0,-389.6],"rings":[[0,22.7],[1.6,22.8],[2.6,23.5],[3.7,24.65]],"water":24.3,"walls":"rock","why":"the cold pool, with the green line along its bottom"}
+    ],
     "sites": [
      {
       "id": "coldPineHollow",
@@ -625,9 +628,9 @@
     ],
     "things": {
      "pool": {
-      "at": [-1141.56, -396.67],
+      "at": [-1140.9, -393.8],
       "reach": 2.2,
-      "facing": 244
+      "facing": 357
      },
      "line": {
       "at": [-1129.66, -398.65],
@@ -646,8 +649,9 @@
       "reach": 2.2
      },
      "face": {
-      "at": [-1130.96, -403.07],
-      "reach": 2.2
+      "at": [-1149.7, -403.4],
+      "reach": 2.2,
+      "facing": 278
      },
      "cutter": {
       "at": [-1143.26, -397.92],
@@ -785,17 +789,19 @@
      {
       "id": "greenWakes",
       "model": "greenVein",
-      "at": [-1142.41, -393.24],
-      "facing": 166
+      "at": [-1141.0, -389.4],
+      "facing": 70,
+      "up": 0.08
      }
     ],
     "motions": [
      {
       "piece": "greenLine",
       "model": "greenVein",
-      "at": [-1136.59, -391.79],
+      "at": [-1141.0, -389.6],
       "facing": 166,
-      "how": "show"
+      "how": "show",
+      "up": 0.06
      }
     ]
    },
@@ -1809,8 +1815,9 @@
       "reach": 2.2
      },
      "spoiled": {
-      "at": [-272.36, 650.86],
-      "reach": 2.2
+      "at": [-268.5, 654.5],
+      "reach": 2.2,
+      "facing": 90
      },
      "cart": {
       "at": [-279.59, 651.0],
@@ -2236,8 +2243,9 @@
       "on": "blankStele#1"
      },
      "greatRib": {
-      "at": [-790.13, -819.05],
-      "reach": 2.2
+      "at": [-792.4, -823.4],
+      "reach": 2.2,
+      "facing": 165
      },
      "bench": {
       "at": [-793.18, -810.15],
@@ -2249,8 +2257,9 @@
       "reach": 2.2
      },
      "hollow": {
-      "at": [-789.42, -819.76],
-      "reach": 2.2
+      "at": [-790.6, -823.5],
+      "reach": 2.2,
+      "facing": 195
      }
     },
     "marks": {
@@ -2377,10 +2386,10 @@
     "changed": [
      {
       "id": "ribsAlight",
-      "at": [-790.37, -819.64],
+      "at": [-791.5, -825.3],
       "facing": 22,
       "kind": "light",
-      "up": 3.2
+      "up": 2
      }
     ]
    },
@@ -2601,8 +2610,9 @@
       "reach": 2.2
      },
      "press": {
-      "at": [955.57, -777.38],
-      "reach": 2.2
+      "at": [961.0, -788.7],
+      "reach": 2.2,
+      "facing": 110
      },
      "dark": {
       "at": [965.03, -778.89],
@@ -3568,8 +3578,9 @@
       "reach": 2.2
      },
      "walk": {
-      "at": [1053.81, 965.35],
-      "reach": 2.2
+      "at": [1053.4, 969.5],
+      "reach": 2.2,
+      "facing": 90
      }
     },
     "marks": {
@@ -3937,6 +3948,26 @@
    ],
    "wrong": [],
    "entries": {
+    "mounds": [
+     {"at":[1231.75,1163.59],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1236.04,1161.03],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1240.34,1158.47],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1244.63,1155.91],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1248.93,1153.35],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1253.22,1150.79],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1257.52,1148.23],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1261.81,1145.67],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1266.11,1143.11],"radius":9,"level":75,"ease":4,"why":"the floor of The Seclusion Terrace"},
+     {"at":[1262.3,1155.27],"radius":4.5,"level":75,"ease":3,"why":"where the rope comes up to The Seclusion Terrace"}
+    ],
+    "places": [
+     {"id":"azureSeclusion","name":"The Seclusion Terrace","model":"seclusionHouse","size":[8.8,10.8,5.6],"near":[1230.12,1162.81],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8},
+     {"id":"azureSeclusion2","name":"a house of the terrace","of":"azureSeclusion","model":"seclusionHouse","size":[8.8,10.8,5.6],"near":[1239.14,1157.43],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8},
+     {"id":"azureSeclusion3","name":"a house of the terrace","of":"azureSeclusion","model":"seclusionHouse","size":[8.8,10.8,5.6],"near":[1248.16,1152.06],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8},
+     {"id":"azureSeclusion4","name":"a house of the terrace","of":"azureSeclusion","model":"seclusionHouse","size":[8.8,10.8,5.6],"near":[1257.18,1146.68],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8},
+     {"id":"azureSeclusion5","name":"the fifth house","of":"azureSeclusion","model":"seclusionHouseSealed","size":[8.8,10.8,5.6],"near":[1266.2,1141.31],"to":0,"rise":0,"on":"level","exact":true,"facing":210.8},
+     {"id":"azureSeclusion6","name":"the rope with the basket","of":"azureSeclusion","model":"basketLiftHead","size":[2.5,6,4.4],"near":[1264.4,1158.79],"to":0,"rise":0,"on":"level","exact":true,"facing":30.8}
+    ],
     "roads": [
      {
       "id": "azureSeclusionLane",
@@ -4013,13 +4044,13 @@
       "day": [
        {
         "hours": [6, 15.4],
-        "at": [1256.15, 1172.41],
+        "at": [1240.42, 1164.47],
         "facing": 181,
         "does": "drills"
        },
        {
         "hours": [15.4, 19],
-        "at": [1259.31, 1165.55],
+        "at": [1253.64, 1156.36],
         "facing": 316,
         "does": "stands"
        }
@@ -4028,76 +4059,79 @@
     ],
     "things": {
      "fifth": {
-      "at": [1245.85, 1168.87],
-      "reach": 2.2
+      "at": [1267.38, 1143.28],
+      "reach": 2.2,
+      "facing": 211
      },
      "bench": {
-      "at": [1263.97, 1175.68],
+      "at": [1247.43, 1160.99],
       "reach": 2.2,
-      "facing": 21
+      "facing": 211
      },
      "wayUp": {
-      "at": [1263.97, 1176.68],
-      "reach": 2.2
+      "at": [1260.85, 1156.95],
+      "reach": 2.2,
+      "facing": 31
      },
      "mat": {
-      "at": [1245.85, 1169.87],
-      "reach": 2.2
+      "at": [1256.09, 1145.24],
+      "reach": 2.2,
+      "facing": 211
      }
     },
     "marks": {
      "house1": {
-      "at": [1250.67, 1208.7],
+      "at": [1233.65, 1168.74],
       "reach": 1.8
      },
      "house2": {
-      "at": [1280.48, 1191.06],
+      "at": [1242.67, 1163.36],
       "reach": 1.8
      },
      "house3": {
-      "at": [1280.47, 1150.71],
+      "at": [1251.69, 1157.98],
       "reach": 1.8
      },
      "house4": {
-      "at": [1261.82, 1128.72],
+      "at": [1260.71, 1152.61],
       "reach": 1.8
      },
      "house5": {
-      "at": [1224.41, 1143.89],
+      "at": [1269.73, 1147.23],
       "reach": 1.8
      },
      "sill": {
-      "at": [1218.83, 1183.88],
+      "at": [1241.4, 1158.3],
       "reach": 1.8
      },
      "dust": {
-      "at": [1231.59, 1152.06],
+      "at": [1255.07, 1145.49],
       "reach": 1.8
      },
      "tally": {
-      "at": [1254.16, 1198.39],
+      "at": [1257.69, 1143.82],
       "reach": 1.8
      },
      "ricebowl": {
-      "at": [1280.5, 1155.68],
+      "at": [1255.58, 1147.52],
       "reach": 1.8
      },
      "tread1": {
-      "at": [1226.52, 1167.5],
+      "at": [1258.18, 1163.75],
       "reach": 1.8
      },
      "tread2": {
-      "at": [1270.06, 1195.06],
+      "at": [1259.57, 1171.62],
       "reach": 1.8
      },
      "tread3": {
-      "at": [1270.06, 1195.06],
+      "at": [1260.96, 1179.5],
       "reach": 1.8,
       "leave": 6,
       "facing": 21
      },
      "tread4": {
-      "at": [1226.52, 1170.5],
+      "at": [1262.7, 1189.35],
       "reach": 1.8
      }
     },
@@ -4106,14 +4140,15 @@
      {
       "id": "terraceSteps",
       "model": "placeStair_cliff_0",
-      "at": [1260.0, 1175.0],
-      "facing": 30
+      "at": [1257.54, 1177.97],
+      "facing": 280,
+      "up": 0.4
      },
      {
       "id": "ownSlate",
       "model": "landStake",
-      "at": [1245.21, 1169.88],
-      "facing": 91
+      "at": [1259.82, 1147.79],
+      "facing": 31
      }
     ]
    },
@@ -5579,7 +5614,7 @@
      {
       "id": "trackStrip",
       "model": "trackSand",
-      "at": [-785.57, 634.39],
+      "at": [-789.5, 642.2],
       "facing": 14
      }
     ]

@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public sealed class Doorway : MonoBehaviour
+    public sealed partial class Doorway : MonoBehaviour
     {
         /// <summary>Every doorway of the tiles that are in (the checks and the tour go through them).</summary>
         public static readonly List<Doorway> All = new List<Doorway>();
@@ -82,7 +82,7 @@ namespace AscendantDao.Game
         /// <summary>For the check: as if one of its people were coming home now, for so many seconds.</summary>
         public void Expect(float seconds) { holdOpen = Time.time + seconds; for (int k = 0; k < held.Length; k++) held[k] = holdOpen; }
         /// <summary>Out of hours its door still opens for its own people. A stranger does not come in behind them: for one who is not in, and has not just stepped out, the way stays shut.</summary>
-        bool Theirs { get { return !Trading && !In && Time.time - wasIn > 1.5f && Force <= 0; } }
+        bool Theirs { get { return (!Trading || Barred) && !In && Time.time - wasIn > 1.5f && Force <= 0; } }
         float wasIn = -10f;
         /// <summary>How many of its people are in.</summary>
         public int People { get { return family != null ? family.Count : 0; } }
@@ -200,7 +200,7 @@ namespace AscendantDao.Game
         {
             for (int k = 0; k < ways.Length; k++)
             {
-                var at = ways[k].at.position; float m = Vector3.Distance(you, at); by[k] = Trading && m < 3.2f || In && m < 3f || Force > 0;
+                var at = ways[k].at.position; float m = Vector3.Distance(you, at); by[k] = Trading && !Barred && m < 3.2f || In && m < 3f || Force > 0;
                 if (ways[k].leaves.Length > 0 && far < 40f && crowd != null && crowd.AnyoneAt(at, 1.5f)) held[k] = Time.time + 1f;
             }
         }
@@ -250,7 +250,7 @@ namespace AscendantDao.Game
                 if (plan == null && coming == null && far < reach) coming = Resources.LoadAsync<GameObject>(room);
                 else if (plan != null && far > reach + 10f) Leave();
                 // Somebody going in or out: one of the household, or of the crowd, at the sill.
-                near = Trading && far < 3.2f || Occupied && far < 4f && (you - DoorAt).sqrMagnitude < 9f || Force > 0;
+                near = Trading && !Barred && far < 3.2f || Occupied && far < 4f && (you - DoorAt).sqrMagnitude < 9f || Force > 0;
                 asleep = plan == null && coming == null && far > 60f && Ajar <= 0f; if (asleep) next = Time.time + 1f + seed % 10 * 0.03f;
                 if (leaves.Length > 0 && far < 40f && crowd != null && crowd.AnyoneAt(DoorAt, 1.5f)) holdOpen = Time.time + 1f;
                 if (Great) { AtDoors(you, far); if (Force >= 0) away = Off(you); }

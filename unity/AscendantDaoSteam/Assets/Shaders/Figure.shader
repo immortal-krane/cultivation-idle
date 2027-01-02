@@ -119,10 +119,24 @@ Shader "AscendantDao/Figure"
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
+            // The cultivator's robe and hair at speed (RobeTrail.cs): what hangs behind the line from their hips to their head is drawn
+            // back a few centimetres and flutters. Nothing before that line moves, so no leg comes through. All zero at a stand.
+            float4 _Rush, _RushAt, _RushLean; // the way they go and how strongly; their hips and how far under them it begins; from hips to head, and a clock
+
+            float3 Trail(float3 p)
+            {
+                if (_Rush.w < 0.01) return p;
+                float3 d = p - _RushAt.xyz; d.xz -= _RushLean.xz * saturate(d.y / max(_RushLean.y, 0.2));
+                float behind = -dot(d.xz, _Rush.xz), aside = abs(d.x * _Rush.z - d.z * _Rush.x);
+                float much = saturate((behind - 0.05) / 0.3) * (1 - smoothstep(0.24, 0.4, aside)) * (1 - smoothstep(0.7, 1.0, behind)) * smoothstep(0, 0.35, d.y + _RushAt.w) * (1 - smoothstep(1.1, 1.4, d.y)) * _Rush.w;
+                float wave = sin(_RushLean.w + behind * 9 + d.y * 5), side = sin(_RushLean.w * 0.7 + behind * 7 - d.y * 4);
+                return p + much * (float3(-_Rush.x, 0.25, -_Rush.z) * (0.05 + 0.015 * wave) + float3(_Rush.z, 0, -_Rush.x) * 0.02 * side);
+            }
+
             Varyings Vert(Attributes v)
             {
                 Varyings o; UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.positionWS = TransformObjectToWorld(v.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.positionWS); o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.positionWS = Trail(TransformObjectToWorld(v.positionOS.xyz)); o.positionCS = TransformWorldToHClip(o.positionWS); o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.uv = float3(TRANSFORM_TEX(v.uv, _BaseMap), ComputeFogFactor(o.positionCS.z)); return o;
             }
 

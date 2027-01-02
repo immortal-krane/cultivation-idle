@@ -352,7 +352,7 @@
       "height": 159,
       "reach": 90,
       "map": {"depth": 3, "known": "found"},
-      "buildings": {"placeStair_cliff_0": 2, "placeStair_cliff_1": 2, "minerC": 1, "countryShed": 1, "seatStone": 1},
+      "buildings": {"minerC": 1, "countryShed": 1, "seatStone": 1},
       "needs": [],
       "people": {"oldMan": 1, "discipleMale": 1, "discipleFemale": 1},
       "do": [{"service": "talk"}, {"service": "seat"}, {"service": "story"}, {"service": "gather", "of": ["cut_cloud_pine", "mine_spirit_jade"]}, {"service": "new", "kind": "course", "what": "climb under a weight of qi that grows by the hundred steps"}],
@@ -4728,6 +4728,24 @@
       "realm": 3,
       "access": {"is": "hidden", "by": ["boat"]},
       "links": ["thousandIsles:pearlQuay"]
+    },
+    {
+      "id": "thousandIsles:hollowRock",
+      "land": "thousandIsles",
+      "category": "village",
+      "group": 5,
+      "at": [8412, -2815],
+      "height": 1,
+      "reach": 34,
+      "map": {"depth": 3, "known": "found"},
+      "buildings": {"pirateRock": 1, "pirateVillage": 1},
+      "needs": [],
+      "people": {"merchant": 1, "fisherman": 1, "host": 1, "porter": 1, "oldMan": 1, "townswoman": 1},
+      "do": [{"service": "talk"}],
+      "resources": [],
+      "realm": 3,
+      "access": {"is": "hidden", "by": ["boat"]},
+      "links": ["thousandIsles:unlitSteps"]
     },
     {
       "id": "thousandIsles:lampNobodyLit",

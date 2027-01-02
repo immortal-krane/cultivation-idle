@@ -24,7 +24,7 @@ namespace AscendantDao.Game
         {
             Mended.Settle(this);
             if (kind == "light") { Make("changed light", Errand.Lantern, true); var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = new Vector3(0f, 0.3f, 0.1f); l.type = LightType.Point; l.range = 9f; l.color = new Color(1f, 0.76f, 0.45f); l.shadows = LightShadows.None; }
-            else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { (up > 0.3f || flatPool ? Make("changed water", Pool, false) : Make("changed water in stones", Rimmed, false)).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = Make("changed fall", Fall, false); fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
+            else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { (flatPool ? Make("changed water", Pool, false) : Make("changed water in stones", Rimmed, false)).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = rod ? Make("changed fall", Fall, false) : Make("changed fall in strands", Strands, false); if (!rod) { strands = fall; drops = new HandBits(); } fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
             if (id != null && (id.IndexOf('+') >= 0 || id.StartsWith("not:", System.StringComparison.Ordinal))) ids = id.Split('+'); if (dark) Make("changed dark", h => h.Turned(new Vector3(0f, 0.06f, 0f), HandMesh.Ink("#0e0c0b"), 14, new Vector2(0f, 0f), new Vector2(1.15f, 0f)), false);
             if (Resting.Is(kind)) beasts = Resting.On(gameObject, kind);
             skins = GetComponentsInChildren<Renderer>(true); solids = GetComponentsInChildren<Collider>(true); lamps = GetComponentsInChildren<Light>(true); Show(false);
@@ -46,6 +46,33 @@ namespace AscendantDao.Game
             string[] stone = { "#5b5550", "#4a4541", "#6a635b" }; for (int i = 0; i < 17; i++) { float a = (i + 0.3f * (i * 5 % 3 - 1)) * Mathf.PI * 2f / 17f, r = 1.5f + 0.07f * (i * 7 % 3 - 1), wide = 0.42f + 0.07f * (i * 5 % 4); h.Lump(new Vector3(Mathf.Cos(a) * r, 0.05f, Mathf.Sin(a) * r), new Vector3(wide, 0.2f + 0.05f * (i * 3 % 4), wide * 0.85f), HandMesh.Ink(stone[i * 2 % 3]), 40 + i); }
         }
         static readonly bool flatPool = Route.Flag("-flatpool");
+        static readonly bool rod = Route.Flag("-rodfall"); Transform strands; HandBits drops; float splash;
+        /// <summary>Water falling a metre: strands wound about each other, ragged, thin where it leaves the lip and wider below. Turned, they seem to run down (LateUpdate).</summary>
+        static void Strands(HandMesh h)
+        {
+            string[] ink = { "#8fb4b6", "#a9c8c8", "#c6dddb", "#9bbfc0", "#dcebe8" };
+            for (int s = 0; s < 5; s++)
+            {
+                float turn = s * Mathf.PI * 0.4f, wide = 0.035f + 0.012f * (s * 2 % 3); Vector3 was = Vector3.zero; for (int i = 0; i <= 14; i++)
+                {
+                    float y = 1f - i / 14f, a = turn + (1f - y) * (5.5f + 0.6f * s), r = 0.03f + 0.075f * (1f - y); var p = new Vector3(Mathf.Cos(a) * r, 0.03f + 0.97f * y, Mathf.Sin(a) * r);
+                    if (i > 0 && (i + s * 3) % 9 != 0) h.Rod(was, p, wide * (1f - 0.45f * y), wide * (1f - 0.45f * y), HandMesh.Ink(ink[(s + i) % 5]), HandMesh.Ink(ink[(s + i + 1) % 5]), 5); was = p;
+                }
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (strands == null || !shown) return; var cam = Camera.main; if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > 3600f) return;
+            strands.localRotation = Quaternion.Euler(0f, Time.time * 420f % 360f, 0f);
+            if (Time.time >= splash)
+            {
+                splash = Time.time + 0.16f; var foot = transform.position + Vector3.down * (up - 0.08f); drops.Throw(HandBits.Sort.Drops, foot, Vector3.up * 1.2f, 0.9f, 0.5f, 0.035f, 0.5f, new Color(0.86f, 0.95f, 0.96f, 0.8f), new Color(0.7f, 0.86f, 0.88f, 0.6f), foot.y);
+                if (Random.value < 0.25f) drops.Throw(HandBits.Sort.Rings, foot, Vector3.zero, 0f, 0.6f, 0.7f, 1.2f, new Color(0.9f, 0.97f, 0.97f, 0.5f), new Color(0.75f, 0.88f, 0.9f, 0.3f), foot.y);
+            }
+            drops.Draw(0);
+        }
+
         static void Fall(HandMesh h) { h.Rod(new Vector3(0f, 0.05f, 0f), new Vector3(0f, 1f, 0f), 0.09f, 0.05f, HandMesh.Ink("#a9c8c8")); }
         /// <summary>Earth that a rake has been drawn over: low ridges, side by side.</summary>
         static void Raked(HandMesh h) { for (int i = 0; i < 9; i++) h.Box(new Vector3((i - 4) * 0.24f, 0.01f, 0f), new Vector3(0.17f, 0.08f, 1.7f), HandMesh.Ink(i % 2 == 0 ? "#6b5238" : "#745b40"), Quaternion.identity, 0.45f, 0.95f); }
@@ -122,6 +149,15 @@ namespace AscendantDao.Game
         }
         string[] bare; int tries;
 
+        /// <summary>A kiln yard is one place: when its fires are out, no chimney of it smokes, not only the one the plan names. Hearths lights every kiln by what it is, so it has to ask. `-kilnsmoke`: as it was.</summary>
+        internal static bool Out(Vector3 chimney)
+        {
+            if (kilns) return false; for (int i = 0; i < All.Count; i++) { var c = All[i]; if (c.kind == "smokeOff" && (c.shown || c.tried) && Beings.Flat(c.transform.position, chimney) < Yard) return true; } return false;
+        }
+        const float Yard = 45f; static readonly bool kilns = Route.Flag("-kilnsmoke");
+        /// <summary>For the checks: as if it had been done.</summary>
+        [System.NonSerialized] internal bool tried;
+
         /// <summary>Every one of the tiles that are in, for what moves some of them (School.Moves.cs).</summary>
         internal static readonly System.Collections.Generic.List<Changed> All = new System.Collections.Generic.List<Changed>();
         bool veiled, nightly; float dims = 1f; Light beam;
@@ -156,7 +192,7 @@ namespace AscendantDao.Game
         {
             if (Time.time < next) return; next = Time.time + 0.5f; int now = Now(); if (now > 0 && Roofs && !laid) Lay(); if (now >= 0) Show(now > 0 && !veiled && (!Roofs || laid));
             if (beasts != null) beasts.wanted = shown;
-            bool burns = kind == "smoke" || kind == "steam" ? shown : kind == "smokeOff" && !shown; if (smokes != burns && Hearths.Smoke(transform, burns, kind == "steam")) smokes = burns;
+            bool burns = kind == "smoke" || kind == "steam" ? shown : kind == "smokeOff" && !shown && !tried; if (smokes != burns && Hearths.Smoke(transform, burns, kind == "steam")) smokes = burns;
             if (shown) foreach (var l in lamps) l.intensity = Lit * dims;
         }
         void Show(bool on) { if (on == shown) return; shown = on; if (paper == null) Papers(); if (paper.Length > 0) { if (on) Unlit.Remove(this); else if (!Unlit.Contains(this)) Unlit.Add(this); } foreach (var r in skins) if (r != null) r.enabled = on; foreach (var c in solids) if (c != null) c.enabled = on; foreach (var l in lamps) if (l != null) l.enabled = on; if (beam != null) beam.enabled = on; }

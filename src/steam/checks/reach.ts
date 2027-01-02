@@ -67,8 +67,10 @@ export class Reach {
   private readonly days = new Map<string, boolean>();
   private grew = false;
   readonly g: Graph;
-  constructor(g: Graph) {
+  /** `had`: what can be had and done already, from elsewhere. */
+  constructor(g: Graph, had: ReadonlyMap<string, Way[]> = new Map()) {
     this.g = g;
+    for (const [fact, ways] of had) this.facts.set(fact, ways);
     this.events = new Map(g.events.map((e) => [e.id, e]));
     this.roams = new Map(g.defs.roams.map((r) => [r.id, r]));
     for (const id of g.given) this.add(`did ${id}`, FREE);
@@ -327,16 +329,18 @@ export class Reach {
         const at = `${spot.id}.${who.id}`;
         if (who.seen || who.comes || who.hours) out.push({ at, when: [], spot, who });
         who.lines.forEach((l, i) => { if (l.when || l.hours || l.sky) out.push({ at: `${at} lines[${i}]`, when: l.when ?? [], spot, who, ...(l.hours && { hours: [l.hours] }), sky: l.sky }); });
-        for (const q of who.asks ?? []) if (q.when) out.push({ at: `${at} asks.${q.id}`, when: q.when, spot, who });
+        for (const q of who.asks ?? []) { if (q.when) out.push({ at: `${at} asks.${q.id}`, when: q.when, spot, who }); (q.by ?? []).forEach((b, i) => out.push({ at: `${at} asks.${q.id} by[${i}]`, when: [...(q.when ?? []), ...b.when], spot, who })); }
         works(at, spot, who.works, { who });
       }
       for (const x of spot.things) {
         const at = `${spot.id}.${x.id}`, before = x.hidden?.until ?? [];
         if (before.length) out.push({ at, when: before, spot });
         x.text.forEach((t, i) => { if (t.when) out.push({ at: `${at} text[${i}]`, when: [...before, ...t.when], spot }); });
+        for (const q of x.asks ?? []) if (q.when) out.push({ at: `${at} asks.${q.id}`, when: [...before, ...q.when], spot });
         works(at, spot, x.works, {}, before);
       }
       for (const c of spot.changed ?? []) out.push({ at: `${spot.id} changed.${c.id}`, when: c.when, spot });
+      for (const c of spot.doors ?? []) out.push({ at: `${spot.id} doors.${c.id}`, when: c.when, spot });
     }
     const of = new Map(this.g.spots.map((x) => [x.id, x])), { defs } = this.g;
     const def = (d: { id: string; place: string }, what: string, when: Ask[] | undefined) => { if (when) out.push({ at: `${d.id} ${what}`, when, spot: of.get(d.place) ?? NOWHERE }); };

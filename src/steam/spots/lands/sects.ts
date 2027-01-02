@@ -8,6 +8,7 @@
 // The Returning Lamp is visited and not joined. Its approved people are lore/lamp.ts; those here are others. Nobody knows who
 // killed the old sect of that valley, or its name, and nothing may hint at either.
 import type { Spot } from '../types';
+import { HALL_ASKS, HALL_FOR, STONE_ASKS } from '../doorAndRoot';
 
 const AZURE = 'azureFoothills:azure';
 const PILL = 'emberWastes:pill';
@@ -203,7 +204,7 @@ export const SECTS_SPOTS: Spot[] = [
     id: `${AZURE}Supreme`,
     people: [
       {
-        id: 'uncle', name: 'Uncle Yin of the Lamps', who: 'He keeps the hall of past heads, and is on better terms with them than with the living one.', look: 'oldMan', offers: [`${AZURE}Supreme.order`],
+        id: 'uncle', name: 'Uncle Yin of the Lamps', who: 'He keeps the hall of past heads, and is on better terms with them than with the living one.', look: 'oldMan', offers: [`${AZURE}Supreme.order`], asks: STONE_ASKS,
         lines: [
           { says: 'They all have the same nose. The painter used his own, because he had it by him. The rest is very like, I am told.' },
           { says: 'I say good night to them in order now. It is quicker, and nobody sulks.', when: [{ did: `${AZURE}Supreme.order` }] },
@@ -994,8 +995,9 @@ export const SECTS_SPOTS: Spot[] = [
       { id: 'hall', name: 'The steps of the hall', use: 'Look up', text: [
         { says: ['Seven towers with seven red lights. Two guards look at you, and one of them, without moving his face, shakes his head.'] },
         { says: ['The guards let you by. “Wipe your feet,” says one of them, out of the corner of his mouth. “It shows, on the black.”'], when: [{ sect: 'bloodMoon' }, { sectRank: 1 }] },
-      ] },
+      ], asks: HALL_ASKS },
     ],
+    doors: [{ id: 'hallOpen', when: HALL_FOR }],
   },
   {
     id: `${MOON}Piles`,

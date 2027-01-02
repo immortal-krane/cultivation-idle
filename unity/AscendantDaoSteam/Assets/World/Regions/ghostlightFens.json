@@ -1,5 +1,18 @@
 {
-  "loose": {"bushes": 0.9, "soil": 0.3, "floor": 0.6, "stand": [{"what": "waysideShrine", "at": [-1330,-4655], "face": 206}, {"what": "kilnChimney", "at": [-150,-5318], "face": 34}, {"what": "reefLight", "at": [-613,-6120], "face": 326}, {"what": "lampFloatLit", "at": [-3108,-5434], "face": 0, "wet": 0}, {"what": "lampFloatLit", "at": [-3099,-5436.4], "face": 30, "wet": 0}, {"what": "lampFloatLit", "at": [-3092.4,-5443], "face": 60, "wet": 0}, {"what": "lampFloatLit", "at": [-3090,-5452], "face": 90, "wet": 0}, {"what": "lampFloatLit", "at": [-3092.4,-5461], "face": 120, "wet": 0}, {"what": "lampFloatLit", "at": [-3099,-5467.6], "face": 150, "wet": 0}, {"what": "lampFloatLit", "at": [-3117,-5467.6], "face": 210, "wet": 0}, {"what": "lampFloatLit", "at": [-3123.6,-5461], "face": 240, "wet": 0}, {"what": "lampFloatLit", "at": [-3126,-5452], "face": 270, "wet": 0}, {"what": "lampFloatLit", "at": [-3123.6,-5443], "face": 300, "wet": 0}, {"what": "lampFloatLit", "at": [-3117,-5436.4], "face": 330, "wet": 0}, {"what": "lampFloatLit", "at": [-3100.9,-5430.1], "face": 18, "wet": 0}, {"what": "lampFloatLit", "at": [-3089.4,-5438.5], "face": 54, "wet": 0}, {"what": "lampFloatLit", "at": [-3085,-5452], "face": 90, "wet": 0}, {"what": "lampFloatLit", "at": [-3089.4,-5465.5], "face": 126, "wet": 0}, {"what": "lampFloatLit", "at": [-3126.6,-5465.5], "face": 234, "wet": 0}, {"what": "lampFloatLit", "at": [-3131,-5452], "face": 270, "wet": 0}, {"what": "lampFloatLit", "at": [-3126.6,-5438.5], "face": 306, "wet": 0}, {"what": "lampFloatLit", "at": [-3115.1,-5430.1], "face": 342, "wet": 0}, {"what": "shadeLotusPads", "at": [-3104.4,-5431.8], "face": 10, "wet": 0.02}, {"what": "shadeLotusPads", "at": [-3092.3,-5438.8], "face": 50, "wet": 0.02}, {"what": "shadeLotusPads", "at": [-3092.3,-5465.2], "face": 130, "wet": 0.02}, {"what": "shadeLotusPads", "at": [-3127.3,-5459], "face": 250, "wet": 0.02}, {"what": "shadeLotusPads", "at": [-3127.3,-5445], "face": 290, "wet": 0.02}]},
+  "loose": {"bushes": 0.9, "soil": 0.3, "floor": 0.6, "stand": [{"what": "waysideShrine", "at": [-1330,-4655], "face": 206}, {"what": "kilnChimney", "at": [-150,-5318], "face": 34}, {"what": "reefLight", "at": [-613,-6120], "face": 326}, {"what": "lampFloatLit", "at": [-3108,-5434], "face": 0, "wet": 0}, {"what": "lampFloatLit", "at": [-3099,-5436.4], "face": 30, "wet": 0}, {"what": "lampFloatLit", "at": [-3092.4,-5443], "face": 60, "wet": 0}, {"what": "lampFloatLit", "at": [-3090,-5452], "face": 90, "wet": 0}, {"what": "lampFloatLit", "at": [-3092.4,-5461], "face": 120, "wet": 0}, {"what": "lampFloatLit", "at": [-3099,-5467.6], "face": 150, "wet": 0}, {"what": "lampFloatLit", "at": [-3117,-5467.6], "face": 210, "wet": 0}, {"what": "lampFloatLit", "at": [-3123.6,-5461], "face": 240, "wet": 0}, {"what": "lampFloatLit", "at": [-3126,-5452], "face": 270, "wet": 0}, {"what": "lampFloatLit", "at": [-3123.6,-5443], "face": 300, "wet": 0}, {"what": "lampFloatLit", "at": [-3117,-5436.4], "face": 330, "wet": 0}, {"what": "lampFloatLit", "at": [-3100.9,-5430.1], "face": 18, "wet": 0}, {"what": "lampFloatLit", "at": [-3089.4,-5438.5], "face": 54, "wet": 0}, {"what": "lampFloatLit", "at": [-3085,-5452], "face": 90, "wet": 0}, {"what": "lampFloatLit", "at": [-3089.4,-5465.5], "face": 126, "wet": 0}, {"what": "lampFloatLit", "at": [-3126.6,-5465.5], "face": 234, "wet": 0}, {"what": "lampFloatLit", "at": [-3131,-5452], "face": 270, "wet": 0}, {"what": "lampFloatLit", "at": [-3126.6,-5438.5], "face": 306, "wet": 0}, {"what": "lampFloatLit", "at": [-3115.1,-5430.1], "face": 342, "wet": 0}, {"what": "shadeLotusPads", "at": [-3104.4,-5431.8], "face": 10, "wet": 0.02}, {"what": "shadeLotusPads", "at": [-3092.3,-5438.8], "face": 50, "wet": 0.02}, {"what": "shadeLotusPads", "at": [-3092.3,-5465.2], "face": 130, "wet": 0.02}, {"what": "shadeLotusPads", "at": [-3127.3,-5459], "face": 250, "wet": 0.02}, {"what": "shadeLotusPads", "at": [-3127.3,-5445], "face": 290, "wet": 0.02},
+    {"what":"whiteShrine","at":[-1887,-5428.9],"face":45,"within":6},
+    {"what":"whiteShrine","at":[-1685.7,-5637],"face":50,"within":6},
+    {"what":"whiteShrine","at":[-1555.2,-5824.3],"face":60,"within":6},
+    {"what":"whiteShrine","at":[-1410.5,-6158.6],"face":51,"within":6},
+    {"what":"whiteShrine","at":[-1326.8,-6252.1],"face":29,"within":6},
+    {"what":"longVat","at":[-180,-5338],"face":0,"within":16},
+    {"what":"brewVat","at":[-187,-5338],"face":0,"within":16},
+    {"what":"waxPan","at":[-178,-5342.5],"face":90,"within":16},
+    {"what":"waxPan","at":[-181.5,-5342.5],"face":90,"within":16},
+    {"what":"candleRack","at":[-185,-5343],"face":0,"within":16},
+    {"what":"candleRack","at":[-188.5,-5343],"face":0,"within":16},
+    {"what":"candleRack","at":[-185,-5346],"face":0,"within":16},
+    {"what":"candleRack","at":[-188.5,-5346],"face":0,"within":16}]},
   "land": "ghostlightFens",
   "spots": ["all"], "newFloors": "even",
   "stands": [
@@ -28,7 +41,7 @@
       {"what":"netRack","at":[-2134.6,-6145],"face":136}, {"what":"postLanternCream","at":[-2116.6,-6144.7],"face":126}, {"what":"crabPot","at":[-2065,-6119],"face":330}, {"what":"crabPot","at":[-2151.7,-6149.7],"face":103},
       {"what":"crabPot","at":[-2112,-6139.6],"face":240}, {"what":"crabPot","at":[-2083.4,-6134.7],"face":146}, {"what":"namedOars","at":[-2080,-6126],"face":278}, {"what":"goodsBaskets","at":[-2122,-6141.6],"face":216},
       {"what":"goodsBaskets","at":[-2124.2,-6139.8],"face":36}, {"what":"ropeDrum","at":[-2097,-6146.3],"face":194}, {"what":"driftwoodA","at":[-2171.6,-6147.2],"face":211}, {"what":"driftwoodA","at":[-2149.4,-6151.3],"face":63},
-      {"what":"driftwoodB","at":[-2081.5,-6134],"face":31}, {"what":"driftwoodB","at":[-2085,-6134],"face":278}, {"what":"marshPunt","at":[-2086.1,-6123.3],"face":158,"wet":0}, {"what":"marshPunt","at":[-2092,-6136.7],"face":222,"wet":0},
+      {"what":"driftwoodB","at":[-2081.5,-6134],"face":31}, {"what":"driftwoodB","at":[-2085,-6134],"face":278}, {"what":"marshPunt","at":[-2086.1,-6123.3],"face":158,"wet":0}, {"what":"marshPunt","at":[-2099.5,-6127.5],"face":222,"wet":0},
       {"what":"nature/reedClump","at":[-2169.1,-6147.1],"size":1.79}, {"what":"nature/reedClump","at":[-2169,-6148.4],"size":1.33}, {"what":"nature/reedClump","at":[-2125.3,-6137.8],"size":1.33}, {"what":"nature/reedClump","at":[-2125.4,-6137],"size":0.97},
       {"what":"nature/reedClump","at":[-2124.1,-6133.4],"size":1.55}, {"what":"nature/reedClump","at":[-2086.5,-6137],"size":1.69}, {"what":"nature/reedClump","at":[-2085.8,-6137.5],"size":1.28}, {"what":"nature/reedClump","at":[-2085.5,-6137.3],"size":0.9},
       {"what":"nature/reedClump","at":[-2092.2,-6141.6],"size":1.23}, {"what":"nature/reedClump","at":[-2091.6,-6142.5],"size":1.63}, {"what":"nature/reedClump","at":[-2066.3,-6120.9],"size":1.45}, {"what":"nature/reedClump","at":[-2065.4,-6120.3],"size":1.63},
@@ -192,7 +205,10 @@
       {"what":"drownedHouseA","at":[-1645.2,-4880.7],"face":200,"wet":-1.48,"lean":4},
       {"what":"drownedHouseC","at":[-1866,-5420],"face":35,"wet":-2.32,"lean":-5},
       {"what":"drownedHouseB","at":[-2380,-5460],"face":120,"wet":-2.35,"lean":3},
-      {"what":"drownedHouseA","at":[-2577.3,-5630],"face":310,"wet":-1.87,"lean":-4}
+      {"what":"drownedHouseA","at":[-2577.3,-5630],"face":310,"wet":-1.87,"lean":-4},
+      {"what":"drownedHouseA","at":[-3820,-4600],"face":115,"wet":-1.5,"lean":5},
+      {"what":"drownedHouseB","at":[-3835,-4733],"face":40,"wet":-2.35,"lean":-4},
+      {"what":"drownedHouseC","at":[-3872,-4625],"face":80,"wet":-2.1,"lean":6}
     ] },
     { "set": "the bride's ways", "why": "torn red and fallen lanterns where her boat went by, more of them the nearer the hall", "things": [
       {"what":"clothTornRed","at":[-916.8,-6213.9],"face":268},
@@ -208,6 +224,35 @@
       {"what":"stoneLantern","at":[-893,-6438],"face":0},
       {"what":"clothTornRed","at":[-926,-6450],"face":60},
       {"what":"lanternFallen","at":[-884,-6446],"face":20}
+    ] },
+    { "set": "the Brides' Causeway", "why": "FE2: torn red and fallen lanterns all the way her boat went, closer together the nearer the bride", "things": [
+      {"what":"clothTornRed","at":[-2063.2,-5226.3],"face":214},
+      {"what":"lanternFallen","at":[-2028.7,-5284.7],"face":57},
+      {"what":"clothTornRed","at":[-1979.1,-5327.5],"face":224},
+      {"what":"lanternFallen","at":[-1891.7,-5414.9],"face":248},
+      {"what":"clothTornRed","at":[-1853.8,-5459.6],"face":55},
+      {"what":"clothTornRed","at":[-1810.5,-5496.1],"face":222},
+      {"what":"lanternFallen","at":[-1775.6,-5537.8],"face":29},
+      {"what":"clothTornRed","at":[-1735.2,-5571.4],"face":246},
+      {"what":"clothTornRed","at":[-1704.7,-5611.8],"face":58},
+      {"what":"lanternFallen","at":[-1669.7,-5645.7],"face":225},
+      {"what":"clothTornRed","at":[-1643.2,-5684.5],"face":32},
+      {"what":"clothTornRed","at":[-1610.4,-5715.8],"face":249},
+      {"what":"clothTornRed","at":[-1551.5,-5827.2],"face":40},
+      {"what":"lanternFallen","at":[-1528.1,-5858.5],"face":257},
+      {"what":"clothTornRed","at":[-1448.3,-6080],"face":43},
+      {"what":"clothTornRed","at":[-1432.6,-6104.6],"face":260},
+      {"what":"lanternFallen","at":[-1426,-6132],"face":67},
+      {"what":"clothTornRed","at":[-1407.5,-6151.8],"face":218},
+      {"what":"clothTornRed","at":[-1395.1,-6175],"face":75},
+      {"what":"lanternFallen","at":[-1375.8,-6191.4],"face":242},
+      {"what":"clothTornRed","at":[-1364.6,-6213.1],"face":49},
+      {"what":"clothTornRed","at":[-1346.4,-6228.1],"face":216},
+      {"what":"lanternFallen","at":[-1333.3,-6246.4],"face":51},
+      {"what":"clothTornRed","at":[-1312.3,-6252.7],"face":218},
+      {"what":"clothTornRed","at":[-1296.6,-6266.9],"face":25},
+      {"what":"lanternFallen","at":[-1276.8,-6272.3],"face":192},
+      {"what":"clothTornRed","at":[-1262.4,-6285.8],"face":49}
     ] },
     { "set": "Paleford's paper yard", "why": "where the lantern paper is made: the vat, the drying ropes, the frames laid out", "things": [
       {"what":"pulpVat","at":[-1340,-4700],"face":0},
@@ -320,7 +365,10 @@
     {"at":[-2800,-5650],"half":[90,70],"many":170,"high":[1.5,2.4]},
     {"along":"treeWalk","many":150,"high":[1.5,2.3]},
     {"along":"shrineWalk","many":150,"high":[1.5,2.3]},
-    {"along":"drownedWalk","many":90,"high":[1.5,2.3]}
+    {"along":"drownedWalk","many":90,"high":[1.5,2.3]},
+    {"line":[[-2062,-5233],[-2040,-5270],[-1940,-5370],[-1830,-5480],[-1720,-5590],[-1610,-5720],[-1530,-5860]],"near":6,"wide":15,"many":2000,"high":[1.5,2.4]},
+    {"line":[[-1500,-5943],[-1480,-6000],[-1450,-6070]],"near":4,"wide":14,"many":300,"high":[1.5,2.4]},
+    {"line":[[-1860,-4739],[-1790,-4754],[-1755,-4775],[-1650,-4779],[-1580,-4801],[-1440,-4808],[-1405,-4843],[-1300,-4820],[-1230,-4840]],"near":0,"wide":11,"many":1100,"high":[1.5,2.5]}
   ],
   "floor": 0.5,
   "town": {"name": "Lampwick", "at": [-2124, -5120], "reach": 90, "arrive": [-2112, -5074], "facing": 200},
@@ -476,6 +524,7 @@
     {"model": "fenColumns", "at": [-1660, -5560], "facing": 30, "pool": 13},
     {"model": "fenArch", "at": [-1600, -5900], "facing": 330, "pool": 13},
     {"model": "drownedPagodaLeaning", "at": [-2420, -5560], "facing": 200, "pool": 13},
+    {"model": "drownedPagodaLeaning", "at": [-3815, -4668], "facing": 100, "pool": 13},
     {"id": "hpLanternBridge", "name": "the Bridge of Lanterns", "model": "lanternBridge", "at": [-3560, -5360], "facing": 66, "keeps": "hpLanternBridge", "stand": 21.5, "floor": 1.0, "pool": 22},
     {"model": "fenLantern", "at": [-2420, -4950], "facing": 0, "pool": 6},
     {"model": "fenLantern", "at": [-2700, -4850], "facing": 0, "pool": 6},
@@ -583,7 +632,8 @@
     {"id": "landing7", "name": "a landing in Lampwick", "points": [[-2254.1, -5174.9], [-2254.1, -5184.4]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
     {"id": "landing8", "name": "a landing in Lampwick", "points": [[-2224.4, -5165.5], [-2225.8, -5168.1]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
     {"id": "hutNorth", "name": "the walk to the north hut", "points": [[-2346.7, -5112.9], [-2351, -5096], [-2354.5, -5082.2], [-2357.0, -5080.5]], "deck": 1.58, "ends": [1.58, 1.72], "wide": 1.8},
-    {"id": "hutSouth", "name": "the walk to the south hut", "points": [[-2309.5, -5154.3], [-2330, -5170], [-2346, -5176], [-2350.8, -5182.9]], "deck": 1.58, "ends": [1.58, 1.72], "wide": 1.8}
+    {"id": "hutSouth", "name": "the walk to the south hut", "points": [[-2309.5, -5154.3], [-2330, -5170], [-2346, -5176], [-2350.8, -5182.9]], "deck": 1.58, "ends": [1.58, 1.72], "wide": 1.8},
+    {"id": "levelWalk", "name": "the causeway to the hall, broken off", "points": [[-3657, -4802], [-3700, -4775], [-3730, -4758], [-3752, -4746]], "deck": 1.0, "of": "causeway"}
   ],
   "afloat": [
     {"model": "junkReefed", "at": [-975, -6475], "facing": 60},

@@ -21,7 +21,7 @@ namespace AscendantDao.Game
         const float Margin = 0.26f, Lift = 0.05f, Fades = 0.18f;
         static readonly int BlowId = Shader.PropertyToID("_Blow");
 
-        sealed class Ring { public Quarry of; public Mesh mesh; public Vector3 at; public AudioSource voice; public float part, reach, side, shown, loud; public bool up; }
+        sealed class Ring { public Quarry of; public Mesh mesh; public Vector3 at; public AudioSource voice; public float part, reach, side, shown, loud; public bool up; public Func<float> told; }
         readonly List<Ring> rings = new List<Ring>();
         readonly Vector3[] points = new Vector3[Round * Rows]; readonly Vector2[] across = new Vector2[Round * Rows];
         readonly RaycastHit[] hits = new RaycastHit[8];
@@ -55,11 +55,13 @@ namespace AscendantDao.Game
             foreach (var r in rings)
             {
                 if (!r.up && r.shown <= 0f) continue;
-                r.up = r.up && herd != null && r.of.beast != null && (r.of.mode == Quarry.Mode.Wind || r.of.runs);
-                if (r.up) r.part = r.of.runs ? 1f : Mathf.Clamp01(1f - r.of.timer / Mathf.Max(0.01f, r.of.winds)); // its own clock, which waits while a page is open
+                if (r.told != null) { float at = r.up ? r.told() : -1f; if (at < 0f) r.up = false; else r.part = Mathf.Clamp01(at); }
+                else r.up = r.up && herd != null && r.of.beast != null && (r.of.mode == Quarry.Mode.Wind || r.of.runs);
+                if (r.told != null) { }
+                else if (r.up) r.part = r.of.runs ? 1f : Mathf.Clamp01(1f - r.of.timer / Mathf.Max(0.01f, r.of.winds)); // its own clock, which waits while a page is open
                 else if (r.of != null && r.of.mode == Quarry.Mode.Recover && r.part > 0.8f) r.part = 1f; // the blow fell; one cut short goes out as it stood
                 r.shown = Mathf.MoveTowards(r.shown, r.up ? 1f : 0f, dt / (r.up ? 0.07f : Fades)); r.voice.volume = r.loud * r.shown;
-                if (r.shown <= 0f) { r.of = null; r.voice.Stop(); continue; }
+                if (r.shown <= 0f) { r.of = null; r.told = null; r.voice.Stop(); continue; }
                 block.SetVector(BlowId, new Vector4(Mathf.Lerp(r.side, r.side + r.reach, r.part), r.shown, r.side, 0f));
                 Graphics.DrawMesh(r.mesh, Matrix4x4.Translate(r.at), ink, 0, null, 0, block, false, false);
             }
@@ -67,7 +69,13 @@ namespace AscendantDao.Game
 
         bool Known(Quarry q) { foreach (var r in rings) if (r.up && r.of == q) return true; return false; }
 
-        void Begin(Quarry q, Herd herd)
+        /// <summary>The same warning for what is no beast's blow (CraterVents.cs): a ring round that place which fills from its middle as `told` goes from 0 to 1, and goes out when that is less than 0.</summary>
+        internal void Tell(Vector3 at, float reach, Func<float> told)
+        {
+            if (!enabled || ink == null) return; var r = Free(); r.of = null; r.told = told; r.up = true; r.shown = 0.01f; r.part = 0f; r.loud = 0f; r.reach = reach; r.side = 0f; r.at = at; Lay(r, Vector3.forward, 0f);
+        }
+
+        Ring Free()
         {
             Ring r = null; foreach (var o in rings) if (!o.up && o.shown <= 0f) { r = o; break; }
             if (r == null)
@@ -75,6 +83,12 @@ namespace AscendantDao.Game
                 r = new Ring { mesh = new Mesh { name = "Blow ring" } }; r.mesh.MarkDynamic(); var go = new GameObject("Growl"); go.transform.SetParent(transform, false); r.voice = go.AddComponent<AudioSource>();
                 r.voice.playOnAwake = false; r.voice.spatialBlend = 1f; r.voice.dopplerLevel = 0f; r.voice.rolloffMode = AudioRolloffMode.Linear; r.voice.minDistance = 4f; r.voice.maxDistance = 45f; rings.Add(r);
             }
+            return r;
+        }
+
+        void Begin(Quarry q, Herd herd)
+        {
+            var r = Free();
             r.of = q; r.up = true; r.shown = 0.01f; r.part = 0f; r.reach = q.lane ? q.laneHalf : q.lands; r.side = q.lane ? 0f : q.beast.half; r.at = q.lane ? q.laneFrom + q.laneWay * (q.laneLong * 0.5f) : q.At; r.at.y = q.At.y;
             var along = q.lane ? q.laneWay : q.beast.transform.forward; along.y = 0f; along.Normalize(); Lay(r, along, q.lane ? Mathf.Max(0f, q.laneLong * 0.5f - q.laneHalf) : Mathf.Max(0f, q.beast.deep * 0.5f - q.beast.half)); Growl(r, q.beast);
         }

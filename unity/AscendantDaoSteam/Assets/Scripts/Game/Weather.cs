@@ -60,6 +60,8 @@ namespace AscendantDao.Game
         [NonSerialized] public float stilled;
         /// <summary>A place may open the sky for a moment (the top of the Long Stair) or darken it (the old wood's anger): 0 as it is, 1 in full. Only what is seen and felt; the weather itself goes on.</summary>
         [NonSerialized] public float opens, darkens;
+        /// <summary>How deep the wood's own dark is besides (AngryWood.cs), 0 to 1: by day only.</summary>
+        [NonSerialized] public float woods;
         /// <summary>The same darkening for heaven's storm over a breakthrough (HeavenStorm.cs): a number of its own, for the old wood writes the other every frame.</summary>
         [NonSerialized] public float heaven;
         float Darkens { get { return Mathf.Clamp01(Mathf.Max(darkens, heaven)); } }
@@ -176,7 +178,7 @@ namespace AscendantDao.Game
         {
             float dt = Time.deltaTime; Ask(); Take(dt / Turn);
             Wet = Mathf.MoveTowards(Wet, falling == Falls.Rain && Falling > 0.05f ? 1f : 0f, dt / (Falling > 0.05f ? Mathf.Lerp(60f, 15f, Falling) : 150f)); // the stones dry slowly
-            if (light != null) { light.cloud = SeenCloud; light.gloom = DayLight.Pale ? 0f : Darkens; light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
+            if (light != null) { light.cloud = SeenCloud; light.gloom = DayLight.Pale ? 0f : Darkens; light.woods = woods; light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
             if (Wet > 0.02f && Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))) < 0.01f && Underground.Now == null && Camera.main != null) Survey(Camera.main.transform.position, Rays / 2); // while things dry it is still asked what lies under a roof (WetCoat.cs)
             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f); if (noRings) Shader.SetGlobalFloat("_NoRainRings", 1f);

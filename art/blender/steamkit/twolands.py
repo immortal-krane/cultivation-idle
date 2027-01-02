@@ -2371,6 +2371,20 @@ def dust_thing(m, spec):
             a = k * math.pi / 4
             x, y = 0.53 * math.cos(a), 0.53 * math.sin(a)
             two(m, [(x - 0.06, y, 4.24), (x + 0.06, y, 4.24), (x + 0.05, y + 0.03, 3.6 - 0.1 * (k % 2)), (x - 0.05, y + 0.03, 3.6 - 0.1 * (k % 2))], [(0, 1, 2, 3)], cloth(('#a8322a', '#d9a53a')[k % 2]))
+    elif what == 'beastHoop':  # on a beast track: a striped ring between two short posts, wide enough for a big beast to go through
+        R, r, mid, n = 1.18, 0.07, 1.55, 24
+        at = lambda k, q, u: ((R + q * math.cos(u)) * math.cos(2 * math.pi * k / n), q * math.sin(u), mid + (R + q * math.cos(u)) * math.sin(2 * math.pi * k / n))
+        for k in range(n):
+            ring = [at(k + e, r, j * math.pi / 3) for e in (0, 1) for j in range(6)]
+            o = Vector(at(k + 0.5, 0, 0))
+            m.add(ring, [(j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j) for j in range(6)], P.flat(('#a8322a', '#d9cfb4')[k // 2 % 2], name=('turnRed', 'boatWhite')[k // 2 % 2]), smooth=False, hint=lambda c, o=o: Vector(c) - o)
+        for s in (-1, 1):
+            m.taper((s * 1.45, 0), -0.4, 0.3, (0.6, 0.6), (0.42, 0.42), P.stone(0.4, 0.2, hexcol='#94684a'), skip=('bottom',))
+            rod(m, T(), (s * 1.45, 0, 0.25), (s * 1.45, 0, 2.0), 0.08, d['Z'], n=8)
+            for z in (1.2, 1.9):  # two pegs hold the ring
+                x = math.sqrt(R * R - (z - mid) ** 2)
+                rod(m, T(), (s * (x - 0.05), 0, z), (s * 1.56, 0, z), 0.045, t['X'], n=6)
+            two(m, [(s * 1.45, -0.09, 1.98), (s * 1.45, 0.09, 1.98), (s * 1.75, 0.05, 1.5), (s * 1.72, -0.05, 1.45)], [(0, 1, 2, 3)], cloth(('#a8322a', '#d9a53a')[s > 0]))
     elif what == 'aqueductWater':
         m.box((-6.0, -0.645, -0.05), (6.0, 0.645, 0.0), water(), skip=('bottom', 'left', 'right'))
 
@@ -2895,6 +2909,7 @@ PROPS = [
     ('organPlug', 1.0, 0.5, {'prop': 'dustThing', 'thing': 'organPlug'}, []),
     ('aqueductWater', 12.0, 1.3, {'prop': 'dustThing', 'thing': 'aqueductWater'}, []),
     ('raceRail', 3.0, 0.3, {'prop': 'dustThing', 'thing': 'raceRail'}, [((-1.56, -0.13, 0), (1.5, 0.06, 1.05))]),
+    ('beastHoop', 3.6, 0.8, {'prop': 'dustThing', 'thing': 'beastHoop'}, [((-1.66, -0.21, 0), (-1.28, 0.21, 2.0)), ((1.28, -0.21, 0), (1.66, 0.21, 2.0))]),
     ('raceTurnPost', 1.2, 1.2, {'prop': 'dustThing', 'thing': 'turnPost'}, [((-0.4, -0.4, 0), (0.4, 0.4, 4.2))]),
     ('saintsOfClay', 3.7, 1.1, {'prop': 'dustSmall', 'thing': 'saints'}, [((-1.85, -0.5, 0), (1.85, 0.55, 2.3))]),
     ('tollGateField', 5.5, 0.7, {'prop': 'dustSmall', 'thing': 'tollGate'}, [((-1.95, -0.25, 0), (-1.5, 0.25, 3.0)), ((1.5, -0.45, 0), (2.0, 0.25, 3.0)), ((-1.6, -0.24, 0.9), (1.6, -0.14, 1.2))]),

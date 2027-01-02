@@ -2579,6 +2579,7 @@
       "model": "landingStage",
       "at": [10739.1, 622.39],
       "facing": 208.1,
+      "up": 0.45,
       "prop": true
      },
      {
@@ -3657,8 +3658,8 @@
    "status": "clean",
    "shape": "yard",
    "at": [9865, 323],
-   "reach": 102,
-   "needsReach": 102,
+   "reach": 118,
+   "needsReach": 118,
    "slope": 0.03,
    "falls": 0.6,
    "wayIn": 213,
@@ -3714,9 +3715,10 @@
       "day": [
        {
         "hours": [6.0, 21.5],
-        "at": [9859.86, 334.07],
-        "facing": 0,
-        "does": "stands"
+        "at": [9949.6, 257.4],
+        "facing": 231,
+        "does": "stands",
+        "up": 3.1
        }
       ]
      },
@@ -3753,9 +3755,10 @@
       "day": [
        {
         "hours": [7, 19],
-        "at": [9858.36, 332.57],
-        "facing": 270,
-        "does": "stands"
+        "at": [9953.2, 256.8],
+        "facing": 128,
+        "does": "stands",
+        "up": 3.1
        }
       ]
      },
@@ -3766,21 +3769,24 @@
       "day": [
        {
         "hours": [4, 11],
-        "at": [9857.64, 334.57],
-        "facing": 312,
-        "does": "stands"
+        "at": [9953, 253],
+        "facing": 308,
+        "does": "stands",
+        "up": 3.1
        }
       ]
      }
     ],
     "things": {
      "pier": {
-      "at": [9859.86, 332.57],
-      "reach": 2.2
+      "at": [9948.2, 255.9],
+      "reach": 2.2,
+      "up": 3.1
      },
      "nightCatch": {
-      "at": [9859.16, 333.27],
-      "reach": 2.2
+      "at": [9951.6, 254.6],
+      "reach": 2.2,
+      "up": 3.1
      }
     },
     "marks": {
@@ -4052,7 +4058,53 @@
     "marks with no thing to be at, set by the script: clay, cut, kitchen, near, plank, second, taste, wrap"
    ],
    "wrong": [],
-   "entries": {},
+   "entries": {
+    "places": [
+     {
+      "id": "townDewfield0",
+      "name": "the lotus pond",
+      "of": "townDewfield",
+      "model": "pondLarge",
+      "size": [7, 5, 0.5],
+      "near": [10163, 1423.8],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 315,
+      "about": [
+       {
+        "what": "node_gather_dew_lotus",
+        "at": [-1.9, 0.5],
+        "up": 0.1
+       },
+       {
+        "what": "node_gather_dew_lotus",
+        "at": [0.1, -0.9],
+        "up": 0.1
+       },
+       {
+        "what": "node_gather_dew_lotus",
+        "at": [1.9, 0.6],
+        "up": 0.1
+       }
+      ]
+     },
+     {
+      "id": "townDewfield1",
+      "name": "a small pond of your own",
+      "of": "townDewfield",
+      "model": "pondSmall",
+      "size": [3.6, 2.8, 0.5],
+      "near": [10158.6, 1419.4],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 315
+     }
+    ]
+   },
    "run": {
     "spot": "leviathanCoast:townDewfield",
     "land": "leviathanCoast",
@@ -4080,15 +4132,15 @@
     ],
     "things": {
      "pond": {
-      "at": [10161.73, 1428.63],
+      "at": [10160.6, 1426.2],
       "reach": 2.2
      },
      "ducks": {
-      "at": [10161.73, 1429.63],
+      "at": [10162.3, 1427.9],
       "reach": 2.2
      },
      "sidePond": {
-      "at": [10162.73, 1428.63],
+      "at": [10157, 1421],
       "reach": 2.2
      }
     },

@@ -35,7 +35,7 @@ import { hear, hearButton, tells as hears } from './living/run';
 import { BOATS } from './mapWords';
 import { button, came, chronicled, LONG, plain, refused, type Button, type Came, type Near, type Page } from './page';
 import { all, at, isHere, landOf, lineOf, metId, nextStep, personOf, shown, SPOT_BY_ID, standing, STANDING, textOf, thingOf } from './spots/run';
-import type { Service, Spot, SpotPerson, SpotThing } from './spots/types';
+import type { Ask, Service, Spot, SpotPerson, SpotThing } from './spots/types';
 import type { Ctx } from './works/registry';
 import { forHere, isUsed, noteUsed, theirs } from './tasks/keeps';
 import { TASK_BY_ID } from './tasks/list';
@@ -110,7 +110,9 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
   if (verb === 'task') return offers(s, a).includes(taskIn(pressed)) ? taskUnder(g, a.said, pressed, back(a)) : came({ page: homePage(g, a) });
   if (verb === 'ask') {
     const q = asked(s, a).find((x) => x.id === rest);
-    return came({ page: q ? { ...homePage(g, a), text: [quoted(q.says)] } : homePage(g, a) });
+    if (!q) return came({ page: homePage(g, a) });
+    const next = tryButtons(s, a, q.id), page = homePage(g, a);
+    return came({ page: { ...page, text: [a.p ? quoted(q.says) : q.says], buttons: next.length ? [...next, back(a)] : page.buttons } });
   }
   if (pressed === 'hear' && a.p && hears(a.spot, a.p)) {
     const told = hear(g, at(a.spot, a.p.id), a.land, a.spot.id);
@@ -145,7 +147,16 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
 
 // ---- Somebody, or something
 
-const asked = (s: GameState, a: At) => (a.p?.asks ?? []).filter((q) => all(s, a.spot, q.when));
+type Try = NonNullable<SpotThing['asks']>[number];
+/** What can be asked of them, or tried with it, now. Those of a thing that come `under` another are on that one's page. */
+/** As it is answered to them: an answer that goes on by what they are, with what fits them; nothing when none does. */
+const toldTo = (s: GameState, a: At, q: Try & { by?: { when: Ask[]; says: string }[] }): Try[] => {
+  if (!q.by) return [q];
+  const fits = q.by.find((b) => all(s, a.spot, b.when));
+  return fits ? [{ ...q, says: `${q.says} ${fits.says}` }] : [];
+};
+const asked = (s: GameState, a: At): Try[] => ((a.p ?? a.x)!.asks ?? [] as Try[]).filter((q: Try) => all(s, a.spot, q.when)).flatMap((q: Try) => toldTo(s, a, q));
+const tryButtons = (s: GameState, a: At, under?: string) => asked(s, a).filter((q) => q.under === under).map((q) => button(`ask:${q.id}`, q.ask));
 
 /** What can be taken up: a task shows once what it waits for is done, so that nobody reads a list of shut doors. */
 function offers(s: GameState, a: At): string[] {
@@ -170,11 +181,11 @@ function ownPage(g: Game, a: At): Page {
   const w = (a.p ?? a.x)!;
   const step = a.p && a.spot.standing && timesMet(s, metId(a.spot, a.p.id)) ? nextStep(s, a.spot) : '';
   return {
-    title: plain(w.name), sub: a.p ? [dot(a.p.who), a.spot.standing ? dot(STANDING[standing(s, a.spot)]) : ''].filter(Boolean).join(' ') : '',
+    title: plain(w.name), sub: a.p ? [a.p.who && dot(a.p.who), a.spot.standing ? dot(STANDING[standing(s, a.spot)]) : ''].filter(Boolean).join(' ') : '',
     text: a.p ? [quoted(lineOf(s, a.spot, a.p.lines, a.hour))] : textOf(s, a.spot, a.x!),
     notes: step ? [step] : [],
     buttons: [
-      ...asked(s, a).map((q) => button(`ask:${q.id}`, q.ask)),
+      ...tryButtons(s, a),
       ...taskButtons(g, offers(s, a)),
       ...(w.serves ?? []).map((k) => { const why = closed(g, a, k); return button(`serve:${k}`, WORDS[k], why || told(g, a, k), !why); }),
       ...worksShown(g, a.spot, w, ctx(a)).map(({ work, i }) => workButton(g, a.spot, work, i, ctx(a))),
@@ -281,16 +292,16 @@ function counter(g: Game, a: At, inner: string | null): Came {
   const list = (toast = ''): Came => came({
     toast,
     page: {
-      title: 'On the counter', sub: '', text: [], notes: purse(s),
+      title: 'On the counter', sub: '', text: a.p?.looks ? [quoted(a.p.looks)] : [], notes: purse(s),
       buttons: goods.map((id) => { const p = price.get(id); return button(`good:${id}`, itemName(id), p === undefined ? 'None to be had in this land now.' : stones(p), p !== undefined); }),
     },
   });
-  const one = (id: string, toast = ''): Came => {
+  const one = (id: string, toast = '', said: string[] = []): Came => {
     const p = price.get(id)!;
     return came({
       toast,
       page: {
-        title: itemName(id), sub: `${stones(p)} each`, text: tells(id), notes: [...purse(s), `You hold ${fmtInt(Math.floor(itemCount(s, id)))} of these.`],
+        title: itemName(id), sub: `${stones(p)} each`, text: [...said, ...tells(id)], notes: [...purse(s), `You hold ${fmtInt(Math.floor(itemCount(s, id)))} of these.`],
         buttons: [...AMOUNTS.map((n) => button(`take:${n}:${id}`, `Buy ${n} for ${stones(p * n)}`, '', s.spiritStones >= p * n)), button('counter', 'Back to the counter')],
       },
     });
@@ -298,7 +309,11 @@ function counter(g: Game, a: At, inner: string | null): Came {
   const good = verb === 'good' ? [x, ...more].join(':') : more.join(':');
   if (!goods.includes(good) || !price.has(good) || !ITEMS[good]) return list();
   if (verb === 'good') return one(good);
-  if (verb === 'take' && AMOUNTS.includes(Number(x))) return one(good, chronicled(g, () => { if (lone) buyLone(g, a.p, good, Number(x)); else g.buyGoods(good, Number(x)); }));
+  if (verb === 'take' && AMOUNTS.includes(Number(x))) {
+    const held = itemCount(s, good);
+    const toast = chronicled(g, () => { if (lone) buyLone(g, a.p, good, Number(x)); else g.buyGoods(good, Number(x)); });
+    return one(good, toast, a.p?.sold && itemCount(s, good) > held ? [quoted(a.p.sold)] : []);
+  }
   return list();
 }
 
@@ -328,7 +343,7 @@ export interface PlaceNow {
   /** What can be pressed. A hidden thing that only hints is not here but in `hints`. */
   things: string[];
   hints: string[];
-  /** The objects of `changed` that are there now, and those that are not. */
+  /** The objects of `changed` that are there now and the `doors` that stand open to them, and those that are not. */
   there: string[];
   gone: string[];
 }
@@ -338,12 +353,12 @@ export function spotsNow(g: Game, land: string, hour: number): { land: string; f
   const h = hour >= 0 && hour <= 24 ? hour % 24 : NaN;
   const places = [...SPOT_BY_ID.values()].filter((x) => landOf(x) === land).map((spot): PlaceNow => {
     const seen = spot.things.filter((x) => shown(s, spot, x));
-    const there = (spot.changed ?? []).filter((c) => all(s, spot, c.when));
+    const objects = [...(spot.changed ?? []), ...(spot.doors ?? [])], there = objects.filter((c) => all(s, spot, c.when));
     return {
       id: spot.id,
       people: spot.people.filter((p) => isHere(s, spot, p, h)).map((p) => ({ id: p.id, name: p.name, look: p.look, ...(p.faint && { faint: true as const }) })),
       things: seen.map((x) => x.id), hints: spot.things.filter((x) => !seen.includes(x) && x.hidden?.hint).map((x) => x.id),
-      there: there.map((c) => c.id), gone: (spot.changed ?? []).filter((c) => !there.includes(c)).map((c) => c.id),
+      there: there.map((c) => c.id), gone: objects.filter((c) => !there.includes(c)).map((c) => c.id),
     };
   });
   // `feather`: with one in the ring the client lets it turn when somebody faint is near. `marked`: places of this land that a keepsake showed the way to, found or not.

@@ -89,7 +89,7 @@ namespace AscendantDao.Game
             Engine.Reply("task", id + "@" + School.Hour, "did:" + word, v =>
             {
                 heldBack = Hunts.S(v, "toast"); string said = heldBack; if (heldBack.IndexOf("spirit stone", StringComparison.Ordinal) >= 0) SoundBook.Play("act.coins");
-                string of = id; Engine.InHand(now => { telling = -9f; slip = slips; Take(now); slip = false; School.Did(of, word, slips || word == "left", id != of || !open.Contains(word)); if (!slips && word != "left" && walker != null && (id != of || !open.Contains(word))) StirredWater.Answers(of, word, walker.transform.position); After(word, said, slips); if (!slips && id.Length == 0 && walker != null) Crowd.Thank(walker.transform.position); }); // until it is known what is open next, nothing more is told
+                string of = id; Engine.InHand(now => { telling = -9f; slip = slips; Take(now); slip = false; School.Did(of, word, slips || word == "left", id != of || !open.Contains(word)); if (!slips && id != of) NameEcho.Told(of, word); if (!slips && word != "left" && walker != null && (id != of || !open.Contains(word))) StirredWater.Answers(of, word, walker.transform.position); After(word, said, slips); if (!slips && id.Length == 0 && walker != null) Crowd.Thank(walker.transform.position); }); // until it is known what is open next, nothing more is told
             });
             return true;
         }
@@ -322,7 +322,23 @@ namespace AscendantDao.Game
                 var b = new MaterialPropertyBlock(); b.SetColor(HandMesh.Glow, Paper.Gold * 1.6f); r.SetPropertyBlock(b);
                 var l = new GameObject("Light"); l.transform.SetParent(go.transform, false); l.transform.localPosition = new Vector3(0, 0.36f, 0); lamp = l.AddComponent<Light>(); lamp.type = LightType.Point; lamp.range = 9f; lamp.color = new Color(1f, 0.76f, 0.46f); lamp.shadows = LightShadows.None;
             }
+            if (what == "compass")
+            {
+                var n = new GameObject("needle").transform; n.SetParent(go.transform, false); n.localPosition = new Vector3(0f, 0.022f, 0f); n.gameObject.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
+                n.gameObject.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("held needle", h => h.Tri(new Vector3(-0.009f, 0f, 0f), new Vector3(0f, 0f, 0.076f), new Vector3(0.009f, 0f, 0f), HandMesh.Ink("#8f3b2c")).Tri(new Vector3(-0.009f, 0f, 0f), new Vector3(0.009f, 0f, 0f), new Vector3(0f, 0f, -0.076f), HandMesh.Ink("#3a3a3c"))); n.gameObject.AddComponent<Unsettled>();
+            }
             return go.transform;
+        }
+
+        /// <summary>The needle of the compass that will not settle: it swings about, however one turns, and for as long as it is held still at a place it is asked at, it trembles at one mark.</summary>
+        sealed class Unsettled : MonoBehaviour
+        {
+            float a, at; bool held;
+            void LateUpdate()
+            {
+                float t = Time.time, want = 150f * Mathf.Sin(t * 0.17f) + 60f * Mathf.Sin(t * 0.43f + 1f); bool still = Here != null && Here.job != null; if (still) { if (!held) at = a; want = at + 7f * Mathf.Sin(t * 31f); } held = still;
+                a = Mathf.LerpAngle(a, want, 1f - Mathf.Exp(-(still ? 14f : 1.6f) * Time.deltaTime)); transform.rotation = Quaternion.LookRotation(transform.parent.up, Vector3.forward) * Quaternion.identity; transform.localRotation = Quaternion.Euler(0f, a, 0f);
+            }
         }
 
         // Along +Y from the grip, as every tool is (HandMesh.cs).

@@ -84,7 +84,8 @@ export function loadKnown(root = ROOT) {
     const own = plan.run?.school;
     if (own) laid.set(`${plan.land}:${own}`, plan.sites.find((s) => s.id === own)?.at ?? null);
     // "near" is where the builder starts to look for a spot, so only "at" says where a thing stands.
-    (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isObject(v)) { if (typeof v.id === 'string' && v.id !== own) note(plan.land, v.id, Array.isArray(v.at) && typeof v.at[0] === 'number' ? v.at : null); Object.values(v).forEach(walk); } })(plan);
+    // So is a rock or a house set down by hand that people live in now ("lived").
+    (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isObject(v)) { if (typeof v.id === 'string' && v.id !== own && !v.lived) note(plan.land, v.id, Array.isArray(v.at) && typeof v.at[0] === 'number' ? v.at : null); Object.values(v).forEach(walk); } })(plan);
   }
   // Ids the builder writes in code, for whichever land it is building.
   const editor = 'unity/AscendantDaoSteam/Assets/Editor', coded = new Set();

@@ -1558,6 +1558,15 @@ def needle_rungs(spec, lod=0):
             if lod == 0:
                 m.box((x + s * w - 0.05, -0.02, z - 0.05), (x + s * w + 0.05, 0.1, z + 0.05), green)
         m.tube([((x - 0.131, y, z), 0.0185), ((x + 0.131, y, z), 0.0185)], bright, n=c)
+    # two rails that carry the rungs, and every two and a half metres a pair of arms from them deep into the rock: where the face draws back, one sees what holds
+    for s in (-1, 1):
+        m.box((s * 0.27 - 0.03, -0.03, 0.0), (s * 0.27 + 0.03, 0.05, 10.0), iron())
+        for k in range(4):
+            z = 0.9 + 2.5 * k
+            m.strut((s * 0.27, 0.02, z), (s * 0.5, 2.9, z + 0.25), 0.07, 0.07, iron())
+            if lod < 2:
+                m.strut((s * 0.27, 0.02, z - 0.75), (s * 0.44, 2.2, z + 0.15), 0.05, 0.05, iron())
+                m.box((s * 0.27 - 0.06, -0.05, z - 0.07), (s * 0.27 + 0.06, 0.07, z + 0.07), green)
     cols.append(((-0.28, -0.2, 0), (0.28, 0.1, 10)))
     return L._out(m, cols, 10, points=[_pt('foot', (0, -0.5, 0), 180), _pt('top', (0, -0.2, 10), 180)])
 

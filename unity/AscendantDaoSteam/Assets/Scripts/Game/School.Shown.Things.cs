@@ -262,7 +262,30 @@ namespace AscendantDao.Game
         // ------------------------------------------------------------ the other Lampwick
 
         /// <summary>Lampwick as it lies in the water: the quay farthest off, its roofs toward whoever looks. Nine lights in the top row, seven in the middle, five along the quay, and a gap: the third from the bridge, which is to the right.</summary>
+        static readonly bool sixBoards = Route.Flag("-sixboards");
+        /// <summary>
+        /// A row of roofs on a lit shore that is not there, upside down in the water: one dark line of houses, eaves to eaves, cut by the water into strips that slip to either side and grow
+        /// thinner and further apart toward whoever looks. Nothing in it has a straight edge longer than a hand's breadth of the picture.
+        /// </summary>
         static void OtherTown(HandMesh h)
+        {
+            if (sixBoards) { SixBoards(h); return; }
+            Color wall = HandMesh.Ink("#17212b"), roof = HandMesh.Ink("#0f161e"), lit = HandMesh.Ink("#f0bd6a", 1f), dim = HandMesh.Ink("#c78d45", 0.55f); const float Far = 7f, Half = 15.5f; var rnd = new System.Random(3131); float[] mid = new float[9], half = new float[9], deep = new float[9];
+            for (int i = 0; i < 9; i++) { mid[i] = -14f + 3.5f * i + ((float)rnd.NextDouble() - 0.5f) * 0.9f; half[i] = 1.7f + 0.6f * (float)rnd.NextDouble(); deep[i] = 5.2f + 1.5f * ((i * 4) % 5); }
+            Func<float, float> tall = x => { float best = 1.1f; for (int i = 0; i < 9; i++) { float o = Mathf.Abs(x - mid[i]) / half[i]; if (o < 1f) best = Mathf.Max(best, deep[i]); else if (o < 1.35f) best = Mathf.Max(best, deep[i] * 0.8f); if (o < 1.35f) best = Mathf.Max(best, deep[i] + 2.1f * (1f - o / 1.35f)); } return best; };
+            for (int row = 0; row < 46; row++)
+            {
+                float d = row * 0.28f, gone = d / 12.9f, thick = 0.27f * (1f - 0.55f * gone), slip = (0.1f + 0.35f * gone) * Mathf.Sin(row * 1.9f) + 0.12f * ((float)rnd.NextDouble() - 0.5f), from = float.NaN, last = 0f;
+                for (float x = -Half; x <= Half + 0.01f; x += 0.25f)
+                {
+                    bool there = x < Half - 0.3f && tall(x) > d && !(gone > 0.35f && Mathf.Sin(x * 2.7f + row * 2.1f) > 1.35f - gone); if (there && float.IsNaN(from)) from = x; if (there) { last = x; continue; } if (float.IsNaN(from)) continue;
+                    float a = from + slip + 0.1f * ((float)rnd.NextDouble() - 0.5f), b = last + 0.25f + slip + 0.1f * ((float)rnd.NextDouble() - 0.5f), z = Far - d, m = (a + b) * 0.5f; var ink = d > 5f ? roof : wall; // each strip runs out to a point at both ends
+                    h.Quad(new Vector3(a + 0.12f, 0f, z), new Vector3(b - 0.12f, 0f, z), new Vector3(b - 0.12f, 0f, z - thick), new Vector3(a + 0.12f, 0f, z - thick), ink).Tri(new Vector3(a + 0.12f, 0f, z), new Vector3(a + 0.12f, 0f, z - thick), new Vector3(a - 0.16f, 0f, z - thick * 0.5f), ink).Tri(new Vector3(b - 0.12f, 0f, z - thick), new Vector3(b - 0.12f, 0f, z), new Vector3(b + 0.16f, 0f, z - thick * 0.5f), ink); from = float.NaN;
+                }
+            }
+            for (int i = 0; i < 9; i++) { if (i == 3) continue; for (int n = 0; n < 1 + i % 2; n++) Streak(h, mid[i] + (n == 0 ? -0.45f : 0.65f), Far - 1.3f, 0.2f + 0.05f * (i % 3), lit, dim); if (deep[i] > 7f) Streak(h, mid[i] + 0.2f, Far - 4.2f, 0.17f, lit, dim); }
+        }
+        static void SixBoards(HandMesh h)
         {
             Color wall = HandMesh.Ink("#17212b"), roof = HandMesh.Ink("#0f161e"), lit = HandMesh.Ink("#f0bd6a", 1f), dim = HandMesh.Ink("#c78d45", 0.55f);
             for (int i = 0; i < 6; i++)
@@ -364,12 +387,33 @@ namespace AscendantDao.Game
         static void Ring(HandMesh h) { h.Turned(Vector3.zero, HandMesh.Ink("#a9c9bd"), 24, new Vector2(1f, 0f), new Vector2(0.94f, 0.012f), new Vector2(0.86f, 0f)); }
         static void Bead(HandMesh h) { h.Lump(Vector3.zero, new Vector3(0.05f, 0.11f, 0.05f), HandMesh.Ink("#bfe0d2", 0.3f), 3); }
         const float DripEvery = 3f, DripFalls = 0.7f, RingLasts = 1.7f;
-        /// <summary>A drop, and the ring that opens where it fell: every three seconds, which is the time of the drill. It is the plain beat; which of the day's drops is out of step is still for the ear.</summary>
+        /// <summary>A drop, and the ring that opens where it fell: every three seconds, which is the time of the drill. It is the plain beat; while it is asked which of the day's drops is out of step (Folk.cs, a page that `shows`), six fall in a ring, and the one is to be seen.</summary>
         static void Drips(School s, Place p, Shaped o, Vector3 you, float hour, float dt)
         {
+            if (Odd.Length > 0 && OddDay == TownNews.Day && !oneDrip) { Six(o, you); return; } var six = o.more as Transform[]; if (six != null) foreach (var q in six) if (q.gameObject.activeSelf) q.gameObject.SetActive(false);
             if (o.parts == null) o.parts = new[] { Part(o, "drip bead", Bead, Color.clear), Part(o, "drip ring", Ring, Color.clear) }; float t = Mathf.Repeat(Time.time, DripEvery); bool falls = t < DripFalls, open = !falls && t < DripFalls + RingLasts;
             if (o.parts[0].gameObject.activeSelf != falls) { o.parts[0].gameObject.SetActive(falls); if (!falls && Flat(o.at, you) < 14f) HandSound.Play(HandSound.Of.Plop, 0.22f, 1.3f); } if (o.parts[1].gameObject.activeSelf != open) o.parts[1].gameObject.SetActive(open);
             if (falls) { float k = t / DripFalls; o.parts[0].localPosition = new Vector3(0f, 3.4f * (1f - k * k), 0f); } else if (open) { float k = (t - DripFalls) / RingLasts, r = Mathf.Lerp(0.06f, 1.02f, 1f - (1f - k) * (1f - k)); o.parts[1].localPosition = new Vector3(0f, 0.012f, 0f); o.parts[1].localScale = new Vector3(r, 1f - k, r); }
+        }
+
+        static readonly bool oneDrip = Route.Flag("-onedrip"); static string Odd = ""; static int OddDay = -1;
+        /// <summary>What is the matter with the day's odd drop, as the page that asks it says it in words: late, two, thick, slant or none. It is seen in the puddle until the day is over.</summary>
+        internal static void Shows(string odd) { Odd = odd ?? ""; OddDay = TownNews.Day; }
+
+        /// <summary>Six drops and their six rings, and one of them not like the others.</summary>
+        static void Six(Shaped o, Vector3 you)
+        {
+            if (o.parts != null) foreach (var q in o.parts) if (q.gameObject.activeSelf) q.gameObject.SetActive(false);
+            var p = o.more as Transform[]; if (p == null) { p = new Transform[14]; for (int i = 0; i < 7; i++) { p[i] = Part(o, "drip bead", Bead, Color.clear); p[7 + i] = Part(o, "drip ring", Ring, Color.clear); } foreach (var q in p) q.gameObject.SetActive(false); o.more = p; }
+            const int One = 2; float every = DripEvery * 1.35f, now = Mathf.Repeat(Time.time, every);
+            for (int i = 0; i < 7; i++)
+            {
+                bool odd = i == One, extra = i == 6; int at = extra ? One : i; float a = at * Mathf.PI / 3f + 0.3f, t = now - (odd && Odd == "late" ? 1.15f : extra ? 0.42f : 0f); bool any = extra ? Odd == "two" : !(odd && Odd == "none");
+                bool falls = any && t >= 0f && t < DripFalls, open = any && t >= DripFalls && t < DripFalls + RingLasts; if (p[i].gameObject.activeSelf != falls) { p[i].gameObject.SetActive(falls); if (!falls && any && t >= DripFalls && (i == 0 || odd || extra) && Flat(o.at, you) < 14f) HandSound.Play(HandSound.Of.Plop, 0.2f, odd && Odd == "thick" ? 0.85f : 1.3f); } if (p[7 + i].gameObject.activeSelf != open) p[7 + i].gameObject.SetActive(open);
+                var on = new Vector3(Mathf.Cos(a) * 0.66f, 0f, Mathf.Sin(a) * 0.66f); bool thick = odd && Odd == "thick", slant = odd && Odd == "slant";
+                if (falls) { float k = t / DripFalls; p[i].localPosition = on + new Vector3(slant ? 0.9f * (1f - k) : 0f, 3.4f * (1f - k * k), 0f); p[i].localScale = Vector3.one * (thick ? 2.2f : 1f); }
+                else if (open) { float k = (t - DripFalls) / RingLasts, r = Mathf.Lerp(0.03f, thick ? 0.46f : extra ? 0.16f : 0.3f, 1f - (1f - k) * (1f - k)); p[7 + i].localPosition = on + Vector3.up * (extra ? 0.016f : 0.012f); p[7 + i].localRotation = Quaternion.identity; p[7 + i].localScale = new Vector3(slant ? r * 1.5f : r, thick ? 3f * (1f - k) * (1f - k) + 0.3f : 1f - k, slant ? r * 0.7f : r); }
+            }
         }
 
         const float BeatEvery = 7f;

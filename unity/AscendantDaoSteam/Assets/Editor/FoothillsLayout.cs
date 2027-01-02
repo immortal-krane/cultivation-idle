@@ -145,6 +145,7 @@ namespace AscendantDao.EditorTools
             VillageGround();
             TrailHeads(); // LandWays.cs
             ReserveSites(); // quiet seats, herbs and ore, hunting grounds, banks (FoothillsSites.cs)
+            LateFlats(); // rice by the long roads, when everything else has its ground (LandWater.cs)
             foreach (var kv in tally) report.Add("  " + kv.Key + ": " + kv.Value);
         }
 

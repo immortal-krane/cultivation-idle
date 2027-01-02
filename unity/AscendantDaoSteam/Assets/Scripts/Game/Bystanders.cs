@@ -71,7 +71,7 @@ namespace AscendantDao.Game
             if (Time.time >= look) { look = Time.time + 0.5f; if (scene == null) Choose(you, hour); else Mind(you, hour); }
             if (scene == null) return; if (!scene.found) { Seek(); return; } if (Many == 0) return;
             foreach (var p in scene.props) Graphics.DrawMesh(HandMesh.Get(p.name, p.how), p.where, HandMesh.Paint, 0);
-            if (scene.kind == "show") Bout(you); else if (scene.kind == "pills") Pills(you); else DrawMore(you); for (int i = 0; i < scene.parts.Length; i++) Live(scene.parts[i], i, you);
+            if (scene.kind == "show" || Pairs(scene.kind)) Bout(you); else if (scene.kind == "pills") Pills(you); else DrawMore(you); for (int i = 0; i < scene.parts.Length; i++) Live(scene.parts[i], i, you);
         }
         void LateUpdate() { Hands(); if (bits != null) bits.Draw(0); }
 
@@ -184,7 +184,7 @@ namespace AscendantDao.Game
         // ------------------------------------------------------------ what they do
 
         const float Round = 72f, Fighting = 50f, Beat = 1.7f;
-        bool Rests { get { return Mathf.Repeat(Time.time, Round) > Fighting; } }
+        bool Rests { get { return (scene == null || scene.kind != "wagons") && Mathf.Repeat(Time.time, Round) > Fighting; } }
 
         void Live(Part p, int i, Vector3 you)
         {
@@ -209,7 +209,7 @@ namespace AscendantDao.Game
         /// <summary>Two blows each by turns, the other parries, and wood on wood; then a rest while the bowl goes round.</summary>
         void Bout(Vector3 you)
         {
-            Part a = scene.parts[0], b = scene.parts[1]; if (a.staff == null || b.staff == null || Rests || !a.body.Here || !b.body.Here) { beat = -1; return; }
+            Part a = scene.parts[0], b = scene.parts[1]; if (a.staff == null || b.staff == null || a.off || b.off || Rests || !a.body.Here || !b.body.Here) { beat = -1; return; }
             float time = Mathf.Repeat(Time.time, Round) / Beat, into = (time - Mathf.Floor(time)) * Beat; int n = Mathf.FloorToInt(time); if (n % 9 == 8) return; // a breath, and round each other with their eyes
             if (n != beat) { bool late = into > 0.2f; beat = n; blow = late ? 4 : 0; } var by = n / 2 % 2 == 0 ? a : b; var to = by == a ? b : a; int k = (n * 3 + n / 4) % 4;
             if (blow == 0) { by.body.figure.Once(Cuts[k], 0.1f, 0.75f); blow = 1; }

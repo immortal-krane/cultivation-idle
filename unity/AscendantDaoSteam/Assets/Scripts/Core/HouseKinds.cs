@@ -67,7 +67,7 @@ namespace AscendantDao.Game
             { "home", Rows("door | door", "table | #table* #desk sit*", "stove | #stove stand", "altar | #altar", "loom | #loom + | weaveFrame | weaver", "garden | out", "bed | sleep* #bed*", "chest | #chest*") },
             { "farm", Rows("door | door", "gate | out", "well | out", "trough | out", "scarecrow | out", "plot | out", "field | out", "table | #table* #desk sit*", "chest | #chest*") },
             { "barn", Rows("sacks | #stores* stand + sit | goodsBaskets", "wheel | + stand | stoneQuern | barn mill granary", "ladder | + stand | atticLadder", "tools | #rack + sit | toolWall stickRack") },
-            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin") },
+            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin", "posts | posts | | mine") },
 
             { "academy", Rows("floor | floor", "line | floor stand sit", "shelf | #books #chest + | noviceShelf", "notice | #notices + stand | noticeBoard") },
             { "chamber", Rows("mat | meditate* + floor | seatCushion", "lever | + stand | qiLever lampStele", "desk | keep #desk sit #table + | robeMenderBench") },
@@ -78,7 +78,7 @@ namespace AscendantDao.Game
             { "garden", Rows("beds | out + | plantingBed vegBed", "bench | out #bench sit + | stoneBench", "shed | #rack + stand | toolWall stickRack") },
             { "stable", Rows("box | out + stand | horseBox hitchRail", "loft | + #stores sit | hayLoft beastHayRack", "tack | #rack + stand | saddleWall stickRack") },
             { "nursery", Rows("pen | + stand | beastFence goodsBaskets", "table | #table #desk + sit | teaTable", "larder | #stores #cabinet + | nineBowls beanJar", "eggs | + #chest | eggBasket goodsBaskets") },
-            { "bathhouse", Rows("pools | out pool #vat + floor | warmPool waterVat", "bench | #bench* sit* + | stoneBench", "stove | #stove #cauldron + stand | goodsStove", "towels | keep #rack #chest + stand | towelRack stickRack") },
+            { "bathhouse", Rows("pools | out pool #vat + floor | bathBasin warmPool waterVat", "bench | #bench* sit* + | stoneBench", "stove | #stove #cauldron + stand | goodsStove", "towels | keep #rack #chest + stand | towelRack stickRack") },
             { "alchemist", Rows(Counter, "cabinet | #drawers #cabinet #rack + | pillCabinet noviceShelf", "furnace | #cauldron + stand #stove | pillYardFurnace") },
             { "refinery", Rows(Counter, "crucible | #cauldron + stand #stove | crucible kilnFire", "bench | #desk #table + sit | fineBench glazeBench") },
             { "talismanShop", Rows(Counter, "desk | #desk + #table sit | robeMenderBench") },
@@ -98,7 +98,7 @@ namespace AscendantDao.Game
             { "potter", Rows("wheel | + #table | potterWheel", "kiln | + #stove stand | kilnDoor kilnFire", "shelf | #rack* #display* + | potRack") },
             { "paperShop", Rows("ropes | #rack* + stand | paperRopes pillDryingRack", "vat | #vat + stand | pulpVat waterVat", "desk | keep #desk #table #display sit + | robeMenderBench") },
             { "guild", Rows("desk | keep #desk #table sit", "yard | out + stand floor | goodsCrates", Roads) },
-            { "bounty", Rows("board | #notices + stand | noticeBoard", Counter, "shelf | #books* #cabinet #rack* + | noviceShelf") },
+            { "bounty", Rows("board | #notices + stand | noticeWall noticeBoard", Counter, "shelf | #books* #cabinet #rack* + | noviceShelf") },
             { "courier", Rows(Counter, "shelf | #books* #rack* #cabinet* + | pigeonholes cupShelf", Roads) },
             { "ferryOffice", Rows("window | keep #counter #desk #display + sit | ticketWindow goodsCrates", "bench | #bench* + sit* | stoneBench", "rope | + #rack stand | mooringRopes netRack") },
             { "shipyard", Rows(Counter, "hull | out + stand | hullOnSlip boatBench", "drawings | #notices + #books | drawingBoard noticeBoard") },
@@ -156,8 +156,8 @@ namespace AscendantDao.Game
         /// </summary>
         static readonly Dictionary<string, Row> telling = new Dictionary<string, Row>
         {
-            { "bath", Tell("pools", "warmPool waterVat") }, { "washhouse", Tell("towels", "towelRack waterVat") }, { "drillHall", Tell("line", "woodenArmsRack strawSoldier") }, { "books", Tell("shelf", "noviceShelf") },
-            { "pawnshop", Tell("shelf", "lostShelf cupShelf") }, { "antiqueShop", Tell("shelf", "lostShelf cupShelf") }, { "doctor", Tell("cabinet", "pillCabinet noviceShelf") }, { "bountyOffice", Tell("board", "noticeBoard") },
+            { "bath", Tell("pools", "bathBasin warmPool waterVat") }, { "washhouse", Tell("towels", "towelRack waterVat") }, { "drillHall", Tell("line", "woodenArmsRack strawSoldier") }, { "books", Tell("shelf", "noviceShelf") },
+            { "pawnshop", Tell("shelf", "lostShelf cupShelf") }, { "antiqueShop", Tell("shelf", "lostShelf cupShelf") }, { "doctor", Tell("cabinet", "pillCabinet noviceShelf") }, { "bountyOffice", Tell("board", "noticeWall noticeBoard") },
             { "union", Tell("shelf", "noviceShelf") }, { "silentCells", Tell("rules", "nameBoards noticeBoard") }, { "punishment", Tell("rules", "nameBoards noticeBoard") }, { "lanternMaker", Tell("bench", "boatBench") },
             { "terraceGarden", Tell("shed", "toolWall stickRack") },
         };
@@ -176,6 +176,21 @@ namespace AscendantDao.Game
             HashSet<string> kept = null; if (stairs != null && stairs.Exists(s => Stair(s, floor) != null)) { kept = new HashSet<string>(); foreach (var f in Find(word, boxes, marks, floor, x0, z0, x1, z1, sizeOf)) kept.Add(f.thing); }
             var list = Find(word, null, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants, stairs, kept, lost); Row first; if (string.IsNullOrEmpty(word) || !telling.TryGetValue(word, out first) || list.Exists(f => f.model != null)) return list;
             var told = Find(word, first, boxes, marks, floor, x0, z0, x1, z1, sizeOf, wants, stairs, kept, lost); return told.Exists(f => f.model != null) ? told : list;
+        }
+
+        /// <summary>The log cabins of the Hunter village: what hangs in them says what the people there live by.</summary>
+        public static bool Hunters(string room) { room = (room ?? "").Substring((room ?? "").LastIndexOf('/') + 1); return room.StartsWith("cabin", StringComparison.Ordinal); }
+
+        /// <summary>
+        /// Pieces that are only looked at, put against whatever wall the things of the house (`there`) have left: never in place of one of them, and never on a way through the room.
+        /// Each that has a place comes back; a room too full for one goes without it.
+        /// </summary>
+        public static List<Found> Hang(string[] models, List<Found> there, Box[] boxes, Mark[] marks, float floor, float x0, float z0, float x1, float z1, Func<string, Size?> sizeOf, List<Box> stairs = null)
+        {
+            var list = new List<Found>(); var solid = new List<Box>(boxes); if (stairs != null) foreach (var s in stairs) { var b = Stair(s, floor); if (b != null) solid.Add(b.Value); }
+            foreach (var f in there) { float hx = f.model != null ? f.hx : Math.Max(f.hx, 0.4f), hz = f.model != null ? f.hz : Math.Max(f.hz, 0.4f); solid.Add(new Box { x0 = f.x - hx, x1 = f.x + hx, z0 = f.z - hz, z1 = f.z + hz, y0 = floor, y1 = floor + 1.6f }); }
+            foreach (var m in models) { var s = sizeOf(m); Found spot; if (s == null || !Free(solid, marks, floor, x0, z0, x1, z1, s.Value, true, out spot)) continue; spot.thing = spot.model = m; Put(list, solid, spot, s.Value, floor); }
+            return list;
         }
 
         /// <summary>

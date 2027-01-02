@@ -481,7 +481,7 @@ namespace AscendantDao.Game
         /// <summary>`held`: the button that had the focus on the page before this one. It keeps it if it is still there, so that who buys one thing after another stays on it.</summary>
         void Open(JsonValue p, Thing t, string came, string held)
         {
-            var hud = keeper.Hud; string sub = S(p, "sub"); if (t.title != null) sub = t.title + (sub.Length > 0 ? ". " + sub : ""); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, Wide(p)); page = sheet; pageOf = t.Key; fresh = true; Button same = null;
+            var hud = keeper.Hud; string sub = S(p, "sub"); if (t.title != null) sub = t.title + (sub.Length > 0 ? ". " + sub : ""); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, Wide(p)); page = sheet; pageOf = t.Key; fresh = true; Button same = null; if (S(p, "shows").Length > 0) School.Shows(S(p, "shows")); // what it tells in words is seen there as well
             if (came.Length > 0) hud.Line(sheet, came, Paper.Cinnabar);
             foreach (var l in Items(p, "text")) if (l.AsString().Length > 0) hud.Line(sheet, l.AsString());
             foreach (var l in Items(p, "notes")) hud.Aside(sheet, l.AsString());

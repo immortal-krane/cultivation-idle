@@ -14,7 +14,7 @@ using UnityEngine;
 namespace AscendantDao.Game
 {
     [DefaultExecutionOrder(-54)] // after Acts (-55), before Rig (-50), which asks both what a key is for
-    public sealed class Hunts : MonoBehaviour
+    public sealed partial class Hunts : MonoBehaviour
     {
         public static Hunts Here { get; private set; }
 
@@ -59,7 +59,7 @@ namespace AscendantDao.Game
         internal static bool B(JsonValue v, string key) { var x = v?[key]; return x != null && x.Kind == JsonKind.Bool && x.Bool; }
 
         /// <summary>On their own feet in the open, with nothing else going on.</summary>
-        bool Afoot { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && Underground.Now == null && !driven; } }
+        bool Afoot { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && (Underground.Now == null || InDen) && !driven; } }
 
         void Update()
         {
@@ -69,7 +69,7 @@ namespace AscendantDao.Game
             var you = walker.transform.position;
             if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.4f; Choose(you); }
             if (herd == null) { Hush(); hud.Show(null, null, null, false); return; }
-            Refused = S(Engine.View?["hunt"], "ground") == ground.id ? S(Engine.View["hunt"], "refused") : Refused;
+            Refused = S(Engine.View?["hunt"], "ground") == Told(ground) ? S(Engine.View["hunt"], "refused") : Refused;
             bool there = Afoot && !keeper.Hud.MenuOpen && Refused.Length == 0;
             herd.held = keeper.Hud.MenuOpen && Afoot && Refused.Length == 0;
             herd.Tick(Mathf.Min(Time.deltaTime, 0.1f), there ? (Vector3?)you : null, you);
@@ -135,6 +135,7 @@ namespace AscendantDao.Game
                     if (d < near) { near = d; best = s; lair = k; }
                 }
             }
+            if (Underground.Now != null) best = DenOf(Underground.Now); // Hunts.Dens.cs
             if (ground != null && best != null && best.id == ground.id) { unwanted = 0; if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
             // Nothing near any more: let go once three looks together say so, and never while any of it is in their sight. One look alone took a
             // terror from before their eyes (the Coast's lies 90 m out from where one meets it, so its yard is nearly out of its own reach).
@@ -166,7 +167,7 @@ namespace AscendantDao.Game
         /// <summary>What lives there and how each measures against them, which changes as they grow.</summary>
         void Ask(Sites.Site s, Sites.Site lair)
         {
-            Engine.Ground(s.id, v =>
+            Engine.Ground(Told(s), v =>
             {
                 if (v == null) { waking = null; return; }
                 if (ground != null && ground.id == s.id) { Learn(v); return; }
@@ -174,6 +175,7 @@ namespace AscendantDao.Game
                 waking = null; ground = s; told = v; again = Time.unscaledTime + 15f; Refused = S(v, "refused");
                 var rules = new Rules { strike = F(v, "strike"), burst = F(v, "burst"), reach = F(v, "reach"), foeReach = F(v, "foeReach"), windup = F(v, "windup"), aggro = F(v, "aggro"), radius = F(v, "radius"), herdBack = F(v, "herdBack"), kingBack = F(v, "kingBack"), herd = (int)F(v, "herd") };
                 var breeds = new List<Breed>(); foreach (var a in v["animals"].Items) breeds.Add(Read(a, new Breed()));
+                if (s.kind == Herd.Den) { breeds.RemoveAll(b => b.id != s.look); rules.herd = s.way.Length; if (breeds.Count == 0) { Debug.LogError("[Hunts] no " + s.look + " on " + Told(s)); ground = null; return; } }
                 var at = s.kind == "lair" ? Den(s) : s;
                 herd = new Herd(at, s.kind == "lair" ? at : lair, rules, breeds, F(v, "kingIn")) { Blow = Blow, Healed = q => Engine.Calm(q.uid), GaveUp = q => hud.Word(q.breed.name + " cannot get to you, and goes home whole") };
                 Debug.Log("[Hunts] " + s.id + " wakes, " + Flat(s.at, walker.transform.position).ToString("0") + " m off: " + breeds.Count + " kinds" + (breeds.Exists(b => b.king) ? ", its lord in " + F(v, "kingIn").ToString("0") + " s" : ", no lord") + (Refused.Length > 0 ? ", refused: " + Refused : ""));
@@ -185,7 +187,7 @@ namespace AscendantDao.Game
             told = v;
             foreach (var a in v["animals"].Items)
             {
-                var b = herd.breeds.Find(o => o.id == S(a, "id")); if (b != null) { Read(a, b); continue; }
+                var b = herd.breeds.Find(o => o.id == S(a, "id")); if (b != null) { Read(a, b); continue; } if (ground.kind == Herd.Den) continue; // the others of its ground are up there
                 // One that was not there when they came: a terror whose lair has just been found.
                 b = Read(a, new Breed()); b.coming = Resources.LoadAsync<GameObject>("Monsters/" + b.id); herd.breeds.Add(b);
             }
@@ -436,6 +438,7 @@ namespace AscendantDao.Game
             yield return Curtain.Draw(1f, 0.9f);
             walker.frozen = false; string land = TileStreamer.HereId; var to = new List<Rig.Footing>();
             foreach (var p in keeper.places) if (p.region == land && p.id == SaveKeeper.Arrival) to.Add(new Rig.Footing { at = p.at, facing = p.facing });
+            if (Underground.Now != null) Underground.Now.Left();
             if (to.Count > 0) rig.Return(to, 80f); // if the arrival cannot be stood on, not back into the fight
             if (walker.Drawn) walker.Sheath(true);
             float until = Time.unscaledTime + 20f; while (rig.Holding && Time.unscaledTime < until) yield return null;
@@ -452,7 +455,7 @@ namespace AscendantDao.Game
         {
             if (greeted == ground.id || ground.kind == "lair" || !Afoot || keeper.Hud.MenuOpen || Flat(you, ground.at) > herd.rules.radius + 8f) return;
             greeted = ground.id; var names = new List<string>(); foreach (var b in herd.breeds) if (!b.king) names.Add(b.name);
-            keeper.Hud.Toast("<b>" + S(told, "name") + "</b>\n" + (Refused.Length > 0 ? Refused : string.Join(", ", names)), 6f);
+            keeper.Hud.Toast("<b>" + (ground.kind == Herd.Den ? Capital(ground.name) : S(told, "name")) + "</b>\n" + (Refused.Length > 0 ? Refused : string.Join(", ", names)), 6f);
         }
 
         void Tell(Vector3 you)

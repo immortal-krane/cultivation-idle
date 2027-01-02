@@ -4,7 +4,7 @@ import type { Spot } from '../types';
 const L = 'thousandIsles';
 const STEPS = `${L}:unlitSteps`, KEEL = `${L}:keelrest`, OAR = `${L}:houseOfTheQuietOar`, TOMB = `${L}:tideLockTomb`, ISLE = `${L}:isleWithNoName`;
 const LAMP = `${L}:lampNobodyLit`, MARKET = `${L}:lashedMarket`, POSTS = `${L}:ninePosts`, WINGS = `${L}:tenThousandWings`, LUNG = `${L}:lung`;
-const STAIR = `${L}:pearlStair`, SAILS = `${L}:schoolOfNineSails`, LATE = `${L}:lateBoat`;
+const STAIR = `${L}:pearlStair`, SAILS = `${L}:schoolOfNineSails`, LATE = `${L}:lateBoat`, ROCK = `${L}:hollowRock`;
 /** The ledger the two wreckers carried off (tasks/lands/emberWastes.ts). */
 const LEDGER = 'emberWastes:falseLightShore.two';
 
@@ -419,5 +419,53 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
         { says: ['The box is empty now. In Pearlhaven, on the evening that the bell stopped one short, everybody had a piece. It was sixty years old, and there was orange in it.'], when: [{ did: `${LATE}.name` }] },
       ] },
     ],
+  },
+  // The village in the hollow rock: the owner gave every line of it on 1 January 2027. Nobody here pays, asks for anything or is an enemy.
+  {
+    id: ROCK,
+    people: [
+      {
+        id: 'keeper', name: 'The keeper of the shed', who: '', nameOnly: true, look: 'merchant', serves: ['trade'],
+        goods: ['stream_minnow', 'willow_perch', 'dish_stream', 'minor_healing_pill', 'wooden_parts', 'furn_lantern'],
+        looks: 'Then look. Looking is free. Touching is not.', sold: 'Good. Now you are a customer, and customers do not tell.',
+        lines: [
+          { says: 'By the gate, you’re a guest. Over the wall, you’re something else. We’ll call it the gate.' },
+          { says: 'Rope, oil, salt. All of it paid for. Most of it.', when: [{ met: 'keeper', days: 1 }] },
+        ],
+      },
+      {
+        id: 'mender', name: 'The net mender', who: '', nameOnly: true, look: 'fisherman',
+        lines: [
+          { says: 'A net does not ask who the fish belonged to.' },
+        ],
+      },
+      {
+        id: 'cook', name: 'The cook', who: '', nameOnly: true, look: 'host',
+        lines: [
+          { says: 'Fish. Tomorrow, fish. On feast days we have fish, and somebody sings.' },
+        ],
+      },
+      {
+        id: 'lookout', name: 'The lookout', who: '', nameOnly: true, look: 'porter',
+        lines: [
+          { says: 'I saw you when you were still on the beach. You walk very loudly.' },
+          { says: 'Two lamps on the water. One is the moon.', hours: [20, 5] },
+        ],
+      },
+      {
+        id: 'oldHand', name: 'The old hand', who: '', nameOnly: true, look: 'oldMan',
+        lines: [
+          { says: 'I came in here to hide for one night. That was thirty years ago.' },
+        ],
+      },
+      {
+        id: 'captain', name: 'The captain', who: '', nameOnly: true, look: 'townswoman',
+        lines: [
+          { says: 'Nobody finds this place. So you were never here, and you are welcome.' },
+          { says: 'Still not here? Good. Mind the bridge, it is older than I am.', when: [{ met: 'captain', days: 1 }] },
+        ],
+      },
+    ],
+    things: [],
   },
 ];

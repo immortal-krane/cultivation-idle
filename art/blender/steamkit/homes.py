@@ -70,10 +70,11 @@ def kin(spec, sockets, r, plaster):
     pot(r, r.at(s * (X - 0.3), y0 + 0.35, z))
     rack(r, r.at(s * (X - 0.24), ly - 0.1, z, -90 * s), 1.1, 'pottery', h=1.7, levels=3) if X - abs(dx) > 1.0 else None
     tx = -s * (X - 1.25)
-    T = r.at(tx, ly, z)
-    lamp(r, tx, ly, top - 0.2, drop=0.55, reach=6.5)
+    ty = ly + (0.15 if spec['name'].startswith('resCommonI') else 0)  # in the narrow house the near stool stood 0.63 m from the front wall, and a body is 0.70 m wide
+    T = r.at(tx, ty, z)
+    lamp(r, tx, ty, top - 0.2, drop=0.55, reach=6.5)
     lamp(r, sx, ly, top - 0.2, drop=0.4, reach=4.5)
-    table(r, T, w=0.9, d=1.5, seats=4, only=(0, 3 if s > 0 else 2, 1), sitters=[(0, come + [(dx, ly - 1.4), (tx, ly - 1.6)]), (3 if s > 0 else 2, come + [(dx, ly)])])
+    table(r, T, w=0.9, d=1.5, seats=4, only=(0, 3 if s > 0 else 2, 1), sitters=[(0, come + [(dx, ty - 1.4), (tx, ty - 1.6)]), (3 if s > 0 else 2, come + [(dx, ty)])])
     tea_things(r, T, cups=4)
     altar(r, r.at((gd + sx - s * 0.25) / 2, yp - 0.28, z))  # against the wall between the doorway and the stove
     # behind: beds side by side under the back wall, all their heads to it

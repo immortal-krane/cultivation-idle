@@ -188,14 +188,16 @@ namespace AscendantDao.EditorTools
 
         // ------------------------------------------------------------------ level rice
 
-        sealed class Flat { public Vector2 c, al, inw; public float w, d, y; public int seed; public string rice; }
+        sealed class Flat { public Vector2 c, al, inw; public float w, d, y, up, side; public int seed; public string rice; } // up: how much higher than its other banks the dyke along one long side stands
         static readonly List<Flat> flats = new List<Flat>();
+        const float DykeFoot = 1.3f; // how far a dyke slopes into its field: one can walk out of the water
 
         static void PickFlats()
         {
             flats.Clear(); var list = land.plan["paddies"]; if (list == null) return; var rnd = new System.Random(5150); float area = 0;
             foreach (var j in list.Items)
             {
+                if (j["late"] != null) continue; // LateFlats()
                 var c = U(EN(j["at"])); float reach = Num(j, "reach", 100), turn = Num(j, "turn", 0); var al = Turn(new Vector2(1, 0), turn); var inw = new Vector2(-al.y, al.x);
                 const float D = 15f, Bank = 1.5f; int rows = Mathf.CeilToInt(reach / (D + Bank));
                 for (int r = -rows; r <= rows; r++)
@@ -208,22 +210,46 @@ namespace AscendantDao.EditorTools
                         x += w + Bank;
                         float y = 0; int n = 0; for (float a = -w * 0.5f; a <= w * 0.5f; a += 3f) for (float b = -D * 0.5f; b <= D * 0.5f; b += 3f) { var q = p + al * a + inw * b; y += Hat(q.x, q.y); n++; }
                         k++; string rice = k % 7 == 3 ? "new" : k % 7 == 5 ? "new" : (k / 3) % 2 == 0 ? "green" : "ripe";
-                        Take(p, al, inw, w + Bank, D + Bank, 3); flats.Add(new Flat { c = p, al = al, inw = inw, w = w, d = D, y = y / n, seed = rnd.Next(1, 99999), rice = rice }); area += w * D;
+                        Take(p, al, inw, w + Bank, D + Bank, 3); flats.Add(new Flat { c = p, al = al, inw = inw, w = w, d = D, y = y / n, seed = rnd.Next(1, 99999), rice = rice, up = Num(j, "dyke", 0), side = (r & 1) == 0 ? 1 : -1 }); area += w * D;
                     }
                 }
             }
             report.Add("  level rice: " + flats.Count + " fields, " + (area / 10000f).ToString("0.0") + " ha");
         }
 
-        static void CarveFlats()
+        /// <summary>
+        /// The plan's paddies with "late": four fields two by two, each 25.5 by 15 m, when every house, place and seat of the land has its ground, so that none of them moves.
+        /// A field without room is left out, and the report says so.
+        /// </summary>
+        static void LateFlats()
         {
-            foreach (var f in flats)
+            var list = land.plan["paddies"]; if (list == null) return; var rnd = new System.Random(5151); int had = flats.Count, want = 0;
+            foreach (var j in list.Items)
+            {
+                if (j["late"] == null) continue; var c = U(EN(j["at"])); var al = Turn(new Vector2(1, 0), Num(j, "turn", 0)); var inw = new Vector2(-al.y, al.x); const float W = 25.5f, D = 15f, Bank = 1.5f; int first = flats.Count;
+                for (int r = 0; r < 2; r++) for (int i = 0; i < 2; i++)
+                    {
+                        want++; var p = c + al * (i - 0.5f) * (W + Bank) + inw * (r - 0.5f) * (D + Bank); if (!ClearBox(p, al, inw, W + 0.2f, D + 0.2f, 0.35f, 1.7f) || keptPlaces.Exists(s => Vector2.Distance(s.at, p) < 20f)) continue;
+                        float y = 0; int n = 0; for (float a = -W * 0.5f; a <= W * 0.5f; a += 3f) for (float b = -D * 0.5f; b <= D * 0.5f; b += 3f) { var q = p + al * a + inw * b; y += Hat(q.x, q.y); n++; }
+                        flats.Add(new Flat { c = p, al = al, inw = inw, w = W, d = D, y = y / n, seed = rnd.Next(1, 99999), rice = (i + r + want / 4) % 3 == 0 ? "ripe" : (i + r + want / 4) % 3 == 1 ? "green" : "new", up = Num(j, "dyke", 0), side = r == 0 ? 1 : -1 });
+                        Take(p, al, inw, W + Bank, D + Bank, 3);
+                    }
+                report.Add("  rice by the road: " + (flats.Count - first) + " of 4 fields at " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N");
+            }
+            if (flats.Count > had) CarveFlats(had);
+        }
+
+        static void CarveFlats(int from = 0)
+        {
+            foreach (var f in flats.GetRange(from, flats.Count - from))
                 for (float a = -f.w * 0.5f - 3.2f; a <= f.w * 0.5f + 3.2f; a += 0.5f) for (float b = -f.d * 0.5f - 3.2f; b <= f.d * 0.5f + 3.2f; b += 0.5f)
                     {
                         var p = f.c + f.al * a + f.inw * b; int k = Cell(p.x, p.y); float off = Mathf.Max(Mathf.Abs(a) - f.w * 0.5f, Mathf.Abs(b) - f.d * 0.5f);
+                        float edge = b * f.side - f.d * 0.5f; bool dyke = f.up > 0f && edge >= 0f && roadAt[k] < 0.1f; float crest = f.y + 0.2f + (dyke ? f.up : 0f);
+                        if (dyke && off > 1.4f && !greenAt[k] && used[k] == 0 && float.IsNaN(waterAt[k])) field[k] = Mathf.Max(field[k], crest - (off - 1.4f) * 0.33f); // one walks up it from the meadow
                         if (off > 1.4f) { if (!greenAt[k] && roadAt[k] < 0.1f && used[k] == 0 && float.IsNaN(waterAt[k])) field[k] = Mathf.Max(field[k], Mathf.Min(f.y + 0.2f, field[k] + 0.35f)); continue; } // eased down to the ground outside
-                        if (off < 0f) { field[k] = f.y - 0.2f; soilAt[k] = 0.85f; greenAt[k] = true; }
-                        else if (!greenAt[k] || soilAt[k] < 0.5f) { field[k] = greenAt[k] ? Mathf.Max(field[k], f.y + 0.2f) : f.y + 0.2f; soilAt[k] = 0.3f; greenAt[k] = true; }
+                        if (off < 0f) { field[k] = f.up > 0f ? Mathf.Lerp(f.y - 0.2f, f.y + 0.2f + f.up, 1f + edge / DykeFoot) : f.y - 0.2f; soilAt[k] = 0.85f; greenAt[k] = true; }
+                        else if (!greenAt[k] || soilAt[k] < 0.5f) { field[k] = greenAt[k] ? Mathf.Max(field[k], crest) : crest; soilAt[k] = dyke ? 0.48f : 0.3f; greenAt[k] = true; }
                     }
         }
 
@@ -239,6 +265,7 @@ namespace AscendantDao.EditorTools
                 const float Row = 0.68f; int row = 0;
                 for (float z = -f.d * 0.5f + 0.35f; z < f.d * 0.5f - 0.2f; z += Row, row++)
                 {
+                    if (f.up > 0f && z * f.side > f.d * 0.5f - DykeFoot) continue; // no rice on the side of the dyke
                     int n = 0;
                     for (float x = -f.w * 0.5f + 0.35f; x < f.w * 0.5f - 0.2f; x += 0.75f, n++)
                     {

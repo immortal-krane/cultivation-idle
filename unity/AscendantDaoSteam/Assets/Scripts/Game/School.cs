@@ -116,6 +116,7 @@ namespace AscendantDao.Game
 
         static void Read(Place p, JsonValue v)
         {
+            if (Hunts.B(v, "sea")) AtSea[p.name] = new Vector3(p.at.x, p.reach, p.at.z);
             if (p.kind == "school") { p.name = Hunts.S(v, "school"); p.task = Hunts.S(v, "land") + ":" + p.name + "."; }
             foreach (string what in ByName) if (v.Has(what)) foreach (string k in v[what].Keys) { string b = Hunts.S(v[what][k], "by"); if (b.Length > 0) p.by[k] = b; } if (v.Has("people")) foreach (var j in v["people"].Items) { string b = Hunts.S(j, "by"), who = Hunts.S(j, "id"); if (b.Length > 0 && who.Length > 0) p.by[who] = b; }
             if (v.Has("rooms")) foreach (string k in v["rooms"].Keys) { var r = v["rooms"][k]; p.rooms.Add(new Room { id = k, of = p, at = EN(r.IsArray ? r : r["at"]) }); }
@@ -325,13 +326,18 @@ namespace AscendantDao.Game
             return false;
         }
 
+        /// <summary>The places that stand in the water on a rock of their own ("sea" in their plan), and how far each goes: middle in x and z, reach in y. Their heights are over the sea, not over its bed.</summary>
+        static readonly Dictionary<string, Vector3> AtSea = new Dictionary<string, Vector3>(); const float Head = 1.6f;
+        static bool OverSea(Vector3 want) { foreach (var s in AtSea.Values) { float x = want.x - s.x, z = want.z - s.z; if (x * x + z * z < s.y * s.y) return true; } return false; }
+
         static bool Level(Vector3 want, float up, float off, out Vector3 at)
         {
             at = want; var h = Here; if (h == null || h.rig == null) return false;
             float top = (h.rig.streamer != null ? h.rig.streamer.CoarseHeight(want.x, want.z) : h.walker.transform.position.y) + Mathf.Max(25f, up + 8f), ground = float.NaN, best = float.NaN;
+            bool sea = OverSea(want); if (sea) top = up + Head; // from just over their heads: what lies higher on the same rock, or the roof they stand under, is not their floor
             int n = Physics.RaycastNonAlloc(new Vector3(want.x, top, want.z), Vector3.down, hits, 25f + Mathf.Max(25f, up + 8f), Solid, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (hits[i].collider is TerrainCollider) ground = hits[i].point.y;
-            if (float.IsNaN(ground)) return false; up = Boarded(want, ground, up);
+            if (float.IsNaN(ground)) return false; if (sea) ground = 0f; else up = Boarded(want, ground, up);
             for (int i = 0; i < n; i++) if (hits[i].normal.y > 0.7f && Mathf.Abs(hits[i].point.y - ground - up) < off && (float.IsNaN(best) || Mathf.Abs(hits[i].point.y - ground - up) < Mathf.Abs(best - ground - up))) best = hits[i].point.y;
             if (float.IsNaN(best)) return false; // the terrace has not come with its tile yet
             at.y = best; return true;

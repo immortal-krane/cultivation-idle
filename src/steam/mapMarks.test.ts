@@ -54,11 +54,11 @@ function lay(fact: Partial<PlaceFact> = {}, change: (x: Spot) => void = () => {}
 }
 
 describe('where the places are', () => {
-  it('every one of the 392 laid out has a mark at its own spot in shared/world, and so has the staff hall', () => {
+  it('every one of the 393 laid out has a mark at its own spot in shared/world, and so has the staff hall', () => {
     const ids = Object.keys(world.laid);
-    expect(ids).toHaveLength(392);
+    expect(ids).toHaveLength(393);
     expect([...ids, 'willowmere:willowStaffHall'].filter((id) => !all[id])).toEqual([]);
-    expect(Object.keys(all)).toHaveLength(393);
+    expect(Object.keys(all)).toHaveLength(394);
     const s = state0();
     for (const [id, f] of Object.entries(all)) {
       const raw = world.places.find((p) => p.id === id)!;

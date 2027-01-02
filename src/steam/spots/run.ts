@@ -61,6 +61,7 @@ function holds(s: GameState, spot: Spot, a: Ask, known: number): boolean {
   if ('has' in a) return haveAnyGrade(s, a.has) >= 1;
   if ('sect' in a) return s.sect.id === a.sect;
   if ('sectRank' in a) return s.sect.id !== null && s.sect.rank >= a.sectRank;
+  if ('root' in a) return s.player.root.grade === a.root && (!a.as || s.player.root.elements.some((e) => e.element === a.as));
   if ('craft' in a) return craftRank(s, a.craft) >= a.rank;
   if ('made' in a) return hasMade(s, a.made);
   if ('used' in a) return isUsed(s, a.used);
@@ -147,6 +148,7 @@ export function askWords(s: GameState, spot: Spot, a: Ask): string {
   if ('has' in a) return `have ${ITEMS[a.has]?.name ?? ''} with you`;
   if ('sect' in a) return SECT_BY_ID[a.sect] ? `be of the ${SECT_BY_ID[a.sect].name}` : '';
   if ('sectRank' in a) return `stand as high as ${SECT_RANKS[a.sectRank]?.name ?? ''} in your sect`;
+  if ('root' in a) return ''; // nobody can do anything about it
   if ('craft' in a) return `be ${CRAFT_RANKS[a.rank]} in ${CRAFTS[a.craft].name.toLowerCase()}`;
   if ('made' in a) return PIECE_BY_ID[a.made] ? `make or do this: ${inside(PIECE_BY_ID[a.made].name)}` : '';
   if ('bond' in a) { const who = inside(personOf(spot, a.bond)?.name ?? DEF.beasts.get(a.bond)?.name ?? ''); return who && `be ${/^[AF]/.test(BOND_NAMES[a.of]) ? (a.of === 5 ? 'family' : `${a.of === 1 ? 'an' : 'a'} ${BOND_NAMES[a.of].toLowerCase()}`) : `a ${BOND_NAMES[a.of].toLowerCase()}`} to ${who}`; }

@@ -113,7 +113,7 @@ namespace AscendantDao.Game
             foreach (int x in new[] { -1, 1 }) h.Rod(new Vector3(x * out_, r, z), new Vector3(x * (out_ + 0.09f), r, z), r, r, CartDark, CartWood, 14);
             h.Rod(new Vector3(-out_, r, z), new Vector3(out_, r, z), 0.04f, 0.04f, CartDark);
         }
-        static void CartWagon(HandMesh h)
+        internal static void CartWagon(HandMesh h)
         {
             CartWheels(h, 0.72f, -0.8f, 0.45f); CartWheels(h, 0.72f, 0.8f, 0.45f); h.Box(new Vector3(0f, 0.62f, 0f), new Vector3(1.3f, 0.09f, 2.4f), CartWood);
             foreach (int x in new[] { -1, 1 }) h.Box(new Vector3(x * 0.62f, 0.86f, 0f), new Vector3(0.06f, 0.4f, 2.4f), CartDark).Rod(new Vector3(x * 0.5f, 0.6f, 1.15f), new Vector3(x * 0.42f, 0.75f, 3.2f), 0.035f, 0.03f, CartWood);
@@ -125,7 +125,7 @@ namespace AscendantDao.Game
             for (int i = 0; i < 5; i++) h.Box(new Vector3(0f, 0.14f, -0.7f + i * 0.34f), new Vector3(1f, 0.07f, 0.24f), CartWood);
             h.Box(new Vector3(0f, 0.3f, -0.05f), new Vector3(0.82f, 0.25f, 1.2f), CartStone, Quaternion.identity, 0.96f, 0.97f);
         }
-        static void CartHand(HandMesh h)
+        internal static void CartHand(HandMesh h)
         {
             CartWheels(h, 0.5f, -0.1f, 0.36f); h.Box(new Vector3(0f, 0.48f, 0f), new Vector3(0.86f, 0.07f, 1.3f), CartWood);
             foreach (int x in new[] { -1, 1 }) h.Box(new Vector3(x * 0.41f, 0.64f, 0f), new Vector3(0.05f, 0.26f, 1.3f), CartDark).Rod(new Vector3(x * 0.34f, 0.5f, 0.6f), new Vector3(x * 0.3f, 0.82f, 1.5f), 0.028f, 0.025f, CartWood);

@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public sealed class TownWalkers : MonoBehaviour
+    public sealed partial class TownWalkers : MonoBehaviour
     {
         const float Pace = 1.3f, Shows = 75f, Hides = 90f, Bend = 4f; // metres before and after a place that its direction is taken over
         static readonly float[] Lanes = { 0.7f, 1.4f, 0f, -0.7f, -1.4f }; static readonly Collider[] met = new Collider[12];
@@ -70,6 +70,7 @@ namespace AscendantDao.Game
             }
         }
 
+        static readonly bool fewOnRoads = Route.Flag("-fewonroads"); static readonly float[] Caravans = { 6.8f, 10f }; static readonly string[] Caravan = { "guard", "merchant", "porter", "porter", "porter", "guard" };
         static float Chance(int a, int b) { uint h = (uint)(a * 374761393 + b * 668265263); h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xffff) / 65536f; }
 
         /// <summary>Into another land: one each way, and once its terror is slain two more together and one more alone.</summary>
@@ -85,6 +86,12 @@ namespace AscendantDao.Game
                 all.Add(new One { way = w, later = true, leaves = third, lane = 0.7f, body = new Beings.Body("farmer") });
                 all.Add(new One { way = w, later = true, leaves = third, behind = 0.4f, lane = 1.6f, body = new Beings.Body("townswoman") });
                 all.Add(new One { way = w, later = true, back = true, leaves = third + 1f, lane = 1.2f, body = new Beings.Body("scholar") });
+                if (land != "redDust" || fewOnRoads) continue;
+                float last = 21f - w.length / (Pace * (DayClock.Now != null ? DayClock.Now.HourSeconds : 60f)); // in before night, however long the road is
+                // The road the land lives by: twice as many, most with a load, and a caravan from the city at two hours, terror or none: it goes with its guards.
+                all.Add(new One { way = w, leaves = Mathf.Min(early + 2.3f, last), lane = 0.7f, body = new Beings.Body("porter") }); all.Add(new One { way = w, back = true, leaves = Mathf.Min(late + 2.9f, last), lane = 0.7f, body = new Beings.Body("porter") });
+                all.Add(new One { way = w, later = true, leaves = Mathf.Min(third + 2.6f, last), lane = 1.4f, body = new Beings.Body("porter") }); all.Add(new One { way = w, later = true, back = true, leaves = Mathf.Min(third + 3.4f, last), lane = 0.7f, body = new Beings.Body("farmer") });
+                foreach (float hour in Caravans) for (int i = 0; i < Caravan.Length; i++) all.Add(new One { way = w, leaves = Mathf.Min(hour, last), behind = 2.1f * i, lane = i % 2 == 0 ? 0.5f : 1.3f, body = new Beings.Body(Caravan[i]) });
             }
         }
 
@@ -108,10 +115,10 @@ namespace AscendantDao.Game
             if (Time.unscaledTime >= next)
             {
                 next = Time.unscaledTime + 0.25f; string land = none || !there ? "" : TileStreamer.HereId ?? ""; if (land != here) Take(land);
-                if (all.Count > 0 && Time.unscaledTime >= asks) { asks = Time.unscaledTime + 20f; if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper != null && keeper.Engine != null) keeper.Engine.Beside("lair", "terror_" + land, v => { if (v != null && here == land) { var d = v["done"]; slain = d.Kind == JsonKind.Bool && d.Bool; } }); }
+                Letters(land); if (all.Count > 0 && Time.unscaledTime >= asks) { asks = Time.unscaledTime + 20f; if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper != null && keeper.Engine != null) keeper.Engine.Beside("lair", "terror_" + land, v => { if (v != null && here == land) { var d = v["done"]; slain = d.Kind == JsonKind.Bool && d.Bool; } }); }
                 if (all.Count > 0 && clock != null) foreach (var o in all) { if (!o.body.Here) { ByHour(o, clock); if (Out(o)) Appear(o, you); } }
             }
-            if (all.Count == 0 || clock == null) return; float dt = Mathf.Min(Time.deltaTime, 0.1f); foreach (var o in all) if (o.body.Here) Walk(o, clock, you, dt);
+            if (all.Count == 0 || clock == null) return; float dt = Mathf.Min(Time.deltaTime, 0.1f); foreach (var o in all) if (o.body.Here) Walk(o, clock, you, dt); Pushed();
         }
 
         /// <summary>How far along they are by the hour, less what they were kept waiting.</summary>

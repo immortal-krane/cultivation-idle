@@ -55,7 +55,8 @@ def ledge(m, rnd, box, mats, lod):
     solid = low < 0
     rows = [(0.0, z), (0.05, z - 0.22), (0.16 if not solid else 0.02, z - 0.5), (0.8 if not solid else 0.15, (z + low) / 2), (1.9 if not solid else -0.15, low)]
     v = []
-    for inset, h in rows:
+    for at, (inset, h) in enumerate(rows):
+        sway = min([0.15] + [0.42 * abs(h - rows[o][1]) for o in (at - 1, at + 1) if 0 <= o < len(rows)])  # never past the row over it or under it
         for x, y in ring:
             d = Vector((x - c.x, y - c.y, 0))
             q = inset * rnd.uniform(0.6, 1.3) - (rnd.uniform(0, 0.2) if 0 < inset else 0)
@@ -63,7 +64,14 @@ def ledge(m, rnd, box, mats, lod):
             q = min(q, min(x1 - x0, y1 - y0) * 0.35)
             px = x - math.copysign(q, d.x) if abs(abs(d.x) - (x1 - x0) / 2) < 0.01 and not wall else x
             py = y - math.copysign(q, d.y) if abs(abs(d.y) - (y1 - y0) / 2) < 0.01 and not wall else y
-            v.append((px, py, h + (rnd.uniform(-0.15, 0.15) if h not in (z, low) else 0)))
+            v.append((px, py, h + (rnd.uniform(-0.15, 0.15) * sway / 0.15 if h not in (z, low) else 0)))
+        row, corners = v[-k:], [i for i, (x, y) in enumerate(ring) if x in (x0, x1) and y in (y0, y1)]
+        for a, b in zip(corners, corners[1:] + [k]):  # the places between two corners keep their order when the corners move in, or the rock folds over itself
+            A, B, flat = row[a], row[b % k], 0 if ring[a][1] == ring[b % k][1] else 1
+            for i in range(a + 1, b):
+                q = list(row[i])
+                q[flat] = A[flat] + (B[flat] - A[flat]) * (i - a) / (b - a)
+                v[len(v) - k + i] = tuple(q)
     for t in range(3):
         m.add(v, [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(4) for i in range(k) if shade(ring[i][0], ring[i][1], z) == t], mats[t], smooth=False, hint=lambda q: Vector((q.x - c.x, q.y - c.y, 0)))
     m.add([v[i] for i in range(k)], [tuple(range(k))], paint('Path', '#a39c86'), smooth=False, hint=(0, 0, 1))

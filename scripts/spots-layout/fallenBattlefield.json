@@ -7,18 +7,19 @@
   "beasts": [{"id": "ease", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsAtEase", "how": "about", "at": "matInSun", "does": "lies"}, {"id": "watch", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsOnWatch", "how": "row", "at": "watchPole", "does": "stands", "facing": 301}, {"id": "you", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsByYou", "how": "ring", "at": "matForYou", "does": "lies"}]
  },
  "strawArmy": {"courses": {"strawArmyLane": [[4292,-4018],[4292,-3988],[4284,-3976],[4282,-3950],[4278,-3946],[4278,-3838],[4262,-3818],[4262,-3742],[4254,-3730],[4254,-3706],[4250,-3702],[4250,-3690],[4254,-3686],[4254,-3682],[4238,-3666],[4238,-3630],[4250,-3618],[4250,-3614],[4258,-3606],[4258,-3534],[4254,-3530],[4254,-3486],[4266,-3474],[4254,-3462],[4254,-3314]]}, 
-  "motions": [{"piece": "strawMan1", "model": "strawSoldier", "at": [4235.85, -3287.7], "facing": 300, "how": "hide", "while": "did:man1"},
-   {"piece": "strawMan2", "model": "strawSoldier", "at": [4232.63, -3285.22], "facing": 300, "how": "hide", "while": "did:man2"},
-   {"piece": "strawMan3", "model": "strawSoldier", "at": [4230.06, -3279.84], "facing": 300, "how": "hide", "while": "did:man3"},
-   {"piece": "strawMan4", "model": "strawSoldier", "at": [4231.96, -3273.62], "facing": 300, "how": "hide", "while": "did:man4"},
-   {"piece": "strawMan5", "model": "strawSoldier", "at": [4238.67, -3272.02], "facing": 300, "how": "hide", "while": "did:man5"},
-   {"piece": "strawMan6", "model": "strawSoldier", "at": [4243.63, -3272.3], "facing": 300, "how": "hide", "while": "did:man6"},
-   {"piece": "strawMan7", "model": "strawSoldier", "at": [4247.98, -3274.31], "facing": 300, "how": "hide", "while": "did:man7"},
-   {"piece": "strawMan8", "model": "strawSoldier", "at": [4248.57, -3281.53], "facing": 300, "how": "hide", "while": "did:man8"},
-   {"piece": "strawMan9", "model": "strawSoldier", "at": [4246.78, -3285.41], "facing": 300, "how": "hide", "while": "did:man9"},
-   {"piece": "strawMan10", "model": "strawSoldier", "at": [4241.33, -3287.98], "facing": 300, "how": "hide", "while": "did:man10"}],
-  "why": "an army stands in ranks: two blocks, with their spears before and behind them",
-  "items": {"strawRank#1": [-1.4, 10.7, 300], "strawRank#2": [-10.0, -4.1, 300], "strawRank#3": [2.4, 8.5, 300], "strawRank#4": [-6.2, -6.3, 300], "strawRank#5": [6.2, 6.3, 300], "strawRank#6": [-2.4, -8.5, 300], "strawRank#7": [10.0, 4.1, 300], "strawRank#8": [1.4, -10.7, 300], "spearLine#1": [-6.0, 12.7, 300], "spearLine#2": [-14.0, -1.2, 300], "spearLine#3": [14.0, 1.2, 120], "spearLine#4": [6.0, -12.7, 120], "hmFieldBarn#1": [-10.8, -18.6, 30]}
+  "motions": [{"piece": "strawMan1", "model": "strawSoldierBlue", "at": [4235.85, -3287.7], "facing": 300, "how": "hide", "while": "did:man1"},
+   {"piece": "strawMan2", "model": "strawSoldierBlue", "at": [4232.63, -3285.22], "facing": 300, "how": "hide", "while": "did:man2"},
+   {"piece": "strawMan3", "model": "strawSoldierBlue", "at": [4230.06, -3279.84], "facing": 300, "how": "hide", "while": "did:man3"},
+   {"piece": "strawMan4", "model": "strawSoldierRed", "at": [4231.96, -3273.62], "facing": 300, "how": "hide", "while": "did:man4"},
+   {"piece": "strawMan5", "model": "strawSoldierRed", "at": [4238.67, -3272.02], "facing": 300, "how": "hide", "while": "did:man5"},
+   {"piece": "strawMan6", "model": "strawSoldierRed", "at": [4243.63, -3272.3], "facing": 300, "how": "hide", "while": "did:man6"},
+   {"piece": "strawMan7", "model": "strawSoldierRed", "at": [4247.98, -3274.31], "facing": 300, "how": "hide", "while": "did:man7"},
+   {"piece": "strawMan8", "model": "strawSoldierRed", "at": [4248.57, -3281.53], "facing": 300, "how": "hide", "while": "did:man8"},
+   {"piece": "strawMan9", "model": "strawSoldierBlue", "at": [4246.78, -3285.41], "facing": 300, "how": "hide", "while": "did:man9"},
+   {"piece": "strawMan10", "model": "strawSoldierBlue", "at": [4241.33, -3287.98], "facing": 300, "how": "hide", "while": "did:man10"}],
+  "floors": [[4262.95, -3293.25, 43.1, 10, 20]],
+  "why": "an army stands in ranks: two hosts, one in red and one in blue, a block each, with their spears before and behind them, and behind the spears eleven ranks more in each block: thirty ranks of ten (E323.2a). The twenty-two are put in by hand",
+  "items": {"strawRankRed#1": [-1.4, 10.7, 300], "strawRankBlue#1": [-10.0, -4.1, 300], "strawRankRed#2": [2.4, 8.5, 300], "strawRankBlue#2": [-6.2, -6.3, 300], "strawRankRed#3": [6.2, 6.3, 300], "strawRankBlue#3": [-2.4, -8.5, 300], "strawRankRed#4": [10.0, 4.1, 300], "strawRankBlue#4": [1.4, -10.7, 300], "strawRankRed#5": [17.72, -0.3, 300], "strawRankBlue#5": [9.12, -15.2, 300], "strawRankRed#6": [19.63, -1.4, 300], "strawRankBlue#6": [11.03, -16.3, 300], "strawRankRed#7": [21.53, -2.5, 300], "strawRankBlue#7": [12.93, -17.4, 300], "strawRankRed#8": [23.44, -3.6, 300], "strawRankBlue#8": [14.84, -18.5, 300], "strawRankRed#9": [25.34, -4.7, 300], "strawRankBlue#9": [16.74, -19.6, 300], "strawRankRed#10": [27.25, -5.8, 300], "strawRankBlue#10": [18.65, -20.7, 300], "strawRankRed#11": [29.15, -6.9, 300], "strawRankBlue#11": [20.55, -21.8, 300], "strawRankRed#12": [31.06, -8, 300], "strawRankBlue#12": [22.46, -22.9, 300], "strawRankRed#13": [32.96, -9.1, 300], "strawRankBlue#13": [24.36, -24, 300], "strawRankRed#14": [34.87, -10.2, 300], "strawRankBlue#14": [26.27, -25.1, 300], "strawRankRed#15": [36.78, -11.3, 300], "strawRankBlue#15": [28.18, -26.2, 300], "spearLine#1": [-6.0, 12.7, 300], "spearLine#2": [-14.0, -1.2, 300], "spearLine#3": [14.0, 1.2, 120], "spearLine#4": [6.0, -12.7, 120], "hmFieldBarn#1": [-10.8, -18.6, 30]}
  },
  "pickersRow": {
   "items": {"dugoutA#2": [-26, -12, 65]}

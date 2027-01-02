@@ -110,6 +110,8 @@ SETS['mines'] = ()  # the mine five lands share, each in its own floor, posts, w
 SETS['quiet'] = ()  # a hamlet on a cliff, a room behind books, the grotto under the well, small silent scenes (quiet.py)
 SETS['oddments'] = ()  # cut strokes, war banners, a torn pavilion (oddments.py)
 SETS['mouths'] = ()  # each land's own way into its mine, and ore in its tones (mouths.py)
+SETS['lastpieces'] = ()  # what the lands still waited for on 1 January: temple, guild hall, buried roofs, shields, roots, glass crust, pebbles (lastpieces.py)
+SETS['lastcaves'] = ()  # the last insides of 1 January: smugglers, ice halls, pocket lands, kilns, the drowned school, a junk's hold, the home's wing (lastcaves.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -145,6 +147,9 @@ VARIANTS = [
     *[('stall', n, w, d, 1, wl, x) for n, w, d, wl, x in market.STALLS],  # one trade each (market.py)
     # the gatehouses of courtyard homes, in the gap of the compound wall
     ('gate', 'compoundGate', 4.4, 4.0, 1, 1, None), ('gate', 'compoundGateRich', 4.4, 4.0, 1, 2, None),
+    # the same two without their leaves, and the leaves: a kind of their own, so that no town takes an open gatehouse by chance
+    ('yardgate', 'compoundGateBare', 4.4, 4.0, 1, 1, {'base': 'compoundGate', 'bare': True}), ('yardgate', 'compoundGateRichBare', 4.4, 4.0, 1, 2, {'base': 'compoundGateRich', 'bare': True}),
+    ('yardleaf', 'yardLeaf', 0.9, 0.1, 1, 1, {'base': 'compoundGate', 'h': 2.47}), ('yardleaf', 'yardLeafRich', 0.9, 0.1, 1, 2, {'base': 'compoundGateRich', 'h': 2.47}),
     # the drum tower's stone gateway (Unity stands the drum tower on its deck)
     ('base', 'drumTowerBase', 20.0, 20.0, 1, 1, None),
     # street props (kits.PROPS), one near model each: Unity places them along the streets (FoothillsDress.cs)
@@ -197,7 +202,7 @@ VARIANTS = [
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in streetlife.YARD],
 ]
 country.YARD_COLS.update({row[0]: row[4] for row in streetlife.YARD})
-GUESTS = {row[0] for row in streetlife.YARD} | {row[1] for row in insides.opened(None) + insides.rooms()}  # they take no part in sharing out the sheet
+GUESTS = {row[0] for row in streetlife.YARD} | {row[1] for row in insides.opened(None) + insides.rooms()} | {'compoundGateBare', 'compoundGateRichBare', 'yardLeaf', 'yardLeafRich'}  # they take no part in sharing out the sheet
 ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None  # a look at a few, in a folder of their own: --only wt --to <folder>
 if ONLY:
     VARIANTS = [v for v in VARIANTS if any(v[1].startswith(o) for o in ONLY) and v[0] != 'room']  # a room wears materials the others make
@@ -214,7 +219,7 @@ if SET:
     VARIANTS += getattr(own, 'HOUSES', [])  # whole houses of the kits' own frame (weathered.py): kind, name, w, d, storeys, wealth, more
     VARIANTS += insides.opened(SET)  # the set's great buildings one can go into: guests, so that its sheet lies as it did
     GUESTS = {row[1] for row in insides.opened(SET)}
-RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
+RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'yardgate': kits.gatehouse, 'yardleaf': kits.yard_leaf, 'land': landmarks.landmark,
            'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf, 'cavern': caverns.cavern}
 
 for o in list(bpy.data.objects):
@@ -238,7 +243,7 @@ for kind, name, w, d, storeys, wealth, roof in VARIANTS:
     spec = dict({'name': name, 'w': w, 'd': d, 'storeys': storeys, 'wealth': wealth, 'roof': roof, 'seed': hash(name) & 0xffff}, **extra)
     spec['seed'] = sum(ord(c) * (i + 1) for i, c in enumerate(spec.get('base', name)))  # an open building is its closed one
     objs, tris, sockets = {}, {}, None
-    for lod in ((0,) if kind in ('prop', 'room', 'leaf', 'cavern') else (0, 1) if kind == 'stall' else (0, 1, 2)):
+    for lod in ((0,) if kind in ('prop', 'room', 'leaf', 'yardleaf', 'cavern') else (0, 1) if kind == 'stall' else (0, 1, 2)):
         kits.P.lantern = far_lantern if SET and lod else near_lantern  # today's models keep theirs
         res = RECIPES[kind](spec, lod)
         if isinstance(res, tuple):
@@ -354,8 +359,8 @@ if not SET and '--relay' not in sys.argv and os.path.exists(os.path.join(OUT, 'k
 if SET and '--keep-sheet' in sys.argv:
     with open(os.path.join(ROOT, 'art', 'models', 'steam', 'kit', 'sets', SET + '.json')) as f:
         last = json.load(f)
-    if {m.name for m in slots} != set(last['materials']) or last['size'] != atlas.SIZE:
-        raise RuntimeError('the sheet cannot stay: the set has other colours now: ' + ' '.join(sorted({m.name for m in slots} ^ set(last['materials']))))
+    if not {m.name for m in slots} <= set(last['materials']) or last['size'] != atlas.SIZE:
+        raise RuntimeError('the sheet cannot stay: the set has new colours: ' + ' '.join(sorted({m.name for m in slots} - set(last['materials']))))
     slots = {m: tuple(last['materials'][m.name]) for m in slots}
     print('SHEET kept as it was')
 # A guest's colour that is not on the sheet takes the square of the same colour under another name.
@@ -491,7 +496,7 @@ for kind, spec, objs, sockets, tris in built:
             cols.append(col_mesh('COL_MESH', *walked))
     elif kind == 'tea':
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
-    elif kind in ('room', 'leaf'):  # a room's boxes are in kit.json; a leaf stops nobody (the doorway does)
+    elif kind in ('room', 'leaf', 'yardleaf'):  # a room's boxes are in kit.json; a leaf stops nobody (the doorway does)
         cols = []
     elif kind == 'cavern':  # what is stood on is the rock itself; the boxes of what is in it are in kit.json
         cols = [col_mesh('COL_SHELL', *spec['shell'])]
@@ -499,7 +504,7 @@ for kind, spec, objs, sockets, tris in built:
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(rooms.structure(spec, sockets, kind))]
     elif kind == 'stall':
         cols = [col_box('COL_0', (-w / 2, -d / 2, 0), (w / 2, -d / 2 + 1.0, 0.86))]
-    elif kind == 'gate':  # the passage stays open: its walls stop you, its floor and steps hold you up
+    elif kind in ('gate', 'yardgate'):  # the passage stays open: its walls stop you, its floor and steps hold you up
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(kits.gate_cols(w, d, spec['wealth']))]
     else:
         ph = kits.PLINTH[spec['wealth']] * (0.7 if kind == 'shop' else 1)

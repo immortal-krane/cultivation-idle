@@ -273,6 +273,7 @@ namespace AscendantDao.EditorTools
         /// <summary>Drawn with the building's tile, stretched and mirrored as it is (KitTile).</summary>
         static void OnTile(int a, int b)
         {
+            NightGates(a, b); // LandNightGates.cs
             GameObject root = null; Lived();
             foreach (var o in OnThings())
             {
@@ -323,12 +324,16 @@ namespace AscendantDao.EditorTools
             {
                 int many = (int)Num(j, "many", 40); float low = 1.5f, high = 2.4f; if (j["high"] != null) { low = (float)j["high"].Items[0].Number; high = (float)j["high"].Items[1].Number; }
                 Vector2[] on = null; if (j["along"] != null) { string id = j["along"].AsString(); foreach (var w in land.plan["walks"].Items) if (w["id"] != null && w["id"].AsString() == id) foreach (var q in walkedWays) if (q.Key == w["name"].AsString()) on = q.Value; if (on == null) { report.Add("    reeds: NO WALK " + id); continue; } }
+                // "line": [[E, N], ...], "near", "wide": an unbroken bed on both sides of a shore or a bank, in the water only. "solid": no gaps in a bed of the old kind.
+                List<Vector2> line = null; float whole = 0f, near = Num(j, "near", 2.6f), wide = Num(j, "wide", 8f);
+                if (j["line"] != null) { line = new List<Vector2>(); foreach (var q in j["line"].Items) line.Add(U(EN(q))); for (int i = 1; i < line.Count; i++) whole += Vector2.Distance(line[i - 1], line[i]); }
                 for (int n = 0, t = 0; n < many && t < many * 12; t++)
                 {
                     Vector2 p; bool mouth = j["mouth"] != null && t % 6 == 0;
                     if (mouth) p = U(EN(j["mouth"])) + FwdOf(Rand(rnd, 0, 360)) * Rand(rnd, 1.1f, 5f);
                     else if (on != null) { int k = rnd.Next(1, on.Length); var d = (on[k] - on[k - 1]).normalized; p = Vector2.Lerp(on[k - 1], on[k], (float)rnd.NextDouble()) + new Vector2(d.y, -d.x) * Rand(rnd, 1.9f, 5.5f) * (rnd.Next(2) == 0 ? 1 : -1); }
-                    else { var h = EN(j["half"]); p = U(EN(j["at"])) + new Vector2(Rand(rnd, -h.x, h.x), Rand(rnd, -h.y, h.y)); if (Perlin(p, 9f, 517f) < 0.45f) continue; }
+                    else if (line != null) { float s = (float)rnd.NextDouble() * whole; int i = 1; while (i < line.Count - 1 && s > Vector2.Distance(line[i - 1], line[i])) { s -= Vector2.Distance(line[i - 1], line[i]); i++; } var d = (line[i] - line[i - 1]).normalized; p = line[i - 1] + d * s + new Vector2(d.y, -d.x) * Rand(rnd, near, wide) * (rnd.Next(2) == 0 ? 1 : -1); }
+                    else { var h = EN(j["half"]); p = U(EN(j["at"])) + new Vector2(Rand(rnd, -h.x, h.x), Rand(rnd, -h.y, h.y)); if (j["solid"] == null && Perlin(p, 9f, 517f) < 0.45f) continue; }
                     int c = Cell(p.x, p.y); if (float.IsNaN(waterAt[c]) && on == null && !mouth || roadAt[c] > 0.3f || Blocked(p, 0.8f) || ways.Exists(w => OnLine(w, p, mouth ? 0.9f : 1.8f))) continue;
                     AddWild(reed, p, (float.IsNaN(waterAt[c]) ? Hat(p.x, p.y) : Mathf.Max(Hat(p.x, p.y), waterAt[c] - 0.6f)) - 0.05f, Rand(rnd, low, high), rnd); put++; n++;
                 }

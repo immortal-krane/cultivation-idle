@@ -105,6 +105,7 @@
       "model": "landingStage",
       "at": [8274.04, -959.76],
       "facing": 279.7,
+      "up": 0.45,
       "prop": true
      }
     ],
@@ -1614,6 +1615,7 @@
       "model": "landingStage",
       "at": [8223.04, -1545.36],
       "facing": 358.5,
+      "up": 0.45,
       "prop": true
      }
     ],
@@ -2332,6 +2334,163 @@
     "why": "hidden: not on the map until you land"
    }
   },
+  "hollowRock": {
+   "name": "the village in the rock",
+   "status": "clean",
+   "shape": "yard",
+   "at": [8412, -2815],
+   "reach": 34,
+   "needsReach": 34,
+   "slope": 0,
+   "falls": 0,
+   "wayIn": 0,
+   "near": "unlitSteps",
+   "flags": [],
+   "unity": [
+    "written by hand, not by scripts/spots-layout.py: the people stand on the ledges of the model (art/blender/steamkit/cove.py), and \"up\" is over the sea"
+   ],
+   "wrong": [],
+   "entries": {},
+   "run": {
+    "spot": "thousandIsles:hollowRock",
+    "land": "thousandIsles",
+    "sea": true,
+    "arrive": {
+     "at": [8417, -2764],
+     "facing": 180
+    },
+    "rooms": {},
+    "people": [
+     {
+      "id": "keeper",
+      "name": "The keeper of the shed",
+      "look": "merchant",
+      "day": [
+       {
+        "hours": [0, 24],
+        "at": [8420.1, -2813],
+        "up": 0.6,
+        "facing": 180,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "mender",
+      "name": "The net mender",
+      "look": "fisherman",
+      "day": [
+       {
+        "hours": [6, 19],
+        "at": [8403, -2814.5],
+        "up": 0.6,
+        "facing": 180,
+        "does": "sits"
+       },
+       {
+        "hours": [19, 6],
+        "at": [8422, -2823.25],
+        "up": 3.4,
+        "facing": 270,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "cook",
+      "name": "The cook",
+      "look": "host",
+      "day": [
+       {
+        "hours": [6, 19],
+        "at": [8406.8, -2837.4],
+        "up": 6.2,
+        "facing": 0,
+        "does": "stands"
+       },
+       {
+        "hours": [19, 6],
+        "at": [8413.6, -2836.8],
+        "up": 6.2,
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "lookout",
+      "name": "The lookout",
+      "look": "porter",
+      "day": [
+       {
+        "hours": [5, 20],
+        "at": [8412.6, -2812.4],
+        "up": 8.4,
+        "facing": 0,
+        "does": "stands"
+       },
+       {
+        "hours": [20, 5],
+        "at": [8412.6, -2812.4],
+        "up": 8.4,
+        "facing": 0,
+        "does": "stands",
+        "lantern": true
+       }
+      ]
+     },
+     {
+      "id": "oldHand",
+      "name": "The old hand",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [6, 19],
+        "at": [8421.5, -2827.2],
+        "up": 3.4,
+        "facing": 270,
+        "does": "sits"
+       },
+       {
+        "hours": [19, 6],
+        "at": [8422, -2830.1],
+        "up": 3.4,
+        "facing": 270,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "captain",
+      "name": "The captain",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [6, 19],
+        "at": [8398.8, -2823.5],
+        "up": 9,
+        "facing": 90,
+        "does": "stands"
+       },
+       {
+        "hours": [19, 6],
+        "at": [8398.2, -2829],
+        "up": 9,
+        "facing": 90,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {},
+    "marks": {},
+    "crowd": []
+   },
+   "reachBy": {
+    "is": "foot",
+    "why": "a bar of sand leads from the cove to its gate"
+   }
+  },
   "lampNobodyLit": {
    "name": "The Lamp Nobody Lit",
    "status": "clean",
@@ -2743,7 +2902,21 @@
        [10219.8, -2478.1]
       ],
       "deck": 1.0,
-      "of": "lashedMarket"
+      "of": "lashedMarket",
+      "swap": [
+       {
+        "at": [10180.4, -2531.8],
+        "as": "boardwalkOpen"
+       },
+       {
+        "at": [10192.2, -2515.7],
+        "as": "boardwalkOpen"
+       },
+       {
+        "at": [10206.4, -2496.4],
+        "as": "boardwalkOpen"
+       }
+      ]
      },
      {
       "id": "lashedMarketWalk2",
@@ -3810,6 +3983,7 @@
       "model": "landingStage",
       "at": [9710.05, -2853.66],
       "facing": 119.4,
+      "up": 0.45,
       "prop": true
      }
     ],
@@ -5268,8 +5442,8 @@
    "status": "clean",
    "shape": "yard",
    "at": [9655, -2105],
-   "reach": 44,
-   "needsReach": 44,
+   "reach": 100,
+   "needsReach": 100,
    "slope": 0.03,
    "falls": 0.5,
    "wayIn": 294,
@@ -5293,9 +5467,10 @@
       "day": [
        {
         "hours": [6, 15.4],
-        "at": [9642.82, -2099.97],
-        "facing": 26,
-        "does": "stands"
+        "at": [9750.6, -2094.9],
+        "facing": 0,
+        "does": "stands",
+        "up": 4.15
        },
        {
         "hours": [15.4, 19],
@@ -5312,12 +5487,14 @@
       "reach": 2.2
      },
      "pier": {
-      "at": [9642.82, -2098.97],
-      "reach": 2.2
+      "at": [9753.5, -2093.4],
+      "reach": 2.2,
+      "up": 4.65
      },
      "tally": {
-      "at": [9643.82, -2099.97],
-      "reach": 2.2
+      "at": [9748, -2093],
+      "reach": 2.2,
+      "up": 3.65
      }
     },
     "marks": {
@@ -5365,8 +5542,9 @@
      {
       "id": "usualSacks",
       "model": "goodsCrates",
-      "at": [9643.75, -2098.09],
-      "facing": 227
+      "at": [9745.2, -2095],
+      "facing": 90,
+      "up": 3.15
      }
     ],
     "out": {

@@ -107,7 +107,7 @@ namespace AscendantDao.Game
         /// <summary>As Stand, but whoever stands there is not a roof.</summary>
         static bool Foot(Beast b, ref Vector3 p, out Vector3 up)
         {
-            RaycastHit hit; if (Physics.Raycast(new Vector3(p.x, p.y + 4f, p.z), Vector3.down, out hit, 12f, Solid, QueryTriggerInteraction.Ignore) && hit.collider is CharacterController) p.y = hit.point.y - 4.05f; // from inside them
+            RaycastHit hit; if (!under && Physics.Raycast(new Vector3(p.x, p.y + 4f, p.z), Vector3.down, out hit, 12f, Solid, QueryTriggerInteraction.Ignore) && hit.collider is CharacterController) p.y = hit.point.y - 4.05f; // from inside them
             return Stand(b, ref p, out up);
         }
 
@@ -115,7 +115,7 @@ namespace AscendantDao.Game
         static bool Bars(Beast b, Vector3 from, Vector3 way, float step)
         {
             float r = Mathf.Min(b.half, 0.6f); int n = Physics.SphereCastNonAlloc(from + Vector3.up * Mathf.Max(0.8f, r + 0.35f), r * 0.8f, way, hits, step + b.half, Solid, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) if (!(hits[i].collider is TerrainCollider) && !(hits[i].collider is CharacterController)) return true;
+            for (int i = 0; i < n; i++) if (!(hits[i].collider is TerrainCollider) && !(hits[i].collider is CharacterController) && !Floored(hits[i])) return true;
             return false;
         }
 

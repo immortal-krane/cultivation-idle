@@ -34,7 +34,7 @@ namespace AscendantDao.Game
 
         void More(Vector3 you, float hour, ref float near, ref Scene best)
         {
-            Strange(you, hour, ref near, ref best); if (Few) return;
+            Strange(you, hour, ref near, ref best); Arms(you, hour, ref near, ref best); if (Few) return;
             bool broom = May("broom") && DayClock.Within(hour, 6f, 7.7f), tea = May("tea") && DayClock.Within(hour, 9.5f, 15.5f), flute = May("flute") && DayClock.Within(hour, 17f, 20.7f);
             if (broom || tea || flute) foreach (var d in Doorway.All)
                 {
@@ -90,7 +90,7 @@ namespace AscendantDao.Game
 
         bool LayMore(Scene s)
         {
-            note = 0; noteAt = 0f; smoke = 0f;
+            note = 0; noteAt = 0f; smoke = 0f; if (LayArms(s)) return true;
             switch (s.kind)
             {
                 case "broom": s.from = 6f; s.until = 8f; s.parts = new[] { P(Chance(Own(s.door), 3) < 0.5f ? "townswoman" : "oldMan", 0f, 0f, 0f, Does.Stands) }; s.props = Nothing; HandSound.Ready(HandSound.Of.Rustle); return true;
@@ -115,7 +115,7 @@ namespace AscendantDao.Game
 
         bool NextMore(Scene s, int i, out Vector3 at)
         {
-            at = s.want;
+            at = s.want; if (NextArms(s, i, out at)) return true;
             switch (s.kind)
             {
                 case "broom": case "tea": at += s.fore * (2f + 0.5f * (i / 8)) + s.right * Off[i % 8]; return true; // beside the door, not in it
@@ -136,6 +136,7 @@ namespace AscendantDao.Game
         /// <summary>What else a scene needs of its place: the ground the broom goes over, and a way for the pot from the door to the table.</summary>
         bool FitsMore(Scene s, Vector3 mid, float yaw)
         {
+            if (s.kind == "loads") return FitsLoads(s, mid, yaw);
             if (s.kind == "broom")
             {
                 s.line = new Vector3[4]; var side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right; for (int i = 0; i < 4; i++) if (!Fits(s, mid + side * (0.8f * i - 1.2f), mid.y, 0.3f, out s.line[i])) return false;
@@ -186,6 +187,7 @@ namespace AscendantDao.Game
                 {
                     r.goal = Vector3.Lerp(at + f * 0.28f + side * 0.2f + up * 1f, at + f * 0.46f + side * 0.08f + up * 1.12f, p.tilt); p.arms.Place(); tool.SetPositionAndRotation(r.Grip, t.rotation * Quaternion.Euler(38f * p.tilt, 0f, 0f));
                 }
+                else if (scene.kind == "loads") Carries(p, tool);
                 else if (scene.kind == "flute")
                 {
                     var mouth = (r.Shoulder + l.Shoulder) * 0.5f + up * (0.2f + 0.012f * Mathf.Sin(Time.time * 1.7f)) + f * 0.16f; float tap = 0.012f * Mathf.Exp(-6f * Mathf.Max(0f, Time.time - p.since)), rests = p.tilt; // between two tunes it lies in the lap
@@ -202,7 +204,7 @@ namespace AscendantDao.Game
         /// <summary>True where it was one of these kinds, or somebody on their way off.</summary>
         bool LiveMore(Part p, int i, Vector3 you)
         {
-            if (!p.body.Here) return true; if (p.off) { Away(p); return true; } float near = Beings.Flat(you, p.body.t.position), stood = Time.time - p.since;
+            if (!p.body.Here) return true; if (p.off) { Away(p); return true; } float near = Beings.Flat(you, p.body.t.position), stood = Time.time - p.since; int arms = LiveArms(p, i, you); if (arms != 0) return arms > 0;
             switch (scene.kind)
             {
                 case "broom":

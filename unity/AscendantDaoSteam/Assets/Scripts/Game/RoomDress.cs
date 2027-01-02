@@ -17,9 +17,10 @@ namespace AscendantDao.Game
             if (parts != null) { if (plan == null) { enabled = false; return; } if (shown != plan.Shown) { shown = plan.Shown; foreach (var r in parts) if (r != null) r.enabled = shown; } return; }
             if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.25f; if (door == null || plan == null) { enabled = false; return; }
             if (Keeper == null) return;
-            bool sure; string word = RoomThings.Word(keeper, door, out sure); if (word == null) { if (sure) enabled = false; return; }
+            bool sure; string word = RoomThings.Word(keeper, door, out sure); if (word == null && !sure) return;
+            var things = word == null ? new List<HouseKinds.Found>() : new List<HouseKinds.Found>(RoomThings.Things(door, plan, word, door.within)); things.AddRange(RoomThings.Hung(door, plan, things));
             var made = new List<Renderer>(); bool mirrored = plan.transform.lossyScale.x < 0f;
-            foreach (var f in RoomThings.Things(door, plan, word, door.within))
+            foreach (var f in things)
             {
                 if (f.model == null) continue; var piece = Piece(f.model); if (piece == null) continue;
                 var box = piece.GetComponent<BoxCollider>(); var turn = Quaternion.Euler(0f, f.yaw, 0f); var flip = new Vector3(mirrored ? -1f : 1f, 1f, 1f); // turned the right way round again in a mirrored house

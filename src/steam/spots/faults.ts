@@ -5,6 +5,7 @@
 import { ITEMS } from '../../data/items';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { HIDDEN_MASTERS } from '../../data/finds';
+import { ELEMENT_INFO, ROOT_GRADES } from '../../data/roots';
 import { SECT_BY_ID, SECT_RANKS } from '../../data/sects';
 import { CRAFTS, HONEYS, isDeed, LEFT, PIECE_BY_ID, PIECES } from '../../data/steamCrafts';
 import { WINES } from '../../data/steamGoods';
@@ -220,6 +221,7 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         else if ('has' in a) { if (!Object.hasOwn(ITEMS, a.has)) bad(at, `there is no item "${a.has}"`); }
         else if ('sect' in a) { if (!Object.hasOwn(SECT_BY_ID, a.sect)) bad(at, `there is no sect "${a.sect}"`); }
         else if ('sectRank' in a) { if (!(Number.isInteger(a.sectRank) && a.sectRank >= 1 && a.sectRank < SECT_RANKS.length)) bad(at, `a sect’s ranks are 1 to ${SECT_RANKS.length - 1}`); }
+        else if ('root' in a) { if (!Object.hasOwn(ROOT_GRADES, a.root) || (a.as && !Object.hasOwn(ELEMENT_INFO, a.as))) bad(at, `nobody is born with a root "${a.root}"${a.as ? ` of ${a.as}` : ''}`); }
         else if ('craft' in a) { if (!Object.hasOwn(CRAFTS, a.craft) || ![1, 2, 3, 4].includes(a.rank)) bad(at, `there is no craft "${a.craft}" with a rank ${a.rank}: 1 to 4`); }
         else if ('made' in a) { if (!Object.hasOwn(PIECE_BY_ID, a.made)) bad(at, `no craft has a piece "${a.made}"`); }
         else if ('owns' in a) { if (!['house', 'boat'].includes(a.owns)) bad(at, `nobody can own a "${a.owns as string}" here`); }
@@ -360,7 +362,8 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         const who = `${at}.${p.id}`;
         name(`${who} name`, p.name);
         if (!world.looks.has(p.look)) bad(`${who} look`, `nobody looks like "${p.look}"`);
-        if (!p.who) bad(`${who} who`, 'is empty');
+        if (!p.who && !p.nameOnly) bad(`${who} who`, 'is empty');
+        if (p.who && p.nameOnly) bad(`${who} who`, 'is said, and "nameOnly" says it is not');
         lines(who, spot, p.lines);
         const rows = (p.asks?.length ?? 0) + (p.offers?.length ?? 0) + (p.serves?.length ?? 0) + (p.works?.length ?? 0) + brought(spot, p);
         if (rows > ROWS_IN_ALL) bad(who, `has ${rows} buttons, and ${ROWS_IN_ALL} fit on three pages`);
@@ -370,7 +373,10 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         for (const a of p.asks ?? []) {
           asks(`${who} asks.${a.id}`, spot, a.when);
           if (a.ask.length > LABEL) bad(`${who} asks.${a.id}`, `"${a.ask}" is ${a.ask.length} letters long, and ${LABEL} fit on a button`);
-          if (a.says.length > PAGE) bad(`${who} asks.${a.id}`, `the answer is ${a.says.length} letters long, and ${PAGE} fit`);
+          const most = Math.max(0, ...(a.by ?? []).map((b) => b.says.length + 1)) + a.says.length;
+          if (most > PAGE) bad(`${who} asks.${a.id}`, `the answer is ${most} letters long, and ${PAGE} fit`);
+          if (a.by && (a.by.length < 2 || a.by.some((b) => !b.says || !b.when.length))) bad(`${who} asks.${a.id}`, 'goes on in two ways or more, and each has its words and whom it is for');
+          (a.by ?? []).forEach((b, i) => asks(`${who} asks.${a.id} by[${i}]`, spot, b.when));
         }
         if (badHours(p.hours)) bad(`${who} hours`, 'hours that are none');
         else if (p.hours) p.lines.forEach((l, i) => { if (l.hours && !badHours(l.hours) && !HOURS.some((h) => inHours(h, l.hours!) && inHours(h, p.hours!))) bad(`${who} lines[${i}]`, 'is said at hours when they are not here'); });
@@ -399,7 +405,16 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
           const long = t.says.join('').length;
           if (long > PAGE) bad(`${what} text[${i}]`, `is ${long} letters long, and ${PAGE} fit on a page`);
         });
-        const rows = (x.offers?.length ?? 0) + (x.serves?.length ?? 0) + (x.works?.length ?? 0) + brought(spot, x) + (x.seat ? 1 : 0);
+        const tries = x.asks ?? [], ids = tries.map((a) => a.id);
+        if (new Set(ids).size !== ids.length || ids.some((v) => !WORD.test(v))) bad(`${what} asks`, 'each wants a short id of its own');
+        for (const a of tries) {
+          asks(`${what} asks.${a.id}`, spot, a.when);
+          if (a.ask.length > LABEL) bad(`${what} asks.${a.id}`, `"${a.ask}" is ${a.ask.length} letters long, and ${LABEL} fit on a button`);
+          if (a.says.length > PAGE) bad(`${what} asks.${a.id}`, `the answer is ${a.says.length} letters long, and ${PAGE} fit`);
+          if (a.under !== undefined && !tries.some((b) => b.id === a.under && b.under === undefined)) bad(`${what} asks.${a.id}`, `comes under "${a.under}", which is no first one of it`);
+          if (tries.filter((b) => b.under === a.id).length > ROWS - 1) bad(`${what} asks.${a.id}`, 'has more under it than fit on a page');
+        }
+        const rows = tries.filter((a) => a.under === undefined).length + (x.offers?.length ?? 0) + (x.serves?.length ?? 0) + (x.works?.length ?? 0) + brought(spot, x) + (x.seat ? 1 : 0);
         if (rows > ROWS_IN_ALL || (rows > ROWS && !world.more?.has(spot.id))) bad(what, `has ${rows} buttons, and ${ROWS} fit`);
         if (x.hidden) { asks(`${what} hidden`, spot, x.hidden.until); if (!x.hidden.until.length) bad(`${what} hidden`, 'waits for nothing'); if (x.hidden.until.some((a) => 'read' in a && a.read === x.id)) bad(`${what} hidden`, 'waits to be read before it can be seen'); }
         offers(what, x);
@@ -408,9 +423,10 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
       }
       const more = world.more?.get(spot.id);
       if (more) { moreFaults(more, spot, withWorld); written4(`${at} more`, { ...more, people: undefined, things: undefined, newPeople: undefined, newThings: undefined, tasks: undefined }); }
-      const objects = (spot.changed ?? []).map((c) => c.id);
+      const objects = [...(spot.changed ?? []), ...(spot.doors ?? [])].map((c) => c.id);
       if (new Set(objects).size !== objects.length || objects.some((x) => !WORD.test(x))) bad(`${at} changed`, 'each object wants a short id of its own');
       for (const c of spot.changed ?? []) { asks(`${at} changed.${c.id}`, spot, c.when); if (!c.when.length) bad(`${at} changed.${c.id}`, 'waits for nothing, so it never changes'); }
+      for (const c of spot.doors ?? []) { asks(`${at} doors.${c.id}`, spot, c.when); if (!c.when.length) bad(`${at} doors.${c.id}`, 'is open to everybody, so it is no door that asks'); }
       // The names the owner reads in PLACES-TO-READ.md are the names here.
       const people = namesIn(world.words[spot.id]?.people ?? '', placeNames);
       const here = spot.people.map((p) => p.name);

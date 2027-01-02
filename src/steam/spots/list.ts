@@ -55,7 +55,7 @@ export const APPROVED: string[] = [
   'thousandIsles:isleWithNoName', 'thousandIsles:lampNobodyLit', 'thousandIsles:lashedMarket', 'thousandIsles:ninePosts',
   'thousandIsles:tenThousandWings', 'thousandIsles:lung', 'thousandIsles:pearlStair', 'thousandIsles:schoolOfNineSails',
   'thousandIsles:lateBoat', 'thousandIsles:townPearlhaven', 'thousandIsles:townGoldsteps', 'thousandIsles:townNetmend',
-  'thousandIsles:townLotusRing',
+  'thousandIsles:townLotusRing', 'thousandIsles:hollowRock',
   // leviathanCoast, 25 December 2026
   'leviathanCoast:shelteredGarden', 'leviathanCoast:driftrow', 'leviathanCoast:shipOnTheHill',
   'leviathanCoast:womanWhoFishesWithoutALine', 'leviathanCoast:weighingHouse', 'leviathanCoast:houseUnderThePines',

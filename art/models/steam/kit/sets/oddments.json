@@ -170,8 +170,8 @@
   {
    "name": "lastWordCuts",
    "kit": "land",
-   "w": 5.0,
-   "d": 4.0,
+   "w": 5,
+   "d": 4,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -196,8 +196,8 @@
   {
    "name": "pavilionTorn",
    "kit": "land",
-   "w": 5.0,
-   "d": 5.0,
+   "w": 5,
+   "d": 5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -224,18 +224,18 @@
   {
    "name": "riceRack",
    "kit": "prop",
-   "w": 3.0,
+   "w": 3,
    "d": 1.1,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2212
+    "LOD0": 3220
    },
    "sockets": null,
    "materials": {
     "mm_darkTimber": 52
    },
-   "bytes": 147260
+   "bytes": 228572
   },
   {
    "name": "eelTrap",

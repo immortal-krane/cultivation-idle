@@ -3,7 +3,7 @@
 //
 //   "loose" { scree (0 to 1: small loose stones at the foot of steep ground),
 //             bushes (metres: bushes that high or higher come out from before landmarks and gates, as trees do),
-//             soil (0 to 1: patches of bare earth on slopes and round the edges of villages), floor (0 to 1: bare earth instead of grass under close trees),
+//             soil (0 to 1: patches of bare earth on slopes and round the edges of villages), floor (0 to 1: bare earth instead of grass under close trees), lawn (0.5: how much grass is left where the trees stand wider; 0 none),
 //             crust (0 to 1: dark patches of bare rock in open level ground),
 //             trod [{ from, to, half, much }]: a strip of bare earth from one point to another,
 //             untouched [{ at, in, out, clear, ring, what, high }]: a round patch of whole grass ("in" metres) with bare earth and rock about it as far as "out"; no wild flower, fern
@@ -36,7 +36,7 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<Foot, Vector3> drawnOff = new Dictionary<Foot, Vector3>();
 
         static JsonValue Loose() { return land == null || land.plan == null ? null : land.plan["loose"]; }
-        static void ForgetLoose() { guideRopes.Clear(); looseAt = null; crustAt = null; plantModels.Clear(); }
+        static void ForgetLoose() { pebbles.Clear(); guideRopes.Clear(); looseAt = null; crustAt = null; plantModels.Clear(); }
 
         /// <summary>How high a bush must be to come out from before a landmark; out of reach where the plan does not ask.</summary>
         static float BushFrom() { var j = Loose(); return j == null || j["bushes"] == null ? float.MaxValue : Num(j, "bushes", 1f); }
@@ -276,13 +276,13 @@ namespace AscendantDao.EditorTools
             }
             float keep = Mathf.Min(1f, Most / (float)Mathf.Max(1, found.Count)); int n = 0;
             foreach (var p in found) { double a = rnd.NextDouble(), b = rnd.NextDouble(), c = rnd.NextDouble(); if (a > keep) continue; AddWild(b < 0.55 ? r1 : r2, p, Hat(p.x, p.y) - 0.05f, Mathf.Lerp(0.14f, 0.5f, (float)(c * c)), rnd); n++; }
-            report.Add("    loose stones at the foot of steep ground: " + n + (keep < 1f ? " of " + found.Count + " spots" : ""));
+            report.Add("    loose stones at the foot of steep ground: " + n + (keep < 1f ? " of " + found.Count + " spots" : "")); Pebbles(found, road, water, built); // LandPebbles.cs
         }
 
         /// <summary>Worked out once, when the woods stand: what Paint lays over its own. Gone 40 m before a border, where the neighbour paints on without it.</summary>
         static void LoosePaint(JsonValue j, float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
         {
-            float soil = Num(j, "soil", 0f), floor = Num(j, "floor", 0f), crust = Num(j, "crust", 0f); var trod = j["trod"]; if (soil <= 0f && floor <= 0f && crust <= 0f && trod == null) return;
+            float soil = Num(j, "soil", 0f), floor = Num(j, "floor", 0f), crust = Num(j, "crust", 0f); var trod = j["trod"]; float lawn = Num(j, "lawn", 0.5f); if (soil <= 0f && floor <= 0f && crust <= 0f && trod == null) return;
             looseAt = new float[FW * FH]; if (crust > 0f) crustAt = new float[FW * FH]; int me = Lands.World.Index(land.id), bare = 0, dark = 0; const int B = 16; var wood = floor > 0f ? Spread(woodAt, 22) : woodAt; // the woods' own edge can be a straight line, where two patches of the plan meet
             for (int bz = 0; bz < FH; bz += B) for (int bx = 0; bx < FW; bx += B)
             {
@@ -297,7 +297,7 @@ namespace AscendantDao.EditorTools
                         float n = Perlin(p, 21f, 811f) * 0.62f + Perlin(p, 6f, 823f) * 0.38f; float here = Step01(0.54f, 0.64f, n);
                         if (here > 0f) v = soil * here * Mathf.Max(Step01(0.16f, 0.34f, SlopeAt(p)), 0.9f * Step01(16f, 4f, built[k]));
                     }
-                    if (floor > 0f && w > 0.2f) v = Mathf.Max(v, floor * Step01(0.36f, 0.54f, Perlin(p, 10f, 839f) * 0.6f + Perlin(p, 3.4f, 853f) * 0.4f - 0.5f * Step01(0.8f, 0.25f, w)) * Step01(1f, 4f, road[k]) * Step01(1f, 4f, built[k]));
+                    if (floor > 0f && w > 0.2f) v = Mathf.Max(v, floor * Step01(0.36f, 0.54f, Perlin(p, 10f, 839f) * 0.6f + Perlin(p, 3.4f, 853f) * 0.4f - lawn * Step01(0.8f, 0.25f, w)) * Step01(1f, 4f, road[k]) * Step01(1f, 4f, built[k]));
                     v *= fade; looseAt[k] = v; if (v > 0.25f) bare++;
                     if (crust > 0f && w < 0.3f && built[k] > 3f) { float c = crust * fade * Step01(0.56f, 0.63f, Perlin(p, 34f, 877f) * 0.6f + Perlin(p, 8f, 881f) * 0.4f); crustAt[k] = c; if (c > 0.5f) dark++; }
                 }

@@ -37,6 +37,8 @@ namespace AscendantDao.Game
         public string when = "";
         /// <summary>Another way into what has one already: nobody is sent to it.</summary>
         public bool second;
+        /// <summary>This is the cavern's second mouth: one comes in at that point of it ("mouth2"). "" for the first. Each mouth has the whole cavern below it, and out at the other end one comes out at the other mouth.</summary>
+        public string into = "";
         /// <summary>What hangs over the way in until it has been found (SecretFind.cs takes it away); or nothing.</summary>
         public GameObject closed;
 
@@ -47,7 +49,7 @@ namespace AscendantDao.Game
         ResourceRequest coming;
         RoomPlan plan;
         Household people;
-        RoomPlan.Place arrive, leave;
+        RoomPlan.Place arrive, leave; int back = -1; // where its second mouth is, or -1
         bool beside; // something stands beside the door, past the line at which one leaves: then only the door itself lets one out
         const float DoorHalf = 1.2f;
         float next, sight;
@@ -127,13 +129,27 @@ namespace AscendantDao.Game
                 // Carried off by something else (a check, a later way to travel): no longer down here.
                 if (you.y > plan.transform.position.y + 40f) { Now = null; Light(false); return; }
                 var here = InFrame(plan.transform, you);
-                if (here.z > leave.at.z && (!beside || Mathf.Abs(here.x - leave.at.x) < DoorHalf)) StartCoroutine(Go(false));
+                if (AtBack(here)) { StartCoroutine(Go(false, into.Length == 0)); return; }
+                if (here.z > leave.at.z && (!beside || Mathf.Abs(here.x - leave.at.x) < DoorHalf) && (back < 0 || (here - leave.at).sqrMagnitude < (here - plan.places[back].at).sqrMagnitude)) StartCoroutine(Go(false, into.Length > 0));
                 return;
             }
             float far = Vector3.Distance(you, transform.position); if (!fitted && far < 14f) fitted = MouthGround.Fit(this);
             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
             if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && (open == null || open()) && !Hunts.Pinned() && (closed == null || !closed.activeSelf) && (when.Length == 0 || School.Shows(place, when) > 0)) StartCoroutine(Go(true));
+        }
+
+        /// <summary>Gone out into the dark behind the second mouth's point, which looks in.</summary>
+        bool AtBack(Vector3 here)
+        {
+            if (back < 0) return false; var m = plan.places[back]; var way = new Vector3(m.facing.x, 0f, m.facing.z).normalized; var d = here - m.at; float on = Vector3.Dot(d, way);
+            return on < -2.8f && on > -7f && Mathf.Abs(Vector3.Dot(d, Vector3.Cross(Vector3.up, way))) < 2.6f && Mathf.Abs(d.y - 0.5f) < 2.5f;
+        }
+
+        /// <summary>The other mouth of the same cavern, if its ground is in; else one comes out where one went in.</summary>
+        Underground Other()
+        {
+            Underground best = null; float least = 900f; foreach (var u in All) { if (u == this || u.room != room || (u.into.Length > 0) == (into.Length > 0)) continue; float d = Vector3.Distance(u.transform.position, transform.position); if (d < least) { least = d; best = u; } } return best;
         }
 
         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }
@@ -150,6 +166,7 @@ namespace AscendantDao.Game
             var go = Instantiate(prefab, transform, false); go.name = "Cavern"; go.transform.localPosition = below;
             plan = go.GetComponent<RoomPlan>(); plan.Solidify(); CaveLamps.Dress(plan, prefab.name); ores = ""; if (Mine) Ores(prefab.name); CaveWater.Dress(plan); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
+            back = plan.Named("mouth2"); if (back >= 0 && into.Length > 0) arrive = plan.places[back];
             beside = false; foreach (var p in plan.places) if (p.at.z > leave.at.z + 0.05f && Mathf.Abs(p.at.x - leave.at.x) >= DoorHalf) beside = true;
             bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
             if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
@@ -226,7 +243,7 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Into the dark, or out of it.</summary>
-        IEnumerator Go(bool down)
+        IEnumerator Go(bool down, bool over = false)
         {
             moving = true; Hunts.LetGo(); var w = rig.walker; bool held = w.frozen; w.frozen = true;
             yield return Curtain.Draw(1f, Fade);
@@ -235,13 +252,16 @@ namespace AscendantDao.Game
                 Now = down ? this : null;
                 plan.Show(down, down); Light(down);
                 if (down) { var f = plan.transform.TransformDirection(arrive.facing); Put(plan.transform.TransformPoint(arrive.at), Quaternion.LookRotation(f).eulerAngles.y); }
-                else { Put(Mouth, MouthFacing); if (people != null) people.Tick(false, false); }
+                else { var far = over ? Other() : null; if (far == null) far = this; Put(far.Mouth, far.MouthFacing); if (people != null) people.Tick(false, false); }
             }
             yield return null; yield return null; // the camera has come round behind them
             w.frozen = held;
             yield return Curtain.Draw(0f, Fade);
             moving = false;
         }
+
+        /// <summary>They are carried out of it to somewhere else, behind a dark screen: no longer down here, whatever height they come to (Hunts.Off).</summary>
+        public void Left() { if (Now != this) return; Now = null; Light(false); if (plan != null) plan.Show(false, false); if (people != null) people.Tick(false, false); }
 
         /// <summary>On the way in or out, behind the fade.</summary>
         public bool Moving { get { return moving; } }

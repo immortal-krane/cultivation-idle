@@ -90,7 +90,7 @@ function without(x: Ship, held: ReadonlySet<string>): Ship {
   };
   const thing = (place: string) => <T extends Omit<SpotThing, 'hidden'>>(t: T): T => {
     const at = `thing ${place}.${t.id}`;
-    return clean({ ...t, text: t.text.filter((_, i) => !i || on(`${at} text[${i}]`)), offers: offers(at, t.offers), works: works(at, t.works) });
+    return clean({ ...t, text: t.text.filter((_, i) => !i || on(`${at} text[${i}]`)), asks: list(t.asks, (a) => `${at} asks.${a.id}`), offers: offers(at, t.offers), works: works(at, t.works) });
   };
   const task = (t: Task): Task => {
     const uses = usesOf(t).filter(([as]) => on(`task ${t.id} use.${as}`)), one = uses.length === 1 && !uses[0][0];
@@ -229,6 +229,7 @@ function check(x: Ship, view: Ship, say: (id: string, lacks: Lacks) => void): vo
       const before = here.hidden?.until ?? [], no = lacks(spot, { when: before });
       if (no.length) { say(at, no); continue; }
       t.text.forEach((l, i) => { if (i && l.when) say(`${at} text[${i}]`, lacks(spot, { when: [...before, ...l.when] })); });
+      for (const a of t.asks ?? []) if (a.when) say(`${at} asks.${a.id}`, lacks(spot, { when: [...before, ...a.when] }));
       offers(at, t.offers);
       works(at, spot, t.works, before);
     }
@@ -315,13 +316,13 @@ const target = (w: Work): string => { const v = Object.entries(w).find(([k, id])
 
 // ---- And who would bring it
 
-const CACHE = new WeakMap<object, { full: Ship; from: Reach['from']; }>();
+const CACHE = new WeakMap<object, { full: Ship; from: Reach['from']; facts: Reach['facts'] }>();
 /** The whole world, as if everything had its yes. */
 export const everything = (all: Drafts): Yes => ({ places: all.spots.map((s) => s.id), second: all.spots.map((s) => s.id), rooms: ROOM_KINDS.map((k) => k.id), events: LIVING.events.map((e) => e.id), hearsay: [...new Set(all.spots.map((s) => s.id.split(':')[0]))] });
 function whole(all: Drafts) {
   const had = CACHE.get(all.spots);
   if (had) return had;
-  const full = raw(all, everything(all)), now = { full, from: new Reach(graphOf(full)).from };
+  const full = raw(all, everything(all)), most = new Reach(graphOf(full)), now = { full, from: most.from, facts: most.facts };
   CACHE.set(all.spots, now);
   return now;
 }
@@ -358,6 +359,18 @@ function unitOf(all: Drafts, yes: Yes, src: string): string {
   if (!yes.places.includes(place)) return place;
   if (!yes.second.includes(place) && !firstLayer(all).has(src)) return `${place} (second layer)`;
   return '';
+}
+const ALONE = new WeakMap<object, Reach['from']>();
+/**
+ * Somebody of the first layer may have what gives it from the second: a glass blower who stands there and is not yet at work. Told by
+ * the first layer alone, in a world that wants for nothing: whoever does not bring it there brings it by their second.
+ */
+function bySecond(all: Drafts, yes: Yes, src: string, fact: string): string {
+  const place = placeOf(src);
+  if (!yes.places.includes(place) || yes.second.includes(place) || !firstLayer(all).has(src)) return '';
+  const alone = ALONE.get(all.spots) ?? new Reach(graphOf(raw(all, { ...everything(all), second: [] })), whole(all).facts).from;
+  ALONE.set(all.spots, alone);
+  return whole(all).from.get(fact)?.has(src) && !alone.get(fact)?.has(src) ? `${place} (second layer)` : '';
 }
 const KINDS = new Map<string, string[]>();
 /** The kinds of house that lead to a definition of theirs. Empty when one of them has its yes. */
@@ -408,6 +421,8 @@ function unitsOf(all: Drafts, yes: Yes, held: Map<string, Set<string>>, id: stri
   const out = new Set<string>(), seen = new Set([id]), asked = new Set<string>(), by = bySource(held);
   const go = (facts: Iterable<string>): void => {
     for (const f of facts) for (const src of asked.has(f) ? [] : (asked.add(f), sources(all, yes, f))) {
+      const second = src.includes(':') && !src.includes(' ') ? bySecond(all, yes, src, f) : '';
+      if (second) { out.add(second); continue; }
       if (asked.has(`from ${src}`)) continue;
       asked.add(`from ${src}`);
       if (src.startsWith('yes ')) { out.add(src.slice(4)); continue; }

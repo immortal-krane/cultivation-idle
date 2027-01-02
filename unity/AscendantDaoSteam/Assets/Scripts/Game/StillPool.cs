@@ -12,9 +12,16 @@ using UnityEngine.Rendering.Universal;
 
 namespace AscendantDao.Game
 {
-    public sealed class StillPool : Wonders.Wonder
+    public class StillPool : Wonders.Wonder
     {
-        const float Wide = 4.55f, Over = 0.045f, Seen = 24f, Whole = 17f; // the water's half width; how far over the solid under it; it begins to show, and shows in full, this near
+        /// <summary>The Black Pool (BlackPool.cs) is one of these too: another width, another place, with dark water of its own under what shows, and with the one who looks.</summary>
+        protected virtual float Wide { get { return 4.55f; } }
+        protected virtual float Seen { get { return 24f; } }
+        protected virtual float Whole { get { return 17f; } }
+        protected virtual float Farthest { get { return 1500f; } }
+        protected virtual bool Yours_ { get { return ShowsYou; } }
+        protected Vector3 mid; protected Material Paint { get { return paint; } }
+        protected const float Over = 0.045f; // Wide, Over, Seen, Whole: the water's half width; how far over the solid under it; it begins to show, and shows in full, this near
         static readonly int SeesId = Shader.PropertyToID("_PoolSees"), SeenId = Shader.PropertyToID("_Seen"), ShowId = Shader.PropertyToID("_Show"), WildId = Shader.PropertyToID("_WildSight");
 
         /// <summary>For the checks and for measuring: no mirror; and one that shows the cultivator too.</summary>
@@ -24,26 +31,32 @@ namespace AscendantDao.Game
         public bool Open { get { return eye != null && eye.enabled; } }
         public RenderTexture Picture { get { return picture; } }
         public float Shows { get; private set; }
-        public float Level { get; private set; }
+        public float Level { get; protected set; }
 
         Camera eye; RenderTexture picture; Material paint; Mesh disc; MeshRenderer face; bool listening, hidden; float look; Vector4 wild;
         readonly List<Renderer> yours = new List<Renderer>(); readonly List<bool> was = new List<bool>(); readonly Plane[] view = new Plane[6];
 
         public override float Reach { get { return 40f; } }
 
-        public override void Begin()
+        /// <summary>Where the water lies: its middle and its height.</summary>
+        protected virtual void Find()
         {
             RaycastHit hit; // the pool itself, not the ground it will stand on
             if (!Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || hit.collider is TerrainCollider) throw new Wonders.NotYet();
-            Level = hit.point.y + Over; Off |= Route.Flag("-nopool");
+            Level = hit.point.y + Over; mid = at; Off |= Route.Flag("-nopool"); Here = this;
+        }
+
+        public override void Begin()
+        {
+            Find();
             var shader = Resources.Load<Shader>("PoolMirror"); if (shader == null) { Debug.LogWarning("[Pool] its shader is not in the game"); return; }
-            paint = new Material(shader) { hideFlags = HideFlags.DontSave }; disc = Disc();
-            var go = new GameObject("still water", typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(root, false); go.transform.position = new Vector3(at.x, Level, at.z);
+            paint = new Material(shader) { hideFlags = HideFlags.DontSave }; disc = Disc(Wide);
+            var go = new GameObject("still water", typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(root, false); go.transform.position = new Vector3(mid.x, Level, mid.z);
             go.GetComponent<MeshFilter>().sharedMesh = disc; face = go.GetComponent<MeshRenderer>(); face.sharedMaterial = paint; face.shadowCastingMode = ShadowCastingMode.Off; face.receiveShadows = false; face.enabled = false;
 
             var e = new GameObject("the eye under the water"); e.transform.SetParent(root, false); eye = e.AddComponent<Camera>(); eye.enabled = false; eye.depth = -50f; eye.allowMSAA = false; eye.allowHDR = true; eye.useOcclusionCulling = false;
             var more = eye.GetUniversalAdditionalCameraData(); more.renderShadows = false; more.renderPostProcessing = false; more.antialiasing = AntialiasingMode.None;
-            RenderPipelineManager.beginCameraRendering += Before; RenderPipelineManager.endCameraRendering += After; listening = true; Here = this;
+            RenderPipelineManager.beginCameraRendering += Before; RenderPipelineManager.endCameraRendering += After; listening = true;
         }
 
         public override void Tick(float dt, float near, float hour)
@@ -54,7 +67,7 @@ namespace AscendantDao.Game
             if (Shows > 0f && main != null && main.transform.position.y > Level + 0.1f)
             {
                 GeometryUtility.CalculateFrustumPlanes(main, view); // wider than it is: the view may turn before this frame is drawn
-                on = GeometryUtility.TestPlanesAABB(view, new Bounds(new Vector3(at.x, Level, at.z), new Vector3(Wide * 2f + 5f, 3f, Wide * 2f + 5f)));
+                on = GeometryUtility.TestPlanesAABB(view, new Bounds(new Vector3(mid.x, Level, mid.z), new Vector3(Wide * 2f + 5f, 3f, Wide * 2f + 5f)));
             }
             if (on)
             {
@@ -68,8 +81,11 @@ namespace AscendantDao.Game
                 paint.SetFloat(ShowId, Shows);
             }
             if (eye.enabled != on) { eye.enabled = on; if (!on) yours.Clear(); }
-            if (face.enabled != on) face.enabled = on;
+            Face(face, on, near);
         }
+
+        /// <summary>Whether its water is drawn: here only while something shows in it, for the pool's own stone lies under it.</summary>
+        protected virtual void Face(MeshRenderer face, bool open, float near) { if (face.enabled != open) face.enabled = open; }
 
         /// <summary>The cultivator, all they wear and hold, and what they ride: whatever hangs under the one the camera follows.</summary>
         void Yours(Camera main)
@@ -83,15 +99,15 @@ namespace AscendantDao.Game
             if (cam != eye || eye == null) return; var main = Camera.main; if (main == null) return;
             var t = main.transform; Vector3 p = t.position, f = t.forward, u = t.up; p.y = 2f * Level - p.y; f.y = -f.y; u.y = -u.y;
             eye.transform.SetPositionAndRotation(p, Quaternion.LookRotation(f, u)); // no left and right are changed here: the shader finds its place in the picture by the water's own points
-            eye.clearFlags = main.clearFlags; eye.backgroundColor = main.backgroundColor; eye.cullingMask = main.cullingMask; eye.nearClipPlane = main.nearClipPlane; eye.farClipPlane = Mathf.Min(main.farClipPlane, 1500f);
+            eye.clearFlags = main.clearFlags; eye.backgroundColor = main.backgroundColor; eye.cullingMask = main.cullingMask; eye.nearClipPlane = main.nearClipPlane; eye.farClipPlane = Mathf.Min(main.farClipPlane, Farthest);
             eye.ResetProjectionMatrix(); eye.fieldOfView = main.fieldOfView; eye.aspect = main.aspect;
             var from = eye.worldToCameraMatrix; var whole = eye.projectionMatrix * from; eye.cullingMatrix = whole; Shader.SetGlobalMatrix(SeesId, whole);
             // Nothing below the water's face: it would stand between.
-            Vector3 on = from.MultiplyPoint(new Vector3(at.x, Level + 0.02f, at.z)), up = from.MultiplyVector(Vector3.up).normalized;
+            Vector3 on = from.MultiplyPoint(new Vector3(mid.x, Level + 0.02f, mid.z)), up = from.MultiplyVector(Vector3.up).normalized;
             eye.projectionMatrix = eye.CalculateObliqueMatrix(new Vector4(up.x, up.y, up.z, -Vector3.Dot(on, up)));
 
             wild = Shader.GetGlobalVector(WildId); Shader.SetGlobalVector(WildId, new Vector4(0f, wild.y, wild.z, wild.w));
-            was.Clear(); for (int i = 0; i < yours.Count; i++) { var r = yours[i]; was.Add(r != null && r.forceRenderingOff); if (r != null && !ShowsYou) r.forceRenderingOff = true; }
+            was.Clear(); for (int i = 0; i < yours.Count; i++) { var r = yours[i]; was.Add(r != null && r.forceRenderingOff); if (r != null && !Yours_) r.forceRenderingOff = true; }
             hidden = true;
         }
 
@@ -110,10 +126,10 @@ namespace AscendantDao.Game
 
         void Drop() { if (eye != null) eye.targetTexture = null; if (picture == null) return; picture.Release(); Object.Destroy(picture); picture = null; }
 
-        static Mesh Disc()
+        static Mesh Disc(float wide)
         {
             const int N = 48; var v = new Vector3[N + 1]; var t = new int[N * 3];
-            for (int i = 0; i < N; i++) { float a = i * Mathf.PI * 2f / N; v[i + 1] = new Vector3(Mathf.Sin(a) * Wide, 0f, Mathf.Cos(a) * Wide); t[i * 3] = 0; t[i * 3 + 1] = i + 1; t[i * 3 + 2] = (i + 1) % N + 1; }
+            for (int i = 0; i < N; i++) { float a = i * Mathf.PI * 2f / N; v[i + 1] = new Vector3(Mathf.Sin(a) * wide, 0f, Mathf.Cos(a) * wide); t[i * 3] = 0; t[i * 3 + 1] = i + 1; t[i * 3 + 2] = (i + 1) % N + 1; }
             var m = new Mesh { name = "still pool", vertices = v, triangles = t, hideFlags = HideFlags.DontSave }; m.RecalculateBounds(); return m;
         }
     }

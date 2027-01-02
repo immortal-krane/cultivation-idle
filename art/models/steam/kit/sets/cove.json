@@ -250,8 +250,8 @@
   {
    "name": "pirateRock",
    "kit": "land",
-   "w": 72.0,
-   "d": 68.0,
+   "w": 72,
+   "d": 68,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -271,13 +271,13 @@
     "roofTop": 31
    },
    "materials": {},
-   "bytes": 1656492
+   "bytes": 1655916
   },
   {
    "name": "pirateVillage",
    "kit": "land",
-   "w": 36.0,
-   "d": 54.0,
+   "w": 36,
+   "d": 54,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -317,8 +317,8 @@
  ],
  "seconds": {
   "build": 2.5,
-  "atlasBake": 4.0,
-  "export": 1.0
+  "atlasBake": 4,
+  "export": 1
  },
  "sheet": "steamKit_cove",
  "size": 2048

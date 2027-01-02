@@ -7,6 +7,7 @@ Shader "AscendantDao/Steam"
         _Colour ("Colour by day", Color) = (0.92, 0.94, 0.95, 0.4)
         _Wide ("How wide for its height", Float) = 1
         _Far ("Gone by (m)", Float) = 60
+        _Pace ("How fast it goes", Float) = 1
     }
     SubShader
     {
@@ -24,7 +25,7 @@ Shader "AscendantDao/Steam"
             #include "Breeze.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Colour;
-                float _Wide, _Far;
+                float _Wide, _Far, _Pace;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 own : TEXCOORD1; half3 light : TEXCOORD2; };
@@ -42,7 +43,7 @@ Shader "AscendantDao/Steam"
             }
             half4 Frag(Varyings i) : SV_Target
             {
-                float t = _Time.y * 0.42 + i.own.x * 30; float2 p = float2(i.uv.x * 2.6, i.uv.y * 2.4 - t);
+                float t = _Time.y * 0.42 * _Pace + i.own.x * 30; float2 p = float2(i.uv.x * 2.6, i.uv.y * 2.4 - t);
                 float bend = BreezeNoise(float2(i.uv.y * 2.2 - t * 0.8, i.own.x * 50)) - 0.5;
                 p.x += bend * 1.5 * i.uv.y;
                 float wisp = BreezeNoise(p + i.own.x * 70) * 0.65 + BreezeNoise(p * 2.3 + 17) * 0.35;

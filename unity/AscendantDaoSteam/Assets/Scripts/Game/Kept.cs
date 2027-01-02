@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public sealed class Kept : MonoBehaviour
+    public sealed partial class Kept : MonoBehaviour
     {
         const float Seen = 110f, Often = 0.5f; const int Solid = FollowCamera.Solid & ~(1 << 2);
         enum Is { Plot, Beast, Order }
@@ -104,7 +104,7 @@ namespace AscendantDao.Game
                 if (body != null && body.GetComponent<Beast>() != null)
                 {
                     b.go = Instantiate(body, at, turn); b.go.name = "Kept " + b.id; b.beast = b.go.GetComponent<Beast>(); foreach (var c in b.go.GetComponentsInChildren<Collider>()) c.enabled = false; // nobody is stopped by it
-                    b.go.transform.localScale *= Mathf.Clamp(b.on / Mathf.Max(0.05f, b.beast.tall), 0.05f, 1.5f); b.yaw = b.turned = yaw; b.beast.Travel(0f, b.beast.way == Beast.Way.Grazes); return;
+                    b.go.transform.localScale *= Mathf.Clamp(b.on / Mathf.Max(0.05f, b.beast.tall), 0.05f, 1.5f); b.yaw = b.turned = yaw; b.beast.Travel(0f, b.beast.way == Beast.Way.Grazes); Belled(b); return;
                 }
                 if (without.Add(b.look)) Debug.Log("[Kept] this pack has no body called " + b.look); b.look = "";
             }

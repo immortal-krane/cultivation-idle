@@ -61,6 +61,16 @@ static class HouseKindsCheck
         Work(rooms, models, asked, figures, stay, args.Contains("--rooms"));
         // ---- a town's mixture
         Towns();
+        // ---- what hangs in the hunters' cabins: as large as it is planned (PIECES.md) until it is in the kit, and never in place of a thing of the home
+        var hangs = new Dictionary<string, HouseKinds.Size> { { "peltRack", new HouseKinds.Size { w = 2.9f, d = 0.8f, h = 2f } }, { "bowRack", new HouseKinds.Size { w = 2.1f, d = 0.4f, h = 1.9f } }, { "trapWall", new HouseKinds.Size { w = 2f, d = 0.5f, h = 1.9f } } }; int cabins = 0;
+        Func<string, HouseKinds.Size?> large = m => { HouseKinds.Size s; return models.TryGetValue(m, out s) || hangs.TryGetValue(m, out s) ? s : (HouseKinds.Size?)null; };
+        foreach (var r in rooms.Where(q => HouseKinds.Hunters("Rooms/" + q.name)))
+        {
+            cabins++; float floor = r.marks.Count == 0 ? 0f : r.marks.Min(m => m.act == "sleep" ? m.y - 0.5f : m.y), x = r.w * 0.5f - 0.2f, z = r.d * 0.5f - 0.2f; var there = HouseKinds.Find("", r.boxes.ToArray(), r.marks.ToArray(), floor, -x, -z, x, z, large);
+            var hung = HouseKinds.Hang(UpperFloors.ModelsOf("cabin"), there, r.boxes.ToArray(), r.marks.ToArray(), floor, -x, -z, x, z, large); Is(r.name + " is seen to be a hunter's: " + string.Join(" ", hung.Select(h => h.model)), hung.Count > 0);
+            foreach (var h in hung) Is("~" + r.name + ": " + h.model + " stands on nothing of the home's", there.All(o => Math.Abs(o.x - h.x) >= o.hx * 0.99f + h.hx * 0.99f || Math.Abs(o.z - h.z) >= o.hz * 0.99f + h.hz * 0.99f));
+        }
+        Is(cabins + " rooms of log cabins", cabins == 5);
         // ---- every room of the kit
         Rooms(rooms, models, args.Contains("--rooms"));
         if (args.Contains("--models")) { var done = new HashSet<string>(); foreach (var k in HouseKinds.Kinds) foreach (var r in HouseKinds.RowsOf(k)) foreach (var m in r.models) if (!models.ContainsKey(m) && done.Add(m)) Console.WriteLine("  to make: " + m + " (" + k + "/" + r.thing + "), until then " + r.models.First(models.ContainsKey)); }

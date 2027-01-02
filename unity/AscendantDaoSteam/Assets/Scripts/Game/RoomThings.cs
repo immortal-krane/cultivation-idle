@@ -69,6 +69,12 @@ namespace AscendantDao.Game
             Vector3 lo = within.min, hi = within.max; var lost = new List<string>(); all = known[house] = HouseKinds.Find(word, Boxes(plan), Marks(plan), Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf, null, Stairs(house, plan), lost);
             if (lost.Count > 0) Debug.LogWarning("[rooms] " + plan.name + " as " + word + ": the stair leaves no place for " + string.Join(", ", lost)); return all;
         }
+        /// <summary>What hangs in a hunter's cabin besides, or nothing: looked at only, so it is not among the room's things.</summary>
+        internal static List<HouseKinds.Found> Hung(Doorway door, RoomPlan plan, List<HouseKinds.Found> there)
+        {
+            if (!HouseKinds.Hunters(door.room)) return new List<HouseKinds.Found>(); Vector3 lo = door.within.min, hi = door.within.max;
+            return HouseKinds.Hang(UpperFloors.ModelsOf("cabin"), there, Boxes(plan), Marks(plan), Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf, Stairs(door, plan));
+        }
         /// <summary>The places of a room as Core knows them, each with its own number.</summary>
         internal static HouseKinds.Mark[] Marks(RoomPlan plan)
         {

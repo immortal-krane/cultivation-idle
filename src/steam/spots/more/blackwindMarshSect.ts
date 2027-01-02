@@ -1,6 +1,7 @@
 // DRAFTS: the second layer of Blood Moon Palace and of the four towns of the Blackwind Marsh (docs/world-plan/improve/HOW.md).
 // Nothing of the game may import this file. The wild places of the marsh are in blackwindMarsh.ts.
 import type { Hours, Mark } from '../../tasks/types';
+import { HALL_STRING } from '../doorAndRoot';
 import type { Ask } from '../types';
 import type { More } from '../../works/types';
 
@@ -72,6 +73,7 @@ export const MORE: More[] = [
       hongzhi: { offers: [`${ISLAND}.below`], lines: [{ says: 'You went down there. On purpose! And it was only a cellar? With shelves? I am going to tell the one below. He will be so relieved.', when: [{ did: `${ISLAND}.below` }] }] },
       shiyan: { asks: [{ id: 'head', ask: 'Ask whether the head ever comes out here', says: 'For an oath, no. For a breaking, yes. He stands at the back, in an ordinary coat, and nobody turns round, because nobody wants to be the one who has noticed. Afterwards he asks me how I spelt the name.' }] },
     },
+    things: { hall: { asks: HALL_STRING } },
     newThings: [
       { id: 'gallery', by: 'hall', name: 'The gallery of the great hall', use: 'Go in and stand at the back', hidden: { until: ofMoon(1), hint: 'The two guards look past you at the same spot in the air. That is the great hall, and it is for Outer Disciples.' }, text: [
         { says: ['Black pillars, black boards, and a chair at the far end with nobody in it. The six elders are standing round it and speaking to it. From time to time they stop, exactly as if it had answered.', 'Then you see him. Ye Wushuang is sitting on the steps at the side, with a cup of tea, and is listening to what they say when they think that they are talking to him.'] },

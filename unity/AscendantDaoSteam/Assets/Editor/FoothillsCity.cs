@@ -1029,7 +1029,7 @@ namespace AscendantDao.EditorTools
             SpotTile(a, b); // LandSpots.cs
             ClosingTile(a, b);
             if (mmMats.Count > 0) PavingTile(a, b);
-            DressTile(a, b);
+            DressTile(a, b); SootTile(a, b); // LandSoot.cs
             StreetTile(a, b); // HouseDeal.cs
             GardenTile(a, b);
             VillageTile(a, b);

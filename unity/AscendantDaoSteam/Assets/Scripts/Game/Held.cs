@@ -25,6 +25,7 @@ namespace AscendantDao.Game
             new[] { "tray", "tray", "hat", "cage", "sieve", "kite" },
             new[] { "blade", "sword", "blade" },
             new[] { "jar", "jar", "jars", "flask", "can", "drum", "pot", "jug", "skin", "bottle", "bucket", "pail", "tin", "kettle" },
+            new[] { "compass", "compass" },
             new[] { "bowl", "bowl", "bowls", "pan", "pans", "cup", "cups", "dish", "basin", "soup", "salve", "embers", "egg", "lens", "comb" },
             new[] { "paper", "paper", "papers", "letter", "letters", "badge", "blanket", "gloves", "map", "book", "scroll", "tablet", "note", "cloth", "robe", "coat", "servant" },
             new[] { "coil", "rope", "net", "string", "thread", "line", "reel", "chain", "cord", "threads", "ribbon", "hemp" },
@@ -46,7 +47,7 @@ namespace AscendantDao.Game
         }
 
         public static bool BothHands(string shape) { return Array.IndexOf(Wide, shape) >= 0; }
-        static readonly string[] Wide = { "basket", "tray", "box", "jar", "bowl", "paper", "coil", "sack", "plank" };
+        static readonly string[] Wide = { "basket", "tray", "box", "jar", "bowl", "paper", "coil", "sack", "plank", "compass" };
         public static bool Small(string shape) { return shape == "tool" || shape == "blade" || shape == "sprig" || shape == "taper"; }
         /// <summary>Worked over the ground before them, to and fro.</summary>
         public static bool Sweeps(string shape) { return shape == "broom" || shape == "rake"; }
@@ -66,8 +67,8 @@ namespace AscendantDao.Game
             {
                 var on = arms.right.Shoulder + Vector3.up * (0.1f + step) + side * 0.03f; arms.right.goal = on + fwd * 0.34f + Vector3.up * 0.02f; arms.right.weight = 1f; arms.Place(); held.SetPositionAndRotation(on, Quaternion.LookRotation(fwd, Vector3.up)); return;
             }
-            float wide = shape == "bowl" ? 0.09f : shape == "paper" ? 0.12f : shape == "jar" ? 0.15f : shape == "coil" ? 0.16f : 0.22f;
-            var at = body.position + Vector3.up * ((down ? 0.72f : shape == "bowl" || shape == "paper" ? 1.14f : 1.02f) + step) + fwd * (down ? 0.5f : 0.38f);
+            float wide = shape == "bowl" || shape == "compass" ? 0.09f : shape == "paper" ? 0.12f : shape == "jar" ? 0.15f : shape == "coil" ? 0.16f : 0.22f;
+            var at = body.position + Vector3.up * ((down ? 0.72f : shape == "bowl" || shape == "compass" || shape == "paper" ? 1.14f : 1.02f) + step) + fwd * (down ? 0.5f : 0.38f);
             arms.right.goal = at + side * wide; arms.left.goal = at - side * wide; arms.right.weight = arms.left.weight = 1f; arms.Place(); held.SetPositionAndRotation(at, Quaternion.LookRotation(fwd, Vector3.up));
         }
 
@@ -98,6 +99,11 @@ namespace AscendantDao.Game
                 case "tray": return h => h.Turned(new Vector3(0, -0.03f, 0), Straw, 16, new Vector2(0.2f, 0f), new Vector2(0.23f, 0.05f), new Vector2(0.215f, 0.05f), new Vector2(0.19f, 0.015f), new Vector2(0f, 0.012f));
                 case "blade": return h => h.Rod(new Vector3(0, -0.09f, 0), new Vector3(0, 0.08f, 0), 0.014f, 0.014f, Cord).Box(new Vector3(0, 0.09f, 0), new Vector3(0.11f, 0.022f, 0.035f), Dark).Box(new Vector3(0, 0.46f, 0), new Vector3(0.032f, 0.72f, 0.008f), Iron, Quaternion.identity, 0.4f, 1f);
                 case "jar": return h => h.Turned(new Vector3(0, -0.17f, 0), Clay, 14, new Vector2(0.08f, 0f), new Vector2(0.14f, 0.1f), new Vector2(0.145f, 0.2f), new Vector2(0.09f, 0.3f), new Vector2(0.075f, 0.33f), new Vector2(0.09f, 0.35f)).Turned(new Vector3(0, 0.18f, 0), Cloth, 12, new Vector2(0.098f, -0.02f), new Vector2(0.094f, 0.01f), new Vector2(0f, 0.03f));
+                case "compass": return h => // a dish of brass with a ring of marks, and a peg for the needle (Errand.Make)
+                {
+                    Color brass = HandMesh.Ink("#a08a4c"), dark = HandMesh.Ink("#5d4d28"), face = HandMesh.Ink("#d8ceb0"); h.Turned(new Vector3(0, -0.02f, 0), brass, 20, new Vector2(0.05f, 0f), new Vector2(0.1f, 0.012f), new Vector2(0.108f, 0.04f), new Vector2(0.1f, 0.04f), new Vector2(0.097f, 0.026f)).Turned(new Vector3(0, -0.02f, 0), face, 20, new Vector2(0.097f, 0.026f), new Vector2(0f, 0.027f));
+                    for (int i = 0; i < 8; i++) { var q = Quaternion.Euler(0f, i * 45f, 0f); h.Box(q * new Vector3(0f, 0.008f, 0.08f), new Vector3(i % 2 == 0 ? 0.008f : 0.004f, 0.002f, i % 2 == 0 ? 0.022f : 0.014f), dark, q); } h.Rod(new Vector3(0, 0.006f, 0), new Vector3(0, 0.022f, 0), 0.004f, 0.002f, dark, dark, 6);
+                };
                 case "bowl": return h => h.Turned(new Vector3(0, -0.03f, 0), Glaze, 14, new Vector2(0.035f, 0f), new Vector2(0.04f, 0.012f), new Vector2(0.08f, 0.045f), new Vector2(0.095f, 0.085f), new Vector2(0.088f, 0.085f), new Vector2(0.07f, 0.06f), new Vector2(0f, 0.055f));
                 case "paper": return h => { h.Box(new Vector3(0, 0, 0), new Vector3(0.24f, 0.018f, 0.17f), HandMesh.Ink("#d8cdb4")).Box(new Vector3(0, 0.012f, 0), new Vector3(0.03f, 0.008f, 0.175f), HandMesh.Ink("#8f3a30")); };
                 case "coil": return h => { for (int i = 0; i < 4; i++) for (int k = 0; k < 14; k++) { float a = k * Mathf.PI / 7f, b = (k + 1) * Mathf.PI / 7f, r = 0.15f - 0.008f * (i % 2), y = -0.045f + i * 0.03f; h.Rod(new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), new Vector3(Mathf.Cos(b) * r, y, Mathf.Sin(b) * r), 0.016f, 0.016f, Straw, Straw, 5); } };

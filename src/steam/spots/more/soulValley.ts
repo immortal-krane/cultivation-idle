@@ -395,7 +395,7 @@ export const MORE: More[] = [
         { says: ['The crate is empty. On the inside of the lid, where the button had been drawn in full size, it says “On the road. Lamp Road, third post.” Gao Wenli has been to look, twice. It was still there. He was glad, and he was sorry.'], when: [{ chose: `${L}:spadeCamp.home`, as: 'road' }] },
       ],
     }],
-    changed: [...[1, 2, 3].map((tier) => ({ id: `trench${tier}`, when: [{ course: `${L}:spadeCamp.trench`, tier }] })), { id: 'pitTurfed', when: [{ did: `${L}:spadeCamp.wall` }], model: 'turnedEarth', by: 'pit' }],
+    changed: [...[1, 2, 3].map((tier) => ({ id: `trench${tier}`, when: [{ course: `${L}:spadeCamp.trench`, tier }] })), { id: 'pitTurfed', when: [{ did: `${L}:spadeCamp.wall` }], model: 'turfPatch', by: 'pit' }],
     tasks: [
       {
         id: `${L}:spadeCamp.home`, title: 'Three that have an address', land: L, gives: { insight: 'karma', karma: 1 }, when: { realm: 2, done: [`${L}:spadeCamp.tray`] },
@@ -1224,6 +1224,12 @@ export const MORE: More[] = [
           { says: ['The slate has been wiped. There is one line on it in his own large hand, for you to find: “GONE FOR WATER. THE KETTLE KNOWS.”'], when: [{ bond: 'tan', of: 2 }] },
         ],
       },
+      { id: 'cupHigh', by: 'cups', name: 'The highest cup', use: 'Put your ear to it', text: [{ says: ['You have to stand on your toes for it. There is wind in it, and behind the wind a crow, complaining about the wind.'] }] },
+      { id: 'cupLow', by: 'cups', name: 'The lowest cup', use: 'Put your ear to it', text: [{ says: ['You have to lie down for it. It has the kettle in it. The sound has gone out along the wall, and thought better of it, and come in again.'] }] },
+      { id: 'cupMended', by: 'cups', name: 'A mended cup', use: 'Put your ear to it', text: [{ says: ['Somebody has mended it with pine gum. It says “Good night”, and then, more faintly, “Good night”. You wait for a third, and there is one.'] }] },
+      { id: 'cupSmall', by: 'cups', name: 'A very small cup', use: 'Put your ear to it', text: [{ says: ['It would hold one mouthful of wine. “Has anybody fed the dog?” A long pause. Then a second voice, much further away. “Twice.”'] }] },
+      { id: 'cupWeb', by: 'cups', name: 'A cup with a web across it', use: 'Put your ear to it', text: [{ says: ['The web trembles, and nothing has been caught in it. You cannot hear a word. You wait until it is still before you go on.'] }] },
+      { id: 'cupWorn', by: 'cups', name: 'A cup with a worn rim', use: 'Put your ear to it', text: [{ says: ['The glaze has worn away where an ear would rest. You hear nothing. After a while you try the other ear.'] }] },
     ],
     eyes: [{
       id: `${L}:listenerOnTheNorthLip.wall`, place: `${L}:listenerOnTheNorthLip`, name: 'Three hundred cups',

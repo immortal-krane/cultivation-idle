@@ -1303,8 +1303,9 @@
       "on": "sunkenFerry#1"
      },
      "rack": {
-      "at": [104.85, -1546.1],
-      "reach": 2.2
+      "at": [108.9, -1545.9],
+      "reach": 2.2,
+      "facing": 12
      },
      "stern": {
       "at": [123.33, -1532.94],
@@ -2324,7 +2325,8 @@
        {
         "what": "landingStage",
         "at": [8.97, -8.54],
-        "turn": 4.3
+        "turn": 4.3,
+        "up": 0.45
        },
        {
         "what": "goodsStove",
@@ -2473,7 +2475,8 @@
        {
         "what": "landingStage",
         "at": [-4.81, -6.16],
-        "turn": 184.3
+        "turn": 184.3,
+        "up": 0.45
        },
        {
         "what": "goodsStove",
@@ -2927,12 +2930,14 @@
       "model": "landingStage",
       "at": [3581.39, 352.93],
       "facing": 358.0,
+      "up": 0.45,
       "prop": true
      },
      {
       "model": "landingStage",
       "at": [3575.04, 373.07],
       "facing": 358.0,
+      "up": 0.45,
       "prop": true
      },
      {
@@ -7839,6 +7844,42 @@
       "model": "oldCoinBowl",
       "inside": "tombOfTheTollSaint",
       "by": "counting"
+     },
+     {
+      "id": "not:fifthDoorOpen",
+      "model": "claySaintFat",
+      "inside": "tombOfTheTollSaint",
+      "piece": "fatSits"
+     },
+     {
+      "id": "not:fifthDoorOpen",
+      "model": "claySaintThin",
+      "inside": "tombOfTheTollSaint",
+      "piece": "thinSits"
+     },
+     {
+      "id": "not:fifthDoorOpen",
+      "model": "claySaintMild",
+      "inside": "tombOfTheTollSaint",
+      "piece": "mildSits"
+     },
+     {
+      "id": "fifthDoorOpen",
+      "model": "claySaintFat",
+      "inside": "tombOfTheTollSaint",
+      "piece": "fatMoved"
+     },
+     {
+      "id": "fifthDoorOpen",
+      "model": "claySaintThin",
+      "inside": "tombOfTheTollSaint",
+      "piece": "thinSits"
+     },
+     {
+      "id": "fifthDoorOpen",
+      "model": "claySaintMild",
+      "inside": "tombOfTheTollSaint",
+      "piece": "mildMoved"
      }
     ]
    },
@@ -8461,8 +8502,9 @@
     ],
     "things": {
      "line": {
-      "at": [2082.12, -343.44],
-      "reach": 2.2
+      "at": [2076.9, -342.3],
+      "reach": 2.2,
+      "facing": 90
      },
      "jar": {
       "at": [2086.3, -319.9],
@@ -8470,8 +8512,9 @@
       "on": "slotJar#1"
      },
      "wheels": {
-      "at": [2083.12, -343.44],
-      "reach": 2.2
+      "at": [2077.0, -347.2],
+      "reach": 2.2,
+      "facing": 90
      }
     },
     "marks": {
@@ -8857,14 +8900,7 @@
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 235.2,
-      "about": [
-       {
-        "what": "scarecrowBig",
-        "at": [-6.19, 0.22],
-        "turn": 259.8
-       }
-      ]
+      "facing": 235.2
      },
      {
       "id": "widowGourdsMelonField2",
@@ -8989,7 +9025,7 @@
       "reach": 2.2
      },
      "row": {
-      "at": [2696.33, 637.33],
+      "at": [2699.8, 637.2],
       "reach": 2.2
      }
     },
@@ -9153,12 +9189,14 @@
       "facing": 121
      },
      "hat": {
-      "at": [3006.7, -2293.0],
-      "reach": 2.2
+      "at": [3005.9, -2293.9],
+      "reach": 2.2,
+      "facing": 220
      },
      "stone": {
-      "at": [3003.3, -2297.6],
-      "reach": 2.2
+      "at": [3003.3, -2298.1],
+      "reach": 2.2,
+      "facing": 180
      },
      "rings": {
       "at": [3004.3, -2298.6],
@@ -9507,12 +9545,14 @@
       "model": "landingStage",
       "at": [3793.0, -2242.4],
       "facing": 18.8,
+      "up": 0.45,
       "prop": true
      },
      {
       "model": "landingStage",
       "at": [3797.83, -2228.2],
       "facing": 18.8,
+      "up": 0.45,
       "prop": true
      },
      {
@@ -9732,8 +9772,10 @@
       "on": "ferryBoat#1"
      },
      "doorpost": {
-      "at": [3805.61, -2254.07],
-      "reach": 2.2
+      "at": [3797.1, -2280.8],
+      "on": "waysideShrine#1",
+      "reach": 2.2,
+      "facing": 110
      },
      "gauge": {
       "at": [3807.82, -2243.21],

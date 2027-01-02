@@ -22,7 +22,7 @@ namespace AscendantDao.Game
             public string id = "", body = ""; public bool eyes; public float tall, longs; public int nth, least = 1, most = 1; public uint seed; public readonly List<Turn> day = new List<Turn>(); public Turn now;
             public GameObject go; public Beast beast; public ResourceRequest coming; public CapsuleCollider solid; public Renderer[] skins; public bool none, rose, hidden;
             public Vector3 at, stood; public float yaw, bears, y, low, height, speed, tried, outBy = 1f; public int step = -1, door;
-            /* of a flock that is driven: it has been set going, the task it was for is over, how far along the line it is, and how far beside it */ public bool driven, over; public float along, off;
+            /* of a flock that is driven: it has been set going, the task it was for is over, how far along the line it is, and how far beside it */ public bool driven, over; public float along, off; /* how brightly it shines (School.Moths.cs) */ public float shone;
         }
 
         const float WildSeen = 150f, WildGone = 180f, Goes = 1.3f; static readonly string[] WildLists = { "eyes", "beasts" };
@@ -124,7 +124,7 @@ namespace AscendantDao.Game
             Vector3 on; bool ok = About(at, t.up, out on); y = on.y; return ok;
         }
 
-        static void Gone(Wild w) { if (w.go != null) Destroy(w.go); w.go = null; w.beast = null; w.solid = null; w.skins = null; w.coming = null; w.tried = 0f; w.hidden = w.rose = w.driven = w.over = false; w.step = -1; }
+        static void Gone(Wild w) { if (w.go != null) Destroy(w.go); w.go = null; w.beast = null; w.solid = null; w.skins = null; w.coming = null; w.tried = 0f; w.hidden = w.rose = w.driven = w.over = false; w.step = -1; w.shone = 0f; }
 
         /// <summary>Everybody of this kind at a place. True while any of them is still drawn.</summary>
         bool Wilds(Place p, Vector3 you, float h, bool far)
@@ -173,7 +173,7 @@ namespace AscendantDao.Game
                 if (w.height > 0.7f && t.does != "flies") { var on = new GameObject("Solid"); on.layer = 2; on.transform.SetParent(w.go.transform, false); w.solid = on.AddComponent<CapsuleCollider>(); w.solid.direction = 2; w.solid.radius = Mathf.Max(0.1f, Mathf.Min(w.beast.half * 0.8f, w.beast.tall * 0.45f)); w.solid.height = w.beast.deep * 0.85f; w.solid.center = Vector3.up * w.beast.tall * 0.45f; } // nobody walks through it; no eye and no ray minds it
                 return;
             }
-            float d = Flat(w.at, you); if (far || d > WildGone || Underground.Now != null || t == null && (d > 60f || folk.OutOfSight(w.at, you))) { Gone(w); return; }
+            if (w.body == Moth) Glows(w, h); float d = Flat(w.at, you); if (far || d > WildGone || Underground.Now != null || t == null && (d > 60f || folk.OutOfSight(w.at, you))) { Gone(w); return; }
             float dt = Mathf.Min(Time.deltaTime, 0.1f); if (dt <= 0f) return; bool doors = t != null && t.doors != null;
             if (w.driven) { Drove(w, you, dt); return; }
             // To where it should be by its own feet, unless that is far or nobody is near enough to mind.
@@ -185,14 +185,22 @@ namespace AscendantDao.Game
             float head = 0f; if (seer == w && heed > 0f) { var to = you - w.at; head = Mathf.Clamp(Watch.Side(w.bears, to.x, to.z), -75f, 75f) * Watch.Turned(heed); if (heed > 0.35f && !w.rose) { w.rose = true; w.beast.Alert(); SoundBook.At("monster." + w.body + ".warn", w.at + Vector3.up * w.height * 0.7f, SoundBook.Rank.Beast, 0.5f); } } else { w.rose = false; if (t != null && t.does == "looks" && d < 8f && d > 0.5f) { var to = you - w.at; head = Mathf.Clamp(Watch.Side(w.bears, to.x, to.z), -80f, 80f); } }
             w.yaw = Mathf.MoveTowardsAngle(w.yaw, w.bears + head, (doors ? 260f : 110f) / w.beast.Weight * dt); w.low = Mathf.MoveTowards(w.low, t != null && Lies(t) && w.speed < 0.1f ? Sunk(w) : 0f, 0.6f * w.height * dt);
             if (d > 60f && w.beast.Seen == false && !doors) { w.go.transform.position = w.at; return; }
-            w.go.transform.SetPositionAndRotation(w.at + Vector3.down * w.low, t != null && t.does == "clings" ? Quaternion.LookRotation(Vector3.up, Quaternion.Euler(0, w.yaw, 0) * Vector3.forward) : Quaternion.Euler(0, w.yaw, 0));
+            w.go.transform.SetPositionAndRotation(w.at + Vector3.down * w.low, t != null && t.does == "clings" ? Quaternion.LookRotation(Vector3.up, Quaternion.Euler(0, w.yaw, 0) * Vector3.forward) : Quaternion.Euler(Nods(w), w.yaw, 0));
             w.beast.Travel(w.speed, t != null && t.does == "grazes" && w.speed < 0.1f); if (w.solid != null) w.solid.enabled = w.speed < 0.05f && w.outBy >= 1f;
             bool hide = w.outBy < 0.04f; if (hide != w.hidden) { w.hidden = hide; foreach (var r in w.skins) if (r != null) r.enabled = !hide; }
         }
 
         static bool Lies(Turn t) { return t.does == "lies" || t.does == "sleeps"; }
         /// <summary>None of them can fold its legs: one that lies goes down into the ground by about their length. What crawls or lies flat already stays as it is.</summary>
-        static float Sunk(Wild w) { return w.beast.plan == Beast.Plan.Legs && w.beast.way != Beast.Way.Swims ? w.height * 0.36f : 0f; }
+        static float Sunk(Wild w) { return w.body == Croc && !crocsUp ? w.height * 0.15f : w.beast.plan == Beast.Plan.Legs && w.beast.way != Beast.Way.Swims ? w.height * 0.36f : 0f; }
+        /// <summary>The crocodile's belly is near the ground as it stands, but it was made with its head up: asleep, its feet go under and its chin comes down to the bank. `-crocsup`: as it was.</summary>
+        const string Croc = "blackwaterCrocKing"; static readonly bool crocsUp = Route.Flag("-crocsup");
+        static float Nods(Wild w) { return w.low > 0f && w.body == Croc && !crocsUp ? 9f * Mathf.Clamp01(w.low / (w.height * 0.15f)) : 0f; }
+        /// <summary>For the checks: the first of those at a place that is out, and how far down it lies, as a share of its height.</summary>
+        internal static Transform Lying(string place, string id, out float low)
+        {
+            low = 0f; if (Here != null) foreach (var p in Here.places) if (p.name == place) foreach (var w in p.wilds) if (w.id == id && w.go != null && w.height > 0f) { low = w.low / w.height; return w.go.transform; } return null;
+        }
 
         // ------------------------------------------------------------ the flock that is driven (Hornfold, "Home before the mist")
 

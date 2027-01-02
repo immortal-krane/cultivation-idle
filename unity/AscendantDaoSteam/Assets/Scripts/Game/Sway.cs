@@ -77,6 +77,12 @@ namespace AscendantDao.Game
             found.Clear();
         }
 
+        /// <summary>A pole with a ribbon that a place puts up by itself (School.Moves.cs): the ribbon alone lifts and sinks with the wind. True when it does.</summary>
+        internal static bool Flutter(Transform t)
+        {
+            if (Here == null || !Here.enabled || Here.old) return false; int had = Here.all.Count; foreach (var r in t.GetComponentsInChildren<Renderer>(true)) if (!Here.all.Exists(p => p.drawn == r)) Here.Add(3, t, r); else had = -1; return Here.all.Count > had;
+        }
+
         void Add(int kind, Transform t, Renderer r)
         {
             var own = r.sharedMaterials; var hangs = new bool[own.Length]; bool any = false; var box = r.bounds;

@@ -410,13 +410,13 @@
   {
    "name": "leviathanRibs",
    "kit": "land",
-   "w": 66.0,
-   "d": 30.0,
+   "w": 66,
+   "d": 30,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 6086,
-    "LOD1": 4532,
+    "LOD0": 12710,
+    "LOD1": 6556,
     "LOD2": 1230
    },
    "sockets": {
@@ -439,13 +439,13 @@
     "mm_canopyFabric_d8c79c": 30,
     "mm_darkTimber": 90
    },
-   "bytes": 706396
+   "bytes": 1311776
   },
   {
    "name": "greatJaw",
    "kit": "land",
-   "w": 17.0,
-   "d": 27.0,
+   "w": 17,
+   "d": 27,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -470,8 +470,8 @@
   {
    "name": "tailBones",
    "kit": "land",
-   "w": 33.0,
-   "d": 12.0,
+   "w": 33,
+   "d": 12,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -496,8 +496,8 @@
   {
    "name": "ribGate",
    "kit": "land",
-   "w": 12.0,
-   "d": 3.0,
+   "w": 12,
+   "d": 3,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -514,7 +514,7 @@
      1,
      1
     ],
-    "roofTop": 8.0
+    "roofTop": 8
    },
    "materials": {
     "mm_canopyFabric_234045": 36,
@@ -531,8 +531,8 @@
   {
    "name": "tideTower",
    "kit": "land",
-   "w": 9.0,
-   "d": 9.0,
+   "w": 9,
+   "d": 9,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -566,8 +566,8 @@
   {
    "name": "seaGate",
    "kit": "land",
-   "w": 36.0,
-   "d": 15.0,
+   "w": 36,
+   "d": 15,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -600,8 +600,8 @@
   {
    "name": "tidewatchPier",
    "kit": "land",
-   "w": 22.0,
-   "d": 42.0,
+   "w": 22,
+   "d": 42,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -635,8 +635,8 @@
   {
    "name": "pier",
    "kit": "land",
-   "w": 7.0,
-   "d": 18.0,
+   "w": 7,
+   "d": 18,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -664,8 +664,8 @@
   {
    "name": "junk",
    "kit": "land",
-   "w": 7.0,
-   "d": 24.0,
+   "w": 7,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -682,7 +682,7 @@
      1,
      1
     ],
-    "roofTop": 15.0
+    "roofTop": 15
    },
    "materials": {
     "mm_canopyFabric_cbb58a": 108,
@@ -693,8 +693,8 @@
   {
    "name": "junkRed",
    "kit": "land",
-   "w": 7.0,
-   "d": 24.0,
+   "w": 7,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -711,7 +711,7 @@
      1,
      1
     ],
-    "roofTop": 15.0
+    "roofTop": 15
    },
    "materials": {
     "mm_canopyFabric_a4553c": 108,
@@ -722,8 +722,8 @@
   {
    "name": "junkReefed",
    "kit": "land",
-   "w": 7.0,
-   "d": 24.0,
+   "w": 7,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -740,7 +740,7 @@
      1,
      1
     ],
-    "roofTop": 15.0
+    "roofTop": 15
    },
    "materials": {
     "mm_canopyFabric_cbb58a": 108,
@@ -751,8 +751,8 @@
   {
    "name": "shipSlip",
    "kit": "land",
-   "w": 12.0,
-   "d": 20.0,
+   "w": 12,
+   "d": 20,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -780,8 +780,8 @@
   {
    "name": "tideBell",
    "kit": "land",
-   "w": 10.0,
-   "d": 10.0,
+   "w": 10,
+   "d": 10,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -808,8 +808,8 @@
   {
    "name": "drownedGate",
    "kit": "land",
-   "w": 20.0,
-   "d": 5.0,
+   "w": 20,
+   "d": 5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -839,8 +839,8 @@
   {
    "name": "seaStackA",
    "kit": "land",
-   "w": 12.0,
-   "d": 12.0,
+   "w": 12,
+   "d": 12,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -865,8 +865,8 @@
   {
    "name": "seaStackB",
    "kit": "land",
-   "w": 22.0,
-   "d": 16.0,
+   "w": 22,
+   "d": 16,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -891,8 +891,8 @@
   {
    "name": "seaStackC",
    "kit": "land",
-   "w": 10.0,
-   "d": 10.0,
+   "w": 10,
+   "d": 10,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -917,8 +917,8 @@
   {
    "name": "seaArch",
    "kit": "land",
-   "w": 27.0,
-   "d": 11.0,
+   "w": 27,
+   "d": 11,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -979,8 +979,8 @@
   {
    "name": "junkOpen",
    "kit": "land",
-   "w": 7.0,
-   "d": 24.0,
+   "w": 7,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1003,7 +1003,7 @@
      1,
      1
     ],
-    "roofTop": 15.0,
+    "roofTop": 15,
     "insides": [
      {
       "room": 0,
@@ -1039,7 +1039,7 @@
       -2.42,
       5.775,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1047,7 +1047,7 @@
       -2.42,
       7.35,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1055,7 +1055,7 @@
       -2.42,
       8.925,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1063,7 +1063,7 @@
       2.42,
       5.775,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ],
@@ -1071,7 +1071,7 @@
       2.42,
       7.35,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ],
@@ -1079,7 +1079,7 @@
       2.42,
       8.925,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ]
@@ -1094,8 +1094,8 @@
   {
    "name": "junkRedOpen",
    "kit": "land",
-   "w": 7.0,
-   "d": 24.0,
+   "w": 7,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1118,7 +1118,7 @@
      1,
      1
     ],
-    "roofTop": 15.0,
+    "roofTop": 15,
     "insides": [
      {
       "room": 0,
@@ -1154,7 +1154,7 @@
       -2.42,
       5.775,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1162,7 +1162,7 @@
       -2.42,
       7.35,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1170,7 +1170,7 @@
       -2.42,
       8.925,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1178,7 +1178,7 @@
       2.42,
       5.775,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ],
@@ -1186,7 +1186,7 @@
       2.42,
       7.35,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ],
@@ -1194,7 +1194,7 @@
       2.42,
       8.925,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ]
@@ -1209,8 +1209,8 @@
   {
    "name": "junkReefedOpen",
    "kit": "land",
-   "w": 7.0,
-   "d": 24.0,
+   "w": 7,
+   "d": 24,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -1233,7 +1233,7 @@
      1,
      1
     ],
-    "roofTop": 15.0,
+    "roofTop": 15,
     "insides": [
      {
       "room": 0,
@@ -1269,7 +1269,7 @@
       -2.42,
       5.775,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1277,7 +1277,7 @@
       -2.42,
       7.35,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1285,7 +1285,7 @@
       -2.42,
       8.925,
       2.45,
-      1.0,
+      1,
       0.9,
       270
      ],
@@ -1293,7 +1293,7 @@
       2.42,
       5.775,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ],
@@ -1301,7 +1301,7 @@
       2.42,
       7.35,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ],
@@ -1309,7 +1309,7 @@
       2.42,
       8.925,
       2.45,
-      1.0,
+      1,
       0.9,
       90
      ]
@@ -1324,8 +1324,8 @@
   {
    "name": "tideTowerOpen",
    "kit": "land",
-   "w": 9.0,
-   "d": 9.0,
+   "w": 9,
+   "d": 9,
    "storeys": 1,
    "wealth": 0,
    "triangles": {

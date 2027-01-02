@@ -8,7 +8,7 @@ export interface Waiting { id: string; more: More[] }
 const join = <T>(a: T[] | undefined, b: T[] | undefined): T[] | undefined => (a || b ? [...(a ?? []), ...(b ?? [])] : undefined);
 const clean = <T extends object>(x: T): T => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)) as T;
 const person = (p: MorePerson, m: MorePerson): MorePerson => ({ lines: join(p.lines, m.lines), asks: join(p.asks, m.asks), offers: join(p.offers, m.offers), serves: join(p.serves, m.serves), goods: join(p.goods, m.goods), works: join(p.works, m.works) });
-const thing = (x: MoreThing, m: MoreThing): MoreThing => ({ text: join(x.text, m.text), offers: join(x.offers, m.offers), serves: join(x.serves, m.serves), works: join(x.works, m.works), seat: x.seat ?? m.seat });
+const thing = (x: MoreThing, m: MoreThing): MoreThing => ({ text: join(x.text, m.text), asks: join(x.asks, m.asks), offers: join(x.offers, m.offers), serves: join(x.serves, m.serves), works: join(x.works, m.works), seat: x.seat ?? m.seat });
 
 /** One place's second layer with something laid over it. Whoever came with that layer is found among its new people and things. */
 export function over(base: More, m: More): More {

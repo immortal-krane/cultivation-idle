@@ -34,7 +34,7 @@ namespace AscendantDao.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (Application.isBatchMode || Here != null) return;
+            if (Application.isBatchMode || Here != null) return; Shader.SetGlobalFloat("_SeaEndsHard", Route.Flag("-hardsea") ? 1f : 0f);
             var go = new GameObject("Water's ways"); DontDestroyOnLoad(go); Here = go.AddComponent<WaterHow>();
         }
 

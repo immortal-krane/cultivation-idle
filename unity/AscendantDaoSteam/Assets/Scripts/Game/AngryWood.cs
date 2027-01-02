@@ -11,6 +11,7 @@ namespace AscendantDao.Game
     {
         const string Wood = "southernWilds", Stump = "terror_southernWilds"; const float From = 115f, Full = 40f, Rises = 5f, Falls = 9f;
 
+        static readonly bool pale = Route.Flag("-palewood"); // the dark of before, which one hardly saw
         float level, want, look, leaf; HandBits leaves;
 
         public static AngryWood Here { get; private set; }
@@ -27,7 +28,7 @@ namespace AscendantDao.Game
 
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
 
-        void OnDestroy() { if (level > 0f && Weather.Here != null) Weather.Here.darkens = 0f; if (leaves != null) leaves.Forget(); if (Here == this) Here = null; }
+        void OnDestroy() { if (level > 0f && Weather.Here != null) Weather.Here.darkens = Weather.Here.woods = 0f; if (leaves != null) leaves.Forget(); if (Here == this) Here = null; }
 
         static Vector3 You() { var cam = Camera.main; if (cam == null) return Vector3.zero; var f = cam.GetComponent<FollowCamera>(); return f != null && f.target != null ? f.target.position : cam.transform.position; }
 
@@ -41,7 +42,7 @@ namespace AscendantDao.Game
         {
             if (Time.time >= look) { look = Time.time + 0.5f; want = Anger(); }
             if (want <= 0f && level <= 0f) return;
-            level = Mathf.MoveTowards(level, want, Time.deltaTime / (want > level ? Rises : Falls)); if (Weather.Here != null) Weather.Here.darkens = level;
+            level = Mathf.MoveTowards(level, want, Time.deltaTime / (want > level ? Rises : Falls)); if (Weather.Here != null) { Weather.Here.darkens = level; Weather.Here.woods = pale ? 0f : level; }
             if (level < 0.35f || Time.time < leaf || Underground.Now != null) return; leaf = Time.time + Mathf.Lerp(3.2f, 1.3f, level);
             if (leaves == null) leaves = new HandBits(); var you = You(); float turn = UnityEngine.Random.value * 6.283f; var at = you + new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * 7f;
             leaves.Throw(HandBits.Sort.Petals, at + new Vector3(-3.2f, 8f, -2.4f), new Vector3(3.2f, -1.6f, 2.4f), 7f, 0.55f, 0.13f, 6f, new Color(0.42f, 0.3f, 0.14f, 0.9f), new Color(0.3f, 0.34f, 0.14f, 0.9f), you.y);

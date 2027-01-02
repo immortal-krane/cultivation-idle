@@ -56,4 +56,21 @@ describe('hidden recipes at the benches', () => {
     open(HIDDEN_RECIPES.map((h) => h.action.id));
     for (const h of HIDDEN_RECIPES) expect(offered(h.action.skill)).toContain(h.action.name);
   });
+
+  it('are found at the bench by trying one of what is held, which is spent', () => {
+    const h = HIDDEN_RECIPES.find((x) => x.action.skill === 'alchemy' && x.action.level <= 47 && (x.action.realmReq ?? 0) <= 2)!;
+    open([]);
+    const s = state();
+    s.bank[h.key] = 2;
+    steam.open(JSON.stringify(s));
+    while (steam.catchUp(1000) < 1);
+    const kinds = (JSON.parse(steam.panel(`${BENCH.alchemy}|list|0|0`)) as { kinds: { id: string; name: string }[] }).kinds;
+    expect(steam.panel(kinds.find((k) => k.name === 'Experiment')!.id)).toContain(`try:alchemy:${h.key}`);
+    const page = () => steam.panel(`${BENCH.alchemy}|one|try:alchemy:${h.key}`);
+    expect(page()).toContain('is spent, whatever comes of it');
+    steam.use(`try:alchemy:${h.key}`);
+    expect(state().bank[h.key]).toBe(1);
+    expect(state().legacy.hiddenFound).toContain(h.action.id);
+    expect(page()).toContain(h.action.name);
+  });
 });

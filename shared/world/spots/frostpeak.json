@@ -69,58 +69,6 @@
         "turn": 0.0
        }
       ]
-     },
-     {
-      "id": "nineHundredthStep2",
-      "name": "the place stair_cliff_1",
-      "of": "nineHundredthStep",
-      "model": "placeStair_cliff_1",
-      "size": [45.8, 3.0, 11.9],
-      "near": [-249.5, 1923.4],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 128
-     },
-     {
-      "id": "nineHundredthStep3",
-      "name": "the place stair_cliff_1",
-      "of": "nineHundredthStep",
-      "model": "placeStair_cliff_1",
-      "size": [45.8, 3.0, 11.9],
-      "near": [-237.3, 1919.5],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 128
-     },
-     {
-      "id": "nineHundredthStep4",
-      "name": "the place stair_cliff_0",
-      "of": "nineHundredthStep",
-      "model": "placeStair_cliff_0",
-      "size": [37.9, 3.0, 10.2],
-      "near": [-244.7, 1921.6],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 128
-     },
-     {
-      "id": "nineHundredthStep5",
-      "name": "the place stair_cliff_0",
-      "of": "nineHundredthStep",
-      "model": "placeStair_cliff_0",
-      "size": [37.9, 3.0, 10.2],
-      "near": [-255.0, 1925.0],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 128
      }
     ],
     "roads": [

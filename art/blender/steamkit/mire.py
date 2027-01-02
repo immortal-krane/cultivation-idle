@@ -622,6 +622,36 @@ def reed_shrine(spec, lod=0):
     return L._out(m, cols, 5.0)
 
 
+def _moss_cover(m, rnd, tris, hole, lod):
+    """Cushions of moss laid on a roof, each point of them dropped on the tiles: thick and close on the side away from the sun, over the ridge, hanging a little
+    at the eaves. None over the `hole`."""
+    from mathutils import geometry
+    down, tones = Vector((0, 0, -1)), (P.flat(MOSS, name='mireMoss'), P.flat(LEAF, name='mireLeaf'), P.flat('#7d8a4c', name='mireReedGreen'))
+
+    box = [(min(p.x for p in t), max(p.x for p in t), min(p.y for p in t), max(p.y for p in t), t) for t in tris]
+
+    def drop(x, y):
+        hit = [h.z for h in (geometry.intersect_ray_tri(*t, down, Vector((x, y, 30)), True) for x0, x1, y0, y1, t in box if x0 <= x <= x1 and y0 <= y <= y1) if h is not None]
+        return max(hit) if hit else None
+    for k in range((150, 60, 24)[lod]):
+        x, y = rnd.uniform(-7.6, 7.6), rnd.uniform(-5.4, 7.6)
+        r = (0.28 + 0.75 * rnd.random() ** 2) * (1, 1.35, 1.9)[lod]
+        if (Vector((x, y)) - Vector((hole.x, hole.y))).length < 2.5 + r or y < 1 and k % 3 == 0:
+            continue
+        mid, n = drop(x, y), (11, 7, 5)[lod]
+        if mid is None or mid < 0.2:
+            continue
+        v, ok = [(x, y, mid + 0.17)], True
+        for ring, lift in ((0.62, 0.13), (1.0, 0.0)):
+            for i in range(n):
+                a = 2 * math.pi * i / n
+                q = r * ring * (1 + 0.2 * math.sin(3 * a + k) + rnd.uniform(-0.08, 0.08))
+                px, py = x + q * math.cos(a), y + 0.8 * q * math.sin(a)
+                z = drop(px, py)
+                v.append((px, py, (z if z is not None and abs(z - mid) < 1.6 * r + 0.3 else mid - 0.35 * r) + lift + 0.015))
+        m.add(v, [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n) for i in range(n)], tones[k % 5 % 3 if k % 2 else 0], smooth=True, hint=(0, 0, 1))
+
+
 def sunken_shrine(spec, lod=0):
     """Where Old Sunken-Eye lies: a shrine gone down to its eaves, the roof broken in, and something's road worn smooth
     through the hole. The reeds all lean away from it."""
@@ -632,6 +662,7 @@ def sunken_shrine(spec, lod=0):
     half = (5.6, 4.4)
     part = kit.Model('roof')
     L._hip(part, look, (0, 0), half, 4.2, 2.0, 3.6, lod, lift=0.7, horn=1.6)
+    slope = [tuple(lean @ v.co for v in (f.verts[0], f.verts[i], f.verts[i + 1])) for f in part.bm.faces for i in range(1, len(f.verts) - 1)]
     _graft(m, part, lean)
     for x in (-half[0], -half[0] / 3, half[0] / 3, half[0]):
         for y in (-half[1], half[1]):
@@ -642,6 +673,7 @@ def sunken_shrine(spec, lod=0):
     M = lean @ Matrix.Translation((0.6, -3.9, 5.35)) @ Matrix.Rotation(math.radians(38), 4, 'X')
     ring = [(2.3 * math.cos(a) * rnd.uniform(0.8, 1.1), 1.5 * math.sin(a) * rnd.uniform(0.8, 1.1), 0.42) for a in (2 * math.pi * k / 11 for k in range(11))]
     m.add(ring, [tuple(range(11))], black, smooth=False, hint=(0, 0, 1), M=M)
+    _moss_cover(m, __import__('random').Random('sunkenShrine moss'), slope, M @ Vector((0, 0, 0)), lod)
     wood = P.timber(POST)
     if lod < 2:
         for k in range(9):

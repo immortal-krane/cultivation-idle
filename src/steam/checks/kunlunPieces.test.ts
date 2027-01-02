@@ -16,7 +16,7 @@ const pieces = (p: Place) => (p.entries.places ?? []).flatMap((x) => [{ model: x
 describe('what one presses in Kunlun can be seen', () => {
   it.each([
     ['unswornHouse', 'errand', 'bookOnStand'], ['unswornHouse', 'list', 'wtNoticeBoard'], ['unswornHouse', 'jar', 'slotJar'], ['unswornHouse', 'hall', 'footBoards'], ['struckTable', 'robes', 'foldedRobe'],
-    ['townHornfold', 'horns', 'gatePostStump'], ['townUnderfall', 'spray', 'benchCut'], ['townUnderfall', 'spout', 'springRunnel'], ['townSeafoot', 'brake', 'driftwoodB'], ['douIronWoolClan', 'pen', 'beastLogTrough'],
+    ['townHornfold', 'horns', 'hornPost'], ['townUnderfall', 'spray', 'benchCut'], ['townUnderfall', 'spout', 'springRunnel'], ['townSeafoot', 'brake', 'driftwoodB'], ['douIronWoolClan', 'pen', 'beastLogTrough'],
   ])('%s, %s: a %s within reach', (place, thing, model) => {
     const p = places[place];
     expect(kit.has(model)).toBe(true);
@@ -35,9 +35,12 @@ describe('what one presses in Kunlun can be seen', () => {
     }
     expect(far(pen.at, p.run.things.pen.at)).toBeLessThan(5);
   });
-  it('the mended road lies flat, and the wall of the fourth step is a low wall', () => {
+  it('the mended road lies flat, and the wall of the fourth step is broken before it is mended and whole after', () => {
     const road = places.townSeafoot.run.changed!.filter((c) => c.id === 'mendedRoad');
     expect(road.map((c) => c.model)).toEqual(['slabWalk', 'slabWalk', 'slabWalk', 'slabWalk']);
-    expect(places.townHornfold.run.changed!.find((c) => c.id === 'fourthWall')!.model).toBe('wallStumpB');
+    const wall = (id: string) => places.townHornfold.run.changed!.find((c) => c.id === id)!;
+    expect([wall('not:fourthWall').model, wall('fourthWall').model]).toEqual(['wallStumpB', 'lowWallDry']);
+    expect(far(wall('fourthWall').at, places.townHornfold.run.things.terrace.at)).toBeLessThan(2.8);
+    expect(pieces(places.townHornfold).some((x) => x.model === 'hornPost')).toBe(true);
   });
 });

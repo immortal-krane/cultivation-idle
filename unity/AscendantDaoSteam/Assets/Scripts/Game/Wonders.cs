@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public sealed class Wonders : MonoBehaviour
+    public sealed partial class Wonders : MonoBehaviour
     {
         /// <summary>One place's behaviour. `at` is the thing itself; `stand` where one stands before it.</summary>
         public abstract class Wonder
@@ -104,6 +104,7 @@ namespace AscendantDao.Game
         {
             new Fixed { land = "frostpeak", at = new Vector3(-4150.3f, 186f, -2959.9f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
             new Fixed { land = "thousandIsles", at = new Vector3(-9288f, 4.2f, 2265f), make = () => new HarbourBell() }, // over Pearlhaven's harbour (Regions/thousandIsles.json, harbourBell)
+            new Fixed { land = "blackwindMarsh", at = new Vector3(2752f, 1f, 3440f), make = () => new BlackPool() }, // off the firm place in the Black Water (Regions/blackwindMarsh.json, mounds)
         };
 
         public static Wonders Here { get; private set; }
@@ -503,7 +504,7 @@ namespace AscendantDao.Game
         /// <summary>The bridge ends in the middle of the fen. After dark its lanterns go on without it: a row of pale lights over the water, and the nearest is never quite reached.</summary>
         sealed class LanternBridge : Wonder
         {
-            const int Many = 9; const float Apart = 11f, First = 20f;
+            const int Many = 9, Shy = 2; const float Apart = 11f, First = 20f; static readonly bool bold = Route.Flag("-boldlamp"); float turned; // the third is the shy lamplighter's: out while one looks at it (Stories.FirstLands.cs)
             readonly Transform[] orb = new Transform[Many]; readonly float[] lit = new float[Many]; Light glow; AudioSource chime; Vector3 on; float sing;
             public override float Reach { get { return 320f; } }
 
@@ -529,7 +530,13 @@ namespace AscendantDao.Game
                     var p = Spot(i, Time.time); float d = Flat(p, eye);
                     // A light they come up to fades before them, and the next one on is brighter for it.
                     float want = dark * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6f, 16f, d)) * (1f - 0.07f * i);
-                    lit[i] = Mathf.MoveTowards(lit[i], want, dt * 0.6f); bool show = lit[i] > 0.01f; if (orb[i].gameObject.activeSelf != show) orb[i].gameObject.SetActive(show);
+                    float pace = 0.6f;
+                    if (i == Shy && !bold && cam != null && dark > 0.6f && d < 90f)
+                    {
+                        float ahead = Vector3.Dot(cam.transform.forward, (p - eye).normalized); if (ahead > 0.985f) { if (lit[i] > 0.3f) Stories.Sign("shyLooked"); want = 0f; pace = 3f; }
+                        turned = ahead < -0.2f ? turned + dt : 0f; if (turned > 8f) Stories.Sign("shyBehind");
+                    }
+                    lit[i] = Mathf.MoveTowards(lit[i], want, dt * pace); bool show = lit[i] > 0.01f; if (orb[i].gameObject.activeSelf != show) orb[i].gameObject.SetActive(show);
                     if (!show) continue; orb[i].position = p; orb[i].localScale = Vector3.one * (0.8f + 0.5f * lit[i]); Shine(orb[i], new Color(0.75f, 0.92f, 1f) * (4.5f * lit[i]));
                     float score = lit[i] / (1f + d * 0.03f); if (score > best) { best = score; nearest = i; }
                 }
@@ -573,18 +580,21 @@ namespace AscendantDao.Game
         /// <summary>A footprint in the rock. Whoever made it took the next step somewhere else entirely: stand by it, and the print answers, a second step shows a pace on in the empty air, and there is no third.</summary>
         sealed class FirstStep : Wonder
         {
-            AudioSource note; Light print; Vector3 tread, on; float next, began = -100f; int stage;
+            AudioSource note; Light print; Vector3 tread, on; float next, began = -100f; int stage; PaleSteps steps;
             public override float Reach { get { return 140f; } }
 
             public override void Begin()
             {
                 on = -Fore(); tread = new Vector3(at.x, Floor(at, 8f), at.z); // onward: the way one faces, coming to it
                 print = Lamp(tread + Vector3.up * 0.4f, new Color(1f, 0.9f, 0.62f), 7f); note = Voice(Tone.Chime("step-chime", 5f), 4f, 60f, false); note.pitch = 0.5f; note.volume = 0.6f;
-                next = Time.time + (WakeAll ? 2f : 5f);
+                next = Time.time + (WakeAll ? 2f : 5f); steps = new PaleSteps(all.bits, at, tread); // Wonders.PaleSteps.cs
             }
+
+            public override void End() { if (steps != null) steps.Stand(); }
 
             public override void Tick(float dt, float near, float hour)
             {
+                steps.Tick(dt, Feet());
                 print.intensity = Dark(hour) * (1.1f + 0.25f * Mathf.Sin(Time.time * 0.8f)); float since = Time.time - began;
                 Color gold = new Color(1f, 0.93f, 0.7f, 0.85f), pale = new Color(1f, 0.86f, 0.55f, 0.7f);
                 if (stage == 0 && (near < 14f || WakeAll) && Time.time >= next) { stage = 1; began = Time.time; all.bits.Throw(HandBits.Sort.Rings, tread + Vector3.up * 0.05f, Vector3.zero, 0f, 1f, 1.5f, 2.8f, gold, pale, tread.y); }
@@ -798,6 +808,7 @@ namespace AscendantDao.Game
         /// <summary>Two fire cultivators duelled here until the sand ran. Stand where one of them stood, and the glass shows the last thing they saw: the other, across it, and the fire coming.</summary>
         sealed class GlassField : Wonder
         {
+            bool twoMore; readonly Vector3[] side = new Vector3[2]; readonly float[] sideNext = new float[2], sideBegan = { -100f, -100f }; readonly int[] sideStage = new int[2];
             AudioSource roar; Light fire, ember; Vector3 here, there, mark; float next, began = -100f; int stage;
             public override float Reach { get { return 220f; } }
             public int Told(out Vector3 yours, out Vector3 before, out bool due) { yours = mark; before = here; due = Time.time >= next; return stage; }
@@ -810,8 +821,27 @@ namespace AscendantDao.Game
                 var frame = Frame(at + Vector3.up * 0.3f, 14f); Vector3 a = Kit(frame, 0f, -2.35f, 0f, y), b = Kit(frame, 0f, 2.35f, 0f, y); bool first = Flat(a, stand) <= Flat(b, stand);
                 mark = first ? a : b; there = first ? b : a; mark.y = Floor(mark, 6f); there.y = Floor(there, 6f);
                 fire = Lamp(there + Vector3.up * 1.6f, new Color(1f, 0.55f, 0.2f), 26f); ember = Lamp(new Vector3(at.x, y + 0.6f, at.z), new Color(1f, 0.45f, 0.18f), 12f);
-                roar = Voice(Tone.Flare("glass-flare", 5f), 6f, 90f, false); roar.transform.position = at;
+                roar = Voice(Tone.Flare("glass-flare", 5f), 6f, 90f, false); roar.transform.position = at; twoMore = !Route.Flag("-onemark"); if (twoMore) for (int s = 0; s < 2; s++) { side[s] = Kit(frame, s == 0 ? -6.2f : 6.2f, s == 0 ? -1.2f : 1.4f, 0f, y); side[s].y = Floor(side[s], 6f); sideNext[s] = Time.time + 3f; }
                 next = Time.time + (WakeAll ? 2f : 3f);
+            }
+
+            /// <summary>
+            /// Two places at the sides of the glass keep other moments of it. To the one side: feet that ran from the one mark to the other, each a ring of heat where it came down. To the other:
+            /// the middle of it, where two blades met, three times, each time harder. No sound, and the fire is not in them.
+            /// </summary>
+            void Beside(int s, Color hot, Color white)
+            {
+                float since = Time.time - sideBegan[s]; if (sideStage[s] == 0) { if (Time.time >= sideNext[s] && Flat(Feet(), side[s]) < 1.8f) { sideStage[s] = 1; sideBegan[s] = Time.time; } return; }
+                if (s == 0)
+                {
+                    const int Steps = 9; if (sideStage[s] <= Steps) { if (since < 0.5f + 0.19f * sideStage[s]) return; float k = (sideStage[s] - 0.5f) / Steps; var p = Vector3.Lerp(mark, there, k); var across = Vector3.Cross(Vector3.up, there - mark).normalized; p += across * (sideStage[s] % 2 == 0 ? 0.16f : -0.16f); p.y = Floor(p, 6f) + 0.05f; all.bits.Throw(HandBits.Sort.Rings, p, Vector3.zero, 0f, 1f, 0.5f, 1.6f, white, hot, p.y); all.bits.Throw(HandBits.Sort.Embers, p, Vector3.up * 0.5f, 0.2f, 0.6f, 0.06f, 1.4f, hot, white, p.y); sideStage[s]++; return; }
+                }
+                else if (sideStage[s] <= 3)
+                {
+                    if (since < 0.1f + 0.75f * sideStage[s]) return; var p = Vector3.Lerp(mark, there, 0.5f) + Vector3.up * (1.1f + 0.15f * sideStage[s]); all.bits.Throw(HandBits.Sort.Sparks, p, Vector3.up * 1.5f, 1f, 0.6f + 0.2f * sideStage[s], 0.07f + 0.02f * sideStage[s], 0.7f, white, hot, mark.y);
+                    if (sideStage[s] == 3) all.bits.Throw(HandBits.Sort.Rings, new Vector3(p.x, mark.y + 0.06f, p.z), Vector3.zero, 0f, 1f, 3f, 1.8f, white, hot, mark.y); sideStage[s]++; return;
+                }
+                if (since > 6f) { sideStage[s] = 0; sideNext[s] = Time.time + UnityEngine.Random.Range(20f, 34f); }
             }
 
             public override void Tick(float dt, float near, float hour)
@@ -837,6 +867,7 @@ namespace AscendantDao.Game
                     stage = 3; all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, Floor(at, 6f) + 0.08f, at.z), Vector3.zero, 0f, 1f, 11f, 3.2f, white, hot, at.y); // it runs out over the glass and is gone
                 }
                 else if (stage == 3 && since > 6f) { stage = 0; next = Time.time + (WakeAll ? 5f : UnityEngine.Random.Range(24f, 40f)); }
+                if (twoMore && stage == 0) for (int s = 0; s < 2; s++) Beside(s, hot, white);
                 float flash = stage == 0 ? 0f : since < 1.5f ? since / 1.5f * 2.5f : since < 2.5f ? 2.5f + (since - 1.5f) * 9f : 11.5f * Mathf.Exp(-(since - 2.5f) * 1.4f);
                 fire.intensity = flash; fire.transform.position = Vector3.Lerp(there, here, stage >= 2 ? Mathf.Clamp01((since - 1.5f) / 0.9f) : 0f) + Vector3.up * 1.6f;
             }

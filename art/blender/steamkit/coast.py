@@ -80,12 +80,45 @@ def _back(m, at, n, radius, lod, spine):
         m.tube([(tuple(p), radius(k / (n - 1)) * 0.7) for k, p in enumerate(on)], P.flat('#a08a5e', name='coastRope'), n=6, cap_start=True, cap_end=True)
 
 
+def _aged_bone(m, rnd, ribs, lod):
+    """Age on bones that stand in the sea wind: grey-green stain that has run down from above in tongues, and cracks along the grain, both on the upper half of
+    each rib, on the side one sees from the sand and from outside. `ribs`: (its line of (point, radius), its side)."""
+    stain, crack = (P.flat('#8f968b', name='coastDrowned', bands=True), P.flat('#4f6b60', name='coastBronze', bands=True)), P.flat('#4a4338', name='coastSocket', bands=True)
+    for line, s in ribs:
+        pts, n = [(Vector(p), r) for p, r in line], len(line) - 1
+
+        def at(u, a, off):  # u along the rib from the back, a round it: 0 outward, 180 inward
+            k = min(n - 1, int(u * n))
+            t = u * n - k
+            p, r = pts[k][0].lerp(pts[k + 1][0], t), pts[k][1] * (1 - t) + pts[k + 1][1] * t
+            d = (pts[k + 1][0] - pts[k][0]).normalized()
+            out = Vector((1, 0, 0)).cross(d).normalized() * s
+            return p + (out * math.cos(math.radians(a)) + Vector((1, 0, 0)) * math.sin(math.radians(a))) * (r + off)
+        for face in (0, 180):
+            for j in range(3 if lod == 0 else 1):  # a patch: broad above, its lower edge in tongues
+                u0 = rnd.uniform(0.04, 0.34)
+                long, a0, wide = rnd.uniform(0.12, 0.26), face + rnd.uniform(-60, 60), rnd.uniform(38, 70)
+                rows = 4
+                v = [at(min(0.97, u0 + long * q / rows), a0 + wide * (i / 4 - 0.5) * (1 - 0.72 * (q / rows) ** 2 * (1 if i % 2 else 0.6)), 0.06) for q in range(rows + 1) for i in range(5)]
+                o = at(min(0.97, u0 + long / 2), 0, -pts[0][1])
+                m.add([tuple(p) for p in v], [(q * 5 + i, q * 5 + i + 1, q * 5 + i + 6, q * 5 + i + 5) for q in range(rows) for i in range(4)], stain[0], smooth=True, hint=lambda c, o=o: Vector((c.x - o.x, c.y - o.y, c.z - o.z)))
+                if lod == 0 and j < 2:  # its green heart, where the wet stays
+                    v = [at(min(0.97, u0 + 0.02 + long * 0.62 * q / 3), a0 + wide * 0.5 * (i / 2 - 0.5) * (1 - 0.3 * q), 0.072) for q in range(4) for i in range(3)]
+                    m.add([tuple(p) for p in v], [(q * 3 + i, q * 3 + i + 1, q * 3 + i + 4, q * 3 + i + 3) for q in range(3) for i in range(2)], stain[1], smooth=True, hint=lambda c, o=o: Vector((c.x - o.x, c.y - o.y, c.z - o.z)))
+            for j in range(2 if lod == 0 else 1):  # a crack: thin, kinked, widest in its middle
+                u0, a0, long = rnd.uniform(0.06, 0.5), face + rnd.uniform(-45, 45), rnd.uniform(0.14, 0.3)
+                run = [(min(0.96, u0 + long * q / 6), a0 + (9 if q % 2 else -7) + 3 * q, 7.5 * math.sin(math.pi * (q + 0.35) / 6.7)) for q in range(7)]
+                v = [at(u, a + e * w, 0.085) for u, a, w in run for e in (-1, 1)]
+                o = at(u0 + long / 2, 0, -pts[0][1])
+                m.add([tuple(p) for p in v], [(2 * q, 2 * q + 1, 2 * q + 3, 2 * q + 2) for q in range(6)], crack, smooth=False, hint=lambda c, o=o: Vector((c.x - o.x, c.y - o.y, c.z - o.z)))
+
+
 def leviathan_ribs(spec, lod=0):
     """The great cage of the leviathan's ribs, arched over the black sand as high as a four-storey house. People dry nets in
     it, and walk through it to the boats."""
     _, m, rnd = _begin(spec, lod)
     cols, count, half = [], 12, 31.0
-    bone = _bone()
+    bone, own, ribs = _bone(), __import__('random').Random('leviathanRibs stain'), []
 
     def back(t):
         return Vector((-half + 2 * half * t, 0, 9.0 + 6.4 * math.sin(math.pi * (0.1 + 0.8 * t))))
@@ -106,8 +139,11 @@ def leviathan_ribs(spec, lod=0):
                 a = math.pi * 0.5 * u * 1.16
                 line.append(((top.x + 1.2 * math.sin(u * 2.4), s * wide * math.sin(a), top.z * (math.cos(a) if a < math.pi / 2 else 0) - (0.9 if u > 0.98 else 0) + 0.1), 0.5 - 0.26 * u))
             m.tube(line, bone, n=6 if lod < 2 else 4, cap_end=True, side_ref=(1, 0, 0))
+            ribs.append((line, s))
             if cut == 1.0:
                 cols.append(((top.x + 0.5, s * wide - 0.5, -1), (top.x + 1.7, s * wide + 0.5, 2.6)))
+    if lod < 2:
+        _aged_bone(m, own, ribs, lod)
     if lod < 2:  # what the people of the coast have hung in it
         rope = P.flat('#a08a5e', name='coastRope')
         for k, x in enumerate((-16.0, 2.0, 15.0)):

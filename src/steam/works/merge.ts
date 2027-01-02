@@ -21,7 +21,7 @@ export function withMore(spot: Spot, more: More | undefined): Spot {
     things: [
       ...spot.things.map((x): SpotThing => {
         const m = more.things?.[x.id];
-        return m ? clean<SpotThing>({ ...x, text: [...x.text, ...(m.text ?? [])], offers: join(x.offers, m.offers), serves: join(x.serves, m.serves), works: join(x.works, m.works), seat: x.seat ?? m.seat }) : x;
+        return m ? clean<SpotThing>({ ...x, text: [...x.text, ...(m.text ?? [])], asks: join(x.asks, m.asks), offers: join(x.offers, m.offers), serves: join(x.serves, m.serves), works: join(x.works, m.works), seat: x.seat ?? m.seat }) : x;
       }),
       ...(more.newThings ?? []).map((x) => asOurs<SpotThing>(x)),
     ],

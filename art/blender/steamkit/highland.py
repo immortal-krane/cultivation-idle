@@ -414,6 +414,28 @@ def horn_gate(spec, lod=0):
     return L._out(m, cols, 6.8)
 
 
+def horn_post(spec, lod=0):
+    """One small gatepost of Hornfold: a hewn stone as high as a man's chin, leaning a little, with one pair of ram's horns bound on its head."""
+    _, m, rnd = _begin(spec, lod)
+    horn = P.flat('#b7a482', name='highHorn', bands=True)
+    m.box((-0.55, -0.55, -0.6), (0.55, 0.55, 0.22), _dressed(), skip=('bottom',))
+    v = [(dx * k, dy * k2, z + 0.04 * dx * (z > 1)) for z, k, k2 in ((0.22, 0.42, 0.4), (1.3, 0.33, 0.31), (1.6, 0.2, 0.22)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    m.add(v, [(4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i) for j in range(2) for i in range(4)] + [(8, 9, 10, 11)], _hewn(), smooth=False, hint=lambda c: Vector((c.x, c.y, 0.1 if c.z < 1.4 else 1)))
+    if lod < 2:
+        m.box((-0.25, -0.37, 1.36), (0.25, -0.14, 1.72), horn)  # the brow they grow from, in front of the stone's head
+        n = 10 if lod == 0 else 6
+        for w in (-1, 1):  # as on the great gate, curling out and down
+            pts = []
+            for k in range(n):
+                t = k / (n - 1)
+                a, r = math.radians(95 - 300 * t), 0.27 * (1 - 0.45 * t)
+                pts.append(Vector((w * (0.22 + r * math.cos(a) + 0.14 * t), -0.27 - 0.2 * t, 1.4 + r * math.sin(a))))
+            for k in range(n - 1):
+                g = 0.17 * (1 - 0.8 * k / n)
+                m.strut(pts[k], pts[k + 1], g, g, horn)
+    return L._out(m, [((-0.55, -0.55, -0.6), (0.55, 0.55, 0.22)), ((-0.42, -0.4, 0.22), (0.42, 0.4, 1.6))], 1.7)
+
+
 # -- the quarry -----------------------------------------------------------------------------------------------
 
 def quarry_crane(spec, lod=0):
@@ -539,10 +561,11 @@ BUILDINGS = [
     ('paleArch', 11.0, 5.0, {'land': 'paleArch'}),
     ('paleArches', 18.0, 5.0, {'land': 'paleArch', 'two': True}),
     ('hornGate', 11.0, 3.0, {'land': 'hornGate'}),
+    ('hornPost', 1.2, 1.2, {'land': 'hornPost'}),
     ('quarryCrane', 8.0, 12.0, {'land': 'quarryCrane'}),
     ('cutBlocks', 8.5, 5.5, {'land': 'cutBlocks'}),
     ('masonsShed', 12.0, 8.0, {'land': 'masonsShed'}),
 ]
 L.RECIPES.update({'fallenGate': fallen_gate, 'westwindBell': westwind_bell, 'swordCourt': court_of_the_round, 'brokenHall': broken_hall, 'lesserHall': lesser_hall,
-                  'swordCliff': sword_cliff, 'firstStep': first_step, 'colonnade': colonnade, 'paleArch': pale_arch, 'hornGate': horn_gate,
+                  'swordCliff': sword_cliff, 'firstStep': first_step, 'colonnade': colonnade, 'paleArch': pale_arch, 'hornGate': horn_gate, 'hornPost': horn_post,
                   'quarryCrane': quarry_crane, 'cutBlocks': cut_blocks, 'masonsShed': masons_shed})

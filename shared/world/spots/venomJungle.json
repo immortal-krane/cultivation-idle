@@ -3750,12 +3750,14 @@
       "model": "landingStage",
       "at": [3052.54, -5025.78],
       "facing": 352.9,
+      "up": 0.45,
       "prop": true
      },
      {
       "model": "landingStage",
       "at": [3052.13, -5007.17],
       "facing": 352.9,
+      "up": 0.45,
       "prop": true
      }
     ],
@@ -4823,6 +4825,97 @@
       "on": "level",
       "exact": true,
       "facing": 315
+     },
+     {
+      "id": "stranglerCourt11",
+      "name": "the throne among the roots",
+      "of": "stranglerCourt",
+      "model": "courtThrone",
+      "size": [4, 3, 1.8],
+      "near": [2217.79, -4606.58],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 40
+     },
+     {
+      "id": "stranglerCourt12",
+      "name": "five basins",
+      "of": "stranglerCourt",
+      "model": "courtBasins",
+      "size": [6.6, 1.5, 1.1],
+      "near": [2228.38, -4643.99],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 30
+     },
+     {
+      "id": "stranglerCourt13",
+      "name": "the empty shelves",
+      "of": "stranglerCourt",
+      "model": "courtShelves",
+      "size": [3.2, 0.8, 2.6],
+      "near": [2250.06, -4595.02],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310
+     },
+     {
+      "id": "stranglerCourt14",
+      "name": "the paving of the outer court",
+      "of": "stranglerCourt",
+      "model": "pavingBroken",
+      "size": [4.2, 4.2, 0.2],
+      "near": [2257.57, -4593.06],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 320
+     },
+     {
+      "id": "stranglerCourt15",
+      "name": "the players’ step",
+      "of": "stranglerCourt",
+      "model": "courtPlayers",
+      "size": [5.4, 1.8, 0.35],
+      "near": [2216.36, -4617.08],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 320
+     },
+     {
+      "id": "stranglerCourt16",
+      "name": "seven doors",
+      "of": "stranglerCourt",
+      "model": "courtDoors",
+      "size": [5.2, 0.9, 2.4],
+      "near": [2239.27, -4587.07],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 50
+     },
+     {
+      "id": "stranglerCourt17",
+      "name": "pictures along a wall",
+      "of": "stranglerCourt",
+      "model": "courtPictures",
+      "size": [4.4, 1.7, 2.2],
+      "near": [2237.73, -4621.8],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 240
      }
     ],
     "roads": [
@@ -4917,7 +5010,7 @@
       "reach": 2.2
      },
      "washHouse": {
-      "at": [2231.2, -4639.1],
+      "at": [2229.58, -4641.91],
       "reach": 2.2
      },
      "gateTower": {
@@ -5078,6 +5171,7 @@
       "model": "landingStage",
       "at": [3387.58, -5880.09],
       "facing": 31.6,
+      "up": 0.45,
       "prop": true
      }
     ],
@@ -8255,6 +8349,7 @@
       "model": "landingStage",
       "at": [2402.83, -6625.54],
       "facing": 290.7,
+      "up": 0.45,
       "prop": true
      }
     ],
@@ -13947,6 +14042,48 @@
       "at": [4369.7, -5297],
       "facing": 180,
       "prop": true
+     },
+     {
+      "model": "beastHoop",
+      "at": [4389.7, -5293.4],
+      "facing": 0,
+      "prop": true
+     },
+     {
+      "model": "beastHoop",
+      "at": [4390.63, -5286.6],
+      "facing": 134,
+      "prop": true
+     },
+     {
+      "model": "beastHoop",
+      "at": [4395.78, -5293.08],
+      "facing": 190,
+      "prop": true
+     },
+     {
+      "model": "beastHoop",
+      "at": [4393.14, -5300.9],
+      "facing": 284,
+      "prop": true
+     },
+     {
+      "model": "beastHoop",
+      "at": [4392.68, -5290.97],
+      "facing": 157,
+      "prop": true
+     },
+     {
+      "model": "beastHoop",
+      "at": [4393.97, -5295.43],
+      "facing": 310,
+      "prop": true
+     },
+     {
+      "model": "beastHoop",
+      "at": [4388.51, -5289.55],
+      "facing": 80,
+      "prop": true
      }
     ]
    },
@@ -15473,8 +15610,8 @@
    "status": "clean",
    "shape": "yard",
    "at": [4975, -5010],
-   "reach": 48,
-   "needsReach": 48,
+   "reach": 64,
+   "needsReach": 64,
    "slope": 0.02,
    "falls": 0.3,
    "wayIn": 270,
@@ -15513,7 +15650,7 @@
     ],
     "things": {
      "ferns": {
-      "at": [4981.89, -5010.13],
+      "at": [5029.4, -4996.8],
       "reach": 2.2
      },
      "bilge": {
@@ -15521,9 +15658,10 @@
       "reach": 2.2
      },
      "jetty": {
-      "at": [4982.89, -5010.13],
+      "at": [5036, -4994.1],
       "reach": 2.2,
-      "facing": 270
+      "facing": 90,
+      "up": 1.9
      }
     },
     "marks": {
@@ -15571,7 +15709,7 @@
       "beast": "greenSerpent",
       "long": 1.3,
       "hours": [6, 10],
-      "at": [4982.89, -5009.33],
+      "at": [5028.4, -4998.2],
       "facing": 90,
       "does": "lies"
      }

@@ -109,6 +109,7 @@ namespace AscendantDao.EditorTools
         {
             Directory.CreateDirectory(PieceDir); var done = new HashSet<string>(); var lacks = new SortedDictionary<string, string>(System.StringComparer.Ordinal); int made = 0;
             var rows = new List<KeyValuePair<string, HouseKinds.Row>>(); foreach (var kind in HouseKinds.Kinds) foreach (var row in HouseKinds.RowsOf(kind)) rows.Add(new KeyValuePair<string, HouseKinds.Row>(kind, row)); foreach (var m in UpperFloors.Models) rows.Add(new KeyValuePair<string, HouseKinds.Row>("upstairs", new HouseKinds.Row { thing = m, models = new[] { m } })); foreach (var m in Stories.Models) rows.Add(new KeyValuePair<string, HouseKinds.Row>("stories", new HouseKinds.Row { thing = m, models = new[] { m } })); // the small things of the small stories: each stands once the kit has it
+            foreach (var m in TradeJunks.Models) rows.Add(new KeyValuePair<string, HouseKinds.Row>("at sea", new HouseKinds.Row { thing = m, models = new[] { m } })); // the junks that sail (TradeJunks.cs)
             foreach (var r0 in rows) for (int i = 0; i < r0.Value.models.Length; i++)
             {
                 string kind = r0.Key; var row = r0.Value; string n = row.models[i]; var v = kitVars.Find(q => q.name == n);

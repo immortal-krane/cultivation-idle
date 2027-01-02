@@ -48,7 +48,7 @@ export type MoreWork =
 
 /** What somebody who is there already has besides. Everything is added after what is there; nothing replaces it. */
 export interface MorePerson { lines?: Line[]; asks?: NonNullable<SpotPerson['asks']>; offers?: string[]; serves?: Service[]; goods?: string[]; works?: Work[] }
-export interface MoreThing { text?: SpotThing['text']; offers?: string[]; serves?: Service[]; works?: Work[]; seat?: string }
+export interface MoreThing { text?: SpotThing['text']; asks?: NonNullable<SpotThing['asks']>; offers?: string[]; serves?: Service[]; works?: Work[]; seat?: string }
 
 export interface More {
   /** The place, by its id. */

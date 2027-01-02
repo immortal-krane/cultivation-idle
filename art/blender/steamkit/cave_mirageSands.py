@@ -355,6 +355,8 @@ def cool(c):
     mark(c, 'bed', -3.3, mid[2] + 1.4, Z, -90)
     mark(c, 'dream', -3.2, mid[2] + 0.8, Z, -90, act='sleep')
     c.spots[-1].update(x=mid[0] + 0.75, y=mid[2] + 2.0, z=Z + 0.2, face=0)
+    # the way to it from the foot of the steps: between the tables, round the board, down the passage and in at the second door on the left
+    c.spots[-1]['way'] = [round(v, 3) for q in ((0, foot + 1.6), (0, y0 + 6.5), (-1.3, y0 + 7.4), (-1.3, y0 + 9.5), (0, a + 0.6), (0, mid[2] + 1.6), (-1.6, mid[2] + 1.6), (-3.4, mid[2] + 1.6)) for v in q]
     person(c, 'peng', -3.0, cells[4][2] + 1.5, Z, 70)
     for k, b in enumerate(cells):
         s = -1 if b[0] < 0 else 1

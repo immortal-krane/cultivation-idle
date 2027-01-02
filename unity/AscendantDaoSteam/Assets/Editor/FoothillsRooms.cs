@@ -71,7 +71,7 @@ namespace AscendantDao.EditorTools
                 foreach (var s in v.sockets.spots)
                 {
                     float f = s.face * Mathf.Deg2Rad; var way = new Vector3[s.way != null ? s.way.Length / 2 : 0];
-                    for (int i = 0; i < way.Length; i++) way[i] = ToUnity(s.way[i * 2], s.way[i * 2 + 1], v.floor > 0f ? v.floor : cavern ? 0f : FloorOf(v));
+                    for (int i = 0; i < way.Length; i++) way[i] = ToUnity(s.way[i * 2], s.way[i * 2 + 1], v.floor > 0f ? v.floor : cavern ? Mathf.Min(0f, s.act == "sleep" ? s.z - 0.2f : s.z) /* a cavern whose floor lies lower than its door */ : FloorOf(v));
                     places.Add(new RoomPlan.Place { act = s.act, look = s.look, id = s.id, kind = s.kind, at = ToUnity(s.x, s.y, s.z), facing = new Vector3(-Mathf.Sin(f), 0, Mathf.Cos(f)), way = way });
                 }
                 // What can be used in it, by its name: where one stands for it (School.Stands).
@@ -156,7 +156,7 @@ namespace AscendantDao.EditorTools
             else if (eat) go.transform.localScale = Vector3.one * (p.sx * 9.1f / 14f); // eatery.py K
             else if (!tea) go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
             go.GetComponent<LODGroup>().RecalculateBounds();
-            CameraShape(go.transform, v); Weathered(go, p); PutOut(go, p); // HouseWear.cs
+            CameraShape(go.transform, v); WardRoof(go, p); Weathered(go, p); PutOut(go, p); // HouseWear.cs
 
             var d = v.sockets.doors[0]; float half = -d.y; // the front wall, in front of the middle
             var door = go.AddComponent<Doorway>(); door.left = LeftHouse(p);

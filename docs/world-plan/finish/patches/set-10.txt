@@ -78,4 +78,11 @@ after-e9-robe-trails
 after-e9-branches-brushed
 after-e9-yard-gates
 after-e9-cavern-way-height
+after-yes-door-and-root
+after-yes-cave-sights
+after-yes-summit-line
+after-yes-hung-temple-names
+e10-six-cups
+e10-isles-rock-village
+e10-coast-stern-and-lanterns
 big-test-everything

@@ -1,7 +1,7 @@
 // The waters a place has of its own ("waters" in its plan): where one may swim, and what rises and falls. The land's rivers and its sea are
 // built and stand still; this is one more sheet of water that lies at its place, comes up out of them or out of the ground at the hours the
 // words speak of, and goes down again so slowly that one sees it only by where the stones have gone. It counts for whoever wades like any
-// other water (Waters.cs). Where the plan says "swim", it carries them once it is over their chest (Walker.cs); nobody can dive.
+// other water (Waters.cs). Where the plan says "swim", it carries them once it is over their chest (Walker.cs); where it says "dive" too, they can go under.
 //
 // Compiled, and its sums tested, outside Unity; not seen there yet (docs/world-plan/improve/CLIENT.md).
 using System.Collections.Generic;
@@ -13,13 +13,13 @@ namespace AscendantDao.Game
     public sealed partial class School
     {
         /// <summary>`low` and `up`: how far under or over the water or the ground of that spot it stands at its least and its most. Both nothing: only a place to swim in the water that is there.</summary>
-        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, moves, known, still; /* in a cavern: whose, and the name of the spot it lies at */ public string inside = "", spot = ""; /* "floor": laid on the lowest floor round the spot; `by`: a spot to go by where the cavern has none called `spot` */ public bool floor; public string by = ""; public Waters.Sheet sheet; public Transform go; }
+        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, dive, moves, known, still; /* in a cavern: whose, and the name of the spot it lies at */ public string inside = "", spot = ""; /* "floor": laid on the lowest floor round the spot; `by`: a spot to go by where the cavern has none called `spot` */ public bool floor; public string by = ""; public Waters.Sheet sheet; public Transform go; }
 
         static void Pools(Place p, JsonValue v)
         {
             if (!v.Has("waters")) return; foreach (var j in v["waters"].Items)
             {
-                var w = new Pool { when = WhenOf(j), at = j.Has("at") ? EN(j["at"]) : p.middle, inside = Whole(p, Hunts.S(j, "inside")), spot = Hunts.S(j, "spot"), floor = Hunts.B(j, "floor"), by = Hunts.S(j, "by"), still = Hunts.B(j, "still"), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim") }; w.moves = w.low != 0f || w.up != 0f; if (w.inside.Length > 0 && w.spot.Length == 0) { Debug.LogWarning("[School] " + p.name + ": water inside, and no spot for it"); continue; }
+                var w = new Pool { when = WhenOf(j), at = j.Has("at") ? EN(j["at"]) : p.middle, inside = Whole(p, Hunts.S(j, "inside")), spot = Hunts.S(j, "spot"), floor = Hunts.B(j, "floor"), by = Hunts.S(j, "by"), still = Hunts.B(j, "still"), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim"), dive = Hunts.B(j, "dive") }; w.moves = w.low != 0f || w.up != 0f; if (w.inside.Length > 0 && w.spot.Length == 0) { Debug.LogWarning("[School] " + p.name + ": water inside, and no spot for it"); continue; }
                 if (j.Has("high")) { var all = j["high"].Items; w.high = new float[all.Count]; for (int i = 0; i < all.Count; i++) w.high[i] = (float)all[i].Number; } p.pools.Add(w);
             }
         }
@@ -27,6 +27,9 @@ namespace AscendantDao.Game
         static Pool pool; // the one to swim in that they are at, or null
         /// <summary>Whether one may swim there. Nothing is looked for: only the water they are at is asked.</summary>
         internal static bool Swims(Vector3 at) { return pool != null && Under == pool.inside && Flat(pool.at, at) < pool.r; }
+
+        /// <summary>Whether one may go under there: only where the plan says "dive" besides "swim". What lies below has to be worth it, and open.</summary>
+        internal static bool Dives(Vector3 at) { return pool != null && pool.dive && Swims(at); }
 
         static void Dry(Pool w) { if (w.sheet != null) Waters.Sheets.Remove(w.sheet); w.sheet = null; if (w.go != null) Destroy(w.go.gameObject); w.go = null; }
         void Dry() { pool = null; foreach (var p in places) foreach (var w in p.pools) Dry(w); }

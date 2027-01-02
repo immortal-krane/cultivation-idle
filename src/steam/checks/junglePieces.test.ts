@@ -51,4 +51,15 @@ describe('the mends of the Venom Jungle', () => {
     for (const [thing, id] of [['washHouse', 'stranglerCourt2'], ['gateTower', 'stranglerCourt7'], ['kitchens', 'stranglerCourt5'], ['musicHall', 'stranglerCourt4'], ['uncleHall', 'stranglerCourt3']]) expect(far(p.run.things[thing].at, hall(id)), thing).toBeLessThan(11);
     for (const [k, x] of t) expect(far(who[k], x.at), k).toBeLessThan(1);
   });
+  it('each hall has a thing that tells what it was, one step from where it is pressed, and no two touch', () => {
+    const p = places.stranglerCourt, at = (model: string) => p.entries.places!.find((x) => x.model === model)!;
+    const own = { throne: 'courtThrone', washHouse: 'courtBasins', records: 'courtShelves', outerCourt: 'pavingBroken', musicHall: 'courtPlayers', uncleHall: 'courtDoors', queueHall: 'courtPictures', kitchens: 'ashRing' };
+    for (const [thing, model] of Object.entries(own)) expect(far(at(model).near, p.run.things[thing].at), thing).toBeLessThan(4.1);
+    const all = Object.values(own).map(at); for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) expect(far(a.near, b.near), `${a.model} and ${b.model}`).toBeGreaterThan(6);
+  });
+  it('a hoop stands just past each of the seven ring marks, across the way to the next', () => {
+    const p = places.beastTrack, hoops = p.entries.posts!.filter((x) => x.model === 'beastHoop') as { at: At; facing: number }[], m = p.run.marks!;
+    expect(hoops).toHaveLength(7);
+    for (const [i, k] of ['ring1', 'ring2', 'ring3', 'ring4', 'ring5', 'ring6', 'ring7'].entries()) { const h = hoops[i], a = (h.facing * Math.PI) / 180; expect(far(h.at, [m[k].at[0] + 1.3 * Math.sin(a), m[k].at[1] + 1.3 * Math.cos(a)]), k).toBeLessThan(0.1); for (const o of hoops.slice(i + 1)) expect(far(h.at, o.at), k).toBeGreaterThan(2.5); }
+  });
 });

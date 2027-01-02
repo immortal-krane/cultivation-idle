@@ -838,9 +838,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5914,
-    "LOD1": 3542,
-    "LOD2": 2266
+    "LOD0": 14424,
+    "LOD1": 6356,
+    "LOD2": 3260
    },
    "sockets": {
     "doors": [],
@@ -859,7 +859,7 @@
     "mm_darkTimber_8a5a34": 18,
     "mm_roofTiles_3f7d68": 720
    },
-   "bytes": 752592
+   "bytes": 1538740
   },
   {
    "name": "mothersNest",

@@ -795,7 +795,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The kit buildings standing in one tile, into the tile's scene.</summary>
         static void KitTile(int a, int b)
         {
-            GameObject root = null;
+            GameObject root = null; int roofs = 0;
             foreach (var p in kitPicks)
             {
                 if (!InTile(p.f.c, a, b)) continue;
@@ -817,14 +817,16 @@ namespace AscendantDao.EditorTools
                     foreach (var f in m.GetComponentsInChildren<MeshFilter>()) ForCamera(f.transform, f.sharedMesh); // its eaves
                     continue;
                 }
-                var go = KitStreet.Place(root.transform, p.v, kitMat, p.at, p.yaw, false);
+                KitStreet.Variant yardLeaf; var bareGate = BareGate(p, out yardLeaf); // LandYardGates.cs
+                var go = KitStreet.Place(root.transform, bareGate ?? p.v, kitMat, p.at, p.yaw, false); if (bareGate != null) { go.name = p.v.name; YardLeaves(p, yardLeaf); }
                 go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
                 var g = go.GetComponent<LODGroup>();
                 if (g != null) g.RecalculateBounds();
-                CameraShape(go.transform, p.v); Weathered(go, p); PutOut(go, p); // HouseWear.cs
+                CameraShape(go.transform, p.v); if (WardRoof(go, p)) roofs++; Weathered(go, p); PutOut(go, p); // FoothillsRoofs.cs before HouseWear.cs: what is worn is the ward's own tile
                 Cavern(go.transform, p);
                 if (p.v.name == "turtleIsle") Breathes(go); else if (p.v.name == "grandfatherReef") Freed(go);
             }
+            if (roofs > 0) report.Add("  " + roofs + " closed houses under their ward's own tiles in tile " + a + "_" + b);
             if (root != null) SignTile(root.transform, a, b); // LandSigns.cs
             if (root != null) CutNeighbours(root.transform, a, b);
         }

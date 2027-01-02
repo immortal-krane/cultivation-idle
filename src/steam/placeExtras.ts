@@ -3,6 +3,7 @@
 // its rule and its refusal the engine's; nothing is decided here.
 import { BEAST_BY_ID, SPECIES_BY_EGG } from '../data/beasts';
 import { MANSIONS, MANSION_BY_ID, READING_BY_ID, READINGS } from '../data/divination';
+import { HIDDEN_RECIPES } from '../data/hiddenRecipes';
 import { ITEMS } from '../data/items';
 import type { SkillId } from '../data/types';
 import type { Game } from '../engine/game';
@@ -22,6 +23,7 @@ import {
   likesDish,
 } from '../engine/systems/beasts';
 import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost } from '../engine/systems/divination';
+import { blanksFor, experimentBlocker } from '../engine/systems/hiddenRecipes';
 import { skillLevel } from '../engine/systems/skills';
 import { describeModifier, duration } from '../ui/format';
 
@@ -41,7 +43,17 @@ export interface ExtraPage {
 }
 
 /** The lists a craft's place has after its recipes. */
-export const EXTRA_KINDS: Partial<Record<SkillId, string[]>> = { divination: ['Readings', 'Star mansions'], beastTaming: ['Eggs', 'Your beasts'] };
+export const EXTRA_KINDS: Partial<Record<SkillId, string[]>> = { divination: ['Readings', 'Star mansions'], beastTaming: ['Eggs', 'Your beasts'], alchemy: ['Experiment'], cuisine: ['Experiment'] };
+
+/** What may be tried at the cauldron and the wok, as on the website's page (SkillPage.tsx, ExperimentPanel). */
+const TRIED = ['herb', 'ore', 'wood', 'material'];
+/** What both pages say of the recipes still to find: how many there are, and what each wants once their level is near enough to say so. */
+function blanksSaid(g: Game, skill: SkillId): string {
+  const blanks = blanksFor(g.state, skill);
+  const all = HIDDEN_RECIPES.filter((h) => h.action.skill === skill).length;
+  const close = blanks.filter((b) => b.close).map((b) => `It wants ${b.h.hint}.`);
+  return [`${all - blanks.length} of ${all} found. Each is opened by one unusual ingredient put in the ${skill === 'alchemy' ? 'cauldron' : 'wok'}, and kept for every life.`, ...close].join(' ');
+}
 
 /** An opportunity is answered on a page the Steam game has not got: the stars are not asked for one, so nothing is paid for it. */
 const NOT_YET = 'fatedMeeting';
@@ -72,8 +84,17 @@ const nests = (g: Game): { free: number; all: number } => {
   return { all, free: g.state.beasts.incubators.slice(0, all).filter((x) => !x).length };
 };
 
-export function extras(g: Game, kind: string): Extra[] {
+export function extras(g: Game, kind: string, skill?: SkillId): Extra[] {
   const s = g.state;
+  if (kind === 'Experiment' && skill) {
+    // The one just tried stays while its page says what came of it, were it the last of them.
+    const told = word?.page.startsWith(`try:${skill}:`) ? word.page.slice(`try:${skill}:`.length) : '';
+    const more = blanksFor(s, skill).length > 0;
+    return [...new Set([...Object.keys(s.bank), ...(told ? [told] : [])])]
+      .filter((id) => (id === told || (more && held(g, id) > 0)) && TRIED.includes(ITEMS[id]?.category ?? '') && !ITEMS[id]?.baseId)
+      .sort((a, b) => name(a).localeCompare(name(b)))
+      .map((id) => ({ id: `try:${skill}:${id}`, name: name(id), line: `You hold ${amount(held(g, id))}`, open: true }));
+  }
   if (kind === 'Readings') {
     return inOrder(READINGS, skillLevel(s, 'divination')).map((r) => {
       const why = r.id === NOT_YET ? NOT_YET_WHY : readingBlocker(s, r.id, Date.now(), g.mods());
@@ -111,7 +132,8 @@ export function extras(g: Game, kind: string): Extra[] {
 }
 
 /** What to say where a list is empty. */
-export function extrasEmpty(g: Game, kind: string): string {
+export function extrasEmpty(g: Game, kind: string, skill?: SkillId): string {
+  if (kind === 'Experiment' && skill) return blanksSaid(g, skill);
   if (kind === 'Eggs') return nests(g).all ? 'You hold no eggs. Beasts in the wild leave them now and then.' : 'You hold no eggs, and your abode has no Beast Pen for a nest yet.';
   return kind === 'Your beasts' ? 'No beast is bound to you yet. One hatches from an egg.' : '';
 }
@@ -121,6 +143,18 @@ export function extraPage(g: Game, id: string): ExtraPage | null {
   const s = g.state;
   const cut = id.indexOf(':');
   const [what, key] = [id.slice(0, cut), id.slice(cut + 1)];
+  if (what === 'try') {
+    const [skill, item] = key.split(':') as [SkillId, string];
+    if (!ITEMS[item] || !EXTRA_KINDS[skill]?.includes('Experiment')) return null;
+    const why = experimentBlocker(s, skill, item);
+    return {
+      title: name(item),
+      about: 'Recipes no master teaches',
+      makes: blanksSaid(g, skill),
+      needs: [{ text: `1 ${name(item)}   (you hold ${amount(held(g, item))})`, met: held(g, item) > 0 }],
+      use: [{ id, label: 'Experiment', text: why ? dot(why) : `1× ${name(item)} goes in at once and is spent, whatever comes of it.`, can: !why }],
+    };
+  }
   if (what === 'reading') {
     const r = READING_BY_ID[key];
     if (!r) return null;
@@ -214,7 +248,8 @@ export function extraUsed(g: Game, id: string): boolean {
     word = told ? { page, text: told } : null;
     return true;
   }
-  if (what === 'mansion') g.attuneMansion(key);
+  if (what === 'try') g.experiment(key as SkillId, more);
+  else if (what === 'mansion') g.attuneMansion(key);
   else if (what === 'egg') {
     const slot = s.beasts.incubators.slice(0, incubatorCount(s)).findIndex((x) => !x);
     if (slot >= 0) g.placeEgg(slot, key);

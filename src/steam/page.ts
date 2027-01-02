@@ -8,7 +8,7 @@ import type { GameState } from '../engine/state';
 import { currentRegionId, isTravelling, regionName } from '../engine/systems/map';
 
 export interface Button { id: string; label: string; under: string; can: boolean }
-export interface Page { title: string; sub: string; text: string[]; notes: string[]; buttons: Button[]; /** There is a board on it, and the client draws it (Game/BoardTable.cs). */ board?: BoardView }
+export interface Page { title: string; sub: string; text: string[]; notes: string[]; buttons: Button[]; /** There is a board on it, and the client draws it (Game/BoardTable.cs). */ board?: BoardView; /** What its words describe can be seen at the place as well: the id of it, for the client to show (School.Shows). */ shows?: string }
 /**
  * A game of chess as it stands. `at`: ninety letters, nine to a rank from red's side: K A B N R C P are red's general, guard, elephant,
  * horse, wagon, cannon and soldier, small letters are black's, a full stop is an empty point. A move is "b2e2". What they may do is

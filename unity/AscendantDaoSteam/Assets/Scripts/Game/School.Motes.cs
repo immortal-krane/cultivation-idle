@@ -57,6 +57,9 @@ namespace AscendantDao.Game
         }
         static void Flake(Moting m, int i, Mote o) { int k = i * 4; var at = new Vector3(o.x, o.y, o.z); var size = new Vector3(m.tall * FlakeWide * (0.7f + 0.6f * Motes.Own(i, 5)) * o.size * m.on, 0f, 0f); for (int q = 0; q < 4; q++) { m.points[k + q] = at; m.faces[k + q] = size; } }
 
+        /// <summary>What stands on a tip and is under 10 cm high is a drop that glints, and no fire: it lights nothing round it.</summary>
+        static bool Dew(Moting m) { return m.how == Motes.How.Tips && m.tall < 0.1f; }
+
         static void Clear(Moting m) { if (m.go != null) Destroy(m.go); if (m.mesh != null) Destroy(m.mesh); m.go = null; m.mesh = null; m.glow = null; m.on = m.calm = 0f; m.set = m.soft = false; m.door = null; }
 
         void Flit(Place p, Vector3 you, float h, bool far)
@@ -97,8 +100,8 @@ namespace AscendantDao.Game
             else m.seats = new Vector3[m.n]; if (m.how == Motes.How.Blow && Flaked(m)) { m.was = walker.transform.position; return true; }
             int all = m.seats.Length; m.points = new Vector3[all * MoteCorners]; m.faces = new Vector3[m.points.Length]; m.colours = new Color[m.points.Length]; var tri = new int[all * MoteSides.Length]; for (int i = 0; i < all; i++) for (int k = 0; k < MoteSides.Length; k++) tri[i * MoteSides.Length + k] = i * MoteCorners + MoteSides[k];
             m.mesh = new Mesh { name = "motes" }; m.mesh.MarkDynamic(); m.mesh.vertices = m.points; m.mesh.triangles = tri; m.go = new GameObject("Motes"); m.go.transform.position = m.at; m.go.AddComponent<MeshFilter>().sharedMesh = m.mesh; var skin = m.go.AddComponent<MeshRenderer>(); skin.sharedMaterial = HandMesh.Paint; skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var b = new MaterialPropertyBlock(); b.SetColor(HandMesh.Glow, m.how == Motes.How.Blow ? Color.black : m.how == Motes.How.Settle ? new Color(0.5f, 0.48f, 0.4f) : m.how == Motes.How.Lean ? new Color(1f, 0.62f, 0.28f) * 3f : m.how == Motes.How.Tips ? new Color(0.35f, 0.6f, 1f) * 5f : new Color(0.3f, 0.95f, 0.65f) * 3f); skin.SetPropertyBlock(b);
-            if (m.how == Motes.How.Run || m.how == Motes.How.Tips) { m.glow = new GameObject("glow").AddComponent<Light>(); m.glow.transform.SetParent(m.go.transform, false); m.glow.type = LightType.Point; m.glow.shadows = LightShadows.None; m.glow.range = 8f; m.glow.intensity = 0f; m.glow.color = m.how == Motes.How.Run ? new Color(0.55f, 1f, 0.8f) : new Color(0.55f, 0.75f, 1f); }
+            var b = new MaterialPropertyBlock(); b.SetColor(HandMesh.Glow, m.how == Motes.How.Blow ? Color.black : m.how == Motes.How.Settle ? new Color(0.5f, 0.48f, 0.4f) : m.how == Motes.How.Lean ? new Color(1f, 0.62f, 0.28f) * 3f : m.how == Motes.How.Tips ? Dew(m) ? new Color(0.75f, 0.9f, 1f) * 1.5f : new Color(0.35f, 0.6f, 1f) * 5f : new Color(0.3f, 0.95f, 0.65f) * 3f); skin.SetPropertyBlock(b);
+            if (m.how == Motes.How.Run || m.how == Motes.How.Tips && !Dew(m)) { m.glow = new GameObject("glow").AddComponent<Light>(); m.glow.transform.SetParent(m.go.transform, false); m.glow.type = LightType.Point; m.glow.shadows = LightShadows.None; m.glow.range = 8f; m.glow.intensity = 0f; m.glow.color = m.how == Motes.How.Run ? new Color(0.55f, 1f, 0.8f) : new Color(0.55f, 0.75f, 1f); }
             m.was = walker.transform.position; return true;
         }
 

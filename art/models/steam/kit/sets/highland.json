@@ -305,8 +305,8 @@
   {
    "name": "fallenGate",
    "kit": "land",
-   "w": 29.0,
-   "d": 14.0,
+   "w": 29,
+   "d": 14,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -338,8 +338,8 @@
   {
    "name": "westwindBell",
    "kit": "land",
-   "w": 25.0,
-   "d": 9.0,
+   "w": 25,
+   "d": 9,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -367,8 +367,8 @@
   {
    "name": "swordCourt",
    "kit": "land",
-   "w": 34.0,
-   "d": 34.0,
+   "w": 34,
+   "d": 34,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -396,8 +396,8 @@
   {
    "name": "brokenHall",
    "kit": "land",
-   "w": 47.0,
-   "d": 33.0,
+   "w": 47,
+   "d": 33,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -428,8 +428,8 @@
   {
    "name": "lesserHall",
    "kit": "land",
-   "w": 18.0,
-   "d": 14.0,
+   "w": 18,
+   "d": 14,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -457,8 +457,8 @@
   {
    "name": "swordCliff",
    "kit": "land",
-   "w": 27.0,
-   "d": 12.0,
+   "w": 27,
+   "d": 12,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -483,8 +483,8 @@
   {
    "name": "firstStep",
    "kit": "land",
-   "w": 11.0,
-   "d": 6.0,
+   "w": 11,
+   "d": 6,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -511,8 +511,8 @@
   {
    "name": "colonnade",
    "kit": "land",
-   "w": 22.0,
-   "d": 8.0,
+   "w": 22,
+   "d": 8,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -539,8 +539,8 @@
   {
    "name": "paleArch",
    "kit": "land",
-   "w": 11.0,
-   "d": 5.0,
+   "w": 11,
+   "d": 5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -567,8 +567,8 @@
   {
    "name": "paleArches",
    "kit": "land",
-   "w": 18.0,
-   "d": 5.0,
+   "w": 18,
+   "d": 5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -595,8 +595,8 @@
   {
    "name": "hornGate",
    "kit": "land",
-   "w": 11.0,
-   "d": 3.0,
+   "w": 11,
+   "d": 3,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -631,8 +631,8 @@
   {
    "name": "quarryCrane",
    "kit": "land",
-   "w": 8.0,
-   "d": 12.0,
+   "w": 8,
+   "d": 12,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -687,8 +687,8 @@
   {
    "name": "masonsShed",
    "kit": "land",
-   "w": 12.0,
-   "d": 8.0,
+   "w": 12,
+   "d": 8,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
@@ -743,6 +743,34 @@
     "mm_stoneFoundation_a6a196": 1972
    },
    "bytes": 1950164
+  },
+  {
+   "name": "hornPost",
+   "kit": "land",
+   "w": 1.2,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 256,
+    "LOD1": 160,
+    "LOD2": 28
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.7
+   },
+   "materials": {
+    "mm_stoneFoundation_98958c": 9
+   },
+   "bytes": 37224
   }
  ],
  "mmMaterials": [
@@ -764,7 +792,7 @@
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 4.0,
+  "build": 4,
   "atlasBake": 2.2,
   "export": 1.1
  },

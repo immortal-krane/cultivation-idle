@@ -79,7 +79,7 @@ namespace AscendantDao.Game
 
         public Herd(Sites.Site ground, Sites.Site lair, Rules rules, List<Breed> breeds, float kingIn)
         {
-            this.ground = ground; this.lair = lair; this.rules = rules; this.breeds = breeds;
+            this.ground = ground; this.lair = lair; this.rules = rules; this.breeds = breeds; under = ground.kind == Den;
             root = new GameObject("Hunting ground " + ground.id).transform; for (int i = 0; i < rules.herd; i++) due.Add(0f);
             kingAt = Time.time + kingIn;
             foreach (var b in breeds) b.coming = Resources.LoadAsync<GameObject>("Monsters/" + b.id);
@@ -98,7 +98,7 @@ namespace AscendantDao.Game
         /// <summary>Where it would stand at this place, or false where it would not go: too steep, too deep, into molten rock or onto a roof.</summary>
         static bool Stand(Beast b, ref Vector3 p, out Vector3 up)
         {
-            up = Vector3.up; RaycastHit hit;
+            if (under) return Rock(ref p, out up); up = Vector3.up; RaycastHit hit;
             if (!Physics.Raycast(new Vector3(p.x, p.y + 4f, p.z), Vector3.down, out hit, 12f, Solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.74f) return false;
             bool hot; float deep = Waters.Over(hit.point, out hot) - hit.point.y; if (hot && deep > -0.1f) return false;
             p = hit.point; up = hit.normal;
@@ -110,7 +110,7 @@ namespace AscendantDao.Game
         static bool Wall(Beast b, Vector3 from, Vector3 way, float step)
         {
             float r = Mathf.Min(b.half, 0.6f); int n = Physics.SphereCastNonAlloc(from + Vector3.up * Mathf.Max(0.8f, r + 0.35f), r * 0.8f, way, hits, step + b.half, Solid, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) if (!(hits[i].collider is TerrainCollider)) return true;
+            for (int i = 0; i < n; i++) if (!(hits[i].collider is TerrainCollider) && !Floored(hits[i])) return true;
             return false;
         }
 
@@ -240,7 +240,7 @@ namespace AscendantDao.Game
             {
                 var c = UnityEngine.Random.insideUnitCircle * r; at = middle + new Vector3(c.x, 0, c.y);
                 // The ground may rise or fall some way across a ground: looked for from well above.
-                RaycastHit hit; if (!Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
+                RaycastHit hit; if (!Physics.Raycast(at + Vector3.up * (under ? Overhead : 30f), Vector3.down, out hit, under ? Overhead + 3f : 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
                 at.y = hit.point.y; float deep; if (wet > 0f) { var bed = at; if (!Bed(ref bed, out deep) || deep < wet) continue; }
                 if (Stand(b, ref at, out up) && !Physics.CheckSphere(at + Vector3.up * (b.half + 1.1f), b.half, Solid, QueryTriggerInteraction.Ignore)) return true;
             }
@@ -315,7 +315,7 @@ namespace AscendantDao.Game
             }
             var q = new Quarry { uid = (next++).ToString(), breed = b, home = middle, room = room, yaw = UnityEngine.Random.value * 360f, goal = at, timer = UnityEngine.Random.value * 2f };
             q.beast = UnityEngine.Object.Instantiate(made, at, Quaternion.Euler(0, q.yaw, 0), root); if (q.beast.hover <= 0f) Breeze.Walks(q.beast.transform, q.beast.half + 0.3f);
-            all.Add(q); Bear(q); return q;
+            all.Add(q); Bear(q); Greatest(q); return q;
         }
 
         /// <summary>Whether something that size at a place would be seen by them now: before the lens, near enough to notice, and nothing solid between.</summary>
@@ -422,7 +422,7 @@ namespace AscendantDao.Game
         public void Fell(Quarry q)
         {
             Startle(q); Rouse(q); Breaks(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
-            if (q.breed.king) kingAt = Time.time + rules.kingBack; else due.Add(Time.time + rules.herdBack);
+            if (q.breed.king) kingAt = Time.time + rules.kingBack; else if (under) Emptied(q); else due.Add(Time.time + rules.herdBack);
         }
 
         /// <summary>
@@ -463,7 +463,7 @@ namespace AscendantDao.Game
             {
                 look = Time.time + 0.2f; LookForWater(); // one at a time, so a whole ground never wakes in one frame
                 int live = 0; foreach (var q in all) if (!q.breed.king && q.mode != Quarry.Mode.Dead) live++;
-                for (int i = 0; i < due.Count && live < rules.herd; i++) if (Time.time >= due[i]) { if (Come(Pick(), ground.at, ground.room > 4f ? Mathf.Min(ground.room, rules.radius) : rules.radius, due[i] > 0f ? (Vector3?)eye : null) != null) due.RemoveAt(i); break; }
+                if (under) Nests(eye); else for (int i = 0; i < due.Count && live < rules.herd; i++) if (Time.time >= due[i]) { if (Come(Pick(), ground.at, ground.room > 4f ? Mathf.Min(ground.room, rules.radius) : rules.radius, due[i] > 0f ? (Vector3?)eye : null) != null) due.RemoveAt(i); break; }
                 if (lair != null && Time.time >= kingAt && !all.Exists(q => q.breed.king))
                 { var k = breeds.Find(b => b.king); if (k != null) King(k, eye); }
             }

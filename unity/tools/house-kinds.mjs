@@ -67,7 +67,7 @@ const sdk = readdirSync(hub).map((v) => join(hub, v, 'Editor/Data/DotNetSdk')).f
 let end = 0;
 try {
   const core = at('unity/AscendantDaoSteam/Assets/Scripts/Core');
-  execFileSync(run, ['exec', csc, '-nologo', '-nostdlib', '-noconfig', '-langversion:9.0', `-out:${join(out, 'check.dll')}`, ...['System.Runtime', 'System.Collections', 'System.Linq', 'System.Console', 'System.Private.CoreLib', 'System.Runtime.Extensions'].map((n) => `-r:${join(lib, `${n}.dll`)}`), at('unity/tools/HouseKindsCheck.cs'), join(core, 'HouseKinds.cs'), ...['HouseTrades.cs', 'HouseWork.cs', 'DayPlan.cs', 'SectDay.cs'].map((f) => join(core, f))], { stdio: 'inherit' });
+  execFileSync(run, ['exec', csc, '-nologo', '-nostdlib', '-noconfig', '-langversion:9.0', `-out:${join(out, 'check.dll')}`, ...['System.Runtime', 'System.Collections', 'System.Linq', 'System.Console', 'System.Private.CoreLib', 'System.Runtime.Extensions'].map((n) => `-r:${join(lib, `${n}.dll`)}`), at('unity/tools/HouseKindsCheck.cs'), join(core, 'HouseKinds.cs'), ...['HouseTrades.cs', 'HouseWork.cs', 'DayPlan.cs', 'SectDay.cs', 'UpperFloors.cs'].map((f) => join(core, f))], { stdio: 'inherit' });
   writeFileSync(join(out, 'check.runtimeconfig.json'), JSON.stringify({ runtimeOptions: { tfm: 'net8.0', framework: { name: 'Microsoft.NETCore.App', version: lib.split(/[\\/]/).pop() } } })); writeFileSync(join(out, 'kinds.txt'), lines.join('\n'));
   execFileSync(run, ['exec', join(out, 'check.dll'), join(out, 'kinds.txt'), ...process.argv.slice(2)], { stdio: 'inherit' });
 } catch { end = 1; } finally { rmSync(out, { recursive: true, force: true }); }

@@ -154,6 +154,7 @@ namespace AscendantDao.Game
             if (!landsDone) Lands(lands); Names = written;
         }
 
+        static readonly bool narrow = Route.Flag("-narrownames");
         void Lands(MapLand[] lands)
         {
             foreach (var l in lands)
@@ -168,6 +169,12 @@ namespace AscendantDao.Game
                     if (!room.Take(x - w, at - down, x + w, at + LandTall * 0.5f)) continue;
                     l.shown = true; l.x = x; l.y = at;
                     break;
+                }
+                // A land that is shut has a second line, and wants more room than there is over some: then a little to one side. What opens it is to be read.
+                if (!l.shown && !narrow && !string.IsNullOrEmpty(l.under)) for (int i = 0; i < 28 && !l.shown; i++)
+                {
+                    float beside = x + (i / 7 / 2 + 1) * (i / 7 % 2 == 0 ? 45f : -45f), at = y + (i % 7 + 1) / 2 * (i % 2 == 0 ? 22f : -22f);
+                    if (room.Take(beside - w, at - down, beside + w, at + LandTall * 0.5f)) { l.shown = true; l.x = beside; l.y = at; }
                 }
             }
         }

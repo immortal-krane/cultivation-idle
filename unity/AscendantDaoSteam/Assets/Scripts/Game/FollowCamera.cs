@@ -69,6 +69,7 @@ namespace AscendantDao.Game
                 if (Counts(hits[i].collider, target)) free = Mathf.Min(free, hits[i].distance - Radius);
             Physics.queriesHitBackfaces = was;
             free = Mathf.Max(0.05f, free - 0.03f);
+            if (!wallView) free = OffWall(focus, back, free, target);
             // A post far from the camera is a line in the picture; one right in front of it is half the picture. Step past it.
             // And never with the lens against a hanging cloth, a sign or the end of an eave.
             // In a room the stub of wall by a doorway is such a post, and stepping past it put the view into their hair: where that would come nearer than TooNear, the post stays.
@@ -80,6 +81,21 @@ namespace AscendantDao.Game
                 if (!Physics.CheckSphere(focus + back * d, Lens, 1 << OutlineLayer, QueryTriggerInteraction.Ignore)) return d;
             }
             return past > 0f ? past : free;
+        }
+
+        static readonly bool wallView = Route.Flag("-wallview");
+        /// <summary>On a narrow stair the wall beside them already touches the sphere where it starts, and runs so nearly along the view that the thin line misses it too: the picture was taken from inside it. Come in to where no wall is at the lens; where there is no such place, as before.</summary>
+        static float OffWall(Vector3 focus, Vector3 back, float free, Transform target)
+        {
+            for (float d = free; d > 0.6f; d -= 0.1f) if (!AtLens(focus + back * d, target)) return d;
+            return free;
+        }
+
+        static bool AtLens(Vector3 eye, Transform target)
+        {
+            int n = Physics.OverlapSphereNonAlloc(eye, 0.12f, close, Sees, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (Counts(close[i], target)) return true;
+            return false;
         }
 
         static bool roomy; // in a room, and not `-lateview`: a post stays in the picture sooner than it takes the cultivator out of it

@@ -40,6 +40,10 @@ namespace AscendantDao.Game
         BeastManner.Pose back; float left; // how it stood drawn back, and how much of that is left once it lets go
         void LetGo() { if (wind >= 0f) left = 1f; wind = -1f; }
 
+        /// <summary>A light of its own, for what shines in the dark (School.Moths.cs). One with bones has none.</summary>
+        internal void Shine(Color own_) { ownLight = own_; if (own != null) own.SetColor(Glow, own_); }
+        internal float Shines { get { return ownLight.maxColorComponent; } }
+
         void Start() { Kind = BeastManner.Of(name); if (own != null) ownLight = own.GetColor(Glow); }
 
         /// <summary>Struck, along `way` over the ground, `much` 0 to 1: it gives that way and comes back. Its feet, and where Herd.cs has it, stay.</summary>

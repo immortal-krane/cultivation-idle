@@ -16,7 +16,7 @@ namespace AscendantDao.EditorTools
     {
         sealed class Patch
         {
-            public Vector2 at, half, along; public Vector4[] tints; public bool after; public float soil, blades, thin, dunes, wave, reeds, clumps; public bool wooded; public Vector2 wind;
+            public Vector2 at, half, along; public Vector4[] tints; public bool after; public float soil, blades, thin, dunes, wave, crest, reeds, clumps; public bool wooded; public Vector2 wind;
             public readonly List<Growth> mix = new List<Growth>();
 
             /// <summary>How much of the patch lies here (east, north): 1 in its middle, 0 outside.</summary>
@@ -35,7 +35,7 @@ namespace AscendantDao.EditorTools
             var list = new List<Patch>(); if (look == null || look["patches"] == null) return list; float blades = Num(look, "blades", 1f);
             foreach (var j in look["patches"].Items)
             {
-                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { after = j["after"] != null, at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), soil = Num(j, "soil", 0), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), reeds = Num(j, "reeds", 0), clumps = Num(j, "clumps", 0), wooded = j["clumps"] != null && Num(j, "clumps", 0) == 0f, dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
+                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { after = j["after"] != null, at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), soil = Num(j, "soil", 0), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), reeds = Num(j, "reeds", 0), crest = Num(j, "crest", 0), clumps = Num(j, "clumps", 0), wooded = j["clumps"] != null && Num(j, "clumps", 0) == 0f, dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
                 p.tints = new Vector4[TintNames.Length];
                 for (int t = 0; t < TintNames.Length; t++) { var h = t == 4 ? null : j[TintNames[t]]; if (h != null) { var c = Hex(h.AsString()).linear; p.tints[t] = new Vector4(c.r, c.g, c.b, 1); } }
                 ReadMix(j["mix"], p.mix); list.Add(p);
@@ -120,6 +120,8 @@ namespace AscendantDao.EditorTools
                     float rise = t < 0.7f ? Mathf.SmoothStep(0, 1, t / 0.7f) : Mathf.SmoothStep(1, 0, (t - 0.7f) / 0.3f), tall = 0.25f + 1.1f * Mathf.PerlinNoise(en.x / 95f + 51f, en.y / 95f + 77f);
                     float even = Mathf.Sin((a + bend * 14f) * 2.1f), broken = !after ? even : Mathf.SmoothStep(0f, 1f, (Mathf.PerlinNoise(en.x / 47f + 13f, en.y / 47f + 29f) - 0.4f) / 0.25f) * Mathf.Sin((a + bend * 14f + 5f * Mathf.PerlinNoise(en.x / 19f + 7f, en.y / 19f + 41f)) * 2.1f);
                     // Ripples a foot apart, even while the villages are laid out (other ones moved 114 houses of the Sands), afterwards in fields that come and go: even ones were stripes from the air.
+                    // "crest" (metres): a ridge along the top of every dune, a long back to the wind and a sharp edge to the lee; only when today's houses and roads stand, and kept off them.
+                    if (after && p.crest > 0f) { float off = (t - 0.7f) * p.wave; field[k] += here * p.crest * tall * (off < 0f ? Mathf.Max(0f, 1f + off / 9f) : Mathf.Max(0f, 1f - off / 2.2f)); }
                     if (again) { field[k] += here * 0.09f * (broken - even); return; }
                     field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * broken; moved++;
                 });
