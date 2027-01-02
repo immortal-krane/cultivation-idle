@@ -1,15 +1,32 @@
 # SET 10: what World-e10 would hold
 
+## The trial on the Azure Foothills, 1 January, 18:34 to 19:10: the list is closed at 81
+
+All eighty patches, the two late ones and the 95 pieces went into Unity; the Azure Foothills alone were built, and the world joined. Nothing was packed, and afterwards the checkout, the kit and the built land were put back as they were. Without the hanging words the 81 were tried once more on a copy (19:12): all go on, 654 of 654 tests, player and editor compile. Nine views in World-e9 before, the same nine in the editor after, and a gate and some pebbles from close by (`unity/out/trial10`).
+
+| Patch | Verdict | What was seen |
+|---|---|---|
+| `after-e9-even-shores` | good | the saw teeth at Jade Mirror Lake are gone, near and from a height; reeds and lotus stand right. 15.5 km of edge evened |
+| `after-e9-low-plants` | good | 491 low plants at the borders go by the neighbour's ways (this land has no such rule of its own). No hard edge, but the two views hardly differ from before. One bush before a landmark: not to be seen in this land |
+| `after-e9-pebbles` | good | 342 patches, 111 of them coarse; three looked at, all lie on the slope |
+| `after-e9-hung-words` | **off the list** | it hung no plank at all: 0 of 730 boards. "Herbs" (twice) and "Tailor" are cut off as before. At those shops a roof over the counter hangs where the plank would go, and then the patch leaves the word where it is |
+| `after-e9-yard-gates` | on the list | two gates seen open, from the street and one from the yard: the leaves hang right. Shutting, and opening by itself, is for the big test |
+| `after-e9-cavern-way-height` | on the list | compiled in Unity, not looked at |
+
+- **Shaders:** Steam, Water, PoolMirror, Figure and SwordTrail compile in Unity without an error. Water has one warning, in a part that is as old as before. Their looks are for the big test.
+- **Time:** the land 17 min 37 s, joining the world 11 min 41 s; least free memory 5.1 GB. No exception in the build or the views.
+- **Kit:** `check_kit.mjs` of `last-pieces-late` says 5 wrong of 1,968, all five in the kit before these 95: `hollowTreeCrown` 38 faces wound the wrong way, `stumpOld` 8, `bridge_frostpeak_river2` 2, `pillarBaseGiant` 2, `cavern_mirageSands` 1. They are in World-e9 as well and hold nothing up.
+- `FoothillsRoofs.cs` and `LastLandsTour.Everything.cs` come without their `.meta`: Unity makes them, and they are to be committed with the patches.
+
 ## The whole list, 1 January, 15:33: eighty patches
 
 All of `set-10.txt` tried together on a copy, outside Unity: every patch goes on in the order of the file, Core, Game and the editor's code compile (player and editor), `ship-map.mjs` and `ship-spots.mjs` run, and `src/steam/checks`, `mapMarks.test.ts` and `engine.test.ts` pass, 654 of 654 in 36 files, with the 84 new pieces in the copy's `kit.json`. Shaders are not compiled. Nothing is built, packed or seen.
 
 - **Pieces:** every new piece a patch names is in `kit-for-e10` and BUILT. `cavern_tombOfTheTollSaint` too, made again from the recipe in `e10-saints-that-move`: take the kit in the same step as that patch.
 - **Ward roofs** is `after-e9-ward-roofs.patch`, a copy of `prep/faults/ward-roofs.patch` of main.
-- **On every land, not yet proven on one:** `-even-shores`, `-low-plants`, `-hung-words`, and `-pebbles` (switch `-nopebbles`), which BUILD-LEFT.md also wants proven on one land first.
+- **On every land, tried on the Azure Foothills (see the top):** `-even-shores`, `-low-plants`, `-hung-words`, and `-pebbles` (switch `-nopebbles`), which BUILD-LEFT.md also wants proven on one land first.
 - **Shaders to look at in the log:** Steam (`-fall-cloud`), Water (`-sea-ends-softly`), SwordTrail (`-small-sights`), PoolMirror (`-black-pool`), Figure (`-robe-trails`).
 - **Recipes of main:** `horn-post-beast-hoop.patch` and `last-pieces.patch` each go on after all eighty, then `last-pieces-main-kit.patch` and `last-pieces-late.patch`.
-- The names of the two stairs of `e10-isles-fort-and-temple` are still in it and wait for the owner's word.
 
 **The last pack (coordinator, 1 January, 03:30): all 16 lands built once, in one night, from the same code.** World-e8 and World-e9 stay as the way back. Begun on 1 January with the kit pieces; the expansion orders the rest.
 
@@ -78,7 +95,7 @@ The order is `set-10.txt`. All twelve go on one after the other without a clash 
 | `after-e9-no-flakes-indoors` | pack | living-world. Switch `-flakesindoors`; after: `-only roomflakes -shots` |
 | `after-e9-junks-sail` | land (Thousand Isles) and the room step | living-world. Three junks sail. Switch `-nojunks`; after: `-only junks -shots` |
 
-**Off the list:** nothing that was asked for. Left out on purpose: every `after-yes-...` patch and the tide-lock tomb (IS9).
+**Off the list:** `after-e9-hung-words` (see the trial at the top). Left out on purpose: every `after-yes-...` patch and the tide-lock tomb (IS9).
 
 **The two map names are approved (owner, 1 January 2027, "Use both names"):** "the stair to the sea fort" and "the stair to the hanging temple", in `e10-isles-fort-and-temple`. Both stay as the patch has them.
 

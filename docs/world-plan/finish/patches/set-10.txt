@@ -5,7 +5,6 @@ after-e9-drum-cult-punt
 after-e9-even-shores
 after-e9-fall-cloud
 after-e9-first-lands-stories
-after-e9-hung-words
 after-e9-kilns-go-out
 after-e9-low-plants
 after-e9-sea-ends-softly
@@ -77,4 +76,6 @@ after-e9-lines-wait
 after-e9-tight-lanes
 after-e9-robe-trails
 after-e9-branches-brushed
+after-e9-yard-gates
+after-e9-cavern-way-height
 big-test-everything
