@@ -1,0 +1,44 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Summit.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Summit.cs
+index a3dfb6a40..264d6eb74 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Summit.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Summit.cs
+@@ -20,8 +20,8 @@ namespace AscendantDao.Game
+             }
+             w.steerTo = null; yield return new WaitForSeconds(1f); var p = w.transform.position;
+             Say(s.Reached, "summit: climbed on foot in " + (Time.realtimeSinceStartup - began).ToString("0") + " s, " + s.Climbed + " of " + (last + 1) + " bends, ending " + p.y.ToString("0") + " m up"); if (!s.Reached) yield break;
+-            string line = ""; float upto = Time.realtimeSinceStartup + 25f; while (Time.realtimeSinceStartup < upto && line.Length == 0) { if (k.Hud.Toasted.StartsWith("The last step.")) line = k.Hud.Toasted; yield return null; }
+-            yield return Shot("summit"); Say(!line.Contains("cloud"), "summit: the line names nothing that cannot be seen from there (a meadow under pines): " + line); Say(line.Length > 0 && Weather.Here.opens > 0.9f && Weather.Here.SeenCloud < 0.15f, "summit: the line is said, and the sky is open (" + Weather.Here.opens.ToString("0.00") + ", cloud seen " + Weather.Here.SeenCloud.ToString("0.00") + ")");
++            string line = ""; float upto = Time.realtimeSinceStartup + 37f; while (Time.realtimeSinceStartup < upto && line.Length == 0) { if (k.Hud.Toasted.StartsWith("By the third toll")) line = k.Hud.Toasted; yield return null; }
++            int tolls = s.Rung; yield return Shot("summit"); Say(tolls == 3, "summit: the bell had sounded " + tolls + " times when the line came"); Say(!line.Contains("cloud"), "summit: the line names nothing that cannot be seen from there (a meadow under pines): " + line); Say(line.Length > 0 && Weather.Here.opens > 0.9f && Weather.Here.SeenCloud < 0.15f, "summit: the line is said, and the sky is open (" + Weather.Here.opens.ToString("0.00") + ", cloud seen " + Weather.Here.SeenCloud.ToString("0.00") + ")");
+             yield return new WaitForSeconds(85f); Say(s.Rung == 3 && Weather.Here.opens == 0f, "summit: the bell sounded " + s.Rung + " times, and the sky is its own again");
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Summit.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Summit.cs
+index d25d2ddf3..6de9d1d2b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Summit.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Summit.cs
+@@ -1,5 +1,5 @@
+ // The top of the Long Stair (Cloudpiercer). Whoever climbs it on their own feet, from the first step to the last, has a moment there: the
+-// sky opens, the monks' bell sounds three times and one line is said. Whoever flies, rides or is set down on the way has not climbed it.
++// sky opens, the monks' bell sounds three times and, a second after the third, one line is said. Whoever flies, rides or is set down on the way has not climbed it.
+ //
+ // Nothing is given and nothing is saved: it is once in a sitting. It starts itself; away from the stair it looks once a second.
+ using UnityEngine;
+@@ -8,7 +8,7 @@ namespace AscendantDao.Game
+ {
+     public sealed class Summit : MonoBehaviour
+     {
+-        const string Peaks = "cloudpiercer", Line = "The last step. Everything you climbed is below you now.";
++        const string Peaks = "cloudpiercer", Line = "By the third toll, you can hear your own breathing again.";
+         /// <summary>The stair's foot, its bends and its top, as the land's plan has them: east, up, north.</summary>
+         static readonly Vector3[] Bends = { new Vector3(8485, 110, 3035), new Vector3(8572, 140, 3078), new Vector3(8486, 170, 3120), new Vector3(8574, 200, 3162), new Vector3(8490, 230, 3204), new Vector3(8560, 260, 3252) };
+         static readonly Vector3 BellAt = new Vector3(-8560, 278, -3300);
+@@ -65,7 +65,7 @@ namespace AscendantDao.Game
+                 transform.position = BellAt; rung++; bell.PlayOneShot(bell.clip, 0.8f);
+             }
+             var folk = Folk.Here; var hud = folk != null && folk.keeper != null ? folk.keeper.Hud : null;
+-            if (!said && since > 4f && hud != null && !hud.MenuOpen && hud.Toasted.Length == 0 && (Stories.Here == null || !Stories.Here.Busy_)) { said = true; hud.Toast(Line, 8f); }
++            if (!said && rung == 3 && since > 15.5f && hud != null && !hud.MenuOpen && hud.Toasted.Length == 0 && (Stories.Here == null || !Stories.Here.Busy_)) { said = true; hud.Toast(Line, 8f); }
+             if (since > Opens + Stays + Closes) { since = -1f; owned = false; if (sky != null) sky.opens = 0f; }
+         }
+     }

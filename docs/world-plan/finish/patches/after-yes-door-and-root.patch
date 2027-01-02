@@ -108,20 +108,20 @@ index 2ae11d7d6..976089fdb 100644
      const uses = usesOf(t).filter(([as]) => on(`task ${t.id} use.${as}`)), one = uses.length === 1 && !uses[0][0];
 diff --git a/src/steam/spots/doorAndRoot.ts b/src/steam/spots/doorAndRoot.ts
 new file mode 100644
-index 000000000..8f77a0e75
+index 000000000..24acf7c07
 --- /dev/null
 +++ b/src/steam/spots/doorAndRoot.ts
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,32 @@
 +// Two small things of one page each, all their words in this one file: the door of the Blood Moon's great hall, which asks before it
-+// opens (MA11), and the old testing stone, which knows what root one was born with (G36). They wait for the owner's yes
-+// (docs/world-plan/finish/patches/door-and-root.words.md). Nothing is gained, paid or kept by either. lands/sects.ts has them in their places.
++// opens (MA11), and the old testing stone, which knows what root one was born with (G36). The owner has read and answered them all
++// (1 January 2027). Nothing is gained, paid or kept by either. lands/sects.ts has them in their places.
 +import type { Ask, SpotPerson, SpotThing } from './types';
 +
 +/** Whom the great hall is for: Clerk Mei Men says so at the gate. Its door in the world opens to the same (Unity, Doorway.Barred.cs). */
 +export const HALL_FOR: Ask[] = [{ sect: 'bloodMoon' }, { sectRank: 1 }];
 +
 +export const HALL_ASKS: SpotThing['asks'] = [
-+  { id: 'knock', ask: 'Knock', says: 'There is no handle on this side. At the height of a mouth there is a small hatch, and it slides open at the first knock. “Who is it for?” asks a voice. It does not say what.' },
++  { id: 'knock', ask: 'Knock', says: 'There is no handle on this side. At the first knock a little hatch slides open, level with your mouth. “Who is it for?” asks a voice.' },
 +  { id: 'me', under: 'knock', ask: 'It is for me', says: '“It is always for me,” says the voice. “Just once I should like it to be for somebody else.” The hatch closes.' },
 +  { id: 'mei', under: 'knock', ask: 'I am looking for Clerk Mei', says: '“He is at the gate. You will have walked past him. He will be so pleased.” The hatch closes.' },
 +  { id: 'where', under: 'knock', ask: 'Where may I go, then?', says: '“The stage, the duels, two floors of the tower, and the soup. I should begin with the soup.” The hatch closes, but slowly.' },
@@ -137,12 +137,11 @@ index 000000000..8f77a0e75
 +export const STONE_ASKS: NonNullable<SpotPerson['asks']> = [
 +  stone('stoneHeaven', { root: 'heavenly' }, 'One colour, and so much of it that the lamps look dirty. Uncle Yin puts his sleeve over it. “Do not do that near a window,” he says.'),
 +  stone('stoneLightning', { root: 'variant', as: 'lightning' }, 'It does not light. It ticks, like a pan cooling, and every hair on your arm stands up. “We had one of those,” says Uncle Yin. “We had a roof, too.”'),
-+  stone('stoneIce', { root: 'variant', as: 'ice' }, 'It does not light. When you put it back it has stuck to your hand. “Breathe on it,” says Uncle Yin. “Not you. I will.”'),
-+  stone('stoneWind', { root: 'variant', as: 'wind' }, 'It does not light, and all the lamps lean toward you. Uncle Yin waits until they have straightened up. “They do not do that for me,” he says.'),
++  stone('stoneIce', { root: 'variant', as: 'ice' }, 'It does not light. When you try to put it back, it comes up with your hand. “Breathe on it,” says Uncle Yin. “Not you. I will.”'),
++  stone('stoneWind', { root: 'variant', as: 'wind' }, 'It does not light. Every flame in the hall leans towards you. Uncle Yin waits until they stand straight again. “They do not do that for me,” he says.'),
 +  stone('stoneEarth', { root: 'earth' }, 'Two colours, side by side, and neither pushes. “Every sect has a bed for you,” says Uncle Yin. “Ask which of them has a stove.”'),
 +  stone('stoneHuman', { root: 'human' }, 'Three colours, like washing on a line. “The same as mine,” says Uncle Yin. “It is enough. Nobody ever believes that it is enough.”'),
 +  stone('stoneMixed', { root: 'mixed' }, 'Four colours, all talking at once. “You will be slow,” says Uncle Yin. “So is the lamp oil, and look how far into the night it gets.”'),
-+  // Its last two sentences are a choice of the owner's own: without them it ends at “what that means,” says Uncle Yin.
 +  stone('stonePseudo', { root: 'pseudo' }, 'All five, and together they are the brown of water in which brushes were washed. “They will have told you what that means,” says Uncle Yin. He moves one of the lamps a little. “They told him, too. Fourth from the left.”'),
 +];
 diff --git a/src/steam/spots/faults.ts b/src/steam/spots/faults.ts

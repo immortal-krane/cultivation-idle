@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
-index 2aed2c5..ccdd5ae 100644
+index 2e075ec9a..be5204527 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
 @@ -477,10 +477,10 @@
@@ -10,10 +10,10 @@ index 2aed2c5..ccdd5ae 100644
 -    {"id":"stillrainHungMiddle","name":"Stillrain Monastery","model":"cliffTemple","size":[17.6,11.4,10],"near":[9494,3050],"to":0,"rise":0,"on":"level","exact":true,"facing":210,"y":98.1},
 -    {"id":"stillrainHungEast","name":"Stillrain Monastery","model":"cliffTemple","size":[17.6,11.4,10],"near":[9540,3060],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":102.5},
 -    {"id":"pinegateHung","name":"Pinegate","model":"cliffTemple","size":[17.6,11.4,10],"near":[6784,2630],"to":0,"rise":0,"on":"level","exact":true,"facing":315,"y":123.8}
-+    {"id":"stillrainHungWest","name":"the hung cells of Stillrain","model":"cliffTemple","size":[17.6,11.4,10],"near":[9462,3048],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":96.1},
-+    {"id":"stillrainHungMiddle","name":"the hung hall of Stillrain","model":"cliffTemple","size":[17.6,11.4,10],"near":[9494,3050],"to":0,"rise":0,"on":"level","exact":true,"facing":210,"y":98.1},
-+    {"id":"stillrainHungEast","name":"the hung scripture hall of Stillrain","model":"cliffTemple","size":[17.6,11.4,10],"near":[9540,3060],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":102.5},
-+    {"id":"pinegateHung","name":"the temple over the Frostpeak road","model":"cliffTemple","size":[17.6,11.4,10],"near":[6784,2630],"to":0,"rise":0,"on":"level","exact":true,"facing":315,"y":123.8}
++    {"id":"stillrainHungWest","name":"The Cliff Cells of Stillrain","model":"cliffTemple","size":[17.6,11.4,10],"near":[9462,3048],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":96.1},
++    {"id":"stillrainHungMiddle","name":"Stillrain’s Hanging Hall","model":"cliffTemple","size":[17.6,11.4,10],"near":[9494,3050],"to":0,"rise":0,"on":"level","exact":true,"facing":210,"y":98.1},
++    {"id":"stillrainHungEast","name":"Stillrain’s Scripture Hall","model":"cliffTemple","size":[17.6,11.4,10],"near":[9540,3060],"to":0,"rise":0,"on":"level","exact":true,"facing":165,"y":102.5},
++    {"id":"pinegateHung","name":"The Temple above Frostpeak Road","model":"cliffTemple","size":[17.6,11.4,10],"near":[6784,2630],"to":0,"rise":0,"on":"level","exact":true,"facing":315,"y":123.8}
    ],
    "hunts": {"cloudLedges": [9120, 2620], "longStair": [8380, 3010]},
    "banks": [],
