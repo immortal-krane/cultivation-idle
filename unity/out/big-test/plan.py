@@ -70,7 +70,7 @@ if not REH:
     run('first-stair', 'first', 'second', 1, 3, 20, 'first-stair', T, [], ['-savecheck', 'road', '-route', '{here}/views/first-stair.txt', '-only', 'stair', '-every', '10']) # down and up again
     run('first-gates', 'first', 'second', 1, 3, 20, 'first-gates', T, [], ['-savecheck', 'lastlands', '-only', 'yardgates', '-land', 'azureFoothills', '-shots'])
     run('first-moon-door', 'first', 'second', 1, 3, 20, 'first-moon-door', NEW, [], ['-savecheck', 'lastlands', '-only', 'bloodmoondoor', '-land', 'blackwindMarsh', '-shots'])
-    for n, l, places, m in (('first-rock-village', 'thousandIsles', 'hollowRock', 8), ('first-moon-island', 'blackwindMarsh', 'moonIsland', 10), ('first-level-water', 'ghostlightFens', 'hallOfLevelWater,reedWalkersLine', 20)):
+    for n, l, places, m in (('first-hours', 'ghostlightFens', 'eelward,craneFlats', 12), ('first-rock-village', 'thousandIsles', 'hollowRock', 8), ('first-moon-island', 'blackwindMarsh', 'moonIsland', 10), ('first-level-water', 'ghostlightFens', 'hallOfLevelWater,reedWalkersLine', 20)):
         ids = [l + ':' + q for q in places.split(',')]; gone = [q for q in ids if not any(s['id'] == q for s in SPOTS)]
         if gone: sys.exit('no such place: ' + ', '.join(gone))
         run(n, 'first', 'second', 1, m, 45, n, NEW, ['ready ' + l, 'stock %s --fetch all' % l], EV + ['-land', l, '-places', ','.join(ids), '-rounds', '2', '-minutes', '35'])
@@ -83,9 +83,17 @@ for l in ALL:
 # ---- 2. the same one 21 days later: orders fetched, what goes on after days, and the days of the feasts
 for l in ALL:
     run('later-' + l, 'later', PC[l], 1, minutes(count[l]) * 0.12, 60, 'every-' + l, None, ['stock ' + l, 'away 21'], EV + ['-land', l, '-rounds', '2', '-minutes', '35'], rows=rows_click(l), needs='every-' + l)
-FEASTS = {'azureFoothills': ['2027-02-20'], 'willowmere': ['2027-06-09', '2027-08-16'], 'blackwindMarsh': ['2027-08-16'], 'leviathanCoast': ['2027-02-06'], 'kunlun': ['2027-02-06'], 'redDust': ['2027-09-15'], 'venomJungle': ['2027-08-08'], 'mirageSands': ['2027-02-06'], 'soulValley': ['2027-02-20', '2027-04-05'], 'ghostlightFens': ['2027-12-22'], 'fallenBattlefield': ['2027-04-05', '2027-09-15'], 'southernWilds': ['2027-09-15']}
-for l, days in FEASTS.items():
-    for d in days: run('feast-%s-%s' % (l, d), 'feasts', PC[l], 1, 7, 30, 'every-' + l, None, ['stock %s --fetch all' % l], EV + ['-land', l, '-rounds', '1', '-minutes', '15', '-wallday', d], rows=rows_click(l), needs='every-' + l)
+    # Work that waits for a day of the week, and the next part of what goes on "tomorrow": the day within a month on which most of it is open, by the pack's own engine.
+    if not REH: run('later2-' + l, 'later', PC[l], 1, minutes(count[l]) * 0.08, 60, 'every-' + l, None, ['next %s 30 --engine {pack}/AscendantDao_Data/StreamingAssets/engine/engine.js' % l], EV + ['-land', l, '-rounds', '2', '-minutes', '35'], rows=rows_click(l), needs='later-' + l)
+# The days of the feasts: only the places that have something on that day. In the rehearsal a whole land was gone round for it, 31 minutes for two places.
+living = open(LORE + '/src/steam/living/shipped.ts', encoding='utf8').read(); dates = re.search(r'^ {2}2027: \{(.*)\}', open(LORE + '/src/data/festivals.ts', encoding='utf8').read(), re.M).group(1)
+when = {f: '2027-%02d-%02d' % (int(m), int(d)) for f, m, d in re.findall(r'(\w+): \[(\d+), (\d+)\]', dates)}; FEASTS = collections.defaultdict(dict)
+for e, place, f in re.findall(r'"id":"(\w+)","place":"([\w:]+)"[^{}]*?"on":\{"festival":"(\w+)"', living):
+    at = {place} | {x['id'] for x in SPOTS if '"event": "%s"' % e in json.dumps(x)}; l = land(place)
+    if l in PC: FEASTS[l].setdefault(when[f], set()).update(at)
+for l in ALL:
+    for d, at in sorted(FEASTS[l].items()):
+        run('feast-%s-%s' % (l, d), 'feasts', PC[l], 1, 7 if REH else 2 + 2.5 * len(at), 30, 'every-' + l, None, ['stock %s --fetch all' % l], EV + ['-land', l] + ([] if REH else ['-places', ','.join(sorted(at))]) + ['-rounds', '1' if REH else '2', '-minutes', '15', '-wallday', d], rows=rows_click(l), needs='every-' + l)
 # ---- 3. a new cultivator with nothing: a quarter of an hour in each land, everybody who talks to a stranger
 for l in ALL: run('stranger-' + l, 'stranger', PC[l], 2 if l in ('azureFoothills', 'willowmere') else 3, 15, 30, 'stranger-' + l, '-', [], ['-testcultivator'] + EV + ['-land', l, '-rounds', '1', '-minutes', '14'])
 

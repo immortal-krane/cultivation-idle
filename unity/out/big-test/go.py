@@ -130,7 +130,7 @@ def account(r, out):
         if p[0] == 'away': # the days go by when the game opens the save, as for a player who was away
             f = acc + '/slot0.json'; row = json.load(open(f, encoding='utf8')); s = json.loads(row['data']) if isinstance(row['data'], str) else row['data']; s['lastUpdate'] = int(time.time() * 1000) - (int(p[1]) * 1440 + 60) * 1000; s['edited'] = True; s.pop('csum', None)
             row['data'] = json.dumps(s, ensure_ascii=False) if isinstance(row['data'], str) else s; json.dump(row, open(f, 'w', encoding='utf8'), ensure_ascii=False); open(done, 'a', encoding='utf8').write(key + '\n'); continue
-        q = subprocess.run(['node', LORE + '/docs/world-plan/finish/test-account.mjs', acc, *p], capture_output=True, text=True, encoding='utf8', errors='replace')
+        q = subprocess.run(['node', LORE + '/docs/world-plan/finish/test-account.mjs', acc, *(fill(x, r, out, acc) for x in p)], capture_output=True, text=True, encoding='utf8', errors='replace')
         say('   %s: %s' % (' '.join(p), (q.stdout.strip().split('\n') or [''])[-1][:160]))
         if q.returncode: raise RuntimeError('test-account %s: %s' % (' '.join(p), q.stderr[:300]))
         open(done, 'a', encoding='utf8').write(key + '\n')
