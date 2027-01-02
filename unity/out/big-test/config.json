@@ -4,6 +4,7 @@
  "rehearsal": {"name": "World-e8-r", "commit": "b5b3d288c",
   "each_kind": ["first-second", "first-house", "every-ghostlightFens", "places-ghostlightFens", "later-ghostlightFens", "feast-ghostlightFens-2027-12-22", "house-soul", "house-stranger", "doors-folk", "under", "travel-by-map", "travel-opened-again", "map", "ferryride", "keep", "lair-ghostlightFens", "road-cloudpiercer-kunlun", "followed", "life", "trade-fallenBattlefield", "story-ghostlightFens", "story-slain-kunlun", "stranger-ghostlightFens", "fights-ghostlightFens", "bouts", "hunts", "kings-ghostlightFens"]},
  "built_again": ["blackwindMarsh", "southernWilds", "frostpeak", "emberWastes"],
+ "built_again_too": ["azureFoothills", "cloudpiercer", "fallenBattlefield", "ghostlightFens", "kunlun", "leviathanCoast", "mirageSands", "redDust", "soulValley", "thousandIsles", "venomJungle", "willowmere"],
  "main_lands": [],
  "old_accounts": {"main": [], "second": []}
 }

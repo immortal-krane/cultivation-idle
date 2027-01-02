@@ -93,14 +93,16 @@ for l in ALL: run('stranger-' + l, 'stranger', PC[l], 2 if l in ('azureFoothills
 plan = read(F + '/play-places.json'); names = {}
 for e, p in entry.items():
     for q in ([p] if isinstance(p, str) else p): names.setdefault(q, []).append('E%s.play' % e.zfill(3))
-known = {s['id'] for s in SPOTS}
+known = {s['id'] for s in SPOTS}; TOO = [] if REH else CONF.get('built_again_too', []) # World-e10 built these as well: what of them had passed before is played again too, but as the last of the must-do part (late), so that it can be stopped before
 for l in ALL:
     todo = [q for q in sorted(names) if land(q) == l and q in known and (l in CONF['built_again'] or any(r in OPEN for r in names[q]))]
-    if todo: run('places-' + l, 'places', PC[l], 1, 1.05 * len(todo) + 2, 90, 'every-' + l, None, [], script=['node', '{lore}/docs/world-plan/finish/play-places.mjs', 'run', l, '--pack', '{pack}', '--account', '{acc}', '--out', '{out}/walk', '--quiet', '{here}/quiet.py', '--only', ','.join(q.split(':')[1] for q in todo)], rows=[r for q in todo for r in names[q]], places=todo, needs='every-' + l)
+    more = [q for q in sorted(names) if land(q) == l and q in known and q not in todo] if l in TOO else []
+    for name, todo, late in (('places-' + l, todo, 0), ('places-more-' + l, more, 1)):
+        if todo: run(name, 'places', PC[l], 1, 1.05 * len(todo) + 2, 90, 'every-' + l, None, [], late=late, script=['node', '{lore}/docs/world-plan/finish/play-places.mjs', 'run', l, '--pack', '{pack}', '--account', '{acc}', '--out', '{out}/walk', '--quiet', '{here}/quiet.py', '--only', ','.join(q.split(':')[1] for q in todo)], rows=[r for q in todo for r in names[q]], places=todo, needs='every-' + l)
 # ---- 5. the roads between the lands, both gates; those that touch a land built again are a must, the others were walked whole on 31 December
 for r in re.findall(r'^(road-[a-zA-Z]+-[a-zA-Z]+)', open(ROUTES, encoding='utf8').read(), re.M):
-    a, b = r.split('-')[1:]; new = a in CONF['built_again'] or b in CONF['built_again']; run(r, 'roads', PC.get(b, 'second'), 1 if new else 3, 12, 40, r, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', r, '-oneway'])
-for l in ALL: run('lair-' + l, 'roads', PC[l], 1 if l in CONF['built_again'] else 3, 4, 25, 'lair-' + l, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', 'lair-' + l])
+    a, b = r.split('-')[1:]; new = a in CONF['built_again'] or b in CONF['built_again']; too = a in TOO or b in TOO; run(r, 'roads', PC.get(b, 'second'), 1 if new or too else 3, 12, 40, r, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', r, '-oneway'], late=int(not new))
+for l in ALL: run('lair-' + l, 'roads', PC[l], 1 if l in CONF['built_again'] + TOO else 3, 4, 25, 'lair-' + l, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', 'lair-' + l], late=int(l not in CONF['built_again']))
 
 # ---- 6. every kind of house: in through its door, every button clicked
 groups = [g.strip().split('|') for g in open(ROOT + '/unity/out/overhaul/f3/each-groups.txt', encoding='utf8') if g.count('|') == 2] + [['camps', '2350,-3790', 'campPavilion,campTent'], ['divers', '8690,-2500,2.2', 'diversHouse']]
@@ -152,7 +154,7 @@ run('keep', 'saves', 'main', 1, 3, 30, script=['python', '{here}/quiet.py', 'run
 TALE = ['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/stories/story-check.py']
 for l in ALL: run('story-' + l, 'stories', PC[l], 2, 8, 50, script=TALE + ['big-' + l, l, '--', '-shots'])
 for l in ('cloudpiercer', 'southernWilds', 'willowmere', 'blackwindMarsh', 'emberWastes', 'kunlun'): run('story-slain-' + l, 'stories', PC[l], 2, 4, 30, script=TALE + ['bigslain-' + l, 'slain', l, '--', '-shots'])
-for l in ALL: run('fights-' + l, 'fights', PC[l], 2 if l in CONF['built_again'] + ['azureFoothills', 'redDust', 'venomJungle'] else 3, 6, 25, 'fights-' + l, '-', [], ['-testcultivator', '-savecheck', 'fights', '-land', l, '-shots'])
+for l in ALL: run('fights-' + l, 'fights', PC[l], 2 if l in CONF['built_again'] + TOO + ['azureFoothills', 'redDust', 'venomJungle'] else 3, 6, 25, 'fights-' + l, '-', [], ['-testcultivator', '-savecheck', 'fights', '-land', l, '-shots'])
 last('bouts', 'fights', 'second', 2, 8)
 for l in ALL: run('kings-' + l, 'mouse', PC[l], 3, 4, 30, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/hunts/lairs-check.py', '--lairs', l, '--kings'], front=True)
 run('hunts', 'mouse', 'second', 2, 6, 30, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/hunts/hunts-check.py', '-shots'], front=True)
@@ -163,14 +165,14 @@ for l, v in (('high', []), ('lighter', ['-lighter'])):
 
 ORDER = ['first', 'pictures', 'every', 'places', 'houses', 'saves', 'travel', 'later', 'feasts', 'roads', 'people', 'stories', 'stranger', 'fights', 'mouse', 'end']
 BY_LAND = ('every', 'places', 'later', 'feasts') # a land is played to its end before the next, so that it can be judged while the others go on
-worth = {l: len({x for r in runs if r['part'] in BY_LAND and l in r['name'] for x in r['rows']}) / sum(r['min'] for r in runs if r['part'] in BY_LAND and l in r['name']) for l in ALL}; which = lambda r: next((l for l in ALL if r['part'] in BY_LAND and l in r['name']), '')
+worth = {l: len({x for r in runs if r['part'] in BY_LAND and l in r['name'] and not r.get('late') for x in r['rows']}) / sum(r['min'] for r in runs if r['part'] in BY_LAND and l in r['name'] and not r.get('late')) for l in ALL}; which = lambda r: next((l for l in ALL if r['part'] in BY_LAND and l in r['name']), '')
 if REH: # lands that were built again since that pack are left out; nothing of the main PC's own
     stale = CONF['built_again']; runs = [dict(r, pc='rehearsal') for r in runs if r['part'] != 'pictures' and not r['name'].startswith(('frames-', 'old-')) and not any(l in r['name'] for l in stale)]
     one = CONF['rehearsal']['each_kind']; missing = [n for n in one if n not in {r['name'] for r in runs}]
     if missing: sys.exit('no such starts: ' + ', '.join(missing))
     for r in runs: r['tier'] = 1 if r['name'] in one else 3
     LANDS = {'rehearsal': ALL}
-runs.sort(key=lambda r: (r['part'] == 'end', 0 if r['part'] == 'first' else r['tier'], ORDER.index('every' if r['part'] in BY_LAND else r['part']), -worth.get(which(r), 0), ORDER.index(r['part'])))
+runs.sort(key=lambda r: (r['part'] == 'end', 0 if r['part'] == 'first' else r['tier'], 0 if REH else r.get('late', 0), ORDER.index('every' if r['part'] in BY_LAND else r['part']), -worth.get(which(r), 0), ORDER.index(r['part'])))
 json.dump(runs, open(HERE + ('/runs-rehearsal.json' if REH else '/runs.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0)
 print('%d starts, %d rows named of %d open' % (len(runs), len({x for r in runs for x in r['rows']}), len(OPEN)))
 t = collections.defaultdict(float)
