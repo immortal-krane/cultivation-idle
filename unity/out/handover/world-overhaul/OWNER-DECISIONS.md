@@ -141,3 +141,5 @@ So: no long test rounds between builds. Everything still to build is built first
   - Names cut in a stern [CO4, L2250, ex-lands-2]: The button: "Read what is cut in the stern" -> "Read the names on the stern"
   - Six cups, one by one [SV11, E099.2]: Cup 4, what you hear: "It would hold one mouthful of wine. Somebody in it asks whether the dog has been fed. You say yes. It does not ask again while you are standing there." -> "It would hold one mouthful of wine. “Has anybody fed the dog?” A long pause. Then a second voice, much further away. “Twice.”"
   - Six cups, one by one [SV11, E099.2]: Cup 6, what you hear: "He must have held this one more often than the others. There is nothing in it at all. You stay at it longer than you did at the others." -> "The glaze has worn away where an ear would rest. You hear nothing. After a while you try the other ear."
+
+- **1 January 2027, evening: two short labels in the village in the rock are approved** ("yes to both villager labels"): under the keeper of the shed "Trades in ordinary goods at ordinary prices.", under the other five "Lives in the village in the rock." For World-e10.
