@@ -35,7 +35,7 @@ namespace AscendantDao.Game
         const int SameKind = 4; // of a long list of goods so many are pressed, not all ninety
 
         readonly HashSet<string> evClicked = new HashSet<string>(StringComparer.Ordinal), evSeen = new HashSet<string>(StringComparer.Ordinal), evOver = new HashSet<string>(StringComparer.Ordinal), evMissed = new HashSet<string>(StringComparer.Ordinal);
-        readonly Dictionary<string, int> evTries = new Dictionary<string, int>(), evKinds = new Dictionary<string, int>(); Dictionary<string, string> evState; StreamWriter evOut, evKeep; JsonValue evAnswers; string evLand, evId; float evEnd; int evNew, evClicks, evDone, evNothing; Vector3 evStand; float evYaw; bool evOpen, evCame, evPressed;
+        readonly Dictionary<string, int> evTries = new Dictionary<string, int>(), evKinds = new Dictionary<string, int>(); Dictionary<string, string> evState; StreamWriter evOut, evKeep; JsonValue evAnswers; string evLand, evId; float evEnd; int evNew, evClicks, evDone, evNothing; string evTaskNow = ""; Vector3 evStand; float evYaw; bool evOpen, evCame, evPressed;
         readonly Dictionary<string, int> evTaskTries = new Dictionary<string, int>(); readonly Dictionary<string, string> evWhy = new Dictionary<string, string>(); School.Place evSpot; Underground evUnder; // where the one they stand before is, and under which ground
 
         static string EvText(string s)
@@ -48,19 +48,43 @@ namespace AscendantDao.Game
             var b = new StringBuilder("{\"what\":" + EvText(what) + ",\"hour\":" + k.clock.hour.ToString("0.0", CultureInfo.InvariantCulture)); for (int i = 0; i + 1 < pairs.Length; i += 2) b.Append(',').Append(EvText(pairs[i])).Append(':').Append(EvText(pairs[i + 1])); evOut.WriteLine(b.Append('}')); evOut.Flush();
         }
         static string EvShort(string s, int n) { s = (s ?? "").Replace('\n', ' '); return s.Length > n ? s.Substring(0, n) + "..." : s; }
-        void EvMark(string key) { if (!evClicked.Add(key)) return; evNew++; if (key.IndexOf(" task:", StringComparison.Ordinal) < 0) EvKept(key); } // a task's own buttons are written down when it is done: a start that broke off in the middle of one takes it up again
+        void EvMark(string key) { if (evClicked.Add(key)) evNew++; } // written down only after it: see EvLeads, and for a task's own buttons the end of EvTask
+        readonly Dictionary<string, int> evTurns = new Dictionary<string, int>(); readonly HashSet<string> evLeads = new HashSet<string>(StringComparer.Ordinal);
+        static readonly string[] EvWays = { "rows:", "ask:", "part:", "serve:", "work:", "keep:" };
+        /// <summary>Whether this button led to a further page with something on it that was never clicked. Only ways are pressed twice, never a purchase or a deed: those have a ">" in their name, or stay on their page.</summary>
+        bool EvFurther(string who, string name, HashSet<string> front)
+        {
+            if (!Folk.Here.PageOpen) return false; var now = EvButtons();
+            if (now.Any(b => front.Contains(b.name) && b.name != "leave" && b.name != "home" && b.name != "back" && b.name != "hear" && !b.name.StartsWith("rows:", StringComparison.Ordinal) && !b.name.StartsWith("part:", StringComparison.Ordinal))) { front.UnionWith(now.Select(b => b.name)); return false; } // the first page again, perhaps with a new row
+            if (name.IndexOf('>') >= 0 || !EvWays.Any(q => name.StartsWith(q, StringComparison.Ordinal)) || now.Any(b => b.name == name)) return false;
+            return now.Any(b => b.interactable && !front.Contains(b.name) && !evClicked.Contains(who + " " + b.name) && EvWanted(who, b.name));
+        }
+        /// <summary>After a click the engine often shows the first page again. So a button whose page still had something not clicked is pressed again, and written down only when it has nothing new.</summary>
+        void EvLeads(string key, bool more) { int n; evTurns.TryGetValue(key, out n); evTurns[key] = ++n; if (more && n < 25) { evLeads.Add(key); return; } evLeads.Remove(key); EvKept(key); }
         void EvKept(string line) { if (evKeep == null) return; evKeep.WriteLine(line); evKeep.Flush(); }
+        string evNow = ""; readonly Dictionary<string, int> evBroke = new Dictionary<string, int>();
+        void EvPress(string key) { EvLived(); evNow = key; EvKept("?" + key); }
+        void EvLived() { if (evNow.Length > 0) EvKept("!" + evNow); evNow = ""; }
+        void EvRead(string line)
+        {
+            if (line.Length < 2) return; string rest = line.Substring(1); int n; if (line[0] == '~') EvFailed(rest); else if (line[0] == '?') { evBroke.TryGetValue(rest, out n); evBroke[rest] = n + 1; } else if (line[0] == '!') evBroke.Remove(rest); else evClicked.Add(line);
+        }
+        void EvBroken()
+        {
+            foreach (var one in evBroke) { if (one.Value < 2) continue; int at = one.Key.IndexOf(" task:", StringComparison.Ordinal); if (at >= 0) evOver.Add(one.Key.Substring(at + 6).Split('>')[0]); else evClicked.Add(one.Key); EvLine("broke", "who", one.Key, "times", one.Value.ToString()); Say(false, "everything " + one.Key + ": the game ended twice while this was pressed, so it is left out"); }
+        }
         bool EvFailed(string task) { int n; evTaskTries.TryGetValue(task, out n); evTaskTries[task] = ++n; if (n >= 3) evOver.Add(task); return n >= 3; }
 
         IEnumerator EverythingRun()
         {
             Keys(); if (Mouse.current == null) InputSystem.AddDevice<Mouse>(); evLand = Route.Arg("-land"); int rounds = (int)EvNumber("-rounds", 6f); evEnd = Time.realtimeSinceStartup + EvNumber("-minutes", 80f) * 60f; if (Weather.Here != null) Weather.Here.Hold("clear"); k.clock.running = false; k.clock.hour = 10f;
-            evOut = new StreamWriter(Path.Combine(dir, "everything.jsonl"), true, new UTF8Encoding(false)); string keep = Route.Arg("-clicked"); if (keep != null) { if (File.Exists(keep)) foreach (string one in File.ReadAllLines(keep)) if (one.StartsWith("~", StringComparison.Ordinal)) EvFailed(one.Substring(1)); else evClicked.Add(one); evKeep = new StreamWriter(keep, true, new UTF8Encoding(false)); }
+            evOut = new StreamWriter(Path.Combine(dir, "everything.jsonl"), true, new UTF8Encoding(false)); string keep = Route.Arg("-clicked"); if (keep != null) { if (File.Exists(keep)) foreach (string one in File.ReadAllLines(keep)) EvRead(one); evKeep = new StreamWriter(keep, true, new UTF8Encoding(false)); EvBroken(); }
             string sure = Route.Arg("-answers"); if (sure != null) { try { evAnswers = JsonValue.Parse(File.ReadAllText(sure)); } catch (Exception e) { Say(false, "everything: the answers cannot be read: " + e.Message); } }
             var gate = k.Spot(evLand, SaveKeeper.Arrival) ?? Array.Find(k.places, q => q.region == evLand); if (gate == null) { Say(false, "everything: no such land as " + evLand); yield break; }
             yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(evLand) != null && School.Here != null && School.Here.Land_ == evLand, 90f); if (Land.Of(evLand) == null) { Say(false, "everything: " + evLand + " did not come in"); yield break; }
             // Set down is not travelled: without the journey in the save everybody only greets them.
             k.Engine.TakeTravelled(); k.Engine.Travel(evLand, false); string why = null; yield return Until(() => (why = k.Engine.TakeTravelled()) != null, 15f); yield return new WaitForSeconds(1.5f); yield return Until(() => !MapScreen.Carried && !k.rig.Holding, 90f); w.enabled = true;
+            EvLores();
             string only = Route.Arg("-places"); var asked = only != null ? new HashSet<string>(only.Split(',').Select(q => q.Trim())) : null; yield return RoomTour.StateOf(k, v => evState = v); bool whole = false; int turn = 0;
             for (; turn < rounds && !whole && Time.realtimeSinceStartup < evEnd; turn++)
             {
@@ -68,9 +92,12 @@ namespace AscendantDao.Game
                 foreach (float h in turn % 2 == 0 ? AllHours : AllHours.Concat(HoursBetween).ToArray())
                 {
                     if (Time.realtimeSinceStartup > evEnd) break; k.clock.hour = h; yield return null; JsonValue now = null; bool got = false; k.Engine.Spots(evLand, h, v => { now = v; got = true; }); yield return Until(() => got, 15f); if (now == null || now["places"] == null) { Say(false, "everything: the engine tells nothing of " + evLand + " at " + h.ToString(CultureInfo.InvariantCulture)); continue; }
-                    foreach (var p in now["places"].Items)
+                    var sites = new List<KeyValuePair<string, List<string>>>();
+                    foreach (var p in now["places"].Items) { var ids = new List<string>(); foreach (var q in p["people"].Items) ids.Add(Hunts.S(q, "id")); foreach (var q in p["things"].Items) ids.Add(q.AsString()); sites.Add(new KeyValuePair<string, List<string>>(Hunts.S(p, "id"), ids)); }
+                    foreach (var own in evLoreAt) { int i = sites.FindIndex(q => q.Key == own.Key); if (i < 0) { i = sites.Count; sites.Add(new KeyValuePair<string, List<string>>(own.Key, new List<string>())); } foreach (string id in own.Value) if (!sites[i].Value.Contains(id) && EvAbout(own.Key + "." + id, h)) sites[i].Value.Add(id); }
+                    foreach (var site in sites)
                     {
-                        string place = Hunts.S(p, "id"); if (asked != null && !asked.Contains(place) || Time.realtimeSinceStartup > evEnd) continue; var all = new List<string>(); foreach (var q in p["people"].Items) all.Add(Hunts.S(q, "id")); foreach (var q in p["things"].Items) all.Add(q.AsString());
+                        string place = site.Key; var all = site.Value; if (asked != null && !asked.Contains(place) || Time.realtimeSinceStartup > evEnd) continue;
                         var todo = new List<string>(); foreach (string id in all) if (!string.IsNullOrEmpty(id)) { bool fresh = false; yield return EvAnythingNew(place + "." + id, v => fresh = v); if (fresh) todo.Add(id); } if (todo.Count == 0) continue;
                         yield return EvHome(gate); var spot = School.Named(place); if (spot == null) { if (evMissed.Add(place)) { EvLine("miss", "who", place, "why", "the land as built does not know this place"); Say(false, "everything " + place + ": the land does not know it"); } continue; }
                         yield return Put(spot.at + Vector3.up * 0.5f, 0f); if (evSeen.Add(place)) EvLine("place", "who", place, "people", all.Count.ToString());
@@ -97,17 +124,17 @@ namespace AscendantDao.Game
         IEnumerator EvAnythingNew(string who, Action<bool> then)
         {
             if (!evSeen.Contains(who)) { int tries; evTries.TryGetValue(who, out tries); then(tries < 3); yield break; }
-            JsonValue v = null; bool got = false; k.Engine.Speak("spot", who + "@" + School.Hour, q => { v = q; got = true; }); yield return Until(() => got, 15f); var page = v == null ? null : v["page"]; if (page == null || !page.IsObject) { then(false); yield break; }
+            JsonValue v = null; bool got = false; string lore; bool own = !evLore.TryGetValue(who, out lore); k.Engine.Speak(own ? "spot" : "lore", (own ? who : lore) + "@" + School.Hour, q => { v = q; got = true; }); yield return Until(() => got, 15f); var page = v == null ? null : v["page"]; if (page == null || !page.IsObject) { then(false); yield break; }
             then(page["buttons"].Items.Any(b => Hunts.B(b, "can") && EvWanted(who, Hunts.S(b, "id"))));
         }
 
         /// <summary>Of goods in a list only the first few: "buy:iron_ore:1" is one of the kind "buy". Tasks and questions are all pressed.</summary>
-        static string EvKind(string id) { int a = id.IndexOf(':'); return a < 0 || id.StartsWith("task:", StringComparison.Ordinal) || id.StartsWith("ask:", StringComparison.Ordinal) ? "" : id.Substring(0, a) + "/" + id.Count(c => c == ':' || c == '>'); }
+        static string EvKind(string id) { int a = id.IndexOf(':'); return a < 0 || id.IndexOf('>') < 0 && new[] { "rows:", "work:", "part:", "keep:", "serve:" }.Any(q => id.StartsWith(q, StringComparison.Ordinal)) || id.StartsWith("task:", StringComparison.Ordinal) || id.StartsWith("ask:", StringComparison.Ordinal) ? "" : id.Substring(0, a) + "/" + id.Count(c => c == ':' || c == '>'); }
         bool EvWanted(string who, string id)
         {
             if (string.IsNullOrEmpty(id) || id == "leave" || id == "back" || id == "home" || id == "rows:0" || id.EndsWith(">down", StringComparison.Ordinal)) return false;
             if (id.StartsWith("task:", StringComparison.Ordinal)) { string task = id.Substring(5).Split('>')[0]; if (evOver.Contains(task)) return false; if (id.IndexOf('>') > 0 && !id.EndsWith(">begin", StringComparison.Ordinal)) return false; }
-            if (evClicked.Contains(who + " " + id)) return false; int n; string kind = EvKind(id); return kind.Length == 0 || !evKinds.TryGetValue(who + " " + kind, out n) || n < SameKind;
+            if (evClicked.Contains(who + " " + id)) return evLeads.Contains(who + " " + id); int n; string kind = EvKind(id); return kind.Length == 0 || !evKinds.TryGetValue(who + " " + kind, out n) || n < SameKind;
         }
         List<Button> EvButtons() { return k.Hud.Root.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled).ToList(); }
 
@@ -134,7 +161,26 @@ namespace AscendantDao.Game
             }
             if (!says) { Snap("ev-silent-" + EvFile(who)); EvMiss(who, "nothing offers itself there; near is \"" + Folk.Here.Near_ + "\""); yield break; } evUnder = Underground.Now; yield return EvKey(who);
         }
-        static bool EvNear(string who) { return Folk.Here.Near_.EndsWith("|" + who, StringComparison.Ordinal); }
+        /// <summary>Whether the key is for them now. What is near is called "spot|land:place.who@13", with the hour behind it; whose words are not the place's own is called after those ("lore|order.ink@13").</summary>
+        bool EvNear(string who)
+        {
+            string near = Folk.Here.Near_, lore; int hour = near.LastIndexOf('@'); if (hour >= 0) near = near.Substring(0, hour); return evLore.TryGetValue(who, out lore) ? near == "lore|" + lore : near.EndsWith("|" + who, StringComparison.Ordinal);
+        }
+        readonly Dictionary<string, string> evLore = new Dictionary<string, string>(); readonly Dictionary<string, List<string>> evLoreAt = new Dictionary<string, List<string>>();
+        readonly Dictionary<string, List<Vector2>> evTurnsOf = new Dictionary<string, List<Vector2>>();
+        /// <summary>Whether somebody with words of their own is up and about at this hour, by their plan; a turn may go over midnight. Who has no day is there always.</summary>
+        bool EvAbout(string who, float h) { List<Vector2> turns; return !evTurnsOf.TryGetValue(who, out turns) || turns.Any(t => t.x == t.y || (t.x < t.y ? h >= t.x && h < t.y : h >= t.x || h < t.y)); }
+        /// <summary>The people of the small orders and the Lamp sect's people and texts: the engine's list of who is about leaves them out.</summary>
+        void EvLores()
+        {
+            foreach (var at in Land.Of(evLand).spots)
+            {
+                JsonValue run; try { run = JsonValue.Parse(at.run); } catch (Exception e) { Say(false, "everything: the plan of " + at.id + " cannot be read: " + e.Message); continue; }
+                var ids = new List<string>(); Action<string, JsonValue> take = (id, j) => { string own = Hunts.S(j, "lore"); if (own.Length == 0 || string.IsNullOrEmpty(id)) return; ids.Add(id); evLore[at.id + "." + id] = own;
+                    if (!j.Has("day")) return; var turns = evTurnsOf[at.id + "." + id] = new List<Vector2>(); foreach (var d in j["day"].Items) if (Hunts.S(d, "does") != "sleeps") turns.Add(d.Has("hours") ? new Vector2((float)(d["hours"].Items[0].AsNumber() ?? 0.0), (float)(d["hours"].Items[1].AsNumber() ?? 0.0)) : Vector2.zero); };
+                if (run.Has("people")) foreach (var j in run["people"].Items) take(Hunts.S(j, "id"), j); if (run.Has("things")) foreach (string id in run["things"].Keys) take(id, run["things"][id]); if (ids.Count > 0) evLoreAt[at.id] = ids;
+            }
+        }
         void EvMiss(string who, string why)
         {
             if (evSeen.Contains(who)) return; evWhy[who] = why; int n; evTries.TryGetValue(who, out n); evTries[who] = ++n; if (n < 3) return; if (evMissed.Add(who)) { EvLine("miss", "who", who, "why", why); said.Add("LOOK everything " + who + ": not reached, three times tried: " + why); }
@@ -161,14 +207,15 @@ namespace AscendantDao.Game
             evSpot = spot; evId = id; k.Hud.CloseAll(); yield return EvStand(spot, who, id); if (!evOpen) { if (evPressed) EvMiss(who, "the key is pressed, and no page opens"); yield break; } if (evSeen.Add(who)) { EvLine("page", "who", who, "text", EvShort(ErrandPage(), 1500)); Snap("ev-page-" + EvFile(who)); yield return new WaitForSeconds(0.3f); }
             // What changed on the walk here is not the doing of the first click.
             Dictionary<string, string> here = null; yield return RoomTour.StateOf(k, v => here = v); if (here != null && here.Count > 0) evState = here;
-            bool again = false; for (int n = 0; n < 60 && Time.realtimeSinceStartup < evEnd + 120f; n++)
+            bool again = false; var front = new HashSet<string>(EvButtons().Select(b => b.name), StringComparer.Ordinal); for (int n = 0; n < 200 && Time.realtimeSinceStartup < evEnd + 120f; n++)
             {
-                if (!Folk.Here.PageOpen) { yield return EvAgain(who); if (!evOpen) { EvLine("miss", "who", who, "why", "after a click its page does not open again"); break; } again = true; }
+                if (!Folk.Here.PageOpen) { yield return EvAgain(who); if (!evOpen) { EvLine("miss", "who", who, "why", "after a click its page does not open again"); break; } again = true; front.UnionWith(EvButtons().Select(b => b.name)); }
                 yield return Until(() => Folk.Here.Listens || !Folk.Here.PageOpen, 4f); var one = EvButtons().FirstOrDefault(b => b.interactable && EvWanted(who, b.name)); if (one == null) { if (again) break; k.Hud.CloseAll(); continue; } // from the first page once more, then it is through
-                string name = one.name, kind = EvKind(name); again = false; EvMark(who + " " + name); if (kind.Length > 0) { int c; evKinds.TryGetValue(who + " " + kind, out c); evKinds[who + " " + kind] = c + 1; }
+                string name = one.name, kind = EvKind(name); again = false; bool first = !evClicked.Contains(who + " " + name); EvMark(who + " " + name); if (first && kind.Length > 0) { int c; evKinds.TryGetValue(who + " " + kind, out c); evKinds[who + " " + kind] = c + 1; }
                 float hour = k.clock.hour; yield return EvClick(one, who); yield return EvAfter(spot, who);
+                EvLived(); if (!name.StartsWith("task:", StringComparison.Ordinal)) { if (Folk.Here.PageOpen) yield return Until(() => Folk.Here.Listens || !Folk.Here.PageOpen, 4f); EvLeads(who + " " + name, EvFurther(who, name, front)); }
                 // Begun just now, or still in hand from a start that broke off: then its row has no button to begin it.
-                if (name.StartsWith("task:", StringComparison.Ordinal)) { string task = name.Substring(5).Split('>')[0]; if (name.EndsWith(">begin", StringComparison.Ordinal) || Errand.Here.Id == task) yield return EvTask(who, task); }
+                if (name.StartsWith("task:", StringComparison.Ordinal)) { string task = name.Substring(5).Split('>')[0]; if (name.EndsWith(">begin", StringComparison.Ordinal) || Errand.Here.Id == task) { evTaskNow = task; yield return EvTask(who, task); evTaskNow = ""; EvLived(); } }
                 k.clock.hour = hour;
             }
             k.Hud.CloseAll(); yield return EvUp();
@@ -178,7 +225,7 @@ namespace AscendantDao.Game
         IEnumerator EvClick(Button one, string who)
         {
             string name = one.name; yield return Until(() => Folk.Here.Listens || !Folk.Here.PageOpen, 4f); if (one == null) one = EvButtons().FirstOrDefault(b => b.interactable && b.name == name); if (one == null) { evCame = false; EvLine("gone", "who", who, "id", name); yield break; } // the page was drawn anew
-            string label = EvShort(LentWords(one), 160), first = ErrandPage(), spoke = Folk.Here.Spoke; var from = w.transform.position; evClicks++; one.onClick.Invoke(); yield return new WaitForSeconds(0.1f);
+            string label = EvShort(LentWords(one), 160), first = ErrandPage(), spoke = Folk.Here.Spoke; var from = w.transform.position; evClicks++; EvPress(who + " " + (evTaskNow.Length > 0 ? "task:" + evTaskNow + ">" + EvInner(name, evTaskNow) : name)); one.onClick.Invoke(); yield return new WaitForSeconds(0.1f);
             yield return Until(() => ErrandPage() != first || Folk.Here.Spoke != spoke || BoardTable.Up || Crossing.Out || FriendlyBout.On || Bed.Asleep, 6f); yield return new WaitForSeconds(0.2f); string page = ErrandPage(), says = Folk.Here.Spoke != spoke ? Folk.Here.Spoke : ""; evCame = page != first || says.Length > 0 || BoardTable.Up || Crossing.Out || FriendlyBout.On || Bed.Asleep;
             Dictionary<string, string> now = null; yield return RoomTour.StateOf(k, v => now = v); string diff = RoomTour.Changed(evState, now); if (now != null && now.Count > 0) evState = now; if (!evCame && diff.Length == 0) { evNothing++; Snap("ev-nothing-" + EvFile(who) + "-" + evClicks); Say(false, "everything " + who + ": clicked \"" + label + "\" [" + name + "]: nothing comes of it in six seconds"); } evCame |= diff.Length > 0;
             EvLine("click", "who", who, "id", name, "label", label, "came", evCame ? "yes" : "no", "says", EvShort(says, 400), "page", page == first ? "" : EvShort(page, 700), "save", EvShort(diff, 500), "stood", Vector3.Distance(from, evStand) < 6f ? "yes" : "no");
@@ -218,24 +265,32 @@ namespace AscendantDao.Game
                     string here; if (Errand.PageHere(w.transform.position, out here)) { yield return Press(Key.E, 0.1f); yield return Until(() => Folk.Here.PageOpen, 6f); yield return Until(() => Folk.Here.Listens, 4f); }
                     if (!Folk.Here.PageOpen) { k.clock.hour = hour; yield return EvAgain(who); if (!evOpen) { stuck = "the page of who gave it does not open"; break; } }
                 }
-                yield return Until(() => Folk.Here.Listens || !Folk.Here.PageOpen, 4f); if (e.Id != task) break; var rows = EvButtons().Where(b => b.name.StartsWith("task:" + task + ">", StringComparison.Ordinal) && !b.name.EndsWith(">down", StringComparison.Ordinal) && !b.name.EndsWith(">begin", StringComparison.Ordinal)).ToList();
+                yield return Until(() => Folk.Here.Listens || !Folk.Here.PageOpen, 4f); if (e.Id != task) break; var rows = EvRows(task); Func<Button, string> of = b => EvInner(b.name, task);
                 if (rows.Count == 0) { var way = EvButtons().FirstOrDefault(b => b.interactable && b.name == "task:" + task); if (way != null && still++ < 6) { yield return EvClick(way, who); continue; } stuck = e.Open.Count > 0 ? "" : "its page has nothing to press"; if (stuck.Length == 0) continue; break; }
-                string set = string.Join(",", rows.Select(b => b.name)); if (set != asks) { asks = set; tried.Clear(); right.Clear(); wrong.Clear(); at = 0; still = 0; } bool turns = set.Contains(">turn:"); Button row = null;
+                string set = "," + string.Join(",", rows.Select(of)); if (set != asks) { asks = set; tried.Clear(); right.Clear(); wrong.Clear(); at = 0; still = 0; } bool turns = set.Contains(",turn:"); Button row = null;
                 // The right turns in the right order: a wrong one starts it over, so what was right is pressed again and the next one tried behind it.
-                if (turns) row = at < right.Count ? rows.FirstOrDefault(b => b.name == right[at]) : rows.FirstOrDefault(b => b.interactable && !wrong.Contains(at + b.name));
-                else { string sure = set.Contains(">guess:") ? EvClue(task) : null; if (sure != null) { row = rows.FirstOrDefault(b => b.interactable && b.name.EndsWith(">guess:" + sure, StringComparison.Ordinal)); if (row != null) clues++; } if (row == null) row = rows.FirstOrDefault(b => b.interactable && !tried.Contains(b.name)); }
-                if (row == null) { stuck = "it waits: " + EvShort(ErrandPage(), 300); break; } string pressed = lately = row.name; tried.Add(pressed); yield return EvClick(row, who); presses++; yield return new WaitForSeconds(0.9f); // the errand asks the engine anew every 0.7 s
+                if (turns) row = at < right.Count ? rows.FirstOrDefault(b => of(b) == right[at]) : rows.FirstOrDefault(b => b.interactable && !wrong.Contains(at + of(b)));
+                else { string sure = set.Contains(",guess:") ? EvClue(task) : null; if (sure != null) { row = rows.FirstOrDefault(b => b.interactable && of(b) == "guess:" + sure); if (row != null) clues++; } if (row == null) row = rows.FirstOrDefault(b => b.interactable && !tried.Contains(of(b))); }
+                if (row == null) { stuck = "it waits: " + EvShort(ErrandPage(), 300); break; } string pressed = lately = of(row); tried.Add(pressed); yield return EvClick(row, who); presses++; yield return new WaitForSeconds(0.9f); // the errand asks the engine anew every 0.7 s
                 // Whether the turn was right the save says: a right one is written down behind the others, a wrong one wipes them all away.
-                if (turns) { bool good = e.Id != task || !EvButtons().Any(b => b.name.Contains(">turn:")) || evState != null && evState.ContainsKey("known.doing.marks#" + at); if (good) { if (at >= right.Count) right.Add(pressed); at++; } else { if (at < right.Count) right.RemoveRange(at, right.Count - at); wrong.Add(at + pressed); at = 0; } }
+                if (turns) { bool good = e.Id != task || !EvRows(task).Any(b => of(b).StartsWith("turn:", StringComparison.Ordinal)) || evState != null && evState.ContainsKey("known.doing.marks#" + at); if (good) { if (at >= right.Count) right.Add(pressed); at++; } else { if (at < right.Count) right.RemoveRange(at, right.Count - at); wrong.Add(at + pressed); at = 0; } }
             }
             yield return new WaitForSeconds(0.5f); Dictionary<string, string> state = null; yield return RoomTour.StateOf(k, v => state = v); if (state != null && state.Count > 0) evState = state; string step; if (!evState.TryGetValue("known.steps." + task, out step)) step = "0"; bool away = e.Id != task;
             k.clock.hour = hour; if (!away) yield return EvPutDown(who, task);
             // A task that may be done again has its full count from the time before: then it must also have run through without a stop, and not have ended on a guess.
-            int parts = EvParts(task); int now = EvInt(step); bool done = had && away && parts > 0 && now >= parts && (before < parts || stuck.Length == 0 && lately.IndexOf(">guess:", StringComparison.Ordinal) < 0), later = had && away && !done && now > before && now < parts; string row_ = who + " task:" + task;
+            int parts = EvParts(task); int now = EvInt(step); bool done = had && away && parts > 0 && now >= parts && (before < parts || stuck.Length == 0 && !lately.StartsWith("guess:", StringComparison.Ordinal)), later = had && away && !done && now > before && now < parts; string row_ = who + " task:" + task;
             if (done) { evDone++; evOver.Add(task); evNew++; EvKept(row_); EvKept(row_ + ">begin"); }
             else if (later) { evOver.Add(task); stuck = "it goes on another day: " + now + " of " + parts + " parts are done"; } // no failed try: a later start takes it up
             else { if (!stuck.StartsWith("it waits", StringComparison.Ordinal)) EvKept("~" + task); if (!EvFailed(task)) { evClicked.Remove(row_ + ">begin"); evClicked.Remove(row_); } }
             EvLine("task", "who", who, "task", task, "done", done ? "yes" : "no", "before", before.ToString(), "steps", step, "parts", parts.ToString(), "marks", marks.ToString(), "presses", presses.ToString(), "by the clue", clues.ToString(), "why not", done ? "" : stuck.Length > 0 ? stuck : "out of hand, and the save does not count it as done"); Snap("ev-task-" + EvFile(task)); yield return new WaitForSeconds(0.3f);
+        }
+        /// <summary>A button of a task's page by its short name. On the page of who gave it: "task:&lt;task&gt;&gt;turn:left"; on the page at a mark only "turn:left".</summary>
+        static string EvInner(string name, string task) { string head = "task:" + task + ">"; return name.StartsWith(head, StringComparison.Ordinal) ? name.Substring(head.Length) : name; }
+        static readonly string[] EvParts_ = { "choose:", "turn:", "guess:", "give:" };
+        List<Button> EvRows(string task)
+        {
+            var all = EvButtons(); string head = "task:" + task; bool own = Folk.Here.PageOf.StartsWith("task|" + task + "@", StringComparison.Ordinal) && !all.Any(b => b.name.StartsWith(head, StringComparison.Ordinal)); // somebody's own page can have a "give:" that is not the task's
+            return all.Where(b => (own || b.name.StartsWith(head + ">", StringComparison.Ordinal)) && EvParts_.Any(q => EvInner(b.name, task).StartsWith(q, StringComparison.Ordinal))).ToList();
         }
         static int EvInt(string s) { double v; return double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out v) ? (int)v : 0; }
 
@@ -276,9 +331,9 @@ namespace AscendantDao.Game
 
         IEnumerator EvPutDown(string who, string task)
         {
-            yield return EvAgain(who);
-            for (int i = 0; i < 2 && Folk.Here.PageOpen; i++) { var one = EvButtons().FirstOrDefault(b => b.interactable && b.name == "task:" + task + ">down") ?? EvButtons().FirstOrDefault(b => b.interactable && b.name == "task:" + task); if (one == null) break; bool last = one.name.EndsWith(">down", StringComparison.Ordinal); yield return EvClick(one, who); if (last) break; }
-            yield return Until(() => Errand.Here.Id != task, 4f); if (Errand.Here.Id != task) yield break; bool got = false; k.Engine.Reply("spot", who + "@" + School.Hour, "task:" + task + ">down", v => got = true); yield return Until(() => got, 10f); Errand.Soon(); yield return new WaitForSeconds(1f); EvLine("put down", "task", task, "how", "by the engine: the window had no button for it"); k.Hud.CloseAll();
+            string here; k.Hud.CloseAll(); if (Errand.PageHere(w.transform.position, out here)) { yield return Press(Key.E, 0.1f); yield return Until(() => Folk.Here.PageOpen, 6f); yield return Until(() => Folk.Here.Listens || !Folk.Here.PageOpen, 4f); } if (!Folk.Here.PageOpen) yield return EvAgain(who);
+            for (int i = 0; i < 2 && Folk.Here.PageOpen; i++) { var one = EvButtons().FirstOrDefault(b => b.interactable && (b.name == "task:" + task + ">down" || b.name == "down" && Folk.Here.PageOf.StartsWith("task|" + task + "@", StringComparison.Ordinal))) ?? EvButtons().FirstOrDefault(b => b.interactable && b.name == "task:" + task); if (one == null) break; bool last = EvInner(one.name, task) == "down"; yield return EvClick(one, who); if (last) break; }
+            yield return Until(() => Errand.Here.Id != task, 4f); if (Errand.Here.Id != task) yield break; bool got = false; k.Engine.Reply("task", task + "@" + School.Hour, "down", v => got = true); yield return Until(() => got, 10f); Errand.Soon(); yield return new WaitForSeconds(1f); EvLine("put down", "task", task, "how", "by the engine: the window had no button for it"); k.Hud.CloseAll();
         }
     }
 }
