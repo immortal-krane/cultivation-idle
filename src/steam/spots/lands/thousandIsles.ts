@@ -425,7 +425,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
     id: ROCK,
     people: [
       {
-        id: 'keeper', name: 'The keeper of the shed', who: '', nameOnly: true, look: 'merchant', serves: ['trade'],
+        id: 'keeper', name: 'The keeper of the shed', who: 'Trades in ordinary goods at ordinary prices.', look: 'merchant', serves: ['trade'],
         goods: ['stream_minnow', 'willow_perch', 'dish_stream', 'minor_healing_pill', 'wooden_parts', 'furn_lantern'],
         looks: 'Then look. Looking is free. Touching is not.', sold: 'Good. Now you are a customer, and customers do not tell.',
         lines: [
@@ -434,32 +434,32 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
         ],
       },
       {
-        id: 'mender', name: 'The net mender', who: '', nameOnly: true, look: 'fisherman',
+        id: 'mender', name: 'The net mender', who: 'Lives in the village in the rock.', look: 'fisherman',
         lines: [
           { says: 'A net does not ask who the fish belonged to.' },
         ],
       },
       {
-        id: 'cook', name: 'The cook', who: '', nameOnly: true, look: 'host',
+        id: 'cook', name: 'The cook', who: 'Lives in the village in the rock.', look: 'host',
         lines: [
           { says: 'Fish. Tomorrow, fish. On feast days we have fish, and somebody sings.' },
         ],
       },
       {
-        id: 'lookout', name: 'The lookout', who: '', nameOnly: true, look: 'porter',
+        id: 'lookout', name: 'The lookout', who: 'Lives in the village in the rock.', look: 'porter',
         lines: [
           { says: 'I saw you when you were still on the beach. You walk very loudly.' },
           { says: 'Two lamps on the water. One is the moon.', hours: [20, 5] },
         ],
       },
       {
-        id: 'oldHand', name: 'The old hand', who: '', nameOnly: true, look: 'oldMan',
+        id: 'oldHand', name: 'The old hand', who: 'Lives in the village in the rock.', look: 'oldMan',
         lines: [
           { says: 'I came in here to hide for one night. That was thirty years ago.' },
         ],
       },
       {
-        id: 'captain', name: 'The captain', who: '', nameOnly: true, look: 'townswoman',
+        id: 'captain', name: 'The captain', who: 'Lives in the village in the rock.', look: 'townswoman',
         lines: [
           { says: 'Nobody finds this place. So you were never here, and you are welcome.' },
           { says: 'Still not here? Good. Mind the bridge, it is older than I am.', when: [{ met: 'captain', days: 1 }] },

@@ -362,8 +362,7 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         const who = `${at}.${p.id}`;
         name(`${who} name`, p.name);
         if (!world.looks.has(p.look)) bad(`${who} look`, `nobody looks like "${p.look}"`);
-        if (!p.who && !p.nameOnly) bad(`${who} who`, 'is empty');
-        if (p.who && p.nameOnly) bad(`${who} who`, 'is said, and "nameOnly" says it is not');
+        if (!p.who) bad(`${who} who`, 'is empty');
         lines(who, spot, p.lines);
         const rows = (p.asks?.length ?? 0) + (p.offers?.length ?? 0) + (p.serves?.length ?? 0) + (p.works?.length ?? 0) + brought(spot, p);
         if (rows > ROWS_IN_ALL) bad(who, `has ${rows} buttons, and ${ROWS_IN_ALL} fit on three pages`);

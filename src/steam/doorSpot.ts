@@ -181,7 +181,7 @@ function ownPage(g: Game, a: At): Page {
   const w = (a.p ?? a.x)!;
   const step = a.p && a.spot.standing && timesMet(s, metId(a.spot, a.p.id)) ? nextStep(s, a.spot) : '';
   return {
-    title: plain(w.name), sub: a.p ? [a.p.who && dot(a.p.who), a.spot.standing ? dot(STANDING[standing(s, a.spot)]) : ''].filter(Boolean).join(' ') : '',
+    title: plain(w.name), sub: a.p ? [dot(a.p.who), a.spot.standing ? dot(STANDING[standing(s, a.spot)]) : ''].filter(Boolean).join(' ') : '',
     text: a.p ? [quoted(lineOf(s, a.spot, a.p.lines, a.hour))] : textOf(s, a.spot, a.x!),
     notes: step ? [step] : [],
     buttons: [

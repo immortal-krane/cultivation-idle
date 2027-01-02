@@ -83,8 +83,6 @@ export interface SpotPerson {
   id: string;
   name: string;
   who: string;
-  /** Nothing stands under their name, on purpose: `who` is empty. Without this an empty one is a fault. */
-  nameOnly?: true;
   /** Which figure they have (the people that exist; no new ones). */
   look: string;
   /** What they say. The last line whose `when` holds is said, so the stranger's comes first and has none. */
