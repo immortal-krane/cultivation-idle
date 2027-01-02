@@ -1,5 +1,25 @@
 # SET 10: what World-e10 would hold
 
+## World-e10 is packed, 2 January 2027, 03:34
+
+All 88 patches, the four Blender recipes and the 95 pieces are in (d303947be, 4c2ea009b), and the big test's near-name patch (2451cd4f0). None was taken off. Built from 20:28 to 03:34 with a break from 20:58 to 22:38.
+
+- **Lands:** 16 built, 0 failed, 0 errors. Borders: 386 edges, the worst 1.0 cm.
+- **Today's houses:** none gone and none of another kind, in any land.
+- **Pack:** 6.0 GB, 0 errors, `F:/AscendantDao-expansion/Builds/World-e10`.
+- **Smoke check (minutes only):** it starts; one view in each land; a test save of version 172 and an old one of 166 open from copies, the old one is saved as 172. No exception, no shader error. Frame time standing still: median 2.3 to 3.9 ms, 99% under 5.0, the worst single frame 14.3.
+- **Not checked:** everything else. No quest, door, fight or new place was tried, and nothing was measured while moving.
+
+**What the big test must look at first**
+1. Red Dust, 2494/-1183: the merchants' guild hall found no room; its scales, banner and crates stand there without it.
+2. Cloudpiercer, 10647/2995: no side of the sea-fort stair's end is level with the ground, 1.4 m at the best. Can one walk on and off it? `play-places.json` still has the old door (10652.7/3017.5); the new one should be at 10668.75/2994.9.
+3. The village in the rock in the Thousand Isles: the way in, the six people, the trade.
+4. The Blood Moon great hall's door: shut to outsiders, and whoever is inside can always leave.
+5. Yard gates: they shut, and they open by themselves.
+6. Kunlun, 5817/1285, where the view of the sheep pen was aimed: it is inside a house now. Is the pen still to be seen?
+7. What found no room, by name: `e10-no-room.txt`. Most in the Ember Wastes, Frostpeak, Cloudpiercer, the Valley and the Battlefield.
+8. Frame time in the capitals and with the generals' ranks.
+
 ## The trial on the Azure Foothills, 1 January, 18:34 to 19:10: the list is closed at 81
 
 All eighty patches, the two late ones and the 95 pieces went into Unity; the Azure Foothills alone were built, and the world joined. Nothing was packed, and afterwards the checkout, the kit and the built land were put back as they were. Without the hanging words the 81 were tried once more on a copy (19:12): all go on, 654 of 654 tests, player and editor compile. Nine views in World-e9 before, the same nine in the editor after, and a gate and some pebbles from close by (`unity/out/trial10`).

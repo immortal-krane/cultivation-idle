@@ -435,3 +435,9 @@ Not built, not seen. Each land needs its patch and one build. The note beside ea
   **Mended 1 January (prep-code), in the patch itself.** With the 81 and all seven: 1852 of 1853 pass; only `hornPost` is left, which waits for the kit.
 - **`approval.test.ts` "held back for nobody" on some dice:** with a part of the places said yes to, `soulValley:wickhouse.supei`, `kunlun:nightWinch.hao` and `mirageSands:sandReadersTower.ma` are held back and `unitsOf` (spots/close.ts) cannot say which yes would bring them. The set of 81 alone does it on throws 17, 30, 41 and 44; with the village in the rock the dice fall so that throws 5 and 11 of the 12 show it. Nothing is held back in the game itself, where everything has its yes.
 - **`kunlunPieces.test.ts` townHornfold:** `hornPost` is in no kit.json yet; it passes once the kit is exported.
+
+## World-e10 (2 January 2027), seen in the build reports, not yet in the game
+
+- **Red Dust, the merchants' guild hall is missing:** `guildHallRed` found no room at 2494/-1183. Its scales, banner and crates were moved there and stand alone.
+- **Cloudpiercer, the sea-fort stair's end:** no side is level with the ground at 10647/2995, 1.4 m at the best.
+- **Small things without room:** `e10-no-room.txt`, land by land.

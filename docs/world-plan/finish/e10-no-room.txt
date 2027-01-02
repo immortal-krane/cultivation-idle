@@ -1,0 +1,99 @@
+World-e10, 2 January 2027: what the plan sets down and the build found no room for, new since World-e9 (an old thing that moved counts as new).
+## redDust: before 6, now 4, new 1
+   guildHallRed (the merchants' guild) at 2494.0 E, -1183.0 N
+## soulValley: before 3, now 15, new 12
+   kneelStone (the funeral road) at -1516.6 E, 1151.4 N
+   stoneLantern (the funeral road) at -1540.4 E, 1144.5 N
+   stoneLantern (the funeral road) at -1537.0 E, 1152.1 N
+   paperOnStick (the funeral road) at -1563.8 E, 1157.9 N
+   kneelStone (the funeral road) at -1579.5 E, 1179.6 N
+   stoneLantern (the funeral road) at -2167.6 E, 1602.7 N
+   stoneLantern (the funeral road) at -2163.8 E, 1610.1 N
+   gateSignRing (signs on the four gates) at -2246.3 E, 3182.1 N
+   gateSignThree (signs on the four gates) at -2229.3 E, 3190.3 N
+   gateSignWave (signs on the four gates) at -2235.7 E, 3173.6 N
+   gateSignHand (signs on the four gates) at -2239.9 E, 3198.8 N
+   stoneTable (what the words of a place name, and nothing stood there) at -3562.3 E, 2538.3 N
+## frostpeak: before 9, now 33, new 24
+   terraceFoot (loose) at 4123.5 E, 2921.3 N
+   terraceFoot (loose) at 4131.8 E, 2921.3 N
+   terraceFoot (loose) at 4140.1 E, 2921.3 N
+   terraceFoot (loose) at 4148.4 E, 2921.3 N
+   stoneLantern (loose) at 4141.6 E, 2911.0 N
+   stoneLantern (loose) at 4168.0 E, 2917.0 N
+   stoneLantern (loose) at 4184.0 E, 2925.0 N
+   stoneLantern (loose) at 4199.0 E, 2934.0 N
+   seatStone (loose) at -248.0 E, 2088.0 N
+   campFire (loose) at -247.0 E, 2085.0 N
+   stoneBench (loose) at -245.5 E, 2012.0 N
+   waterBarrel (loose) at -245.0 E, 2009.0 N
+   walkingSticks (loose) at -245.0 E, 2014.5 N
+   stoneBench (loose) at -247.5 E, 1958.0 N
+   seatStone (loose) at -246.0 E, 1955.0 N
+   stoneLantern (loose) at -248.0 E, 1960.5 N
+   guide rope along placebellTemple: 4 posts, 3 lengths of rope
+   guide rope along bell: 19 posts, 15 lengths of rope
+   guide rope along azure: 55 posts, 42 lengths of rope
+## kunlun: before 1, now 3, new 2
+   wallStumpA (the outer wall in stumps) at 7908.0 E, 1036.0 N
+   rubbleHeap (rubble round each ruin) at 8033.0 E, 1024.0 N
+## emberWastes: before 5, now 44, new 39
+   pillFurnaceRow (loose) at 6157.0 E, -479.0 N
+   pillFurnaceRow (loose) at 6175.0 E, -455.0 N
+   kilnChimney (loose) at 6160.0 E, -474.0 N
+   kilnChimney (loose) at 6161.0 E, -465.0 N
+   kilnChimney (loose) at 6165.0 E, -461.0 N
+   kilnChimney (loose) at 6154.0 E, -467.0 N
+   kilnChimney (loose) at 6172.0 E, -457.0 N
+   woodPile (loose) at 6150.0 E, -472.0 N
+   limeKilnOld (loose) at 6005.0 E, -562.0 N
+   longKilnA (loose) at 5994.0 E, -545.0 N
+   potRack (loose) at 5987.0 E, -565.0 N
+   potterWheel (loose) at 5982.0 E, -569.0 N
+   potClay (loose) at 5981.0 E, -575.0 N
+   goodsCartPots (loose) at 5973.0 E, -565.0 N
+   glassCrustA (loose) at 5449.9 E, -1882.6 N
+   glassCrustB (loose) at 5455.5 E, -1887.0 N
+   glassCrustA (loose) at 5458.6 E, -1900.6 N
+   glassCrustB (loose) at 5455.5 E, -1907.0 N
+   glassCrustA (loose) at 5449.9 E, -1911.4 N
+   glassCrustB (loose) at 5436.1 E, -1911.4 N
+   glassCrustA (loose) at 5430.5 E, -1907.0 N
+   glassCrustA (loose) at 5427.4 E, -1900.6 N
+   glassCrustB (loose) at 5427.4 E, -1893.4 N
+   glassCrustA (loose) at 5430.5 E, -1887.0 N
+   glassCrustA (loose) at 5436.1 E, -1882.6 N
+   glassCrustA (loose) at 7355.0 E, -611.0 N
+   glassCrustA (loose) at 7363.3 E, -612.3 N
+   glassCrustB (loose) at 7382.0 E, -638.0 N
+   glassCrustA (loose) at 7363.3 E, -663.7 N
+   glassCrustA (loose) at 7355.0 E, -665.0 N
+   glassCrustB (loose) at 7346.7 E, -663.7 N
+   glassCrustA (loose) at 7339.1 E, -659.8 N
+   glassCrustB (loose) at 7329.3 E, -646.3 N
+   glassCrustA (loose) at 7328.0 E, -638.0 N
+## ghostlightFens: before 47, now 54, new 8
+   lanternFallen (the Brides' Causeway) at -1775.6 E, -5537.8 N
+   clothTornRed (the Brides' Causeway) at -1551.5 E, -5827.2 N
+   lanternFallen (the Brides' Causeway) at -1276.8 E, -6272.3 N
+   whiteShrine (loose) at -1685.7 E, -5637.0 N
+   whiteShrine (loose) at -1555.2 E, -5824.3 N
+## fallenBattlefield: before 0, now 11, new 11
+   wallStumpA (loose) at 2196.2 E, -3124.4 N
+   treeSnapped (loose) at 2360.2 E, -3616.3 N
+   shieldWall (loose) at 3512.0 E, -3269.8 N
+   shieldWall (loose) at 3512.0 E, -3288.4 N
+   shieldWall (loose) at 3512.0 E, -3320.9 N
+## cloudpiercer: before 0, now 17, new 17
+   the stair that goes down (stairThatGoesDownSteps1): NO SIDE of its end at 10647 E, 2995 N is level with the ground, 1.4 m at the best
+   pebblesC (loose) at 7214.0 E, 2789.0 N
+   pebblesC (loose) at 7263.0 E, 2791.0 N
+   pebblesC (loose) at 7327.0 E, 2808.0 N
+   pebblesC (loose) at 8315.0 E, 2192.0 N
+   boulderSplit (loose) at 8290.0 E, 2033.0 N
+   pebblesC (loose) at 8285.0 E, 2035.0 N
+   boulderSplit (loose) at 8348.0 E, 2396.0 N
+   pebblesC (loose) at 8343.0 E, 2398.0 N
+   pebblesC (loose) at 9470.0 E, 1939.0 N
+   pebblesC (loose) at 6904.0 E, 2654.0 N
+   pebblesC (loose) at 8143.0 E, 2926.0 N
