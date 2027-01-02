@@ -84,10 +84,13 @@ if not REH:
     run('first-stair', 'first', 'second', 1, 3, 20, 'first-stair', T, [], ['-savecheck', 'road', '-route', '{here}/views/first-stair.txt', '-only', 'stair', '-every', '10']) # down and up again
     run('first-gates', 'first', 'second', 1, 3, 20, 'first-gates', T, [], ['-savecheck', 'lastlands', '-only', 'yardgates', '-land', 'azureFoothills', '-shots'])
     run('first-moon-door', 'first', 'second', 1, 3, 20, 'first-moon-door', NEW, [], ['-savecheck', 'lastlands', '-only', 'bloodmoondoor', '-land', 'blackwindMarsh', '-shots'])
-    for n, l, places, m in (('first-hours', 'ghostlightFens', 'eelward,craneFlats', 12), ('first-rock-village', 'thousandIsles', 'hollowRock', 8), ('first-moon-island', 'blackwindMarsh', 'moonIsland', 10), ('first-level-water', 'ghostlightFens', 'hallOfLevelWater,reedWalkersLine', 20)):
+    for n, l, places, m in (('first-hours', 'ghostlightFens', 'eelward,craneFlats', 12), ('first-rock-village', 'thousandIsles', 'hollowRock', 8), ('first-moon-island', 'blackwindMarsh', 'moonIsland', 10), ('first-level-water', 'ghostlightFens', 'hallOfLevelWater,reedWalkersLine', 20),
+        # played again: the check looked for people where their day begins, not where they are (mended on 2 January, after the first nine starts)
+        ('first-hours-again', 'ghostlightFens', 'eelward,craneFlats', 12), ('first-rock-village-again', 'thousandIsles', 'hollowRock', 5)):
         ids = [l + ':' + q for q in places.split(',')]; gone = [q for q in ids if not any(s['id'] == q for s in SPOTS)]
         if gone: sys.exit('no such place: ' + ', '.join(gone))
         run(n, 'first', 'second', 1, m, 45, n, NEW, ['ready ' + l, 'stock %s --fetch all' % l], EV + ['-land', l, '-places', ','.join(ids), '-rounds', '2', '-minutes', '35'])
+    run('first-moon-door-again', 'first', 'second', 1, 3, 20, 'first-moon-door-again', NEW, [], ['-savecheck', 'lastlands', '-only', 'bloodmoondoor', '-land', 'blackwindMarsh', '-shots']) # it waited for the hall's rooms where they do not come yet
     run('first-capitals', 'first', 'main', 1, 6, 30, 'first-capitals', T, [], ['-savecheck', 'views', '-views', '{here}/views/first-capitals.txt'], alone=True)
     last0 = ['-savecheck', 'lastlands', '-only', 'ranks', '-shots']; run('first-ranks', 'first', 'main', 1, 4, 20, 'first-ranks', T, [], last0, alone=True)
 
@@ -96,6 +99,8 @@ for l in ALL:
     first, more = [[s['id'] for s in SPOTS if land(s['id']) == l and (REH or (s['id'] in NEED) == yes)] for yes in (True, False)]
     for name, at, late in (('every-' + l, first, 0), ('every-more-' + l, [] if REH else more, 1)):
         if at: run(name, 'every', PC[l], 1, minutes(counted(lambda q: q in at)), 110, 'every-' + l, None if late else NEW, [] if late else ['ready ' + l, 'stock %s --fetch all' % l], EV + ['-land', l] + ([] if REH else ['-places', ','.join(at)]) + ['-rounds', '6', '-minutes', '80'], rows=[] if late else rows_click(l), again_until_whole=8, tries=4, late=late, **(dict(needs='every-' + l) if late else {}))
+    # Willowmere was whole before the check was mended: once more round with the same cultivator, and only what was not clicked is clicked.
+    if l == 'willowmere' and not REH: run('every-again-' + l, 'every', PC[l], 1, 45, 110, 'every-' + l, None, [], EV + ['-land', l, '-places', ','.join(first), '-rounds', '4', '-minutes', '80'], rows=rows_click(l), again_until_whole=4, tries=4, needs='every-' + l)
 # ---- 2. the same one 21 days later: orders fetched, what goes on after days, and the days of the feasts
 for l in ALL:
     run('later-' + l, 'later', PC[l], 1, minutes(count[l]) * 0.12, 60, 'every-' + l, None, ['stock ' + l, 'away 21'], EV + ['-land', l, '-rounds', '2', '-minutes', '35'], rows=rows_click(l), needs='every-' + l)
@@ -178,7 +183,7 @@ run('keep', 'saves', 'main', 1, 3, 30, script=['python', '{here}/quiet.py', 'run
 TALE = ['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/stories/story-check.py']
 for l in ALL: run('story-' + l, 'stories', PC[l], 2, 8, 50, script=TALE + ['big-' + l, l, '--', '-shots'])
 for l in ('cloudpiercer', 'southernWilds', 'willowmere', 'blackwindMarsh', 'emberWastes', 'kunlun'): run('story-slain-' + l, 'stories', PC[l], 2, 4, 30, script=TALE + ['bigslain-' + l, 'slain', l, '--', '-shots'])
-for l in ALL: run('fights-' + l, 'fights', PC[l], 2 if l in CONF['built_again'] + TOO + ['azureFoothills', 'redDust', 'venomJungle'] else 3, 6, 25, 'fights-' + l, '-', [], ['-testcultivator', '-savecheck', 'fights', '-land', l, '-shots'])
+for l in ALL: run('fights-' + l, 'fights', PC[l], 2 if l in CONF['built_again'] + TOO + ['azureFoothills', 'redDust', 'venomJungle'] else 3, 6, 25, 'fights-' + l, T, [], ['-savecheck', 'fights', '-land', l, '-shots'])
 last('bouts', 'fights', 'second', 2, 8)
 for l in ALL: run('kings-' + l, 'mouse', PC[l], 3, 4, 30, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/hunts/lairs-check.py', '--lairs', l, '--kings'], front=True)
 run('hunts', 'mouse', 'second', 2, 6, 30, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/hunts/hunts-check.py', '-shots'], front=True)
