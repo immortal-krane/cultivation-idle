@@ -1,25 +1,70 @@
+diff --git a/src/steam/checks/reach.ts b/src/steam/checks/reach.ts
+index 3dfb8519e..84abbb551 100644
+--- a/src/steam/checks/reach.ts
++++ b/src/steam/checks/reach.ts
+@@ -67,8 +67,10 @@ export class Reach {
+   private readonly days = new Map<string, boolean>();
+   private grew = false;
+   readonly g: Graph;
+-  constructor(g: Graph) {
++  /** `had`: what can be had and done already, from elsewhere. */
++  constructor(g: Graph, had: ReadonlyMap<string, Way[]> = new Map()) {
+     this.g = g;
++    for (const [fact, ways] of had) this.facts.set(fact, ways);
+     this.events = new Map(g.events.map((e) => [e.id, e]));
+     this.roams = new Map(g.defs.roams.map((r) => [r.id, r]));
+     for (const id of g.given) this.add(`did ${id}`, FREE);
+@@ -327,16 +329,18 @@ export class Reach {
+         const at = `${spot.id}.${who.id}`;
+         if (who.seen || who.comes || who.hours) out.push({ at, when: [], spot, who });
+         who.lines.forEach((l, i) => { if (l.when || l.hours || l.sky) out.push({ at: `${at} lines[${i}]`, when: l.when ?? [], spot, who, ...(l.hours && { hours: [l.hours] }), sky: l.sky }); });
+-        for (const q of who.asks ?? []) if (q.when) out.push({ at: `${at} asks.${q.id}`, when: q.when, spot, who });
++        for (const q of who.asks ?? []) { if (q.when) out.push({ at: `${at} asks.${q.id}`, when: q.when, spot, who }); (q.by ?? []).forEach((b, i) => out.push({ at: `${at} asks.${q.id} by[${i}]`, when: [...(q.when ?? []), ...b.when], spot, who })); }
+         works(at, spot, who.works, { who });
+       }
+       for (const x of spot.things) {
+         const at = `${spot.id}.${x.id}`, before = x.hidden?.until ?? [];
+         if (before.length) out.push({ at, when: before, spot });
+         x.text.forEach((t, i) => { if (t.when) out.push({ at: `${at} text[${i}]`, when: [...before, ...t.when], spot }); });
++        for (const q of x.asks ?? []) if (q.when) out.push({ at: `${at} asks.${q.id}`, when: [...before, ...q.when], spot });
+         works(at, spot, x.works, {}, before);
+       }
+       for (const c of spot.changed ?? []) out.push({ at: `${spot.id} changed.${c.id}`, when: c.when, spot });
++      for (const c of spot.doors ?? []) out.push({ at: `${spot.id} doors.${c.id}`, when: c.when, spot });
+     }
+     const of = new Map(this.g.spots.map((x) => [x.id, x])), { defs } = this.g;
+     const def = (d: { id: string; place: string }, what: string, when: Ask[] | undefined) => { if (when) out.push({ at: `${d.id} ${what}`, when, spot: of.get(d.place) ?? NOWHERE }); };
 diff --git a/src/steam/doorSpot.test.ts b/src/steam/doorSpot.test.ts
-index 110963725..0a8c2ba4a 100644
+index 110963725..47b18df90 100644
 --- a/src/steam/doorSpot.test.ts
 +++ b/src/steam/doorSpot.test.ts
-@@ -20,7 +20,8 @@ import type { PlaceNow } from './doorSpot';
+@@ -20,10 +20,12 @@ import type { PlaceNow } from './doorSpot';
  import * as steam from './engine';
  import type { Came, Near } from './page';
  import { YARD, YARD_ID, YARD_TASKS } from './spots/invented';
 -import { SPOT_BY_ID } from './spots/run';
 +import { all, SPOT_BY_ID } from './spots/run';
-+import { HALL_ASKS, HALL_FOR, STONE_ASKS } from './spots/doorAndRoot';
++import { HALL_ASKS, HALL_FOR, HALL_STRING, STONE_ASKS } from './spots/doorAndRoot';
++import { withMore } from './works/merge';
  import type { Service, Spot, SpotThing } from './spots/types';
  import { TASK_BY_ID } from './tasks/list';
- import { nextDay, open, play, setClock, state } from './tasks/playing';
-@@ -55,6 +56,44 @@ afterEach(() => {
+-import { nextDay, open, play, setClock, state } from './tasks/playing';
++import { nextDay, open, play, reopen, setClock, state } from './tasks/playing';
+ 
+ const id = (what: string, hour: number | '' = 12) => `${YARD_ID}.${what}${hour === '' ? '' : `@${hour}`}`;
+ const near = (what: string, hour?: number | '') => JSON.parse(steam.beside('spot', id(what, hour))) as Near;
+@@ -55,6 +57,77 @@ afterEach(() => {
    vi.useRealTimers();
  });
  
 +describe('a door that asks, and a stone that knows one’s root', () => {
++  /** The steps of the yard as the hall's door, with what the second layer lays over it. */
++  const hall = (pass: string) => lay((x) => {
++    const first = { id: x.things[0].id, name: 'The steps', use: 'Look up', text: [{ says: ['Two guards look at you.'] }], asks: HALL_ASKS }, string = HALL_STRING.map((a) => ({ ...a, when: [{ did: pass }] }));
++    x.things[0] = withMore({ ...x, things: [first] }, { id: x.id, things: { [first.id]: { asks: string } } }).things[0];
++  });
 +  it('asks first, and gives the answers only after the knock', () => {
-+    const open = HALL_ASKS!.map((a) => (a.id === 'string' ? { ...a, when: [{ did: 'nobody:ever.did' }] } : a));
-+    lay((x) => { x.things[0] = { id: x.things[0].id, name: 'The steps', use: 'Look up', text: [{ says: ['Two guards look at you.'] }], asks: open }; });
++    hall('nobody:ever.did');
 +    const thing = SPOT_BY_ID.get(YARD_ID)!.things[0].id;
 +    expect(labels(speak(thing))).toContain('Knock');
 +    expect(labels(speak(thing))).not.toContain('It is for me');
@@ -33,24 +78,53 @@ index 110963725..0a8c2ba4a 100644
 +    expect(labels(told)).toContain('Knock');
 +    expect(answer(thing, 'ask:wait').page!.text.join()).toBe('Two guards look at you.'); // not theirs to press
 +  });
-+  it('opens to an Outer Disciple of the Blood Moon, and to nobody of another sect or below that rank', () => {
-+    const s = state(), fits = () => all(s, SPOT_BY_ID.get(YARD_ID)!, HALL_FOR);
-+    s.sect.id = null; expect(fits()).toBe(false);
-+    s.sect.id = 'bloodMoon'; s.sect.rank = 0; expect(fits()).toBe(false);
-+    s.sect.rank = 1; expect(fits()).toBe(true);
-+    s.sect.id = 'azureCloud'; expect(fits()).toBe(false);
++  it('takes the red string of whoever was let in at the gate, and of nobody before', () => {
++    expect(HALL_STRING.map((a) => a.when)).toEqual([[{ did: 'blackwindMarsh:moonGate.pass' }]]);
++    hall(ROPE.id);
++    const thing = SPOT_BY_ID.get(YARD_ID)!.things[0].id;
++    expect(labels(answer(thing, 'ask:knock'))).not.toContain('Show the red string');
++    play(ROPE, 0, { pages: [], words: [] });
++    expect(labels(answer(thing, 'ask:knock'))).toContain('Show the red string');
++    expect(answer(thing, 'ask:string').page!.text).toEqual([HALL_STRING[0].says]);
 +  });
-+  it('has one answer for every root there is, and never two', () => {
-+    const s = state(), fit = () => STONE_ASKS.filter((a) => all(s, SPOT_BY_ID.get(YARD_ID)!, a.when)).map((a) => a.id);
-+    const born = (grade: typeof s.player.root.grade, ...elements: (typeof s.player.root.elements)[number]['element'][]) => { s.player.root = { grade, elements: elements.map((element) => ({ element, purity: 50 })) }; return fit(); };
-+    expect(born('heavenly', 'fire')).toEqual(['stoneHeaven']);
-+    expect(born('variant', 'lightning')).toEqual(['stoneLightning']);
-+    expect(born('variant', 'ice')).toEqual(['stoneIce']);
-+    expect(born('variant', 'wind')).toEqual(['stoneWind']);
-+    expect(born('earth', 'fire', 'wood')).toEqual(['stoneEarth']);
-+    expect(born('human', 'fire', 'wood', 'water')).toEqual(['stoneHuman']);
-+    expect(born('mixed', 'fire', 'wood', 'water', 'metal')).toEqual(['stoneMixed']);
-+    expect(born('pseudo', 'fire', 'wood', 'water', 'metal', 'earth')).toEqual(['stonePseudo']);
++  it('opens to an Outer Disciple of the Blood Moon, and shuts again when they leave the sect or fall in rank', () => {
++    lay((x) => { x.doors = [{ id: 'hallOpen', when: HALL_FOR }]; });
++    /** Loaded as they are: the door is read from that and never from the save. */
++    const as = (sect: string | null, rank: number): boolean => { const s = state(); Object.assign(s.sect, { id: sect, rank }); reopen(s); return open(); };
++    const open = (): boolean => { const { there, gone } = now()[0]; expect(there.includes('hallOpen')).toBe(!gone.includes('hallOpen')); return there.includes('hallOpen'); };
++    expect(as(null, 0)).toBe(false);
++    expect(as('bloodMoon', 0)).toBe(false);
++    expect(as('bloodMoon', 1)).toBe(true);
++    expect(as('bloodMoon', 2)).toBe(true);
++    expect(as('bloodMoon', 0)).toBe(false); // fell in rank
++    expect(as('azureCloud', 1)).toBe(false);
++    expect(as('bloodMoon', 1)).toBe(true);
++    expect(as(null, 0)).toBe(false); // left
++  });
++  it('shows every root its own words under one button, and never two', () => {
++    lay((x) => { x.people[0].asks = STONE_ASKS; });
++    const who = SPOT_BY_ID.get(YARD_ID)!.people[0].id, { says: first, by } = STONE_ASKS[0], seen = new Set<string>();
++    const born = (begins: string, grade: GameState['player']['root']['grade'], ...elements: GameState['player']['root']['elements'][number]['element'][]) => {
++      const s = state();
++      s.player.root = { grade, elements: elements.map((element) => ({ element, purity: 50 })) };
++      reopen(s);
++      expect(by!.filter((b) => all(s, SPOT_BY_ID.get(YARD_ID)!, b.when))).toHaveLength(1);
++      expect(labels(speak(who)).filter((x) => x === 'Hold the old testing stone')).toHaveLength(1);
++      const text = answer(who, 'ask:stone').page!.text;
++      expect(text).toHaveLength(1);
++      expect(text[0].startsWith(`${first} ${begins}`), text[0]).toBe(true);
++      seen.add(text[0]);
++    };
++    born('One colour', 'heavenly', 'fire');
++    born('It does not light. It ticks', 'variant', 'lightning');
++    born('It does not light. When you try', 'variant', 'ice');
++    born('It does not light. Every flame', 'variant', 'wind');
++    born('Two colours', 'earth', 'fire', 'wood');
++    born('Three colours', 'human', 'fire', 'wood', 'water');
++    born('Four colours', 'mixed', 'fire', 'wood', 'water', 'metal');
++    born('All five', 'pseudo', 'fire', 'wood', 'water', 'metal', 'earth');
++    expect(seen.size).toBe(8);
++    expect([...seen].sort()).toEqual(by!.map((b) => `${first} ${b.says}`).sort());
 +  });
 +});
 +
@@ -58,9 +132,18 @@ index 110963725..0a8c2ba4a 100644
    it('is spoken with by name, says the stranger’s line first and knows them the day after', () => {
      expect(near('keeper')).toEqual({ line: 'Speak with Old Invented Wen', under: 'Keeps the yard.', key: true, done: false });
 diff --git a/src/steam/doorSpot.ts b/src/steam/doorSpot.ts
-index f8a502c9a..3ddb31611 100644
+index f8a502c9a..e50bbeb42 100644
 --- a/src/steam/doorSpot.ts
 +++ b/src/steam/doorSpot.ts
+@@ -35,7 +35,7 @@ import { hear, hearButton, tells as hears } from './living/run';
+ import { BOATS } from './mapWords';
+ import { button, came, chronicled, LONG, plain, refused, type Button, type Came, type Near, type Page } from './page';
+ import { all, at, isHere, landOf, lineOf, metId, nextStep, personOf, shown, SPOT_BY_ID, standing, STANDING, textOf, thingOf } from './spots/run';
+-import type { Service, Spot, SpotPerson, SpotThing } from './spots/types';
++import type { Ask, Service, Spot, SpotPerson, SpotThing } from './spots/types';
+ import type { Ctx } from './works/registry';
+ import { forHere, isUsed, noteUsed, theirs } from './tasks/keeps';
+ import { TASK_BY_ID } from './tasks/list';
 @@ -110,7 +110,9 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
    if (verb === 'task') return offers(s, a).includes(taskIn(pressed)) ? taskUnder(g, a.said, pressed, back(a)) : came({ page: homePage(g, a) });
    if (verb === 'ask') {
@@ -72,19 +155,25 @@ index f8a502c9a..3ddb31611 100644
    }
    if (pressed === 'hear' && a.p && hears(a.spot, a.p)) {
      const told = hear(g, at(a.spot, a.p.id), a.land, a.spot.id);
-@@ -145,7 +147,10 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
+@@ -145,7 +147,16 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
  
  // ---- Somebody, or something
  
 -const asked = (s: GameState, a: At) => (a.p?.asks ?? []).filter((q) => all(s, a.spot, q.when));
 +type Try = NonNullable<SpotThing['asks']>[number];
 +/** What can be asked of them, or tried with it, now. Those of a thing that come `under` another are on that one's page. */
-+const asked = (s: GameState, a: At): Try[] => ((a.p ?? a.x)!.asks ?? [] as Try[]).filter((q: Try) => all(s, a.spot, q.when));
++/** As it is answered to them: an answer that goes on by what they are, with what fits them; nothing when none does. */
++const toldTo = (s: GameState, a: At, q: Try & { by?: { when: Ask[]; says: string }[] }): Try[] => {
++  if (!q.by) return [q];
++  const fits = q.by.find((b) => all(s, a.spot, b.when));
++  return fits ? [{ ...q, says: `${q.says} ${fits.says}` }] : [];
++};
++const asked = (s: GameState, a: At): Try[] => ((a.p ?? a.x)!.asks ?? [] as Try[]).filter((q: Try) => all(s, a.spot, q.when)).flatMap((q: Try) => toldTo(s, a, q));
 +const tryButtons = (s: GameState, a: At, under?: string) => asked(s, a).filter((q) => q.under === under).map((q) => button(`ask:${q.id}`, q.ask));
  
  /** What can be taken up: a task shows once what it waits for is done, so that nobody reads a list of shut doors. */
  function offers(s: GameState, a: At): string[] {
-@@ -174,7 +179,7 @@ function ownPage(g: Game, a: At): Page {
+@@ -174,7 +185,7 @@ function ownPage(g: Game, a: At): Page {
      text: a.p ? [quoted(lineOf(s, a.spot, a.p.lines, a.hour))] : textOf(s, a.spot, a.x!),
      notes: step ? [step] : [],
      buttons: [
@@ -93,8 +182,32 @@ index f8a502c9a..3ddb31611 100644
        ...taskButtons(g, offers(s, a)),
        ...(w.serves ?? []).map((k) => { const why = closed(g, a, k); return button(`serve:${k}`, WORDS[k], why || told(g, a, k), !why); }),
        ...worksShown(g, a.spot, w, ctx(a)).map(({ work, i }) => workButton(g, a.spot, work, i, ctx(a))),
+@@ -328,7 +339,7 @@ export interface PlaceNow {
+   /** What can be pressed. A hidden thing that only hints is not here but in `hints`. */
+   things: string[];
+   hints: string[];
+-  /** The objects of `changed` that are there now, and those that are not. */
++  /** The objects of `changed` that are there now and the `doors` that stand open to them, and those that are not. */
+   there: string[];
+   gone: string[];
+ }
+@@ -338,12 +349,12 @@ export function spotsNow(g: Game, land: string, hour: number): { land: string; f
+   const h = hour >= 0 && hour <= 24 ? hour % 24 : NaN;
+   const places = [...SPOT_BY_ID.values()].filter((x) => landOf(x) === land).map((spot): PlaceNow => {
+     const seen = spot.things.filter((x) => shown(s, spot, x));
+-    const there = (spot.changed ?? []).filter((c) => all(s, spot, c.when));
++    const objects = [...(spot.changed ?? []), ...(spot.doors ?? [])], there = objects.filter((c) => all(s, spot, c.when));
+     return {
+       id: spot.id,
+       people: spot.people.filter((p) => isHere(s, spot, p, h)).map((p) => ({ id: p.id, name: p.name, look: p.look, ...(p.faint && { faint: true as const }) })),
+       things: seen.map((x) => x.id), hints: spot.things.filter((x) => !seen.includes(x) && x.hidden?.hint).map((x) => x.id),
+-      there: there.map((c) => c.id), gone: (spot.changed ?? []).filter((c) => !there.includes(c)).map((c) => c.id),
++      there: there.map((c) => c.id), gone: objects.filter((c) => !there.includes(c)).map((c) => c.id),
+     };
+   });
+   // `feather`: with one in the ring the client lets it turn when somebody faint is near. `marked`: places of this land that a keepsake showed the way to, found or not.
 diff --git a/src/steam/spots/close.ts b/src/steam/spots/close.ts
-index 2ae11d7d6..976089fdb 100644
+index 2ae11d7d6..6427bbcba 100644
 --- a/src/steam/spots/close.ts
 +++ b/src/steam/spots/close.ts
 @@ -90,7 +90,7 @@ function without(x: Ship, held: ReadonlySet<string>): Ship {
@@ -106,12 +219,64 @@ index 2ae11d7d6..976089fdb 100644
    };
    const task = (t: Task): Task => {
      const uses = usesOf(t).filter(([as]) => on(`task ${t.id} use.${as}`)), one = uses.length === 1 && !uses[0][0];
+@@ -229,6 +229,7 @@ function check(x: Ship, view: Ship, say: (id: string, lacks: Lacks) => void): vo
+       const before = here.hidden?.until ?? [], no = lacks(spot, { when: before });
+       if (no.length) { say(at, no); continue; }
+       t.text.forEach((l, i) => { if (i && l.when) say(`${at} text[${i}]`, lacks(spot, { when: [...before, ...l.when] })); });
++      for (const a of t.asks ?? []) if (a.when) say(`${at} asks.${a.id}`, lacks(spot, { when: [...before, ...a.when] }));
+       offers(at, t.offers);
+       works(at, spot, t.works, before);
+     }
+@@ -315,13 +316,13 @@ const target = (w: Work): string => { const v = Object.entries(w).find(([k, id])
+ 
+ // ---- And who would bring it
+ 
+-const CACHE = new WeakMap<object, { full: Ship; from: Reach['from']; }>();
++const CACHE = new WeakMap<object, { full: Ship; from: Reach['from']; facts: Reach['facts'] }>();
+ /** The whole world, as if everything had its yes. */
+ export const everything = (all: Drafts): Yes => ({ places: all.spots.map((s) => s.id), second: all.spots.map((s) => s.id), rooms: ROOM_KINDS.map((k) => k.id), events: LIVING.events.map((e) => e.id), hearsay: [...new Set(all.spots.map((s) => s.id.split(':')[0]))] });
+ function whole(all: Drafts) {
+   const had = CACHE.get(all.spots);
+   if (had) return had;
+-  const full = raw(all, everything(all)), now = { full, from: new Reach(graphOf(full)).from };
++  const full = raw(all, everything(all)), most = new Reach(graphOf(full)), now = { full, from: most.from, facts: most.facts };
+   CACHE.set(all.spots, now);
+   return now;
+ }
+@@ -359,6 +360,18 @@ function unitOf(all: Drafts, yes: Yes, src: string): string {
+   if (!yes.second.includes(place) && !firstLayer(all).has(src)) return `${place} (second layer)`;
+   return '';
+ }
++const ALONE = new WeakMap<object, Reach['from']>();
++/**
++ * Somebody of the first layer may have what gives it from the second: a glass blower who stands there and is not yet at work. Told by
++ * the first layer alone, in a world that wants for nothing: whoever does not bring it there brings it by their second.
++ */
++function bySecond(all: Drafts, yes: Yes, src: string, fact: string): string {
++  const place = placeOf(src);
++  if (!yes.places.includes(place) || yes.second.includes(place) || !firstLayer(all).has(src)) return '';
++  const alone = ALONE.get(all.spots) ?? new Reach(graphOf(raw(all, { ...everything(all), second: [] })), whole(all).facts).from;
++  ALONE.set(all.spots, alone);
++  return whole(all).from.get(fact)?.has(src) && !alone.get(fact)?.has(src) ? `${place} (second layer)` : '';
++}
+ const KINDS = new Map<string, string[]>();
+ /** The kinds of house that lead to a definition of theirs. Empty when one of them has its yes. */
+ function houseOf(yes: Yes, id: string): string {
+@@ -408,6 +421,8 @@ function unitsOf(all: Drafts, yes: Yes, held: Map<string, Set<string>>, id: stri
+   const out = new Set<string>(), seen = new Set([id]), asked = new Set<string>(), by = bySource(held);
+   const go = (facts: Iterable<string>): void => {
+     for (const f of facts) for (const src of asked.has(f) ? [] : (asked.add(f), sources(all, yes, f))) {
++      const second = src.includes(':') && !src.includes(' ') ? bySecond(all, yes, src, f) : '';
++      if (second) { out.add(second); continue; }
+       if (asked.has(`from ${src}`)) continue;
+       asked.add(`from ${src}`);
+       if (src.startsWith('yes ')) { out.add(src.slice(4)); continue; }
 diff --git a/src/steam/spots/doorAndRoot.ts b/src/steam/spots/doorAndRoot.ts
 new file mode 100644
-index 000000000..24acf7c07
+index 000000000..50c99cc18
 --- /dev/null
 +++ b/src/steam/spots/doorAndRoot.ts
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,36 @@
 +// Two small things of one page each, all their words in this one file: the door of the Blood Moon's great hall, which asks before it
 +// opens (MA11), and the old testing stone, which knows what root one was born with (G36). The owner has read and answered them all
 +// (1 January 2027). Nothing is gained, paid or kept by either. lands/sects.ts has them in their places.
@@ -125,27 +290,31 @@ index 000000000..24acf7c07
 +  { id: 'me', under: 'knock', ask: 'It is for me', says: '“It is always for me,” says the voice. “Just once I should like it to be for somebody else.” The hatch closes.' },
 +  { id: 'mei', under: 'knock', ask: 'I am looking for Clerk Mei', says: '“He is at the gate. You will have walked past him. He will be so pleased.” The hatch closes.' },
 +  { id: 'where', under: 'knock', ask: 'Where may I go, then?', says: '“The stage, the duels, two floors of the tower, and the soup. I should begin with the soup.” The hatch closes, but slowly.' },
-+  { id: 'string', under: 'knock', ask: 'Show the red string', says: 'Two fingers come out and feel the knot. “That says you may be here,” says the voice. “It does not say you may be in here.” The fingers pat your wrist, and go in again.', when: [{ did: 'blackwindMarsh:moonGate.pass' }] },
 +  { id: 'wait', under: 'knock', ask: 'Say nothing, and wait', says: 'Nobody says anything for some time. “Ah,” says the voice. “One of ours.” And the bolt goes back.', when: HALL_FOR },
 +];
 +
-+const ASK = 'Hold the old testing stone';
-+const FIRST = 'It lies between two lamps, no bigger than a plum. “Every head of this sect has held that,” says Uncle Yin. “Three of them lied about it afterwards.” ';
-+const stone = (id: string, when: Ask, says: string): NonNullable<SpotPerson['asks']>[number] => ({ id, ask: ASK, says: FIRST + says, when: [when] });
-+
-+/** One of them is shown, by the root. */
-+export const STONE_ASKS: NonNullable<SpotPerson['asks']> = [
-+  stone('stoneHeaven', { root: 'heavenly' }, 'One colour, and so much of it that the lamps look dirty. Uncle Yin puts his sleeve over it. “Do not do that near a window,” he says.'),
-+  stone('stoneLightning', { root: 'variant', as: 'lightning' }, 'It does not light. It ticks, like a pan cooling, and every hair on your arm stands up. “We had one of those,” says Uncle Yin. “We had a roof, too.”'),
-+  stone('stoneIce', { root: 'variant', as: 'ice' }, 'It does not light. When you try to put it back, it comes up with your hand. “Breathe on it,” says Uncle Yin. “Not you. I will.”'),
-+  stone('stoneWind', { root: 'variant', as: 'wind' }, 'It does not light. Every flame in the hall leans towards you. Uncle Yin waits until they stand straight again. “They do not do that for me,” he says.'),
-+  stone('stoneEarth', { root: 'earth' }, 'Two colours, side by side, and neither pushes. “Every sect has a bed for you,” says Uncle Yin. “Ask which of them has a stove.”'),
-+  stone('stoneHuman', { root: 'human' }, 'Three colours, like washing on a line. “The same as mine,” says Uncle Yin. “It is enough. Nobody ever believes that it is enough.”'),
-+  stone('stoneMixed', { root: 'mixed' }, 'Four colours, all talking at once. “You will be slow,” says Uncle Yin. “So is the lamp oil, and look how far into the night it gets.”'),
-+  stone('stonePseudo', { root: 'pseudo' }, 'All five, and together they are the brown of water in which brushes were washed. “They will have told you what that means,” says Uncle Yin. He moves one of the lamps a little. “They told him, too. Fourth from the left.”'),
++/** With the second layer: its task at the gate is where the string is tied (more/blackwindMarshSect.ts). */
++export const HALL_STRING: NonNullable<SpotThing['asks']> = [
++  { id: 'string', under: 'knock', ask: 'Show the red string', says: 'Two fingers come out and feel the knot. “That says you may be here,” says the voice. “It does not say you may be in here.” The fingers pat your wrist, and go in again.', when: [{ did: 'blackwindMarsh:moonGate.pass' }] },
 +];
++
++/** One button, and what the stone shows goes by the root. */
++export const STONE_ASKS: NonNullable<SpotPerson['asks']> = [{
++  id: 'stone', ask: 'Hold the old testing stone',
++  says: 'It lies between two lamps, no bigger than a plum. “Every head of this sect has held that,” says Uncle Yin. “Three of them lied about it afterwards.”',
++  by: [
++    { when: [{ root: 'heavenly' }], says: 'One colour, and so much of it that the lamps look dirty. Uncle Yin puts his sleeve over it. “Do not do that near a window,” he says.' },
++    { when: [{ root: 'variant', as: 'lightning' }], says: 'It does not light. It ticks, like a pan cooling, and every hair on your arm stands up. “We had one of those,” says Uncle Yin. “We had a roof, too.”' },
++    { when: [{ root: 'variant', as: 'ice' }], says: 'It does not light. When you try to put it back, it comes up with your hand. “Breathe on it,” says Uncle Yin. “Not you. I will.”' },
++    { when: [{ root: 'variant', as: 'wind' }], says: 'It does not light. Every flame in the hall leans towards you. Uncle Yin waits until they stand straight again. “They do not do that for me,” he says.' },
++    { when: [{ root: 'earth' }], says: 'Two colours, side by side, and neither pushes. “Every sect has a bed for you,” says Uncle Yin. “Ask which of them has a stove.”' },
++    { when: [{ root: 'human' }], says: 'Three colours, like washing on a line. “The same as mine,” says Uncle Yin. “It is enough. Nobody ever believes that it is enough.”' },
++    { when: [{ root: 'mixed' }], says: 'Four colours, all talking at once. “You will be slow,” says Uncle Yin. “So is the lamp oil, and look how far into the night it gets.”' },
++    { when: [{ root: 'pseudo' }], says: 'All five, and together they are the brown of water in which brushes were washed. “They will have told you what that means,” says Uncle Yin. He moves one of the lamps a little. “They told him, too. Fourth from the left.”' },
++  ],
++}];
 diff --git a/src/steam/spots/faults.ts b/src/steam/spots/faults.ts
-index cbd353857..b6e1b681d 100644
+index cbd353857..52768fee7 100644
 --- a/src/steam/spots/faults.ts
 +++ b/src/steam/spots/faults.ts
 @@ -5,6 +5,7 @@
@@ -164,7 +333,19 @@ index cbd353857..b6e1b681d 100644
          else if ('craft' in a) { if (!Object.hasOwn(CRAFTS, a.craft) || ![1, 2, 3, 4].includes(a.rank)) bad(at, `there is no craft "${a.craft}" with a rank ${a.rank}: 1 to 4`); }
          else if ('made' in a) { if (!Object.hasOwn(PIECE_BY_ID, a.made)) bad(at, `no craft has a piece "${a.made}"`); }
          else if ('owns' in a) { if (!['house', 'boat'].includes(a.owns)) bad(at, `nobody can own a "${a.owns as string}" here`); }
-@@ -399,7 +401,16 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
+@@ -370,7 +372,10 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
+         for (const a of p.asks ?? []) {
+           asks(`${who} asks.${a.id}`, spot, a.when);
+           if (a.ask.length > LABEL) bad(`${who} asks.${a.id}`, `"${a.ask}" is ${a.ask.length} letters long, and ${LABEL} fit on a button`);
+-          if (a.says.length > PAGE) bad(`${who} asks.${a.id}`, `the answer is ${a.says.length} letters long, and ${PAGE} fit`);
++          const most = Math.max(0, ...(a.by ?? []).map((b) => b.says.length + 1)) + a.says.length;
++          if (most > PAGE) bad(`${who} asks.${a.id}`, `the answer is ${most} letters long, and ${PAGE} fit`);
++          if (a.by && (a.by.length < 2 || a.by.some((b) => !b.says || !b.when.length))) bad(`${who} asks.${a.id}`, 'goes on in two ways or more, and each has its words and whom it is for');
++          (a.by ?? []).forEach((b, i) => asks(`${who} asks.${a.id} by[${i}]`, spot, b.when));
+         }
+         if (badHours(p.hours)) bad(`${who} hours`, 'hours that are none');
+         else if (p.hours) p.lines.forEach((l, i) => { if (l.hours && !badHours(l.hours) && !HOURS.some((h) => inHours(h, l.hours!) && inHours(h, p.hours!))) bad(`${who} lines[${i}]`, 'is said at hours when they are not here'); });
+@@ -399,7 +404,16 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
            const long = t.says.join('').length;
            if (long > PAGE) bad(`${what} text[${i}]`, `is ${long} letters long, and ${PAGE} fit on a page`);
          });
@@ -182,8 +363,20 @@ index cbd353857..b6e1b681d 100644
          if (rows > ROWS_IN_ALL || (rows > ROWS && !world.more?.has(spot.id))) bad(what, `has ${rows} buttons, and ${ROWS} fit`);
          if (x.hidden) { asks(`${what} hidden`, spot, x.hidden.until); if (!x.hidden.until.length) bad(`${what} hidden`, 'waits for nothing'); if (x.hidden.until.some((a) => 'read' in a && a.read === x.id)) bad(`${what} hidden`, 'waits to be read before it can be seen'); }
          offers(what, x);
+@@ -408,9 +422,10 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
+       }
+       const more = world.more?.get(spot.id);
+       if (more) { moreFaults(more, spot, withWorld); written4(`${at} more`, { ...more, people: undefined, things: undefined, newPeople: undefined, newThings: undefined, tasks: undefined }); }
+-      const objects = (spot.changed ?? []).map((c) => c.id);
++      const objects = [...(spot.changed ?? []), ...(spot.doors ?? [])].map((c) => c.id);
+       if (new Set(objects).size !== objects.length || objects.some((x) => !WORD.test(x))) bad(`${at} changed`, 'each object wants a short id of its own');
+       for (const c of spot.changed ?? []) { asks(`${at} changed.${c.id}`, spot, c.when); if (!c.when.length) bad(`${at} changed.${c.id}`, 'waits for nothing, so it never changes'); }
++      for (const c of spot.doors ?? []) { asks(`${at} doors.${c.id}`, spot, c.when); if (!c.when.length) bad(`${at} doors.${c.id}`, 'is open to everybody, so it is no door that asks'); }
+       // The names the owner reads in PLACES-TO-READ.md are the names here.
+       const people = namesIn(world.words[spot.id]?.people ?? '', placeNames);
+       const here = spot.people.map((p) => p.name);
 diff --git a/src/steam/spots/lands/sects.ts b/src/steam/spots/lands/sects.ts
-index 139f34207..372551259 100644
+index 139f34207..668a5485d 100644
 --- a/src/steam/spots/lands/sects.ts
 +++ b/src/steam/spots/lands/sects.ts
 @@ -8,6 +8,7 @@
@@ -210,10 +403,43 @@ index 139f34207..372551259 100644
 -      ] },
 +      ], asks: HALL_ASKS },
      ],
-+    changed: [{ id: 'hallOpen', when: HALL_FOR }],
++    doors: [{ id: 'hallOpen', when: HALL_FOR }],
    },
    {
      id: `${MOON}Piles`,
+diff --git a/src/steam/spots/more/blackwindMarshSect.ts b/src/steam/spots/more/blackwindMarshSect.ts
+index 4d7c1f47d..82b3e9276 100644
+--- a/src/steam/spots/more/blackwindMarshSect.ts
++++ b/src/steam/spots/more/blackwindMarshSect.ts
+@@ -1,6 +1,7 @@
+ // DRAFTS: the second layer of Blood Moon Palace and of the four towns of the Blackwind Marsh (docs/world-plan/improve/HOW.md).
+ // Nothing of the game may import this file. The wild places of the marsh are in blackwindMarsh.ts.
+ import type { Hours, Mark } from '../../tasks/types';
++import { HALL_STRING } from '../doorAndRoot';
+ import type { Ask } from '../types';
+ import type { More } from '../../works/types';
+ 
+@@ -72,6 +73,7 @@ export const MORE: More[] = [
+       hongzhi: { offers: [`${ISLAND}.below`], lines: [{ says: 'You went down there. On purpose! And it was only a cellar? With shelves? I am going to tell the one below. He will be so relieved.', when: [{ did: `${ISLAND}.below` }] }] },
+       shiyan: { asks: [{ id: 'head', ask: 'Ask whether the head ever comes out here', says: 'For an oath, no. For a breaking, yes. He stands at the back, in an ordinary coat, and nobody turns round, because nobody wants to be the one who has noticed. Afterwards he asks me how I spelt the name.' }] },
+     },
++    things: { hall: { asks: HALL_STRING } },
+     newThings: [
+       { id: 'gallery', by: 'hall', name: 'The gallery of the great hall', use: 'Go in and stand at the back', hidden: { until: ofMoon(1), hint: 'The two guards look past you at the same spot in the air. That is the great hall, and it is for Outer Disciples.' }, text: [
+         { says: ['Black pillars, black boards, and a chair at the far end with nobody in it. The six elders are standing round it and speaking to it. From time to time they stop, exactly as if it had answered.', 'Then you see him. Ye Wushuang is sitting on the steps at the side, with a cup of tea, and is listening to what they say when they think that they are talking to him.'] },
+diff --git a/src/steam/spots/more/waiting/lay.ts b/src/steam/spots/more/waiting/lay.ts
+index 314b092ce..47517c139 100644
+--- a/src/steam/spots/more/waiting/lay.ts
++++ b/src/steam/spots/more/waiting/lay.ts
+@@ -8,7 +8,7 @@ export interface Waiting { id: string; more: More[] }
+ const join = <T>(a: T[] | undefined, b: T[] | undefined): T[] | undefined => (a || b ? [...(a ?? []), ...(b ?? [])] : undefined);
+ const clean = <T extends object>(x: T): T => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)) as T;
+ const person = (p: MorePerson, m: MorePerson): MorePerson => ({ lines: join(p.lines, m.lines), asks: join(p.asks, m.asks), offers: join(p.offers, m.offers), serves: join(p.serves, m.serves), goods: join(p.goods, m.goods), works: join(p.works, m.works) });
+-const thing = (x: MoreThing, m: MoreThing): MoreThing => ({ text: join(x.text, m.text), offers: join(x.offers, m.offers), serves: join(x.serves, m.serves), works: join(x.works, m.works), seat: x.seat ?? m.seat });
++const thing = (x: MoreThing, m: MoreThing): MoreThing => ({ text: join(x.text, m.text), asks: join(x.asks, m.asks), offers: join(x.offers, m.offers), serves: join(x.serves, m.serves), works: join(x.works, m.works), seat: x.seat ?? m.seat });
+ 
+ /** One place's second layer with something laid over it. Whoever came with that layer is found among its new people and things. */
+ export function over(base: More, m: More): More {
 diff --git a/src/steam/spots/run.ts b/src/steam/spots/run.ts
 index ac3e2b0be..02165b378 100644
 --- a/src/steam/spots/run.ts
@@ -235,7 +461,7 @@ index ac3e2b0be..02165b378 100644
    if ('made' in a) return PIECE_BY_ID[a.made] ? `make or do this: ${inside(PIECE_BY_ID[a.made].name)}` : '';
    if ('bond' in a) { const who = inside(personOf(spot, a.bond)?.name ?? DEF.beasts.get(a.bond)?.name ?? ''); return who && `be ${/^[AF]/.test(BOND_NAMES[a.of]) ? (a.of === 5 ? 'family' : `${a.of === 1 ? 'an' : 'a'} ${BOND_NAMES[a.of].toLowerCase()}`) : `a ${BOND_NAMES[a.of].toLowerCase()}`} to ${who}`; }
 diff --git a/src/steam/spots/types.ts b/src/steam/spots/types.ts
-index bc7a100ab..c2b4fb195 100644
+index bc7a100ab..350147a1d 100644
 --- a/src/steam/spots/types.ts
 +++ b/src/steam/spots/types.ts
 @@ -5,6 +5,7 @@
@@ -254,7 +480,21 @@ index bc7a100ab..c2b4fb195 100644
    | { craft: CraftId; rank: CraftRank } // 1 Helper, 2 Apprentice, 3 Hand, 4 Trusted Hand
    | { made: string }              // a piece of a craft made or done, by its id ("clay.cups")
    | { owns: 'house' | 'boat' }
-@@ -113,6 +115,8 @@ export interface SpotThing {
+@@ -85,8 +87,11 @@ export interface SpotPerson {
+   look: string;
+   /** What they say. The last line whose `when` holds is said, so the stranger's comes first and has none. */
+   lines: Line[];
+-  /** What else can be asked of them, on their page. */
+-  asks?: { id: string; ask: string; says: string; when?: Ask[] }[];
++  /**
++   * What else can be asked of them, on their page. `by`: one button whose answer goes on by what one is, with the first of these that
++   * holds; without one that holds it is not offered.
++   */
++  asks?: { id: string; ask: string; says: string; when?: Ask[]; by?: { when: Ask[]; says: string }[] }[];
+   /** Tasks they have for whoever asks, by whole id. */
+   offers?: string[];
+   serves?: Service[];
+@@ -113,6 +118,8 @@ export interface SpotThing {
    use: string;
    /** What is read, or what is seen. The last whose `when` holds. */
    text: { says: string[]; when?: Ask[] }[];
@@ -263,6 +503,42 @@ index bc7a100ab..c2b4fb195 100644
    offers?: string[];
    serves?: Service[];
    opens?: string;
+@@ -134,4 +141,9 @@ export interface Spot {
+   people: SpotPerson[];
+   things: SpotThing[];
+   changed?: Changed[];
++  /**
++   * Doors of the world that stand open to them as they are now, as by their sect or their rank. The client is told with `changed`, by the
++   * same names, but nothing that lasts may lean on one: it shuts again when they leave or fall. Whoever is inside can always get out.
++   */
++  doors?: Changed[];
+ }
+diff --git a/src/steam/works/merge.ts b/src/steam/works/merge.ts
+index df0782704..7ef05319b 100644
+--- a/src/steam/works/merge.ts
++++ b/src/steam/works/merge.ts
+@@ -21,7 +21,7 @@ export function withMore(spot: Spot, more: More | undefined): Spot {
+     things: [
+       ...spot.things.map((x): SpotThing => {
+         const m = more.things?.[x.id];
+-        return m ? clean<SpotThing>({ ...x, text: [...x.text, ...(m.text ?? [])], offers: join(x.offers, m.offers), serves: join(x.serves, m.serves), works: join(x.works, m.works), seat: x.seat ?? m.seat }) : x;
++        return m ? clean<SpotThing>({ ...x, text: [...x.text, ...(m.text ?? [])], asks: join(x.asks, m.asks), offers: join(x.offers, m.offers), serves: join(x.serves, m.serves), works: join(x.works, m.works), seat: x.seat ?? m.seat }) : x;
+       }),
+       ...(more.newThings ?? []).map((x) => asOurs<SpotThing>(x)),
+     ],
+diff --git a/src/steam/works/types.ts b/src/steam/works/types.ts
+index 951aa64e9..3308ab2f9 100644
+--- a/src/steam/works/types.ts
++++ b/src/steam/works/types.ts
+@@ -48,7 +48,7 @@ export type MoreWork =
+ 
+ /** What somebody who is there already has besides. Everything is added after what is there; nothing replaces it. */
+ export interface MorePerson { lines?: Line[]; asks?: NonNullable<SpotPerson['asks']>; offers?: string[]; serves?: Service[]; goods?: string[]; works?: Work[] }
+-export interface MoreThing { text?: SpotThing['text']; offers?: string[]; serves?: Service[]; works?: Work[]; seat?: string }
++export interface MoreThing { text?: SpotThing['text']; asks?: NonNullable<SpotThing['asks']>; offers?: string[]; serves?: Service[]; works?: Work[]; seat?: string }
+ 
+ export interface More {
+   /** The place, by its id. */
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.Barred.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.Barred.cs
 new file mode 100644
 index 000000000..d599e135d
