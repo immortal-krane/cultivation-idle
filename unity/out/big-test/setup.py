@@ -1,7 +1,7 @@
 """Once on each PC, when config.json names the pack and its commit:   python setup.py main|second|rehearsal --pack <the folder with AscendantDao.exe>
 It brings the lists and scripts of that very commit into lore/ (lore-rehearsal/), lays the pack's own engine and the helpers beside them, makes the list of starts and looks whether
 everything is there. It starts no game. Started again it makes lore/ anew and touches no result."""
-import hashlib, io, json, os, shutil, subprocess, sys, tarfile
+import hashlib, io, json, lzma, os, shutil, subprocess, sys, tarfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); ROOT = os.path.abspath(HERE + '/../../..').replace('\\', '/'); bad = []; c = json.load(open(HERE + '/config.json', encoding='utf8'))
 pc = sys.argv[1] if len(sys.argv) > 1 else ''; reh = pc == 'rehearsal'
 if pc not in ('main', 'second', 'rehearsal'): sys.exit(__doc__)
@@ -24,12 +24,26 @@ elif pc != 'main' or c['main_lands']: bad.append('ground-patches.json beside the
 dll = open(pack + '/AscendantDao_Data/Managed/AscendantDao.Game.dll', 'rb').read()
 for word in ('everything.jsonl', 'savecheck-rooms-press.txt', 'errands: no such list'):
     if word.encode('utf-16-le') not in dll: bad.append('this pack has not got the check code for "%s"' % word)
+# The rehearsal's check is mended between two goes: its new code comes with the repo, packed small, and goes over the one in the copied folder. What was given up under the old code is played again
+code = HERE + '/rehearsal-code/AscendantDao.Game.dll.xz'; at = pack + '/AscendantDao_Data/Managed/AscendantDao.Game.dll'; sums = os.path.dirname(pack) + '/pack.json'
+def summed(rel, data): # start.py compares every file with pack.json
+    if not os.path.exists(sums): return
+    p = json.load(open(sums, encoding='utf8')); p['sums'][os.path.basename(pack) + '/' + rel] = hashlib.sha256(data).hexdigest(); json.dump(p, open(sums + '.new', 'w', encoding='utf8'), indent=0); os.replace(sums + '.new', sums)
+if reh and os.path.exists(code):
+    data = lzma.open(code).read()
+    if data != open(at, 'rb').read():
+        open(at + '.new', 'wb').write(data); os.replace(at + '.new', at); summed('AscendantDao_Data/Managed/AscendantDao.Game.dll', data); dll = data; print('the mended check is laid into the pack: ' + hashlib.sha256(data).hexdigest()[:12])
+        if os.path.exists(out + '/state.json'):
+            st = json.load(open(out + '/state.json', encoding='utf8')); again = [n for n, v in st.items() if v.get('state') != 'whole' or os.path.exists(out + '/' + n + '/everything.jsonl')]
+            for n in again:
+                st.pop(n); old = out + '/' + n + '/everything.jsonl'
+                if os.path.exists(old): os.replace(old, old + '.before-%d' % int(time.time()))
+            json.dump(st, open(out + '/state.json.new', 'w', encoding='utf8'), ensure_ascii=False, indent=0); os.replace(out + '/state.json.new', out + '/state.json'); print('played again with it: ' + (', '.join(again) or 'nothing'))
 # Unity calls a part's start-up method only if it stands in this list, which is written when the game is packed. The rehearsal's pack got its new code afterwards, so the two are put in by hand; a real pack must have them
 late = pack + '/AscendantDao_Data/RuntimeInitializeOnLoads.json'; begin = json.load(open(late, encoding='utf8')); gone = [m for m in ('EverythingPart', 'ErrandsPart') if not any(x['className'] == 'LastLandsTour' and x['methodName'] == m for x in begin['root'])]
 if gone and reh:
     begin['root'] += [dict(assemblyName='AscendantDao.Game', nameSpace='AscendantDao.Game', className='LastLandsTour', methodName=m, loadTypes=1, isUnityClass=False) for m in gone]; data = json.dumps(begin, separators=(',', ':')).encode('utf8'); open(late + '.new', 'wb').write(data); os.replace(late + '.new', late)
-    sums = os.path.dirname(pack) + '/pack.json' # start.py compares every file with this
-    if os.path.exists(sums): p = json.load(open(sums, encoding='utf8')); p['sums'][os.path.basename(pack) + '/AscendantDao_Data/RuntimeInitializeOnLoads.json'] = hashlib.sha256(data).hexdigest(); json.dump(p, open(sums + '.new', 'w', encoding='utf8'), indent=0); os.replace(sums + '.new', sums)
+    summed('AscendantDao_Data/RuntimeInitializeOnLoads.json', data)
     print('put into the list of start-up methods: ' + ', '.join(gone))
 elif gone: bad.append('in RuntimeInitializeOnLoads.json: ' + ', '.join(gone))
 bad += ['accounts/' + a for a in ('travelled', 'untouched') if not os.path.exists(HERE + '/accounts/%s/slot0.json' % a)]

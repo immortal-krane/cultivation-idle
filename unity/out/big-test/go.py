@@ -136,6 +136,8 @@ def account(r, out):
         open(done, 'a', encoding='utf8').write(key + '\n')
     return acc
 
+def clicked(out):
+    return sum(l.count('"came":"yes"') for l in open(out + '/everything.jsonl', encoding='utf8')) if os.path.exists(out + '/everything.jsonl') else sum(l.startswith(('PRESSED', 'DONE')) for l in open(out + '/savecheck-rooms-press.txt', encoding='utf8')) if os.path.exists(out + '/savecheck-rooms-press.txt') else 0
 def main():
     if pc not in ('main', 'second', 'rehearsal'): sys.exit(__doc__)
     runs = [r for r in json.load(open(RUNS, encoding='utf8')) if r['pc'] == pc]; only = arg('--only'); tier = int(arg('--tier', 1 if REH else 2)); short = '--short' in sys.argv; DONE = ('whole', 'given up') + (('short',) if short else ()) # cut short: done for --short, and gone on with without it
@@ -169,12 +171,14 @@ def main():
             if how == 'ended' and 'fortnite' in (open(log, encoding='utf8', errors='replace').read()[-3000:]).lower(): continue
             if said == 'more' or how == 'over' and r.get('again_until_whole'):
                 more += 1
+                if r['part'] in ('first', 'every') and os.path.exists(out + '/everything.jsonl') and not clicked(out): # a whole start long and not one click: the program is at fault, and the next ones would be the same
+                    report(); keep(r, state='begun'); say('ENDED: %.0f min and nothing was clicked. Nothing else was begun: look at ' % took + out); sys.exit(3)
                 if short and r['part'] == 'every' or more >= r.get('again_until_whole', 2): say('   %.0f min; not to its end, and enough for now' % took); keep(r, state='short' if short else 'given up', why='not to its end'); break
                 say('   %.0f min; it goes on' % took); continue
             if said == 'whole':
                 n = sum(open(f, encoding='utf8', errors='replace').read().count('\nFAIL') + open(f, encoding='utf8', errors='replace').read().startswith('FAIL') for f in glob.glob(out + '/savecheck-*.txt') + [log] if 'sofar' not in f); say('   %.0f min, whole, %d FAIL' % (took, n)); keep(r, state='whole', fails=n)
                 if r.get('stop_if_empty'):
-                    pressed = sum(l.count('"came":"yes"') for l in open(out + '/everything.jsonl', encoding='utf8')) if os.path.exists(out + '/everything.jsonl') else sum(l.startswith(('PRESSED', 'DONE')) for l in open(out + '/savecheck-rooms-press.txt', encoding='utf8')) if os.path.exists(out + '/savecheck-rooms-press.txt') else 0
+                    pressed = clicked(out)
                     if not pressed: say('ENDED: the first short start clicked nothing. Nothing else was begun: look at ' + out); keep(r, state='begun'); sys.exit(3)
                 break
             bad += 1; say('   RED %s: %s%s' % (r['name'], why if how != 'ended' else 'no whole answer, exit %s' % why, '' if bad >= r.get('tries', 2) else '. Once more'))
