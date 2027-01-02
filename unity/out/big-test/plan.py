@@ -27,18 +27,27 @@ how = read(F + '/row-tasks.json'); entry = read(F + '/entry-places.json'); runs 
 def run(name, part, pc, tier, minutes, limit, acc=None, copy=None, prep=(), game=None, script=None, rows=(), **more):
     runs.append(dict(name=name, part=part, pc=pc, tier=tier, min=round(minutes, 1), limit=limit if more.get('again_until_whole') else max(limit, round(minutes * 2)), acc=acc, copy=copy, prep=[p.split(' ') for p in prep], game=game, script=script, rows=sorted(set(rows) & OPEN), **more))
 
-# ---- what the clicking takes, land by land: reckoned from what the places hold. No run of it was ever played, so the first land says whether this is right.
-count = {l: collections.Counter() for l in ALL}
-for s in SPOTS:
-    c = count[land(s['id'])]; c['places'] += 1
-    for k in ('people', 'things'):
-        for y in s.get(k, []): c['who'] += 1; c['clicks'] += len(y.get('asks', [])) + 2 * len(y.get('offers', [])) + 6 * len(y.get('works', []))
-for t in TASKS:
-    c = count[land(t['id'])]; c['tasks'] += 1
-    for p in t['parts']:
+# ---- what the clicking takes, land by land: reckoned from what the places hold. The Fens of the rehearsal took 158 minutes for 82 reckoned, 84 of them wasted (mended since), and left half
+# of their tasks unbegun (mended too): hence the half more. The first whole land of the real test says whether that is right.
+def tally(c, x):
+    """One place or one task more."""
+    if 'parts' not in x:
+        c['places'] += 1
+        for k in ('people', 'things'):
+            for y in x.get(k, []): c['who'] += 1; c['clicks'] += len(y.get('asks', [])) + 2 * len(y.get('offers', [])) + 6 * len(y.get('works', []))
+        return
+    c['tasks'] += 1
+    for p in x['parts']:
         if p['is'] == 'marks': c['marks'] += len(p['marks'])
         else: c['clicks'] += 5 if p['is'] == 'solve' else 1
-def minutes(c): return (c['who'] * 3.3 + c['clicks'] * 2.8 + c['marks'] * 7 + c['tasks'] * 6 + c['places'] * 8 * 4) / 60
+def minutes(c): return (c['who'] * 3.3 + c['clicks'] * 2.8 + c['marks'] * 7 + c['tasks'] * 6 + c['places'] * 8 * 4) / 60 * (1 if REH else 1.5)
+def counted(pred):
+    c = collections.Counter()
+    for s in SPOTS:
+        if pred(s['id']): tally(c, s)
+    for t in TASKS:
+        if pred(t['id'].split('.')[0]): tally(c, t)
+    return c
 with open(HERE + '/parts.txt', 'w', encoding='utf8', newline='\n') as f: f.writelines('%s %d\n' % (t['id'], len(t['parts'])) for t in TASKS)
 def rows_click(l):
     """Rows whose own list names a person, a thing or a task of this land."""
@@ -46,6 +55,11 @@ def rows_click(l):
     # A row that names nothing is asked of its entry's own place: what was done there is laid before whoever reads the report.
     return named + [r for r in OPEN if r[0] == 'E' and not any(how.get(r, {}).get(k) for k in ('pages', 'tasks', 'works')) and any(land(q) == l for q in places_of(r))]
 def places_of(r): p = entry.get(str(int(r[1:4])), entry.get(r[1:4], [])); return [p] if isinstance(p, str) else p
+count = {l: counted(lambda q: land(q) == l) for l in ALL}
+# The places that a row still open names. Those that none names are clicked through as well, but at the end of the must-do part (every-more-, late), where the owner may stop.
+NEED = set()
+for r in OPEN:
+    named = [q for k in ('pages', 'tasks', 'works') for q in how.get(r, {}).get(k, [])]; NEED |= {q.split('.')[0] for q in named} | (set(places_of(r)) if r[0] == 'E' and not named else set())
 TA = '{lore}/docs/world-plan/finish/test-account.mjs'; EV = ['-savecheck', 'lastlands', '-only', 'everything', '-answers', '{lore}/docs/world-plan/finish/guess-answers.json', '-parts', '{here}/parts.txt', '-clicked', '{acc}/everything-clicked.txt', '-shots']
 T, NEW = '{here}/accounts/travelled', '{here}/accounts/untouched' # both have travelled; the second has done no task, met nobody and heard no talk anywhere
 
@@ -79,7 +93,9 @@ if not REH:
 
 # ---- 1. everything at the places, clicked and played by somebody who has done nothing there. Ended and begun again every 80 minutes: a start goes on where the last one ended.
 for l in ALL:
-    run('every-' + l, 'every', PC[l], 1, minutes(count[l]), 110, 'every-' + l, NEW, ['ready ' + l, 'stock %s --fetch all' % l], EV + ['-land', l, '-rounds', '6', '-minutes', '80'], rows=rows_click(l), again_until_whole=8, tries=4)
+    first, more = [[s['id'] for s in SPOTS if land(s['id']) == l and (REH or (s['id'] in NEED) == yes)] for yes in (True, False)]
+    for name, at, late in (('every-' + l, first, 0), ('every-more-' + l, [] if REH else more, 1)):
+        if at: run(name, 'every', PC[l], 1, minutes(counted(lambda q: q in at)), 110, 'every-' + l, None if late else NEW, [] if late else ['ready ' + l, 'stock %s --fetch all' % l], EV + ['-land', l] + ([] if REH else ['-places', ','.join(at)]) + ['-rounds', '6', '-minutes', '80'], rows=[] if late else rows_click(l), again_until_whole=8, tries=4, late=late, **(dict(needs='every-' + l) if late else {}))
 # ---- 2. the same one 21 days later: orders fetched, what goes on after days, and the days of the feasts
 for l in ALL:
     run('later-' + l, 'later', PC[l], 1, minutes(count[l]) * 0.12, 60, 'every-' + l, None, ['stock ' + l, 'away 21'], EV + ['-land', l, '-rounds', '2', '-minutes', '35'], rows=rows_click(l), needs='every-' + l)
@@ -95,7 +111,7 @@ for l in ALL:
     for d, at in sorted(FEASTS[l].items()):
         run('feast-%s-%s' % (l, d), 'feasts', PC[l], 1, 7 if REH else 2 + 2.5 * len(at), 30, 'every-' + l, None, ['stock %s --fetch all' % l], EV + ['-land', l] + ([] if REH else ['-places', ','.join(sorted(at))]) + ['-rounds', '1' if REH else '2', '-minutes', '15', '-wallday', d], rows=rows_click(l), needs='every-' + l)
 # ---- 3. a new cultivator with nothing: a quarter of an hour in each land, everybody who talks to a stranger
-for l in ALL: run('stranger-' + l, 'stranger', PC[l], 2 if l in ('azureFoothills', 'willowmere') else 3, 15, 30, 'stranger-' + l, '-', [], ['-testcultivator'] + EV + ['-land', l, '-rounds', '1', '-minutes', '14'])
+for l in ALL: run('stranger-' + l, 'stranger', PC[l], 2 if l in ('azureFoothills', 'willowmere') else 3, *((15, 30) if REH else (22, 45)), 'stranger-' + l, '-', [], ['-testcultivator'] + EV + ['-land', l, '-rounds', '1', '-minutes', '14' if REH else '28'])
 
 # ---- 4. every place on foot, saved there, opened again, a picture by day and by night. What has passed and stands in a land that was not built again is left out.
 plan = read(F + '/play-places.json'); names = {}
@@ -106,10 +122,10 @@ for l in ALL:
     todo = [q for q in sorted(names) if land(q) == l and q in known and (l in CONF['built_again'] or any(r in OPEN for r in names[q]))]
     more = [q for q in sorted(names) if land(q) == l and q in known and q not in todo] if l in TOO else []
     for name, todo, late in (('places-' + l, todo, 0), ('places-more-' + l, more, 1)):
-        if todo: run(name, 'places', PC[l], 1, 1.05 * len(todo) + 2, 90, 'every-' + l, None, [], late=late, script=['node', '{lore}/docs/world-plan/finish/play-places.mjs', 'run', l, '--pack', '{pack}', '--account', '{acc}', '--out', '{out}/walk', '--quiet', '{here}/quiet.py', '--only', ','.join(q.split(':')[1] for q in todo)], rows=[r for q in todo for r in names[q]], places=todo, needs='every-' + l)
+        if todo: run(name, 'places', PC[l], 1, (1.05 if REH else 0.8) * len(todo) + 2, 90, 'every-' + l, None, [], late=late, script=['node', '{lore}/docs/world-plan/finish/play-places.mjs', 'run', l, '--pack', '{pack}', '--account', '{acc}', '--out', '{out}/walk', '--quiet', '{here}/quiet.py', '--only', ','.join(q.split(':')[1] for q in todo)], rows=[r for q in todo for r in names[q]], places=todo, needs='every-' + l)
 # ---- 5. the roads between the lands, both gates; those that touch a land built again are a must, the others were walked whole on 31 December
 for r in re.findall(r'^(road-[a-zA-Z]+-[a-zA-Z]+)', open(ROUTES, encoding='utf8').read(), re.M):
-    a, b = r.split('-')[1:]; new = a in CONF['built_again'] or b in CONF['built_again']; too = a in TOO or b in TOO; run(r, 'roads', PC.get(b, 'second'), 1 if new or too else 3, 12, 40, r, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', r, '-oneway'], late=int(not new))
+    a, b = r.split('-')[1:]; new = a in CONF['built_again'] or b in CONF['built_again']; too = a in TOO or b in TOO; run(r, 'roads', PC.get(b, 'second'), 1 if new or too else 3, 12 if REH else 9, 40, r, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', r, '-oneway'], late=int(not new))
 for l in ALL: run('lair-' + l, 'roads', PC[l], 1 if l in CONF['built_again'] + TOO else 3, 4, 25, 'lair-' + l, '-', [], ['-testcultivator', '-savecheck', 'road', '-route', ROUTES.replace(ROOT, '{repo}'), '-only', 'lair-' + l], late=int(l not in CONF['built_again']))
 
 # ---- 6. every kind of house: in through its door, every button clicked
@@ -117,15 +133,15 @@ groups = [g.strip().split('|') for g in open(ROOT + '/unity/out/overhaul/f3/each
 home = lambda g: 'azureFoothills' if g.startswith(('capital', 'mine')) else 'willowmere' if g.startswith('willow') else 'frostpeak' if g.startswith('frost') else {'soul': 'soulValley', 'dust': 'redDust', 'camps': 'fallenBattlefield'}.get(g, 'leviathanCoast')
 houses = [x['id'] for x in read(F + '/rows/houses.json')]
 for g, frm, only in groups:
-    n = only.count(',') + 1; run('house-' + g, 'houses', PC[home(g)], 1, 1.9 * n + 1, 120, 'house-' + g, T, ['houses ' + home(g)], ['-savecheck', 'rooms', '-from', frm, '-only', only, '-each', '-shots', '-pages', '-press'], rows=houses)
+    n = only.count(',') + 1; run('house-' + g, 'houses', PC[home(g)], 1, (1.9 if REH else 1.1) * n + 1, 120, 'house-' + g, T, ['houses ' + home(g)], ['-savecheck', 'rooms', '-from', frm, '-only', only, '-each', '-shots', '-pages', '-press'], rows=houses)
 run('house-stranger', 'houses', 'second', 2, 12, 40, 'house-stranger', T, [], ['-savecheck', 'rooms', '-from', '60,30', '-only', 'shopCommonC at -105 E,cityCornerTower,sectHall (mission),sectHall (treasury),sectHall (refectory),sectHallSide (infirmary)', '-each', '-shots', '-pages', '-press'], rows=houses)
 run('doors', 'houses', 'second', 2, 36, 90, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/doors/doors-check.py', '-shots'])
 run('doors-folk', 'houses', 'second', 2, 8, 40, script=['python', '{here}/quiet.py', 'run', '{lore}/unity/out/handover/doors/doors-check.py', 'folk'])
-run('under', 'houses', 'second', 1, 20, 60, 'under', T, [], ['-savecheck', 'under', '-shots'])
+run('under', 'houses', 'second', 1, 20, 60, 'under', T, [], ['-savecheck', 'under', '-shots'], late=int(not REH)) # closes no row
 below = sorted(q['id'] for q in SPOTS if any('inside' in json.dumps(y) for k in ('people', 'things') for y in q.get(k, [])) or 'inside' in json.dumps(q.get('standing') or ''))
 for pc in LANDS:
     b = [q for q in below if PC[land(q)] == pc]
-    if b: run('under-places-' + pc, 'houses', pc, 1, 1.5 * len(b), 90, 'under-' + pc, T, [], ['-savecheck', 'under', '-only', ','.join(b), '-shots'])
+    if b: run('under-places-' + pc, 'houses', pc, 1, 1.5 * len(b), 90, 'under-' + pc, T, [], ['-savecheck', 'under', '-only', ','.join(b), '-shots'], late=int(not REH))
 
 # ---- 7. one aimed picture for each row that wants one: only views that name a row still open
 seen, ID = set(), re.compile(r'\b(E\d{3}\.[a-z0-9]+|[SLF]\d{3,4}(?:\.\d+)?|W\d\d)\b')
